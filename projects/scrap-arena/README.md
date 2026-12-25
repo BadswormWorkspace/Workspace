@@ -7,12 +7,12 @@ Workspace card: `workspace/2026-12-25_scrap-arena/overview.md`.
 
 ## Pitch
 
-A top-down roguelike action game about block-built robots. Each run generates
-a new world. You travel an overworld fighting in bullet-hell style, salvage
-random parts and bolt them onto your robot. Towns and enemies open instanced
-arenas where the environment is a weapon: knock out the pillars and the bridge
-lands on your opponent. Reach the final objective to win; lose your robot's
-core and the run ends.
+A 3D roguelike action game about block-built robots. Each run generates a new
+world. You travel the overworld under an isometric camera, fighting in
+bullet-hell style, salvage random parts and bolt them onto your robot. Towns and
+enemies open instanced arenas played in third person, where the environment is a
+weapon: knock out the pillars and the bridge lands on your opponent. Reach the
+final objective to win; lose your robot's core and the run ends.
 
 **Hook:** building and destroying are the same action. Robots and buildings are
 made of the same kind of pieces, and what you shoot off an enemy you can mount
@@ -28,19 +28,21 @@ work under pressure.
 ## Core loop
 
 1. Start a run. A new world is generated.
-2. Travel the overworld and fight enemies in bullet-hell combat.
+2. Travel the overworld (isometric camera) and fight enemies in bullet-hell
+   combat.
 3. Salvage parts from what you destroy during fights, and mount them on your
    robot between fights.
-4. Enter an instanced area (a town or an enemy) for a fight against the AI or a
-   challenge. Use the destructible environment against your opponents.
+4. Enter an instanced area (a town or an enemy) for a third-person fight against
+   the AI or a challenge. Use the destructible environment against your
+   opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
    destroyed (loss).
 
 ## Pillars
 
 - **Make it work with what you found.** Parts are random; the merit lies in
-  turning them into a functional robot. Placement on the frame matters: a gun
-  fires from the side where it is mounted.
+  turning them into a functional robot. Placement on the frame matters: each
+  weapon covers a firing arc that depends on where it is mounted.
 - **One destruction rule for robots and buildings.** Everything is made of
   pieces with their own durability. A destroyed piece disappears. A building
   piece that no longer rests on something connected to the ground falls. A robot
@@ -48,14 +50,27 @@ work under pressure.
 - **The arena is a weapon.** Falling pieces damage whatever is below them. A
   bridge dropping on a robot is a consequence of the system, not a scripted
   event.
-- **Readable bullet hell.** All projectiles travel on one horizontal plane, so
-  the screen reads like a 2D bullet hell even though the world is 3D.
+- **Readable bullet hell on the overworld.** There, all projectiles travel on one
+  horizontal plane under an isometric camera, so the screen reads like a 2D
+  bullet hell even though the world is 3D.
+- **Aimed destruction in the arena.** In third person you aim freely in 3D: at a
+  pillar, an upper floor or the gun on an enemy's back. Enemy attacks are fewer,
+  slower and heavier than on the overworld, and they are telegraphed so they can
+  be read from behind the robot.
 
 ## Decided technical rules
 
-- 3D with large blocks and a top-down camera.
-- Combat happens on a horizontal plane; vertical motion is reserved for falling
-  pieces.
+- 3D with large blocks.
+- Two cameras sharing one robot, one damage system and one set of weapons; only
+  camera and aiming change.
+  - Overworld: isometric camera. Combat on a horizontal plane, aiming on the
+    ground.
+  - Arenas and towns: third-person camera behind the robot, with free 3D aiming
+    through a crosshair. Camera collision with buildings uses Godot's
+    `SpringArm3D`.
+- Firing arcs: a weapon fires at the crosshair only when the target lies within
+  the arc given by its mounting position.
+- Threats outside the view get an on-screen indicator in third person.
 - Building pieces (walls, floors, pillars) are larger than robot blocks, to limit
   the number of physics bodies.
 - Structures are pre-divided into pieces. There is no fine fracture simulation.
@@ -70,7 +85,8 @@ work under pressure.
 
 ## Out of scope for now
 
-- Overworld map and towns.
+- Overworld map, its isometric camera and towns. M1 does not test the switch
+  between the two cameras.
 - Procedural world generation.
 - Multiplayer, local or online.
 - Progression between runs.
@@ -86,10 +102,12 @@ Plan, with stages and checks: `workspace/2026-12-25_scrap-arena/m1-plan.md`.
 
 Contents:
 
-- One instanced arena with a top-down camera.
+- One instanced arena with a third-person camera behind the robot.
+- Keyboard-and-mouse controls: move with the keyboard, aim with the mouse and a
+  crosshair.
 - A player robot assembled in a minimal editor from a few block types: core,
-  armor, propulsion and weapon.
-- Two or three enemy types, each with its own fire pattern.
+  armor, propulsion and weapon. Weapons have firing arcs.
+- Two or three enemy types, each with its own telegraphed attack.
 - At least one building that breaks piece by piece and can collapse partly or
   fully.
 - Robots, the player's and the enemies', lose pieces and functions when hit.
@@ -100,7 +118,8 @@ Contents:
 
 Acceptance checks:
 
-- Shooting off an enemy's weapon stops that enemy firing from that side.
+- Shooting off an enemy's weapon stops that enemy firing into that weapon's arc.
+- A weapon on the player's robot fires only at targets within its arc.
 - Destroying a building's supports makes the unsupported part fall, and a robot
   under it takes damage.
 - A piece collected from an enemy during a fight, mounted in the workshop, works
@@ -123,14 +142,17 @@ Why:
 
 - MIT license, with no royalties or revenue share, which suits a commercial
   release.
-- A top-down block style does not need a heavyweight renderer, and a light
-  engine reaches the first playable sooner.
+- A style built from large blocks does not need a heavyweight renderer, and a
+  light engine reaches the first playable sooner.
 - Godot 4 integrates Jolt as its 3D physics engine, which matters for falling
   pieces. According to the official documentation read on 2026-12-25, Jolt has
   been built in since 4.4 and is the default for projects created from 4.6. Only
   some joint soft-limit properties are missing.
-- Large numbers of projectiles can be handled with engine-native tools
-  (MultiMesh, direct physics server access) instead of one node per bullet.
+- Large numbers of projectiles, as on the overworld, can be handled with
+  engine-native tools (MultiMesh, direct physics server access) instead of one
+  node per bullet.
+- `SpringArm3D` gives the third-person camera collision with buildings out of the
+  box.
 - Scenes and scripts are text files, so agent-written code can be reviewed in
   Git. [Library integration](../../processes/library-integration.md) already
   covers the Godot 4 routes, and Blender models import through glTF.
@@ -158,11 +180,14 @@ re-verified.
 - Block-built vehicles are an established mechanic (Robocraft, Besiege,
   Crossout). This game uses the mechanic, not any game's look, block set,
   interface or name.
+- The third-person arena on its own sits in the same genre as Robocraft: a
+  third-person shooter with block-built vehicles. The distinction has to come
+  from the rest of the design.
 - Destructible environments exist: Noita simulates every pixel and Teardown uses
   voxels. This game uses large pieces instead.
 - The combination seemed less common, but this was not verified. It joins block
-  robots, one destruction rule shared with buildings, bullet hell on a plane and
-  runs that mix an overworld with instanced arenas.
+  robots, one destruction rule shared with buildings, salvage from enemies, an
+  isometric bullet-hell overworld and runs that lead into third-person arenas.
 
 ## Open questions
 
@@ -170,10 +195,16 @@ re-verified.
 - Art direction.
 - The final objective of a run.
 - How parts are found on the overworld.
+- How the switch between the isometric overworld and the third-person arena
+  looks and feels.
 - Multiplayer form: cooperative or competitive. A related question is whether to
   keep the simulation deterministic from the start, so that online play stays
   possible.
 - Controls: mouse and keyboard, gamepad, or both.
+- Evolution of robot parts: from abstract cubes towards more realistic
+  installable modules, both technological and biological. This would raise art
+  production a lot: each module needs its own model, and organic modules may
+  need animation.
 - Progression between runs, if any.
 - Final name.
 
@@ -187,10 +218,24 @@ re-verified.
 - Chosen: block-built robots, single-player runs that can be won, an overworld
   with bullet-hell combat, and instanced arenas with a destructible environment.
 - Chosen over a 2D top-down version: 3D with large blocks and a top-down camera,
-  because Robocraft-like building and falling structures need height.
+  because Robocraft-like building and falling structures need height. The camera
+  part was superseded later the same day; see below.
 - Chosen: one destruction rule for buildings and robots.
 - Engine: Godot 4, for the reasons above.
 - The robot is edited only between fights, never during arena combat. M1 tests
   this with a workshop between waves.
 - Language: GDScript, with the standard engine build. C# would also need the
   .NET SDK and is reconsidered only if a measured hotspot calls for it.
+- Cameras: isometric on the overworld (bullet hell), third person behind the
+  robot in arenas and towns. This replaces the single top-down camera. Accepted
+  costs: two cameras and two aiming schemes to tune, and an arena that on its own
+  is closer to existing block-vehicle shooters. Robot, damage and weapons stay
+  shared, so only camera and aiming differ.
+- Weapons get firing arcs set by their mounting position. This replaces "a gun
+  fires from the side where it is mounted", which does not fit crosshair aiming.
+- Arena enemy attacks: fewer, slower, heavier and telegraphed than on the
+  overworld.
+- Robots start as abstract cubes. Unlike Robocraft, they may later evolve into
+  more realistic installable modules, technological and biological. To keep that
+  change cheap, blocks are defined by data (type, size, function, attachment
+  points) rather than hard-coded cubes.

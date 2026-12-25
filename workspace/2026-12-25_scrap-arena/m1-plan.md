@@ -32,24 +32,30 @@ card, Godot 4.8 installed on the development machine and an empty project in
 
 ### 1. Arena and movement
 
-- **Output:** a graybox arena (a floor with walls), a top-down camera and a
-  player robot with a fixed shape. Keyboard-and-mouse movement and aiming.
-  Projectiles on one horizontal plane, handled in bulk rather than as one node
-  each.
+- **Output:** a graybox arena (a floor with walls and a tall block to test
+  camera collision) and a player robot with a fixed shape. A third-person camera
+  behind the robot on a `SpringArm3D`, so it does not pass through walls.
+  Keyboard movement, mouse aiming with a crosshair, and projectiles that fly in
+  3D toward the crosshair.
 - **Check:** the arena is the main scene, so `godot --headless --path game
   --quit-after <frames>` runs the project and exits with code 0. The owner can
-  move and shoot. A native capture, and frame time measured with a projectile
-  count fixed in the test.
+  move, aim and shoot. Next to the tall block, the camera stays out of the
+  geometry. A native capture, and frame time measured with a projectile count
+  fixed in the test.
 
 ### 2. Block robots
 
 - **Output:** a robot made of blocks on a 3D grid around a core. Every block has
-  its own durability and function: a weapon fires from its side, propulsion
-  provides movement. Anything no longer connected to the core detaches. A dummy
-  robot serves as a target.
+  its own durability and function. A weapon has a firing arc set by its
+  mounting position and fires at the crosshair only when the target is inside
+  that arc. Propulsion provides movement. Anything no longer connected to the
+  core detaches. A dummy robot serves as a target. Each block type is defined by
+  data (type, size, function, attachment points), so a cube can later become a
+  realistic technological or biological module without changing the system.
 - **Check:** an automated test destroys a block and confirms that exactly the
-  expected blocks detach. In the game, a dummy with its weapon shot off on one
-  side stops firing from that side.
+  expected blocks detach. Another test confirms that a weapon fires inside its
+  arc and holds fire outside it. In the game, a dummy that loses a weapon stops
+  firing into that weapon's arc.
 
 ### 3. Collapsing building
 
@@ -64,10 +70,13 @@ card, Godot 4.8 installed on the development machine and an empty project in
 ### 4. Enemies
 
 - **Output:** two or three enemy types built from blocks, each with a
-  recognizable fire pattern and simple behavior: approach or keep distance, aim,
-  fire. They use the same damage system as the player.
-- **Check:** each type is recognizable by its pattern. An enemy that loses its
-  weapon on one side stops firing from that side.
+  recognizable attack and simple behavior: approach or keep distance, aim, fire.
+  Arena attacks are fewer, slower and heavier than overworld bullet hell. Each
+  one is telegraphed before it fires, and a threat outside the view gets an
+  on-screen indicator. Enemies use the same damage system as the player.
+- **Check:** each type is recognizable by its attack. Every attack is visibly
+  announced before it hits, including attacks from behind the camera. An enemy
+  that loses a weapon stops firing into that weapon's arc.
 
 ### 5. Salvage and workshop
 
@@ -105,6 +114,8 @@ collapse comes early on purpose, because it is the largest technical risk.
   workshop between waves.
 - Default controls for M1 are keyboard and mouse. The specification still lists
   controls as an open question.
+- The arena uses a third-person camera behind the robot. The isometric overworld
+  camera and the switch between the two cameras are not part of M1.
 
 ## Outside this plan (optional extensions)
 
