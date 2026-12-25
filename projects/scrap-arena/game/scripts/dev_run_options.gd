@@ -6,7 +6,7 @@ extends Node
 ##   --bench=<projectiles> [--bench-frames=<n>]
 ##       Keep that many projectiles in flight, then print frame-time statistics
 ##       for n rendered frames (default 600) and quit.
-##   --capture=<absolute path.png> [--scenario=overview|pillar] [--capture-frames=<n>]
+##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit.
 ##
@@ -115,12 +115,14 @@ func _run_capture() -> void:
 			# Robot just in front of the pillar, camera looking away from it, so
 			# the spring arm has to pull the camera in.
 			arena.teleport_player(arena.get_spot_in_front_of_pillar(), 0.0)
+		"dummy":
+			await _run_dummy_scenario()
 		_:
 			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
 	for i in capture_frames:
 		await get_tree().physics_frame
-	if scenario != "pillar":
+	if scenario == "overview":
 		for shot in 10:
 			arena.player.fire_once()
 			for i in 4:
@@ -133,6 +135,24 @@ func _run_capture() -> void:
 		image.get_width(), image.get_height(),
 		arena.camera_rig.spring_arm.get_hit_length(), arena.camera_rig.spring_length])
 	get_tree().quit(0 if error == OK else 1)
+
+
+## The robot faces the dummy from its front-right while the dummy fires. The
+## link of the dummy's left arm is destroyed directly, not by a shot, so the
+## capture shows the arm lying on the floor as debris.
+func _run_dummy_scenario() -> void:
+	var spot := Arena.DUMMY_SPAWN + Vector3(4.0, 0.0, 9.0)
+	var to_dummy := Arena.DUMMY_SPAWN - spot
+	arena.teleport_player(spot, atan2(-to_dummy.x, -to_dummy.z))
+	arena.camera_rig.pitch = deg_to_rad(-10.0)
+	for i in 30:
+		await get_tree().physics_frame
+	var link := arena.dummy.find_block_at(Vector3i(-1, 1, 0))
+	arena.dummy.damage_block(link, link.health)
+	for shot in 6:
+		arena.player.fire_once()
+		for i in 5:
+			await get_tree().physics_frame
 
 
 static func _mean(values: PackedFloat64Array) -> float:

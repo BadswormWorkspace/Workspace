@@ -5,7 +5,8 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stages 0 and 1 done. Stage 2 is next.
+**Status:** stages 0 and 1 done. Stage 2 agent checks passed; the owner's play
+test is pending.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
@@ -66,6 +67,13 @@ workshop and the complete run.
   expected blocks detach. Another test confirms that a weapon fires inside its
   arc and holds fire outside it. In the game, a dummy that loses a weapon stops
   firing into that weapon's arc.
+- **Result (2026-12-25):** agent checks passed. Five block types and two robot
+  designs are data files. The stage 2 tests pass (exactly the cut-off blocks
+  detach, arcs hold fire outside, the dummy stops firing on the side of a lost
+  cannon, lost wheels slow the robot), the stage 1 tests still pass, and the
+  main scene runs without errors. Captures and frame time are in
+  `projects/scrap-arena/evidence/stage-2.md`. **Pending:** the owner plays
+  against the dummy.
 
 ### 3. Collapsing building
 

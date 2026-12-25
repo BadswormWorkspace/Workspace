@@ -14,6 +14,8 @@ func _initialize() -> void:
 func _run() -> void:
 	var arena: Arena = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(arena)
+	# The dummy would shoot the robot while movement and camera are measured.
+	arena.dummy.fire_enabled = false
 	await _physics_frames(60)
 
 	_check_crosshair_covers_screen(arena)

@@ -1,9 +1,9 @@
 class_name Arena
 extends Node3D
 
-## Stage 1 graybox arena: floor, walls, cover, a tall pillar for camera-collision
-## checks and loose crates to shoot at, plus the player robot, the third-person
-## camera and the HUD. Built in code while the arena is a graybox.
+## Graybox arena: floor, walls, cover, a tall pillar for camera-collision checks
+## and loose crates to shoot at, plus the player robot, a target dummy robot,
+## the third-person camera and the HUD. Built in code while it is a graybox.
 
 const ARENA_SIZE := 60.0
 const WALL_HEIGHT := 4.0
@@ -13,13 +13,19 @@ const PILLAR_SIZE := Vector3(2.0, 10.0, 2.0)
 const PLAYER_SPAWN := Vector3(0.0, 0.05, 0.0)
 const CRATE_ORIGIN := Vector3(-6.0, 0.0, -10.0)
 const CRATE_COUNT := 6
+const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
+const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
+const DUMMY_RESPAWN_SECONDS := 3.0
 
 var player: PlayerRobot
 var camera_rig: CameraRig
 var projectiles: ProjectileSystem
+var enemy_projectiles: ProjectileSystem
+var dummy: DummyRobot
 var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
 var dev_options: DevRunOptions
+var _status: Label
 
 
 func _ready() -> void:
@@ -31,6 +37,10 @@ func _ready() -> void:
 	projectiles = ProjectileSystem.new()
 	projectiles.name = "Projectiles"
 	add_child(projectiles)
+	enemy_projectiles = ProjectileSystem.new()
+	enemy_projectiles.name = "EnemyProjectiles"
+	enemy_projectiles.color = Color(1.0, 0.25, 0.3)
+	add_child(enemy_projectiles)
 
 	camera_rig = CameraRig.new()
 	camera_rig.name = "CameraRig"
@@ -46,11 +56,26 @@ func _ready() -> void:
 	camera_rig.target = player
 	add_child(camera_rig)
 
+	_spawn_dummy()
 	_build_hud()
 
 	if dev_options:
 		dev_options.arena = self
 		add_child(dev_options)
+
+
+func _process(_delta: float) -> void:
+	var text := player.get_status_text()
+	if dummy and dummy.alive:
+		text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
+	else:
+		text += "   |   Dummy destroyed, a new one is coming"
+	_status.text = text
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed(InputActions.RESTART):
+		get_tree().reload_current_scene()
 
 
 ## World-space box of the pillar, used by checks.
@@ -71,6 +96,26 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.rotation.y = facing_yaw
 	player.reset_physics_interpolation()
 	camera_rig.yaw = facing_yaw
+
+
+## A new dummy at its spawn, facing the player's spawn.
+func _spawn_dummy() -> void:
+	dummy = DummyRobot.new()
+	dummy.name = "Dummy"
+	dummy.design = load(DUMMY_DESIGN)
+	dummy.projectiles = enemy_projectiles
+	dummy.target = player
+	dummy.position = DUMMY_SPAWN
+	var to_player := PLAYER_SPAWN - DUMMY_SPAWN
+	dummy.rotation.y = atan2(-to_player.x, -to_player.z)
+	dummy.destroyed.connect(_on_dummy_destroyed.bind(dummy))
+	add_child(dummy)
+
+
+func _on_dummy_destroyed(old: DummyRobot) -> void:
+	await get_tree().create_timer(DUMMY_RESPAWN_SECONDS).timeout
+	old.queue_free()
+	_spawn_dummy()
 
 
 func _build_environment() -> void:
@@ -148,7 +193,11 @@ func _build_hud() -> void:
 	add_child(hud)
 	hud.add_child(Crosshair.new())
 	var hint := Label.new()
-	hint.text = "WASD move | Mouse aim | Left click fire | Esc release mouse"
+	hint.text = "WASD move | Mouse aim | Left click fire | R restart | Esc release mouse"
 	hint.position = Vector2(16.0, 12.0)
 	hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(hint)
+	_status = Label.new()
+	_status.position = Vector2(16.0, 38.0)
+	_status.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
+	hud.add_child(_status)

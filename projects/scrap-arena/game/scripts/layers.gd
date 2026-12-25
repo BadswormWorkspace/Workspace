@@ -12,3 +12,5 @@ const ENEMIES := 8 ## Enemy robots (from stage 4).
 const AIMABLE := WORLD | PROPS | ENEMIES
 ## What the player's projectiles can hit.
 const PLAYER_SHOTS := WORLD | PROPS | ENEMIES
+## What enemy projectiles can hit.
+const ENEMY_SHOTS := WORLD | PROPS | PLAYER

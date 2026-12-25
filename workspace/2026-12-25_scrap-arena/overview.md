@@ -2,25 +2,30 @@
 
 Working title.
 
-**Status:** M1 in progress. Stages 0 and 1 are done: a graybox arena with a
-robot you drive, aim and fire in third person, accepted by the owner after a play
-test.
+**Status:** M1 in progress. Stages 0 and 1 are done. Stage 2, robots made of
+blocks defined by data, with a target dummy that fires back, has passed the agent
+checks and is waiting for the owner's play test.
 
-## Latest captures (stage 1, native, 1600 x 900)
+## Latest captures (stage 2, native, 1600 x 900)
 
-![Third-person view of the graybox arena: the player's cube robot at lower left, the crosshair on a row of blue crates with one tilted by a hit, and a tall brown pillar on the right](captures/stage-1-overview.png)
+![The player's block robot from behind, with dark wheels, a yellow core and red cannons, firing yellow shots at blue crates; a red shot from the dummy robot on the right flies past the brown pillar](captures/stage-2-overview.png)
 
-![The camera pulled in behind the robot by the pillar at its back: the robot's yellow core and red weapon at lower left and a clear view above the crosshair](captures/stage-1-pillar.png)
+![The player's robot facing the dummy robot, whose left arm, a frame and a red cannon, lies on the floor beside it as debris; the status line reads Dummy weapons 3](captures/stage-2-dummy.png)
 
-Evidence, with commands and raw output: `projects/scrap-arena/evidence/stage-1.md`.
+Evidence, with commands and raw output: `projects/scrap-arena/evidence/stage-2.md`
+(stage 1: `stage-1.md`, captures in `captures/`).
 
 ## Play it
 
 From the repository root, run
 `%LOCALAPPDATA%\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64.exe --path projects\scrap-arena\game`,
 or import `projects/scrap-arena/game/project.godot` in the Godot editor and press
-F5. Controls: WASD to move, mouse to aim, left click to fire, Esc to
-release the mouse (click to capture it again).
+F5. Controls: WASD to move, mouse to aim, left click to fire, R to restart,
+Esc to release the mouse (click to capture it again).
+
+The dummy stands to the front right of the start. It fires red shots at you from
+every cannon whose arc covers you. Shoot pieces off it: a cannon you destroy
+stops covering its side, and it comes back 3 s after its core goes.
 
 ## Pitch
 
@@ -48,9 +53,9 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-Stage 2: robots made of blocks defined by data, each with its own durability and
-function, weapons with firing arcs, and detachment of whatever loses its link to
-the core.
+The owner plays stage 2 against the dummy. Then comes stage 3: a building that
+breaks piece by piece and collapses partly or fully, falling on a robot under
+it.
 
 ## Specification
 

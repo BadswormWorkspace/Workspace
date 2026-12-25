@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="RobotDesign" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/robot_design.gd" id="1_design"]
+
+[resource]
+script = ExtResource("1_design")
+display_name = "Starter"
+tint = Color(1, 1, 1, 1)
+blocks = Array[Dictionary]([
+{"type": &"wheel", "cell": Vector3i(-1, 0, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"frame", "cell": Vector3i(0, 0, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"wheel", "cell": Vector3i(1, 0, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"wheel", "cell": Vector3i(-1, 0, 0), "facing": Vector3i(0, 0, -1)},
+{"type": &"frame", "cell": Vector3i(0, 0, 0), "facing": Vector3i(0, 0, -1)},
+{"type": &"wheel", "cell": Vector3i(1, 0, 0), "facing": Vector3i(0, 0, -1)},
+{"type": &"cannon", "cell": Vector3i(-1, 1, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"frame", "cell": Vector3i(0, 1, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"cannon", "cell": Vector3i(1, 1, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"frame", "cell": Vector3i(-1, 1, 0), "facing": Vector3i(0, 0, -1)},
+{"type": &"core", "cell": Vector3i(0, 1, 0), "facing": Vector3i(0, 0, -1)},
+{"type": &"frame", "cell": Vector3i(1, 1, 0), "facing": Vector3i(0, 0, -1)}
+])

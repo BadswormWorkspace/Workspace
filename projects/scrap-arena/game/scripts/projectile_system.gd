@@ -13,6 +13,7 @@ signal hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, project
 ## Impulse applied to a rigid body per hit, per m/s of projectile speed.
 @export var impulse_per_speed := 0.15
 @export var radius := 0.12
+@export var color := Color(1.0, 0.72, 0.2)
 
 ## Duration of the last physics update of all projectiles, in microseconds.
 var last_physics_usec := 0
@@ -21,6 +22,7 @@ var _positions := PackedVector3Array()
 var _velocities := PackedVector3Array()
 var _ages := PackedFloat32Array()
 var _masks := PackedInt32Array()
+var _damages := PackedFloat32Array()
 var _multimesh: MultiMesh
 var _query := PhysicsRayQueryParameters3D.new()
 
@@ -31,7 +33,7 @@ func _ready() -> void:
 	mesh.height = radius * 2.0
 	mesh.radial_segments = 8
 	mesh.rings = 4
-	mesh.material = Graybox.make_material(Color(1.0, 0.72, 0.2), 4.0)
+	mesh.material = Graybox.make_material(color, 4.0)
 
 	_multimesh = MultiMesh.new()
 	_multimesh.transform_format = MultiMesh.TRANSFORM_3D
@@ -51,13 +53,16 @@ func _ready() -> void:
 
 
 ## Adds a projectile. Returns false when the pool is full.
-func spawn(from: Vector3, velocity: Vector3, collision_mask: int) -> bool:
+## A hit object with a take_hit(damage, position, velocity) method receives the
+## damage.
+func spawn(from: Vector3, velocity: Vector3, collision_mask: int, damage := 0.0) -> bool:
 	if _positions.size() >= max_projectiles:
 		return false
 	_positions.append(from)
 	_velocities.append(velocity)
 	_ages.append(0.0)
 	_masks.append(collision_mask)
+	_damages.append(damage)
 	return true
 
 
@@ -70,6 +75,7 @@ func clear() -> void:
 	_velocities.clear()
 	_ages.clear()
 	_masks.clear()
+	_damages.clear()
 
 
 func _physics_process(delta: float) -> void:
@@ -90,7 +96,7 @@ func _step(delta: float) -> void:
 		_query.collision_mask = _masks[i]
 		var result := space.intersect_ray(_query)
 		if not result.is_empty():
-			_apply_hit(result, _velocities[i])
+			_apply_hit(result, _velocities[i], _damages[i])
 			_remove_at(i)
 			continue
 		if _ages[i] >= lifetime:
@@ -110,7 +116,7 @@ func _process(_delta: float) -> void:
 		_multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, _positions[i] + _velocities[i] * lead))
 
 
-func _apply_hit(result: Dictionary, velocity: Vector3) -> void:
+func _apply_hit(result: Dictionary, velocity: Vector3, damage: float) -> void:
 	var collider: Object = result["collider"]
 	var hit_position: Vector3 = result["position"]
 	var hit_normal: Vector3 = result["normal"]
@@ -118,6 +124,8 @@ func _apply_hit(result: Dictionary, velocity: Vector3) -> void:
 	if body:
 		body.apply_impulse(velocity * impulse_per_speed, hit_position - body.global_position)
 	hit.emit(collider, hit_position, hit_normal, velocity)
+	if damage > 0.0 and collider.has_method(&"take_hit"):
+		collider.call(&"take_hit", damage, hit_position, velocity)
 
 
 func _remove_at(i: int) -> void:
@@ -126,7 +134,9 @@ func _remove_at(i: int) -> void:
 	_velocities[i] = _velocities[last]
 	_ages[i] = _ages[last]
 	_masks[i] = _masks[last]
+	_damages[i] = _damages[last]
 	_positions.resize(last)
 	_velocities.resize(last)
 	_ages.resize(last)
 	_masks.resize(last)
+	_damages.resize(last)

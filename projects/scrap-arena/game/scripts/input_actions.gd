@@ -10,6 +10,7 @@ const MOVE_LEFT := &"move_left"
 const MOVE_RIGHT := &"move_right"
 const FIRE := &"fire"
 const RELEASE_MOUSE := &"release_mouse"
+const RESTART := &"restart"
 
 
 static func ensure() -> void:
@@ -19,6 +20,7 @@ static func ensure() -> void:
 	_add_key(MOVE_RIGHT, KEY_D)
 	_add_mouse_button(FIRE, MOUSE_BUTTON_LEFT)
 	_add_key(RELEASE_MOUSE, KEY_ESCAPE)
+	_add_key(RESTART, KEY_R)
 
 
 static func _add_key(action: StringName, keycode: Key) -> void:
