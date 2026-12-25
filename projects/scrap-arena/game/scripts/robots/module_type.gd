@@ -3,9 +3,9 @@ extends Resource
 
 ## One kind of robot module, defined as data in res://data/modules/*.tres.
 ## A module is several cubes with one function. Building and editing work on
-## whole modules; damage works on cubes. Today the cubes are drawn as cubes;
-## later they can become a realistic technological or biological model with
-## damage zones, without changing the system.
+## whole modules; damage works on cubes. A module without a model is drawn as
+## its cubes; one with a model draws one piece of it per cube, so the cubes
+## stay its damage zones.
 
 enum Kind { STRUCTURE, CORE, LOCOMOTION, WEAPON, JOINT }
 ## How a robot moving on this locomotion steers.
@@ -26,6 +26,10 @@ enum Handling {
 @export var cube_health := 30.0
 @export var cube_mass := 6.0
 @export var color := Color(0.5, 0.5, 0.5)
+## A model cut into one piece per cube: a scene whose meshes are named
+## "cell_x_y_z" after the cube's cell in module space and centred on it. Cubes
+## without a piece are drawn as boxes.
+@export var model: PackedScene
 ## Faces that cannot attach to a neighbour, in module space. A weapon blocks its
 ## muzzle face.
 @export var blocked_faces: Array[Vector3i] = []
@@ -59,6 +63,9 @@ enum Handling {
 @export_group("Weapon")
 ## The cube that shots leave from, in module space.
 @export var muzzle_cube := Vector3i.ZERO
+## From the centre of the muzzle cube to the barrel's axis, in metres and in
+## module space, for a barrel wider than one cube.
+@export var muzzle_offset := Vector3.ZERO
 @export var fire_interval := 0.5
 @export var projectile_speed := 50.0
 @export var damage := 10.0

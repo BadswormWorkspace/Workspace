@@ -7,6 +7,8 @@ extends SceneTree
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
 const PLAYER_DESIGN := "res://data/robots/player_starter.tres"
 const FORWARD := Vector3i(0, 0, -1)
+## Cells are named on the 1 m grid these checks were written for.
+const M := preload("res://tests/metre_grid.gd")
 
 var _failures := 0
 var _world: Node3D
@@ -58,17 +60,17 @@ func _check_catalog_and_designs() -> void:
 func _check_blocked_faces_do_not_link() -> void:
 	# A module placed in front of a cannon's muzzle does not hold on to it.
 	var modules: Array[RobotModule] = [
-		RobotModule.new(ModuleCatalog.get_type(&"core"), Vector3i(0, 0, 0)),
-		RobotModule.new(ModuleCatalog.get_type(&"cannon"), Vector3i(0, 0, -1), FORWARD),
-		RobotModule.new(ModuleCatalog.get_type(&"frame"), Vector3i(0, 0, -3), Vector3i(1, 0, 0)),
+		RobotModule.new(ModuleCatalog.get_type(&"core"), M.origin(Vector3i(0, 0, 0))),
+		RobotModule.new(ModuleCatalog.get_type(&"cannon"), M.origin(Vector3i(0, 0, -1)), FORWARD),
+		RobotModule.new(ModuleCatalog.get_type(&"frame"), M.origin(Vector3i(0, 0, -3), Vector3i(1, 0, 0)), Vector3i(1, 0, 0)),
 	]
 	var groups := RobotGraph.components(modules)
 	_expect(groups.size() == 2 and groups[0] == PackedInt32Array([0, 1]),
 		"a cannon's muzzle face does not link to the module in front of it (groups %s)" % [groups])
 	# The same holds when the cannon faces sideways: blocked faces turn with it.
-	modules[1] = RobotModule.new(ModuleCatalog.get_type(&"cannon"), Vector3i(0, 0, -1), Vector3i(1, 0, 0))
-	modules[2] = RobotModule.new(ModuleCatalog.get_type(&"frame"), Vector3i(2, 0, -1))
-	modules.append(RobotModule.new(ModuleCatalog.get_type(&"frame"), Vector3i(0, 0, -3)))
+	modules[1] = RobotModule.new(ModuleCatalog.get_type(&"cannon"), M.origin(Vector3i(0, 0, -1), Vector3i(1, 0, 0)), Vector3i(1, 0, 0))
+	modules[2] = RobotModule.new(ModuleCatalog.get_type(&"frame"), M.origin(Vector3i(2, 0, -1)))
+	modules.append(RobotModule.new(ModuleCatalog.get_type(&"frame"), M.origin(Vector3i(0, 0, -3))))
 	groups = RobotGraph.components(modules)
 	_expect(groups.size() == 2 and groups[0] == PackedInt32Array([0, 1, 3]),
 		"a cannon facing +X blocks its +X face, not its front (groups %s)" % [groups])
@@ -84,8 +86,8 @@ func _check_destroying_a_module_detaches_exactly_the_cut_off_modules() -> void:
 			detached.append(module.origin))
 	var before := robot.get_modules().size()
 	# The rail on the left holds the left cannon, and only that.
-	robot.destroy_module(robot.find_module_at(Vector3i(-1, 1, 0)))
-	_expect(detached == [Vector3i(-2, 1, 0)],
+	robot.destroy_module(robot.find_module_at(M.cell(Vector3i(-1, 1, 0))))
+	_expect(detached == [M.origin(Vector3i(-2, 1, 0), Vector3i(-1, 0, 0))],
 		"destroying the left rail detaches exactly the cannon it holds (%s)" % [detached])
 	_expect(robot.get_modules().size() == before - 2 and robot.alive,
 		"the robot keeps the other %d modules and stays alive" % (before - 2))
@@ -98,15 +100,15 @@ func _check_destroying_a_module_detaches_exactly_the_cut_off_modules() -> void:
 	_expect(travelled > 0.5, "the debris is a physics body that moves on its own (%.2f m in 30 ticks)" % travelled)
 	# A module whose loss cuts nothing off detaches nothing.
 	detached.clear()
-	robot.destroy_module(robot.find_module_at(Vector3i(2, 1, 0)))
+	robot.destroy_module(robot.find_module_at(M.cell(Vector3i(1, 1, 0))))
 	_expect(detached.is_empty(), "destroying an end module detaches nothing else")
 	_free_all([robot] + debris_bodies)
 
 
 func _check_damage_below_health_keeps_the_cube() -> void:
 	var robot := _spawn_robot(load(DUMMY_DESIGN), Vector3.ZERO)
-	var armor := robot.find_module_at(Vector3i(0, 2, 0))
-	var cube := armor.cube_at(Vector3i(0, 2, 0))
+	var armor := robot.find_module_at(M.cell(Vector3i(0, 2, 0)))
+	var cube := armor.cube_at(M.cell(Vector3i(0, 2, 0)))
 	robot.damage_cube(armor, cube, armor.type.cube_health - 1.0)
 	_expect(armor.cubes.has(cube) and is_equal_approx(cube.health, 1.0) and armor.state() == RobotModule.State.INTACT,
 		"damage below a cube's health keeps it, with the health reduced")
@@ -117,14 +119,15 @@ func _check_damage_below_health_keeps_the_cube() -> void:
 func _check_projectile_damages_the_cube_it_hits() -> void:
 	var robot := _spawn_robot(load(DUMMY_DESIGN), Vector3.ZERO)
 	await _physics_frames(2)
-	var front := robot.find_module_at(Vector3i(0, 1, -1))
-	var muzzle := front.cube_at(Vector3i(0, 1, -2))
+	var front := robot.find_module_at(M.cell(Vector3i(0, 1, -1)))
+	var muzzle := front.cube_at(front.muzzle_cell())
 	var target := robot.to_global(RobotModule.cell_center(muzzle.cell))
 	var from := target + Vector3(0, 0, -8)
 	var others_before := _total_health(robot) - muzzle.health
-	_projectiles.spawn(from, from.direction_to(target) * 70.0, Layers.PLAYER_SHOTS, 7.0)
+	# Less than the cube's health, so nothing carries on to the next cube.
+	_projectiles.spawn(from, from.direction_to(target) * 70.0, Layers.PLAYER_SHOTS, 2.0)
 	await _physics_frames(10)
-	_expect(is_equal_approx(muzzle.health, front.type.cube_health - 7.0)
+	_expect(is_equal_approx(muzzle.health, front.type.cube_health - 2.0)
 			and is_equal_approx(_total_health(robot) - muzzle.health, others_before),
 		"a projectile damages only the cube it hits (front cannon muzzle %.1f of %.1f)" % [muzzle.health, front.type.cube_health])
 	robot.free()
@@ -154,7 +157,7 @@ func _check_arc_geometry() -> void:
 
 func _check_weapon_fires_only_inside_its_arc() -> void:
 	var design := RobotDesign.new()
-	design.add_module(&"core", Vector3i(0, 0, 0)).add_module(&"cannon", Vector3i(0, 0, -1))
+	design.add_module(&"core", M.origin(Vector3i(0, 0, 0))).add_module(&"cannon", M.origin(Vector3i(0, 0, -1)))
 	var robot := _spawn_robot(design, Vector3.ZERO)
 	# Turn the robot, so the check also covers the change to robot space.
 	robot.rotation.y = deg_to_rad(90.0)
@@ -186,7 +189,7 @@ func _check_dummy_stops_firing_into_a_lost_weapons_arc() -> void:
 	target.global_position = Vector3(0, 0, -15) # in front of the dummy
 	await _physics_frames(20)
 	var in_front := dummy.shots_fired
-	dummy.destroy_module(dummy.find_module_at(Vector3i(0, 1, -1)))
+	dummy.destroy_module(dummy.find_module_at(M.cell(Vector3i(0, 1, -1))))
 	var after_loss := dummy.shots_fired
 	await _physics_frames(30)
 	var in_front_after := dummy.shots_fired - after_loss
@@ -205,7 +208,7 @@ func _check_lost_legs_slow_the_robot() -> void:
 	var robot := _spawn_robot(load(PLAYER_DESIGN), Vector3(0, 0.05, 20))
 	var full_mobility := robot.get_mobility()
 	var full_speed := await _speed_after_driving(robot)
-	robot.destroy_module(robot.find_module_at(Vector3i(-1, 0, 0)))
+	robot.destroy_module(robot.find_module_at(M.cell(Vector3i(-1, 0, 0))))
 	var reduced_mobility := robot.get_mobility()
 	var reduced_speed := await _speed_after_driving(robot)
 	_expect(is_equal_approx(full_mobility, 1.0) and reduced_mobility < 0.9,

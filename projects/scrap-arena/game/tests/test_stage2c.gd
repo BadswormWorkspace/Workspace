@@ -69,7 +69,7 @@ func _check_catalog_and_designs() -> void:
 	var expected := ["track", "hull", "turret_ring", "waist", "heavy_cannon", "strider_leg", "torso", "head"]
 	var missing := expected.filter(func(id: String) -> bool: return not ids.has(id))
 	_expect(missing.is_empty(), "the catalog loads the new module types from data (missing %s)" % [missing])
-	for case in [[STRIDER_DESIGN, &"waist", 4], [TANK_DESIGN, &"turret_ring", 4]]:
+	for case in [[STRIDER_DESIGN, &"waist", 4], [TANK_DESIGN, &"turret_ring", 2]]:
 		var design: RobotDesign = load(case[0])
 		var robot := _spawn_robot(design, Vector3(40, 0, 40))
 		var joint := robot.get_joints()[0] if robot.get_joints().size() == 1 else null
@@ -145,16 +145,24 @@ func _check_hits_follow_the_turret() -> void:
 		tank.aim_joints_at(right, TICK)
 	await _physics_frames(2)
 	var cannon := tank.get_weapons()[0]
-	var muzzle := cannon.cube_at(Vector3i(0, 2, -2))
-	var turned_center := Vector3(2, 2.5, 0)
-	_expect(muzzle.collider.position.is_equal_approx(turned_center),
-		"the turret's cubes move with it (muzzle collider at %s)" % muzzle.collider.position)
+	var muzzle := cannon.cube_at(cannon.muzzle_cell())
+	# The muzzle cube sits at (0.25, 2.25, -4.25); turned a quarter right
+	# about the ring's middle, it comes to (4.25, 2.25, 0.25).
+	var turned_center := Vector3(4.25, 2.25, 0.25)
 	var target := tank.to_global(turned_center)
+	var query := PhysicsPointQueryParameters3D.new()
+	query.position = target
+	query.collision_mask = Layers.ENEMIES
+	var touching := tank.get_world_3d().direct_space_state.intersect_point(query)
+	var found := tank.find_cube_at_point(turned_center)
+	_expect(touching.size() == 1 and touching[0]["collider"] == tank and not found.is_empty() and found[1] == muzzle,
+		"the turret's cubes move with it: the muzzle cube and a collider are where it has turned them")
 	var from := target + Vector3(8, 0, 0)
 	var others_before := _total_health(tank) - muzzle.health
-	_projectiles.spawn(from, from.direction_to(target) * 70.0, Layers.PLAYER_SHOTS, 7.0)
+	# Less than the cube's health, so nothing carries on to the next cube.
+	_projectiles.spawn(from, from.direction_to(target) * 70.0, Layers.PLAYER_SHOTS, 2.0)
 	await _physics_frames(10)
-	_expect(is_equal_approx(muzzle.health, cannon.type.cube_health - 7.0)
+	_expect(is_equal_approx(muzzle.health, cannon.type.cube_health - 2.0)
 			and is_equal_approx(_total_health(tank) - muzzle.health, others_before),
 		"a shot hits the cube where the turret has turned it, and only that cube (%.1f of %.1f)" % [
 			muzzle.health, cannon.type.cube_health])
@@ -164,7 +172,7 @@ func _check_hits_follow_the_turret() -> void:
 
 
 func _check_destroying_a_joint_drops_what_it_carries() -> void:
-	for case in [[TANK_DESIGN, ["armor", "armor", "frame", "heavy_cannon"]],
+	for case in [[TANK_DESIGN, ["heavy_cannon", "turret"]],
 			[STRIDER_DESIGN, ["cannon", "cannon", "head", "torso"]]]:
 		var robot := _spawn_robot(load(case[0]), Vector3.ZERO)
 		await _physics_frames(1)
@@ -267,7 +275,7 @@ func _check_strider_keeps_its_torso_on_the_crosshair() -> void:
 	var hull := rad_to_deg(strider.rotation.y)
 	var torso_world := rad_to_deg(wrapf(strider.rotation.y + waist.yaw, -PI, PI))
 	# The crosshair point, seen from the waist: the camera sits off to one side.
-	var to_aim := arena.camera_rig.get_aim_point([strider.get_rid()]) - strider.to_global(RobotModule.cell_center(waist.origin))
+	var to_aim := arena.camera_rig.get_aim_point([strider.get_rid()]) - strider.to_global(waist.footprint_center())
 	var aim_yaw := rad_to_deg(atan2(-to_aim.x, -to_aim.z))
 	Input.action_release(InputActions.MOVE_RIGHT)
 	_expect(absf(hull + 90.0) < 5.0 and absf(angle_difference(deg_to_rad(torso_world), deg_to_rad(aim_yaw))) < deg_to_rad(3.0),
@@ -307,7 +315,7 @@ func _check_keys_choose_the_design() -> void:
 		heights[one.player.design.display_name] = one.camera_rig.pivot_height
 		one.free()
 		await _physics_frames(1)
-	_expect(heights == {"Starter": 3.0, "Strider": 6.0, "Tank": 4.0},
+	_expect(heights == {"Starter": 3.0, "Strider": 6.0, "Tank": 3.0},
 		"the camera rises to see over taller robots (%s)" % [heights])
 	Arena.player_design_path = STARTER_DESIGN
 

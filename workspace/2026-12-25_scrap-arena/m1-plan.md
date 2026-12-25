@@ -5,17 +5,17 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes)
-and 2c (a robot and a tank) are built and wait for the owner's play test.
-Stage 3 is next.
+**Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes),
+2c (a robot and a tank) and 2d (smaller cubes and a detailed tank) are built
+and wait for the owner's play test; stage 3 follows.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
 `projects/scrap-arena/game/` with Jolt active, the stage 1 arena, and robots
 built from modules of several cubes with a target dummy (stages 2 and 2b), and
 three designs to drive: the starter, a humanoid robot and a tank (stage 2c).
-**Missing:** the collapsing building, enemies, salvage, the workshop and the
-complete run.
+**Missing:** the 0.5 m cubes and the detailed tank, the collapsing building,
+enemies, salvage, the workshop and the complete run.
 
 ## Stages
 
@@ -136,6 +136,38 @@ Added at the owner's request (specification, decision log).
   often, and losing your core stops the game until you restart. **Rest of the
   owner play test pending.**
 
+### 2d. Smaller cubes and a detailed tank
+
+Added at the owner's request (specification, decision log).
+
+- **Output:** cubes of 0.5 m. The starter, the dummy and the humanoid robot are
+  converted with the same shapes; damage left over once a cube is destroyed
+  carries on along the shot's path, and a destroyed cube's piece flies off as a
+  fragment that disappears after a few seconds. A tank of nine modules built in
+  Blender by script, in a clean industrial style: an editable `.blend` source,
+  one model per module cut into one piece per cube, and module types whose
+  cubes follow the model. Modules with a model draw it instead of boxes.
+- **Check:** automated tests confirm that the converted robots have the same
+  shape, eight cubes for each old one; that destroying a module takes about as
+  many shots as before; that leftover damage reaches the next cube along the
+  path and stops when it runs out; that every tank cube has its piece of model
+  and every piece its cube; that the tank still turns its turret, steers and
+  drops its turret with the ring; and that the earlier checks still pass, with
+  their numbers updated for the new cube. Frame time with the tank and the
+  dummy is measured; if moving robots with hundreds of colliders costs too
+  much, robots get a simple body for moving and keep the cubes for hits. Native
+  captures show the tank whole and damaged. In the game, the owner drives the
+  tank and shoots pieces off the dummy.
+- **Result:** built. The new checks pass, and so do the checks of stages 1, 2,
+  2b and 2c; the tank is 348 cubes in nine modules, each cube with its piece of
+  the model. Leftover damage digs a hole around the hit rather than following
+  the shot's line, a change the owner accepted. A rendering rework, one mesh
+  per module and box colliders, keeps the frame time at that of stage 2c,
+  measured side by side on the same machine; robots needed no separate body
+  for moving. Captures,
+  frame time and an agent playthrough are in
+  `projects/scrap-arena/evidence/stage-2d.md`. **Owner play test pending.**
+
 ### 3. Collapsing building
 
 - **Output:** a building made of pillars, floors and walls. Each piece knows what
@@ -185,8 +217,8 @@ Added at the owner's request (specification, decision log).
 
 ## Dependencies
 
-0 → 1 → 2 → 2b → 2c. Stages 3 and 4 both need stage 2c and are independent of
-each other. Stage 5 needs 2c and 4, stage 6 needs 4 and 5, and stage 7 comes
+0 → 1 → 2 → 2b → 2c → 2d. Stages 3 and 4 both need stage 2d and are
+independent of each other. Stage 5 needs 2d and 4, stage 6 needs 4 and 5, and stage 7 comes
 last. The
 collapse comes early on purpose, because it is the largest technical risk.
 

@@ -179,14 +179,15 @@ func _run_dummy_scenario() -> void:
 	arena.camera_rig.pitch = deg_to_rad(-12.0)
 	for i in 30:
 		await get_tree().physics_frame
-	var link := arena.dummy.find_module_at(Vector3i(-1, 1, 0))
+	var link := arena.dummy.find_module_at(Vector3i(-2, 2, 0))
 	arena.dummy.destroy_module(link)
-	# One cube off the armour plate (working) and the muzzle off the front
-	# cannon (damaged). Few shots, so the core survives them.
-	var armor := arena.dummy.find_module_at(Vector3i(0, 2, 0))
-	arena.dummy.damage_cube(armor, armor.cube_at(Vector3i(0, 3, -1)), 1000.0)
-	var front := arena.dummy.find_module_at(Vector3i(0, 1, -1))
-	arena.dummy.damage_cube(front, front.cube_at(Vector3i(0, 1, -2)), 1000.0)
+	# The top front quarter off the armour plate (working) and the barrel's
+	# front half off the front cannon (damaged). Few shots, so the core
+	# survives them.
+	var armor := arena.dummy.find_module_at(Vector3i(0, 4, 0))
+	_shoot_off(armor, func(cell: Vector3i) -> bool: return cell.y >= 6 and cell.z <= -2)
+	var front := arena.dummy.find_module_at(Vector3i(0, 2, -2))
+	_shoot_off(front, func(cell: Vector3i) -> bool: return cell.z <= -4)
 	for shot in 3:
 		arena.player.fire_once()
 		for i in 5:
@@ -217,3 +218,10 @@ static func _mean(values: PackedFloat64Array) -> float:
 	for value in values:
 		total += value
 	return total / values.size()
+
+
+## Destroys the cubes of a dummy's module whose cells match.
+func _shoot_off(module: RobotModule, matches: Callable) -> void:
+	for cube in module.cubes.duplicate():
+		if matches.call(cube.cell):
+			arena.dummy.damage_cube(module, cube, cube.health)

@@ -11,7 +11,7 @@ extends RefCounted
 
 enum State { INTACT, WORKING, DAMAGED, DESTROYED }
 
-const CELL_SIZE := 1.0
+const CELL_SIZE := 0.5
 const UP := Vector3i(0, 1, 0)
 const DOWN := Vector3i(0, -1, 0)
 ## How far past its cube a weapon's barrel reaches; shots start there.
@@ -21,12 +21,17 @@ const MUZZLE_REACH := 0.45
 ## One cube of a module.
 class Cube:
 	var cell: Vector3i
+	## The cube's cell in module space, where a model names its piece.
+	var offset: Vector3i
 	var health: float
-	var mesh: MeshInstance3D
-	var collider: CollisionShape3D
-	var material: StandardMaterial3D
-	## Where the mesh sits from the cell centre, to leave gaps to other modules.
-	var mesh_offset := Vector3.ZERO
+	## Its number in the module's mesh (see ModuleView).
+	var index := 0
+	## The colour its material is multiplied by: for a box, its colour.
+	var color := Color.WHITE
+	## For a cube drawn as a box: its size and where it sits from the cell
+	## centre, leaving gaps to other modules.
+	var box_size := Vector3.ONE * CELL_SIZE
+	var box_offset := Vector3.ZERO
 
 
 var type: ModuleType
@@ -42,6 +47,8 @@ var cubes: Array[Cube] = []
 var cooldown := 0.0
 ## The rotating joint this module is mounted on, or null on the hull.
 var mount: RobotModule
+## Its mesh and colliders while it is part of a robot.
+var view: ModuleView
 ## For a rotating joint: how far it has turned what it carries, in radians,
 ## counter-clockwise seen from above.
 var yaw := 0.0
@@ -55,6 +62,7 @@ func _init(module_type: ModuleType, at_cell: Vector3i, facing_dir := Vector3i(0,
 	for offset in module_type.cubes:
 		var cube := Cube.new()
 		cube.cell = at_cell + Vector3i((basis * Vector3(offset)).round())
+		cube.offset = offset
 		cube.health = module_type.cube_health
 		footprint.append(cube.cell)
 		cubes.append(cube)
@@ -119,17 +127,34 @@ func pose() -> Transform3D:
 
 
 ## For a rotating joint: the turn it applies to what it carries, about the
-## vertical axis through its first cube.
+## vertical axis through the middle of the joint.
 func joint_transform() -> Transform3D:
-	var pivot := cell_center(origin)
+	var pivot := footprint_center()
 	var turn := Basis(Vector3.UP, yaw)
 	return Transform3D(turn, pivot - turn * pivot)
 
 
-## Centre of a cell in robot space; the robot's origin is the floor level under
-## cell (0, 0, 0).
+## The middle of the box around every cell the module was built with, in robot
+## space and in its design pose.
+func footprint_center() -> Vector3:
+	var low := Vector3(footprint[0])
+	var high := low
+	for cell in footprint:
+		low = low.min(Vector3(cell))
+		high = high.max(Vector3(cell))
+	return cell_center(Vector3i.ZERO) + (low + high) * 0.5 * CELL_SIZE
+
+
+## Centre of a cell in robot space. The robot's origin is on the floor, at the
+## corner shared by cells (0, 0, 0), (-1, 0, 0), (0, 0, -1) and (-1, 0, -1), so a
+## design an even number of cells wide is centred on it.
 static func cell_center(cell: Vector3i) -> Vector3:
-	return Vector3(cell) * CELL_SIZE + Vector3(0.0, CELL_SIZE * 0.5, 0.0)
+	return (Vector3(cell) + Vector3.ONE * 0.5) * CELL_SIZE
+
+
+## The cell holding a point in robot space.
+static func cell_at(point: Vector3) -> Vector3i:
+	return Vector3i((point / CELL_SIZE).floor())
 
 
 ## The robot-space cell of the cube shots leave from.
@@ -137,16 +162,19 @@ func muzzle_cell() -> Vector3i:
 	return origin + Vector3i((facing_basis(facing) * Vector3(type.muzzle_cube)).round())
 
 
-## Where a weapon's shots start, in robot space. When the muzzle cube is gone,
-## shots leave from the standing cube furthest along the facing.
+## Where a weapon's shots start, in robot space: past the muzzle cube, moved by
+## the type's muzzle offset onto the barrel's axis. When the muzzle cube is
+## gone, shots leave from the standing cube furthest along the facing.
 func muzzle_local() -> Vector3:
 	var cell := muzzle_cell()
+	var offset := facing_basis(facing) * type.muzzle_offset
 	if cube_at(cell) == null and not cubes.is_empty():
+		offset = Vector3.ZERO
 		cell = cubes[0].cell
 		for cube in cubes:
 			if Vector3(cube.cell - cell).dot(Vector3(facing)) > 0.0:
 				cell = cube.cell
-	return cell_center(cell) + Vector3(facing) * (CELL_SIZE * 0.5 + MUZZLE_REACH)
+	return cell_center(cell) + offset + Vector3(facing) * (CELL_SIZE * 0.5 + MUZZLE_REACH)
 
 
 ## True when the given robot-space direction can attach to a neighbour.

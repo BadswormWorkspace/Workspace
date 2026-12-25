@@ -5,13 +5,12 @@
 [resource]
 script = ExtResource("1_design")
 display_name = "Starter"
-tint = Color(1, 1, 1, 1)
 modules = Array[Dictionary]([
-{"type": &"leg", "cell": Vector3i(-1, 0, 0), "facing": Vector3i(0, 0, -1)},
-{"type": &"leg", "cell": Vector3i(1, 0, 0), "facing": Vector3i(0, 0, -1)},
-{"type": &"frame", "cell": Vector3i(0, 0, 0), "facing": Vector3i(0, 0, -1)},
-{"type": &"core", "cell": Vector3i(0, 1, 1), "facing": Vector3i(0, 0, -1)},
-{"type": &"armor", "cell": Vector3i(0, 1, 0), "facing": Vector3i(0, 0, -1)},
-{"type": &"cannon", "cell": Vector3i(-1, 1, 0), "facing": Vector3i(0, 0, -1)},
-{"type": &"cannon", "cell": Vector3i(1, 1, 0), "facing": Vector3i(0, 0, -1)}
+{"type": &"leg", "cell": Vector3i(-3, 0, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"leg", "cell": Vector3i(1, 0, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"frame", "cell": Vector3i(-1, 0, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"core", "cell": Vector3i(-1, 2, 1), "facing": Vector3i(0, 0, -1)},
+{"type": &"armor", "cell": Vector3i(-1, 2, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"cannon", "cell": Vector3i(-3, 2, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"cannon", "cell": Vector3i(1, 2, -1), "facing": Vector3i(0, 0, -1)}
 ])

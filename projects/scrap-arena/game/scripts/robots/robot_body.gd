@@ -2,7 +2,8 @@ class_name RobotBody
 extends CharacterBody3D
 
 ## A robot built from a RobotDesign. Every cube of every module has its own
-## collider and health. A hit damages the cube it strikes; the module's state
+## health; each module is one mesh with a few box colliders (see ModuleView).
+## A hit damages the cube it strikes; the module's state
 ## follows its cubes left (see RobotModule). A destroyed module's remaining
 ## cubes fall as scrap, and every module no longer linked to the core comes off
 ## as Debris. Losing the core destroys the robot. Modules mounted on a rotating
@@ -22,9 +23,13 @@ const WORN := Color(0.12, 0.1, 0.09)
 const DAMAGED_BRIGHTNESS := 0.55
 ## How far a hit point is pushed along the shot to find the cube it entered.
 const HIT_PROBE := 0.05
-## Gap left on each side of a cube that faces another module, so modules read
-## as separate pieces.
-const MODULE_GAP := 0.04
+## Leftover damage goes to the standing cubes nearest the hit, measuring
+## distance along the shot at this share, so a hole is twice as deep as wide.
+const DEPTH_WEIGHT := 0.5
+## How far from the hit, so measured, leftover damage can reach.
+const HOLE_REACH := 1.5
+## Speed at which a destroyed cube's fragment leaves along the shot.
+const FRAGMENT_SPEED := 3.0
 
 @export var design: RobotDesign
 
@@ -35,6 +40,7 @@ var alive := true
 var shots_fired := 0
 
 var _modules: Array[RobotModule] = []
+var _module_at_cell := {}
 var _core: RobotModule
 var _mobility := 0.0
 # From the strongest locomotion module; kept when the last one is lost.
@@ -76,6 +82,8 @@ func build(robot_design: RobotDesign) -> void:
 		if entry.has("mount"):
 			mounts[module] = entry["mount"]
 		_modules.append(module)
+		for cell in module.footprint:
+			_module_at_cell[cell] = module
 		if type.is_core() and _core == null:
 			_core = module
 	for module: RobotModule in mounts:
@@ -93,9 +101,9 @@ func build(robot_design: RobotDesign) -> void:
 	for group: Array[RobotModule] in _loose_groups():
 		push_warning("%s: %d modules of '%s' are not linked to the core" % [name, group.size(), robot_design.display_name])
 		for module in group:
-			_modules.erase(module)
-			for cube in module.cubes:
-				_free_cube_nodes(cube)
+			_forget(module)
+			module.view.free_nodes()
+			module.view = null
 	_update_mobility()
 
 
@@ -159,20 +167,31 @@ func get_center_global() -> Vector3:
 	return to_global(get_bounds().get_center())
 
 
-## The centre of the core cube in world space, where an enemy aims; the middle
-## of the robot when it has no core.
+## Where an enemy aims, in world space: the centre of the standing core cube
+## nearest the middle of the core, so the line of fire crosses cubes rather
+## than the seams between them; the middle of the robot when it has no core.
 func get_core_global() -> Vector3:
 	if _core == null or _core.cubes.is_empty():
 		return get_center_global()
-	return to_global(_core.pose() * RobotModule.cell_center(_core.cubes[0].cell))
+	var middle := _core.footprint_center()
+	var best := RobotModule.cell_center(_core.cubes[0].cell)
+	for cube in _core.cubes:
+		var center := RobotModule.cell_center(cube.cell)
+		if center.distance_squared_to(middle) < best.distance_squared_to(middle) - 0.0001:
+			best = center
+	return to_global(_core.pose() * best)
 
 
 ## The module whose footprint holds the cell, standing cube or not.
 func find_module_at(cell: Vector3i) -> RobotModule:
-	for module in _modules:
-		if module.footprint.has(cell):
-			return module
-	return null
+	return _module_at_cell.get(cell)
+
+
+func _forget(module: RobotModule) -> void:
+	_modules.erase(module)
+	for cell in module.footprint:
+		if _module_at_cell.get(cell) == module:
+			_module_at_cell.erase(cell)
 
 
 ## How many modules are in each state, as {State: count}.
@@ -183,12 +202,54 @@ func count_states() -> Dictionary:
 	return counts
 
 
-## Called by the projectile system. The cube is found from where the shot
-## entered, which stays right even when a cube was removed earlier this tick.
+## Called by the projectile system. The shot damages the cube it enters, found
+## from where it entered, which stays right even when a cube was removed
+## earlier this tick. Damage left over once that cube is destroyed goes on to
+## the standing cubes nearest the hit, deeper along the shot sooner than to the
+## sides, until it runs out: a strong shot digs a hole, a weak one a dent.
 func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
-	var found := find_cube_at_point(to_local(hit_position + velocity.normalized() * HIT_PROBE))
+	var direction := (global_basis.inverse() * velocity).normalized()
+	var entry := to_local(hit_position) + direction * HIT_PROBE
+	var left := damage
+	var found := find_cube_at_point(entry)
 	if not found.is_empty():
-		damage_cube(found[0], found[1], damage)
+		left -= _deal(found[0], found[1], left, velocity)
+	if left <= 0.0 or not alive:
+		return
+	for target: Array in _cubes_near(entry, direction):
+		var module: RobotModule = target[1]
+		var cube: RobotModule.Cube = target[2]
+		if not alive or left <= 0.0:
+			return
+		if _modules.has(module) and module.cubes.has(cube):
+			left -= _deal(module, cube, left, velocity)
+
+
+## Damages a cube and returns how much of the damage it took.
+func _deal(module: RobotModule, cube: RobotModule.Cube, amount: float, push: Vector3) -> float:
+	var taken := minf(amount, cube.health)
+	damage_cube(module, cube, amount, push)
+	return taken
+
+
+## The standing cubes within reach of a hit, nearest first, as
+## [distance, module, cube], with distance along the shot counted at
+## DEPTH_WEIGHT and nothing behind the surface.
+func _cubes_near(entry: Vector3, direction: Vector3) -> Array:
+	var near := []
+	for module in _modules:
+		var pose := module.pose()
+		for cube in module.cubes:
+			var offset := pose * RobotModule.cell_center(cube.cell) - entry
+			var along := offset.dot(direction)
+			if along < -RobotModule.CELL_SIZE * 0.5:
+				continue
+			var across := offset - direction * along
+			var distance := sqrt(across.length_squared() + pow(along * DEPTH_WEIGHT, 2.0))
+			if distance <= HOLE_REACH:
+				near.append([distance, module, cube])
+	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	return near
 
 
 ## The standing cube at a robot-space point, as [module, cube], or an empty
@@ -201,8 +262,7 @@ func find_cube_at_point(local: Vector3) -> Array:
 	parts.append_array(get_joints())
 	for joint: RobotModule in parts:
 		var point := local if joint == null else joint.joint_transform().affine_inverse() * local
-		var cell := Vector3i(floori(point.x / RobotModule.CELL_SIZE + 0.5), floori(point.y / RobotModule.CELL_SIZE),
-			floori(point.z / RobotModule.CELL_SIZE + 0.5))
+		var cell := RobotModule.cell_at(point)
 		var module := find_module_at(cell)
 		if module == null or module.mount != joint:
 			continue
@@ -214,7 +274,9 @@ func find_cube_at_point(local: Vector3) -> Array:
 	return found
 
 
-func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float) -> void:
+## Takes health from one cube. A cube left with none breaks off as a fragment,
+## pushed along the given direction, such as a shot's velocity.
+func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float, push := Vector3.ZERO) -> void:
 	if not alive or not _modules.has(module) or not module.cubes.has(cube) or amount <= 0.0:
 		return
 	cube.health -= amount
@@ -223,18 +285,18 @@ func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float) -> 
 		return
 	var before := module.state()
 	module.cubes.erase(cube)
-	_free_cube_nodes(cube)
+	_break_off(module, cube, push)
+	module.view.rebuild_colliders(self)
 	var after := module.state()
 	if after == before:
-		_fit_cubes(module)
 		return
 	module_state_changed.emit(module, after)
 	if after == RobotModule.State.DESTROYED:
 		_destroy_module(module)
 		return
-	_fit_cubes(module)
 	for remaining in module.cubes:
-		_paint(module, remaining)
+		_paint(module, remaining, false)
+	module.view.upload()
 	_update_mobility()
 
 
@@ -274,7 +336,7 @@ func aim_joints_at(point: Vector3, delta: float) -> void:
 	if not alive:
 		return
 	for joint in get_joints():
-		var to_point := global_basis.inverse() * (point - to_global(RobotModule.cell_center(joint.origin)))
+		var to_point := global_basis.inverse() * (point - to_global(joint.footprint_center()))
 		if Vector2(to_point.x, to_point.z).length_squared() < 0.01:
 			continue
 		var want := atan2(-to_point.x, -to_point.z)
@@ -288,8 +350,7 @@ func aim_joints_at(point: Vector3, delta: float) -> void:
 			joint.yaw = turned
 			for module in _modules:
 				if module.mount == joint:
-					for cube in module.cubes:
-						_place_cube(module, cube)
+					module.view.place()
 
 
 ## The yaw a limited joint should head for. A point outside its limits sends it
@@ -321,76 +382,63 @@ func drive(wish: Vector3, delta: float) -> void:
 
 
 func _create_nodes(module: RobotModule) -> void:
+	module.view = ModuleView.new(module, self, model_pieces(module.type))
 	for cube in module.cubes:
-		cube.material = Graybox.make_material(Color.WHITE)
-		cube.mesh = Graybox.box_mesh_instance(Vector3.ONE * RobotModule.CELL_SIZE, cube.material)
-		cube.mesh.name = "%s_%d_%d_%d" % [module.type.id, cube.cell.x, cube.cell.y, cube.cell.z]
-		add_child(cube.mesh)
-		cube.collider = Graybox.box_collider(Vector3.ONE * RobotModule.CELL_SIZE)
-		add_child(cube.collider)
-		_paint(module, cube)
-	_fit_cubes(module)
-	var muzzle := module.cube_at(module.muzzle_cell()) if module.type.is_weapon() else null
-	if muzzle:
-		# A barrel tip along the facing, so the firing direction is visible.
-		var along := Vector3(module.facing).abs()
-		var tip := Graybox.box_mesh_instance(Vector3.ONE * 0.25 + along * 0.25, muzzle.material)
-		tip.name = "BarrelTip"
-		tip.position = Vector3(module.facing) * 0.7
-		muzzle.mesh.add_child(tip)
+		_paint(module, cube, false)
+	module.view.upload()
 
 
-## Sizes each cube's mesh so that cubes of one module touch and a small gap
-## separates them from other modules and from lost cubes.
-func _fit_cubes(module: RobotModule) -> void:
-	for cube in module.cubes:
-		var low := Vector3.ONE * (RobotModule.CELL_SIZE * 0.5 - MODULE_GAP)
-		var high := low
-		for axis in 3:
-			var step := Vector3i.ZERO
-			step[axis] = 1
-			if module.cube_at(cube.cell + step):
-				high[axis] = RobotModule.CELL_SIZE * 0.5
-			if module.cube_at(cube.cell - step):
-				low[axis] = RobotModule.CELL_SIZE * 0.5
-		(cube.mesh.mesh as BoxMesh).size = low + high
-		cube.mesh_offset = (high - low) * 0.5
-		_place_cube(module, cube)
+## The meshes of a type's model, by the module-space cell they belong to.
+static var _pieces_by_type := {}
 
 
-## Puts a cube's mesh and collider where its module's joint has turned it.
-func _place_cube(module: RobotModule, cube: RobotModule.Cube) -> void:
-	var pose := module.pose()
-	var center := RobotModule.cell_center(cube.cell)
-	cube.mesh.transform = pose * Transform3D(Basis.IDENTITY, center + cube.mesh_offset)
-	cube.collider.transform = pose * Transform3D(Basis.IDENTITY, center)
+static func model_pieces(type: ModuleType) -> Dictionary:
+	if type.model == null:
+		return {}
+	if _pieces_by_type.has(type.model):
+		return _pieces_by_type[type.model]
+	var pieces := {}
+	var scene := type.model.instantiate()
+	for node in scene.find_children("cell_*", "MeshInstance3D", true, false):
+		var parts := String(node.name).split("_")
+		if parts.size() == 4:
+			pieces[Vector3i(parts[1].to_int(), parts[2].to_int(), parts[3].to_int())] = (node as MeshInstance3D).mesh
+	scene.free()
+	_pieces_by_type[type.model] = pieces
+	return pieces
 
 
-## Colours a cube from its module's type and state and its own health.
-func _paint(module: RobotModule, cube: RobotModule.Cube) -> void:
-	var base := module.type.color * (design.tint if design else Color.WHITE)
+## Colours a cube from its module's type and state and its own health. A box
+## takes its module's colour; a piece of a model keeps its own and is darkened.
+func _paint(module: RobotModule, cube: RobotModule.Cube, upload := true) -> void:
+	var tint := design.tint if design else Color.WHITE
+	var base := tint if module.view.has_piece(cube) else module.type.color * tint
 	var color := base.lerp(WORN, (1.0 - clampf(cube.health / module.type.cube_health, 0.0, 1.0)) * 0.7)
 	if module.state() == RobotModule.State.DAMAGED:
 		color = color * DAMAGED_BRIGHTNESS
 	color.a = 1.0
-	cube.material.albedo_color = color
+	module.view.set_color(cube, color, upload)
 
 
-## Takes a cube's nodes out now, so a second shot in the same tick cannot hit it.
-func _free_cube_nodes(cube: RobotModule.Cube) -> void:
-	for node: Node3D in [cube.collider, cube.mesh]:
-		if node and node.get_parent():
-			node.get_parent().remove_child(node)
-			node.queue_free()
-	cube.collider = null
-	cube.mesh = null
+## Hides a destroyed cube and sends a copy of it off as a fragment.
+func _break_off(module: RobotModule, cube: RobotModule.Cube, push: Vector3) -> void:
+	module.view.hide_cube(cube)
+	var mesh := module.view.cube_mesh(cube)
+	if get_parent() == null or mesh == null:
+		return
+	var push_velocity := push.normalized() * FRAGMENT_SPEED if not push.is_zero_approx() else Vector3.ZERO
+	CubeFragment.break_off(self, module.view.cube_transform(cube), mesh, push_velocity,
+		module.type.cube_mass)
 
 
 func _destroy_module(module: RobotModule) -> void:
-	if not module.cubes.is_empty():
-		_detach_cubes(module.cubes.duplicate(), [], module.cubes.size(), module.mass())
+	if module.cubes.is_empty():
+		module.view.free_nodes()
+		module.view = null
+	else:
+		_detach([module], [], module.cubes.size())
 		module.cubes.clear()
-	_modules.erase(module)
+	_forget(module)
 	module_destroyed.emit(module)
 	if module == _core:
 		_core = null
@@ -419,39 +467,41 @@ func _modules_at(indices: PackedInt32Array) -> Array[RobotModule]:
 
 
 func _detach_modules(group: Array[RobotModule]) -> void:
-	var cubes: Array[RobotModule.Cube] = []
 	var types: Array[ModuleType] = []
-	var mass := 0.0
 	for module in group:
-		_modules.erase(module)
+		_forget(module)
 		types.append(module.type)
-		cubes.append_array(module.cubes)
-		mass += module.mass()
-	var debris := _detach_cubes(cubes, types, 0, mass)
+	var debris := _detach(group, types, 0)
 	modules_detached.emit(debris, group)
 
 
-## Moves cubes from the robot to a new Debris body and pushes it away.
-func _detach_cubes(cubes: Array[RobotModule.Cube], types: Array[ModuleType], scrap: int, mass: float) -> Debris:
+## Moves modules' meshes and colliders from the robot to a new Debris body and
+## pushes it away.
+func _detach(group: Array[RobotModule], types: Array[ModuleType], scrap: int) -> Debris:
 	var debris := Debris.new()
 	debris.name = "Debris"
 	debris.collision_layer = Layers.PROPS
 	debris.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
 	debris.module_types = types
 	debris.scrap_cubes = scrap
-	debris.mass = maxf(mass, 1.0)
+	var mass := 0.0
 	var center := Vector3.ZERO
-	for cube in cubes:
-		center += cube.collider.position
+	var count := 0
+	for module in group:
+		mass += module.mass()
+		for cube in module.cubes:
+			center += module.pose() * RobotModule.cell_center(cube.cell)
+			count += 1
+	debris.mass = maxf(mass, 1.0)
 	get_parent().add_child(debris)
 	debris.global_transform = global_transform
-	for cube in cubes:
-		cube.mesh.reparent(debris, true)
-		cube.collider.reparent(debris, true)
+	for module in group:
+		module.view.move_to(debris)
+		module.view = null
 	debris.reset_physics_interpolation()
 	# Push the pieces away from the robot's middle, and a little up.
-	if not cubes.is_empty():
-		var outward := global_basis * (center / cubes.size() - Vector3(0.0, 1.0, 0.0))
+	if count > 0:
+		var outward := global_basis * (center / count - Vector3(0.0, 1.0, 0.0))
 		debris.linear_velocity = velocity + outward.normalized() * 2.0 + Vector3.UP * 2.0
 	return debris
 
@@ -465,6 +515,7 @@ func _destroy() -> void:
 	for group: Array[RobotModule] in groups:
 		_detach_modules(group)
 	_modules.clear()
+	_module_at_cell.clear()
 	_mobility = 0.0
 	collision_layer = 0
 	velocity = Vector3.ZERO

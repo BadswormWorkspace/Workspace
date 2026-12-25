@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="ModuleType" format=3]
 
+[ext_resource type="PackedScene" path="res://data/models/tank/heavy_cannon.glb" id="1_faex6"]
 [ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
 
 [resource]
@@ -7,12 +8,14 @@ script = ExtResource("1_module")
 id = &"heavy_cannon"
 display_name = "Heavy cannon"
 kind = 3
-cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, -1), Vector3i(0, 0, -2)])
-cube_health = 30.0
-cube_mass = 10.0
+cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 0, 3), Vector3i(0, 0, 4), Vector3i(0, 0, 5), Vector3i(1, 0, 0), Vector3i(1, 0, 1), Vector3i(1, 0, 2), Vector3i(1, 0, 3), Vector3i(1, 0, 4), Vector3i(1, 0, 5)])
+cube_health = 3.75
+cube_mass = 1.25
 color = Color(0.72, 0.24, 0.2, 1)
+model = ExtResource("1_faex6")
 blocked_faces = Array[Vector3i]([Vector3i(0, 0, -1)])
-muzzle_cube = Vector3i(0, 0, -2)
+muzzle_cube = Vector3i(1, 0, 0)
+muzzle_offset = Vector3(-0.25, 0, 0)
 fire_interval = 1.5
 projectile_speed = 90.0
 damage = 45.0

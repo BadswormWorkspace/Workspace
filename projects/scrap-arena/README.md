@@ -81,8 +81,14 @@ work under pressure.
   static debris.
 - Robots are built from **modules**. A module is several cubes, has one
   function and can be upgraded. Building and editing work on whole modules;
-  damage works on cubes. Module types are data, so the cubes of a module can
-  later become a realistic model with damage zones.
+  damage works on cubes. The cubes are 0.5 m. Module types are data, and a
+  module can carry a detailed model cut into one piece per cube: the cubes stay
+  as its damage zones.
+- A shot damages the cube it enters. Damage left over once that cube is
+  destroyed goes to the standing cubes nearest the hit, deeper along the shot
+  sooner than to the sides, so a strong shot digs a hole about twice as deep as
+  wide, possibly into the module behind. A destroyed cube's piece flies off
+  as a fragment and disappears after a few seconds.
 - A module's state follows the share of its cubes still standing. The
   thresholds are set per module type; 60% and 25% are the defaults.
 
@@ -167,7 +173,8 @@ Pinned version: Godot 4.8-stable (`4.8.stable.official.6b1d9928d`), standard
 build with GDScript. The project lives in `game/` and sets
 `physics/3d/physics_engine` to `"Jolt Physics"`. Physics interpolation is on, so
 the camera follows the robot smoothly above the 60 Hz physics rate. The
-evidence is in `evidence/`.
+evidence is in `evidence/`. Models are built by Python scripts in Blender; the
+scripts and their editable `.blend` scenes are in `art/`.
 
 Why:
 
@@ -326,3 +333,30 @@ re-verified.
   tracks into M1; wheels and melee stay out.
 - Built as stage 2c, before the collapsing building, because the joint and the
   tank steering change the module system.
+
+**2026-12-25, smaller cubes and a detailed tank (owner and agent)**
+
+- Owner: try a detailed model, built in Blender, and a smaller base cube.
+- Accepted proposals of the agent: the base cube becomes 0.5 m, so robots keep
+  their size and every 1 m cube becomes eight; damage left over once a cube is
+  destroyed carries on along the shot's path, so destroying a module takes
+  about as many shots as before; the existing robots are converted
+  automatically, with the same shapes.
+- The tank is rebuilt as nine modules: hull, core, two tracks, front glacis,
+  engine deck, turret ring, turret and heavy cannon, about 450 cubes, the exact
+  count set by the model. The core sits inside the hull.
+- Owner's choices on the model: the agent builds it with Python scripts in
+  Blender, in a clean industrial style, and the model is cut along the cubes so
+  that a destroyed cube's piece flies off.
+- Built as stage 2d, before the collapsing building, because it changes the
+  unit of damage again.
+
+**2026-12-25, leftover damage digs a hole (agent, accepted by the owner)**
+
+- While building stage 2d the agent changed where leftover damage goes: to the
+  standing cubes nearest the hit, distance along the shot counting half,
+  instead of along the shot's line. Along the line, leftover damage was lost
+  whenever the line left the robot, and repeated shots dug tunnels one cube
+  wide that later shots passed through. Destroying a module still takes about
+  as many shots as with 1 m cubes. The owner accepted the change.
+- The model set the tank's size at 348 cubes, not the estimated 450.

@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="PackedScene" path="res://data/models/tank/glacis.glb" id="1_eh1k4"]
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"glacis"
+display_name = "Glacis plate"
+cubes = Array[Vector3i]([Vector3i(0, 1, 1), Vector3i(1, 1, 1), Vector3i(2, 0, 0), Vector3i(2, 0, 1), Vector3i(2, 1, 1), Vector3i(3, 0, 0), Vector3i(3, 0, 1), Vector3i(3, 1, 1), Vector3i(4, 0, 0), Vector3i(4, 0, 1), Vector3i(4, 1, 1), Vector3i(5, 0, 0), Vector3i(5, 0, 1), Vector3i(5, 1, 1), Vector3i(6, 1, 1), Vector3i(7, 1, 1)])
+cube_health = 8.75
+cube_mass = 1.75
+color = Color(0.7, 0.71, 0.66, 1)
+model = ExtResource("1_eh1k4")
+damaged_threshold = 0.3

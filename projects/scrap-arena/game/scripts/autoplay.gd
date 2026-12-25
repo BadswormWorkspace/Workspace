@@ -51,17 +51,17 @@ func _session() -> void:
 	await _ticks(20)
 
 	# 2. Shoot the dummy's armour plate until it is no longer intact.
-	await _shoot_module(Vector3i(0, 2, 0), 300, RobotModule.State.WORKING)
+	await _shoot_module(Vector3i(0, 4, 0), 300, RobotModule.State.WORKING)
 	await _ticks(20)
 	await _capture("armor-working")
 
 	# 3. Shoot off the left cannon by destroying the rail that holds it.
-	await _shoot_module(Vector3i(-1, 1, 0), 600)
+	await _shoot_module(Vector3i(-2, 2, 0), 600)
 	await _ticks(40)
 	await _capture("left-cannon-off")
 
 	# 4. Shoot off the front cannon.
-	await _shoot_module(Vector3i(0, 1, -1), 300)
+	await _shoot_module(Vector3i(0, 2, -2), 300)
 	await _ticks(20)
 	await _capture("front-cannon-off")
 
@@ -86,7 +86,7 @@ func _session() -> void:
 
 	# 7. Destroy the core, through whatever modules are in the way.
 	var old_dummy := arena.dummy
-	await _shoot_module(Vector3i(0, 1, 0), 900)
+	await _shoot_module(Vector3i(0, 2, 0), 900)
 	await _ticks(30)
 	await _capture("dummy-destroyed")
 	_log("dummy alive after core fire: %s" % old_dummy.alive)
@@ -176,6 +176,8 @@ func _aim_at(point: Vector3) -> void:
 		deg_to_rad(rig.min_pitch_degrees), deg_to_rad(rig.max_pitch_degrees))
 
 
+## The middle of the dummy's 1 m block at a cell of the 1 m grid, which is
+## where its modules were drawn.
 func _dummy_point(cell: Vector3i) -> Vector3:
 	return arena.dummy.to_global(Vector3(cell) + Vector3(0.0, 0.5, 0.0))
 
