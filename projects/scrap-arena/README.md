@@ -1,0 +1,178 @@
+# Scrap Arena
+
+> Working title. It has not been checked for existing use; choose a final name
+> before any public material.
+
+Workspace card: `workspace/2026-12-25_scrap-arena/overview.md`.
+
+## Pitch
+
+A top-down roguelike action game about block-built robots. Each run generates
+a new world. You travel an overworld fighting in bullet-hell style, salvage
+random parts and bolt them onto your robot. Towns and enemies open instanced
+arenas where the environment is a weapon: knock out the pillars and the bridge
+lands on your opponent. Reach the final objective to win; lose your robot's
+core and the run ends.
+
+**Hook:** building and destroying are the same action. Robots and buildings are
+made of the same kind of pieces, and what you shoot off an enemy you can mount
+on yourself.
+
+## Player experience
+
+The target feeling is satisfaction: you built something functional out of
+whatever you found, and it carried you to your goal. The same feeling came up in
+every idea explored during the brainstorm: preparing something and watching it
+work under pressure.
+
+## Core loop
+
+1. Start a run. A new world is generated.
+2. Travel the overworld and fight enemies in bullet-hell combat.
+3. Salvage parts from what you destroy and mount them on your robot.
+4. Enter an instanced area (a town or an enemy) for a fight against the AI or a
+   challenge. Use the destructible environment against your opponents.
+5. Repeat until you reach the final objective (win) or your robot's core is
+   destroyed (loss).
+
+## Pillars
+
+- **Make it work with what you found.** Parts are random; the merit lies in
+  turning them into a functional robot. Placement on the frame matters: a gun
+  fires from the side where it is mounted.
+- **One destruction rule for robots and buildings.** Everything is made of
+  pieces with their own durability. A destroyed piece disappears. A building
+  piece that no longer rests on something connected to the ground falls. A robot
+  piece that is no longer connected to the core detaches.
+- **The arena is a weapon.** Falling pieces damage whatever is below them. A
+  bridge dropping on a robot is a consequence of the system, not a scripted
+  event.
+- **Readable bullet hell.** All projectiles travel on one horizontal plane, so
+  the screen reads like a 2D bullet hell even though the world is 3D.
+
+## Decided technical rules
+
+- 3D with large blocks and a top-down camera.
+- Combat happens on a horizontal plane; vertical motion is reserved for falling
+  pieces.
+- Building pieces (walls, floors, pillars) are larger than robot blocks, to limit
+  the number of physics bodies.
+- Structures are pre-divided into pieces. There is no fine fracture simulation.
+- A falling piece is a physics body only while it falls; once at rest it becomes
+  static debris.
+- Robot connectivity: after a block is destroyed, everything no longer connected
+  to the core detaches.
+- The robot is edited in 3D during a run. The first milestone uses a minimal
+  editor.
+- Single player first. Multiplayer is a later goal.
+
+## Out of scope for now
+
+- Overworld map and towns.
+- Procedural world generation.
+- Multiplayer, local or online.
+- Progression between runs.
+- Story.
+- Final art direction and audio.
+
+## First playable milestone: M1, one arena
+
+Goal: find out whether stripping and rebuilding robots in a destructible arena
+is fun, before building the world around it.
+
+Contents:
+
+- One instanced arena with a top-down camera.
+- A player robot assembled in a minimal editor from a few block types: core,
+  armor, propulsion and weapon.
+- Two or three enemy types, each with its own fire pattern.
+- At least one building that breaks piece by piece and can collapse partly or
+  fully.
+- Robots, the player's and the enemies', lose pieces and functions when hit.
+  Pieces detached from enemies can be picked up and mounted.
+- Win: destroy a larger enemy. Loss: your core is destroyed.
+
+Acceptance checks:
+
+- Shooting off an enemy's weapon stops that enemy firing from that side.
+- Destroying a building's supports makes the unsupported part fall, and a robot
+  under it takes damage.
+- A piece taken from an enemy can be mounted and works on the player's robot.
+- A run can end in a win and in a loss.
+- Frame time during a full building collapse is measured and recorded with the
+  machine and the scene. The target is set once the test scene exists.
+- Human check: the owner plays the arena and decides whether rebuilding during a
+  fight is fun. Passing agent checks does not settle this.
+
+## Engine: Godot 4
+
+Why:
+
+- MIT license, with no royalties or revenue share, which suits a commercial
+  release.
+- A top-down block style does not need a heavyweight renderer, and a light
+  engine reaches the first playable sooner.
+- Godot 4 integrates Jolt as a 3D physics option, which matters for falling
+  pieces. Verify its current status in the official documentation for the
+  version chosen at project start.
+- Large numbers of projectiles can be handled with engine-native tools
+  (MultiMesh, direct physics server access) instead of one node per bullet.
+- Scenes and scripts are text files, so agent-written code can be reviewed in
+  Git. [Library integration](../../processes/library-integration.md) already
+  covers the Godot 4 routes, and Blender models import through glTF.
+
+Risks:
+
+- Console releases go through third-party porting companies.
+- Collapse performance with many pieces must be measured on a concrete scene.
+- There is no ready-made solution for online play of this kind of game.
+
+Alternative: Unity, if consoles become a priority or the physics measurements
+fall short. Unreal was set aside because it is oversized for this style and
+slower to iterate.
+
+Third-party libraries: none are planned for M1. Integrate any later library
+through [library integration](../../processes/library-integration.md).
+
+## Originality and neighbors
+
+Notes from the brainstorm. This is not market research, and the titles were not
+re-verified.
+
+- Top-down roguelike shooters and bullet-hell roguelites are crowded, for
+  example Enter the Gungeon and Nuclear Throne.
+- Block-built vehicles are an established mechanic (Robocraft, Besiege,
+  Crossout). This game uses the mechanic, not any game's look, block set,
+  interface or name.
+- Destructible environments exist: Noita simulates every pixel and Teardown uses
+  voxels. This game uses large pieces instead.
+- The combination seemed less common, but this was not verified. It joins block
+  robots, one destruction rule shared with buildings, bullet hell on a plane and
+  runs that mix an overworld with instanced arenas.
+
+## Open questions
+
+- Platforms: PC only, or consoles too?
+- Art direction.
+- The final objective of a run.
+- How parts are found on the overworld.
+- Multiplayer form: cooperative or competitive. A related question is whether to
+  keep the simulation deterministic from the start, so that online play stays
+  possible.
+- Controls: mouse and keyboard, gamepad, or both.
+- Progression between runs, if any.
+- Final name.
+
+## Decision log
+
+**2026-12-25, brainstorm (owner and agent)**
+
+- Explored and set aside: a competitive falling-block puzzle with a roguelike map
+  and deckbuilding, freeflow melee combat and survival crafting. All of them
+  aimed at the same target feeling, which carried over to this game.
+- Chosen: block-built robots, single-player runs that can be won, an overworld
+  with bullet-hell combat, and instanced arenas with a destructible environment.
+- Chosen over a 2D top-down version: 3D with large blocks and a top-down camera,
+  because Robocraft-like building and falling structures need height.
+- Chosen: one destruction rule for buildings and robots.
+- Engine: Godot 4, for the reasons above.
