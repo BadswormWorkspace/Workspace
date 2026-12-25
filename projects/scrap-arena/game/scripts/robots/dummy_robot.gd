@@ -30,7 +30,9 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	drive(Vector3.ZERO, delta)
 	if fire_enabled and target and is_instance_valid(target):
-		fire_weapons_at(get_aim_point(), Layers.ENEMY_SHOTS, false, volley_interval)
+		var robot := target as RobotBody
+		if robot == null or robot.alive: # nothing left to shoot at a destroyed robot
+			fire_weapons_at(get_aim_point(), Layers.ENEMY_SHOTS, false, volley_interval)
 
 
 ## Where the dummy shoots: a robot's core, where it will be when the shot

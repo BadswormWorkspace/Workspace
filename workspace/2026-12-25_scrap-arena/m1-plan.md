@@ -133,7 +133,8 @@ Added at the owner's request (specification, decision log).
   and 2b; captures, frame time and an agent playthrough are in
   `projects/scrap-arena/evidence/stage-2c.md`. After the owner's first play
   feedback, the dummy aims at the core, leads moving targets and fires twice as
-  often. **Rest of the owner play test pending.**
+  often, and losing your core stops the game until you restart. **Rest of the
+  owner play test pending.**
 
 ### 3. Collapsing building
 

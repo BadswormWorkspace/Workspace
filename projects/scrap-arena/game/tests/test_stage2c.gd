@@ -56,6 +56,7 @@ func _run() -> void:
 	await _check_tank_turns_on_the_spot_and_drives_along_its_hull()
 	await _check_strider_keeps_its_torso_on_the_crosshair()
 	await _check_keys_choose_the_design()
+	await _check_losing_stops_the_game()
 
 	print("stage 2c: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -309,6 +310,45 @@ func _check_keys_choose_the_design() -> void:
 	_expect(heights == {"Starter": 3.0, "Strider": 6.0, "Tank": 4.0},
 		"the camera rises to see over taller robots (%s)" % [heights])
 	Arena.player_design_path = STARTER_DESIGN
+
+
+func _check_losing_stops_the_game() -> void:
+	var arena := await _arena_with(STARTER_DESIGN)
+	current_scene = arena
+	arena.teleport_player(Arena.DUMMY_SPAWN + Vector3(0, 0, 12), 0.0) # behind it, in its rear cannon's arc
+	arena.dummy.fire_enabled = true
+	await _physics_frames(60)
+	var shots_alive := arena.dummy.shots_fired
+	var message: Label = arena.get_node("HUD/LossMessage")
+	var hidden_before := not message.visible
+	arena.player.destroy_module(arena.player.get_core())
+	var shots_at_loss := arena.dummy.shots_fired
+	await _physics_frames(60)
+	var running_after_one_second := not paused
+	await _physics_frames(80)
+	_expect(shots_alive > 0 and arena.dummy.shots_fired == shots_at_loss,
+		"once the player's core is destroyed the dummy stops firing (%d shots in 1 s before, %d in 2.3 s after)" % [
+			shots_alive, arena.dummy.shots_fired - shots_at_loss])
+	_expect(hidden_before and message.visible and arena.lost,
+		"a message in the middle of the screen says so (%s)" % message.text.replace("\n", " / "))
+	_expect(running_after_one_second and paused,
+		"the pieces fall for %.0f s, then the game stops" % Arena.LOSS_PAUSE_SECONDS)
+	var press := InputEventAction.new()
+	press.action = InputActions.RESTART
+	press.pressed = true
+	Input.parse_input_event(press)
+	await _physics_frames(5)
+	var release := InputEventAction.new()
+	release.action = InputActions.RESTART
+	Input.parse_input_event(release)
+	var fresh := current_scene as Arena
+	_expect(not paused and fresh != null and fresh != arena and fresh.player.alive and not fresh.lost,
+		"R works while the game is stopped: it runs again with a new robot")
+	paused = false
+	if is_instance_valid(fresh):
+		current_scene = null
+		fresh.free()
+	await _physics_frames(1)
 
 
 func _arena_with(design_path: String) -> Arena:

@@ -66,6 +66,11 @@ weapons only for now.
   below). It shoots at the centre of a robot's core cube, ahead of it when the
   robot moves, so the modules in front of the core take the hits until they are
   gone. Each cannon fires every 0.5 s instead of every 1 s.
+- **Losing stops the game** (also after the owner's play test). When the
+  player's core is destroyed, the dummy stops firing, a message in the middle of
+  the screen says the robot is destroyed and how to restart, the mouse is
+  released, and 2 s later, once the pieces have fallen, the game stops. R and
+  keys 1, 2 and 3 still work while it is stopped.
 - `scripts/dev_run_options.gd`: `--design=<1|2|3>`, a `joint` capture scenario,
   and `--autoplay-session=vehicles`, which runs `scripts/autoplay_vehicles.gd`.
 - `tests/test_stage2c.gd`: the new checks. `tests/test_stage2.gd` now checks
@@ -97,6 +102,10 @@ PASS  walking back, it walks backwards facing the view (-0.2 degrees) instead of
 PASS  keys 1, 2 and 3 are bound to the three designs
 PASS  choosing the third design restarts the arena with the tank (Tank | Core 80/80 | Weapons 1 | Mobility 100% | Modules: 13 intact, 0 working, 0 damaged)
 PASS  the camera rises to see over taller robots ({ "Starter": 3.0, "Strider": 6.0, "Tank": 4.0 })
+PASS  once the player's core is destroyed the dummy stops firing (2 shots in 1 s before, 0 in 2.3 s after)
+PASS  a message in the middle of the screen says so (Your robot is destroyed / R to restart, 1 2 3 to choose a robot)
+PASS  the pieces fall for 2 s, then the game stops
+PASS  R works while the game is stopped: it runs again with a new robot
 stage 2c: PASS
 ```
 
@@ -226,6 +235,12 @@ The same script found that the tank's heavy cannon (pitch -10 to 20 degrees)
 cannot fire at the dummy from closer than about 8 m, nor the strider's arm
 cannons (-30 to 45 degrees, mounted 4.5 m up) from closer than about 6 m. The
 owner did not report that; it stays as it is until the owner decides.
+
+Second feedback (2026-12-25), once the dummy could destroy the player's robot:
+"the game does not stop". Only the status line changed: the dummy kept firing
+at the spot where the robot had been, 19 shots in the 10 s after the loss
+(measured with a temporary script), and everything went on. The fix is the
+loss behaviour described under "What was built".
 
 The rest of the play test is pending.
 

@@ -22,6 +22,9 @@ const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/tank.tres",
 ]
 const DUMMY_RESPAWN_SECONDS := 3.0
+## After the player's core is destroyed, the pieces fall for this long before
+## the game stops.
+const LOSS_PAUSE_SECONDS := 2.0
 ## Room a dummy needs, around its origin and above the floor, at any heading:
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
 const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
@@ -42,7 +45,22 @@ static var _command_line_design_read := false
 var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
 var dev_options: DevRunOptions
+## True once the player's core is destroyed.
+var lost := false
 var _status: Label
+var _loss_message: Label
+
+
+## R and the design keys, which also work while the game is stopped after a loss.
+class RestartKeys extends Node:
+	var arena: Arena
+
+	func _unhandled_input(event: InputEvent) -> void:
+		if event.is_action_pressed(InputActions.RESTART):
+			arena.restart()
+		for i in InputActions.CHOOSE_DESIGN.size():
+			if event.is_action_pressed(InputActions.CHOOSE_DESIGN[i]):
+				arena.choose_design(i)
 
 
 func _ready() -> void:
@@ -74,6 +92,7 @@ func _ready() -> void:
 	player.design = load(player_design_path)
 	player.camera_rig = camera_rig
 	player.projectiles = projectiles
+	player.destroyed.connect(_on_player_destroyed)
 	add_child(player)
 	# A taller robot needs a higher camera to see over itself.
 	camera_rig.pivot_height = maxf(camera_rig.pivot_height, player.get_bounds().end.y)
@@ -83,6 +102,11 @@ func _ready() -> void:
 
 	_spawn_dummy()
 	_build_hud()
+	var keys := RestartKeys.new()
+	keys.name = "RestartKeys"
+	keys.arena = self
+	keys.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(keys)
 
 	if dev_options:
 		dev_options.arena = self
@@ -98,18 +122,31 @@ func _process(_delta: float) -> void:
 	_status.text = text
 
 
-func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed(InputActions.RESTART):
-		get_tree().reload_current_scene()
-	for i in InputActions.CHOOSE_DESIGN.size():
-		if event.is_action_pressed(InputActions.CHOOSE_DESIGN[i]):
-			choose_design(i)
+## Starts the arena again, running if the game was stopped after a loss.
+func restart() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
 
 
 ## Restarts the arena with one of PLAYER_DESIGNS.
 func choose_design(index: int) -> void:
 	player_design_path = PLAYER_DESIGNS[index]
-	get_tree().reload_current_scene()
+	restart()
+
+
+## The player's core is gone: say so, free the mouse, let the pieces fall, then
+## stop the game until a restart.
+func _on_player_destroyed() -> void:
+	lost = true
+	_loss_message.visible = true
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().create_timer(LOSS_PAUSE_SECONDS).timeout.connect(_stop_after_loss)
+
+
+func _stop_after_loss() -> void:
+	if is_inside_tree() and lost:
+		get_tree().paused = true
 
 
 ## World-space box of the pillar, used by checks.
@@ -259,3 +296,15 @@ func _build_hud() -> void:
 	_status.position = Vector2(16.0, 38.0)
 	_status.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
 	hud.add_child(_status)
+	_loss_message = Label.new()
+	_loss_message.name = "LossMessage"
+	_loss_message.text = "Your robot is destroyed\nR to restart, 1 2 3 to choose a robot"
+	_loss_message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_loss_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_loss_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	_loss_message.add_theme_font_size_override("font_size", 40)
+	_loss_message.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
+	_loss_message.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	_loss_message.add_theme_constant_override("outline_size", 8)
+	_loss_message.visible = false
+	hud.add_child(_loss_message)

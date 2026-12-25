@@ -47,7 +47,8 @@ half strength (a cannon fires half as often, a leg pushes half as hard), but it
 still holds the modules attached to it. A destroyed module drops what is left
 of it, along with everything that hung on it. A cannon you destroy stops
 covering its side, and a new dummy comes 3 s after its core goes. Your status
-line counts your modules by state.
+line counts your modules by state. When your core goes, the dummy stops
+firing and the game stops 2 s later; press R, or 1, 2 or 3, to play again.
 
 ## Pitch
 
