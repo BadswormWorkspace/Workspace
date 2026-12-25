@@ -18,6 +18,24 @@ var _world: Node3D
 var _projectiles: ProjectileSystem
 
 
+## Counts the hits it takes: how many, how many on the core, and the type of the
+## first module hit.
+class CountingRobot extends RobotBody:
+	var hits := 0
+	var core_hits := 0
+	var first_hit := &""
+
+	func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
+		var found := find_cube_at_point(to_local(hit_position + velocity.normalized() * HIT_PROBE))
+		if not found.is_empty():
+			hits += 1
+			if found[0] == get_core():
+				core_hits += 1
+			if first_hit == &"":
+				first_hit = found[0].type.id
+		super.take_hit(damage, hit_position, velocity)
+
+
 func _initialize() -> void:
 	_run.call_deferred()
 
@@ -33,7 +51,7 @@ func _run() -> void:
 	await _check_turret_weapons_fire_once_turned()
 	await _check_hits_follow_the_turret()
 	await _check_destroying_a_joint_drops_what_it_carries()
-	await _check_dummy_aims_at_a_robots_middle()
+	await _check_dummy_aims_at_the_core()
 	_world.free()
 	await _check_tank_turns_on_the_spot_and_drives_along_its_hull()
 	await _check_strider_keeps_its_torso_on_the_crosshair()
@@ -169,23 +187,39 @@ func _check_destroying_a_joint_drops_what_it_carries() -> void:
 		await _clear_debris()
 
 
-func _check_dummy_aims_at_a_robots_middle() -> void:
-	var strider := _spawn_robot(load(STRIDER_DESIGN), Vector3(0, 0, -14))
-	strider.collision_layer = Layers.PLAYER # the dummy's shots hit the player's layer
-	var dummy := DummyRobot.new()
-	dummy.design = load(DUMMY_DESIGN)
-	dummy.projectiles = _projectiles
-	dummy.volley_interval = 0.2
-	dummy.target = strider
-	_world.add_child(dummy) # facing -Z, towards the strider
-	strider.rotation.y = PI # facing the dummy
-	var before := _total_health(strider)
-	await _physics_frames(120)
-	var center := strider.get_center_global()
-	_expect(absf(center.y - 3.0) < 0.01 and _total_health(strider) < before,
-		"the dummy aims at a robot's middle (height %.1f) and hits the strider, whose legs a shot at 1 m would pass between" % center.y)
+func _check_dummy_aims_at_the_core() -> void:
+	# Standing still: the armour plate in front of the core takes the first hits.
+	var still := _spawn_counting(load(STARTER_DESIGN), Vector3(0, 0.05, -12))
+	var dummy := _spawn_dummy(still)
+	var seconds := 0.0
+	while still.alive and seconds < 20.0:
+		await physics_frame
+		seconds += TICK
+	_expect(not still.alive and seconds < 15.0 and still.hits == dummy.shots_fired and still.first_hit == &"armor",
+		"the dummy aims at the core: a starter standing in front of it loses the armour plate first, then its core (%.1f s, %d of %d shots hit, first on the %s)" % [
+			seconds, still.hits, dummy.shots_fired, still.first_hit])
 	dummy.free()
-	strider.free()
+	still.free()
+	_projectiles.clear()
+	await _clear_debris()
+
+	# Strafing at full speed: it shoots where the core will be.
+	var moving := _spawn_counting(load(STARTER_DESIGN), Vector3(0, 0.05, -12))
+	dummy = _spawn_dummy(moving)
+	var direction := 1.0
+	for i in 600:
+		if not moving.alive:
+			break
+		if absf(moving.global_position.x) > 6.0:
+			direction = -signf(moving.global_position.x)
+		moving.drive(Vector3(direction, 0, 0), TICK)
+		await physics_frame
+	await _physics_frames(20)
+	_expect(moving.hits >= dummy.shots_fired * 0.8 and moving.core_hits > 0,
+		"and leads a robot strafing at full speed: %d of %d shots hit, %d on the core" % [
+			moving.hits, dummy.shots_fired, moving.core_hits])
+	dummy.free()
+	moving.free()
 	_projectiles.clear()
 	await _clear_debris()
 
@@ -285,6 +319,29 @@ func _arena_with(design_path: String) -> Arena:
 	arena.camera_rig.force_aim = true
 	await _physics_frames(10)
 	return arena
+
+
+## A robot facing the dummy at the origin, on the player's layer.
+func _spawn_counting(design: RobotDesign, at: Vector3) -> CountingRobot:
+	var robot := CountingRobot.new()
+	robot.design = design
+	robot.position = at
+	robot.rotation.y = PI
+	robot.projectiles = _projectiles
+	robot.collision_layer = Layers.PLAYER
+	robot.collision_mask = Layers.WORLD | Layers.PROPS | Layers.ENEMIES
+	_world.add_child(robot)
+	return robot
+
+
+## The arena's dummy at the origin, facing -Z, firing at the target.
+func _spawn_dummy(target: RobotBody) -> DummyRobot:
+	var dummy := DummyRobot.new()
+	dummy.design = load(DUMMY_DESIGN)
+	dummy.projectiles = _projectiles
+	dummy.target = target
+	_world.add_child(dummy)
+	return dummy
 
 
 func _riders_touching_the_hull(robot: RobotBody, joint: RobotModule) -> int:

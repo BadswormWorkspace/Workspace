@@ -39,7 +39,9 @@ and both arms towards the crosshair, up to 120 degrees each way. Destroy a
 turret or a waist and everything on it falls off.
 
 The dummy stands to the front right of the start. It fires red shots at you from
-every cannon whose arc covers you. Each shot takes one cube. A module that
+every cannon whose arc covers you, aimed at your core and ahead of you when you
+move: what stands in front of your core takes the hits. Each shot takes one
+cube. A module that
 loses some cubes keeps working; with fewer left it is drawn darker and works at
 half strength (a cannon fires half as often, a leg pushes half as hard), but it
 still holds the modules attached to it. A destroyed module drops what is left

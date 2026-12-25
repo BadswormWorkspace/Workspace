@@ -154,9 +154,17 @@ func get_bounds() -> AABB:
 	return box
 
 
-## The middle of the robot in world space, where an enemy aims.
+## The middle of the robot in world space.
 func get_center_global() -> Vector3:
 	return to_global(get_bounds().get_center())
+
+
+## The centre of the core cube in world space, where an enemy aims; the middle
+## of the robot when it has no core.
+func get_core_global() -> Vector3:
+	if _core == null or _core.cubes.is_empty():
+		return get_center_global()
+	return to_global(_core.pose() * RobotModule.cell_center(_core.cubes[0].cell))
 
 
 ## The module whose footprint holds the cell, standing cube or not.

@@ -61,8 +61,11 @@ weapons only for now.
 - **Choosing a design.** Keys 1, 2 and 3 restart the arena with the starter,
   the robot or the tank; the choice survives the restart. The HUD line now
   starts with the design's name. The camera's pivot rises to the top of a
-  taller robot. The dummy aims at the middle of a robot target, not at 1 m,
-  which would pass between the robot's legs.
+  taller robot.
+- **The dummy aims at the core** (changed after the owner's play test, see
+  below). It shoots at the centre of a robot's core cube, ahead of it when the
+  robot moves, so the modules in front of the core take the hits until they are
+  gone. Each cannon fires every 0.5 s instead of every 1 s.
 - `scripts/dev_run_options.gd`: `--design=<1|2|3>`, a `joint` capture scenario,
   and `--autoplay-session=vehicles`, which runs `scripts/autoplay_vehicles.gd`.
 - `tests/test_stage2c.gd`: the new checks. `tests/test_stage2.gd` now checks
@@ -84,7 +87,8 @@ PASS  a shot hits the cube where the turret has turned it, and only that cube (2
 PASS  destroying the Tank's joint drops what it carries as one piece (["armor", "armor", "frame", "heavy_cannon"]), the hull stays (8 modules)
 PASS  on the tank the turret touches the hull on 6 faces in the design pose, and still comes off
 PASS  destroying the Strider's joint drops what it carries as one piece (["cannon", "cannon", "head", "torso"]), the hull stays (5 modules)
-PASS  the dummy aims at a robot's middle (height 3.0) and hits the strider, whose legs a shot at 1 m would pass between
+PASS  the dummy aims at the core: a starter standing in front of it loses the armour plate first, then its core (11.5 s, 22 of 22 shots hit, first on the armor)
+PASS  and leads a robot strafing at full speed: 17 of 20 shots hit, 1 on the core
 PASS  D turns the tank right on the spot at 60 degrees a second (-60.0 degrees, moved 0.00 m)
 PASS  W drives along the hull, not where the camera looks
 PASS  its tracks reach 7 m/s, slower than legs, and take time to get there (2.00 m/s after 1/6 s, 7.00 after 1 s)
@@ -153,32 +157,33 @@ while firing at the dummy, then stands in the dummy's fire. Then it presses 1.
 
 ```text
 > godot --path game --resolution 1600x900 -- --autoplay=<scratch folder> --autoplay-session=vehicles --design=3
-[  0.00 s] tank: Tank | Core 80/80 | Weapons 1 | Mobility 100% | Modules: 13 intact, 0 working, 0 damaged | dummy 10 modules, 4 weapons
-[  1.41 s] 1 s of A: hull turned +59 degrees, moved 0.00 m
-[  2.91 s] 1.5 s of W with the camera turned away: moved 8.5 m, 100% of it along the hull, at 7.0 m/s
-[  4.46 s] turret -114 degrees from the hull, the hull at 110 degrees from the view
-[  4.66 s] dummy cannon at (0, 1, -1) is now damaged (1 of 2 cubes)
-[  7.60 s] dummy core at (0, 1, 0) is now destroyed (0 of 1 cubes)
-[  7.61 s] dummy modules came off: ["leg at (-1, 0, 0)", "frame at (0, 0, 0)", ... "armor at (0, 2, 0)"]
-[  7.63 s] dummy destroyed
-[ 11.00 s] 8 s of fire at the dummy: 5 heavy shells | dummy 10 modules, 4 weapons
-[ 11.18 s] pressing 2
+[  0.01 s] tank: Tank | Core 80/80 | Weapons 1 | Mobility 100% | Modules: 13 intact, 0 working, 0 damaged | dummy 10 modules, 4 weapons
+[  1.40 s] 1 s of A: hull turned +59 degrees, moved 0.00 m
+[  2.90 s] 1.5 s of W with the camera turned away: moved 8.5 m, 100% of it along the hull, at 7.0 m/s
+[  4.47 s] turret -114 degrees from the hull, the hull at 110 degrees from the view
+[  4.65 s] dummy cannon at (0, 1, -1) is now damaged (1 of 2 cubes)
+[  7.59 s] dummy core at (0, 1, 0) is now destroyed (0 of 1 cubes)
+[  7.60 s] dummy modules came off: ["leg at (-1, 0, 0)", "frame at (0, 0, 0)", ... "armor at (0, 2, 0)"]
+[  7.62 s] dummy destroyed
+[ 10.99 s] 8 s of fire at the dummy: 5 heavy shells | dummy 10 modules, 4 weapons
+[ 11.16 s] pressing 2
 [  0.00 s] strider: Strider | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 10 intact, 0 working, 0 damaged | dummy 10 modules, 4 weapons
 [  2.52 s] 2 s walking right, aiming at the dummy: legs -93 degrees from the view, torso +88 from the legs
-[  3.07 s] dummy frame at (-1, 1, 0) is now working (2 of 3 cubes)
-[  3.56 s] dummy frame at (-1, 1, 0) is now damaged (1 of 3 cubes)
-[  4.52 s] 2 s walking back and firing: 20 shots, legs -0 degrees from the view at 9.0 m/s | dummy 10 modules, 4 weapons
-[  4.71 s] dummy core at (0, 1, 0) is now destroyed (0 of 1 cubes)
-[  4.74 s] dummy destroyed
-[ 14.54 s] 10 s in the dummy's fire: Strider | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 8 intact, 2 working, 0 damaged
-[ 14.74 s] pressing 1
-[  0.47 s] after pressing 1: Starter | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 7 intact, 0 working, 0 damaged
+[  3.12 s] dummy frame at (-1, 1, 0) is now working (2 of 3 cubes)
+[  3.60 s] dummy frame at (-1, 1, 0) is now damaged (1 of 3 cubes)
+[  4.56 s] 2 s walking back and firing: 20 shots, legs -0 degrees from the view at 9.0 m/s | dummy 10 modules, 4 weapons
+[  4.79 s] dummy core at (0, 1, 0) is now destroyed (0 of 1 cubes)
+[  4.82 s] dummy destroyed
+[ 14.67 s] 10 s in the dummy's fire: Core destroyed - press R to restart
+[ 14.88 s] pressing 1
+[  0.46 s] after pressing 1: Starter | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 7 intact, 0 working, 0 damaged
 [  0.62 s] autoplay finished
 ```
 
-Lines are shortened and capture lines left out. Exit code 0. Each `pressing`
-line restarts the arena, so the clock starts again. Seen in the run and its
-captures:
+This is the run after the dummy's change; the run before it differs only in
+the last step with the strider. Lines are shortened and capture lines left
+out. Exit code 0. Each `pressing` line restarts the arena, so the clock starts
+again. Seen in the run and its captures:
 
 - The tank turned on the spot and drove only along its hull, wherever the
   camera looked.
@@ -187,8 +192,8 @@ captures:
 - The robot walked right with its legs facing the walk and its torso turned 88
   degrees back to the crosshair, then walked backwards facing the view at full
   speed.
-- In 10 s of the dummy's fire the robot lost no module: two modules lost cubes
-  and stayed working, and the core at the hips was never hit.
+- Standing in the new dummy's fire, the robot lost its core within 10 s.
+  Before the dummy's change it lost no module in those 10 s.
 
 Observation for later stages, not a defect of stage 2c: the heavy cannon
 destroyed the dummy's core in about 3 s from its first hit. Enemy design and
@@ -196,7 +201,33 @@ weapon balance in stage 4 should take that into account.
 
 ## Owner play test
 
-Pending.
+First feedback (2026-12-25): the dummy "fires and does damage, but seems to
+miss the core", so it never destroys the player's robot. It aimed at the middle
+of the robot, with no lead, once a second.
+
+The owner accepted the proposed fix: the dummy aims at the core, leads moving
+targets and fires twice as often, so a robot standing still falls in about ten
+seconds. Measured with a temporary script before and after the change: each
+design stands 12 m in front of the dummy, or strafes back and forth across 12 m
+at full speed, for at most 20 s.
+
+| Design | Before: standing | Before: strafing | After: standing | After: strafing |
+|---|---|---|---|---|
+| Starter | 20 of 20 hit, 6 on the core, alive | 17 of 20 hit, 0 on the core, alive | core destroyed after 11.5 s | 34 of 38 hit, core destroyed after 19.8 s |
+| Strider | 20 of 20 hit, 8 on the core, alive | 12 of 20 hit, 0 on the core, alive | core destroyed after 6.3 s | 18 of 18 hit, core destroyed after 9.4 s |
+| Tank | 20 of 20 hit, 0 on the core, alive | 20 of 20 hit, 0 on the core, alive | core destroyed after 13.0 s | 39 of 39 hit, 0 on the core, alive |
+
+The strider falls first: only one frame cube stands between the dummy and its
+core. Most misses against the strafing starter come when it reverses, as the
+lead assumes it keeps its speed. The script drove the tank sideways, which the
+player's tank cannot do; its lead missed the core at every change of direction.
+
+The same script found that the tank's heavy cannon (pitch -10 to 20 degrees)
+cannot fire at the dummy from closer than about 8 m, nor the strider's arm
+cannons (-30 to 45 degrees, mounted 4.5 m up) from closer than about 6 m. The
+owner did not report that; it stays as it is until the owner decides.
+
+The rest of the play test is pending.
 
 ## Known limits, accepted for stage 2c
 
