@@ -1,8 +1,10 @@
 class_name RobotGraph
 extends RefCounted
 
-## Which blocks hold together. Two blocks are linked when they share a face
-## and neither has that face blocked. Pure functions, so tests need no scene.
+## Which modules hold together. Two modules are linked when their footprints
+## share a face and neither has that face blocked. A module links through its
+## whole footprint, lost cubes included, until it is destroyed. Pure functions,
+## so tests need no scene.
 
 const DIRECTIONS: Array[Vector3i] = [
 	Vector3i(1, 0, 0), Vector3i(-1, 0, 0),
@@ -11,33 +13,33 @@ const DIRECTIONS: Array[Vector3i] = [
 ]
 
 
-## For each block, the indices of the blocks it is linked to.
-static func adjacency(blocks: Array[RobotBlock]) -> Array[PackedInt32Array]:
+## For each module, the indices of the modules it is linked to.
+static func adjacency(modules: Array[RobotModule]) -> Array[PackedInt32Array]:
 	var owner_by_cell := {}
-	for i in blocks.size():
-		for occupied in blocks[i].occupied_cells():
-			owner_by_cell[occupied] = i
+	for i in modules.size():
+		for cell in modules[i].footprint:
+			owner_by_cell[cell] = i
 	var links: Array[PackedInt32Array] = []
-	for i in blocks.size():
+	for i in modules.size():
 		var neighbours := PackedInt32Array()
-		for occupied in blocks[i].occupied_cells():
+		for cell in modules[i].footprint:
 			for direction in DIRECTIONS:
-				var other: int = owner_by_cell.get(occupied + direction, -1)
+				var other: int = owner_by_cell.get(cell + direction, -1)
 				if other < 0 or other == i or neighbours.has(other):
 					continue
-				if blocks[i].is_face_open(direction) and blocks[other].is_face_open(-direction):
+				if modules[i].is_face_open(direction) and modules[other].is_face_open(-direction):
 					neighbours.append(other)
 		links.append(neighbours)
 	return links
 
 
-## Groups of linked blocks, as lists of indices.
-static func components(blocks: Array[RobotBlock]) -> Array[PackedInt32Array]:
-	var links := adjacency(blocks)
+## Groups of linked modules, as lists of indices.
+static func components(modules: Array[RobotModule]) -> Array[PackedInt32Array]:
+	var links := adjacency(modules)
 	var seen := PackedByteArray()
-	seen.resize(blocks.size())
+	seen.resize(modules.size())
 	var groups: Array[PackedInt32Array] = []
-	for start in blocks.size():
+	for start in modules.size():
 		if seen[start]:
 			continue
 		var group := PackedInt32Array([start])

@@ -5,12 +5,13 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stages 0, 1 and 2 done. Stage 3 is next.
+**Status:** stages 0, 1 and 2 done. Stage 2b, modules made of several cubes, is
+built and waits for the owner's play test; stage 3 follows.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
-`projects/scrap-arena/game/` with Jolt active, the stage 1 arena and the stage 2
-block robots with a target dummy.
+`projects/scrap-arena/game/` with Jolt active, the stage 1 arena, and robots
+built from modules of several cubes with a target dummy (stages 2 and 2b).
 **Missing:** the collapsing building, enemies, salvage, the workshop and the
 complete run.
 
@@ -79,6 +80,32 @@ complete run.
   inside the last dummy's debris; the dummy now appears on a clear spot, with a
   regression test.
 
+### 2b. Modules
+
+Added after the stage 2 play test: the owner decided that robots are built from
+modules made of several cubes (specification, decision log).
+
+- **Output:** module types defined by data: their cubes, function, faces that
+  cannot attach and state thresholds. Robot designs place whole modules. A hit
+  damages the cube it strikes. Each module is intact, working, damaged or
+  destroyed according to its cubes left: full function while intact or working,
+  reduced function while damaged, and a damaged module still links its
+  neighbours. A destroyed module's remaining cubes fall as debris, and whatever
+  loses its link to the core detaches. The starter robot walks on legs, and the
+  dummy is rebuilt from modules. The HUD shows the state of your modules.
+  Bonuses and upgrades only get the state they depend on here; their rules come
+  with the workshop.
+- **Check:** automated tests confirm that a hit removes only the cube it
+  strikes; that each state starts at its threshold; that a damaged module keeps
+  linking its neighbours; that a destroyed module drops its remaining cubes and
+  cuts off exactly the modules beyond it; that a damaged cannon fires more
+  slowly and damaged legs walk more slowly; and that every stage 2 behaviour
+  still holds with modules. In the game, the owner shoots modules down through
+  their states.
+- **Result:** built. The new checks pass, and so do the stage 2 checks ported
+  to modules; captures, frame time and an agent playthrough are in
+  `projects/scrap-arena/evidence/stage-2b.md`. **Owner play test pending.**
+
 ### 3. Collapsing building
 
 - **Output:** a building made of pillars, floors and walls. Each piece knows what
@@ -109,6 +136,8 @@ complete run.
   next workshop.
 - **Check:** a piece collected from an enemy during a fight, mounted in the
   workshop, works in the next wave.
+- **To confirm with the owner when this stage starts:** whether module upgrades
+  and two or three bonus rules (neighbour and circuit) come into M1 here.
 
 ### 6. Complete run
 
@@ -126,8 +155,8 @@ complete run.
 
 ## Dependencies
 
-0 → 1 → 2. Stages 3 and 4 both need stage 2 and are independent of each other.
-Stage 5 needs 2 and 4, stage 6 needs 4 and 5, and stage 7 comes last. The
+0 → 1 → 2 → 2b. Stages 3 and 4 both need stage 2b and are independent of each
+other. Stage 5 needs 2b and 4, stage 6 needs 4 and 5, and stage 7 comes last. The
 collapse comes early on purpose, because it is the largest technical risk.
 
 ## Decisions for M1
@@ -138,6 +167,8 @@ collapse comes early on purpose, because it is the largest technical risk.
   controls as an open question.
 - The arena uses a third-person camera behind the robot. The isometric overworld
   camera and the switch between the two cameras are not part of M1.
+- Robots walk on legs in M1. Wheels and tracks with their own handling, and
+  melee weapons, are not part of M1 unless the owner moves them in.
 
 ## Outside this plan (optional extensions)
 

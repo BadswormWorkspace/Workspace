@@ -42,8 +42,11 @@ func get_status_text() -> String:
 	if not alive:
 		return "Core destroyed - press R to restart"
 	var core := get_core()
-	return "Core %d/%d | Weapons %d | Mobility %d%%" % [
-		ceili(core.health), int(core.type.max_health), get_weapons().size(), roundi(get_mobility() * 100.0)]
+	var states := count_states()
+	return "Core %d/%d | Weapons %d | Mobility %d%% | Modules: %d intact, %d working, %d damaged" % [
+		ceili(core.cubes[0].health), int(core.type.cube_health), get_weapons().size(),
+		roundi(get_mobility() * 100.0), states.get(RobotModule.State.INTACT, 0),
+		states.get(RobotModule.State.WORKING, 0), states.get(RobotModule.State.DAMAGED, 0)]
 
 
 func _aim_point() -> Vector3:

@@ -1,33 +1,30 @@
 class_name DummyRobot
 extends RobotBody
 
-## A stationary target robot for stage 2. Every volley it fires each weapon
-## whose arc covers its target, so a lost weapon leaves that side uncovered.
+## A stationary target robot. Each weapon whose arc covers the target fires
+## once per volley interval, so a lost weapon leaves its side uncovered and a
+## damaged one fires more slowly.
 
 ## The node to shoot at.
 var target: Node3D
 var fire_enabled := true
-## Seconds between volleys.
+## Seconds between shots of an undamaged weapon.
 var volley_interval := 1.0
 ## Aim this far above the target's origin.
 var aim_height := 1.0
-
-var _until_volley := 0.0
 
 
 func _ready() -> void:
 	collision_layer = Layers.ENEMIES
 	collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
-	_until_volley = volley_interval
 	super._ready()
+	# The first volley comes one interval after it appears.
+	for weapon in get_weapons():
+		weapon.cooldown = volley_interval
 
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	drive(Vector3.ZERO, delta)
-	_until_volley -= delta
-	if _until_volley > 0.0:
-		return
-	_until_volley = volley_interval
 	if fire_enabled and target and is_instance_valid(target):
-		fire_weapons_at(target.global_position + Vector3.UP * aim_height, Layers.ENEMY_SHOTS, true)
+		fire_weapons_at(target.global_position + Vector3.UP * aim_height, Layers.ENEMY_SHOTS, false, volley_interval)

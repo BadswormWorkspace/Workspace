@@ -17,8 +17,8 @@ const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Room a dummy needs, around its origin and above the floor, at any heading:
-## its arm and barrels reach about 4 m from the centre.
-const DUMMY_ROOM := Vector3(8.0, 3.5, 8.0)
+## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
+const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
 ## Where a new dummy may appear, around DUMMY_SPAWN, in order of preference.
 const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
 	Vector3.ZERO, Vector3(7, 0, 0), Vector3(-7, 0, 0), Vector3(0, 0, 7),

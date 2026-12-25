@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"armor"
+display_name = "Armor plate"
+kind = 0
+cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, 1, -1)])
+cube_health = 70.0
+cube_mass = 14.0
+color = Color(0.34, 0.36, 0.4, 1)
+damaged_threshold = 0.3

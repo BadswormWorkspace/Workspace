@@ -42,7 +42,10 @@ work under pressure.
 
 - **Make it work with what you found.** Parts are random; the merit lies in
   turning them into a functional robot. Placement on the frame matters: each
-  weapon covers a firing arc that depends on where it is mounted.
+  weapon covers a firing arc that depends on where it is mounted, modules give
+  and receive bonuses from their neighbours, and some arrangements ("circuits")
+  give set bonuses. The same placement decides what is armoured and what breaks
+  off first, so a module goes either where it earns a bonus or where it is safe.
 - **One destruction rule for robots and buildings.** Everything is made of
   pieces with their own durability. A destroyed piece disappears. A building
   piece that no longer rests on something connected to the ground falls. A robot
@@ -76,8 +79,26 @@ work under pressure.
 - Structures are pre-divided into pieces. There is no fine fracture simulation.
 - A falling piece is a physics body only while it falls; once at rest it becomes
   static debris.
-- Robot connectivity: after a block is destroyed, everything no longer connected
-  to the core detaches.
+- Robots are built from **modules**. A module is several cubes, has one
+  function and can be upgraded. Building and editing work on whole modules;
+  damage works on cubes. Module types are data, so the cubes of a module can
+  later become a realistic model with damage zones.
+- A module's state follows the share of its cubes still standing. The
+  thresholds are set per module type; 60% and 25% are the defaults.
+
+  | State | Cubes left | Function | Bonuses | Structure |
+  |---|---|---|---|---|
+  | Intact | all | full | gives and receives all, circuit bonuses included | links its neighbours |
+  | Working | down to 60% | full | its own and neighbour bonuses, no circuit bonuses | links its neighbours |
+  | Damaged | down to 25% | reduced | none | links its neighbours |
+  | Destroyed | below 25% | none | none | its remaining cubes fall as debris |
+
+  A circuit bonus needs every module in the circuit intact, so the first hit on
+  a key module breaks an enemy's circuit while its weapons keep firing.
+- Robot connectivity works on modules: after a module is destroyed, everything
+  no longer connected to the core detaches.
+- How a robot moves depends on its locomotion modules. Legs move freely in any
+  direction relative to the camera, as in M1.
 - The robot is edited in 3D between fights, never during arena combat. Pieces
   lost in a fight stay lost until the next edit. The first milestone uses a
   minimal editor in a workshop phase.
@@ -105,8 +126,9 @@ Contents:
 - One instanced arena with a third-person camera behind the robot.
 - Keyboard-and-mouse controls: move with the keyboard, aim with the mouse and a
   crosshair.
-- A player robot assembled in a minimal editor from a few block types: core,
-  armor, propulsion and weapon. Weapons have firing arcs.
+- A player robot assembled in a minimal editor from a few module types: core,
+  armor, legs and weapon. Modules are made of several cubes and pass through
+  the four states. Weapons have firing arcs.
 - Two or three enemy types, each with its own telegraphed attack.
 - At least one building that breaks piece by piece and can collapse partly or
   fully.
@@ -186,6 +208,15 @@ re-verified.
   from the rest of the design.
 - Destructible environments exist: Noita simulates every pixel and Teardown uses
   voxels. This game uses large pieces instead.
+- Vehicles built from scavenged parts, with wheels, tracks or legs and melee
+  weapons such as saws and blades, are Crossout's ground, and car mayhem is
+  Carmageddon's. Robot-vehicles with axes and blades bring the arena closer to
+  both; the run structure, the overworld and the destructible arena have to keep
+  it apart.
+- Bonuses from neighbouring items and set bonuses are common in inventory
+  roguelikes, for example Backpack Battles and Luck be a Landlord. Here the
+  arrangement is also physical: it decides armour, firing arcs and what comes
+  off, and a hit can break a circuit during a fight.
 - The combination seemed less common, but this was not verified. It joins block
   robots, one destruction rule shared with buildings, salvage from enemies, an
   isometric bullet-hell overworld and runs that lead into third-person arenas.
@@ -208,6 +239,17 @@ re-verified.
   need animation.
 - Progression between runs, if any.
 - Final name.
+- Handling for other locomotion. Agent proposal: wheels steer like a car, with
+  momentum, and weapons fixed to the hull are aimed with it; tracks turn on the
+  spot. Real ramming would need robots driven by physics rather than the current
+  character body, and how Jolt handles vehicles is still to be checked in the
+  documentation.
+- Melee weapons (axes, blades): how a hit is detected and how much it costs to
+  make it feel right.
+- How much of upgrades and bonuses goes into M1. Agent proposal: two or three
+  bonus rules and simple upgrades in the stage 5 workshop, enough to tell
+  whether they make rebuilding more fun.
+- The upgrade system and the bonus rules themselves.
 
 ## Decision log
 
@@ -240,3 +282,25 @@ re-verified.
   more realistic installable modules, technological and biological. To keep that
   change cheap, blocks are defined by data (type, size, function, attachment
   points) rather than hard-coded cubes.
+
+**2026-12-25, after the stage 2 play test (owner and agent)**
+
+- Owner's direction: robot-vehicles in the spirit of Carmageddon, with several
+  kinds of locomotion, and medieval melee weapons such as axes and blades of
+  every kind. Robots can also walk on legs and fight. The handling of wheels and
+  tracks, and melee in general, stay open (see the open questions); they are not
+  part of M1 unless the owner moves them in.
+- Owner: a module is made of several cubes. A hit damages part of its cubes;
+  building and editing work on modules. Each module has one function, can be
+  upgraded, gives and receives bonuses, and arrangements of modules give set
+  bonuses.
+- Owner: a module is intact, working, damaged or destroyed, depending on its
+  cubes. A damaged module loses its bonuses but keeps linking the modules around
+  it. The rest of the state table (thresholds, reduced function, circuit
+  bonuses needing intact modules, the remaining cubes falling as debris) was
+  proposed by the agent and accepted by the owner.
+- Modules replace single blocks before stage 3, because they change the unit of
+  damage and of editing, and that costs more the later it changes. The stage 2
+  code carries over: cubes already have their own health.
+- In M1 the robot walks on legs, which keeps the free movement the owner
+  accepted in stages 1 and 2. Agent's choice for M1, reversible.

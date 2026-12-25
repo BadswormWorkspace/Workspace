@@ -151,18 +151,26 @@ func _run_capture() -> void:
 
 
 ## The robot faces the dummy from its front-right while the dummy fires. The
-## link of the dummy's left arm is destroyed directly, not by a shot, so the
-## capture shows the arm lying on the floor as debris.
+## rail holding the dummy's left cannon is destroyed directly, not by a shot,
+## so the capture shows the cannon lying on the floor as debris, next to a
+## working armour plate and a damaged front cannon.
 func _run_dummy_scenario() -> void:
-	var spot := Arena.DUMMY_SPAWN + Vector3(4.0, 0.0, 9.0)
+	var spot := Arena.DUMMY_SPAWN + Vector3(3.0, 0.0, 6.5)
 	var to_dummy := Arena.DUMMY_SPAWN - spot
-	arena.teleport_player(spot, atan2(-to_dummy.x, -to_dummy.z))
-	arena.camera_rig.pitch = deg_to_rad(-10.0)
+	# Turned a little left of the dummy, so the robot does not hide it.
+	arena.teleport_player(spot, atan2(-to_dummy.x, -to_dummy.z) + 0.3)
+	arena.camera_rig.pitch = deg_to_rad(-12.0)
 	for i in 30:
 		await get_tree().physics_frame
-	var link := arena.dummy.find_block_at(Vector3i(-1, 1, 0))
-	arena.dummy.damage_block(link, link.health)
-	for shot in 6:
+	var link := arena.dummy.find_module_at(Vector3i(-1, 1, 0))
+	arena.dummy.destroy_module(link)
+	# One cube off the armour plate (working) and the muzzle off the front
+	# cannon (damaged). Few shots, so the core survives them.
+	var armor := arena.dummy.find_module_at(Vector3i(0, 2, 0))
+	arena.dummy.damage_cube(armor, armor.cube_at(Vector3i(0, 3, -1)), 1000.0)
+	var front := arena.dummy.find_module_at(Vector3i(0, 1, -1))
+	arena.dummy.damage_cube(front, front.cube_at(Vector3i(0, 1, -2)), 1000.0)
+	for shot in 3:
 		arena.player.fire_once()
 		for i in 5:
 			await get_tree().physics_frame

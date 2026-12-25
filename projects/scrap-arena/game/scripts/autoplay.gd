@@ -33,8 +33,9 @@ func _physics_process(_delta: float) -> void:
 
 func _session() -> void:
 	_log("start: %s | %s" % [arena.player.get_status_text(), _dummy_text()])
-	arena.player.block_destroyed.connect(func(block: RobotBlock) -> void:
-		_log("player lost %s at %s | %s" % [block.type.id, block.cell, arena.player.get_status_text()]))
+	arena.player.module_state_changed.connect(func(module: RobotModule, state: RobotModule.State) -> void:
+		_log("player %s at %s is now %s | %s" % [
+			module.type.id, module.origin, _state_name(state), arena.player.get_status_text()]))
 	await _ticks(30)
 	await _capture("start")
 
@@ -49,24 +50,29 @@ func _session() -> void:
 	_log("approach done at %.1f m from the dummy" % arena.player.global_position.distance_to(arena.dummy.global_position))
 	await _ticks(20)
 
-	# 2. Shoot off the dummy's left arm through its link block.
-	await _shoot_block(Vector3i(-1, 1, 0), 300)
-	await _ticks(40)
-	await _capture("left-arm-off")
+	# 2. Shoot the dummy's armour plate until it is no longer intact.
+	await _shoot_module(Vector3i(0, 2, 0), 300, RobotModule.State.WORKING)
+	await _ticks(20)
+	await _capture("armor-working")
 
-	# 3. Shoot off the front cannon.
-	await _shoot_block(Vector3i(0, 1, -1), 300)
+	# 3. Shoot off the left cannon by destroying the rail that holds it.
+	await _shoot_module(Vector3i(-1, 1, 0), 600)
+	await _ticks(40)
+	await _capture("left-cannon-off")
+
+	# 4. Shoot off the front cannon.
+	await _shoot_module(Vector3i(0, 1, -1), 300)
 	await _ticks(20)
 	await _capture("front-cannon-off")
 
-	# 4. Stand in front of the dummy without firing: no cannon covers the front.
+	# 5. Stand in front of the dummy without firing: no cannon covers the front.
 	var shots_before := arena.dummy.shots_fired
 	for i in 240:
 		_aim_at(_dummy_point(Vector3i(0, 1, 0)))
 		await _ticks(1)
 	_log("4 s in front of the dummy with its front cannon gone: %d dummy shots" % (arena.dummy.shots_fired - shots_before))
 
-	# 5. Circle to the dummy's right side, aiming at it, without firing.
+	# 6. Circle to the dummy's right side, aiming at it, without firing.
 	shots_before = arena.dummy.shots_fired
 	Input.action_press(InputActions.MOVE_LEFT)
 	for i in 300:
@@ -78,14 +84,14 @@ func _session() -> void:
 	_log("5 s circling to its side: %d dummy shots, player at %.0f degrees from its front" % [
 		arena.dummy.shots_fired - shots_before, _angle_from_dummy_front()])
 
-	# 6. Destroy the core, through whatever blocks are in the way.
+	# 7. Destroy the core, through whatever modules are in the way.
 	var old_dummy := arena.dummy
-	await _shoot_block(Vector3i(0, 1, 0), 600)
+	await _shoot_module(Vector3i(0, 1, 0), 900)
 	await _ticks(30)
 	await _capture("dummy-destroyed")
 	_log("dummy alive after core fire: %s" % old_dummy.alive)
 
-	# 7. Wait for the new dummy.
+	# 8. Wait for the new dummy.
 	for i in 240:
 		await _ticks(1)
 		if arena.dummy != old_dummy:
@@ -94,18 +100,18 @@ func _session() -> void:
 	_log("new dummy: %s | %s" % [arena.dummy != old_dummy, _dummy_text()])
 	await _capture("respawn")
 
-	# 8. Stand in its fire without shooting back.
-	var blocks_before := arena.player.get_blocks().size()
-	for i in 600:
+	# 9. Stand in its fire without shooting back.
+	var modules_before := arena.player.get_modules().size()
+	for i in 900:
 		_aim_at(_dummy_point(Vector3i(0, 1, 0)))
 		await _ticks(1)
-		if arena.player.get_blocks().size() <= blocks_before - 2 or not arena.player.alive:
+		if arena.player.get_modules().size() <= modules_before - 2 or not arena.player.alive:
 			break
-	_log("after standing in its fire: %d of %d blocks left | %s" % [
-		arena.player.get_blocks().size(), blocks_before, arena.player.get_status_text()])
+	_log("after standing in its fire: %d of %d modules left | %s" % [
+		arena.player.get_modules().size(), modules_before, arena.player.get_status_text()])
 	await _capture("player-hit")
 
-	# 9. Press R, as the player would.
+	# 10. Press R, as the player would.
 	_log("pressing R")
 	_restart_requested = true
 	var press := InputEventAction.new()
@@ -116,7 +122,7 @@ func _session() -> void:
 
 func _after_restart() -> void:
 	await _ticks(30)
-	var player_full := arena.player.get_blocks().size() == arena.player.design.blocks.size()
+	var player_full := arena.player.get_modules().size() == arena.player.design.modules.size()
 	_log("after restart: player %s, dummy %s | %s | %s" % [
 		"complete" if player_full else "NOT complete",
 		"present" if arena.dummy and arena.dummy.alive else "missing",
@@ -126,24 +132,35 @@ func _after_restart() -> void:
 	get_tree().quit(0)
 
 
-## Holds fire at a dummy block until it is destroyed or the time runs out.
-func _shoot_block(cell: Vector3i, max_ticks: int) -> void:
+## Holds fire at a dummy module, aiming at its standing cubes in turn, until
+## it reaches a state (destroyed by default) or the time runs out.
+func _shoot_module(cell: Vector3i, max_ticks: int, until := RobotModule.State.DESTROYED) -> void:
 	var dummy := arena.dummy
-	var block := dummy.find_block_at(cell)
-	if block == null:
-		_log("no block at %s to shoot" % cell)
+	var module := dummy.find_module_at(cell)
+	if module == null:
+		_log("no module at %s to shoot" % cell)
 		return
 	var shots_before := arena.player.shots_fired
 	var ticks := 0
 	Input.action_press(InputActions.FIRE)
-	while ticks < max_ticks and dummy.alive and dummy.get_blocks().has(block):
-		_aim_at(dummy.to_global(block.center_local()))
+	while ticks < max_ticks and dummy.alive and _shot_on(dummy, module, until):
+		_aim_at(dummy.to_global(RobotModule.cell_center(module.cubes[0].cell)))
 		await _ticks(1)
 		ticks += 1
 	Input.action_release(InputActions.FIRE)
-	var gone := not dummy.alive or not dummy.get_blocks().has(block)
-	_log("shooting %s at %s: %s after %.1f s and %d player shots" % [
-		block.type.id, cell, "destroyed" if gone else "STILL THERE", ticks / 60.0, arena.player.shots_fired - shots_before])
+	var done := not dummy.alive or not _shot_on(dummy, module, until)
+	_log("shooting %s at %s until %s: %s after %.1f s and %d player shots, %d of %d cubes left" % [
+		module.type.id, cell, _state_name(until), "done" if done else "NOT REACHED", ticks / 60.0,
+		arena.player.shots_fired - shots_before, module.cubes.size(), module.footprint.size()])
+
+
+## True while a module still has to be shot to reach a state.
+func _shot_on(dummy: DummyRobot, module: RobotModule, until: RobotModule.State) -> bool:
+	return dummy.get_modules().has(module) and module.state() < until and not module.cubes.is_empty()
+
+
+static func _state_name(state: RobotModule.State) -> String:
+	return RobotModule.State.keys()[state].to_lower()
 
 
 ## Turns the camera a step towards putting the crosshair on a world point.
@@ -171,18 +188,19 @@ func _angle_from_dummy_front() -> float:
 
 func _watch_dummy(dummy: DummyRobot) -> void:
 	_watched_dummy = dummy
-	dummy.block_destroyed.connect(func(block: RobotBlock) -> void:
-		_log("dummy lost %s at %s" % [block.type.id, block.cell]))
-	dummy.blocks_detached.connect(func(_debris: Debris, blocks: Array[RobotBlock]) -> void:
-		var cells := blocks.map(func(b: RobotBlock) -> Vector3i: return b.cell)
-		_log("dummy pieces came off: %s" % [cells]))
+	dummy.module_state_changed.connect(func(module: RobotModule, state: RobotModule.State) -> void:
+		_log("dummy %s at %s is now %s (%d of %d cubes)" % [
+			module.type.id, module.origin, _state_name(state), module.cubes.size(), module.footprint.size()]))
+	dummy.modules_detached.connect(func(_debris: Debris, modules: Array[RobotModule]) -> void:
+		var names := modules.map(func(m: RobotModule) -> String: return "%s at %s" % [m.type.id, m.origin])
+		_log("dummy modules came off: %s" % [names]))
 	dummy.destroyed.connect(func() -> void: _log("dummy destroyed"))
 
 
 func _dummy_text() -> String:
 	if arena.dummy == null or not arena.dummy.alive:
 		return "dummy destroyed"
-	return "dummy %d blocks, %d weapons" % [arena.dummy.get_blocks().size(), arena.dummy.get_weapons().size()]
+	return "dummy %d modules, %d weapons" % [arena.dummy.get_modules().size(), arena.dummy.get_weapons().size()]
 
 
 func _capture(label: String) -> void:

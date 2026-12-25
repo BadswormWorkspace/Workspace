@@ -1,7 +1,9 @@
 class_name Debris
 extends RigidBody3D
 
-## Blocks that came off a robot. They keep their types so stage 5 can turn them
-## into salvage.
+## Pieces that came off a robot. Whole modules keep their types so stage 5 can
+## turn them into salvage; the remaining cubes of a destroyed module come off
+## with no type, as scrap.
 
-var block_types: Array[BlockType] = []
+var module_types: Array[ModuleType] = []
+var scrap_cubes := 0
