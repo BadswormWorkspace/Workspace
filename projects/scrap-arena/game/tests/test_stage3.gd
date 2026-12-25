@@ -20,6 +20,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The enemies of stage 4 are not part of these checks.
+	Arena.enemies_enabled = false
 	_check_a_floor_stands_on_enough_pillars()
 	_check_a_collapse_reaches_everything_above()
 	_check_resting_needs_meeting_faces()

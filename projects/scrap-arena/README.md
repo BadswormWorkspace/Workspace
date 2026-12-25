@@ -79,6 +79,11 @@ work under pressure.
 - Structures are pre-divided into pieces. There is no fine fracture simulation.
 - A falling piece is a physics body only while it falls; once at rest it becomes
   static debris.
+- A building piece stands on the ground, or rests on standing pieces whose tops
+  meet its bottom, with its centre inside the area those contacts span: a floor
+  stands on three of its four corner pillars and falls on the two of one side.
+  A falling piece damages what it strikes by its mass and the speed of the
+  point that strikes.
 - Robots are built from **modules**. A module is several cubes, has one
   function and can be upgraded. Building and editing work on whole modules;
   damage works on cubes. The cubes are 0.5 m. Module types are data, and a
@@ -142,7 +147,8 @@ Contents:
   armor, legs, tracks, rotating joint and weapon. Modules are made of several
   cubes and pass through the four states. Weapons have firing arcs.
 - Three starting designs to choose from in the arena: the starter robot, a
-  humanoid robot and a tank. They become enemy types in stage 4.
+  humanoid robot and a tank. They are also the designs of the enemy types
+  built in stage 4.
 - Two or three enemy types, each with its own telegraphed attack.
 - At least one building that breaks piece by piece and can collapse partly or
   fully.
@@ -162,7 +168,8 @@ Acceptance checks:
   in the next wave.
 - A run can end in a win and in a loss.
 - Frame time during a full building collapse is measured and recorded with the
-  machine and the scene. The target is set once the test scene exists.
+  machine and the scene. Target, set by the owner on 2026-12-25 for the arena
+  house: p95 under 16.7 ms on the development machine.
 - Human check: the owner plays the arena and decides whether stripping enemies
   in combat and rebuilding between fights is fun. Passing agent checks does not
   settle this.
@@ -363,7 +370,7 @@ re-verified.
   as many shots as with 1 m cubes. The owner accepted the change.
 - The model set the tank's size at 348 cubes, not the estimated 450.
 
-**2026-12-25, how building pieces stand and crush (agent, for the owner's review)**
+**2026-12-25, how building pieces stand and crush (agent, accepted by the owner)**
 
 - A building piece stands on the ground, or rests on standing pieces whose tops
   meet its bottom, with its centre inside the area those contacts span. A floor
@@ -378,5 +385,29 @@ re-verified.
 - The arena house's two bays stand independently: on the line they share,
   each has its own half pillar. With shared pillars, pieces that had lost their
   support stayed wedged between pieces still standing.
-- Built in stage 3. The owner sets the frame-time target for a full collapse
-  now that the test scene exists.
+- Built in stage 3. The owner accepted the rule and the crush damage, and set
+  the frame-time target for a full collapse of the arena house: p95 under
+  16.7 ms on the development machine. Stage 3 measured under 5 ms.
+
+**2026-12-25, the arena's enemies (owner and agent, numbers for the owner's review)**
+
+- The owner accepted the agent's three enemy types, one per design, each with
+  an attack of its own: a gunner (starter) that keeps its distance and circles,
+  showing a red aim line for 0.8 s before a burst; a walker (humanoid) that
+  closes in, its muzzles glowing for 1 s before a heavy volley; a siege tank
+  that holds back, stops its turret and shows its line of fire for 1.2 s before
+  one heavy shell. Enemies aiming from out of view get an indicator, and an
+  enemy that loses a weapon stops firing into that weapon's arc.
+- The agent's choices, for the owner's review: the walker's volley is a fan of
+  three shots from each cannon, 24 degrees wide; in the last 0.3 s of a
+  telegraph (0.4 s for the tank) the aim locks and the enemy holds still, so a
+  change of course then avoids the shots; an enemy attacks only with a clear
+  line and only from weapons whose arc covers the player; the indicator is an
+  arrow on a ring round the crosshair, large and in the enemy's colour while it
+  telegraphs; a destroyed enemy is replaced after 6 s.
+- Two rules the agent added after a scripted fight, for the owner's review:
+  only one enemy attacks at a time, and with enemies in the arena the dummy
+  stands as a target and does not fire. With all three attacking at once and
+  the dummy firing, the starter was destroyed 11.6 s in, without destroying
+  any; with the rules it lasted the 60 s and destroyed five.
+- Built in stage 4 (`evidence/stage-4.md`).

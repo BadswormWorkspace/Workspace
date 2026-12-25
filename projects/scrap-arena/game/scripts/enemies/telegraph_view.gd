@@ -1,0 +1,86 @@
+class_name TelegraphView
+extends Node3D
+
+## What an enemy shows while it telegraphs an attack: a line from each weapon
+## that will fire to where it aims, or a glow growing at each muzzle. Both turn
+## solid and wider once the aim is locked, the glow flashing.
+
+## Opacity of a line as the telegraph begins and just before the lock.
+const LINE_ALPHA_START := 0.25
+const LINE_ALPHA_END := 0.6
+const GLOW_RADIUS_START := 0.15
+const GLOW_RADIUS_END := 0.7
+const FLASH_SECONDS := 0.08
+
+var enemy: EnemyRobot
+
+var _material: StandardMaterial3D
+var _marks: Array[MeshInstance3D] = []
+
+
+func _init(owner_enemy: EnemyRobot) -> void:
+	enemy = owner_enemy
+	name = "Telegraph"
+	top_level = true
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+
+
+func _ready() -> void:
+	_material = StandardMaterial3D.new()
+	_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_material.albedo_color = enemy.enemy_type.color
+	_material.emission_enabled = true
+	_material.emission = enemy.enemy_type.color
+	_material.emission_energy_multiplier = 3.0
+	_material.no_depth_test = false
+	visible = false
+
+
+## How many marks are showing, for checks.
+func shown_marks() -> int:
+	return _marks.filter(func(mark: MeshInstance3D) -> bool: return mark.visible).size() if visible else 0
+
+
+func _process(_delta: float) -> void:
+	visible = enemy.is_telegraphing()
+	if not visible:
+		return
+	var weapons := enemy.attack_weapons()
+	while _marks.size() < weapons.size():
+		var mark := MeshInstance3D.new()
+		mark.mesh = BoxMesh.new() if enemy.enemy_type.telegraph == EnemyType.Telegraph.LINE else SphereMesh.new()
+		mark.material_override = _material
+		mark.top_level = true
+		mark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mark)
+		_marks.append(mark)
+	var progress := enemy.telegraph_progress()
+	var locked := enemy.is_locked()
+	var robot := enemy.get_global_transform_interpolated()
+	var color := enemy.enemy_type.color
+	for i in _marks.size():
+		var mark := _marks[i]
+		mark.visible = i < weapons.size()
+		if not mark.visible:
+			continue
+		var weapon := weapons[i]
+		var muzzle := robot * (weapon.pose() * weapon.muzzle_local())
+		if enemy.enemy_type.telegraph == EnemyType.Telegraph.LINE:
+			var to_aim := enemy.aim_point - muzzle
+			var length := to_aim.length()
+			if length < 0.01:
+				mark.visible = false
+				continue
+			var width := enemy.enemy_type.line_width * (2.0 if locked else 1.0)
+			var up := Vector3.UP if absf(to_aim.normalized().y) < 0.99 else Vector3.FORWARD
+			mark.global_transform = Transform3D(Basis.looking_at(to_aim, up) * Basis.from_scale(Vector3(width, width, length)),
+				muzzle + to_aim * 0.5)
+			color.a = 1.0 if locked else lerpf(LINE_ALPHA_START, LINE_ALPHA_END, progress)
+		else:
+			var radius := lerpf(GLOW_RADIUS_START, GLOW_RADIUS_END, progress)
+			mark.global_transform = Transform3D(Basis.from_scale(Vector3.ONE * radius * 2.0), muzzle)
+			var flash := int(enemy.telegraph_time / FLASH_SECONDS) % 2 == 0
+			color.a = (1.0 if flash else 0.35) if locked else lerpf(0.5, 0.9, progress)
+	_material.albedo_color = color

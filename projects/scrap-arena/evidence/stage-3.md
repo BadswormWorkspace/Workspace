@@ -189,8 +189,8 @@ pillar breaking in play costs about 0.6 ms.
 Decision point of the plan: the collapse is not too slow. The mean stays under
 3 ms and p95 under 5 ms, under heavy load, with two frames of 11 to 13 ms. No
 simplification was needed. The specification sets the frame-time target for a
-full collapse once the test scene exists; this is that scene, and the target
-is the owner's to set.
+full collapse once the test scene exists; this is that scene. The owner then
+set the target at p95 under 16.7 ms, which these runs meet.
 
 ## Agent playthrough
 
@@ -221,8 +221,9 @@ the side. In this run the tank's heavy cannon destroyed the dummy within its
 ## Owner play test
 
 Pending: the owner shoots the pillars over the dummy and sees the bay fall on
-it. The rule for what stands and the crush damage were chosen by the agent and
-wait for the owner's review (specification, decision log).
+it. The owner accepted the rule for what stands and the crush damage, both
+chosen by the agent, and set the frame-time target for a full collapse: p95
+under 16.7 ms on the development machine (specification, decision log).
 
 ## Known limits, accepted for stage 3
 

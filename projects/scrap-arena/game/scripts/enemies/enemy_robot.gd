@@ -1,0 +1,313 @@
+class_name EnemyRobot
+extends RobotBody
+
+## An enemy robot driven by its EnemyType. It moves to hold its distance from
+## the target, or closes in, steering round what stands in its way, and turns
+## to face the target; a rotating joint aims for it. It attacks in three steps:
+## a telegraph shown for the type's whole telegraph time, in whose last part
+## the aim stops following the target and the enemy holds still; its shots;
+## then a pause. Only weapons whose arc covers the target take part, so a lost
+## weapon leaves its arc unthreatened, and an enemy with no weapon that can
+## reach the target shows no telegraph at all. A weapon whose line to the aim
+## is blocked when the telegraph ends does not fire; if none can, the attack
+## is called off.
+
+signal attack_started(enemy: EnemyRobot)
+signal shot_fired(enemy: EnemyRobot, weapon: RobotModule, velocity: Vector3)
+
+enum Phase { WAITING, TELEGRAPH, FIRING }
+
+## The first attack comes no sooner than this after it appears.
+const FIRST_ATTACK_DELAY := 2.5
+## When it cannot attack, it looks again after this long.
+const RETRY_SECONDS := 0.3
+## How often it picks its way round what stands in front of it.
+const STEER_INTERVAL := 0.25
+## How far ahead it looks for something in its way, in metres.
+const LOOK_AHEAD := 2.0
+## Directions it tries, in degrees from where it wants to go, when that way is
+## blocked.
+const DETOURS: Array[float] = [0.0, 35.0, -35.0, 70.0, -70.0, 110.0, -110.0]
+## How fast a robot on legs turns to face its target, at full mobility. One
+## without working locomotion does not turn.
+const TURN_RATE := 5.0
+## Tracks drive only when the hull points within this angle of the way to go.
+const TRACK_ALIGN_DEGREES := 45.0
+## Tracks reverse when the way to go lies more than this behind the hull.
+const TRACK_REVERSE_DEGREES := 110.0
+
+var enemy_type: EnemyType
+var target: RobotBody
+var attacks_enabled := true
+var phase := Phase.WAITING
+## Seconds into the current telegraph.
+var telegraph_time := 0.0
+## Where the current attack goes, in world space.
+var aim_point := Vector3.ZERO
+var first_attack_delay := FIRST_ATTACK_DELAY
+## Asked before each attack whether it may begin, with this enemy; the arena
+## lets only so many enemies attack at once. Unset, it always may.
+var may_attack: Callable
+## Attacks finished so far.
+var attacks_made := 0
+## Shots that left less than a full telegraph after it began. Stays 0.
+var unannounced_shots := 0
+## The shortest time from a telegraph's start to one of its shots.
+var shortest_warning := INF
+
+var _wait := 0.0
+var _time := 0.0
+var _telegraph_started := 0.0
+var _attack_weapons: Array[RobotModule] = []
+var _rounds_left := 0
+var _round_timer := 0.0
+var _strafe_sign := 1.0
+var _strafe_timer := 0.0
+var _steer_timer := 0.0
+var _steer := Vector3.ZERO
+
+
+func _ready() -> void:
+	collision_layer = Layers.ENEMIES
+	collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
+	if design == null and enemy_type:
+		design = enemy_type.design.duplicate()
+		design.tint = enemy_type.tint
+	super._ready()
+	_wait = first_attack_delay
+	_strafe_timer = enemy_type.strafe_seconds
+	add_child(TelegraphView.new(self))
+
+
+func _physics_process(delta: float) -> void:
+	super._physics_process(delta)
+	_time += delta
+	var engaged := alive and target != null and is_instance_valid(target) and target.alive
+	_move(delta, engaged)
+	if not engaged or not attacks_enabled:
+		phase = Phase.WAITING
+		telegraph_time = 0.0
+		_wait = maxf(_wait, RETRY_SECONDS)
+		return
+	match phase:
+		Phase.WAITING:
+			aim_point = lead_point()
+			aim_joints_at(aim_point, delta)
+			_wait -= delta
+			if _wait <= 0.0:
+				_try_to_attack()
+		Phase.TELEGRAPH:
+			telegraph_time += delta
+			if not is_locked():
+				aim_point = lead_point()
+				aim_joints_at(aim_point, delta)
+			if telegraph_time >= enemy_type.telegraph_seconds:
+				_attack_weapons = _covering(aim_point, attack_weapons()).filter(_has_clear_shot)
+				if _attack_weapons.is_empty():
+					_finish(RETRY_SECONDS)
+				else:
+					phase = Phase.FIRING
+					_rounds_left = 1 if enemy_type.spread_degrees > 0.0 else enemy_type.shots_per_weapon
+					_round_timer = 0.0
+		Phase.FIRING:
+			_round_timer -= delta
+			while _round_timer <= 0.0 and _rounds_left > 0:
+				_fire_round()
+				_rounds_left -= 1
+				_round_timer += enemy_type.shot_spacing
+			if _rounds_left == 0:
+				attacks_made += 1
+				_finish(enemy_type.attack_cooldown)
+
+
+## Makes the next attack wait that long, from now.
+func attack_after(seconds: float) -> void:
+	phase = Phase.WAITING
+	telegraph_time = 0.0
+	_wait = seconds
+
+
+func is_telegraphing() -> bool:
+	return alive and phase == Phase.TELEGRAPH
+
+
+## 0 when a telegraph begins, 1 when the shots leave.
+func telegraph_progress() -> float:
+	if phase != Phase.TELEGRAPH:
+		return 0.0
+	return clampf(telegraph_time / enemy_type.telegraph_seconds, 0.0, 1.0)
+
+
+## True once the aim has stopped following the target, until the shots are out.
+func is_locked() -> bool:
+	return phase == Phase.FIRING or (phase == Phase.TELEGRAPH
+		and telegraph_time >= enemy_type.telegraph_seconds - enemy_type.lock_seconds)
+
+
+## The weapons of the current attack that are still standing.
+func attack_weapons() -> Array[RobotModule]:
+	var standing := get_weapons()
+	var weapons: Array[RobotModule] = []
+	for weapon in _attack_weapons:
+		if standing.has(weapon):
+			weapons.append(weapon)
+	return weapons
+
+
+## A weapon's muzzle in world space.
+func muzzle_global(weapon: RobotModule) -> Vector3:
+	return to_global(weapon.pose() * weapon.muzzle_local())
+
+
+## The target's core where it will be when a shot arrives.
+func lead_point() -> Vector3:
+	var point := target.get_core_global()
+	var weapons := get_weapons()
+	if weapons.is_empty():
+		return point
+	var speed := weapons[0].type.projectile_speed
+	var from := get_center_global()
+	var lead := point
+	for i in 2:
+		lead = point + target.velocity * (from.distance_to(lead) / speed)
+	return lead
+
+
+func _try_to_attack() -> void:
+	_wait = RETRY_SECONDS
+	if global_position.distance_to(target.global_position) > enemy_type.max_attack_range or not _clear_line():
+		return
+	if may_attack.is_valid() and not may_attack.call(self):
+		return
+	_attack_weapons = _covering(aim_point, get_weapons())
+	if _attack_weapons.is_empty():
+		return
+	phase = Phase.TELEGRAPH
+	telegraph_time = 0.0
+	_telegraph_started = _time
+	attack_started.emit(self)
+
+
+func _finish(wait: float) -> void:
+	phase = Phase.WAITING
+	telegraph_time = 0.0
+	_wait = wait
+
+
+## The weapons whose arc covers the point, as fire_weapons_at checks them.
+func _covering(point: Vector3, weapons: Array[RobotModule]) -> Array[RobotModule]:
+	var covering: Array[RobotModule] = []
+	for weapon in weapons:
+		if _in_arc(weapon, muzzle_global(weapon).direction_to(point)):
+			covering.append(weapon)
+	return covering
+
+
+func _in_arc(weapon: RobotModule, direction: Vector3) -> bool:
+	return WeaponArc.contains(weapon, weapon.pose().basis.inverse() * (global_basis.inverse() * direction))
+
+
+## Nothing of the world between it and the target's core.
+func _clear_line() -> bool:
+	return _clear_between(get_center_global(), target.get_core_global())
+
+
+func _has_clear_shot(weapon: RobotModule) -> bool:
+	return _clear_between(muzzle_global(weapon), aim_point)
+
+
+func _clear_between(from: Vector3, to: Vector3) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
+	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+## One round from every weapon of the attack: a single shot each, or a fan.
+func _fire_round() -> void:
+	var count := enemy_type.shots_per_weapon if enemy_type.spread_degrees > 0.0 else 1
+	var warning := _time - _telegraph_started
+	for weapon in attack_weapons():
+		var muzzle := muzzle_global(weapon)
+		var aim := muzzle.direction_to(aim_point)
+		for i in count:
+			var turn := 0.0
+			if count > 1:
+				turn = deg_to_rad(lerpf(-0.5, 0.5, float(i) / (count - 1)) * enemy_type.spread_degrees)
+			var direction := aim.rotated(Vector3.UP, turn)
+			if not _in_arc(weapon, direction):
+				continue
+			var velocity_out := direction * weapon.type.projectile_speed
+			if projectiles.spawn(muzzle, velocity_out, Layers.ENEMY_SHOTS, weapon.type.damage):
+				shots_fired += 1
+				shortest_warning = minf(shortest_warning, warning)
+				if warning < enemy_type.telegraph_seconds - 0.001:
+					unannounced_shots += 1
+				shot_fired.emit(self, weapon, velocity_out)
+
+
+func _move(delta: float, engaged: bool) -> void:
+	var wish := Vector3.ZERO
+	if engaged and not is_locked() and (phase == Phase.WAITING or enemy_type.moves_while_attacking):
+		wish = _wanted_direction(delta)
+		_steer_timer -= delta
+		if wish != Vector3.ZERO and (_steer_timer <= 0.0 or _steer == Vector3.ZERO):
+			_steer_timer = STEER_INTERVAL
+			_steer = _way_round(wish)
+		wish = _steer if wish != Vector3.ZERO else Vector3.ZERO
+	if get_handling() == ModuleType.Handling.TRACKS:
+		_drive_tracks(wish, delta)
+		return
+	drive(wish * enemy_type.speed_scale, delta)
+	if engaged and not is_locked() and get_mobility() > 0.0:
+		var to_target := target.global_position - global_position
+		if Vector2(to_target.x, to_target.z).length_squared() > 0.01:
+			rotation.y = lerp_angle(rotation.y, atan2(-to_target.x, -to_target.z), 1.0 - exp(-TURN_RATE * get_mobility() * delta))
+
+
+## Where it wants to go, flat and of length 1, or zero to stay.
+func _wanted_direction(delta: float) -> Vector3:
+	var to_target := target.global_position - global_position
+	to_target.y = 0.0
+	var distance := to_target.length()
+	if distance < 0.01:
+		return Vector3.ZERO
+	var toward := to_target / distance
+	var wish := Vector3.ZERO
+	if distance > enemy_type.preferred_range + enemy_type.range_slack:
+		wish = toward
+	elif distance < enemy_type.preferred_range - enemy_type.range_slack and enemy_type.movement == EnemyType.Movement.KEEP_DISTANCE:
+		wish = -toward
+	if enemy_type.strafe_seconds > 0.0:
+		_strafe_timer -= delta
+		if _strafe_timer <= 0.0:
+			_strafe_timer = enemy_type.strafe_seconds
+			_strafe_sign = -_strafe_sign
+		wish += toward.cross(Vector3.UP) * _strafe_sign * 0.8
+	return wish.normalized() if wish.length_squared() > 0.0001 else Vector3.ZERO
+
+
+## The first direction near the wanted one with nothing in the way; zero when
+## every one is blocked, and it then circles the other way.
+func _way_round(wish: Vector3) -> Vector3:
+	for detour in DETOURS:
+		var direction := wish.rotated(Vector3.UP, deg_to_rad(detour * _strafe_sign))
+		if not test_move(global_transform.translated(Vector3.UP * 0.2), direction * LOOK_AHEAD):
+			return direction
+	_strafe_sign = -_strafe_sign
+	return Vector3.ZERO
+
+
+## Tracks turn the hull towards the way to go, or away from it to reverse, and
+## drive once the hull points near enough.
+func _drive_tracks(wish: Vector3, delta: float) -> void:
+	var drive_along := 0.0
+	if wish != Vector3.ZERO and alive:
+		var want := atan2(-wish.x, -wish.z)
+		var reverse := absf(angle_difference(rotation.y, want)) > deg_to_rad(TRACK_REVERSE_DEGREES)
+		if reverse:
+			want = wrapf(want + PI, -PI, PI)
+		var difference := angle_difference(rotation.y, want)
+		var step := deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta
+		rotation.y = wrapf(rotation.y + clampf(difference, -step, step), -PI, PI)
+		if absf(difference) < deg_to_rad(TRACK_ALIGN_DEGREES):
+			drive_along = (-1.0 if reverse else 1.0) * cos(difference)
+	drive(-global_basis.z * drive_along * enemy_type.speed_scale, delta)

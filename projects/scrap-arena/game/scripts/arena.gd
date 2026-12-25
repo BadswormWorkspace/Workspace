@@ -3,8 +3,9 @@ extends Node3D
 
 ## Graybox arena: floor, walls, cover, a tall pillar for camera-collision checks,
 ## loose crates to shoot at and a two-storey house that collapses, plus the
-## player robot, a target dummy robot standing under the house, the
-## third-person camera and the HUD. Built in code while it is a graybox.
+## player robot, a target dummy robot standing under the house, one enemy of
+## each type, the third-person camera and the HUD. Built in code while it is a
+## graybox.
 
 const ARENA_SIZE := 60.0
 const WALL_HEIGHT := 4.0
@@ -19,6 +20,30 @@ const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 ## centred on DUMMY_SPAWN, so the dummy stands under its floor.
 const HOUSE_ORIGIN := Vector3(7.0, 0.0, -25.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
+## The enemy types, one enemy of each, and where each first appears. The walker
+## and the siege tank start behind the player, who faces -Z.
+const ENEMY_TYPES: Array[String] = [
+	"res://data/enemies/gunner.tres",
+	"res://data/enemies/walker.tres",
+	"res://data/enemies/siege_tank.tres",
+]
+const ENEMY_SPAWNS: Array[Vector3] = [
+	Vector3(-20.0, 0.05, -6.0), Vector3(-22.0, 0.05, 20.0), Vector3(20.0, 0.05, 20.0),
+]
+## Where stage_enemy puts the player: from the first an enemy ahead has a
+## clear line at any range, from the second an enemy behind.
+const ENEMY_VIEW_SPOT := Vector3(-1.0, 0.05, 21.0)
+const ENEMY_BEHIND_VIEW_SPOT := Vector3(-1.0, 0.05, 6.0)
+## A destroyed enemy is replaced after this long, near where the first one
+## appeared.
+const ENEMY_RESPAWN_SECONDS := 6.0
+const ENEMY_SPOT_OFFSETS: Array[Vector3] = [
+	Vector3.ZERO, Vector3(6, 0, 0), Vector3(-6, 0, 0), Vector3(0, 0, 6), Vector3(0, 0, -6),
+]
+## Each enemy's first attack waits this much longer than the one before.
+const ENEMY_ATTACK_STAGGER := 0.7
+## How many enemies may telegraph or fire at the same time.
+const MAX_ATTACKING_ENEMIES := 1
 ## The designs keys 1, 2 and 3 choose.
 const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/player_starter.tres",
@@ -46,8 +71,18 @@ var camera_rig: CameraRig
 var projectiles: ProjectileSystem
 var enemy_projectiles: ProjectileSystem
 var dummy: DummyRobot
+## Whether this arena brings enemies. With them the dummy stands as a target
+## and does not fire.
+var enemies_on := false
+## The current enemy of each type, alive or not, in the order of ENEMY_TYPES.
+var enemies: Array[EnemyRobot] = []
+var threat_indicator: ThreatIndicator
+## The projectile system of each enemy type, by type id.
+var enemy_projectiles_by_type := {}
 ## The player's design; it survives the restart that choosing one triggers.
 static var player_design_path := PLAYER_DESIGNS[0]
+## The checks of the stages before enemies run the arena without them.
+static var enemies_enabled := true
 static var _command_line_design_read := false
 var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
@@ -108,7 +143,12 @@ func _ready() -> void:
 	camera_rig.target = player
 	add_child(camera_rig)
 
+	enemies_on = enemies_enabled and (dev_options == null or dev_options.wants_enemies())
 	_spawn_dummy()
+	if enemies_on:
+		for i in ENEMY_TYPES.size():
+			enemies.append(null)
+			_spawn_enemy(i, ENEMY_SPAWNS[i])
 	_build_hud()
 	var keys := RestartKeys.new()
 	keys.name = "RestartKeys"
@@ -127,6 +167,8 @@ func _process(_delta: float) -> void:
 		text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
 	else:
 		text += "   |   Dummy destroyed, a new one is coming"
+	if not enemies.is_empty():
+		text += "   |   Enemies %d/%d" % [get_enemies().size(), enemies.size()]
 	_status.text = text
 
 
@@ -168,6 +210,36 @@ func get_spot_in_front_of_pillar() -> Vector3:
 	return PILLAR_POSITION + Vector3(-camera_rig.shoulder_offset, 0.05, -2.6)
 
 
+## Removes every enemy but the first of a type and returns that one. Used by
+## checks and captures.
+func keep_only_enemy(id: StringName) -> EnemyRobot:
+	var kept: EnemyRobot
+	for i in enemies.size():
+		var enemy := enemies[i]
+		if enemy and enemy.enemy_type.id == id and kept == null:
+			kept = enemy
+		elif enemy:
+			enemy.free()
+			enemies[i] = null
+	return kept
+
+
+## Puts the player at a clear stretch of floor facing -Z and an enemy at its
+## range, a little right of straight ahead, or straight behind, facing the
+## player and about to attack. Used by checks and captures.
+func stage_enemy(enemy: EnemyRobot, behind := false) -> void:
+	var spot := ENEMY_BEHIND_VIEW_SPOT if behind else ENEMY_VIEW_SPOT
+	teleport_player(spot, 0.0)
+	var heading := PI if behind else deg_to_rad(-10.0)
+	var place := spot + Vector3.FORWARD.rotated(Vector3.UP, heading) * enemy.enemy_type.preferred_range
+	enemy.global_position = place
+	var to_player := spot - place
+	enemy.rotation.y = atan2(-to_player.x, -to_player.z)
+	enemy.velocity = Vector3.ZERO
+	enemy.reset_physics_interpolation()
+	enemy.attack_after(1.0)
+
+
 ## Moves the player without interpolating from the old position.
 func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.global_position = to
@@ -177,6 +249,86 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	camera_rig.yaw = facing_yaw
 
 
+## The enemies still alive.
+func get_enemies() -> Array[EnemyRobot]:
+	var alive: Array[EnemyRobot] = []
+	for enemy in enemies:
+		if enemy and is_instance_valid(enemy) and enemy.alive:
+			alive.append(enemy)
+	return alive
+
+
+## A new enemy of a type at a spot, facing the player.
+func _spawn_enemy(index: int, at: Vector3) -> void:
+	var type: EnemyType = load(ENEMY_TYPES[index])
+	var enemy := EnemyRobot.new()
+	enemy.name = String(type.display_name).replace(" ", "")
+	enemy.enemy_type = type
+	enemy.projectiles = _projectiles_for(type)
+	enemy.target = player
+	enemy.first_attack_delay = EnemyRobot.FIRST_ATTACK_DELAY + index * ENEMY_ATTACK_STAGGER
+	enemy.may_attack = _enemy_may_attack
+	enemy.position = at
+	var to_player := player.global_position - at
+	enemy.rotation.y = atan2(-to_player.x, -to_player.z)
+	enemy.destroyed.connect(_on_enemy_destroyed.bind(index, enemy))
+	enemies[index] = enemy
+	add_child(enemy)
+
+
+## True while fewer than MAX_ATTACKING_ENEMIES enemies are attacking.
+func _enemy_may_attack(_enemy: EnemyRobot) -> bool:
+	var attacking := get_enemies().filter(func(other: EnemyRobot) -> bool:
+		return other.phase != EnemyRobot.Phase.WAITING)
+	return attacking.size() < MAX_ATTACKING_ENEMIES
+
+
+## One projectile system per enemy type, in its colour and size.
+func _projectiles_for(type: EnemyType) -> ProjectileSystem:
+	if not enemy_projectiles_by_type.has(type.id):
+		var system := ProjectileSystem.new()
+		system.name = "%sProjectiles" % String(type.display_name).replace(" ", "")
+		system.color = type.color
+		system.radius = type.projectile_radius
+		add_child(system)
+		enemy_projectiles_by_type[type.id] = system
+	return enemy_projectiles_by_type[type.id]
+
+
+func _on_enemy_destroyed(index: int, old: EnemyRobot) -> void:
+	await get_tree().create_timer(ENEMY_RESPAWN_SECONDS).timeout
+	var spot: Vector3 = await _clear_enemy_spot(index)
+	old.queue_free()
+	_spawn_enemy(index, spot)
+
+
+## The first spot near where an enemy type first appeared with room for it.
+## Waits and looks again while every spot is taken.
+func _clear_enemy_spot(index: int) -> Vector3:
+	var type: EnemyType = load(ENEMY_TYPES[index])
+	var room := _room_for(type.design)
+	while true:
+		for offset in ENEMY_SPOT_OFFSETS:
+			if _has_room(ENEMY_SPAWNS[index] + offset, room):
+				return ENEMY_SPAWNS[index] + offset
+		await get_tree().create_timer(1.0).timeout
+	return ENEMY_SPAWNS[index]
+
+
+## Room a robot of a design needs at any heading: as wide and deep as its
+## longest horizontal reach, as tall as it is.
+static func _room_for(design: RobotDesign) -> Vector3:
+	var low := Vector3.INF
+	var high := -Vector3.INF
+	for entry: Dictionary in design.modules:
+		var module := RobotModule.new(ModuleCatalog.get_type(entry["type"]), entry["cell"], entry.get("facing", RobotDesign.DEFAULT_FACING))
+		for cell in module.footprint:
+			low = low.min(Vector3(cell) * RobotModule.CELL_SIZE)
+			high = high.max((Vector3(cell) + Vector3.ONE) * RobotModule.CELL_SIZE)
+	var reach := maxf(Vector2(low.x, low.z).length(), Vector2(high.x, high.z).length())
+	return Vector3(reach * 2.0, high.y, reach * 2.0)
+
+
 ## A new dummy at a spot, facing the player.
 func _spawn_dummy(at := DUMMY_SPAWN) -> void:
 	dummy = DummyRobot.new()
@@ -184,6 +336,7 @@ func _spawn_dummy(at := DUMMY_SPAWN) -> void:
 	dummy.design = load(DUMMY_DESIGN)
 	dummy.projectiles = enemy_projectiles
 	dummy.target = player
+	dummy.fire_enabled = not enemies_on
 	dummy.position = at
 	var to_player := player.global_position - at
 	dummy.rotation.y = atan2(-to_player.x, -to_player.z)
@@ -212,11 +365,17 @@ func _clear_dummy_spot() -> Vector3:
 
 
 func _has_room_for_dummy(spot: Vector3) -> bool:
+	return _has_room(spot, DUMMY_ROOM)
+
+
+## True when a box of that size, standing on the floor at the spot, overlaps
+## nothing.
+func _has_room(spot: Vector3, room: Vector3) -> bool:
 	var box := BoxShape3D.new()
-	box.size = DUMMY_ROOM
+	box.size = room
 	var query := PhysicsShapeQueryParameters3D.new()
 	query.shape = box
-	query.transform = Transform3D(Basis.IDENTITY, spot + Vector3(0.0, 0.1 + DUMMY_ROOM.y * 0.5, 0.0))
+	query.transform = Transform3D(Basis.IDENTITY, spot + Vector3(0.0, 0.1 + room.y * 0.5, 0.0))
 	# The box starts above the floor, so walls and cover count but the floor does not.
 	query.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
@@ -301,6 +460,10 @@ func _build_hud() -> void:
 	hud.name = "HUD"
 	add_child(hud)
 	hud.add_child(Crosshair.new())
+	threat_indicator = ThreatIndicator.new()
+	threat_indicator.name = "ThreatIndicator"
+	threat_indicator.arena = self
+	hud.add_child(threat_indicator)
 	var hint := Label.new()
 	hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank | R restart | Esc release mouse"
 	hint.position = Vector2(16.0, 12.0)

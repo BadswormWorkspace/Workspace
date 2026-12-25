@@ -6,18 +6,19 @@ lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
 **Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes),
-2c (a robot and a tank), 2d (smaller cubes and a detailed tank) and 3 (a
-collapsing building) are built and wait for the owner's play test; stage 4
-follows.
+2c (a robot and a tank), 2d (smaller cubes and a detailed tank), 3 (a
+collapsing building) and 4 (enemies) are built and wait for the owner's play
+test; stage 5 follows.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
 `projects/scrap-arena/game/` with Jolt active, the stage 1 arena, and robots
 built from modules of several cubes with a target dummy (stages 2 and 2b), and
 three designs to drive: the starter, a humanoid robot and a tank (stage 2c),
-0.5 m cubes and a detailed tank (stage 2d), and a house that collapses on the
-dummy (stage 3).
-**Missing:** enemies, salvage, the workshop and the complete run.
+0.5 m cubes and a detailed tank (stage 2d), a house that collapses on the
+dummy (stage 3), and three enemy types with telegraphed attacks and a marker
+for threats out of view (stage 4).
+**Missing:** salvage, the workshop and the complete run.
 
 ## Stages
 
@@ -186,9 +187,9 @@ Added at the owner's request (specification, decision log).
   logic among them, and so do the checks of the earlier stages. A full
   collapse, 16 pieces falling at once, averaged under 3 ms a frame with p95
   under 5 ms on a heavily loaded machine, with two recurring frames of 11 to
-  13 ms, so no simplification was needed. The rule for what stands and the crush damage are
-  the agent's, for the owner's review; the frame-time target is the owner's to
-  set. Captures, frame time and an agent playthrough are in
+  13 ms, so no simplification was needed. The owner accepted the rule for
+  what stands and the crush damage, and set the frame-time target at p95 under
+  16.7 ms. Captures, frame time and an agent playthrough are in
   `projects/scrap-arena/evidence/stage-3.md`. **Owner play test pending.**
 
 ### 4. Enemies
@@ -201,6 +202,19 @@ Added at the owner's request (specification, decision log).
 - **Check:** each type is recognizable by its attack. Every attack is visibly
   announced before it hits, including attacks from behind the camera. An enemy
   that loses a weapon stops firing into that weapon's arc.
+- **Result:** built. Three enemies made from the three designs: a gunner that
+  circles at 16 m and fires a burst after a red aim line, a walker that closes
+  in and fires a fan after its muzzles glow, and a siege tank that holds 22 m,
+  stops its turret and fires one heavy shell after a thick orange line. No
+  shot leaves before its telegraph is over. An enemy out of view gets an arrow
+  on a ring round the crosshair, large and in its colour while it telegraphs.
+  An enemy attacks only with weapons whose arc covers the player; with one
+  gone, the checks see it hold fire on that side. Only one enemy attacks at a
+  time, and with enemies the dummy no longer fires: two rules the agent added
+  after the starter, attacked by all three at once, was destroyed in 12 s.
+  The new checks pass, and so do those of the earlier stages. The enemies add
+  about 0.45 ms a frame. Captures, frame time and an agent playthrough are in
+  `projects/scrap-arena/evidence/stage-4.md`. **Owner play test pending.**
 
 ### 5. Salvage and workshop
 

@@ -16,13 +16,23 @@ extends Node
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
 ##       two front pillars of the house's left bay break first.
+##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-walker|enemy-tank|threat-behind
+##       One enemy alone, the others removed and the dummy silent: in front of
+##       the robot at its range, or behind it for threat-behind. The capture is
+##       taken as soon as the enemy's telegraph locks its aim.
+##   --enemies
+##       Bring the enemies into a mode that runs without them: the benches, the
+##       other captures and the autoplay sessions of the earlier stages. In a
+##       bench the player's robot is taken off its layer, so enemy shots pass
+##       through it and the bench is not cut short by a loss; the enemies still
+##       attack, and the bench projectiles still hit them.
 ##   --design=<1|2|3>
 ##       Start with that design (starter, strider, tank), as keys 1, 2 and 3
 ##       do in the game. Works with or without the modes above.
-##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles]
-##       Play a scripted session through the input actions (see Autoplay and
-##       AutoplayVehicles), printing a log and saving captures in the folder,
-##       then quit.
+##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies]
+##       Play a scripted session through the input actions (see Autoplay,
+##       AutoplayVehicles and AutoplayEnemies), printing a log and saving
+##       captures in the folder, then quit.
 ##
 ## The mouse is not captured in these modes.
 
@@ -40,6 +50,7 @@ var capture_frames := 90
 var scenario := "overview"
 var autoplay_dir := ""
 var autoplay_session := "modules"
+var enemies_flag := false
 
 var _frame_times_ms := PackedFloat64Array()
 var _projectile_tick_ms := PackedFloat64Array()
@@ -90,10 +101,19 @@ static func from_command_line() -> DevRunOptions:
 				found = true
 			"autoplay-session":
 				options.autoplay_session = value
+			"enemies":
+				options.enemies_flag = true
 	if not found:
 		options.free()
 		return null
 	return options
+
+
+## Whether the arena brings its enemies: only for the modes about them, so the
+## earlier modes measure and show what they always did.
+func wants_enemies() -> bool:
+	return enemies_flag or autoplay_session == "enemies" or (not capture_path.is_empty()
+		and (scenario.begins_with("enemy-") or scenario == "threat-behind"))
 
 
 func _ready() -> void:
@@ -104,10 +124,20 @@ func _ready() -> void:
 			print("bench: house collapse, from the break after %d warm-up frames until every piece is at rest" % WARMUP_FRAMES)
 		else:
 			print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
+		if arena.enemies_on:
+			arena.player.collision_layer = 0
+			print("bench: with the enemies, the player's robot off its layer")
 	elif not capture_path.is_empty():
 		_run_capture()
 	elif not autoplay_dir.is_empty():
-		var autoplay: Autoplay = AutoplayVehicles.new() if autoplay_session == "vehicles" else Autoplay.new()
+		var autoplay: Autoplay
+		match autoplay_session:
+			"vehicles":
+				autoplay = AutoplayVehicles.new()
+			"enemies":
+				autoplay = AutoplayEnemies.new()
+			_:
+				autoplay = Autoplay.new()
 		autoplay.name = "Autoplay"
 		autoplay.arena = arena
 		autoplay.capture_dir = autoplay_dir
@@ -161,6 +191,15 @@ func _report_bench() -> void:
 		print("slowest frames: %s" % _slowest_frames(5))
 	else:
 		print("projectile update per physics tick ms (%d ticks): %s" % [_projectile_tick_ms.size(), _stats(_projectile_tick_ms)])
+	if arena.enemies_on:
+		var attacks := 0
+		var shots := 0
+		for enemy in arena.enemies:
+			if enemy and is_instance_valid(enemy):
+				attacks += enemy.attacks_made
+				shots += enemy.shots_fired
+		print("enemies: %d alive at end, the current ones made %d attacks and fired %d shots, over %.1f s measured" % [
+			arena.get_enemies().size(), attacks, shots, _mean(_frame_times_ms) * _frame_times_ms.size() / 1000.0])
 
 
 ## Breaks the ground floor once the warm-up is over, then follows the fall.
@@ -210,6 +249,9 @@ func _run_capture() -> void:
 			await _run_joint_scenario()
 		"house", "collapse":
 			await _run_house_scenario(scenario == "collapse")
+		"enemy-gunner", "enemy-walker", "enemy-tank", "threat-behind":
+			await _run_enemy_scenario()
+			capture_frames = 0
 		_:
 			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
@@ -255,6 +297,29 @@ func _run_dummy_scenario() -> void:
 		arena.player.fire_once()
 		for i in 5:
 			await get_tree().physics_frame
+
+
+## One enemy alone, placed at its range in front of the robot, a little to the
+## right, with the camera following it, or straight behind the robot and the
+## camera for threat-behind (the gunner); returns once its telegraph has
+## locked, with a glow caught in a bright flash.
+func _run_enemy_scenario() -> void:
+	arena.dummy.fire_enabled = false
+	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank"}.get(scenario, &"gunner")
+	var chosen := arena.keep_only_enemy(wanted)
+	var behind := scenario == "threat-behind"
+	arena.stage_enemy(chosen, behind)
+	arena.camera_rig.pitch = deg_to_rad(-6.0)
+	for i in 600:
+		if not behind:
+			# Keep the enemy on the crosshair, right of the robot.
+			var to_enemy := chosen.get_center_global() - arena.camera_rig.camera.global_position
+			arena.camera_rig.yaw = atan2(-to_enemy.x, -to_enemy.z)
+		await get_tree().physics_frame
+		if chosen.is_locked() and chosen.phase == EnemyRobot.Phase.TELEGRAPH:
+			var glow := chosen.enemy_type.telegraph == EnemyType.Telegraph.GLOW
+			if not glow or int(chosen.telegraph_time / TelegraphView.FLASH_SECONDS) % 2 == 0:
+				break
 
 
 ## The robot stands in front of the house, right of the tall pillar, and the

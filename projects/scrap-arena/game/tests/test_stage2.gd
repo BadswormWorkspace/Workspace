@@ -20,6 +20,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The enemies of stage 4 are not part of these checks.
+	Arena.enemies_enabled = false
 	_build_world()
 	await _physics_frames(2)
 

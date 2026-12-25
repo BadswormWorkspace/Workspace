@@ -12,6 +12,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The enemies of stage 4 are not part of these checks.
+	Arena.enemies_enabled = false
 	var arena: Arena = load("res://scenes/arena.tscn").instantiate()
 	root.add_child(arena)
 	# The dummy would shoot the robot while movement and camera are measured.

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_type.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/robots/player_starter.tres" id="2_design"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"gunner"
+display_name = "Gunner"
+design = ExtResource("2_design")
+tint = Color(0.72, 0.78, 1, 1)
+movement = 0
+preferred_range = 16.0
+range_slack = 3.0
+strafe_seconds = 3.0
+speed_scale = 0.55
+moves_while_attacking = true
+telegraph = 0
+telegraph_seconds = 0.8
+lock_seconds = 0.3
+shots_per_weapon = 3
+shot_spacing = 0.12
+spread_degrees = 0.0
+attack_cooldown = 2.2
+max_attack_range = 35.0
+color = Color(1, 0.2, 0.25, 1)
+line_width = 0.08
+projectile_radius = 0.12

@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_type.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/robots/strider.tres" id="2_design"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"walker"
+display_name = "Walker"
+design = ExtResource("2_design")
+tint = Color(0.85, 0.7, 1, 1)
+movement = 1
+preferred_range = 7.0
+range_slack = 1.5
+strafe_seconds = 0.0
+speed_scale = 0.6
+moves_while_attacking = true
+telegraph = 1
+telegraph_seconds = 1.0
+lock_seconds = 0.3
+shots_per_weapon = 3
+shot_spacing = 0.0
+spread_degrees = 24.0
+attack_cooldown = 2.8
+max_attack_range = 16.0
+color = Color(0.85, 0.3, 1, 1)
+line_width = 0.05
+projectile_radius = 0.14
