@@ -31,6 +31,9 @@ var _core: RobotBlock
 var _mobility := 0.0
 
 
+## A robot must appear where nothing overlaps it: a loose body caught inside
+## it is pushed up by its lower blocks while it steps out of that body, and the
+## two climb together without end. Arena._has_room_for_dummy checks the room.
 func _ready() -> void:
 	if design:
 		build(design)

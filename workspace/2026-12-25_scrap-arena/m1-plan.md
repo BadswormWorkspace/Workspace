@@ -5,14 +5,14 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stages 0 and 1 done. Stage 2 agent checks passed; the owner's play
-test is pending.
+**Status:** stages 0, 1 and 2 done. Stage 3 is next.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
-`projects/scrap-arena/game/` with Jolt active and the stage 1 arena.
-**Missing:** block robots, the collapsing building, enemies, salvage, the
-workshop and the complete run.
+`projects/scrap-arena/game/` with Jolt active, the stage 1 arena and the stage 2
+block robots with a target dummy.
+**Missing:** the collapsing building, enemies, salvage, the workshop and the
+complete run.
 
 ## Stages
 
@@ -72,8 +72,12 @@ workshop and the complete run.
   detach, arcs hold fire outside, the dummy stops firing on the side of a lost
   cannon, lost wheels slow the robot), the stage 1 tests still pass, and the
   main scene runs without errors. Captures and frame time are in
-  `projects/scrap-arena/evidence/stage-2.md`. **Pending:** the owner plays
-  against the dummy.
+  `projects/scrap-arena/evidence/stage-2.md`. **Owner play test
+  (2026-12-25):** accepted ("it seemed fine to me"). At the owner's request the
+  agent also played it, through a scripted session in the game window
+  (`--autoplay`). That session found a respawned dummy climbing into the sky
+  inside the last dummy's debris; the dummy now appears on a clear spot, with a
+  regression test.
 
 ### 3. Collapsing building
 

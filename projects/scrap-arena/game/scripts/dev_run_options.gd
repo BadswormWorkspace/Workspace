@@ -9,6 +9,9 @@ extends Node
 ##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit.
+##   --autoplay=<absolute folder>
+##       Play a scripted session through the input actions (see Autoplay),
+##       printing a log and saving captures in the folder, then quit.
 ##
 ## The mouse is not captured in these modes.
 
@@ -21,6 +24,7 @@ var bench_frames := 600
 var capture_path := ""
 var capture_frames := 90
 var scenario := "overview"
+var autoplay_dir := ""
 
 var _frame_times_ms := PackedFloat64Array()
 var _projectile_tick_ms := PackedFloat64Array()
@@ -50,6 +54,9 @@ static func from_command_line() -> DevRunOptions:
 				options.capture_frames = value.to_int()
 			"scenario":
 				options.scenario = value
+			"autoplay":
+				options.autoplay_dir = value
+				found = true
 	if not found:
 		options.free()
 		return null
@@ -63,6 +70,12 @@ func _ready() -> void:
 		print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
 	elif not capture_path.is_empty():
 		_run_capture()
+	elif not autoplay_dir.is_empty():
+		var autoplay := Autoplay.new()
+		autoplay.name = "Autoplay"
+		autoplay.arena = arena
+		autoplay.capture_dir = autoplay_dir
+		add_child(autoplay)
 
 
 func _physics_process(_delta: float) -> void:

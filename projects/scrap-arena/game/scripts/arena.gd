@@ -16,6 +16,14 @@ const CRATE_COUNT := 6
 const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
 const DUMMY_RESPAWN_SECONDS := 3.0
+## Room a dummy needs, around its origin and above the floor, at any heading:
+## its arm and barrels reach about 4 m from the centre.
+const DUMMY_ROOM := Vector3(8.0, 3.5, 8.0)
+## Where a new dummy may appear, around DUMMY_SPAWN, in order of preference.
+const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
+	Vector3.ZERO, Vector3(7, 0, 0), Vector3(-7, 0, 0), Vector3(0, 0, 7),
+	Vector3(0, 0, -7), Vector3(7, 0, 7), Vector3(-7, 0, 7), Vector3(-7, 0, -7),
+]
 
 var player: PlayerRobot
 var camera_rig: CameraRig
@@ -98,15 +106,15 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	camera_rig.yaw = facing_yaw
 
 
-## A new dummy at its spawn, facing the player's spawn.
-func _spawn_dummy() -> void:
+## A new dummy at a spot, facing the player.
+func _spawn_dummy(at := DUMMY_SPAWN) -> void:
 	dummy = DummyRobot.new()
 	dummy.name = "Dummy"
 	dummy.design = load(DUMMY_DESIGN)
 	dummy.projectiles = enemy_projectiles
 	dummy.target = player
-	dummy.position = DUMMY_SPAWN
-	var to_player := PLAYER_SPAWN - DUMMY_SPAWN
+	dummy.position = at
+	var to_player := player.global_position - at
 	dummy.rotation.y = atan2(-to_player.x, -to_player.z)
 	dummy.destroyed.connect(_on_dummy_destroyed.bind(dummy))
 	add_child(dummy)
@@ -114,8 +122,32 @@ func _spawn_dummy() -> void:
 
 func _on_dummy_destroyed(old: DummyRobot) -> void:
 	await get_tree().create_timer(DUMMY_RESPAWN_SECONDS).timeout
+	var spot: Vector3 = await _clear_dummy_spot()
 	old.queue_free()
-	_spawn_dummy()
+	_spawn_dummy(spot)
+
+
+## The first spot near the dummy's spawn with room for a dummy. Debris from the
+## last one usually lies on the spawn itself, and a robot that appears inside a
+## body gets stuck in it. Waits and looks again while every spot is taken.
+func _clear_dummy_spot() -> Vector3:
+	while true:
+		for offset in DUMMY_SPOT_OFFSETS:
+			if _has_room_for_dummy(DUMMY_SPAWN + offset):
+				return DUMMY_SPAWN + offset
+		await get_tree().create_timer(1.0).timeout
+	return DUMMY_SPAWN
+
+
+func _has_room_for_dummy(spot: Vector3) -> bool:
+	var box := BoxShape3D.new()
+	box.size = DUMMY_ROOM
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = box
+	query.transform = Transform3D(Basis.IDENTITY, spot + Vector3(0.0, 0.1 + DUMMY_ROOM.y * 0.5, 0.0))
+	# The box starts above the floor, so walls and cover count but the floor does not.
+	query.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
+	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
 func _build_environment() -> void:

@@ -41,8 +41,10 @@ Commands run from `projects/scrap-arena/`, with `godot` standing for
 - The projectile system carries damage and calls `take_hit` on what it hits.
   The arena has a second projectile system for enemy shots, drawn in red.
 - HUD status line (core health, weapons, mobility, dummy weapons). R restarts
-  the arena. The dummy comes back 3 s after it is destroyed.
+  the arena. The dummy comes back 3 s after it is destroyed, on a clear spot
+  near its spawn.
 - `tests/test_stage2.gd`: headless checks.
+- `scripts/autoplay.gd`: a scripted play session for the `--autoplay` mode.
 
 ## Automated checks
 
@@ -73,8 +75,14 @@ PASS  destroying the core destroys the robot
 PASS  every other block comes off as debris (9 of 9)
 PASS  the arena spawns a dummy with four weapons
 PASS  the player's starter robot has two cannons and full mobility
+PASS  a new dummy appears and stands on the floor (height 0.00 m)
+PASS  it appears clear of the last dummy's debris (0 pieces within 3 m)
 stage 2: PASS
 ```
+
+The last two checks were added after the agent playthrough below. With the
+arena's search for a clear spot taken out, they fail (`height 24.10 m`,
+`5 pieces within 3 m`); with it, they pass.
 
 Exit code 0. The stage 1 checks still pass with the new robot
 (`tests/test_stage1.gd`, `stage 1: PASS`, exit code 0; holding fire now gives 6
@@ -131,12 +139,69 @@ read as an improvement.
    check measured height after 30 ticks, the moment the piece passes its
    starting height on the way down (-0.09 m); it now measures total travel.
    A diagnostic run showed the debris rising and falling as expected.
+4. **A respawned dummy climbed into the sky.** Found by the agent playthrough
+   below. The new dummy appeared on the spawn, inside the last dummy's debris.
+   While it stepped out of a piece caught inside it, its lower blocks pushed
+   that piece up, and the two climbed together at about 3 m/s without end. A
+   first fix, carrying robots only on the static world
+   (`platform_floor_layers`), changed nothing and was taken out: a test that
+   reproduces the sequence rose 19 m in 2 s with and without it. The fix is to
+   never place a robot where something overlaps it: the arena now looks for a
+   spot with room for the dummy (walls, robots and loose bodies counted, the
+   floor not) around its spawn, and waits when every spot is taken. A new
+   dummy faces the player. The test helper's robots now collide with loose
+   bodies like the game's robots; before, that missing mask hid the problem.
 
-## Not verified yet
+## Agent playthrough
 
-- **Owner play test:** shooting pieces off the dummy, the dummy's fire
-  stopping on the side of a lost cannon, losing your own pieces, mobility, and
-  R to restart.
+The owner asked the agent to play the stage itself. The agent cannot use the
+keyboard and mouse on the owner's desktop, so `scripts/autoplay.gd` plays a
+scripted session in the real game window through the same input actions a
+player uses: it turns the camera to aim, holds the movement and fire actions,
+and presses R at the end. It judges behaviour and visuals, not how the controls
+feel.
+
+```text
+> godot --path game --resolution 1600x900 -- --autoplay=<scratch folder>
+[  1.99 s] approach done at 10.9 m from the dummy
+[  3.09 s] dummy lost frame at (-1, 1, 0)
+[  3.10 s] dummy pieces came off: [(-2, 1, 0), (-3, 1, 0)]
+[  3.12 s] shooting frame at (-1, 1, 0): destroyed after 0.8 s and 8 player shots
+[  4.10 s] dummy lost cannon at (0, 1, -1)
+[  4.12 s] shooting cannon at (0, 1, -1): destroyed after 0.3 s and 4 player shots
+[  8.49 s] 4 s in front of the dummy with its front cannon gone: 0 dummy shots
+[ 13.02 s] player lost cannon at (1, 1, -1) | Core 80/80 | Weapons 1 | Mobility 100%
+[ 13.47 s] 5 s circling to its side: 4 dummy shots, player at -162 degrees from its front
+[ 14.24 s] dummy lost cannon at (0, 1, 1)
+[ 15.99 s] dummy lost core at (0, 1, 0)
+[ 16.04 s] dummy destroyed
+[ 16.06 s] shooting core at (0, 1, 0): destroyed after 2.5 s and 12 player shots
+[ 19.36 s] new dummy: true | dummy 10 blocks, 4 weapons
+[ 20.19 s] player lost frame at (0, 1, -1) | Core 80/80 | Weapons 1 | Mobility 100%
+[ 28.21 s] player lost core at (0, 1, 0) | Core 0/80 | Weapons 1 | Mobility 100%
+[ 28.22 s] after standing in its fire: 0 of 11 blocks left | Core destroyed - press R to restart
+[ 28.40 s] pressing R
+[  0.48 s] after restart: player complete, dummy present | Core 80/80 | Weapons 2 | Mobility 100% | dummy 10 blocks, 4 weapons
+[  0.63 s] autoplay finished
+```
+
+Capture lines are left out. Exit code 0. The captures, reviewed one by one,
+show the arm and the front cannon on the floor, the new dummy standing on the
+floor beside the old debris, and the player's robot in pieces with the restart
+message. The first run of this session, before fix 4, is where the climbing
+dummy showed up.
+
+Observations for later stages, not defects of stage 2:
+
+- The dummy aims where the player is, not where it will be, so it misses a
+  robot that keeps moving. Enemies in stage 4 need a decision on leading.
+- The starter robot's core sits behind a single frame block. Standing still in
+  the dummy's fire, the core went about 8 s after that frame.
+
+## Owner play test
+
+2026-12-25: the owner played stage 2 and accepted it ("it seemed fine to me"),
+then asked the agent to play it too (above).
 
 ## Known limits, accepted for stage 2
 

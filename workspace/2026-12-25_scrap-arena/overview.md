@@ -2,9 +2,9 @@
 
 Working title.
 
-**Status:** M1 in progress. Stages 0 and 1 are done. Stage 2, robots made of
-blocks defined by data, with a target dummy that fires back, has passed the agent
-checks and is waiting for the owner's play test.
+**Status:** M1 in progress. Stages 0, 1 and 2 are done: a third-person arena
+with robots made of blocks defined by data, and a target dummy that fires back
+and loses pieces. Accepted by the owner after a play test.
 
 ## Latest captures (stage 2, native, 1600 x 900)
 
@@ -25,7 +25,7 @@ Esc to release the mouse (click to capture it again).
 
 The dummy stands to the front right of the start. It fires red shots at you from
 every cannon whose arc covers you. Shoot pieces off it: a cannon you destroy
-stops covering its side, and it comes back 3 s after its core goes.
+stops covering its side, and a new one comes 3 s after its core goes.
 
 ## Pitch
 
@@ -53,9 +53,10 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner plays stage 2 against the dummy. Then comes stage 3: a building that
-breaks piece by piece and collapses partly or fully, falling on a robot under
-it.
+Stage 3: a building that breaks piece by piece and collapses partly or fully,
+falling on a robot under it. Open with the owner: robot-vehicles with several
+kinds of locomotion and melee weapons (axes, blades), which may change how
+robots move in the arena.
 
 ## Specification
 

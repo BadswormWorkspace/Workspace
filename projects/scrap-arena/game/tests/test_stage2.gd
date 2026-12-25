@@ -32,6 +32,7 @@ func _run() -> void:
 	await _check_lost_wheels_slow_the_robot()
 	await _check_losing_the_core_destroys_the_robot()
 	await _check_arena_has_dummy()
+	await _check_dummy_respawns_on_the_floor_clear_of_debris()
 
 	print("stage 2: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -252,6 +253,34 @@ func _check_arena_has_dummy() -> void:
 	arena.free()
 
 
+## Regression: a new dummy used to appear inside the last one's debris and
+## climb with a piece of it without end.
+func _check_dummy_respawns_on_the_floor_clear_of_debris() -> void:
+	var arena: Arena = load("res://scenes/arena.tscn").instantiate()
+	root.add_child(arena)
+	arena.dummy.fire_enabled = false
+	await _physics_frames(30)
+	var old := arena.dummy
+	old.damage_block(old.get_core(), old.get_core().health)
+	await _physics_frames(60) # let the debris land on the spawn
+	for i in 300:
+		await physics_frame
+		if arena.dummy != old:
+			break
+	var fresh := arena.dummy
+	fresh.fire_enabled = false
+	await _physics_frames(120)
+	var debris_near := 0
+	for node in arena.get_children():
+		if node is Debris and Vector2(node.global_position.x - fresh.global_position.x,
+				node.global_position.z - fresh.global_position.z).length() < 3.0:
+			debris_near += 1
+	_expect(fresh != old and fresh.alive and fresh.global_position.y < 0.1 and fresh.is_on_floor(),
+		"a new dummy appears and stands on the floor (height %.2f m)" % fresh.global_position.y)
+	_expect(debris_near == 0, "it appears clear of the last dummy's debris (%d pieces within 3 m)" % debris_near)
+	arena.free()
+
+
 func _build_world() -> void:
 	_world = Node3D.new()
 	_world.name = "TestWorld"
@@ -267,6 +296,8 @@ func _spawn_robot(design: RobotDesign, at: Vector3) -> RobotBody:
 	robot.position = at
 	robot.projectiles = _projectiles
 	robot.collision_layer = Layers.ENEMIES
+	# As the game's robots: they stand on and push loose bodies.
+	robot.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
 	_world.add_child(robot)
 	return robot
 
