@@ -1,0 +1,154 @@
+class_name Arena
+extends Node3D
+
+## Stage 1 graybox arena: floor, walls, cover, a tall pillar for camera-collision
+## checks and loose crates to shoot at, plus the player robot, the third-person
+## camera and the HUD. Built in code while the arena is a graybox.
+
+const ARENA_SIZE := 60.0
+const WALL_HEIGHT := 4.0
+const WALL_THICKNESS := 1.0
+const PILLAR_POSITION := Vector3(6.0, 0.0, -6.0)
+const PILLAR_SIZE := Vector3(2.0, 10.0, 2.0)
+const PLAYER_SPAWN := Vector3(0.0, 0.05, 0.0)
+const CRATE_ORIGIN := Vector3(-6.0, 0.0, -10.0)
+const CRATE_COUNT := 6
+
+var player: PlayerRobot
+var camera_rig: CameraRig
+var projectiles: ProjectileSystem
+var pillar: StaticBody3D
+var crates: Array[RigidBody3D] = []
+var dev_options: DevRunOptions
+
+
+func _ready() -> void:
+	InputActions.ensure()
+	dev_options = DevRunOptions.from_command_line()
+	_build_environment()
+	_build_level()
+
+	projectiles = ProjectileSystem.new()
+	projectiles.name = "Projectiles"
+	add_child(projectiles)
+
+	camera_rig = CameraRig.new()
+	camera_rig.name = "CameraRig"
+	camera_rig.capture_mouse_on_start = dev_options == null
+
+	player = PlayerRobot.new()
+	player.name = "Player"
+	player.position = PLAYER_SPAWN
+	player.camera_rig = camera_rig
+	player.projectiles = projectiles
+	add_child(player)
+
+	camera_rig.target = player
+	add_child(camera_rig)
+
+	_build_hud()
+
+	if dev_options:
+		dev_options.arena = self
+		add_child(dev_options)
+
+
+## World-space box of the pillar, used by checks.
+func get_pillar_aabb() -> AABB:
+	return AABB(PILLAR_POSITION + Vector3(-PILLAR_SIZE.x * 0.5, 0.0, -PILLAR_SIZE.z * 0.5), PILLAR_SIZE)
+
+
+## A spot just in front of the pillar where, facing -Z, the pillar sits right on
+## the camera's spring-arm line. Used by checks and captures.
+func get_spot_in_front_of_pillar() -> Vector3:
+	return PILLAR_POSITION + Vector3(-camera_rig.shoulder_offset, 0.05, -2.6)
+
+
+## Moves the player without interpolating from the old position.
+func teleport_player(to: Vector3, facing_yaw: float) -> void:
+	player.global_position = to
+	player.velocity = Vector3.ZERO
+	player.rotation.y = facing_yaw
+	player.reset_physics_interpolation()
+	camera_rig.yaw = facing_yaw
+
+
+func _build_environment() -> void:
+	var sky_material := ProceduralSkyMaterial.new()
+	var sky := Sky.new()
+	sky.sky_material = sky_material
+
+	var environment := Environment.new()
+	environment.background_mode = Environment.BG_SKY
+	environment.sky = sky
+	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
+	environment.glow_enabled = true
+
+	var world_environment := WorldEnvironment.new()
+	world_environment.name = "WorldEnvironment"
+	world_environment.environment = environment
+	add_child(world_environment)
+
+	var sun := DirectionalLight3D.new()
+	sun.name = "Sun"
+	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
+	sun.shadow_enabled = true
+	add_child(sun)
+
+
+func _build_level() -> void:
+	var half := ARENA_SIZE * 0.5
+	add_child(Graybox.static_box("Floor", Vector3(ARENA_SIZE, 1.0, ARENA_SIZE), Vector3(0.0, -0.5, 0.0), Color(0.32, 0.34, 0.36)))
+	_build_floor_grid(half)
+
+	var wall_color := Color(0.55, 0.57, 0.6)
+	var wall_y := WALL_HEIGHT * 0.5
+	var long := ARENA_SIZE + WALL_THICKNESS * 2.0
+	add_child(Graybox.static_box("WallNorth", Vector3(long, WALL_HEIGHT, WALL_THICKNESS), Vector3(0.0, wall_y, -half - WALL_THICKNESS * 0.5), wall_color))
+	add_child(Graybox.static_box("WallSouth", Vector3(long, WALL_HEIGHT, WALL_THICKNESS), Vector3(0.0, wall_y, half + WALL_THICKNESS * 0.5), wall_color))
+	add_child(Graybox.static_box("WallWest", Vector3(WALL_THICKNESS, WALL_HEIGHT, ARENA_SIZE), Vector3(-half - WALL_THICKNESS * 0.5, wall_y, 0.0), wall_color))
+	add_child(Graybox.static_box("WallEast", Vector3(WALL_THICKNESS, WALL_HEIGHT, ARENA_SIZE), Vector3(half + WALL_THICKNESS * 0.5, wall_y, 0.0), wall_color))
+
+	pillar = Graybox.static_box("Pillar", PILLAR_SIZE, PILLAR_POSITION + Vector3(0.0, PILLAR_SIZE.y * 0.5, 0.0), Color(0.62, 0.5, 0.42))
+	add_child(pillar)
+
+	var cover_color := Color(0.5, 0.52, 0.46)
+	add_child(Graybox.static_box("CoverA", Vector3(4.0, 1.8, 1.0), Vector3(-10.0, 0.9, 6.0), cover_color))
+	add_child(Graybox.static_box("CoverB", Vector3(1.0, 1.8, 4.0), Vector3(12.0, 0.9, 8.0), cover_color))
+	add_child(Graybox.static_box("CoverC", Vector3(3.0, 3.0, 3.0), Vector3(-14.0, 1.5, -14.0), cover_color))
+
+	for i in CRATE_COUNT:
+		var center := CRATE_ORIGIN + Vector3(i * 1.6, 0.5, 0.0)
+		var crate := Graybox.rigid_box("Crate%d" % i, Vector3.ONE, center, Color(0.35, 0.55, 0.75), 10.0)
+		add_child(crate)
+		crates.append(crate)
+
+
+## Thin floor lines every 5 m, so movement is easy to read.
+func _build_floor_grid(half: float) -> void:
+	var line_material := Graybox.make_material(Color(0.42, 0.45, 0.48))
+	var grid := Node3D.new()
+	grid.name = "FloorGrid"
+	add_child(grid)
+	var steps := int(ARENA_SIZE / 5.0)
+	for i in range(1, steps):
+		var offset := -half + i * 5.0
+		var along_x := Graybox.box_mesh_instance(Vector3(ARENA_SIZE, 0.02, 0.06), line_material)
+		along_x.position = Vector3(0.0, 0.011, offset)
+		grid.add_child(along_x)
+		var along_z := Graybox.box_mesh_instance(Vector3(0.06, 0.02, ARENA_SIZE), line_material)
+		along_z.position = Vector3(offset, 0.011, 0.0)
+		grid.add_child(along_z)
+
+
+func _build_hud() -> void:
+	var hud := CanvasLayer.new()
+	hud.name = "HUD"
+	add_child(hud)
+	hud.add_child(Crosshair.new())
+	var hint := Label.new()
+	hint.text = "WASD move | Mouse aim | Left click fire | Esc release mouse"
+	hint.position = Vector2(16.0, 12.0)
+	hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
+	hud.add_child(hint)

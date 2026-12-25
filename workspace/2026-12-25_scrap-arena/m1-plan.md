@@ -5,11 +5,14 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stage 0 done (agent checks passed). Stage 1 is next.
+**Status:** stage 0 done. Stage 1 agent checks passed; the owner's play test is
+pending.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
-card, Godot 4.8 installed on the development machine and an empty project in
-`projects/scrap-arena/game/` with Jolt active. **Missing:** all gameplay.
+card, Godot 4.8 installed on the development machine, and a project in
+`projects/scrap-arena/game/` with Jolt active and the stage 1 arena.
+**Missing:** block robots, the collapsing building, enemies, salvage, the
+workshop and the complete run.
 
 ## Stages
 
@@ -42,6 +45,14 @@ card, Godot 4.8 installed on the development machine and an empty project in
   move, aim and shoot. Next to the tall block, the camera stays out of the
   geometry. A native capture, and frame time measured with a projectile count
   fixed in the test.
+- **Result (2026-12-25):** agent checks passed. The headless tests pass
+  (movement, firing, hits, camera collision, crosshair placement, aim line clear
+  of the robot), and the main scene runs with no errors. Native captures are in
+  `captures/`. Frame time at 1600 x 900: mean 1.43 ms with 500 projectiles and
+  2.26 ms with 2000. Four problems were found and fixed on the way, two of them
+  only visible in the captures. Details and raw output are in
+  `projects/scrap-arena/evidence/stage-1.md`. **Pending:** the owner plays and
+  judges movement, mouse sensitivity and camera feel.
 
 ### 2. Block robots
 

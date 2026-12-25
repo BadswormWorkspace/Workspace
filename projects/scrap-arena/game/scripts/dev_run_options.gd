@@ -1,0 +1,144 @@
+class_name DevRunOptions
+extends Node
+
+## Optional command-line modes that produce evidence. Pass them after "--":
+##
+##   --bench=<projectiles> [--bench-frames=<n>]
+##       Keep that many projectiles in flight, then print frame-time statistics
+##       for n rendered frames (default 600) and quit.
+##   --capture=<absolute path.png> [--scenario=overview|pillar] [--capture-frames=<n>]
+##       Set up a scenario, wait n physics frames (default 90), save a native
+##       capture of the game viewport and quit.
+##
+## The mouse is not captured in these modes.
+
+const WARMUP_FRAMES := 120
+const BENCH_SPEED := 40.0
+
+var arena: Arena
+var bench_count := 0
+var bench_frames := 600
+var capture_path := ""
+var capture_frames := 90
+var scenario := "overview"
+
+var _frame_times_ms := PackedFloat64Array()
+var _projectile_tick_ms := PackedFloat64Array()
+var _frames_seen := 0
+var _last_ticks_usec := 0
+
+
+## Returns the options found on the command line, or null when there are none.
+static func from_command_line() -> DevRunOptions:
+	var options := DevRunOptions.new()
+	options.name = "DevRunOptions"
+	var found := false
+	for argument: String in OS.get_cmdline_user_args():
+		var parts := argument.trim_prefix("--").split("=", true, 1)
+		var key := parts[0]
+		var value := parts[1] if parts.size() > 1 else ""
+		match key:
+			"bench":
+				options.bench_count = value.to_int()
+				found = true
+			"bench-frames":
+				options.bench_frames = value.to_int()
+			"capture":
+				options.capture_path = value
+				found = true
+			"capture-frames":
+				options.capture_frames = value.to_int()
+			"scenario":
+				options.scenario = value
+	if not found:
+		options.free()
+		return null
+	return options
+
+
+func _ready() -> void:
+	arena.camera_rig.force_aim = true
+	if bench_count > 0:
+		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+		print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
+	elif not capture_path.is_empty():
+		_run_capture()
+
+
+func _physics_process(_delta: float) -> void:
+	if bench_count <= 0:
+		return
+	# This node runs after the projectile system, so this is the current tick.
+	if _frames_seen > WARMUP_FRAMES:
+		_projectile_tick_ms.append(arena.projectiles.last_physics_usec / 1000.0)
+	var half := Arena.ARENA_SIZE * 0.5 - 1.0
+	while arena.projectiles.count() < bench_count:
+		var from := Vector3(randf_range(-half, half), randf_range(0.5, 3.0), randf_range(-half, half))
+		var direction := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
+		if not arena.projectiles.spawn(from, direction * BENCH_SPEED, Layers.PLAYER_SHOTS):
+			break
+
+
+func _process(_delta: float) -> void:
+	if bench_count <= 0:
+		return
+	var now := Time.get_ticks_usec()
+	_frames_seen += 1
+	if _frames_seen > WARMUP_FRAMES and _last_ticks_usec > 0:
+		_frame_times_ms.append((now - _last_ticks_usec) / 1000.0)
+	_last_ticks_usec = now
+	if _frame_times_ms.size() >= bench_frames:
+		_report_bench()
+		get_tree().quit(0)
+
+
+func _report_bench() -> void:
+	print("renderer: %s | adapter: %s" % [RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
+	print("window: %s | vsync: disabled | physics ticks: %d/s" % [str(get_viewport().get_visible_rect().size), Engine.physics_ticks_per_second])
+	print("projectiles alive at end: %d" % arena.projectiles.count())
+	print("frame time ms (%d frames): %s" % [_frame_times_ms.size(), _stats(_frame_times_ms)])
+	print("projectile update per physics tick ms (%d ticks): %s" % [_projectile_tick_ms.size(), _stats(_projectile_tick_ms)])
+
+
+static func _stats(values: PackedFloat64Array) -> String:
+	if values.is_empty():
+		return "no samples"
+	var sorted := values.duplicate()
+	sorted.sort()
+	return "mean %.3f | p50 %.3f | p95 %.3f | max %.3f" % [
+		_mean(values), sorted[sorted.size() / 2], sorted[int(sorted.size() * 0.95)], sorted[sorted.size() - 1]]
+
+
+func _run_capture() -> void:
+	match scenario:
+		"pillar":
+			# Robot just in front of the pillar, camera looking away from it, so
+			# the spring arm has to pull the camera in.
+			arena.teleport_player(arena.get_spot_in_front_of_pillar(), 0.0)
+		_:
+			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
+			arena.camera_rig.pitch = deg_to_rad(-12.0)
+	for i in capture_frames:
+		await get_tree().physics_frame
+	if scenario != "pillar":
+		for shot in 10:
+			arena.player.fire_once()
+			for i in 4:
+				await get_tree().physics_frame
+	await RenderingServer.frame_post_draw
+	var image := get_viewport().get_texture().get_image()
+	var error := image.save_png(capture_path)
+	print("capture %s: %s (%dx%d), spring arm hit length %.2f of %.2f" % [
+		scenario, "saved " + capture_path if error == OK else "failed with error %d" % error,
+		image.get_width(), image.get_height(),
+		arena.camera_rig.spring_arm.get_hit_length(), arena.camera_rig.spring_length])
+	get_tree().quit(0 if error == OK else 1)
+
+
+static func _mean(values: PackedFloat64Array) -> float:
+	if values.is_empty():
+		return 0.0
+	var total := 0.0
+	for value in values:
+		total += value
+	return total / values.size()

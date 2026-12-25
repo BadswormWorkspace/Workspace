@@ -135,8 +135,9 @@ Acceptance checks:
 
 Pinned version: Godot 4.8-stable (`4.8.stable.official.6b1d9928d`), standard
 build with GDScript. The project lives in `game/` and sets
-`physics/3d/physics_engine` to `"Jolt Physics"`. The evidence is in
-`evidence/stage-0.md`.
+`physics/3d/physics_engine` to `"Jolt Physics"`. Physics interpolation is on, so
+the camera follows the robot smoothly above the 60 Hz physics rate. The
+evidence is in `evidence/`.
 
 Why:
 

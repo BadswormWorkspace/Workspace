@@ -2,9 +2,25 @@
 
 Working title.
 
-**Status:** concept approved and M1 planned. Stage 0 is done: Godot 4.8 is
-installed and the empty project in `projects/scrap-arena/game/` opens with Jolt
-physics active. There is no gameplay yet.
+**Status:** M1 in progress. Stage 0 is done. Stage 1, a graybox arena with a
+robot you drive, aim and fire in third person, has passed the agent checks and is
+waiting for the owner's play test.
+
+## Latest captures (stage 1, native, 1600 x 900)
+
+![Third-person view of the graybox arena: the player's cube robot at lower left, the crosshair on a row of blue crates with one tilted by a hit, and a tall brown pillar on the right](captures/stage-1-overview.png)
+
+![The camera pulled in behind the robot by the pillar at its back: the robot's yellow core and red weapon at lower left and a clear view above the crosshair](captures/stage-1-pillar.png)
+
+Evidence, with commands and raw output: `projects/scrap-arena/evidence/stage-1.md`.
+
+## Play it
+
+From the repository root, run
+`%LOCALAPPDATA%\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64.exe --path projects\scrap-arena\game`,
+or import `projects/scrap-arena/game/project.godot` in the Godot editor and press
+F5. Controls: WASD to move, mouse to aim, left click to fire, Esc to
+release the mouse (click to capture it again).
 
 ## Pitch
 
@@ -32,9 +48,10 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-Stage 1 of the M1 plan: a graybox arena as the main scene, a third-person
-camera that does not pass through walls, and a fixed-shape player robot that
-moves with the keyboard and aims and shoots with the mouse and a crosshair.
+The owner plays the stage 1 arena and reports how movement, mouse sensitivity and
+the camera feel. Then comes stage 2: robots made of blocks defined by data, each
+with its own durability and function, weapons with firing arcs, and detachment
+of whatever loses its link to the core.
 
 ## Specification
 
