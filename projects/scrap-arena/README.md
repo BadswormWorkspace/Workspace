@@ -114,15 +114,21 @@ Acceptance checks:
 
 ## Engine: Godot 4
 
+Pinned version: Godot 4.8-stable (`4.8.stable.official.6b1d9928d`), standard
+build with GDScript. The project lives in `game/` and sets
+`physics/3d/physics_engine` to `"Jolt Physics"`. The evidence is in
+`evidence/stage-0.md`.
+
 Why:
 
 - MIT license, with no royalties or revenue share, which suits a commercial
   release.
 - A top-down block style does not need a heavyweight renderer, and a light
   engine reaches the first playable sooner.
-- Godot 4 integrates Jolt as a 3D physics option, which matters for falling
-  pieces. Verify its current status in the official documentation for the
-  version chosen at project start.
+- Godot 4 integrates Jolt as its 3D physics engine, which matters for falling
+  pieces. According to the official documentation read on 2026-12-25, Jolt has
+  been built in since 4.4 and is the default for projects created from 4.6. Only
+  some joint soft-limit properties are missing.
 - Large numbers of projectiles can be handled with engine-native tools
   (MultiMesh, direct physics server access) instead of one node per bullet.
 - Scenes and scripts are text files, so agent-written code can be reviewed in
@@ -186,3 +192,5 @@ re-verified.
 - Engine: Godot 4, for the reasons above.
 - The robot is edited only between fights, never during arena combat. M1 tests
   this with a workshop between waves.
+- Language: GDScript, with the standard engine build. C# would also need the
+  .NET SDK and is reconsidered only if a measured hotspot calls for it.

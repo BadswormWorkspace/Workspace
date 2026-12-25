@@ -5,11 +5,11 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** planned. No stage has started.
+**Status:** stage 0 done (agent checks passed). Stage 1 is next.
 
-**Exists:** the game specification (`projects/scrap-arena/README.md`) and this
-card. **Missing:** everything else. Godot is not installed on the development
-machine, and there is no project or code yet.
+**Exists:** the game specification (`projects/scrap-arena/README.md`), this
+card, Godot 4.8 installed on the development machine and an empty project in
+`projects/scrap-arena/game/` with Jolt active. **Missing:** all gameplay.
 
 ## Stages
 
@@ -20,7 +20,15 @@ machine, and there is no project or code yet.
   the specification. Godot is installed with an install method the owner has
   approved. An empty project in `projects/scrap-arena/game/` with Jolt enabled
   and the engine cache excluded from Git.
-- **Check:** `godot --headless --quit` opens the project and exits with code 0.
+- **Check:** `godot --headless --path game --editor --quit` opens the project
+  and exits with code 0, and `tests/check_physics_engine.gd` shows that Jolt is
+  the active physics engine. The original check, `godot --headless --quit`,
+  cannot pass on an empty project because there is no main scene yet; it moves
+  to stage 1.
+- **Result (2026-12-25):** done. Godot 4.8.stable.official.6b1d9928d, standard
+  build with GDScript, installed as a portable self-contained editor after a
+  SHA-512 check. Both checks passed. The raw output is in
+  `projects/scrap-arena/evidence/stage-0.md`.
 
 ### 1. Arena and movement
 
@@ -28,8 +36,10 @@ machine, and there is no project or code yet.
   player robot with a fixed shape. Keyboard-and-mouse movement and aiming.
   Projectiles on one horizontal plane, handled in bulk rather than as one node
   each.
-- **Check:** the owner can move and shoot. A native capture, and frame time
-  measured with a projectile count fixed in the test.
+- **Check:** the arena is the main scene, so `godot --headless --path game
+  --quit-after <frames>` runs the project and exits with code 0. The owner can
+  move and shoot. A native capture, and frame time measured with a projectile
+  count fixed in the test.
 
 ### 2. Block robots
 

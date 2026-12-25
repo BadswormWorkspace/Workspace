@@ -2,8 +2,9 @@
 
 Working title.
 
-**Status:** concept approved, engine chosen (Godot 4) and M1 planned. No code
-or engine project exists yet.
+**Status:** concept approved and M1 planned. Stage 0 is done: Godot 4.8 is
+installed and the empty project in `projects/scrap-arena/game/` opens with Jolt
+physics active. There is no gameplay yet.
 
 ## Pitch
 
@@ -29,9 +30,9 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-Start stage 0 of the M1 plan. Confirm the current Godot 4 release and the status
-of its integrated Jolt physics in the official documentation, then install Godot
-once the owner approves the method.
+Stage 1 of the M1 plan: a graybox arena as the main scene, a top-down camera,
+and a fixed-shape player robot that moves, aims and shoots with keyboard and
+mouse.
 
 ## Specification
 
