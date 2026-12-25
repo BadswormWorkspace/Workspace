@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"track"
+display_name = "Track"
+kind = 2
+cubes = Array[Vector3i]([Vector3i(0, 0, -2), Vector3i(0, 0, -1), Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 1, -2), Vector3i(0, 1, -1), Vector3i(0, 1, 0), Vector3i(0, 1, 1), Vector3i(0, 1, 2)])
+cube_health = 45.0
+cube_mass = 7.0
+color = Color(0.2, 0.2, 0.21, 1)
+thrust = 300.0
+handling = 1
+top_speed = 7.0
+acceleration = 12.0
+turn_rate_degrees = 60.0

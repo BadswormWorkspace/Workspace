@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"strider_leg"
+display_name = "Strider leg"
+kind = 2
+cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, -1), Vector3i(0, 1, 0), Vector3i(0, 2, 0)])
+cube_health = 40.0
+cube_mass = 7.0
+color = Color(0.16, 0.16, 0.18, 1)
+thrust = 110.0

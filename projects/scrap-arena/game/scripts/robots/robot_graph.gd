@@ -3,8 +3,10 @@ extends RefCounted
 
 ## Which modules hold together. Two modules are linked when their footprints
 ## share a face and neither has that face blocked. A module links through its
-## whole footprint, lost cubes included, until it is destroyed. Pure functions,
-## so tests need no scene.
+## whole footprint, lost cubes included, until it is destroyed. A module on a
+## rotating joint links only to its joint and to other modules on that joint:
+## once the joint turns, touching the hull in the design pose means nothing.
+## Pure functions, so tests need no scene.
 
 const DIRECTIONS: Array[Vector3i] = [
 	Vector3i(1, 0, 0), Vector3i(-1, 0, 0),
@@ -27,10 +29,16 @@ static func adjacency(modules: Array[RobotModule]) -> Array[PackedInt32Array]:
 				var other: int = owner_by_cell.get(cell + direction, -1)
 				if other < 0 or other == i or neighbours.has(other):
 					continue
+				if not _same_part(modules[i], modules[other]):
+					continue
 				if modules[i].is_face_open(direction) and modules[other].is_face_open(-direction):
 					neighbours.append(other)
 		links.append(neighbours)
 	return links
+
+
+static func _same_part(a: RobotModule, b: RobotModule) -> bool:
+	return a.mount == b.mount or a.mount == b or b.mount == a
 
 
 ## Groups of linked modules, as lists of indices.

@@ -10,7 +10,8 @@ var target: Node3D
 var fire_enabled := true
 ## Seconds between shots of an undamaged weapon.
 var volley_interval := 1.0
-## Aim this far above the target's origin.
+## Aim this far above the target's origin, unless it is a robot: then aim at
+## its middle.
 var aim_height := 1.0
 
 
@@ -27,4 +28,7 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	drive(Vector3.ZERO, delta)
 	if fire_enabled and target and is_instance_valid(target):
-		fire_weapons_at(target.global_position + Vector3.UP * aim_height, Layers.ENEMY_SHOTS, false, volley_interval)
+		var point := target.global_position + Vector3.UP * aim_height
+		if target is RobotBody and (target as RobotBody).alive:
+			point = (target as RobotBody).get_center_global()
+		fire_weapons_at(point, Layers.ENEMY_SHOTS, false, volley_interval)

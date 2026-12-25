@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"waist"
+display_name = "Waist joint"
+kind = 4
+cubes = Array[Vector3i]([Vector3i(0, 0, 0)])
+cube_health = 80.0
+cube_mass = 10.0
+color = Color(0.3, 0.3, 0.33, 1)
+joint_turn_rate_degrees = 160.0
+yaw_limit_degrees = 120.0

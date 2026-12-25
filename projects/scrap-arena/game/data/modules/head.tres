@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"head"
+display_name = "Head"
+kind = 0
+cubes = Array[Vector3i]([Vector3i(0, 0, 0)])
+cube_health = 30.0
+cube_mass = 5.0
+color = Color(0.62, 0.65, 0.7, 1)

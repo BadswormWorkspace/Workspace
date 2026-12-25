@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"heavy_cannon"
+display_name = "Heavy cannon"
+kind = 3
+cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, -1), Vector3i(0, 0, -2)])
+cube_health = 30.0
+cube_mass = 10.0
+color = Color(0.72, 0.24, 0.2, 1)
+blocked_faces = Array[Vector3i]([Vector3i(0, 0, -1)])
+muzzle_cube = Vector3i(0, 0, -2)
+fire_interval = 1.5
+projectile_speed = 90.0
+damage = 45.0
+arc_degrees = 16.0
+min_pitch_degrees = -10.0
+max_pitch_degrees = 20.0

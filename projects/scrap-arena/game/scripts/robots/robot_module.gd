@@ -25,6 +25,8 @@ class Cube:
 	var mesh: MeshInstance3D
 	var collider: CollisionShape3D
 	var material: StandardMaterial3D
+	## Where the mesh sits from the cell centre, to leave gaps to other modules.
+	var mesh_offset := Vector3.ZERO
 
 
 var type: ModuleType
@@ -38,6 +40,11 @@ var footprint: Array[Vector3i] = []
 ## The cubes still standing.
 var cubes: Array[Cube] = []
 var cooldown := 0.0
+## The rotating joint this module is mounted on, or null on the hull.
+var mount: RobotModule
+## For a rotating joint: how far it has turned what it carries, in radians,
+## counter-clockwise seen from above.
+var yaw := 0.0
 
 
 func _init(module_type: ModuleType, at_cell: Vector3i, facing_dir := Vector3i(0, 0, -1)) -> void:
@@ -103,6 +110,20 @@ func fire_interval(base := -1.0) -> float:
 
 func mass() -> float:
 	return cubes.size() * type.cube_mass
+
+
+## The transform that carries this module from its design pose to where its
+## joint has turned it, in robot space. Identity on the hull.
+func pose() -> Transform3D:
+	return mount.joint_transform() if mount else Transform3D.IDENTITY
+
+
+## For a rotating joint: the turn it applies to what it carries, about the
+## vertical axis through its first cube.
+func joint_transform() -> Transform3D:
+	var pivot := cell_center(origin)
+	var turn := Basis(Vector3.UP, yaw)
+	return Transform3D(turn, pivot - turn * pivot)
 
 
 ## Centre of a cell in robot space; the robot's origin is the floor level under

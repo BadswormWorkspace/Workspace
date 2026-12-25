@@ -15,6 +15,12 @@ const CRATE_ORIGIN := Vector3(-6.0, 0.0, -10.0)
 const CRATE_COUNT := 6
 const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
+## The designs keys 1, 2 and 3 choose.
+const PLAYER_DESIGNS: Array[String] = [
+	"res://data/robots/player_starter.tres",
+	"res://data/robots/strider.tres",
+	"res://data/robots/tank.tres",
+]
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Room a dummy needs, around its origin and above the floor, at any heading:
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
@@ -30,6 +36,9 @@ var camera_rig: CameraRig
 var projectiles: ProjectileSystem
 var enemy_projectiles: ProjectileSystem
 var dummy: DummyRobot
+## The player's design; it survives the restart that choosing one triggers.
+static var player_design_path := PLAYER_DESIGNS[0]
+static var _command_line_design_read := false
 var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
 var dev_options: DevRunOptions
@@ -39,6 +48,11 @@ var _status: Label
 func _ready() -> void:
 	InputActions.ensure()
 	dev_options = DevRunOptions.from_command_line()
+	if not _command_line_design_read:
+		_command_line_design_read = true
+		var chosen := DevRunOptions.chosen_design()
+		if chosen > 0:
+			player_design_path = PLAYER_DESIGNS[chosen - 1]
 	_build_environment()
 	_build_level()
 
@@ -57,9 +71,12 @@ func _ready() -> void:
 	player = PlayerRobot.new()
 	player.name = "Player"
 	player.position = PLAYER_SPAWN
+	player.design = load(player_design_path)
 	player.camera_rig = camera_rig
 	player.projectiles = projectiles
 	add_child(player)
+	# A taller robot needs a higher camera to see over itself.
+	camera_rig.pivot_height = maxf(camera_rig.pivot_height, player.get_bounds().end.y)
 
 	camera_rig.target = player
 	add_child(camera_rig)
@@ -84,6 +101,15 @@ func _process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.RESTART):
 		get_tree().reload_current_scene()
+	for i in InputActions.CHOOSE_DESIGN.size():
+		if event.is_action_pressed(InputActions.CHOOSE_DESIGN[i]):
+			choose_design(i)
+
+
+## Restarts the arena with one of PLAYER_DESIGNS.
+func choose_design(index: int) -> void:
+	player_design_path = PLAYER_DESIGNS[index]
+	get_tree().reload_current_scene()
 
 
 ## World-space box of the pillar, used by checks.
@@ -225,7 +251,7 @@ func _build_hud() -> void:
 	add_child(hud)
 	hud.add_child(Crosshair.new())
 	var hint := Label.new()
-	hint.text = "WASD move | Mouse aim | Left click fire | R restart | Esc release mouse"
+	hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank | R restart | Esc release mouse"
 	hint.position = Vector2(16.0, 12.0)
 	hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(hint)

@@ -5,13 +5,15 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stages 0, 1 and 2 done. Stage 2b, modules made of several cubes, is
-built and waits for the owner's play test; stage 3 follows.
+**Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes)
+and 2c (a robot and a tank) are built and wait for the owner's play test.
+Stage 3 is next.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
 `projects/scrap-arena/game/` with Jolt active, the stage 1 arena, and robots
-built from modules of several cubes with a target dummy (stages 2 and 2b).
+built from modules of several cubes with a target dummy (stages 2 and 2b), and
+three designs to drive: the starter, a humanoid robot and a tank (stage 2c).
 **Missing:** the collapsing building, enemies, salvage, the workshop and the
 complete run.
 
@@ -106,6 +108,31 @@ modules made of several cubes (specification, decision log).
   to modules; captures, frame time and an agent playthrough are in
   `projects/scrap-arena/evidence/stage-2b.md`. **Owner play test pending.**
 
+### 2c. A robot and a tank
+
+Added at the owner's request (specification, decision log).
+
+- **Output:** a rotating joint module that carries the modules mounted on it
+  and turns them towards the crosshair at its own speed and within its limits;
+  weapons on it aim with it, and destroying it drops what it carries. Tracks
+  with tank steering. Two new designs made of cubes: a tank (tracks, hull,
+  turret on a joint, heavy cannon) and a humanoid robot (two legs, torso on a
+  waist joint, two cannon arms, head) that faces where it walks, or walks
+  backwards, while its waist aims. Keys 1, 2 and 3 choose the starter, the
+  robot or the tank, and restart the arena with it. The camera rises for taller
+  robots, and the dummy aims at a robot's middle.
+- **Check:** automated tests confirm that both designs build; that a joint
+  turns at its rate and stops at its limits; that weapons on a joint fire only
+  once it has turned towards the target; that a shot hits the cube where the
+  joint has turned it; that destroying a joint drops exactly what it carries,
+  even pieces resting on the hull; that the tank turns on the spot and drives
+  along its hull; that the robot walking sideways keeps its torso on the
+  crosshair; and that the earlier checks still pass. In the game, the owner
+  drives both.
+- **Result:** built. The new checks pass, and so do the checks of stages 1, 2
+  and 2b; captures, frame time and an agent playthrough are in
+  `projects/scrap-arena/evidence/stage-2c.md`. **Owner play test pending.**
+
 ### 3. Collapsing building
 
 - **Output:** a building made of pillars, floors and walls. Each piece knows what
@@ -155,8 +182,9 @@ modules made of several cubes (specification, decision log).
 
 ## Dependencies
 
-0 → 1 → 2 → 2b. Stages 3 and 4 both need stage 2b and are independent of each
-other. Stage 5 needs 2b and 4, stage 6 needs 4 and 5, and stage 7 comes last. The
+0 → 1 → 2 → 2b → 2c. Stages 3 and 4 both need stage 2c and are independent of
+each other. Stage 5 needs 2c and 4, stage 6 needs 4 and 5, and stage 7 comes
+last. The
 collapse comes early on purpose, because it is the largest technical risk.
 
 ## Decisions for M1
@@ -167,8 +195,9 @@ collapse comes early on purpose, because it is the largest technical risk.
   controls as an open question.
 - The arena uses a third-person camera behind the robot. The isometric overworld
   camera and the switch between the two cameras are not part of M1.
-- Robots walk on legs in M1. Wheels and tracks with their own handling, and
-  melee weapons, are not part of M1 unless the owner moves them in.
+- Robots walk on legs or run on tracks in M1 (the owner moved tracks in with
+  the tank). Wheels and melee weapons are not part of M1 unless the owner moves
+  them in.
 
 ## Outside this plan (optional extensions)
 

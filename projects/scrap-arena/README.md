@@ -98,7 +98,13 @@ work under pressure.
 - Robot connectivity works on modules: after a module is destroyed, everything
   no longer connected to the core detaches.
 - How a robot moves depends on its locomotion modules. Legs move freely in any
-  direction relative to the camera, as in M1.
+  direction relative to the camera. Tracks steer like a tank: forward and back
+  along the hull, turning on the spot.
+- A **rotating joint** is a module that carries the modules mounted on it and
+  turns them towards the crosshair at its own speed, within its limits: a tank's
+  turret, a robot's waist. Weapons on it aim with it. Destroying the joint drops
+  everything it carries. A robot on legs with a joint faces where it walks, or
+  walks backwards, while the joint keeps aiming.
 - The robot is edited in 3D between fights, never during arena combat. Pieces
   lost in a fight stay lost until the next edit. The first milestone uses a
   minimal editor in a workshop phase.
@@ -127,8 +133,10 @@ Contents:
 - Keyboard-and-mouse controls: move with the keyboard, aim with the mouse and a
   crosshair.
 - A player robot assembled in a minimal editor from a few module types: core,
-  armor, legs and weapon. Modules are made of several cubes and pass through
-  the four states. Weapons have firing arcs.
+  armor, legs, tracks, rotating joint and weapon. Modules are made of several
+  cubes and pass through the four states. Weapons have firing arcs.
+- Three starting designs to choose from in the arena: the starter robot, a
+  humanoid robot and a tank. They become enemy types in stage 4.
 - Two or three enemy types, each with its own telegraphed attack.
 - At least one building that breaks piece by piece and can collapse partly or
   fully.
@@ -239,11 +247,10 @@ re-verified.
   need animation.
 - Progression between runs, if any.
 - Final name.
-- Handling for other locomotion. Agent proposal: wheels steer like a car, with
-  momentum, and weapons fixed to the hull are aimed with it; tracks turn on the
-  spot. Real ramming would need robots driven by physics rather than the current
-  character body, and how Jolt handles vehicles is still to be checked in the
-  documentation.
+- Handling for wheels. Agent proposal: they steer like a car, with momentum,
+  and weapons fixed to the hull are aimed with it. Real ramming would need
+  robots driven by physics rather than the current character body, and how Jolt
+  handles vehicles is still to be checked in the documentation.
 - Melee weapons (axes, blades): how a hit is detected and how much it costs to
   make it feel right.
 - How much of upgrades and bonuses goes into M1. Agent proposal: two or three
@@ -304,3 +311,18 @@ re-verified.
   code carries over: cubes already have their own health.
 - In M1 the robot walks on legs, which keeps the free movement the owner
   accepted in stages 1 and 2. Agent's choice for M1, reversible.
+
+**2026-12-25, robot and tank (owner and agent)**
+
+- The owner asked for a robot and a tank and accepted the agent's four
+  proposals: both are designs the player can drive first, chosen with keys 1,
+  2 and 3 in the arena, and become enemies in stage 4; the tank steers like a
+  tank (W and S along the hull, A and D turn it on the spot, the turret follows
+  the crosshair at its own speed); the robot is a humanoid of cubes (two legs,
+  torso, two armed arms, head) that walks freely while its waist turns to aim;
+  ranged weapons only for now, a heavy cannon on the tank and the current
+  cannons on the robot's arms.
+- The turret and the waist are one new module, the rotating joint. This moves
+  tracks into M1; wheels and melee stay out.
+- Built as stage 2c, before the collapsing building, because the joint and the
+  tank steering change the module system.

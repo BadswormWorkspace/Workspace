@@ -7,7 +7,14 @@ extends Resource
 ## later they can become a realistic technological or biological model with
 ## damage zones, without changing the system.
 
-enum Kind { STRUCTURE, CORE, LOCOMOTION, WEAPON }
+enum Kind { STRUCTURE, CORE, LOCOMOTION, WEAPON, JOINT }
+## How a robot moving on this locomotion steers.
+enum Handling {
+	## Moves in any direction relative to the camera (legs).
+	FREE,
+	## Drives forward and back along the hull and turns on the spot (tracks).
+	TRACKS,
+}
 
 ## Unique key used by robot designs.
 @export var id: StringName
@@ -34,6 +41,20 @@ enum Kind { STRUCTURE, CORE, LOCOMOTION, WEAPON }
 @export_group("Locomotion")
 ## Thrust that moves this much mass at full speed.
 @export var thrust := 0.0
+@export var handling: Handling = Handling.FREE
+## Metres per second at full mobility.
+@export var top_speed := 9.0
+## Metres per second gained or lost each second.
+@export var acceleration := 40.0
+## How fast tracks turn the hull, in degrees per second at full mobility.
+@export var turn_rate_degrees := 60.0
+
+@export_group("Joint")
+## How fast a rotating joint turns what it carries, in degrees per second.
+@export var joint_turn_rate_degrees := 90.0
+## How far it turns each way from where the design points it. 180 or more
+## turns all the way round.
+@export var yaw_limit_degrees := 180.0
 
 @export_group("Weapon")
 ## The cube that shots leave from, in module space.
@@ -58,3 +79,7 @@ func is_core() -> bool:
 
 func is_locomotion() -> bool:
 	return kind == Kind.LOCOMOTION
+
+
+func is_joint() -> bool:
+	return kind == Kind.JOINT

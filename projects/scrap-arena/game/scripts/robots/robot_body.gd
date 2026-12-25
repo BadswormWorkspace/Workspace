@@ -5,7 +5,9 @@ extends CharacterBody3D
 ## collider and health. A hit damages the cube it strikes; the module's state
 ## follows its cubes left (see RobotModule). A destroyed module's remaining
 ## cubes fall as scrap, and every module no longer linked to the core comes off
-## as Debris. Losing the core destroys the robot. Subclasses decide how the
+## as Debris. Losing the core destroys the robot. Modules mounted on a rotating
+## joint turn with it (see aim_joints_at). The locomotion modules set the top
+## speed, the acceleration and how the robot steers. Subclasses decide how the
 ## robot drives and aims.
 
 signal module_state_changed(module: RobotModule, state: RobotModule.State)
@@ -25,8 +27,6 @@ const HIT_PROBE := 0.05
 const MODULE_GAP := 0.04
 
 @export var design: RobotDesign
-@export var move_speed := 9.0
-@export var acceleration := 40.0
 
 ## Where shots are added; set by the arena.
 var projectiles: ProjectileSystem
@@ -37,6 +37,11 @@ var shots_fired := 0
 var _modules: Array[RobotModule] = []
 var _core: RobotModule
 var _mobility := 0.0
+# From the strongest locomotion module; kept when the last one is lost.
+var _top_speed := 9.0
+var _acceleration := 40.0
+var _handling := ModuleType.Handling.FREE
+var _hull_turn_rate_degrees := 60.0
 
 
 ## A robot must appear where nothing overlaps it: a loose body caught inside
@@ -57,6 +62,7 @@ func _physics_process(delta: float) -> void:
 func build(robot_design: RobotDesign) -> void:
 	design = robot_design
 	var taken := {}
+	var mounts := {}
 	for entry: Dictionary in robot_design.modules:
 		var type := ModuleCatalog.get_type(entry["type"])
 		if type == null:
@@ -67,10 +73,21 @@ func build(robot_design: RobotDesign) -> void:
 			continue
 		for cell in module.footprint:
 			taken[cell] = true
-		_create_nodes(module)
+		if entry.has("mount"):
+			mounts[module] = entry["mount"]
 		_modules.append(module)
 		if type.is_core() and _core == null:
 			_core = module
+	for module: RobotModule in mounts:
+		var joint := find_module_at(mounts[module])
+		if joint and joint.type.is_joint() and joint.mount == null and not module.type.is_joint():
+			module.mount = joint
+		else:
+			push_warning("%s: module '%s' at %s has no joint at %s to mount on" % [name, module.type.id, module.origin, mounts[module]])
+	for module in _modules:
+		_create_nodes(module)
+	if _core and _core.mount:
+		push_warning("%s: the core of '%s' should sit on the hull, not on a joint" % [name, robot_design.display_name])
 	if _core == null:
 		push_error("%s: design '%s' has no core" % [name, robot_design.display_name])
 	for group: Array[RobotModule] in _loose_groups():
@@ -98,9 +115,48 @@ func get_weapons() -> Array[RobotModule]:
 	return weapons
 
 
+func get_joints() -> Array[RobotModule]:
+	var joints: Array[RobotModule] = []
+	for module in _modules:
+		if module.type.is_joint():
+			joints.append(module)
+	return joints
+
+
 ## 0 to 1: available thrust against the mass it has to move.
 func get_mobility() -> float:
 	return _mobility
+
+
+func get_top_speed() -> float:
+	return _top_speed
+
+
+func get_handling() -> ModuleType.Handling:
+	return _handling
+
+
+## Degrees per second tracks turn the hull at full mobility.
+func get_hull_turn_rate_degrees() -> float:
+	return _hull_turn_rate_degrees
+
+
+## Robot-space box around the standing cubes, in the design pose.
+func get_bounds() -> AABB:
+	var box := AABB()
+	var first := true
+	for module in _modules:
+		for cube in module.cubes:
+			var cell_box := AABB(RobotModule.cell_center(cube.cell) - Vector3.ONE * RobotModule.CELL_SIZE * 0.5,
+				Vector3.ONE * RobotModule.CELL_SIZE)
+			box = cell_box if first else box.merge(cell_box)
+			first = false
+	return box
+
+
+## The middle of the robot in world space, where an enemy aims.
+func get_center_global() -> Vector3:
+	return to_global(get_bounds().get_center())
 
 
 ## The module whose footprint holds the cell, standing cube or not.
@@ -122,13 +178,32 @@ func count_states() -> Dictionary:
 ## Called by the projectile system. The cube is found from where the shot
 ## entered, which stays right even when a cube was removed earlier this tick.
 func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
-	var local := to_local(hit_position + velocity.normalized() * HIT_PROBE) / RobotModule.CELL_SIZE
-	var cell := Vector3i(floori(local.x + 0.5), floori(local.y), floori(local.z + 0.5))
-	var module := find_module_at(cell)
-	if module:
+	var found := find_cube_at_point(to_local(hit_position + velocity.normalized() * HIT_PROBE))
+	if not found.is_empty():
+		damage_cube(found[0], found[1], damage)
+
+
+## The standing cube at a robot-space point, as [module, cube], or an empty
+## array. Cubes on a joint are looked up where the joint has turned them; when
+## two could hold the point, the one whose centre is nearer wins.
+func find_cube_at_point(local: Vector3) -> Array:
+	var found := []
+	var nearest := INF
+	var parts: Array = [null]
+	parts.append_array(get_joints())
+	for joint: RobotModule in parts:
+		var point := local if joint == null else joint.joint_transform().affine_inverse() * local
+		var cell := Vector3i(floori(point.x / RobotModule.CELL_SIZE + 0.5), floori(point.y / RobotModule.CELL_SIZE),
+			floori(point.z / RobotModule.CELL_SIZE + 0.5))
+		var module := find_module_at(cell)
+		if module == null or module.mount != joint:
+			continue
 		var cube := module.cube_at(cell)
-		if cube:
-			damage_cube(module, cube, damage)
+		var distance := point.distance_to(RobotModule.cell_center(cell))
+		if cube and distance < nearest:
+			found = [module, cube]
+			nearest = distance
+	return found
 
 
 func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float) -> void:
@@ -172,9 +247,11 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 	for module in _modules:
 		if not module.type.is_weapon() or (module.cooldown > 0.0 and not ignore_cooldown):
 			continue
-		var muzzle := to_global(module.muzzle_local())
+		var pose := module.pose()
+		var muzzle := to_global(pose * module.muzzle_local())
 		var direction := muzzle.direction_to(point)
-		if not WeaponArc.contains(module, to_local_basis * direction):
+		# The arc is checked in the weapon's design pose, so a joint turns it.
+		if not WeaponArc.contains(module, pose.basis.inverse() * (to_local_basis * direction)):
 			continue
 		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask, module.type.damage):
 			module.cooldown = module.fire_interval(base_interval)
@@ -183,13 +260,51 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 	return fired
 
 
+## Turns every rotating joint a step towards a world point, at its turn rate
+## (halved while damaged) and within its limits.
+func aim_joints_at(point: Vector3, delta: float) -> void:
+	if not alive:
+		return
+	for joint in get_joints():
+		var to_point := global_basis.inverse() * (point - to_global(RobotModule.cell_center(joint.origin)))
+		if Vector2(to_point.x, to_point.z).length_squared() < 0.01:
+			continue
+		var want := atan2(-to_point.x, -to_point.z)
+		var step := deg_to_rad(joint.type.joint_turn_rate_degrees) * joint.function_factor() * delta
+		var turned := joint.yaw
+		if joint.type.yaw_limit_degrees >= 180.0:
+			turned = wrapf(joint.yaw + clampf(angle_difference(joint.yaw, want), -step, step), -PI, PI)
+		else:
+			turned = move_toward(joint.yaw, _within_limit(joint, want), step)
+		if turned != joint.yaw:
+			joint.yaw = turned
+			for module in _modules:
+				if module.mount == joint:
+					for cube in module.cubes:
+						_place_cube(module, cube)
+
+
+## The yaw a limited joint should head for. A point outside its limits sends it
+## to the nearer limit, and it stays on its side unless the other is clearly
+## nearer, so a point straight behind does not make it swing back and forth.
+static func _within_limit(joint: RobotModule, want: float) -> float:
+	var limit := deg_to_rad(joint.type.yaw_limit_degrees)
+	if absf(want) <= limit:
+		return want
+	var side := signf(joint.yaw) if joint.yaw != 0.0 else signf(want)
+	var other_side := -side
+	if absf(angle_difference(want, other_side * limit)) + deg_to_rad(10.0) < absf(angle_difference(want, side * limit)):
+		side = other_side
+	return side * limit
+
+
 ## Moves towards a world-space direction, scaled by mobility. A destroyed robot
 ## has no cubes left to stand on, so it no longer moves at all.
 func drive(wish: Vector3, delta: float) -> void:
 	if not alive:
 		return
-	var target := wish * move_speed * _mobility
-	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, acceleration * delta)
+	var target := wish * _top_speed * _mobility
+	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, _acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	if not is_on_floor():
@@ -204,7 +319,6 @@ func _create_nodes(module: RobotModule) -> void:
 		cube.mesh.name = "%s_%d_%d_%d" % [module.type.id, cube.cell.x, cube.cell.y, cube.cell.z]
 		add_child(cube.mesh)
 		cube.collider = Graybox.box_collider(Vector3.ONE * RobotModule.CELL_SIZE)
-		cube.collider.position = RobotModule.cell_center(cube.cell)
 		add_child(cube.collider)
 		_paint(module, cube)
 	_fit_cubes(module)
@@ -232,7 +346,16 @@ func _fit_cubes(module: RobotModule) -> void:
 			if module.cube_at(cube.cell - step):
 				low[axis] = RobotModule.CELL_SIZE * 0.5
 		(cube.mesh.mesh as BoxMesh).size = low + high
-		cube.mesh.position = RobotModule.cell_center(cube.cell) + (high - low) * 0.5
+		cube.mesh_offset = (high - low) * 0.5
+		_place_cube(module, cube)
+
+
+## Puts a cube's mesh and collider where its module's joint has turned it.
+func _place_cube(module: RobotModule, cube: RobotModule.Cube) -> void:
+	var pose := module.pose()
+	var center := RobotModule.cell_center(cube.cell)
+	cube.mesh.transform = pose * Transform3D(Basis.IDENTITY, center + cube.mesh_offset)
+	cube.collider.transform = pose * Transform3D(Basis.IDENTITY, center)
 
 
 ## Colours a cube from its module's type and state and its own health.
@@ -311,7 +434,7 @@ func _detach_cubes(cubes: Array[RobotModule.Cube], types: Array[ModuleType], scr
 	debris.mass = maxf(mass, 1.0)
 	var center := Vector3.ZERO
 	for cube in cubes:
-		center += RobotModule.cell_center(cube.cell)
+		center += cube.collider.position
 	get_parent().add_child(debris)
 	debris.global_transform = global_transform
 	for cube in cubes:
@@ -343,8 +466,16 @@ func _destroy() -> void:
 func _update_mobility() -> void:
 	var thrust := 0.0
 	var mass := 0.0
+	var strongest: RobotModule
 	for module in _modules:
 		mass += module.mass()
 		if module.type.is_locomotion():
 			thrust += module.type.thrust * module.function_factor()
+			if strongest == null or module.type.thrust > strongest.type.thrust:
+				strongest = module
 	_mobility = clampf(thrust / mass, 0.0, 1.0) if mass > 0.0 else 0.0
+	if strongest:
+		_top_speed = strongest.type.top_speed
+		_acceleration = strongest.type.acceleration
+		_handling = strongest.type.handling
+		_hull_turn_rate_degrees = strongest.type.turn_rate_degrees

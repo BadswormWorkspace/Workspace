@@ -4,18 +4,23 @@ Working title.
 
 **Status:** M1 in progress. Stages 0, 1 and 2 are done and accepted by the
 owner: a third-person arena with robots defined by data, and a target dummy
-that fires back and loses pieces. Stage 2b is built and waits for the owner's
-play test: robots are now made of modules of several cubes, damaged cube by
-cube, each module intact, working, damaged or destroyed.
+that fires back and loses pieces. Stages 2b and 2c are built and wait for the
+owner's play test. Robots are made of modules of several cubes, damaged cube by
+cube, each module intact, working, damaged or destroyed (2b). You can now
+drive a tank whose turret turns to the crosshair, or a humanoid robot whose
+waist turns to aim while its legs walk (2c).
 
-## Latest captures (stage 2b, native, 1600 x 900)
+## Latest captures (stage 2c, native, 1600 x 900)
 
-![The player's robot from behind, built from modules with small gaps between them: dark legs, a grey frame, a yellow core, red cannons on each side and a grey armour plate in front; the status line reads Modules: 7 intact, 0 working, 0 damaged](captures/stage-2b-overview.png)
+![The tank from behind: dark tracks on each side of an olive hull, the yellow core behind a grey turret with two armour plates and a red heavy cannon turned towards the dummy ahead; the status line starts with Tank](captures/stage-2c-tank.png)
 
-![The dummy robot ahead of the player's robot: its left cannon lies on the floor, its armour plate misses one cube and its front cannon, without its front cube, is drawn darker; the status line reads Dummy weapons 3](captures/stage-2b-dummy.png)
+![The humanoid robot from behind: two grey legs, a yellow core at the hips, a wide grey torso with a head and a red cannon on each arm, aimed at the dummy ahead; the status line starts with Strider](captures/stage-2c-strider.png)
 
-Evidence, with commands and raw output: `projects/scrap-arena/evidence/stage-2b.md`
-(earlier stages: `stage-1.md`, `stage-2.md`; their captures are in `captures/`).
+![The humanoid robot walking to the right: its legs face the walk while its torso and cannon arms stay turned towards the dummy](captures/stage-2c-strider-walking.png)
+
+Evidence, with commands and raw output: `projects/scrap-arena/evidence/stage-2c.md`
+(earlier stages: `stage-1.md`, `stage-2.md`, `stage-2b.md`; their captures are
+in `captures/`).
 
 ## Play it
 
@@ -23,7 +28,15 @@ From the repository root, run
 `%LOCALAPPDATA%\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64.exe --path projects\scrap-arena\game`,
 or import `projects/scrap-arena/game/project.godot` in the Godot editor and press
 F5. Controls: WASD to move, mouse to aim, left click to fire, R to restart,
-Esc to release the mouse (click to capture it again).
+Esc to release the mouse (click to capture it again). Keys 1, 2 and 3 restart
+the arena with the starter robot, the humanoid robot or the tank.
+
+The tank steers like one: W and S drive along the hull, A and D turn it on the
+spot, and the turret follows the crosshair at its own speed; the heavy cannon
+fires only once the turret faces the target. The humanoid robot walks where you
+press, facing its walk or walking backwards, while its waist turns the torso
+and both arms towards the crosshair, up to 120 degrees each way. Destroy a
+turret or a waist and everything on it falls off.
 
 The dummy stands to the front right of the start. It fires red shots at you from
 every cannon whose arc covers you. Each shot takes one cube. A module that
@@ -60,8 +73,8 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner plays stage 2b and shoots the dummy's modules through their states.
-Then stage 3: a building that collapses on a robot under it.
+The owner's play tests of stages 2b and 2c. Then stage 3: a building that
+collapses on a robot under it.
 
 Decided direction beyond M1: robot-vehicles with several kinds of locomotion,
 melee weapons such as axes and blades, module upgrades, and bonuses from how

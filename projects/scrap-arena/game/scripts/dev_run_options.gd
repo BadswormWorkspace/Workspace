@@ -6,12 +6,16 @@ extends Node
 ##   --bench=<projectiles> [--bench-frames=<n>]
 ##       Keep that many projectiles in flight, then print frame-time statistics
 ##       for n rendered frames (default 600) and quit.
-##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy] [--capture-frames=<n>]
+##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy|joint] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit.
-##   --autoplay=<absolute folder>
-##       Play a scripted session through the input actions (see Autoplay),
-##       printing a log and saving captures in the folder, then quit.
+##   --design=<1|2|3>
+##       Start with that design (starter, strider, tank), as keys 1, 2 and 3
+##       do in the game. Works with or without the modes above.
+##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles]
+##       Play a scripted session through the input actions (see Autoplay and
+##       AutoplayVehicles), printing a log and saving captures in the folder,
+##       then quit.
 ##
 ## The mouse is not captured in these modes.
 
@@ -25,11 +29,20 @@ var capture_path := ""
 var capture_frames := 90
 var scenario := "overview"
 var autoplay_dir := ""
+var autoplay_session := "modules"
 
 var _frame_times_ms := PackedFloat64Array()
 var _projectile_tick_ms := PackedFloat64Array()
 var _frames_seen := 0
 var _last_ticks_usec := 0
+
+
+## The design index given with --design (1 to 3), or 0 when there is none.
+static func chosen_design() -> int:
+	for argument: String in OS.get_cmdline_user_args():
+		if argument.begins_with("--design="):
+			return clampi(argument.trim_prefix("--design=").to_int(), 0, Arena.PLAYER_DESIGNS.size())
+	return 0
 
 
 ## Returns the options found on the command line, or null when there are none.
@@ -57,6 +70,8 @@ static func from_command_line() -> DevRunOptions:
 			"autoplay":
 				options.autoplay_dir = value
 				found = true
+			"autoplay-session":
+				options.autoplay_session = value
 	if not found:
 		options.free()
 		return null
@@ -71,7 +86,7 @@ func _ready() -> void:
 	elif not capture_path.is_empty():
 		_run_capture()
 	elif not autoplay_dir.is_empty():
-		var autoplay := Autoplay.new()
+		var autoplay: Autoplay = AutoplayVehicles.new() if autoplay_session == "vehicles" else Autoplay.new()
 		autoplay.name = "Autoplay"
 		autoplay.arena = arena
 		autoplay.capture_dir = autoplay_dir
@@ -130,6 +145,8 @@ func _run_capture() -> void:
 			arena.teleport_player(arena.get_spot_in_front_of_pillar(), 0.0)
 		"dummy":
 			await _run_dummy_scenario()
+		"joint":
+			await _run_joint_scenario()
 		_:
 			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
@@ -173,6 +190,23 @@ func _run_dummy_scenario() -> void:
 	for shot in 3:
 		arena.player.fire_once()
 		for i in 5:
+			await get_tree().physics_frame
+
+
+## The robot faces ahead while the camera looks at the dummy off to its right,
+## so a rotating joint has turned towards the crosshair. A design without a
+## joint turns its whole body instead.
+func _run_joint_scenario() -> void:
+	var spot := Arena.DUMMY_SPAWN + Vector3(-9.0, 0.0, 4.0)
+	var to_dummy := Arena.DUMMY_SPAWN - spot
+	arena.teleport_player(spot, 0.0)
+	arena.camera_rig.yaw = atan2(-to_dummy.x, -to_dummy.z) + 0.25
+	arena.camera_rig.pitch = deg_to_rad(-14.0)
+	for i in 80:
+		await get_tree().physics_frame
+	for shot in 2:
+		arena.player.fire_once()
+		for i in 6:
 			await get_tree().physics_frame
 
 

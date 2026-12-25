@@ -11,6 +11,8 @@ const MOVE_RIGHT := &"move_right"
 const FIRE := &"fire"
 const RELEASE_MOUSE := &"release_mouse"
 const RESTART := &"restart"
+## Restart the arena with the first, second or third design.
+const CHOOSE_DESIGN: Array[StringName] = [&"choose_design_1", &"choose_design_2", &"choose_design_3"]
 
 
 static func ensure() -> void:
@@ -21,6 +23,9 @@ static func ensure() -> void:
 	_add_mouse_button(FIRE, MOUSE_BUTTON_LEFT)
 	_add_key(RELEASE_MOUSE, KEY_ESCAPE)
 	_add_key(RESTART, KEY_R)
+	_add_key(CHOOSE_DESIGN[0], KEY_1)
+	_add_key(CHOOSE_DESIGN[1], KEY_2)
+	_add_key(CHOOSE_DESIGN[2], KEY_3)
 
 
 static func _add_key(action: StringName, keycode: Key) -> void:
