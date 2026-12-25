@@ -120,10 +120,14 @@ with few, heavy shots, so these counts are a stress test, not a target.
    time" of 55 ms with 1.8 ms frames, which is impossible. The engine monitor
    was dropped in favour of the projectile system's own timing.
 
-## Not verified yet
+## Owner play test
 
-- **Owner play test:** whether movement speed, mouse sensitivity and the camera
-  feel right. The agent checks do not settle this.
+2026-12-25: the owner played the arena in the game window, launched with
+`Godot_v4.8-stable_win64.exe --path game`, and accepted it ("it seems good").
+No changes to movement speed, mouse sensitivity or camera were requested.
+
+## Notes on the checks
+
 - The headless test viewport is 64 x 64, so the crosshair check is confirmed
   visually by the captures, not by the test alone.
 

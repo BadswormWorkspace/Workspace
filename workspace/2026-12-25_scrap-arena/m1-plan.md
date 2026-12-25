@@ -5,8 +5,7 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stage 0 done. Stage 1 agent checks passed; the owner's play test is
-pending.
+**Status:** stages 0 and 1 done. Stage 2 is next.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
@@ -51,8 +50,8 @@ workshop and the complete run.
   `captures/`. Frame time at 1600 x 900: mean 1.43 ms with 500 projectiles and
   2.26 ms with 2000. Four problems were found and fixed on the way, two of them
   only visible in the captures. Details and raw output are in
-  `projects/scrap-arena/evidence/stage-1.md`. **Pending:** the owner plays and
-  judges movement, mouse sensitivity and camera feel.
+  `projects/scrap-arena/evidence/stage-1.md`. **Owner play test
+  (2026-12-25):** accepted ("it seems good"), with no changes requested.
 
 ### 2. Block robots
 

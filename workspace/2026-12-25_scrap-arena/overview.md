@@ -2,9 +2,9 @@
 
 Working title.
 
-**Status:** M1 in progress. Stage 0 is done. Stage 1, a graybox arena with a
-robot you drive, aim and fire in third person, has passed the agent checks and is
-waiting for the owner's play test.
+**Status:** M1 in progress. Stages 0 and 1 are done: a graybox arena with a
+robot you drive, aim and fire in third person, accepted by the owner after a play
+test.
 
 ## Latest captures (stage 1, native, 1600 x 900)
 
@@ -48,10 +48,9 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner plays the stage 1 arena and reports how movement, mouse sensitivity and
-the camera feel. Then comes stage 2: robots made of blocks defined by data, each
-with its own durability and function, weapons with firing arcs, and detachment
-of whatever loses its link to the core.
+Stage 2: robots made of blocks defined by data, each with its own durability and
+function, weapons with firing arcs, and detachment of whatever loses its link to
+the core.
 
 ## Specification
 
