@@ -13,11 +13,20 @@
         {
           "name": "Overview",
           "path": "overview.md"
+        },
+        {
+          "name": "M1 plan",
+          "path": "m1-plan.md"
         }
       ],
       "status": "active",
       "pinned": true,
-      "phase": "Concept",
+      "phase": "M1",
+      "progress": {
+        "done": 0,
+        "total": 8,
+        "label": "M1"
+      },
       "defaultStep": 0
     }
   ]

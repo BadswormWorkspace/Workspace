@@ -2,8 +2,8 @@
 
 Working title.
 
-**Status:** concept approved and engine chosen (Godot 4). No code or engine
-project exists yet.
+**Status:** concept approved, engine chosen (Godot 4) and M1 planned. No code
+or engine project exists yet.
 
 ## Pitch
 
@@ -21,14 +21,17 @@ One arena with a top-down camera:
 - a robot built in a minimal editor;
 - two or three enemy types with their own fire patterns;
 - a building that collapses partly or fully;
-- enemy pieces you can pick up and mount;
+- enemy pieces you collect in combat and mount in a workshop between waves;
 - a win and a loss condition.
+
+The robot is never edited during arena combat. The stages and checks are in the
+**M1 plan** tab.
 
 ## Next step
 
-Turn M1 into a short plan with concrete deliverables and checks. Then set up
-the Godot project after checking the current Godot 4 release and the status of
-its integrated Jolt physics.
+Start stage 0 of the M1 plan. Confirm the current Godot 4 release and the status
+of its integrated Jolt physics in the official documentation, then install Godot
+once the owner approves the method.
 
 ## Specification
 

@@ -29,7 +29,8 @@ work under pressure.
 
 1. Start a run. A new world is generated.
 2. Travel the overworld and fight enemies in bullet-hell combat.
-3. Salvage parts from what you destroy and mount them on your robot.
+3. Salvage parts from what you destroy during fights, and mount them on your
+   robot between fights.
 4. Enter an instanced area (a town or an enemy) for a fight against the AI or a
    challenge. Use the destructible environment against your opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
@@ -62,8 +63,9 @@ work under pressure.
   static debris.
 - Robot connectivity: after a block is destroyed, everything no longer connected
   to the core detaches.
-- The robot is edited in 3D during a run. The first milestone uses a minimal
-  editor.
+- The robot is edited in 3D between fights, never during arena combat. Pieces
+  lost in a fight stay lost until the next edit. The first milestone uses a
+  minimal editor in a workshop phase.
 - Single player first. Multiplayer is a later goal.
 
 ## Out of scope for now
@@ -77,8 +79,10 @@ work under pressure.
 
 ## First playable milestone: M1, one arena
 
-Goal: find out whether stripping and rebuilding robots in a destructible arena
-is fun, before building the world around it.
+Goal: find out whether stripping robots apart in a destructible arena and
+rebuilding between fights is fun, before building the world around it.
+
+Plan, with stages and checks: `workspace/2026-12-25_scrap-arena/m1-plan.md`.
 
 Contents:
 
@@ -89,20 +93,24 @@ Contents:
 - At least one building that breaks piece by piece and can collapse partly or
   fully.
 - Robots, the player's and the enemies', lose pieces and functions when hit.
-  Pieces detached from enemies can be picked up and mounted.
-- Win: destroy a larger enemy. Loss: your core is destroyed.
+  Pieces detached from enemies are collected during the fight and mounted in a
+  workshop between waves.
+- A run made of an enemy wave, a workshop and a wave with a larger enemy.
+- Win: destroy the larger enemy. Loss: your core is destroyed.
 
 Acceptance checks:
 
 - Shooting off an enemy's weapon stops that enemy firing from that side.
 - Destroying a building's supports makes the unsupported part fall, and a robot
   under it takes damage.
-- A piece taken from an enemy can be mounted and works on the player's robot.
+- A piece collected from an enemy during a fight, mounted in the workshop, works
+  in the next wave.
 - A run can end in a win and in a loss.
 - Frame time during a full building collapse is measured and recorded with the
   machine and the scene. The target is set once the test scene exists.
-- Human check: the owner plays the arena and decides whether rebuilding during a
-  fight is fun. Passing agent checks does not settle this.
+- Human check: the owner plays the arena and decides whether stripping enemies
+  in combat and rebuilding between fights is fun. Passing agent checks does not
+  settle this.
 
 ## Engine: Godot 4
 
@@ -176,3 +184,5 @@ re-verified.
   because Robocraft-like building and falling structures need height.
 - Chosen: one destruction rule for buildings and robots.
 - Engine: Godot 4, for the reasons above.
+- The robot is edited only between fights, never during arena combat. M1 tests
+  this with a workshop between waves.
