@@ -6,16 +6,18 @@ lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
 **Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes),
-2c (a robot and a tank) and 2d (smaller cubes and a detailed tank) are built
-and wait for the owner's play test; stage 3 follows.
+2c (a robot and a tank), 2d (smaller cubes and a detailed tank) and 3 (a
+collapsing building) are built and wait for the owner's play test; stage 4
+follows.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
 `projects/scrap-arena/game/` with Jolt active, the stage 1 arena, and robots
 built from modules of several cubes with a target dummy (stages 2 and 2b), and
-three designs to drive: the starter, a humanoid robot and a tank (stage 2c).
-**Missing:** the 0.5 m cubes and the detailed tank, the collapsing building,
-enemies, salvage, the workshop and the complete run.
+three designs to drive: the starter, a humanoid robot and a tank (stage 2c),
+0.5 m cubes and a detailed tank (stage 2d), and a house that collapses on the
+dummy (stage 3).
+**Missing:** enemies, salvage, the workshop and the complete run.
 
 ## Stages
 
@@ -177,6 +179,17 @@ Added at the owner's request (specification, decision log).
   underneath takes damage. An automated test covers the support logic. Frame time
   during a full collapse is measured and recorded with the machine and the scene.
 - **Decision point:** if the collapse is too slow, simplify it before moving on.
+- **Result:** built. A two-storey house of 26 pieces stands over the dummy, in
+  two bays that stand independently. Breaking the two front pillars of the left
+  bay drops that bay, and only it, on the dummy, which took 184 damage; every
+  fallen piece comes to rest as static debris. The new checks pass, the support
+  logic among them, and so do the checks of the earlier stages. A full
+  collapse, 16 pieces falling at once, averaged under 3 ms a frame with p95
+  under 5 ms on a heavily loaded machine, with two recurring frames of 11 to
+  13 ms, so no simplification was needed. The rule for what stands and the crush damage are
+  the agent's, for the owner's review; the frame-time target is the owner's to
+  set. Captures, frame time and an agent playthrough are in
+  `projects/scrap-arena/evidence/stage-3.md`. **Owner play test pending.**
 
 ### 4. Enemies
 

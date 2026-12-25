@@ -5,28 +5,31 @@ Working title.
 **Status:** M1 in progress. Stages 0, 1 and 2 are done and accepted by the
 owner: a third-person arena with robots defined by data, and a target dummy
 that fires back and loses pieces. Stages 2b, 2c and 2d are built and wait for
-the owner's play test. Robots are made of modules of several cubes, damaged
-cube by cube, each module intact, working, damaged or destroyed (2b). You can
-drive a tank whose turret turns to the crosshair, or a humanoid robot whose
-waist turns to aim while its legs walk (2c). Cubes are now 0.5 m, a strong shot
-digs a hole, destroyed cubes fly off as fragments, and the tank is a detailed
-model built in Blender and cut along its cubes (2d).
+the owner's play test, and so does stage 3. Robots are made of modules of
+several cubes, damaged cube by cube, each module intact, working, damaged or
+destroyed (2b). You can drive a tank whose turret turns to the crosshair, or a
+humanoid robot whose waist turns to aim while its legs walk (2c). Cubes are
+now 0.5 m, a strong shot digs a hole, destroyed cubes fly off as fragments,
+and the tank is a detailed model built in Blender and cut along its cubes
+(2d). The dummy stands under a two-storey house: shoot out the pillars and the
+floor above falls on it (3).
 
-## Latest captures (stage 2d, native, 1600 x 900)
+## Latest captures (stage 3, native, 1600 x 900)
 
-![The detailed tank from the front left: a light grey hull and turret with orange stripes, a sloped glacis, a long barrel with a muzzle brake, storage bins, road wheels behind a side skirt, a cupola and an antenna](captures/stage-2d-tank.png)
+![The starter robot facing a two-storey house of two bays; the dummy stands under the left bay's floor, the ground floor open at the front](captures/stage-3-house.png)
 
-![The tank after six heavy shots: holes in the glacis, the hull front and the turret with dark insides, part of the side skirt gone showing the wheels, the heavy cannon lying on the floor](captures/stage-2d-tank-hit.png)
+![Two thirds of a second after the left bay's two front pillars break: its floor tilts down at the front with the upper storey on it, rubble flies, and the top of the dummy is dark where the floor struck it; the right bay stands](captures/stage-3-collapse-falling.png)
 
-![The tank with its turret ring destroyed: the turret and the cannon have dropped onto the deck in one piece, tilted forward](captures/stage-2d-tank-drop.png)
+![Eight seconds later: the left bay's floor lies tilted across the dummy, the roof has slid off forward to the ground, pillars and walls lie around; the right bay still stands](captures/stage-3-collapse-rest.png)
 
-![In the game, the tank seen from behind with its turret turned towards the dummy while the hull points away; the status line starts with Tank](captures/stage-2d-tank-in-game.png)
-
-The rear of the tank: `captures/stage-2d-tank-rear.png`; the dummy with pieces
-shot off: `captures/stage-2d-dummy.png`. Evidence, with
-commands and raw output: `projects/scrap-arena/evidence/stage-2d.md` (earlier
-stages: `stage-1.md`, `stage-2.md`, `stage-2b.md`, `stage-2c.md`; their
-captures are in `captures/`).
+Stage 2d captures: the detailed tank whole (`captures/stage-2d-tank.png`),
+hit (`stage-2d-tank-hit.png`), with its turret dropped
+(`stage-2d-tank-drop.png`), in the game (`stage-2d-tank-in-game.png`) and from
+the rear (`stage-2d-tank-rear.png`), and the dummy with pieces shot off
+(`stage-2d-dummy.png`). Evidence, with commands and raw output:
+`projects/scrap-arena/evidence/stage-3.md` (earlier stages: `stage-1.md`,
+`stage-2.md`, `stage-2b.md`, `stage-2c.md`, `stage-2d.md`; their captures are
+in `captures/`).
 
 ## Play it
 
@@ -57,6 +60,14 @@ covering its side, and a new dummy comes 3 s after its core goes. Your status
 line counts your modules by state. When your core goes, the dummy stops
 firing and the game stops 2 s later; press R, or 1, 2 or 3, to play again.
 
+The dummy stands under the left half of a two-storey house. Every piece of the
+house takes shots and darkens as it wears; a ground pillar takes 20 cannon
+rounds, the half pillars between the two halves 10. A
+floor stands on three of its four pillars: break the two at the front of the
+left half and that half comes down on the dummy, and whatever it lands on takes
+damage. The right half stands on its own. Fallen pieces stay where they land,
+as cover.
+
 ## Pitch
 
 A 3D roguelike about block-built robots. Travel a generated world under an
@@ -83,8 +94,9 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner's play tests of stages 2b, 2c and 2d. Then stage 3: a building that
-collapses on a robot under it.
+The owner's play tests of stages 2b, 2c, 2d and 3, the owner's review of how
+building pieces stand and crush, and a frame-time target for a full collapse.
+Then stage 4: two or three enemy types with telegraphed attacks.
 
 Decided direction beyond M1: robot-vehicles with several kinds of locomotion,
 melee weapons such as axes and blades, module upgrades, and bonuses from how

@@ -6,9 +6,16 @@ extends Node
 ##   --bench=<projectiles> [--bench-frames=<n>]
 ##       Keep that many projectiles in flight, then print frame-time statistics
 ##       for n rendered frames (default 600) and quit.
-##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy|joint] [--capture-frames=<n>]
+##   --bench-collapse
+##       Break every ground-floor piece of the house after the warm-up, so the
+##       whole house falls, then print frame-time statistics for the rendered
+##       frames from the break until the last piece is at rest (at most
+##       COLLAPSE_LIMIT_SECONDS), the most pieces falling at once and when the
+##       last one settled, and quit.
+##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
-##       capture of the game viewport and quit.
+##       capture of the game viewport and quit. In the collapse scenario the
+##       two front pillars of the house's left bay break first.
 ##   --design=<1|2|3>
 ##       Start with that design (starter, strider, tank), as keys 1, 2 and 3
 ##       do in the game. Works with or without the modes above.
@@ -21,10 +28,13 @@ extends Node
 
 const WARMUP_FRAMES := 120
 const BENCH_SPEED := 40.0
+## The collapse bench stops this long after the break if pieces are still falling.
+const COLLAPSE_LIMIT_SECONDS := 20.0
 
 var arena: Arena
 var bench_count := 0
 var bench_frames := 600
+var bench_collapse := false
 var capture_path := ""
 var capture_frames := 90
 var scenario := "overview"
@@ -35,6 +45,11 @@ var _frame_times_ms := PackedFloat64Array()
 var _projectile_tick_ms := PackedFloat64Array()
 var _frames_seen := 0
 var _last_ticks_usec := 0
+var _collapse_started_usec := 0
+## For each recorded frame of the collapse bench, when it ended after the break.
+var _frame_seconds := PackedFloat64Array()
+var _most_falling := 0
+var _all_settled_ms := -1.0
 
 
 ## The design index given with --design (1 to 3), or 0 when there is none.
@@ -60,6 +75,9 @@ static func from_command_line() -> DevRunOptions:
 				found = true
 			"bench-frames":
 				options.bench_frames = value.to_int()
+			"bench-collapse":
+				options.bench_collapse = true
+				found = true
 			"capture":
 				options.capture_path = value
 				found = true
@@ -80,9 +98,12 @@ static func from_command_line() -> DevRunOptions:
 
 func _ready() -> void:
 	arena.camera_rig.force_aim = true
-	if bench_count > 0:
+	if bench_count > 0 or bench_collapse:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
-		print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
+		if bench_collapse:
+			print("bench: house collapse, from the break after %d warm-up frames until every piece is at rest" % WARMUP_FRAMES)
+		else:
+			print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
 	elif not capture_path.is_empty():
 		_run_capture()
 	elif not autoplay_dir.is_empty():
@@ -94,6 +115,8 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
+	if bench_collapse:
+		_track_collapse()
 	if bench_count <= 0:
 		return
 	# This node runs after the projectile system, so this is the current tick.
@@ -108,24 +131,62 @@ func _physics_process(_delta: float) -> void:
 
 
 func _process(_delta: float) -> void:
-	if bench_count <= 0:
+	if bench_count <= 0 and not bench_collapse:
 		return
 	var now := Time.get_ticks_usec()
 	_frames_seen += 1
 	if _frames_seen > WARMUP_FRAMES and _last_ticks_usec > 0:
 		_frame_times_ms.append((now - _last_ticks_usec) / 1000.0)
+		if bench_collapse:
+			_frame_seconds.append((now - _collapse_started_usec) / 1e6 if _collapse_started_usec > 0 else 0.0)
 	_last_ticks_usec = now
-	if _frame_times_ms.size() >= bench_frames:
+	var done := _frame_times_ms.size() >= bench_frames
+	if bench_collapse:
+		done = _all_settled_ms >= 0.0 or (_collapse_started_usec > 0 and now - _collapse_started_usec > COLLAPSE_LIMIT_SECONDS * 1e6)
+	if done:
 		_report_bench()
 		get_tree().quit(0)
 
 
 func _report_bench() -> void:
+	print("cpu: %s, %d threads" % [OS.get_processor_name(), OS.get_processor_count()])
 	print("renderer: %s | adapter: %s" % [RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
 	print("window: %s | vsync: disabled | physics ticks: %d/s" % [str(get_viewport().get_visible_rect().size), Engine.physics_ticks_per_second])
 	print("projectiles alive at end: %d" % arena.projectiles.count())
 	print("frame time ms (%d frames): %s" % [_frame_times_ms.size(), _stats(_frame_times_ms)])
-	print("projectile update per physics tick ms (%d ticks): %s" % [_projectile_tick_ms.size(), _stats(_projectile_tick_ms)])
+	if bench_collapse:
+		print("house: %d pieces standing at end | most falling at once: %d | %s" % [
+			arena.house.get_pieces().size(), _most_falling,
+			"all settled %.2f s after the pillars broke" % (_all_settled_ms / 1000.0) if _all_settled_ms >= 0.0 else "still falling at end"])
+		print("slowest frames: %s" % _slowest_frames(5))
+	else:
+		print("projectile update per physics tick ms (%d ticks): %s" % [_projectile_tick_ms.size(), _stats(_projectile_tick_ms)])
+
+
+## Breaks the ground floor once the warm-up is over, then follows the fall.
+func _track_collapse() -> void:
+	if _collapse_started_usec == 0:
+		if _frames_seen < WARMUP_FRAMES:
+			return
+		_collapse_started_usec = Time.get_ticks_usec()
+		for piece in arena.house.get_pieces():
+			if piece.name.contains("Ground"):
+				arena.house.break_piece(piece)
+		return
+	var falling := arena.house.get_falling().size()
+	_most_falling = maxi(_most_falling, falling)
+	if falling == 0 and _all_settled_ms < 0.0:
+		_all_settled_ms = (Time.get_ticks_usec() - _collapse_started_usec) / 1000.0
+
+
+## The slowest recorded frames of the collapse bench, with when they ended.
+func _slowest_frames(count: int) -> String:
+	var order := range(_frame_times_ms.size())
+	order.sort_custom(func(a: int, b: int) -> bool: return _frame_times_ms[a] > _frame_times_ms[b])
+	var parts := PackedStringArray()
+	for i: int in order.slice(0, count):
+		parts.append("%.1f ms at %.2f s" % [_frame_times_ms[i], _frame_seconds[i]])
+	return ", ".join(parts)
 
 
 static func _stats(values: PackedFloat64Array) -> String:
@@ -147,6 +208,8 @@ func _run_capture() -> void:
 			await _run_dummy_scenario()
 		"joint":
 			await _run_joint_scenario()
+		"house", "collapse":
+			await _run_house_scenario(scenario == "collapse")
 		_:
 			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
@@ -192,6 +255,22 @@ func _run_dummy_scenario() -> void:
 		arena.player.fire_once()
 		for i in 5:
 			await get_tree().physics_frame
+
+
+## The robot stands in front of the house, right of the tall pillar, and the
+## camera looks at the dummy under the house's left bay. For the collapse, the
+## two front pillars of that bay break; the capture comes capture_frames later.
+func _run_house_scenario(collapse: bool) -> void:
+	arena.dummy.fire_enabled = false
+	var spot := Vector3(18.0, 0.05, -2.0)
+	var to_dummy := Arena.DUMMY_SPAWN - spot
+	arena.teleport_player(spot, atan2(-to_dummy.x, -to_dummy.z))
+	arena.camera_rig.pitch = deg_to_rad(-4.0)
+	for i in 30:
+		await get_tree().physics_frame
+	if collapse:
+		for piece_name in ["Bay0GroundPillarFrontLeft", "Bay0GroundPillarFrontRight"]:
+			arena.house.break_piece(arena.house.find_piece(piece_name))
 
 
 ## The robot faces ahead while the camera looks at the dummy off to its right,

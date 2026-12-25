@@ -1,10 +1,10 @@
 class_name CubeFragment
 extends RigidBody3D
 
-## The piece of a cube that a shot destroyed, flung off its robot. It touches
-## only the world, nothing can shoot it, and it shrinks away after a few
-## seconds. A destroyed module's remaining cubes are not fragments: they fall
-## as Debris, which stays.
+## The piece of a cube that a shot destroyed, flung off its robot, or a chunk
+## of rubble from a broken building piece. It touches only the world, nothing
+## can shoot it, and it shrinks away after a few seconds. A destroyed module's
+## remaining cubes are not fragments: they fall as Debris, which stays.
 
 const LIFETIME := 4.0
 const SHRINK_SECONDS := 0.6
@@ -19,21 +19,27 @@ var _age := 0.0
 ## A new fragment showing a cube's mesh where the cube was, flying off with
 ## the push and a little spin.
 static func break_off(robot: RobotBody, local: Transform3D, mesh: Mesh, push: Vector3, piece_mass: float) -> CubeFragment:
+	return spawn(robot.get_parent(), robot.global_transform * local, mesh, robot.velocity + push, piece_mass, RobotModule.CELL_SIZE)
+
+
+## A new fragment of about `size` metres showing a mesh at a place in the
+## world, flying off with a velocity, a little scatter and spin.
+static func spawn(parent: Node, place: Transform3D, mesh: Mesh, velocity: Vector3, piece_mass: float, size: float) -> CubeFragment:
 	var fragment := CubeFragment.new()
 	fragment.name = "Fragment"
 	fragment.collision_layer = 0
 	fragment.collision_mask = Layers.WORLD
 	fragment.mass = maxf(piece_mass, 0.2)
-	var shape := Graybox.box_collider(Vector3.ONE * RobotModule.CELL_SIZE * 0.8)
+	var shape := Graybox.box_collider(Vector3.ONE * size * 0.8)
 	fragment.add_child(shape)
 	var view := MeshInstance3D.new()
 	view.mesh = mesh
 	fragment.add_child(view)
-	robot.get_parent().add_child(fragment)
-	fragment.global_transform = robot.global_transform * local
+	parent.add_child(fragment)
+	fragment.global_transform = place
 	fragment.reset_physics_interpolation()
 	var scatter := Vector3(randf_range(-1.0, 1.0), 0.0, randf_range(-1.0, 1.0))
-	fragment.linear_velocity = robot.velocity + push + scatter + Vector3.UP * randf_range(1.5, 3.0)
+	fragment.linear_velocity = velocity + scatter + Vector3.UP * randf_range(1.5, 3.0)
 	fragment.angular_velocity = Vector3(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * 6.0
 	_alive.append(fragment)
 	_trim()

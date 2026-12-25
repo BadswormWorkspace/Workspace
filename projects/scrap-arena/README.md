@@ -199,6 +199,8 @@ Risks:
 
 - Console releases go through third-party porting companies.
 - Collapse performance with many pieces must be measured on a concrete scene.
+  Stage 3 measured the full collapse of the arena house
+  (`evidence/stage-3.md`).
 - There is no ready-made solution for online play of this kind of game.
 
 Alternative: Unity, if consoles become a priority or the physics measurements
@@ -360,3 +362,21 @@ re-verified.
   wide that later shots passed through. Destroying a module still takes about
   as many shots as with 1 m cubes. The owner accepted the change.
 - The model set the tank's size at 348 cubes, not the estimated 450.
+
+**2026-12-25, how building pieces stand and crush (agent, for the owner's review)**
+
+- A building piece stands on the ground, or rests on standing pieces whose tops
+  meet its bottom, with its centre inside the area those contacts span. A floor
+  stands on three of its four corner pillars, or on two at opposite corners,
+  and falls on the two of one side. The destruction rule among the pillars of
+  this sheet asks only that a piece rest on something connected to the
+  ground, which would keep a floor up on a single pillar.
+- A falling piece damages what it strikes, robots and standing pieces, through
+  the same hit as a shot: 0.1 x its mass x the speed of the point that strikes,
+  at most 300, nothing below 2 m/s. A floor swinging down on its back pillars
+  hits hardest with its front edge.
+- The arena house's two bays stand independently: on the line they share,
+  each has its own half pillar. With shared pillars, pieces that had lost their
+  support stayed wedged between pieces still standing.
+- Built in stage 3. The owner sets the frame-time target for a full collapse
+  now that the test scene exists.

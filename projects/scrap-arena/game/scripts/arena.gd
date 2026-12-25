@@ -1,9 +1,10 @@
 class_name Arena
 extends Node3D
 
-## Graybox arena: floor, walls, cover, a tall pillar for camera-collision checks
-## and loose crates to shoot at, plus the player robot, a target dummy robot,
-## the third-person camera and the HUD. Built in code while it is a graybox.
+## Graybox arena: floor, walls, cover, a tall pillar for camera-collision checks,
+## loose crates to shoot at and a two-storey house that collapses, plus the
+## player robot, a target dummy robot standing under the house, the
+## third-person camera and the HUD. Built in code while it is a graybox.
 
 const ARENA_SIZE := 60.0
 const WALL_HEIGHT := 4.0
@@ -14,6 +15,9 @@ const PLAYER_SPAWN := Vector3(0.0, 0.05, 0.0)
 const CRATE_ORIGIN := Vector3(-6.0, 0.0, -10.0)
 const CRATE_COUNT := 6
 const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
+## The floor point under the house's back left pillar. The house's left bay is
+## centred on DUMMY_SPAWN, so the dummy stands under its floor.
+const HOUSE_ORIGIN := Vector3(7.0, 0.0, -25.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
 ## The designs keys 1, 2 and 3 choose.
 const PLAYER_DESIGNS: Array[String] = [
@@ -29,9 +33,12 @@ const LOSS_PAUSE_SECONDS := 2.0
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
 const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
 ## Where a new dummy may appear, around DUMMY_SPAWN, in order of preference.
+## The last three lie outside the house, for when its fallen left bay covers
+## the nearer ones.
 const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
 	Vector3.ZERO, Vector3(7, 0, 0), Vector3(-7, 0, 0), Vector3(0, 0, 7),
 	Vector3(0, 0, -7), Vector3(7, 0, 7), Vector3(-7, 0, 7), Vector3(-7, 0, -7),
+	Vector3(0, 0, 14), Vector3(-14, 0, 0), Vector3(-14, 0, 14),
 ]
 
 var player: PlayerRobot
@@ -44,6 +51,7 @@ static var player_design_path := PLAYER_DESIGNS[0]
 static var _command_line_design_read := false
 var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
+var house: Building
 var dev_options: DevRunOptions
 ## True once the player's core is destroyed.
 var lost := false
@@ -191,8 +199,9 @@ func _on_dummy_destroyed(old: DummyRobot) -> void:
 
 
 ## The first spot near the dummy's spawn with room for a dummy. Debris from the
-## last one usually lies on the spawn itself, and a robot that appears inside a
-## body gets stuck in it. Waits and looks again while every spot is taken.
+## last one, or the house fallen on it, usually lies on the spawn itself, and a
+## robot that appears inside a body gets stuck in it. Waits and looks again
+## while every spot is taken.
 func _clear_dummy_spot() -> Vector3:
 	while true:
 		for offset in DUMMY_SPOT_OFFSETS:
@@ -263,6 +272,11 @@ func _build_level() -> void:
 		var crate := Graybox.rigid_box("Crate%d" % i, Vector3.ONE, center, Color(0.35, 0.55, 0.75), 10.0)
 		add_child(crate)
 		crates.append(crate)
+
+	house = Building.new()
+	house.name = "House"
+	add_child(house)
+	house.build_house(HOUSE_ORIGIN)
 
 
 ## Thin floor lines every 5 m, so movement is easy to read.
