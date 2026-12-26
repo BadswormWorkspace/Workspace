@@ -89,6 +89,8 @@ Decided by the owner during the brainstorm, for the later parts:
   A full rigid-body vehicle with suspension would mean redoing the stage 2
   handling and the enemies' movement. It waits until the simulated version has
   been played and found not physical enough.
+- **Protection for wheels and tracks** (owner, 2026-12-26): the player may
+  want to mount modules that shield them, such as skirts or guards.
 - **Still open, to settle in part 3:** whether the stage 2d tank is remade so
   its pieces fit a module system (its hull, glacis, engine deck, tracks, turret
   and heavy cannon can be salvaged and mounted anywhere today), or kept as it
@@ -168,6 +170,9 @@ Decided by the owner during the brainstorm, for the later parts:
    - This holds for the vehicle's wheels and for every track, the player's and
      the enemies'.
    - Without its front wheels the vehicle no longer steers.
+   - Toughness: 30 per cube (owner, 2026-12-26, after stage 3b). A wheel then
+     takes 30 damage to break, against 22.5 before the rule, and a track
+     takes at least 120, aimed at one slice.
 9. **Only detailed machines in the district** (owner, 2026-12-26). The robots
    built only of plain cubes leave the district: the starter, the strider, the
    Warlord and the target dummy.
