@@ -73,6 +73,10 @@ Decided by the owner during the brainstorm, for the later parts:
   2026-12-26): a score for the destruction a player causes, with bonuses for
   chaining destruction and damage together. What the score gives the player
   is still open.
+- **Customising like Mothergunship** (owner, 2026-12-26): what the owner likes
+  there is "the possibility of having many combinations with different
+  effects". Today's workshop combinations change numbers (shielded, paired,
+  circuits); part 3 is to explore combinations whose effects show in play.
 - **Still open, to settle in part 3:** whether the stage 2d tank is remade so
   its pieces fit a module system (its hull, glacis, engine deck, tracks, turret
   and heavy cannon can be salvaged and mounted anywhere today), or kept as it

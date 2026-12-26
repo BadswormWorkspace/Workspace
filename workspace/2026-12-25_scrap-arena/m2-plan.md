@@ -374,7 +374,10 @@ look; see the design's revision.)*
     graybox colour.
   - **`shaders/surface.gdshader`:**
     - cel lighting;
-    - wear shapes from world-space noise, cut hard, so any box size works;
+    - wear shapes from noise, cut hard, so any box size works. The noise is
+      read in each piece's rest frame (`BuildingPiece.rest_frame`, ruled in
+      the Task 3 review), so a piece at rest joins its neighbours and a
+      falling piece carries its pattern;
     - `instance uniform float crack = 0.0`, used in Task 4.
   - **On `ModuleType`:** `@export var grime := 0.0` (Appearance group).
     `ModuleView` passes it to `module.gdshader`'s
@@ -629,7 +632,9 @@ the outline pass on runs at p95 6.8 ms. Evidence:
 **Interfaces:**
 - Consumes: `PieceType.surface` and `material`, the surface shader's `crack`,
   and the cel lighting (Task 3). Kit models and fragments draw with the
-  surface materials, so they get the bands, the wear and the outlines.
+  surface materials, so they get the bands, the wear and the outlines. Each
+  fragment copies its piece's `BuildingPiece.rest_frame`, as its doc comment
+  says, so the wear stays where it was on the whole piece.
 - Produces:
   - **On `PieceType`:** `@export var model: PackedScene`,
     `@export var fragments: PackedScene` (children `frag_0` …, placed in piece
