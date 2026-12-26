@@ -15,8 +15,8 @@ const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 const M1_SCENE := "res://scenes/arena.tscn"
 ## A shot strong enough to dig through a whole slice of a track: the entry cube
-## and nine more, with a track's cubes at 15 health.
-const SLICE_SHOT_DAMAGE := 150.0
+## and nine more, with a track's cubes at 30 health.
+const SLICE_SHOT_DAMAGE := 300.0
 
 var _failures := 0
 var _world: Node3D

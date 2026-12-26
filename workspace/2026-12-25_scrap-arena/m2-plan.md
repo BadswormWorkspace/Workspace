@@ -516,17 +516,18 @@ the outline pass on runs at p95 6.8 ms. Evidence:
   Write the evidence, then commit: "Make Scrap Arena wheels and tracks break
   by sections (M2 stage 3b)".
 
-**Result:** done on 2026-12-26, by agent checks only; the owner has not shot
-a wheel or a track in the game. `ModuleType.section_axes` (track `(0, 0, 1)`,
+**Result:** done on 2026-12-26, by agent checks only; the owner has not shot a
+wheel or a track in the game. `ModuleType.section_axes` (track `(0, 0, 1)`,
 wheel `(0, 1, 1)`) and `RobotModule.is_cut()` make a wheel or a track break at
 once, as scrap, when its missing cubes empty a section: any one of a wheel's
 five cubes, the four cubes of one of a track's twelve slices. Before that they
-keep working by the usual states. Their `cube_health` is 15.0, 2.4 times the
-vehicle chassis's. A vehicle with no wheel ahead of its centre of mass goes
-straight at once, also in the middle of a turn. An enemy siege tank shot
-through one slice of a track loses that track and drives on its other. No M1
-check needed changing. `tests/test_m2_stage3b.gd` and every earlier suite pass.
-Evidence: `projects/scrap-arena/evidence/m2-stage-3b.md`.
+keep working by the usual states. Their `cube_health` is 30.0, the owner's
+number after the review (15.0 first), 4.8 times the vehicle chassis's. A
+vehicle with no wheel ahead of its centre of mass goes straight at once, also
+in the middle of a turn. An enemy siege tank shot through one slice of a track
+loses that track and drives on its other. No M1 check needed changing.
+`tests/test_m2_stage3b.gd` and every earlier suite pass. Evidence:
+`projects/scrap-arena/evidence/m2-stage-3b.md`.
 
 ### Task 3c: Only detailed machines in the district
 
