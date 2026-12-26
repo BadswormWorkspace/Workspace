@@ -74,7 +74,7 @@ func _check_the_m1_layout_is_what_it_was() -> void:
 func _check_every_spawn_has_room_and_lies_in_bounds() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var layout := arena.layout
-	_expect(layout != null and layout.enemy_spawns.size() == Arena.WAVE_1.size(),
+	_expect(layout != null and layout.enemy_spawns.size() == layout.waves[0].size(),
 		"the district names a spawn for each enemy of wave 1 (%d)" % [layout.enemy_spawns.size() if layout else -1])
 	_expect(arena.player.global_position.distance_to(layout.player_spawn) < 0.5,
 		"the player starts at the district's spawn")
@@ -159,17 +159,18 @@ func _check_wave_one_brings_three_enemies() -> void:
 	Arena.enemies_enabled = true
 	var arena := await _arena(DISTRICT_SCENE, 0)
 	var frames := 0
-	while frames < WAVE_SECONDS * 60 and arena.get_enemies().size() < Arena.WAVE_1.size():
+	var wave_size: int = arena.layout.waves[0].size()
+	while frames < WAVE_SECONDS * 60 and arena.get_enemies().size() < wave_size:
 		await physics_frame
 		frames += 1
 	for enemy in arena.enemies:
 		enemy.attacks_enabled = false
 	var inside := arena.get_enemies().all(func(enemy: EnemyRobot) -> bool: return arena.layout.bounds.has_point(enemy.global_position))
-	_expect(arena.enemies_on and arena.get_enemies().size() == Arena.WAVE_1.size() and inside,
+	_expect(arena.enemies_on and arena.get_enemies().size() == wave_size and inside,
 		"with enemies on, wave 1 brings its three enemies within %d s, inside the district (after %.1f s)" % [WAVE_SECONDS, frames / 60.0])
 	await _physics_frames(60)
 	var standing := arena.get_enemies().all(func(enemy: EnemyRobot) -> bool: return enemy.global_position.y < 0.5)
-	_expect(arena.get_enemies().size() == Arena.WAVE_1.size() and standing, "they stand on the floor a second later")
+	_expect(arena.get_enemies().size() == wave_size and standing, "they stand on the floor a second later")
 	arena.free()
 	Arena.enemies_enabled = false
 
@@ -186,10 +187,11 @@ func _check_a_restart_stays_in_the_arena_that_runs() -> void:
 		_expect(fresh != null and fresh != arena and fresh.level == level and fresh.layout != null,
 			"restarting a run in the %s starts it again in the %s" % [level, level])
 		if fresh and fresh != arena:
+			var second: String = fresh.layout.player_designs[1]
 			fresh.choose_design(1)
 			await _physics_frames(5)
 			var chosen := current_scene as Arena
-			_expect(chosen != null and chosen != fresh and chosen.level == level and chosen.player.design.resource_path == Arena.PLAYER_DESIGNS[1],
+			_expect(chosen != null and chosen != fresh and chosen.level == level and chosen.player.design.resource_path == second,
 				"choosing a design in the %s keeps the %s" % [level, level])
 			Arena.player_design_path = STARTER_DESIGN
 			current_scene = null
@@ -224,7 +226,8 @@ func _room_problems(arena: Arena) -> String:
 
 func _take_robots_off_their_layers(arena: Arena) -> void:
 	arena.player.collision_layer = 0
-	arena.dummy.collision_layer = 0
+	if arena.dummy:
+		arena.dummy.collision_layer = 0
 	for enemy in arena.get_enemies():
 		enemy.collision_layer = 0
 
@@ -255,7 +258,8 @@ func _arena(scene: String, settle_frames := 10) -> Arena:
 	Arena.player_design_path = STARTER_DESIGN
 	var arena: Arena = load(scene).instantiate()
 	root.add_child(arena)
-	arena.dummy.fire_enabled = false
+	if arena.dummy:
+		arena.dummy.fire_enabled = false
 	await _physics_frames(settle_frames)
 	return arena
 

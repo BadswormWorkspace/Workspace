@@ -5,7 +5,8 @@ extends Autoplay
 ## uses: it drives the tank and fires its turret at the dummy, presses 2 and
 ## walks the strider while its torso aims, then presses 1 to go back to the
 ## starter. It logs what happens and saves captures. Started by DevRunOptions
-## with --autoplay=<folder> --autoplay-session=vehicles --design=3.
+## with --autoplay=<folder> --autoplay-session=vehicles --design=3, in the M1
+## arena (res://scenes/arena.tscn), which has the dummy and all four keys.
 
 ## Which part of the session the reloaded arena runs next.
 static var _part := 0

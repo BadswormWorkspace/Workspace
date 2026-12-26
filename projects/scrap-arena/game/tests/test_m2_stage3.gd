@@ -273,7 +273,8 @@ func _arena(scene: String, reset := true) -> Arena:
 		Arena.player_design_path = STARTER_DESIGN
 	var arena: Arena = load(scene).instantiate()
 	root.add_child(arena)
-	arena.dummy.fire_enabled = false
+	if arena.dummy:
+		arena.dummy.fire_enabled = false
 	await _physics_frames(10)
 	return arena
 

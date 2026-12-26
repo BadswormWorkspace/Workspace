@@ -26,7 +26,9 @@ static func design_of(robot: RobotBody) -> RobotDesign:
 static func entry_of(module: RobotModule) -> Dictionary:
 	var entry := {"type": module.type.id, "cell": module.origin, "facing": module.facing, "level": module.level}
 	if module.mount:
-		entry["mount"] = module.mount.origin
+		# A cell the joint fills: its origin may be empty, as the tank's turret
+		# ring's is, and a mount is found by the cell.
+		entry["mount"] = module.mount.footprint[0]
 	return entry
 
 

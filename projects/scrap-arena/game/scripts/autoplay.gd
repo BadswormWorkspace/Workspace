@@ -5,7 +5,8 @@ extends Node
 ## actions a player uses: it aims by turning the camera, moves with the movement
 ## actions and holds the fire action. It logs what happens and saves native
 ## captures at each step, then presses R and checks the restarted arena.
-## Started by DevRunOptions with --autoplay=<folder>.
+## Started by DevRunOptions with --autoplay=<folder>. It plays against the dummy,
+## so it runs in the M1 arena (res://scenes/arena.tscn).
 
 ## Set before the restart, so the reloaded arena runs the after-restart check.
 static var _restart_requested := false

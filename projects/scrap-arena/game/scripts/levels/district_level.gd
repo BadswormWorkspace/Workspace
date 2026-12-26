@@ -19,6 +19,10 @@ extends RefCounted
 ##     standing under it.
 ## Containers, tanks and fences fill the east and west bands, and a water tower
 ## stands in the north east.
+##
+## Only detailed machines play here: the player chooses the vehicle or the tank,
+## every enemy is a siege tank and the leader is the tank at level 3, and there
+## is no dummy.
 
 ## Width (x) and depth (z) of the floor inside the perimeter.
 const SIZE := Vector2(100.0, 90.0)
@@ -52,6 +56,17 @@ const ENEMY_SPAWNS: Array[Vector3] = [
 ]
 const ENEMY_VIEW_SPOT := Vector3(0.0, 0.05, 18.0)
 const ENEMY_BEHIND_VIEW_SPOT := Vector3(0.0, 0.05, -8.0)
+
+## The designs keys 1 and 2 choose; the vehicle is the default.
+const PLAYER_DESIGNS: Array[String] = [
+	"res://data/robots/vehicle.tres",
+	"res://data/robots/tank.tres",
+]
+## The waves of a run: three siege tanks, then the leader, the tank at level 3,
+## with a siege tank.
+const SIEGE_TANK := "res://data/enemies/siege_tank.tres"
+const WAVE_1: Array[String] = [SIEGE_TANK, SIEGE_TANK, SIEGE_TANK]
+const FINAL_WAVE: Array[String] = ["res://data/enemies/tank_leader.tres", SIEGE_TANK]
 
 ## Paint on steel, as the colour of a surface.steel material (see _painted).
 const TANK_PAINT := Color(0.6, 0.6, 0.57)
@@ -101,6 +116,9 @@ static func build(arena: Arena) -> ArenaLayout:
 	layout.enemy_view_spot = ENEMY_VIEW_SPOT
 	layout.enemy_behind_view_spot = ENEMY_BEHIND_VIEW_SPOT
 	layout.bounds = AABB(Vector3(-SIZE.x * 0.5, 0.0, -SIZE.y * 0.5), Vector3(SIZE.x, Arena.WALL_HEIGHT, SIZE.y))
+	layout.player_designs = PLAYER_DESIGNS.duplicate()
+	layout.waves = [WAVE_1, FINAL_WAVE]
+	layout.has_dummy = false
 	return layout
 
 

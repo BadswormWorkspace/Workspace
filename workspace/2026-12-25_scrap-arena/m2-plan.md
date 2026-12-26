@@ -583,7 +583,7 @@ Evidence: `projects/scrap-arena/evidence/m2-stage-3b.md`.
   keep the starter as an explicit fixture, or move to the vehicle, the tank or
   M1. Each change is named in the evidence. No M1 test changes.
 
-- [ ] **Step 1: Write `tests/test_m2_stage3c.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage3c.gd` with these checks.**
   - **Default:** the district with no design set starts the vehicle.
   - **Keys:** key 1 restarts it with the vehicle and key 2 with the tank. Keys
     3 and 4 change nothing.
@@ -596,16 +596,31 @@ Evidence: `projects/scrap-arena/evidence/m2-stage-3b.md`.
     only the vehicle and the tank.
   - **M1:** `scenes/arena.tscn` starts the starter by default, keeps four
     keys, and spawns its dummy.
-- [ ] **Step 2:** run it. Expected: FAIL.
-- [ ] **Step 3:** implement, then update the M2 tests the change breaks.
-- [ ] **Step 4:** run the new test, `test_m2_stage1` to `test_m2_stage3b` and
+- [x] **Step 2:** run it. Expected: FAIL.
+- [x] **Step 3:** implement, then update the M2 tests the change breaks.
+- [x] **Step 4:** run the new test, `test_m2_stage1` to `test_m2_stage3b` and
   the M1 suites. Expected: PASS.
-- [ ] **Step 5: Captures and evidence.** Make native captures of wave 1 of
+- [x] **Step 5: Captures and evidence.** Make native captures of wave 1 of
   siege tanks and of the leader in the district. Write the evidence, then
   commit: "Keep only detailed machines in the Scrap Arena district (M2 stage
   3c)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-26, by agent checks only; the owner has not played
+the district with the new keys or the tank leader. In the district key 1 starts
+a run with the vehicle, the default, and key 2 with the tank; keys 3 and 4 do
+nothing there, and `--design=N` picks what key N picks in the arena that
+runs. Every enemy is a siege tank, and the final wave brings the leader,
+`tank_leader`, the tank with every module at level 3, two shots a weapon and the
+Warlord's tint, with one siege tank. The district has no dummy, and its HUD
+hint names only `1 vehicle, 2 tank`. `ArenaLayout` carries the designs, the
+waves and `has_dummy`, so the M1 arena keeps its four keys, its waves and its
+dummy; `Arena.run_waves` is the level's own unless a check sets others. The
+core is the one module without a model in the vehicle and the tank, so "no
+cubes" holds for every module but the core. Making the tank's turret survive
+the workshop took a one-line fix in `DesignRules.entry_of`, outside the files
+this task listed. `tests/test_m2_stage3c.gd` and every earlier suite pass; the
+M2 tests changed only as the evidence names, and no M1 test changed. Evidence:
+`projects/scrap-arena/evidence/m2-stage-3c.md`.
 
 ### Task 4: The building kit and visible breaking
 

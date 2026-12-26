@@ -20,13 +20,17 @@ extends Node
 ##       two front pillars of the house's left bay break first. In the aerial
 ##       scenario the camera hangs high over the south edge and looks north
 ##       across the whole level, with the robot where it starts.
-##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-gunner-one-cannon|enemy-walker|enemy-tank|enemy-warlord|threat-behind
+##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-gunner-one-cannon|enemy-walker|enemy-tank|enemy-warlord|enemy-leader|threat-behind
 ##       One enemy alone, the others removed and the dummy silent: in front of
 ##       the robot at its range, or behind it for threat-behind. The capture is
 ##       taken as soon as the enemy's telegraph locks its aim. For the warlord
-##       the arena first jumps to the final wave. enemy-gunner-one-cannon is
-##       enemy-gunner with one of the gunner's cannons shot off first, to
-##       compare the two.
+##       and the leader the arena first jumps to the final wave; the leader is
+##       whichever that wave brings (the Warlord in the M1 arena, the leader
+##       tank in the district). enemy-gunner-one-cannon is enemy-gunner with
+##       one of the gunner's cannons shot off first, to compare the two.
+##   --capture=<absolute path.png> --scenario=wave
+##       Every enemy of the current wave in a row in front of the robot, at its
+##       range, not attacking, the dummy silent.
 ##   --capture=<absolute path.png> --scenario=victory|defeat
 ##       The end screen: victory in the final wave once the warlord's core is
 ##       destroyed, defeat in wave 1 once the robot's core is.
@@ -36,16 +40,17 @@ extends Node
 ##       enemy destroyed, a cannon and an armour plate in the inventory, the
 ##       workshop open and pointing at the top of the armour, where a cannon
 ##       fits; workshop-refused points behind the core, where it does not.
-##   --capture=<absolute path.png> --design=4 --scenario=vehicle-standing|vehicle-cornering|vehicle-drive
-##       The vehicle in the district, the dummy silent and the turret left as
-##       it is. vehicle-standing: standing in the yard, seen from its front
-##       left. vehicle-cornering: driving in from the spawn, then caught part
+##   --capture=<absolute path.png> --scenario=vehicle-standing|vehicle-cornering|vehicle-drive
+##       The vehicle in the district (its first design; in the M1 arena add
+##       --design=4), the dummy silent and the turret left as it is.
+##       vehicle-standing: standing in the yard, seen from its front left.
+##       vehicle-cornering: driving in from the spawn, then caught part
 ##       way through a left turn as it rolls on, seen from its front left by a
 ##       camera that keeps to its heading, so the steered front wheel shows.
 ##       vehicle-drive, for a clip with --write-movie: a short drive that turns
 ##       left, then right, then brakes, followed from its rear left by a camera
 ##       that turns after it slowly, so the turns show.
-##   --capture=<absolute path.png> --design=4 --scenario=vehicle-wheel-off
+##   --capture=<absolute path.png> --scenario=vehicle-wheel-off
 ##       The vehicle standing in the yard, seen from its front left as in
 ##       vehicle-standing, a moment after its front left wheel lost the cube at
 ##       its hub: the whole wheel has come off, and the vehicle has picked it up
@@ -54,7 +59,7 @@ extends Node
 ##       The siege tank alone, not attacking. Four lost cubes cut one slice of
 ##       its left track: the track has come off as scrap, and the tank drives on
 ##       with the other, leaving it behind, seen from its left.
-##   --capture=<absolute path.png> --design=4 --scenario=look
+##   --capture=<absolute path.png> --scenario=look
 ##       The vehicle in the district in front of the workshop, the dummy silent
 ##       behind it, seen from low down at its front right, about as the
 ##       reference render of the cel-shaded look sees its vehicle.
@@ -65,17 +70,25 @@ extends Node
 ##       through it and the bench is not cut short by a loss; the enemies still
 ##       attack, and the bench projectiles still hit them.
 ##   --design=<1|2|3|4>
-##       Start with that design (starter, strider, tank, vehicle), as keys 1
-##       to 4 do in the game. Works with or without the modes above.
+##       Start with the design that key N chooses in the arena, as pressing it
+##       does: in the M1 arena 1 starter, 2 strider, 3 tank, 4 vehicle; in the
+##       district 1 vehicle, 2 tank. A number the arena has no key for is
+##       ignored, and without one the arena's first design starts.
 ##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves|run|run-loss]
 ##       Play a scripted session through the input actions (see Autoplay,
 ##       AutoplayVehicles, AutoplayEnemies, AutoplayWaves and AutoplayRun),
 ##       printing a log and saving captures in the folder, then quit. run plays
-##       a whole run; run-loss stops fighting back in the final wave.
+##       a whole run; run-loss stops fighting back in the final wave. The
+##       sessions play the arena's first design, unless --design names another.
 ##
 ## --bench-collapse and the pillar, dummy, joint, house and collapse scenarios
-## need the M1 arena's house or pillar. In the district they print an error and
-## quit with code 2, so name the M1 scene for them:
+## need the M1 arena's house or pillar; the modules and vehicles autoplay
+## sessions need its dummy; and the scenarios that stage a gunner, a walker or
+## the Warlord (enemy-gunner, enemy-gunner-one-cannon, enemy-walker,
+## enemy-warlord, threat-behind, salvage, victory) need those enemies. In the
+## district, which has no house, pillar or dummy and brings only siege tanks and
+## its leader tank, they print an error and quit with code 2, so name the M1
+## scene for them:
 ##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --bench-collapse
 ##
 ## The mouse is not captured in these modes.
@@ -86,6 +99,15 @@ const BENCH_SPEED := 40.0
 const COLLAPSE_LIMIT_SECONDS := 20.0
 ## The scenarios that need the M1 arena's house or pillar.
 const M1_SCENARIOS: Array[String] = ["pillar", "dummy", "joint", "house", "collapse"]
+## The autoplay sessions that bring the enemies; the others need the dummy.
+const ENEMY_SESSIONS: Array[String] = ["enemies", "waves", "run", "run-loss"]
+## The enemy type each scenario that stages one needs the level's waves to bring.
+const SCENARIO_ENEMIES := {
+	"enemy-gunner": &"gunner", "enemy-gunner-one-cannon": &"gunner", "threat-behind": &"gunner", "salvage": &"gunner",
+	"enemy-walker": &"walker", "enemy-warlord": &"warlord", "victory": &"warlord",
+}
+## How far apart the enemies of the wave scenario stand, in metres.
+const WAVE_SPACING := 9.0
 ## The keys held in the vehicle scenarios, each for a number of physics frames.
 const CORNERING_KEYS := [[[InputActions.MOVE_FORWARD], 50], [[InputActions.MOVE_LEFT], 55]]
 const DRIVE_KEYS := [[[InputActions.MOVE_FORWARD], 60], [[InputActions.MOVE_FORWARD, InputActions.MOVE_LEFT], 75],
@@ -175,14 +197,15 @@ static func from_command_line() -> DevRunOptions:
 ## Whether the arena brings its enemies: only for the modes about them, so the
 ## earlier modes measure and show what they always did.
 func wants_enemies() -> bool:
-	return enemies_flag or autoplay_session in ["enemies", "waves", "run", "run-loss"] or (not capture_path.is_empty()
-		and (scenario.begins_with("enemy-") or scenario in ["threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat"]))
+	return enemies_flag or autoplay_session in ENEMY_SESSIONS or (not capture_path.is_empty()
+		and (scenario.begins_with("enemy-") or scenario in ["wave", "threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat"]))
 
 
 func _ready() -> void:
 	arena.camera_rig.force_aim = true
-	if arena.house == null and (bench_collapse or (not capture_path.is_empty() and scenario in M1_SCENARIOS)):
-		printerr("%s needs the M1 arena's house and pillar; run it in res://scenes/arena.tscn" % ("--bench-collapse" if bench_collapse else "--scenario=" + scenario))
+	var unmet := _unmet_need()
+	if not unmet.is_empty():
+		printerr("%s; run it in res://scenes/arena.tscn" % unmet)
 		set_process(false)
 		set_physics_process(false)
 		get_tree().quit(2)
@@ -219,6 +242,28 @@ func _ready() -> void:
 		autoplay.arena = arena
 		autoplay.capture_dir = autoplay_dir
 		add_child(autoplay)
+
+
+## What the mode asked for needs that the arena's level lacks, as a sentence,
+## or an empty string.
+func _unmet_need() -> String:
+	var capturing := not capture_path.is_empty()
+	if arena.house == null and (bench_collapse or (capturing and scenario in M1_SCENARIOS)):
+		return "%s needs the M1 arena's house and pillar" % ("--bench-collapse" if bench_collapse else "--scenario=" + scenario)
+	if arena.dummy == null and not autoplay_dir.is_empty() and autoplay_session not in ENEMY_SESSIONS:
+		return "--autoplay-session=%s needs the M1 arena's dummy" % autoplay_session
+	if capturing and SCENARIO_ENEMIES.has(scenario) and not _level_brings(SCENARIO_ENEMIES[scenario]):
+		return "--scenario=%s needs the %s, which the arena's waves do not bring" % [scenario, SCENARIO_ENEMIES[scenario]]
+	return ""
+
+
+## Whether a wave of the arena's level brings an enemy of the type.
+func _level_brings(id: StringName) -> bool:
+	for wave: Array in arena.layout.waves:
+		for path: String in wave:
+			if (load(path) as EnemyType).id == id:
+				return true
+	return false
 
 
 func _physics_process(_delta: float) -> void:
@@ -329,9 +374,11 @@ func _run_capture() -> void:
 			await _run_joint_scenario()
 		"house", "collapse":
 			await _run_house_scenario(scenario == "collapse")
-		"enemy-gunner", "enemy-gunner-one-cannon", "enemy-walker", "enemy-tank", "enemy-warlord", "threat-behind":
+		"enemy-gunner", "enemy-gunner-one-cannon", "enemy-walker", "enemy-tank", "enemy-warlord", "enemy-leader", "threat-behind":
 			await _run_enemy_scenario()
 			capture_frames = 0
+		"wave":
+			_run_wave_scenario()
 		"victory", "defeat":
 			await _run_end_scenario(scenario == "victory")
 		"salvage":
@@ -376,7 +423,7 @@ func _run_capture() -> void:
 ## The camera follows a point in the middle of the floor, from high up and far
 ## back, so the whole level is in view.
 func _run_aerial_scenario() -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	var middle := Node3D.new()
 	middle.name = "AerialTarget"
 	middle.position = arena.layout.bounds.get_center() * Vector3(1.0, 0.0, 1.0)
@@ -419,12 +466,19 @@ func _run_dummy_scenario() -> void:
 ## One enemy alone, placed at its range in front of the robot, a little to the
 ## right, with the camera following it, or straight behind the robot and the
 ## camera for threat-behind (the gunner); returns once its telegraph has
-## locked, with a glow caught in a bright flash.
+## locked, with a glow caught in a bright flash. The warlord and the leader are
+## the final wave's leader.
 func _run_enemy_scenario() -> void:
-	arena.dummy.fire_enabled = false
-	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank", "enemy-warlord": &"warlord"}.get(scenario, &"gunner")
-	if wanted == &"warlord":
+	_silence_dummy()
+	var leader_scenario := scenario in ["enemy-warlord", "enemy-leader"]
+	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank"}.get(scenario, &"gunner")
+	if leader_scenario:
 		arena.jump_to_wave(Arena.run_waves.size())
+		# The wave before leaves its enemies in the way for a moment, so the
+		# new ones may wait for a free spot; keep_only_enemy needs them all.
+		while arena.get_enemies().size() < arena.wave_types().size():
+			await get_tree().physics_frame
+		wanted = arena.leader.enemy_type.id
 	var chosen := arena.keep_only_enemy(wanted)
 	var behind := scenario == "threat-behind"
 	arena.stage_enemy(chosen, behind)
@@ -435,23 +489,42 @@ func _run_enemy_scenario() -> void:
 		if not behind:
 			# Keep the enemy on the crosshair, right of the robot.
 			var to_enemy := chosen.get_center_global() - arena.camera_rig.camera.global_position
-			# The warlord's lines are seen from a little to the side, so the
+			# The leader's lines are seen from a little to the side, so the
 			# robot does not hide the one coming straight at it.
-			arena.camera_rig.yaw = atan2(-to_enemy.x, -to_enemy.z) + (0.45 if wanted == &"warlord" else 0.0)
+			arena.camera_rig.yaw = atan2(-to_enemy.x, -to_enemy.z) + (0.45 if leader_scenario else 0.0)
 		await get_tree().physics_frame
-		# The warlord's capture waits for an attack with every weapon.
-		var all_weapons := wanted != &"warlord" or chosen.attack_weapons().size() == chosen.get_weapons().size()
+		# The leader's capture waits for an attack with every weapon.
+		var all_weapons := not leader_scenario or chosen.attack_weapons().size() == chosen.get_weapons().size()
 		if chosen.is_locked() and chosen.phase == EnemyRobot.Phase.TELEGRAPH and all_weapons:
 			var glow := chosen.enemy_type.telegraph == EnemyType.Telegraph.GLOW
 			if not glow or int(chosen.telegraph_time / TelegraphView.FLASH_SECONDS) % 2 == 0:
 				break
 
 
+## Every enemy of the wave in a row in front of the robot, each at its range,
+## facing it and not attacking, with the camera on the middle of the row.
+func _run_wave_scenario() -> void:
+	_silence_dummy()
+	var spot := arena.layout.enemy_view_spot
+	arena.teleport_player(spot, 0.0)
+	arena.camera_rig.pitch = deg_to_rad(-14.0)
+	arena.camera_rig.spring_arm.spring_length = 10.0
+	var wave := arena.get_enemies()
+	for i in wave.size():
+		var enemy := wave[i]
+		enemy.attacks_enabled = false
+		var place := spot + Vector3((i - (wave.size() - 1) * 0.5) * WAVE_SPACING, 0.0, -enemy.enemy_type.preferred_range)
+		enemy.global_position = place
+		enemy.rotation.y = atan2(-(spot.x - place.x), -(spot.z - place.z))
+		enemy.velocity = Vector3.ZERO
+		enemy.reset_physics_interpolation()
+
+
 ## The gunner alone, in front of the robot; it loses its left cannon cube by
 ## cube, which leaves scrap, then its core, which leaves the rest of its
 ## modules. The camera looks at the marked pieces once they lie still.
 func _run_salvage_scenario() -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	var gunner := arena.keep_only_enemy(&"gunner")
 	gunner.attacks_enabled = false
 	arena.stage_enemy(gunner, false)
@@ -481,7 +554,7 @@ func _run_salvage_scenario() -> void:
 ## in the inventory and the workshop open, pointing with the cannon at the top
 ## of the armour, or behind the core.
 func _run_workshop_scenario(refused: bool) -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	for enemy in arena.get_enemies():
 		enemy.destroy_module(enemy.get_core())
 	for piece in arena.salvage:
@@ -512,7 +585,7 @@ func _run_workshop_scenario(refused: bool) -> void:
 ## stand: the warlord's core destroyed in front of the robot in the final wave,
 ## or the robot's own core in wave 1. The capture comes once the game stops.
 func _run_end_scenario(victory: bool) -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	if victory:
 		arena.jump_to_wave(Arena.run_waves.size())
 		var warlord := arena.keep_only_enemy(&"warlord")
@@ -533,7 +606,7 @@ func _run_end_scenario(victory: bool) -> void:
 ## camera looks at the dummy under the house's left bay. For the collapse, the
 ## two front pillars of that bay break; the capture comes capture_frames later.
 func _run_house_scenario(collapse: bool) -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	var spot := Vector3(18.0, 0.05, -2.0)
 	var to_dummy := Arena.DUMMY_SPAWN - spot
 	arena.teleport_player(spot, atan2(-to_dummy.x, -to_dummy.z))
@@ -574,7 +647,7 @@ static func _mean(values: PackedFloat64Array) -> float:
 ## The robot standing in the yard, turned a little left, and the camera at its
 ## front left looking back at it.
 func _run_vehicle_standing_scenario() -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	arena.camera_rig.force_aim = false
 	var facing := deg_to_rad(25.0)
 	arena.teleport_player(Vector3(4.0, 0.05, 6.0), facing)
@@ -609,7 +682,7 @@ func _run_wheel_off_scenario() -> void:
 ## other track and leaves the scrap behind. The capture comes TRACK_CUT_FRAMES
 ## after the cut, from the tank's left, looking at the scrap and the tank.
 func _run_track_cut_scenario() -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	var tank := arena.keep_only_enemy(&"siege_tank")
 	tank.attacks_enabled = false
 	arena.stage_enemy(tank)
@@ -648,7 +721,7 @@ func _run_track_cut_scenario() -> void:
 ## The vehicle in front of the workshop, its front turned to the camera's
 ## right, and the camera low down, as the look's reference render has it.
 func _run_look_scenario() -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	arena.camera_rig.force_aim = false
 	var view := deg_to_rad(LOOK_VIEW_DEGREES)
 	arena.teleport_player(LOOK_SPOT, view - deg_to_rad(140.0))
@@ -662,7 +735,7 @@ func _run_look_scenario() -> void:
 ## turning after its heading as the view says: how fast, and from where. The
 ## last keys are still held when it returns.
 func _run_vehicle_drive_scenario(keys: Array, view: Array) -> void:
-	arena.dummy.fire_enabled = false
+	_silence_dummy()
 	arena.camera_rig.force_aim = false
 	arena.teleport_player(arena.layout.player_spawn, 0.0)
 	arena.camera_rig.yaw = view[1]
@@ -679,6 +752,12 @@ func _run_vehicle_drive_scenario(keys: Array, view: Array) -> void:
 			await get_tree().physics_frame
 			var follow := 1.0 - exp(-float(view[0]) * get_physics_process_delta_time())
 			arena.camera_rig.yaw = lerp_angle(arena.camera_rig.yaw, arena.player.rotation.y + float(view[1]), follow)
+
+
+## Keeps the dummy, if the level has one, from firing.
+func _silence_dummy() -> void:
+	if arena.dummy:
+		arena.dummy.fire_enabled = false
 
 
 ## Destroys the cubes of a dummy's module whose cells match.

@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="EnemyType" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_type.gd" id="1_enemy"]
+[ext_resource type="Resource" path="res://data/robots/tank_leader.tres" id="2_design"]
+
+[resource]
+script = ExtResource("1_enemy")
+id = &"tank_leader"
+display_name = "Leader tank"
+design = ExtResource("2_design")
+tint = Color(0.95, 0.38, 0.3, 1)
+leader = true
+movement = 0
+preferred_range = 22.0
+range_slack = 4.0
+strafe_seconds = 0.0
+speed_scale = 0.8
+moves_while_attacking = false
+telegraph = 0
+telegraph_seconds = 1.2
+lock_seconds = 0.4
+shots_per_weapon = 2
+shot_spacing = 0.0
+spread_degrees = 0.0
+attack_cooldown = 3.5
+max_attack_range = 45.0
+color = Color(1, 0.55, 0.1, 1)
+line_width = 0.14
+projectile_radius = 0.28

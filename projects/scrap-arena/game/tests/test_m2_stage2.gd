@@ -298,9 +298,10 @@ func _check_lost_wheels() -> void:
 	await _physics_frames(2)
 
 
-## Key 4 starts a run with the vehicle, and the workshop can rebuild it: a
-## wheel upgraded, the gun taken off and a cannon mounted turned left, then
-## every wheel taken off, which leaves it to the existing mobility rule.
+## Key 4 of the M1 arena is the vehicle's, and key 1 of the district starts a
+## run with it; the workshop can rebuild it: a wheel upgraded, the gun taken
+## off and a cannon mounted turned left, then every wheel taken off, which
+## leaves it to the existing mobility rule.
 func _check_through_a_run() -> void:
 	var keys := []
 	for action in InputActions.CHOOSE_DESIGN:
@@ -309,13 +310,13 @@ func _check_through_a_run() -> void:
 		"key 4 is bound to the fourth design, the vehicle")
 	var arena := await _district_with(STARTER_DESIGN)
 	current_scene = arena
-	arena.choose_design(3)
+	arena.choose_design(0)
 	await _physics_frames(5)
 	var fresh := current_scene as Arena
 	var vehicle := fresh.player if fresh and fresh != arena else null
 	_expect(vehicle != null and vehicle.design.resource_path == VEHICLE_DESIGN and vehicle.get_handling() == ModuleType.Handling.CAR
 		and vehicle.get_status_text().begins_with("Vehicle | "),
-		"choosing the fourth design starts a run with the vehicle (%s)" % (vehicle.get_status_text() if vehicle else "no arena"))
+		"choosing the district's first design starts a run with the vehicle (%s)" % (vehicle.get_status_text() if vehicle else "no arena"))
 	if vehicle == null:
 		current_scene = null
 		return
@@ -515,7 +516,8 @@ func _district_with(path: String) -> Arena:
 	Arena.player_design_path = path
 	var arena: Arena = load(DISTRICT_SCENE).instantiate()
 	root.add_child(arena)
-	arena.dummy.fire_enabled = false
+	if arena.dummy:
+		arena.dummy.fire_enabled = false
 	await _physics_frames(10)
 	return arena
 

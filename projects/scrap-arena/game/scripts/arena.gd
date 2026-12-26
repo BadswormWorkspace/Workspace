@@ -7,10 +7,11 @@ extends Node3D
 ## for camera-collision checks, loose crates to shoot at and a two-storey house
 ## that collapses over the dummy; or the industrial district, the game's main
 ## scene. Each builds itself and returns an ArenaLayout, which says where the
-## player, the dummy and the enemies start.
+## player, the dummy and the enemies start, which designs the player can choose,
+## which waves a run has and whether there is a dummy: the district has none.
 ##
-## With enemies the arena runs a run of waves. A wave brings one enemy of each
-## type it lists and ends when all are destroyed; then the player collects what
+## With enemies the arena runs a run of waves. A wave brings one enemy for each
+## entry it lists and ends when all are destroyed; then the player collects what
 ## is left and presses Enter for the workshop, where the robot is repaired and
 ## edited (see Workshop), and Enter again brings the next wave. The final wave
 ## brings the leader: destroying it wins the run, and losing the core loses it.
@@ -31,8 +32,9 @@ const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 ## centred on DUMMY_SPAWN, so the dummy stands under its floor.
 const HOUSE_ORIGIN := Vector3(7.0, 0.0, -25.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
-## The waves of a run, as the enemy types each brings, one enemy of each. The
-## final wave brings the leader, the Warlord, with a gunner.
+## The waves of a run in the M1 level, as the enemy types each brings, one enemy
+## of each. The final wave brings the leader, the Warlord, with a gunner. The
+## district's waves are in DistrictLevel.
 const WAVE_1: Array[String] = [
 	"res://data/enemies/gunner.tres",
 	"res://data/enemies/walker.tres",
@@ -69,13 +71,21 @@ const PICKUP_HEIGHT := 3.0
 const SPOT_RETRY_SECONDS := 1.0
 ## How long a message about salvage or a new wave stays on screen.
 const MESSAGE_SECONDS := 3.0
-## The designs keys 1, 2, 3 and 4 choose.
+## The designs keys 1, 2, 3 and 4 choose in the M1 level; a level's own are in
+## its ArenaLayout.
 const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/player_starter.tres",
 	"res://data/robots/strider.tres",
 	"res://data/robots/tank.tres",
 	"res://data/robots/vehicle.tres",
 ]
+## What the hint on the screen calls each of those designs.
+const DESIGN_LABELS := {
+	"res://data/robots/player_starter.tres": "starter",
+	"res://data/robots/strider.tres": "robot",
+	"res://data/robots/tank.tres": "tank",
+	"res://data/robots/vehicle.tres": "vehicle",
+}
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
 ## stops.
@@ -101,6 +111,7 @@ var player: PlayerRobot
 var camera_rig: CameraRig
 var projectiles: ProjectileSystem
 var enemy_projectiles: ProjectileSystem
+## The target dummy; null in a level with no dummy.
 var dummy: DummyRobot
 ## Whether this arena brings enemies. With them the dummy stands as a target
 ## and does not fire.
@@ -117,9 +128,18 @@ var enemy_projectiles_by_type := {}
 enum Phase { FIGHT, CLEARED, WORKSHOP, OVER }
 var phase := Phase.FIGHT
 var wave := 1
-## The waves of the run, in order; the last is brought again once reached. The
-## checks of stage 5 run wave 1 over and over.
-static var run_waves: Array = [WAVE_1, FINAL_WAVE]
+## The waves of the latest level built (the M1 level's until one is), and the
+## waves a check set.
+static var _level_waves: Array = [WAVE_1, FINAL_WAVE]
+static var _set_waves: Array = []
+## The waves of the run, in order; the last is brought again once reached. They
+## are the level's own unless a check sets others, as those of stage 5 do to run
+## wave 1 over and over; setting an empty array goes back to the level's.
+static var run_waves: Array:
+	get:
+		return _set_waves if not _set_waves.is_empty() else _level_waves
+	set(value):
+		_set_waves = value
 ## What the run came to, for the end screen.
 var waves_cleared := 0
 var enemies_destroyed := 0
@@ -138,8 +158,10 @@ var _crosshair: Crosshair
 var _hint: Label
 ## Enemies of the wave still waiting for a free spot to appear at.
 var _pending_enemies := 0
-## The player's design; it survives the restart that choosing one triggers.
-static var player_design_path := PLAYER_DESIGNS[0]
+## The player's design; it survives the restart that choosing one triggers. A
+## path set by a check, or by --design, is used as it is; with none set the
+## level's first design is.
+static var player_design_path := ""
 ## The checks of the stages before enemies run the arena without them.
 static var enemies_enabled := true
 static var _command_line_design_read := false
@@ -176,12 +198,14 @@ class RestartKeys extends Node:
 func _ready() -> void:
 	InputActions.ensure()
 	dev_options = DevRunOptions.from_command_line()
+	_build_level()
+	_level_waves = layout.waves
 	if not _command_line_design_read:
 		_command_line_design_read = true
 		var chosen := DevRunOptions.chosen_design()
-		if chosen > 0:
-			player_design_path = PLAYER_DESIGNS[chosen - 1]
-	_build_level()
+		# Key N of this level, if it has one.
+		if chosen > 0 and chosen <= layout.player_designs.size():
+			player_design_path = layout.player_designs[chosen - 1]
 
 	projectiles = ProjectileSystem.new()
 	projectiles.name = "Projectiles"
@@ -195,11 +219,13 @@ func _ready() -> void:
 	camera_rig.name = "CameraRig"
 	camera_rig.capture_mouse_on_start = dev_options == null
 
-	_spawn_player(load(player_design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
+	var design_path := player_design_path if not player_design_path.is_empty() else layout.player_designs[0]
+	_spawn_player(load(design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
 	add_child(camera_rig)
 
 	enemies_on = enemies_enabled and (dev_options == null or dev_options.wants_enemies())
-	_spawn_dummy(layout.dummy_spawn)
+	if layout.has_dummy:
+		_spawn_dummy(layout.dummy_spawn)
 	_build_hud()
 	if enemies_on:
 		_start_wave()
@@ -224,10 +250,11 @@ func _process(delta: float) -> void:
 		_status.text = ""
 		return
 	var text := player.get_status_text()
-	if dummy and dummy.alive:
-		text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
-	else:
-		text += "   |   Dummy destroyed, a new one is coming"
+	if layout.has_dummy:
+		if dummy and dummy.alive:
+			text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
+		else:
+			text += "   |   Dummy destroyed, a new one is coming"
 	if enemies_on:
 		var wave_name := "Final wave" if is_final_wave() else "Wave %d" % wave
 		text += "   |   %s: enemies %d/%d" % [wave_name, get_enemies().size(), enemies.size()]
@@ -270,9 +297,12 @@ func restart() -> void:
 	get_tree().reload_current_scene()
 
 
-## Restarts the arena with one of PLAYER_DESIGNS.
+## Restarts the arena with the design of a key of this level (0 for key 1). A
+## key the level has no design for does nothing.
 func choose_design(index: int) -> void:
-	player_design_path = PLAYER_DESIGNS[index]
+	if index < 0 or index >= layout.player_designs.size():
+		return
+	player_design_path = layout.player_designs[index]
 	restart()
 
 
@@ -406,8 +436,8 @@ func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
 		dummy.target = player
 
 
-## Brings one enemy of each type, each at the first free spot near where its
-## type first appears, or near where another type does.
+## Brings one enemy for each entry of the wave, each at the first free spot near
+## where its entry first appears, or near where another does.
 func _start_wave() -> void:
 	phase = Phase.FIGHT
 	for enemy in enemies:
@@ -728,7 +758,10 @@ func _build_hud() -> void:
 	threat_indicator.arena = self
 	hud.add_child(threat_indicator)
 	_hint = Label.new()
-	_hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
+	var keys := PackedStringArray()
+	for i in layout.player_designs.size():
+		keys.append("%d %s" % [i + 1, DESIGN_LABELS[layout.player_designs[i]]])
+	_hint.text = "WASD move | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % ", ".join(keys)
 	_hint.position = Vector2(16.0, 12.0)
 	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(_hint)

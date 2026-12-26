@@ -396,7 +396,8 @@ func _district_with(path: String) -> Arena:
 	Arena.player_design_path = path
 	var arena: Arena = load(DISTRICT_SCENE).instantiate()
 	root.add_child(arena)
-	arena.dummy.fire_enabled = false
+	if arena.dummy:
+		arena.dummy.fire_enabled = false
 	await _physics_frames(10)
 	return arena
 

@@ -1,14 +1,16 @@
 class_name ArenaLayout
 extends RefCounted
 
-## Where things start in an arena, as its level built them: the spots the
-## arena puts the player, the dummy and the enemies at, the two spots that
-## checks and captures stage an enemy from, and the area a robot can drive in.
-## Each level of the arena returns one (see M1Level and DistrictLevel).
+## What a level of the arena sets, as it built it: the spots the arena puts the
+## player, the dummy and the enemies at, the two spots that checks and captures
+## stage an enemy from, the area a robot can drive in, the designs the player
+## can choose, the waves of a run and whether a dummy stands there. Each level
+## of the arena returns one (see M1Level and DistrictLevel).
 
 ## Where the player's robot starts, facing -Z.
 var player_spawn := Vector3.ZERO
-## Where the dummy starts, and where a new one first looks for room.
+## Where the dummy starts, and where a new one first looks for room. Unused in
+## a level with no dummy.
 var dummy_spawn := Vector3.ZERO
 ## Where the enemy in each place of a wave first appears.
 var enemy_spawns: Array[Vector3] = []
@@ -18,3 +20,11 @@ var enemy_view_spot := Vector3.ZERO
 var enemy_behind_view_spot := Vector3.ZERO
 ## The drivable area: from the floor up to the top of the perimeter.
 var bounds := AABB()
+## The designs keys 1, 2... choose, as paths. The first is the one the player
+## starts with when none is chosen.
+var player_designs: Array[String] = []
+## The waves of a run, in order: each an Array[String] of enemy-type paths, one
+## enemy of each entry. The last is the final wave, which brings the leader.
+var waves: Array = []
+## Whether a target dummy stands in the level.
+var has_dummy := true

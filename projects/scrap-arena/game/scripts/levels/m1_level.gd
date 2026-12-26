@@ -76,4 +76,7 @@ static func build(arena: Arena) -> ArenaLayout:
 	layout.enemy_view_spot = Arena.ENEMY_VIEW_SPOT
 	layout.enemy_behind_view_spot = Arena.ENEMY_BEHIND_VIEW_SPOT
 	layout.bounds = AABB(Vector3(-half, 0.0, -half), Vector3(Arena.ARENA_SIZE, Arena.WALL_HEIGHT, Arena.ARENA_SIZE))
+	layout.player_designs = Arena.PLAYER_DESIGNS.duplicate()
+	layout.waves = [Arena.WAVE_1, Arena.FINAL_WAVE]
+	layout.has_dummy = true
 	return layout
