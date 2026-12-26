@@ -138,6 +138,9 @@ rebuilding between fights is fun, before building the world around it.
 
 Plan, with stages and checks: `workspace/2026-12-25_scrap-arena/m1-plan.md`.
 
+Status: done. The owner played it and accepted it on 2026-12-26
+(`evidence/stage-7.md`).
+
 Contents:
 
 - One instanced arena with a third-person camera behind the robot.
@@ -471,3 +474,14 @@ re-verified.
   the final wave, aiming perfectly at its core. Whether it should be tougher
   is for the owner's play test.
 - Built in stage 6 (`evidence/stage-6.md`).
+
+**2026-12-26, M1 accepted (owner)**
+
+- The owner played the stage 6 build and answered the M1 question: breaking
+  enemies in combat and rebuilding between fights is fun. No faults seen.
+- The owner found it hard and reached only defeats, but judged it too early
+  to tune difficulty while the models are graybox.
+- On the agent's numbers (enemies, one attacker at a time, the silent dummy,
+  salvage, upgrades, bonus rules, the Warlord, the end screen) the owner had
+  no opinion yet. They stand as built, open for review after M1.
+- The owner accepted M1 (`evidence/stage-7.md`).

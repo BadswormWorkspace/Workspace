@@ -5,7 +5,9 @@ extends Node
 ##
 ##   --bench=<projectiles> [--bench-frames=<n>]
 ##       Keep that many projectiles in flight, then print frame-time statistics
-##       for n rendered frames (default 600) and quit.
+##       for n rendered frames (default 600) and quit. The player's robot is
+##       taken off its layer, so the dummy's shots pass through it and a loss
+##       cannot stop the bench.
 ##   --bench-collapse
 ##       Break every ground-floor piece of the house after the warm-up, so the
 ##       whole house falls, then print frame-time statistics for the rendered
@@ -16,11 +18,13 @@ extends Node
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
 ##       two front pillars of the house's left bay break first.
-##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-walker|enemy-tank|enemy-warlord|threat-behind
+##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-gunner-one-cannon|enemy-walker|enemy-tank|enemy-warlord|threat-behind
 ##       One enemy alone, the others removed and the dummy silent: in front of
 ##       the robot at its range, or behind it for threat-behind. The capture is
 ##       taken as soon as the enemy's telegraph locks its aim. For the warlord
-##       the arena first jumps to the final wave.
+##       the arena first jumps to the final wave. enemy-gunner-one-cannon is
+##       enemy-gunner with one of the gunner's cannons shot off first, to
+##       compare the two.
 ##   --capture=<absolute path.png> --scenario=victory|defeat
 ##       The end screen: victory in the final wave once the warlord's core is
 ##       destroyed, defeat in wave 1 once the robot's core is.
@@ -135,9 +139,11 @@ func _ready() -> void:
 			print("bench: house collapse, from the break after %d warm-up frames until every piece is at rest" % WARMUP_FRAMES)
 		else:
 			print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
-		if arena.enemies_on:
+		# The player's robot is off its layer, so shots pass through it: a loss
+		# would stop the game and the bench would never end.
+		if bench_count > 0 or arena.enemies_on:
 			arena.player.collision_layer = 0
-			print("bench: with the enemies, the player's robot off its layer")
+			print("bench: the player's robot off its layer%s" % (", with the enemies" if arena.enemies_on else ""))
 	elif not capture_path.is_empty():
 		_run_capture()
 	elif not autoplay_dir.is_empty():
@@ -266,7 +272,7 @@ func _run_capture() -> void:
 			await _run_joint_scenario()
 		"house", "collapse":
 			await _run_house_scenario(scenario == "collapse")
-		"enemy-gunner", "enemy-walker", "enemy-tank", "enemy-warlord", "threat-behind":
+		"enemy-gunner", "enemy-gunner-one-cannon", "enemy-walker", "enemy-tank", "enemy-warlord", "threat-behind":
 			await _run_enemy_scenario()
 			capture_frames = 0
 		"victory", "defeat":
@@ -334,6 +340,8 @@ func _run_enemy_scenario() -> void:
 	var chosen := arena.keep_only_enemy(wanted)
 	var behind := scenario == "threat-behind"
 	arena.stage_enemy(chosen, behind)
+	if scenario == "enemy-gunner-one-cannon":
+		chosen.destroy_module(chosen.get_weapons()[0])
 	arena.camera_rig.pitch = deg_to_rad(-6.0)
 	for i in 600:
 		if not behind:
@@ -406,6 +414,9 @@ func _run_workshop_scenario(refused: bool) -> void:
 		workshop.hover_face(back, Vector3i(0, 0, 1))
 	else:
 		workshop.hover_face(Vector3i(-1, 5, -1), Vector3i(0, 1, 0))
+	# A real mouse moving over the window would point elsewhere; the capture
+	# keeps the face set here.
+	workshop.set_process_unhandled_input(false)
 	capture_frames = 20
 
 

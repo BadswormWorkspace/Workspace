@@ -2,10 +2,10 @@
 
 Working title.
 
-**Status:** M1 in progress. Stages 0, 1 and 2 are done and accepted by the
-owner: a third-person arena with robots defined by data, and a target dummy
-that fires back and loses pieces. Stages 2b, 2c and 2d are built and wait for
-the owner's play test, and so do stages 3, 4, 5 and 6. Robots are made of modules of
+**Status:** M1 done. The owner played it on 2026-12-26, found breaking
+enemies in combat and rebuilding between fights fun, and accepted it. It is a
+third-person arena with robots defined by data, and a target dummy that fires
+back and loses pieces (stages 1 and 2). Robots are made of modules of
 several cubes, damaged cube by cube, each module intact, working, damaged or
 destroyed (2b). You can drive a tank whose turret turns to the crosshair, or a
 humanoid robot whose waist turns to aim while its legs walk (2c). Cubes are
@@ -21,7 +21,17 @@ bonus rules for how they sit (5). A run ends in a final wave led by the
 Warlord, a large strider with a heavy core: destroy it to win, lose your core
 and you lose, and an end screen offers to play again (6).
 
-## Latest captures (stage 6, native, 1600 x 900)
+## Latest captures (stage 7 review, native, 1600 x 900)
+
+![The gunner, a blue starter robot 16 m ahead, aims at the player's robot with a red line from each of its two cannons](captures/stage-7-gunner.png)
+
+![The same staging with one of the gunner's cannons shot off: a single red line remains, and the lost cannon's last cubes lie on the floor to the right under a yellow diamond](captures/stage-7-gunner-one-cannon.png)
+
+![The house's left half coming down: its floor tilts onto the dummy beneath, with rubble from the broken front pillars, while the right half stands](captures/stage-7-collapse.png)
+
+![The workshop: a green see-through ghost of a cannon on top of the starter's armour plate, and the panel naming the final wave led by the Warlord and pointing at the armour plate](captures/stage-7-workshop.png)
+
+## Stage 6 captures
 
 ![The final wave: the Warlord, a tall rust-red strider 24 m away beside the house, aims at the player's robot with three thick cyan lines, one from each of its weapons; the label at the top reads WARLORD, Core 800/800, Weapons 3, and the message below says Final wave: destroy the Warlord](captures/stage-6-warlord.png)
 
@@ -29,20 +39,12 @@ and you lose, and an end screen offers to play again (6).
 
 ![The end screen after the agent's losing run: Defeat in red, Your robot is destroyed in wave 2, waves cleared 1 of 2, enemies destroyed 3, modules collected 13, time 1:14, and the Play again button, with the broken starter in front of the camera](captures/stage-6-defeat.png)
 
-## Stage 5 captures
-
-![Wave 1 cleared: the gunner's wreck lies in front of the player's robot under a large green diamond, two small yellow diamonds hang over scrap, and a green banner says to collect the salvage and press Enter for the workshop](captures/stage-5-salvage.png)
-
-![The workshop: the starter robot stands repaired, a green see-through ghost of a cannon sits on top of its armour plate, and the panel on the left lists the inventory, the scrap and the module pointed at](captures/stage-5-workshop.png)
-
-![The workshop: a red see-through ghost of a cannon sticks out behind the robot's core, and the panel says it does not fit because it does not link to the core](captures/stage-5-workshop-refused.png)
-
-![In the agent's session, the moment wave 1 is cleared: the siege tank's wreck stands under a green diamond, and the status line counts 9 modules already collected](captures/stage-5-wave-cleared.png)
-
-![The workshop in the agent's session after the left click: the collected cannon sits behind the starter's right cannon, against the core, and the panel says Mounted Cannon L1](captures/stage-5-mounted.png)
-
-Stage 6 evidence, with commands and raw output:
-`projects/scrap-arena/evidence/stage-6.md`. Stage 4 captures: the gunner
+The review, with the owner's verdict, commands and raw output:
+`projects/scrap-arena/evidence/stage-7.md`. Stage 5 captures: salvage under
+its markers (`captures/stage-5-salvage.png`), the workshop's green and red
+ghosts (`stage-5-workshop.png`, `stage-5-workshop-refused.png`), and from the
+agent's session the cleared wave (`stage-5-wave-cleared.png`) and a mounted
+cannon (`stage-5-mounted.png`). Stage 4 captures: the gunner
 (`captures/stage-4-gunner.png`), the walker (`stage-4-walker.png`) and the
 siege tank (`stage-4-siege-tank.png`) telegraphing, the gunner attacking from
 behind (`stage-4-threat-behind.png`) and the threat markers in a fight
@@ -53,8 +55,8 @@ hit (`stage-2d-tank-hit.png`), with its turret dropped
 (`stage-2d-tank-drop.png`), in the game (`stage-2d-tank-in-game.png`) and from
 the rear (`stage-2d-tank-rear.png`), and the dummy with pieces shot off
 (`stage-2d-dummy.png`). Earlier evidence: `stage-1.md`, `stage-2.md`,
-`stage-2b.md`, `stage-2c.md`, `stage-2d.md`, `stage-3.md`, `stage-4.md` and
-`stage-5.md` in
+`stage-2b.md`, `stage-2c.md`, `stage-2d.md`, `stage-3.md`, `stage-4.md`,
+`stage-5.md` and `stage-6.md` in
 `projects/scrap-arena/evidence/`; their captures are in `captures/`.
 
 ## Play it
@@ -179,12 +181,11 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner's play tests of stages 2b, 2c, 2d, 3, 4, 5 and 6. The owner's review
-of the enemies (their numbers, one attacker at a time, the dummy standing
-silent), of stage 5's numbers (upgrades, bonus rules, salvage and waves) and
-of the Warlord and the end screen. In the agent's sessions the starter
-destroyed the Warlord in 9 s and 13 s of the final wave, so the fight may be
-too easy. Then stage 7: the review of M1 with the owner.
+The owner chooses what follows M1. Open from M1: the difficulty, which the
+owner found hard but too early to judge with graybox models; the agent's
+numbers, which the owner has not reviewed (enemies, one attacker at a time,
+the silent dummy, salvage, upgrades, bonus rules, the Warlord, the end
+screen); and the known limits recorded for each stage.
 
 Decided direction beyond M1: robot-vehicles with several kinds of locomotion,
 melee weapons such as axes and blades, and fuller module upgrades and

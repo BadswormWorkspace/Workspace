@@ -5,11 +5,8 @@ apart in combat, rebuild your robot from the salvage between waves, and win or
 lose. It answers one question: is breaking enemies in combat and rebuilding
 between fights fun?
 
-**Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes),
-2c (a robot and a tank), 2d (smaller cubes and a detailed tank), 3 (a
-collapsing building), 4 (enemies), 5 (salvage and the workshop) and 6 (the
-complete run) are built and wait for the owner's play test; stage 7, the
-review, comes next.
+**Status:** M1 done. The owner played it on 2026-12-26, found it fun and
+accepted it (stage 7). Every stage, 0 to 7, is done.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
@@ -22,7 +19,7 @@ for threats out of view (stage 4), waves, salvage collected by driving
 over it and a workshop with upgrades and bonus rules (stage 5), and a run that
 ends in a final wave against the Warlord, with a win, a loss and an end screen
 (stage 6).
-**Missing:** the review (stage 7) and the owner's play tests.
+**Missing:** nothing for M1. What is open after it is listed under stage 7.
 
 ## Stages
 
@@ -113,7 +110,7 @@ modules made of several cubes (specification, decision log).
   their states.
 - **Result:** built. The new checks pass, and so do the stage 2 checks ported
   to modules; captures, frame time and an agent playthrough are in
-  `projects/scrap-arena/evidence/stage-2b.md`. **Owner play test pending.**
+  `projects/scrap-arena/evidence/stage-2b.md`. **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 2c. A robot and a tank
 
@@ -140,8 +137,8 @@ Added at the owner's request (specification, decision log).
   and 2b; captures, frame time and an agent playthrough are in
   `projects/scrap-arena/evidence/stage-2c.md`. After the owner's first play
   feedback, the dummy aims at the core, leads moving targets and fires twice as
-  often, and losing your core stops the game until you restart. **Rest of the
-  owner play test pending.**
+  often, and losing your core stops the game until you restart.
+  **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 2d. Smaller cubes and a detailed tank
 
@@ -173,7 +170,7 @@ Added at the owner's request (specification, decision log).
   measured side by side on the same machine; robots needed no separate body
   for moving. Captures,
   frame time and an agent playthrough are in
-  `projects/scrap-arena/evidence/stage-2d.md`. **Owner play test pending.**
+  `projects/scrap-arena/evidence/stage-2d.md`. **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 3. Collapsing building
 
@@ -194,7 +191,7 @@ Added at the owner's request (specification, decision log).
   13 ms, so no simplification was needed. The owner accepted the rule for
   what stands and the crush damage, and set the frame-time target at p95 under
   16.7 ms. Captures, frame time and an agent playthrough are in
-  `projects/scrap-arena/evidence/stage-3.md`. **Owner play test pending.**
+  `projects/scrap-arena/evidence/stage-3.md`. **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 4. Enemies
 
@@ -218,7 +215,7 @@ Added at the owner's request (specification, decision log).
   after the starter, attacked by all three at once, was destroyed in 12 s.
   The new checks pass, and so do those of the earlier stages. The enemies add
   about 0.45 ms a frame. Captures, frame time and an agent playthrough are in
-  `projects/scrap-arena/evidence/stage-4.md`. **Owner play test pending.**
+  `projects/scrap-arena/evidence/stage-4.md`. **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 5. Salvage and workshop
 
@@ -244,8 +241,8 @@ Added at the owner's request (specification, decision log).
   is unchanged. In the agent's session a cannon collected from an enemy,
   mounted in the workshop, fired in wave 2. The session also found a wave 2
   tank climbing the wreck of the first, now fixed. Captures, frame time and
-  the session are in `projects/scrap-arena/evidence/stage-5.md`. **Owner
-  play test pending.**
+  the session are in `projects/scrap-arena/evidence/stage-5.md`.
+  **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 6. Complete run
 
@@ -265,8 +262,8 @@ Added at the owner's request (specification, decision log).
   final wave with the robot scripted to stop fighting back. The sessions also
   found a robot being flung 20 m by one it stood on, now fixed. The new
   checks pass, and so do those of the earlier stages. Captures and the
-  sessions are in `projects/scrap-arena/evidence/stage-6.md`. **Owner play
-  test pending.**
+  sessions are in `projects/scrap-arena/evidence/stage-6.md`.
+  **Accepted by the owner with M1 on 2026-12-26.**
 
 ### 7. Review
 
@@ -274,6 +271,21 @@ Added at the owner's request (specification, decision log).
   measurements, and this card updated with the evidence.
 - **Check:** three separate results. The agent's checks passed, the behavior
   is visible in the game, and the owner accepts it after playing.
+- **Result:** done on 2026-12-26 with build `e732bd3`. Every agent check
+  passes. Each M1 check has a native capture or a log from the game: an
+  enemy's aim lines before and after losing a cannon, the house coming down on
+  the dummy, a collected cannon's ghost in the workshop, and the end screens
+  of a won and a lost run. A full collapse has p95 under 4.4 ms against the
+  owner's 16.7 ms target, and stages 6 and 7 cost nothing measurable over
+  stage 5. The owner played it: it is fun, no faults seen, hard but too early
+  to judge with graybox models; the owner reached only defeats. **The owner
+  accepted M1.** The review fixed two faults in the evidence tools: a bench
+  that never ended after a loss, and a workshop capture that followed the
+  real mouse. Details in `projects/scrap-arena/evidence/stage-7.md`.
+- **Open after M1:** the difficulty, once the models are past graybox; the
+  agent's numbers, which the owner has not reviewed (enemies, one attacker at
+  a time, the silent dummy, salvage, upgrades, bonus rules, the Warlord, the
+  end screen); the known limits recorded for each stage.
 
 ## Dependencies
 
