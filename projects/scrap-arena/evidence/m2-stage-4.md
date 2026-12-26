@@ -309,8 +309,9 @@ main scene, the district, runs with `godot --headless --path . --quit-after
 ## Benches
 
 Run in the rendered game at 1600 x 900, vsync off, three times each on the
-final tree, from the break after 120 warm-up frames until every piece and
-fragment is at rest:
+final game code (only a comment in `layers.gd` and the test changed after
+them), from the break after 120 warm-up frames until every piece and fragment
+is at rest:
 
 **The workshop**, `godot --path . --resolution 1600x900 -- --bench-collapse`
 (46 pieces; the 16 on the ground break into their fragments, the rest fall
@@ -358,7 +359,7 @@ machine.
 ```
 
 Each run exits with code 0 and prints no error or warning; all five were made
-on the final tree and looked at. Seen in them:
+on the final game code, as the benches were, and looked at. Seen in them:
 
 - **`m2-stage-4-standing.png`:** the workshop, the catwalk and the annex from
   the yard, the camera 24 m from them, the vehicle in front for scale. The
