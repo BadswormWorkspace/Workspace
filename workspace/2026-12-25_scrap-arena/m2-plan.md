@@ -24,7 +24,8 @@ same day for the cel-shaded look).
 **Status:** written and approved 2026-12-26. Revised the same day when the owner
 chose the cel-shaded look: Task 3 rewritten; Tasks 4, 5 and 7 adjusted. Tasks 3b
 and 3c added the same day: wheels and tracks that break by sections, and only
-detailed machines in the district.
+detailed machines in the district. Task 4b added the same day: the prototype
+machines become test fixtures.
 
 Commands run from `projects/scrap-arena/game/` unless stated otherwise:
 - `godot` stands for `Godot_v4.8-stable_win64_console.exe`;
@@ -56,7 +57,10 @@ Commands run from `projects/scrap-arena/game/` unless stated otherwise:
 - **M1 keeps working.** Every M1 test and bench keeps passing, unchanged.
   One exception, ruled during Task 2: `test_stage2c` compares the list of
   designs, their keys and their camera heights exactly, so adding a design
-  extends those expectations. Nothing else in an M1 test changes.
+  extends those expectations. A second exception, the owner's decision for
+  Task 4b: M1 tests may change their paths to the prototype machines, now
+  test fixtures, and where they read a constant from. What they check stays
+  the same.
 - **Repository content in English.** No volatile totals in prose.
 - **Commits.**
   - Commit only these paths, with
@@ -717,6 +721,66 @@ M2 tests changed only as the evidence names, and no M1 test changed. Evidence:
 
 **Result:** _pending._
 
+### Task 4b: The prototype machines become test fixtures
+
+*(Added on 2026-12-26 at the owner's request; design goal 9.)*
+
+**Output:**
+- **Out of the game's data.** The prototype machines leave `data/`: the
+  starter, the strider, the Warlord and the target dummy; the gunner, walker
+  and Warlord enemy types; and every module type that only they use. They move
+  to `tests/fixtures/prototypes/`, whose README says they are test fixtures,
+  not game content.
+- **The M1 arena becomes a test bench.** Nothing the game opens can reach it
+  or a prototype machine: not the main scene, its keys, the workshop or
+  salvage.
+- **Tests unchanged in substance.** Every test checks what it checked before.
+
+**Files:**
+- Create: `tests/test_m2_stage4b.gd`, `tests/fixtures/prototypes/README.md`.
+- Move: the prototype designs, enemy types and module types (`git mv`).
+- Modify:
+  - the game code that names them (`Arena` and `M1Level` constants, the M1
+    hint, DevRunOptions);
+  - the tests' paths.
+
+**Interfaces:**
+- Consumes: the district's designs and waves (Task 3c), and the kit (Task 4).
+- Produces:
+  - **Game content:** `data/robots/` holds only `vehicle.tres`, `tank.tres`
+    and `tank_leader.tres`. `data/enemies/` holds only `siege_tank.tres` and
+    `tank_leader.tres`. Every type in `data/modules/` is used by one of those
+    designs.
+  - **The core stays in `data/modules/`.** The vehicle and the tank use it.
+  - **The M1 arena's designs, waves and dummy** come from the fixtures. Where
+    its scene and level code live is the builder's: under `tests/`, or kept in
+    place and marked as a bench. Either way, game code outside the M1 bench
+    and the dev tools has no path into `tests/`.
+  - **Dev tools.** DevRunOptions scenarios that need a prototype keep working
+    on the M1 bench, and quit with code 2 when it is missing.
+- **M1 tests.** Owner's decision, recorded in the evidence: an M1 test may
+  change its paths, and where it reads a constant from, but nothing it checks.
+
+- [ ] **Step 1: Write `tests/test_m2_stage4b.gd` with these checks.**
+  - **Game data:** `data/robots/` and `data/enemies/` hold exactly the files
+    named above. Every `data/modules/` type is used by a game design, and
+    every one except `core` has a model.
+  - **No path in:** no file under `scenes/`, `data/` or `scripts/` names a
+    file under `tests/`, except the M1 bench and DevRunOptions.
+  - **The district:** a full run of the main scene never spawns a robot whose
+    design lies outside `data/robots/`.
+  - **The bench:** the M1 bench still starts the starter with its four keys
+    and its dummy.
+- [ ] **Step 2:** run it. Expected: FAIL.
+- [ ] **Step 3:** move the files and update the references.
+- [ ] **Step 4:** run the new test, every M2 suite and the M1 suites, and the
+  import. Expected: PASS. Also run the M1 benches on the M1 bench, as in M1.
+- [ ] **Step 5:** write the evidence, listing every test whose paths changed,
+  then commit: "Move the Scrap Arena prototype machines out of the game into
+  test fixtures (M2 stage 4b)".
+
+**Result:** _pending._
+
 ### Task 5: Effects and camera shake
 
 **Output:**
@@ -856,8 +920,8 @@ behaviour is visible in the game, and the owner accepts it after playing.
 
 - [ ] **Step 1: Run every suite.** That is M1's `test_stage1` to
   `test_stage6`, `check_physics_engine`, and `test_m2_stage1` to
-  `test_m2_stage6` with `test_m2_stage3b` and `test_m2_stage3c`. Expected:
-  all PASS, exit 0.
+  `test_m2_stage6` with `test_m2_stage3b`, `test_m2_stage3c` and
+  `test_m2_stage4b`. Expected: all PASS, exit 0.
 - [ ] **Step 2: Measure** in the district a fight
   (`-- --bench=500 --bench-frames=12000 --enemies`) and the workshop's full
   collapse with effects (`-- --bench-collapse`), three runs each, at
@@ -885,4 +949,5 @@ behaviour is visible in the game, and the owner accepts it after playing.
 
 1 comes first. 2 and 3 need 1 and are independent of each other. 3b needs 2
 and runs after 3, as both change the robot modules. 3c runs after 3b. 4 needs
-3 and 3c, 5 needs 4, and 6 needs 2, 3b and 4. 7 comes last.
+3 and 3c. 4b runs after 4. 5 needs 4 and 4b, and 6 needs 2, 3b, 4 and 4b. 7
+comes last.

@@ -180,8 +180,12 @@ Decided by the owner during the brainstorm, for the later parts:
    - Every enemy is a siege tank. The final wave's leader is a tank with every
      module at level 3, in the Warlord's colour.
    - There is no target dummy.
-   - The M1 arena keeps all of them: M1 was accepted, and its tests build on
-     the starter.
+   - **They leave the game entirely** (owner, 2026-12-26, after stage 3c).
+     They were made to prototype the game; only the realistic machines stay.
+     They are kept only as test fixtures, outside the game's data, because
+     almost every test builds on the starter to check mechanics that stay:
+     legs, the workshop, bonuses, enemy behaviour and collapses. The M1 arena
+     becomes a test bench, and nothing the game opens can reach it.
    - The cube robots return as detailed mechs in part 2. Enemy vehicles need
      an AI that drives like a car; they come later, with ramming in mind.
 
@@ -314,8 +318,9 @@ outcome and left the how:
   with the tank (goal 9). The M1 arena keeps keys 1 to 4, the vehicle on 4. The
   vehicle must work through a whole run, workshop included.
 - **The camera shakes** a little on heavy impacts.
-- **The M1 arena stays** as a scenario for the M1 tests and benches. The game
-  opens on the new district.
+- **The M1 arena stays** as a test bench for the M1 tests and benches, with
+  the prototype machines as fixtures (goal 9). The game opens on the district,
+  and nothing it opens reaches a prototype machine.
 
 - **Key order and the leader (goal 9).** The vehicle is key 1 because the owner
   asked for one detailed base machine. The leader is the tank's own model at
