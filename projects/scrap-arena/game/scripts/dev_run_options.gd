@@ -14,10 +14,12 @@ extends Node
 ##       frames from the break until the last piece is at rest (at most
 ##       COLLAPSE_LIMIT_SECONDS), the most pieces falling at once and when the
 ##       last one settled, and quit.
-##   --capture=<absolute path.png> [--scenario=overview|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
+##   --capture=<absolute path.png> [--scenario=overview|aerial|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
-##       two front pillars of the house's left bay break first.
+##       two front pillars of the house's left bay break first. In the aerial
+##       scenario the camera hangs high over the south edge and looks north
+##       across the whole level, with the robot where it starts.
 ##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-gunner-one-cannon|enemy-walker|enemy-tank|enemy-warlord|threat-behind
 ##       One enemy alone, the others removed and the dummy silent: in front of
 ##       the robot at its range, or behind it for threat-behind. The capture is
@@ -49,12 +51,19 @@ extends Node
 ##       printing a log and saving captures in the folder, then quit. run plays
 ##       a whole run; run-loss stops fighting back in the final wave.
 ##
+## --bench-collapse and the pillar, dummy, joint, house and collapse scenarios
+## need the M1 arena's house or pillar. In the district they print an error and
+## quit with code 2, so name the M1 scene for them:
+##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --bench-collapse
+##
 ## The mouse is not captured in these modes.
 
 const WARMUP_FRAMES := 120
 const BENCH_SPEED := 40.0
 ## The collapse bench stops this long after the break if pieces are still falling.
 const COLLAPSE_LIMIT_SECONDS := 20.0
+## The scenarios that need the M1 arena's house or pillar.
+const M1_SCENARIOS: Array[String] = ["pillar", "dummy", "joint", "house", "collapse"]
 
 var arena: Arena
 var bench_count := 0
@@ -133,6 +142,12 @@ func wants_enemies() -> bool:
 
 func _ready() -> void:
 	arena.camera_rig.force_aim = true
+	if arena.house == null and (bench_collapse or (not capture_path.is_empty() and scenario in M1_SCENARIOS)):
+		printerr("%s needs the M1 arena's house and pillar; run it in res://scenes/arena.tscn" % ("--bench-collapse" if bench_collapse else "--scenario=" + scenario))
+		set_process(false)
+		set_physics_process(false)
+		get_tree().quit(2)
+		return
 	if bench_count > 0 or bench_collapse:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		if bench_collapse:
@@ -175,9 +190,10 @@ func _physics_process(_delta: float) -> void:
 	# This node runs after the projectile system, so this is the current tick.
 	if _frames_seen > WARMUP_FRAMES:
 		_projectile_tick_ms.append(arena.projectiles.last_physics_usec / 1000.0)
-	var half := Arena.ARENA_SIZE * 0.5 - 1.0
+	var low := arena.layout.bounds.position + Vector3(1.0, 0.0, 1.0)
+	var high := arena.layout.bounds.end - Vector3(1.0, 0.0, 1.0)
 	while arena.projectiles.count() < bench_count:
-		var from := Vector3(randf_range(-half, half), randf_range(0.5, 3.0), randf_range(-half, half))
+		var from := Vector3(randf_range(low.x, high.x), randf_range(0.5, 3.0), randf_range(low.z, high.z))
 		var direction := Vector3.FORWARD.rotated(Vector3.UP, randf() * TAU)
 		if not arena.projectiles.spawn(from, direction * BENCH_SPEED, Layers.PLAYER_SHOTS):
 			break
@@ -262,6 +278,8 @@ static func _stats(values: PackedFloat64Array) -> String:
 
 func _run_capture() -> void:
 	match scenario:
+		"aerial":
+			_run_aerial_scenario()
 		"pillar":
 			# Robot just in front of the pillar, camera looking away from it, so
 			# the spring arm has to pull the camera in.
@@ -282,7 +300,7 @@ func _run_capture() -> void:
 		"workshop", "workshop-refused":
 			await _run_workshop_scenario(scenario == "workshop-refused")
 		_:
-			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
+			arena.teleport_player(arena.layout.player_spawn, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
 	for i in capture_frames:
 		await get_tree().physics_frame
@@ -299,6 +317,22 @@ func _run_capture() -> void:
 		image.get_width(), image.get_height(),
 		arena.camera_rig.spring_arm.get_hit_length(), arena.camera_rig.spring_length])
 	get_tree().quit(0 if error == OK else 1)
+
+
+## The camera follows a point in the middle of the floor, from high up and far
+## back, so the whole level is in view.
+func _run_aerial_scenario() -> void:
+	arena.dummy.fire_enabled = false
+	var middle := Node3D.new()
+	middle.name = "AerialTarget"
+	middle.position = arena.layout.bounds.get_center() * Vector3(1.0, 0.0, 1.0)
+	arena.add_child(middle)
+	var rig := arena.camera_rig
+	rig.target = middle
+	rig.pivot_height = 0.0
+	rig.yaw = 0.0
+	rig.pitch = deg_to_rad(-40.0)
+	rig.spring_arm.spring_length = maxf(arena.layout.bounds.size.x, arena.layout.bounds.size.z) * 0.75
 
 
 ## The robot faces the dummy from its front-right while the dummy fires. The

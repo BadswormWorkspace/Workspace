@@ -136,7 +136,7 @@ and 6 replace:
 - the water tower;
 - containers, barriers, tanks, light poles and fences.
 
-- [ ] **Step 1: Write `tests/test_m2_stage1.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage1.gd` with these checks.**
   - `load("res://scenes/arena.tscn").instantiate()` has `level == "m1"` and a
     non-null `house`.
   - `load("res://scenes/district.tscn").instantiate()` has
@@ -147,20 +147,29 @@ and 6 replace:
   - With enemies on, wave 1 brings its three enemies within 10 s.
   - `ProjectSettings.get_setting("application/run/main_scene")` is
     `"res://scenes/district.tscn"`.
-- [ ] **Step 2:** run `godot --headless --path . -s res://tests/test_m2_stage1.gd`.
+- [x] **Step 2:** run `godot --headless --path . -s res://tests/test_m2_stage1.gd`.
   Expected: FAIL (no `level` property, no district scene).
-- [ ] **Step 3:** implement `ArenaLayout`, `M1Level` (move the current level
+- [x] **Step 3:** implement `ArenaLayout`, `M1Level` (move the current level
   code, keep its values) and `DistrictLevel` (blockout with `Graybox` boxes
   and `Building` pieces). Add `Arena.level` and `Arena.layout`, the district
   scene and the main scene setting.
-- [ ] **Step 4:** run the new test (expected `m2 stage 1: PASS`), then every
+- [x] **Step 4:** run the new test (expected `m2 stage 1: PASS`), then every
   M1 suite, `test_stage1` to `test_stage6` (expected unchanged PASS, exit 0).
-- [ ] **Step 5:** native capture of the district blockout and of the M1 arena
+- [x] **Step 5:** native capture of the district blockout and of the M1 arena
   (`godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --capture=...`).
   Write the evidence, then commit:
   "Add the Scrap Arena district blockout beside the M1 arena (M2 stage 1)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-26, by agent checks only; the owner has not played
+the district. `scenes/district.tscn` is the main scene: a blockout with a
+44 x 44 m open yard, the workshop (the M1 house) and a second building joined
+by a catwalk with the dummy under it, a water tower, and containers, tanks,
+fences, barriers and light poles, inside a closed perimeter. The player starts
+on the south side and the enemies on the north. `scenes/arena.tscn` still opens
+the M1 arena. `Arena` takes its start spots from an `ArenaLayout` that
+`M1Level` or `DistrictLevel` builds. `tests/test_m2_stage1.gd` and every M1
+suite pass, and a scripted full run won in the district. Evidence:
+`projects/scrap-arena/evidence/m2-stage-1.md`.
 
 ### Task 2: The vehicle, driven like a car
 

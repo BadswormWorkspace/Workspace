@@ -1,10 +1,13 @@
 class_name Arena
 extends Node3D
 
-## Graybox arena: floor, walls, cover, a tall pillar for camera-collision checks,
-## loose crates to shoot at and a two-storey house that collapses, plus the
-## player robot, a target dummy robot standing under the house, the enemies,
-## the third-person camera and the HUD. Built in code while it is a graybox.
+## Graybox arena: a level built in code, plus the player robot, a target dummy
+## robot, the enemies, the third-person camera and the HUD. The level is one of
+## two (see `level`): the M1 arena, with its floor, walls, cover, a tall pillar
+## for camera-collision checks, loose crates to shoot at and a two-storey house
+## that collapses over the dummy; or the industrial district, the game's main
+## scene. Each builds itself and returns an ArenaLayout, which says where the
+## player, the dummy and the enemies start.
 ##
 ## With enemies the arena runs a run of waves. A wave brings one enemy of each
 ## type it lists and ends when all are destroyed; then the player collects what
@@ -40,7 +43,8 @@ const FINAL_WAVE: Array[String] = [
 	"res://data/enemies/gunner.tres",
 ]
 ## Where the enemy in each place of a wave first appears. In wave 1 the walker
-## and the siege tank start behind the player, who faces -Z.
+## and the siege tank start behind the player, who faces -Z. These are the M1
+## level's places; a level's own are in its ArenaLayout.
 const ENEMY_SPAWNS: Array[Vector3] = [
 	Vector3(-20.0, 0.05, -6.0), Vector3(-22.0, 0.05, 20.0), Vector3(20.0, 0.05, 20.0),
 ]
@@ -78,15 +82,20 @@ const END_PAUSE_SECONDS := 2.0
 ## Room a dummy needs, around its origin and above the floor, at any heading:
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
 const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
-## Where a new dummy may appear, around DUMMY_SPAWN, in order of preference.
-## The last three lie outside the house, for when its fallen left bay covers
-## the nearer ones.
+## Where a new dummy may appear, around the layout's dummy spawn, in order of
+## preference. In the M1 level the last three lie outside the house, for when
+## its fallen left bay covers the nearer ones.
 const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
 	Vector3.ZERO, Vector3(7, 0, 0), Vector3(-7, 0, 0), Vector3(0, 0, 7),
 	Vector3(0, 0, -7), Vector3(7, 0, 7), Vector3(-7, 0, 7), Vector3(-7, 0, -7),
 	Vector3(0, 0, 14), Vector3(-14, 0, 0), Vector3(-14, 0, 14),
 ]
 
+## Which level the arena builds: "m1", the arena of the M1 checks, benches and
+## captures, or "district", the industrial district.
+@export_enum("m1", "district") var level := "m1"
+## Where things start in the level, once it is built.
+var layout: ArenaLayout
 var player: PlayerRobot
 var camera_rig: CameraRig
 var projectiles: ProjectileSystem
@@ -133,6 +142,8 @@ static var player_design_path := PLAYER_DESIGNS[0]
 ## The checks of the stages before enemies run the arena without them.
 static var enemies_enabled := true
 static var _command_line_design_read := false
+## The tall pillar, the crates and the house exist only in the M1 level; in the
+## district the pillar and the house are null and there are no crates.
 var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
 var house: Building
@@ -169,7 +180,6 @@ func _ready() -> void:
 		var chosen := DevRunOptions.chosen_design()
 		if chosen > 0:
 			player_design_path = PLAYER_DESIGNS[chosen - 1]
-	_build_environment()
 	_build_level()
 
 	projectiles = ProjectileSystem.new()
@@ -184,11 +194,11 @@ func _ready() -> void:
 	camera_rig.name = "CameraRig"
 	camera_rig.capture_mouse_on_start = dev_options == null
 
-	_spawn_player(load(player_design_path), Transform3D(Basis.IDENTITY, PLAYER_SPAWN))
+	_spawn_player(load(player_design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
 	add_child(camera_rig)
 
 	enemies_on = enemies_enabled and (dev_options == null or dev_options.wants_enemies())
-	_spawn_dummy()
+	_spawn_dummy(layout.dummy_spawn)
 	_build_hud()
 	if enemies_on:
 		_start_wave()
@@ -252,7 +262,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		open_workshop()
 
 
-## Starts the arena again, running if the game was stopped after a loss.
+## Starts the arena again, in the level that is running, and runs it if the game
+## was stopped after a loss.
 func restart() -> void:
 	get_tree().paused = false
 	get_tree().reload_current_scene()
@@ -344,7 +355,7 @@ func keep_only_enemy(id: StringName) -> EnemyRobot:
 ## range, a little right of straight ahead, or straight behind, facing the
 ## player and about to attack. Used by checks and captures.
 func stage_enemy(enemy: EnemyRobot, behind := false) -> void:
-	var spot := ENEMY_BEHIND_VIEW_SPOT if behind else ENEMY_VIEW_SPOT
+	var spot := layout.enemy_behind_view_spot if behind else layout.enemy_view_spot
 	teleport_player(spot, 0.0)
 	var heading := PI if behind else deg_to_rad(-10.0)
 	var place := spot + Vector3.FORWARD.rotated(Vector3.UP, heading) * enemy.enemy_type.preferred_range
@@ -621,8 +632,8 @@ func _on_enemy_destroyed(_index: int, old: EnemyRobot) -> void:
 func _free_enemy_spot(index: int) -> Variant:
 	var type: EnemyType = load(wave_types()[index])
 	var room := _room_for(type.design)
-	for i in ENEMY_SPAWNS.size():
-		var spawn: Vector3 = ENEMY_SPAWNS[(index + i) % ENEMY_SPAWNS.size()]
+	for i in layout.enemy_spawns.size():
+		var spawn: Vector3 = layout.enemy_spawns[(index + i) % layout.enemy_spawns.size()]
 		for offset in ENEMY_SPOT_OFFSETS:
 			if _has_room(spawn + offset, room):
 				return spawn + offset
@@ -644,7 +655,7 @@ static func _room_for(design: RobotDesign) -> Vector3:
 
 
 ## A new dummy at a spot, facing the player.
-func _spawn_dummy(at := DUMMY_SPAWN) -> void:
+func _spawn_dummy(at: Vector3) -> void:
 	dummy = DummyRobot.new()
 	dummy.name = "Dummy"
 	dummy.design = load(DUMMY_DESIGN)
@@ -672,10 +683,10 @@ func _on_dummy_destroyed(old: DummyRobot) -> void:
 func _clear_dummy_spot() -> Vector3:
 	while true:
 		for offset in DUMMY_SPOT_OFFSETS:
-			if _has_room_for_dummy(DUMMY_SPAWN + offset):
-				return DUMMY_SPAWN + offset
+			if _has_room_for_dummy(layout.dummy_spawn + offset):
+				return layout.dummy_spawn + offset
 		await get_tree().create_timer(1.0).timeout
-	return DUMMY_SPAWN
+	return layout.dummy_spawn
 
 
 func _has_room_for_dummy(spot: Vector3) -> bool:
@@ -695,78 +706,14 @@ func _has_room(spot: Vector3, room: Vector3) -> bool:
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
-func _build_environment() -> void:
-	var sky_material := ProceduralSkyMaterial.new()
-	var sky := Sky.new()
-	sky.sky_material = sky_material
-
-	var environment := Environment.new()
-	environment.background_mode = Environment.BG_SKY
-	environment.sky = sky
-	environment.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.glow_enabled = true
-
-	var world_environment := WorldEnvironment.new()
-	world_environment.name = "WorldEnvironment"
-	world_environment.environment = environment
-	add_child(world_environment)
-
-	var sun := DirectionalLight3D.new()
-	sun.name = "Sun"
-	sun.rotation_degrees = Vector3(-55.0, -35.0, 0.0)
-	sun.shadow_enabled = true
-	add_child(sun)
-
-
+## Builds the sky, the sun and the level, which sets the layout.
 func _build_level() -> void:
-	var half := ARENA_SIZE * 0.5
-	add_child(Graybox.static_box("Floor", Vector3(ARENA_SIZE, 1.0, ARENA_SIZE), Vector3(0.0, -0.5, 0.0), Color(0.32, 0.34, 0.36)))
-	_build_floor_grid(half)
-
-	var wall_color := Color(0.55, 0.57, 0.6)
-	var wall_y := WALL_HEIGHT * 0.5
-	var long := ARENA_SIZE + WALL_THICKNESS * 2.0
-	add_child(Graybox.static_box("WallNorth", Vector3(long, WALL_HEIGHT, WALL_THICKNESS), Vector3(0.0, wall_y, -half - WALL_THICKNESS * 0.5), wall_color))
-	add_child(Graybox.static_box("WallSouth", Vector3(long, WALL_HEIGHT, WALL_THICKNESS), Vector3(0.0, wall_y, half + WALL_THICKNESS * 0.5), wall_color))
-	add_child(Graybox.static_box("WallWest", Vector3(WALL_THICKNESS, WALL_HEIGHT, ARENA_SIZE), Vector3(-half - WALL_THICKNESS * 0.5, wall_y, 0.0), wall_color))
-	add_child(Graybox.static_box("WallEast", Vector3(WALL_THICKNESS, WALL_HEIGHT, ARENA_SIZE), Vector3(half + WALL_THICKNESS * 0.5, wall_y, 0.0), wall_color))
-
-	pillar = Graybox.static_box("Pillar", PILLAR_SIZE, PILLAR_POSITION + Vector3(0.0, PILLAR_SIZE.y * 0.5, 0.0), Color(0.62, 0.5, 0.42))
-	add_child(pillar)
-
-	var cover_color := Color(0.5, 0.52, 0.46)
-	add_child(Graybox.static_box("CoverA", Vector3(4.0, 1.8, 1.0), Vector3(-10.0, 0.9, 6.0), cover_color))
-	add_child(Graybox.static_box("CoverB", Vector3(1.0, 1.8, 4.0), Vector3(12.0, 0.9, 8.0), cover_color))
-	add_child(Graybox.static_box("CoverC", Vector3(3.0, 3.0, 3.0), Vector3(-14.0, 1.5, -14.0), cover_color))
-
-	for i in CRATE_COUNT:
-		var center := CRATE_ORIGIN + Vector3(i * 1.6, 0.5, 0.0)
-		var crate := Graybox.rigid_box("Crate%d" % i, Vector3.ONE, center, Color(0.35, 0.55, 0.75), 10.0)
-		add_child(crate)
-		crates.append(crate)
-
-	house = Building.new()
-	house.name = "House"
-	add_child(house)
-	house.build_house(HOUSE_ORIGIN)
-
-
-## Thin floor lines every 5 m, so movement is easy to read.
-func _build_floor_grid(half: float) -> void:
-	var line_material := Graybox.make_material(Color(0.42, 0.45, 0.48))
-	var grid := Node3D.new()
-	grid.name = "FloorGrid"
-	add_child(grid)
-	var steps := int(ARENA_SIZE / 5.0)
-	for i in range(1, steps):
-		var offset := -half + i * 5.0
-		var along_x := Graybox.box_mesh_instance(Vector3(ARENA_SIZE, 0.02, 0.06), line_material)
-		along_x.position = Vector3(0.0, 0.011, offset)
-		grid.add_child(along_x)
-		var along_z := Graybox.box_mesh_instance(Vector3(0.06, 0.02, ARENA_SIZE), line_material)
-		along_z.position = Vector3(offset, 0.011, 0.0)
-		grid.add_child(along_z)
+	if level == "district":
+		DistrictLevel.build_environment(self)
+		layout = DistrictLevel.build(self)
+	else:
+		M1Level.build_environment(self)
+		layout = M1Level.build(self)
 
 
 func _build_hud() -> void:

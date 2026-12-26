@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="Scrap Arena"
-run/main_scene="res://scenes/arena.tscn"
+run/main_scene="res://scenes/district.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 
 [physics]
