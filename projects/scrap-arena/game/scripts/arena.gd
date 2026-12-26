@@ -3,9 +3,15 @@ extends Node3D
 
 ## Graybox arena: floor, walls, cover, a tall pillar for camera-collision checks,
 ## loose crates to shoot at and a two-storey house that collapses, plus the
-## player robot, a target dummy robot standing under the house, one enemy of
-## each type, the third-person camera and the HUD. Built in code while it is a
-## graybox.
+## player robot, a target dummy robot standing under the house, the enemies,
+## the third-person camera and the HUD. Built in code while it is a graybox.
+##
+## With enemies the arena runs in waves. A wave brings one enemy of each type
+## and ends when all are destroyed; then the player collects what is left and
+## presses Enter for the workshop, where the robot is repaired and edited (see
+## Workshop), and Enter again brings the next wave. Modules that come off the
+## enemies or the player's robot, and the scrap of destroyed modules, are
+## salvage: driving close to it collects it into the inventory.
 
 const ARENA_SIZE := 60.0
 const WALL_HEIGHT := 4.0
@@ -34,9 +40,8 @@ const ENEMY_SPAWNS: Array[Vector3] = [
 ## clear line at any range, from the second an enemy behind.
 const ENEMY_VIEW_SPOT := Vector3(-1.0, 0.05, 21.0)
 const ENEMY_BEHIND_VIEW_SPOT := Vector3(-1.0, 0.05, 6.0)
-## A destroyed enemy is replaced after this long, near where the first one
-## appeared.
-const ENEMY_RESPAWN_SECONDS := 6.0
+## Where the enemies of a wave appear: the first free spot near where their
+## type first appeared.
 const ENEMY_SPOT_OFFSETS: Array[Vector3] = [
 	Vector3.ZERO, Vector3(6, 0, 0), Vector3(-6, 0, 0), Vector3(0, 0, 6), Vector3(0, 0, -6),
 ]
@@ -44,6 +49,14 @@ const ENEMY_SPOT_OFFSETS: Array[Vector3] = [
 const ENEMY_ATTACK_STAGGER := 0.7
 ## How many enemies may telegraph or fire at the same time.
 const MAX_ATTACKING_ENEMIES := 1
+## Salvage with a piece this close to the middle of the player's robot,
+## across the floor and in height, is collected.
+const PICKUP_RADIUS := 2.5
+const PICKUP_HEIGHT := 3.0
+## How often an enemy with no free spot to appear at looks again, in seconds.
+const SPOT_RETRY_SECONDS := 1.0
+## How long a message about salvage or a new wave stays on screen.
+const MESSAGE_SECONDS := 3.0
 ## The designs keys 1, 2 and 3 choose.
 const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/player_starter.tres",
@@ -79,6 +92,22 @@ var enemies: Array[EnemyRobot] = []
 var threat_indicator: ThreatIndicator
 ## The projectile system of each enemy type, by type id.
 var enemy_projectiles_by_type := {}
+
+enum Phase { FIGHT, CLEARED, WORKSHOP }
+var phase := Phase.FIGHT
+var wave := 1
+var inventory := Inventory.new()
+## Debris that can be collected.
+var salvage: Array[Debris] = []
+## The workshop while it is open.
+var workshop: Workshop
+var _banner: Label
+var _message: Label
+var _message_left := 0.0
+var _crosshair: Crosshair
+var _hint: Label
+## Enemies of the wave still waiting for a free spot to appear at.
+var _pending_enemies := 0
 ## The player's design; it survives the restart that choosing one triggers.
 static var player_design_path := PLAYER_DESIGNS[0]
 ## The checks of the stages before enemies run the arena without them.
@@ -129,27 +158,14 @@ func _ready() -> void:
 	camera_rig.name = "CameraRig"
 	camera_rig.capture_mouse_on_start = dev_options == null
 
-	player = PlayerRobot.new()
-	player.name = "Player"
-	player.position = PLAYER_SPAWN
-	player.design = load(player_design_path)
-	player.camera_rig = camera_rig
-	player.projectiles = projectiles
-	player.destroyed.connect(_on_player_destroyed)
-	add_child(player)
-	# A taller robot needs a higher camera to see over itself.
-	camera_rig.pivot_height = maxf(camera_rig.pivot_height, player.get_bounds().end.y)
-
-	camera_rig.target = player
+	_spawn_player(load(player_design_path), Transform3D(Basis.IDENTITY, PLAYER_SPAWN))
 	add_child(camera_rig)
 
 	enemies_on = enemies_enabled and (dev_options == null or dev_options.wants_enemies())
 	_spawn_dummy()
-	if enemies_on:
-		for i in ENEMY_TYPES.size():
-			enemies.append(null)
-			_spawn_enemy(i, ENEMY_SPAWNS[i])
 	_build_hud()
+	if enemies_on:
+		_start_wave()
 	var keys := RestartKeys.new()
 	keys.name = "RestartKeys"
 	keys.arena = self
@@ -161,15 +177,49 @@ func _ready() -> void:
 		add_child(dev_options)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	_message_left -= delta
+	_message.visible = _message_left > 0.0
+	if player == null:
+		_status.text = ""
+		return
 	var text := player.get_status_text()
 	if dummy and dummy.alive:
 		text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
 	else:
 		text += "   |   Dummy destroyed, a new one is coming"
-	if not enemies.is_empty():
-		text += "   |   Enemies %d/%d" % [get_enemies().size(), enemies.size()]
+	if enemies_on:
+		text += "   |   Wave %d: enemies %d/%d" % [wave, get_enemies().size(), enemies.size()]
+		var bonus_counts := {}
+		for module in player.get_modules():
+			for bonus_name in BonusRules.names(module):
+				bonus_counts[bonus_name] = bonus_counts.get(bonus_name, 0) + 1
+		var bonus_parts := PackedStringArray()
+		for bonus_name: String in bonus_counts:
+			bonus_parts.append("%s %d" % [bonus_name, bonus_counts[bonus_name]])
+		var held := inventory.module_count()
+		text += "\nSalvage: %d module%s, scrap %d   |   Bonuses: %s" % [held, "" if held == 1 else "s", inventory.scrap,
+			", ".join(bonus_parts) if not bonus_parts.is_empty() else "none"]
 	_status.text = text
+
+
+func _physics_process(_delta: float) -> void:
+	if player == null or not player.alive:
+		return
+	var center := player.get_center_global()
+	for debris in salvage.duplicate():
+		if not is_instance_valid(debris):
+			salvage.erase(debris)
+			continue
+		var offset: Vector3 = debris.nearest_cube_global(center) - center
+		if Vector2(offset.x, offset.z).length() <= PICKUP_RADIUS and absf(offset.y) <= PICKUP_HEIGHT:
+			_collect(debris)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if phase == Phase.CLEARED and player and player.alive and event.is_action_pressed(InputActions.CONTINUE):
+		get_viewport().set_input_as_handled()
+		open_workshop()
 
 
 ## Starts the arena again, running if the game was stopped after a loss.
@@ -249,6 +299,150 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	camera_rig.yaw = facing_yaw
 
 
+## A new player robot of a design, standing where the transform says, watched
+## for the pieces it loses.
+func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
+	player = PlayerRobot.new()
+	player.name = "Player"
+	player.transform = at
+	player.design = robot_design
+	player.camera_rig = camera_rig
+	player.projectiles = projectiles
+	player.destroyed.connect(_on_player_destroyed)
+	_watch_for_salvage(player)
+	add_child(player)
+	# A taller robot needs a higher camera to see over itself.
+	camera_rig.pivot_height = maxf(camera_rig.pivot_height, player.get_bounds().end.y)
+	camera_rig.target = player
+	camera_rig.yaw = at.basis.get_euler().y
+	for enemy in get_enemies():
+		enemy.target = player
+	if dummy:
+		dummy.target = player
+
+
+## Brings one enemy of each type, each at the first free spot near where its
+## type first appears, or near where another type does.
+func _start_wave() -> void:
+	phase = Phase.FIGHT
+	for enemy in enemies:
+		if enemy and is_instance_valid(enemy):
+			enemy.queue_free()
+	enemies.clear()
+	for i in ENEMY_TYPES.size():
+		enemies.append(null)
+		_spawn_enemy_when_free(i)
+	_banner.visible = false
+	show_message("Wave %d" % wave)
+
+
+## Spawns an enemy as soon as there is a free spot for it, looking again every
+## SPOT_RETRY_SECONDS while every spot is taken: a robot that appears inside a
+## loose body climbs it without end (see RobotBody).
+func _spawn_enemy_when_free(index: int) -> void:
+	_pending_enemies += 1
+	var spot: Variant = _free_enemy_spot(index)
+	var starting_wave := wave
+	while spot == null:
+		await get_tree().create_timer(SPOT_RETRY_SECONDS).timeout
+		if not is_inside_tree() or wave != starting_wave:
+			_pending_enemies -= 1
+			return
+		spot = _free_enemy_spot(index)
+	_pending_enemies -= 1
+	_spawn_enemy(index, spot)
+
+
+## Opens the workshop where the player's robot stands: the robot as it is now,
+## whole again, without the modules it lost.
+func open_workshop() -> void:
+	if phase != Phase.CLEARED or player == null:
+		return
+	phase = Phase.WORKSHOP
+	var robot_design := DesignRules.design_of(player)
+	var at := Transform3D(Basis(Vector3.UP, player.rotation.y), player.global_position)
+	camera_rig.target = null
+	camera_rig.process_mode = Node.PROCESS_MODE_DISABLED
+	if dummy:
+		dummy.target = null
+	player.queue_free()
+	player = null
+	_set_fight_hud(false)
+	var left_behind := 0
+	for debris in salvage:
+		if is_instance_valid(debris):
+			debris.queue_free()
+			left_behind += 1
+	salvage.clear()
+	workshop = Workshop.new(robot_design, inventory, at)
+	workshop.next_wave = wave + 1
+	if left_behind > 0:
+		workshop.last_message = "%d piece%s of salvage left on the floor %s lost" % [
+			left_behind, "" if left_behind == 1 else "s", "was" if left_behind == 1 else "were"]
+	workshop.finished.connect(_close_workshop)
+	add_child(workshop)
+
+
+## Ends the workshop: the edited robot takes the field and the next wave comes.
+func _close_workshop(robot_design: RobotDesign) -> void:
+	var at := workshop.place
+	workshop.queue_free()
+	workshop = null
+	camera_rig.process_mode = Node.PROCESS_MODE_INHERIT
+	camera_rig.camera.current = true
+	_set_fight_hud(true)
+	_spawn_player(robot_design, at)
+	if camera_rig.capture_mouse_on_start and DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	wave += 1
+	_start_wave()
+
+
+## Shows or hides what the HUD shows during a fight; the workshop has its own.
+func _set_fight_hud(shown: bool) -> void:
+	for control: Control in [_crosshair, threat_indicator, _hint, _status]:
+		control.visible = shown
+	_banner.visible = false
+	_message_left = 0.0
+	_message.visible = false
+
+
+## Makes a robot's lost pieces salvage.
+func _watch_for_salvage(robot: RobotBody) -> void:
+	robot.modules_detached.connect(func(debris: Debris, _modules: Array[RobotModule]) -> void: _add_salvage(debris))
+	robot.scrap_detached.connect(_add_salvage)
+
+
+func _add_salvage(debris: Debris) -> void:
+	if debris.module_types.is_empty() and debris.scrap_cubes <= 0:
+		return
+	debris.salvage = true
+	salvage.append(debris)
+	add_child(SalvageMarker.new(debris))
+
+
+## Moves a piece of salvage into the inventory.
+func _collect(debris: Debris) -> void:
+	salvage.erase(debris)
+	var names := PackedStringArray()
+	for i in debris.module_types.size():
+		var level: int = debris.module_levels[i] if i < debris.module_levels.size() else 1
+		inventory.add(debris.module_types[i].id, level)
+		names.append(debris.module_types[i].display_name)
+	inventory.scrap += debris.scrap_cubes
+	if debris.scrap_cubes > 0:
+		names.append("%d scrap" % debris.scrap_cubes)
+	show_message("Collected %s" % ", ".join(names))
+	debris.queue_free()
+
+
+## A short message in the middle of the screen.
+func show_message(text: String) -> void:
+	_message.text = text
+	_message_left = MESSAGE_SECONDS
+	_message.visible = true
+
+
 ## The enemies still alive.
 func get_enemies() -> Array[EnemyRobot]:
 	var alive: Array[EnemyRobot] = []
@@ -272,6 +466,7 @@ func _spawn_enemy(index: int, at: Vector3) -> void:
 	var to_player := player.global_position - at
 	enemy.rotation.y = atan2(-to_player.x, -to_player.z)
 	enemy.destroyed.connect(_on_enemy_destroyed.bind(index, enemy))
+	_watch_for_salvage(enemy)
 	enemies[index] = enemy
 	add_child(enemy)
 
@@ -295,24 +490,26 @@ func _projectiles_for(type: EnemyType) -> ProjectileSystem:
 	return enemy_projectiles_by_type[type.id]
 
 
-func _on_enemy_destroyed(index: int, old: EnemyRobot) -> void:
-	await get_tree().create_timer(ENEMY_RESPAWN_SECONDS).timeout
-	var spot: Vector3 = await _clear_enemy_spot(index)
+## A destroyed enemy is gone for the wave; once all are, the wave is cleared.
+func _on_enemy_destroyed(_index: int, old: EnemyRobot) -> void:
 	old.queue_free()
-	_spawn_enemy(index, spot)
+	if phase == Phase.FIGHT and get_enemies().is_empty() and _pending_enemies == 0:
+		phase = Phase.CLEARED
+		_banner.text = "Wave %d cleared\nCollect the salvage, then press Enter for the workshop" % wave
+		_banner.visible = true
 
 
-## The first spot near where an enemy type first appeared with room for it.
-## Waits and looks again while every spot is taken.
-func _clear_enemy_spot(index: int) -> Vector3:
+## The first spot with room for an enemy type: near where it first appears,
+## then near where the other types do. Null when every one is taken.
+func _free_enemy_spot(index: int) -> Variant:
 	var type: EnemyType = load(ENEMY_TYPES[index])
 	var room := _room_for(type.design)
-	while true:
+	for i in ENEMY_SPAWNS.size():
+		var spawn: Vector3 = ENEMY_SPAWNS[(index + i) % ENEMY_SPAWNS.size()]
 		for offset in ENEMY_SPOT_OFFSETS:
-			if _has_room(ENEMY_SPAWNS[index] + offset, room):
-				return ENEMY_SPAWNS[index] + offset
-		await get_tree().create_timer(1.0).timeout
-	return ENEMY_SPAWNS[index]
+			if _has_room(spawn + offset, room):
+				return spawn + offset
+	return null
 
 
 ## Room a robot of a design needs at any heading: as wide and deep as its
@@ -459,16 +656,17 @@ func _build_hud() -> void:
 	var hud := CanvasLayer.new()
 	hud.name = "HUD"
 	add_child(hud)
-	hud.add_child(Crosshair.new())
+	_crosshair = Crosshair.new()
+	hud.add_child(_crosshair)
 	threat_indicator = ThreatIndicator.new()
 	threat_indicator.name = "ThreatIndicator"
 	threat_indicator.arena = self
 	hud.add_child(threat_indicator)
-	var hint := Label.new()
-	hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank | R restart | Esc release mouse"
-	hint.position = Vector2(16.0, 12.0)
-	hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
-	hud.add_child(hint)
+	_hint = Label.new()
+	_hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank | R restart | Esc release mouse"
+	_hint.position = Vector2(16.0, 12.0)
+	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
+	hud.add_child(_hint)
 	_status = Label.new()
 	_status.position = Vector2(16.0, 38.0)
 	_status.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
@@ -485,3 +683,27 @@ func _build_hud() -> void:
 	_loss_message.add_theme_constant_override("outline_size", 8)
 	_loss_message.visible = false
 	hud.add_child(_loss_message)
+	_banner = _centred_label(30, Color(0.55, 1.0, 0.65))
+	_banner.name = "WaveBanner"
+	_banner.offset_top = 120.0
+	_banner.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_banner.visible = false
+	hud.add_child(_banner)
+	_message = _centred_label(24, Color(1.0, 0.95, 0.75))
+	_message.name = "Message"
+	_message.offset_bottom = -140.0
+	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_message.visible = false
+	hud.add_child(_message)
+
+
+static func _centred_label(font_size: int, color: Color) -> Label:
+	var label := Label.new()
+	label.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.add_theme_font_size_override("font_size", font_size)
+	label.add_theme_color_override("font_color", color)
+	label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	label.add_theme_constant_override("outline_size", 6)
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return label

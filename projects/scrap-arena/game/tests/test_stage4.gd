@@ -24,6 +24,8 @@ func _initialize() -> void:
 
 func _run() -> void:
 	Arena.enemies_enabled = true
+	# The bonuses of stage 5 are not part of these checks.
+	BonusRules.enabled = false
 	await _check_the_arena_brings_one_enemy_of_each_type()
 	for id in TYPES:
 		await _check_an_attack(id)
@@ -32,7 +34,6 @@ func _run() -> void:
 	await _check_an_enemy_without_weapons_never_attacks()
 	await _check_attacks_need_a_clear_line()
 	await _check_a_dodge_after_the_lock_avoids_the_shots()
-	await _check_a_destroyed_enemy_is_replaced()
 
 	print("stage 4: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -270,20 +271,6 @@ func _gunner_hits(dodge: bool) -> int:
 	Input.action_release(InputActions.MOVE_RIGHT)
 	arena.free()
 	return hits[0]
-
-
-func _check_a_destroyed_enemy_is_replaced() -> void:
-	var arena := await _arena()
-	var old := arena.enemies[0]
-	old.destroy_module(old.get_core())
-	var ticks := 0
-	while arena.enemies[0] == old and ticks < (Arena.ENEMY_RESPAWN_SECONDS + 4.0) * 60:
-		await physics_frame
-		ticks += 1
-	var fresh := arena.enemies[0]
-	_expect(fresh != old and fresh.alive and fresh.enemy_type.id == &"gunner" and ticks >= int(Arena.ENEMY_RESPAWN_SECONDS * 60) - 1,
-		"a destroyed gunner is replaced by a new one after %.1f s" % (ticks / 60.0))
-	arena.free()
 
 
 ## The arena with enemies; the dummy is silenced as well, unless asked not to,

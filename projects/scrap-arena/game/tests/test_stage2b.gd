@@ -24,6 +24,8 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The bonuses of stage 5 are not part of these checks.
+	BonusRules.enabled = false
 	_build_world()
 	await _physics_frames(2)
 

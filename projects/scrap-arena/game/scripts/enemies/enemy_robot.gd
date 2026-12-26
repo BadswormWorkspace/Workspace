@@ -117,7 +117,7 @@ func _physics_process(delta: float) -> void:
 				_round_timer += enemy_type.shot_spacing
 			if _rounds_left == 0:
 				attacks_made += 1
-				_finish(enemy_type.attack_cooldown)
+				_finish(_cooldown())
 
 
 ## Makes the next attack wait that long, from now.
@@ -188,6 +188,14 @@ func _try_to_attack() -> void:
 	attack_started.emit(self)
 
 
+## The pause after an attack, shortened while its weapons are in a
+## fire-control circuit, as a player's weapons fire faster.
+func _cooldown() -> float:
+	var controlled := get_weapons().any(func(weapon: RobotModule) -> bool:
+		return weapon.has_bonus(RobotModule.FIRE_CONTROL))
+	return enemy_type.attack_cooldown * (BonusRules.FIRE_CONTROL_INTERVAL if controlled else 1.0)
+
+
 func _finish(wait: float) -> void:
 	phase = Phase.WAITING
 	telegraph_time = 0.0
@@ -236,7 +244,7 @@ func _fire_round() -> void:
 			if not _in_arc(weapon, direction):
 				continue
 			var velocity_out := direction * weapon.type.projectile_speed
-			if projectiles.spawn(muzzle, velocity_out, Layers.ENEMY_SHOTS, weapon.type.damage):
+			if projectiles.spawn(muzzle, velocity_out, Layers.ENEMY_SHOTS, weapon.damage()):
 				shots_fired += 1
 				shortest_warning = minf(shortest_warning, warning)
 				if warning < enemy_type.telegraph_seconds - 0.001:

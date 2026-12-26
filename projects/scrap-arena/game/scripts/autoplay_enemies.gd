@@ -145,9 +145,9 @@ func _watch_enemy(enemy: EnemyRobot) -> void:
 
 
 func _capture_when_locked(enemy: EnemyRobot) -> void:
-	while enemy.is_telegraphing() and not enemy.is_locked():
+	while is_instance_valid(enemy) and enemy.is_telegraphing() and not enemy.is_locked():
 		await _ticks(1)
-	if enemy.is_telegraphing():
+	if is_instance_valid(enemy) and enemy.is_telegraphing():
 		await _capture("telegraph-%s" % enemy.enemy_type.id)
 
 

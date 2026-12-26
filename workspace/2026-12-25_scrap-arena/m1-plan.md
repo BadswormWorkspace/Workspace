@@ -7,8 +7,9 @@ between fights fun?
 
 **Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes),
 2c (a robot and a tank), 2d (smaller cubes and a detailed tank), 3 (a
-collapsing building) and 4 (enemies) are built and wait for the owner's play
-test; stage 5 follows.
+collapsing building), 4 (enemies) and 5 (salvage and the workshop) are built
+and wait for the owner's play test; stage 6 follows once the owner gives the
+go-ahead.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
@@ -16,9 +17,11 @@ card, Godot 4.8 installed on the development machine, and a project in
 built from modules of several cubes with a target dummy (stages 2 and 2b), and
 three designs to drive: the starter, a humanoid robot and a tank (stage 2c),
 0.5 m cubes and a detailed tank (stage 2d), a house that collapses on the
-dummy (stage 3), and three enemy types with telegraphed attacks and a marker
-for threats out of view (stage 4).
-**Missing:** salvage, the workshop and the complete run.
+dummy (stage 3), three enemy types with telegraphed attacks and a marker
+for threats out of view (stage 4), and waves, salvage collected by driving
+over it and a workshop with upgrades and bonus rules (stage 5).
+**Missing:** the complete run: a wave with a larger enemy, the win and an end
+screen.
 
 ## Stages
 
@@ -225,8 +228,23 @@ Added at the owner's request (specification, decision log).
   next workshop.
 - **Check:** a piece collected from an enemy during a fight, mounted in the
   workshop, works in the next wave.
-- **To confirm with the owner when this stage starts:** whether module upgrades
-  and two or three bonus rules (neighbour and circuit) come into M1 here.
+- **Confirmed by the owner on 2026-12-25:** module upgrades and bonus rules
+  come into M1 here.
+- **Result:** built. Modules that come off a robot whole are salvage under a
+  green diamond, the last cubes of a destroyed module scrap under a yellow
+  one; driving close collects them, during a fight or after. The arena runs
+  in waves of one enemy of each type, with no replacements; once a wave is
+  cleared, Enter opens the workshop. There the robot stands repaired without
+  the modules it lost. A ghost, green or red, shows where the selected
+  module would go: only where it overlaps nothing and links to the core.
+  Modules upgrade to level 3 with scrap, and three bonus rules apply to every
+  robot: shielded and paired between neighbours, fire control as a circuit.
+  The new checks pass, and so do those of the earlier stages; the frame time
+  is unchanged. In the agent's session a cannon collected from an enemy,
+  mounted in the workshop, fired in wave 2. The session also found a wave 2
+  tank climbing the wreck of the first, now fixed. Captures, frame time and
+  the session are in `projects/scrap-arena/evidence/stage-5.md`. **Owner
+  play test pending.**
 
 ### 6. Complete run
 

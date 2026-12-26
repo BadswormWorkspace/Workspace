@@ -20,6 +20,12 @@ extends Node
 ##       One enemy alone, the others removed and the dummy silent: in front of
 ##       the robot at its range, or behind it for threat-behind. The capture is
 ##       taken as soon as the enemy's telegraph locks its aim.
+##   --capture=<absolute path.png> --scenario=salvage|workshop|workshop-refused
+##       salvage: the gunner alone in front of the robot loses a cannon, then
+##       its core, and its pieces lie marked on the floor. workshop: every
+##       enemy destroyed, a cannon and an armour plate in the inventory, the
+##       workshop open and pointing at the top of the armour, where a cannon
+##       fits; workshop-refused points behind the core, where it does not.
 ##   --enemies
 ##       Bring the enemies into a mode that runs without them: the benches, the
 ##       other captures and the autoplay sessions of the earlier stages. In a
@@ -29,10 +35,10 @@ extends Node
 ##   --design=<1|2|3>
 ##       Start with that design (starter, strider, tank), as keys 1, 2 and 3
 ##       do in the game. Works with or without the modes above.
-##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies]
+##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves]
 ##       Play a scripted session through the input actions (see Autoplay,
-##       AutoplayVehicles and AutoplayEnemies), printing a log and saving
-##       captures in the folder, then quit.
+##       AutoplayVehicles, AutoplayEnemies and AutoplayWaves), printing a log
+##       and saving captures in the folder, then quit.
 ##
 ## The mouse is not captured in these modes.
 
@@ -112,8 +118,8 @@ static func from_command_line() -> DevRunOptions:
 ## Whether the arena brings its enemies: only for the modes about them, so the
 ## earlier modes measure and show what they always did.
 func wants_enemies() -> bool:
-	return enemies_flag or autoplay_session == "enemies" or (not capture_path.is_empty()
-		and (scenario.begins_with("enemy-") or scenario == "threat-behind"))
+	return enemies_flag or autoplay_session in ["enemies", "waves"] or (not capture_path.is_empty()
+		and (scenario.begins_with("enemy-") or scenario in ["threat-behind", "salvage", "workshop", "workshop-refused"]))
 
 
 func _ready() -> void:
@@ -136,6 +142,8 @@ func _ready() -> void:
 				autoplay = AutoplayVehicles.new()
 			"enemies":
 				autoplay = AutoplayEnemies.new()
+			"waves":
+				autoplay = AutoplayWaves.new()
 			_:
 				autoplay = Autoplay.new()
 		autoplay.name = "Autoplay"
@@ -252,6 +260,10 @@ func _run_capture() -> void:
 		"enemy-gunner", "enemy-walker", "enemy-tank", "threat-behind":
 			await _run_enemy_scenario()
 			capture_frames = 0
+		"salvage":
+			await _run_salvage_scenario()
+		"workshop", "workshop-refused":
+			await _run_workshop_scenario(scenario == "workshop-refused")
 		_:
 			arena.teleport_player(Arena.PLAYER_SPAWN, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
@@ -320,6 +332,64 @@ func _run_enemy_scenario() -> void:
 			var glow := chosen.enemy_type.telegraph == EnemyType.Telegraph.GLOW
 			if not glow or int(chosen.telegraph_time / TelegraphView.FLASH_SECONDS) % 2 == 0:
 				break
+
+
+## The gunner alone, in front of the robot; it loses its left cannon cube by
+## cube, which leaves scrap, then its core, which leaves the rest of its
+## modules. The camera looks at the marked pieces once they lie still.
+func _run_salvage_scenario() -> void:
+	arena.dummy.fire_enabled = false
+	var gunner := arena.keep_only_enemy(&"gunner")
+	gunner.attacks_enabled = false
+	arena.stage_enemy(gunner, false)
+	for i in 30:
+		await get_tree().physics_frame
+	var cannon := gunner.get_weapons()[0]
+	while cannon.state() != RobotModule.State.DESTROYED:
+		gunner.damage_cube(cannon, cannon.cubes[0], cannon.cubes[0].health)
+	gunner.destroy_module(gunner.get_core())
+	for i in 120:
+		await get_tree().physics_frame
+	# Stand back from the pieces, a little to their right, and look at them.
+	var middle := Vector3.ZERO
+	for piece in arena.salvage:
+		middle += piece.center_global() / arena.salvage.size()
+	var from_player := Vector3(middle.x, 0.0, middle.z) - Vector3(arena.player.global_position.x, 0.0, arena.player.global_position.z)
+	var spot := Vector3(middle.x, 0.05, middle.z) - from_player.normalized() * 4.0 + from_player.normalized().cross(Vector3.UP) * 3.5
+	var to_middle := middle - spot
+	arena.teleport_player(spot, atan2(-to_middle.x, -to_middle.z))
+	arena.camera_rig.yaw = atan2(-to_middle.x, -to_middle.z) - 0.6
+	arena.camera_rig.pitch = deg_to_rad(-22.0)
+	# Long enough for the "Wave 1" message to fade.
+	capture_frames = 40
+
+
+## Every enemy destroyed, so the wave is cleared, a cannon and an armour plate
+## in the inventory and the workshop open, pointing with the cannon at the top
+## of the armour, or behind the core.
+func _run_workshop_scenario(refused: bool) -> void:
+	arena.dummy.fire_enabled = false
+	for enemy in arena.get_enemies():
+		enemy.destroy_module(enemy.get_core())
+	for piece in arena.salvage:
+		piece.queue_free()
+	arena.salvage.clear()
+	arena.inventory.add(&"cannon")
+	arena.inventory.add(&"armor")
+	arena.inventory.scrap = 14
+	arena.open_workshop()
+	var workshop := arena.workshop
+	workshop.select(&"cannon")
+	var core := workshop.preview.get_core()
+	var back := core.footprint[0]
+	for cell in core.footprint:
+		if cell.z > back.z:
+			back = cell
+	if refused:
+		workshop.hover_face(back, Vector3i(0, 0, 1))
+	else:
+		workshop.hover_face(Vector3i(-1, 5, -1), Vector3i(0, 1, 0))
+	capture_frames = 20
 
 
 ## The robot stands in front of the house, right of the tall pillar, and the

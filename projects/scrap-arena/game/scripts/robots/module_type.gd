@@ -34,6 +34,14 @@ enum Handling {
 ## muzzle face.
 @export var blocked_faces: Array[Vector3i] = []
 
+@export_group("Bonuses")
+## A module linked to this one takes less damage while both give bonuses
+## (see BonusRules).
+@export var shields_neighbours := false
+## Starts a fire-control circuit: weapons it reaches through intact modules
+## fire faster (see BonusRules).
+@export var leads_fire_control := false
+
 @export_group("States")
 ## Share of cubes left at which the module is still working rather than damaged.
 @export_range(0.0, 1.0) var working_threshold := 0.6

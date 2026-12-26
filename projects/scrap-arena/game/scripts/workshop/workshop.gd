@@ -1,0 +1,387 @@
+class_name Workshop
+extends Node3D
+
+## The workshop between waves, with no enemies: the robot stands whole again,
+## repaired, with the modules it lost still missing, and the player edits it.
+## Point at a face of the robot to see where the selected module would go: a
+## green ghost where it fits, a red one where it does not. Left click mounts
+## it, from the inventory; right click takes the module pointed at off, back
+## into the inventory. Only positions linked to the core are allowed (see
+## DesignRules). U upgrades the module pointed at with scrap, X turns the
+## selected inventory module into scrap. Enter ends the workshop.
+##
+## Controls: Q and E choose the module, F turns it, A and D turn the camera
+## round the robot, W and S raise and lower it, the mouse wheel zooms.
+
+signal finished(design: RobotDesign)
+
+## The directions F turns a module through, starting with forward.
+const FACINGS: Array[Vector3i] = [Vector3i(0, 0, -1), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(1, 0, 0)]
+const FACING_NAMES: Array[String] = ["forward", "left", "back", "right"]
+const ORBIT_SPEED := 1.6
+const ZOOM_STEP := 0.8
+## How far inside a face the pointed cell is looked up, in metres.
+const FACE_PROBE := 0.1
+const GHOST_OK := Color(0.3, 1.0, 0.45, 0.45)
+const GHOST_REFUSED := Color(1.0, 0.25, 0.2, 0.45)
+
+var design: RobotDesign
+var inventory: Inventory
+## Where the robot stands, facing -Z of this transform.
+var place: Transform3D
+## Shown on the panel: the wave the workshop leads to.
+var next_wave := 2
+
+var preview: RobotBody
+var camera: Camera3D
+## Index into inventory.entries() of the module to mount.
+var selected := 0
+var facing_index := 0
+## The module entry the ghost shows, or empty.
+var candidate := {}
+## Why the candidate cannot go there, or DesignRules.OK.
+var candidate_reason := ""
+## Index in design.modules of the module pointed at, or -1.
+var hovered := -1
+## What the last action did, for the panel.
+var last_message := ""
+
+var _yaw := deg_to_rad(35.0)
+var _pitch := deg_to_rad(-25.0)
+var _distance := 9.0
+var _ghost: MultiMeshInstance3D
+var _ghost_material: StandardMaterial3D
+var _panel: Label
+var _mouse := Vector2(-1.0, -1.0)
+var _pointing := false
+var _beside := Vector3i.ZERO
+var _normal := Vector3i.ZERO
+
+
+func _init(robot_design: RobotDesign, held: Inventory, at: Transform3D) -> void:
+	design = robot_design
+	inventory = held
+	place = at
+	name = "Workshop"
+
+
+func _ready() -> void:
+	camera = Camera3D.new()
+	camera.name = "WorkshopCamera"
+	camera.fov = 60.0
+	add_child(camera)
+	camera.current = true
+	_ghost_material = StandardMaterial3D.new()
+	_ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_ghost_material.albedo_color = GHOST_OK
+	var box := BoxMesh.new()
+	box.size = Vector3.ONE * RobotModule.CELL_SIZE * 0.96
+	box.material = _ghost_material
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = box
+	_ghost = MultiMeshInstance3D.new()
+	_ghost.name = "Ghost"
+	_ghost.multimesh = multimesh
+	_ghost.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_ghost)
+	var hud := CanvasLayer.new()
+	hud.name = "WorkshopHUD"
+	add_child(hud)
+	_panel = Label.new()
+	_panel.position = Vector2(16.0, 12.0)
+	_panel.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
+	_panel.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
+	_panel.add_theme_constant_override("outline_size", 4)
+	hud.add_child(_panel)
+	_rebuild()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+
+func _process(delta: float) -> void:
+	var turn := Input.get_axis(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT)
+	var tilt := Input.get_axis(InputActions.MOVE_BACK, InputActions.MOVE_FORWARD)
+	_yaw = wrapf(_yaw - turn * ORBIT_SPEED * delta, -PI, PI)
+	_pitch = clampf(_pitch - tilt * ORBIT_SPEED * delta, deg_to_rad(-80.0), deg_to_rad(10.0))
+	_place_camera()
+	if _mouse.x >= 0.0:
+		hover_screen(_mouse)
+	_update_panel()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	var motion := event as InputEventMouseMotion
+	if motion:
+		_mouse = motion.position
+		return
+	var button := event as InputEventMouseButton
+	if button and button.pressed:
+		_mouse = button.position
+		hover_screen(_mouse)
+		match button.button_index:
+			MOUSE_BUTTON_LEFT:
+				place_selected()
+			MOUSE_BUTTON_RIGHT:
+				remove_hovered()
+			MOUSE_BUTTON_WHEEL_UP:
+				_distance = maxf(_distance - ZOOM_STEP, 4.0)
+			MOUSE_BUTTON_WHEEL_DOWN:
+				_distance = minf(_distance + ZOOM_STEP, 20.0)
+		get_viewport().set_input_as_handled()
+		return
+	if event.is_action_pressed(InputActions.NEXT_PART):
+		choose(selected + 1)
+	elif event.is_action_pressed(InputActions.PREVIOUS_PART):
+		choose(selected - 1)
+	elif event.is_action_pressed(InputActions.TURN_PART):
+		turn()
+	elif event.is_action_pressed(InputActions.UPGRADE):
+		upgrade_hovered()
+	elif event.is_action_pressed(InputActions.SCRAP):
+		scrap_selected()
+	elif event.is_action_pressed(InputActions.CONTINUE):
+		finish()
+	else:
+		return
+	get_viewport().set_input_as_handled()
+
+
+## The inventory entry selected, or empty when the inventory has no modules.
+func selected_entry() -> Dictionary:
+	var entries := inventory.entries()
+	if entries.is_empty():
+		return {}
+	selected = clampi(selected, 0, entries.size() - 1)
+	return entries[selected]
+
+
+func choose(index: int) -> void:
+	var count := inventory.entries().size()
+	selected = wrapi(index, 0, count) if count > 0 else 0
+	_refresh_candidate()
+
+
+## Selects the inventory entry of a type and level; false when there is none.
+func select(type_id: StringName, level := 1) -> bool:
+	var entries := inventory.entries()
+	for i in entries.size():
+		if entries[i]["type"] == type_id and entries[i]["level"] == level:
+			choose(i)
+			return true
+	return false
+
+
+func turn() -> void:
+	facing_index = (facing_index + 1) % FACINGS.size()
+	_refresh_candidate()
+
+
+## Points at what lies under a screen position.
+func hover_screen(point: Vector2) -> void:
+	var origin := camera.project_ray_origin(point)
+	var query := PhysicsRayQueryParameters3D.create(origin, origin + camera.project_ray_normal(point) * 100.0, Layers.PLAYER)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	if hit.is_empty() or hit["collider"] != preview:
+		_point_at_nothing()
+		return
+	var local_normal := preview.global_basis.inverse() * (hit["normal"] as Vector3)
+	var axis := Vector3i.ZERO
+	var biggest := local_normal.abs().max_axis_index()
+	axis[biggest] = 1 if local_normal[biggest] > 0.0 else -1
+	var inside := RobotModule.cell_at(preview.to_local(hit["position"]) - Vector3(axis) * FACE_PROBE)
+	hover_face(inside, axis)
+
+
+## Points at the face of a robot cell that looks along a direction, as the
+## mouse would.
+func hover_face(cell: Vector3i, normal: Vector3i) -> void:
+	_pointing = true
+	_beside = cell + normal
+	_normal = normal
+	hovered = DesignRules.index_at(design, cell)
+	_refresh_candidate()
+
+
+## Mounts the selected module where the ghost shows it. Returns DesignRules.OK
+## or why it was refused.
+func place_selected() -> String:
+	if candidate.is_empty():
+		last_message = "Point at the robot to mount a module" if _pointing or not selected_entry().is_empty() else "No modules in the inventory"
+		return last_message
+	if candidate_reason != DesignRules.OK:
+		last_message = "Cannot mount it here: %s" % candidate_reason
+		return candidate_reason
+	inventory.take(candidate["type"], candidate["level"])
+	design.modules.append(candidate)
+	last_message = "Mounted %s" % _label(candidate)
+	_rebuild()
+	return DesignRules.OK
+
+
+## Takes the module pointed at off, into the inventory. Returns DesignRules.OK
+## or why it was refused.
+func remove_hovered() -> String:
+	if hovered < 0:
+		last_message = "Point at a module to take it off"
+		return last_message
+	var reason := DesignRules.check_remove(design, hovered)
+	if reason != DesignRules.OK:
+		last_message = "Cannot take it off: %s" % reason
+		return reason
+	var entry: Dictionary = design.modules[hovered]
+	design.modules.remove_at(hovered)
+	inventory.add(entry["type"], entry.get("level", 1))
+	last_message = "Took off %s" % _label(entry)
+	hovered = -1
+	_rebuild()
+	return DesignRules.OK
+
+
+## Raises the level of the module pointed at, paying scrap. Returns
+## DesignRules.OK or why it was refused.
+func upgrade_hovered() -> String:
+	if hovered < 0:
+		last_message = "Point at a module to upgrade it"
+		return last_message
+	var entry: Dictionary = design.modules[hovered]
+	var level: int = entry.get("level", 1)
+	var cost := DesignRules.upgrade_cost(level)
+	if cost < 0:
+		last_message = "%s is at the highest level" % _label(entry)
+		return last_message
+	if inventory.scrap < cost:
+		last_message = "Upgrading %s needs %d scrap, you have %d" % [_label(entry), cost, inventory.scrap]
+		return last_message
+	inventory.scrap -= cost
+	entry["level"] = level + 1
+	last_message = "Upgraded to %s" % _label(entry)
+	_rebuild()
+	return DesignRules.OK
+
+
+## Turns the selected inventory module into scrap. Returns the scrap gained.
+func scrap_selected() -> int:
+	var entry := selected_entry()
+	if entry.is_empty():
+		last_message = "No modules to scrap"
+		return 0
+	var gained := inventory.scrap_module(entry["type"], entry["level"])
+	last_message = "Scrapped %s for %d scrap" % [_label(entry), gained]
+	choose(selected)
+	return gained
+
+
+func finish() -> void:
+	finished.emit(design)
+
+
+## Builds the robot shown, whole, from the design, and points at it again.
+func _rebuild() -> void:
+	if preview:
+		preview.free()
+	preview = RobotBody.new()
+	preview.name = "WorkshopRobot"
+	preview.design = design
+	preview.collision_layer = Layers.PLAYER
+	preview.collision_mask = 0
+	preview.transform = place
+	add_child(preview)
+	_place_camera()
+	if _pointing and hovered >= design.modules.size():
+		hovered = -1
+	_refresh_candidate()
+
+
+func _point_at_nothing() -> void:
+	_pointing = false
+	hovered = -1
+	_refresh_candidate()
+
+
+## The module the ghost shows: the selected one against the face pointed at,
+## and whether it fits there.
+func _refresh_candidate() -> void:
+	candidate = {}
+	candidate_reason = DesignRules.OK
+	var entry := selected_entry()
+	if _pointing and not entry.is_empty():
+		var type := ModuleCatalog.get_type(entry["type"])
+		var facing := FACINGS[facing_index]
+		candidate = {"type": entry["type"], "facing": facing, "level": entry["level"],
+			"cell": DesignRules.origin_against(type, facing, _beside, _normal)}
+		var mount: Variant = _mount_for_face()
+		if mount != null:
+			candidate["mount"] = mount
+		candidate_reason = DesignRules.check_place(design, candidate)
+	_show_ghost()
+
+
+## A module set against a module on a joint goes on that joint too, and one
+## set on the top of a joint goes on the joint. Null for the hull.
+func _mount_for_face() -> Variant:
+	if hovered < 0:
+		return null
+	var pointed: Dictionary = design.modules[hovered]
+	if pointed.has("mount"):
+		return pointed["mount"]
+	if ModuleCatalog.get_type(pointed["type"]).is_joint() and _normal == Vector3i(0, 1, 0):
+		return pointed["cell"]
+	return null
+
+
+## Shows the candidate's cubes. The multimesh only grows, and shows as many
+## instances as the candidate has cubes: reallocating it while the mouse moves
+## would free buffers the renderer may still be updating.
+func _show_ghost() -> void:
+	var multimesh := _ghost.multimesh
+	_ghost.visible = not candidate.is_empty()
+	if candidate.is_empty():
+		return
+	var module := RobotModule.new(ModuleCatalog.get_type(candidate["type"]), candidate["cell"], candidate["facing"])
+	if multimesh.instance_count < module.footprint.size():
+		multimesh.instance_count = module.footprint.size()
+	multimesh.visible_instance_count = module.footprint.size()
+	for i in module.footprint.size():
+		multimesh.set_instance_transform(i, Transform3D(place.basis, place * RobotModule.cell_center(module.footprint[i])))
+	_ghost_material.albedo_color = GHOST_OK if candidate_reason == DesignRules.OK else GHOST_REFUSED
+
+
+func _place_camera() -> void:
+	var center := preview.get_center_global() if preview and not preview.get_modules().is_empty() else place.origin + Vector3.UP
+	var offset := Basis(Vector3.UP, _yaw) * Basis(Vector3.RIGHT, _pitch) * Vector3(0.0, 0.0, _distance)
+	camera.global_position = center + offset
+	camera.look_at(center, Vector3.UP)
+
+
+func _update_panel() -> void:
+	var lines := PackedStringArray()
+	lines.append("WORKSHOP: wave %d comes next. Enter starts it." % next_wave)
+	lines.append("Inventory (Q/E choose, F turn, left click mount, X scrap):")
+	var entries := inventory.entries()
+	if entries.is_empty():
+		lines.append("   no modules")
+	for i in entries.size():
+		lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i])])
+	lines.append("Scrap: %d   Facing: %s" % [inventory.scrap, FACING_NAMES[facing_index]])
+	if hovered >= 0:
+		var entry: Dictionary = design.modules[hovered]
+		var module: RobotModule = preview.find_module_at(entry["cell"]) if preview else null
+		var bonus_names := BonusRules.names(module) if module else PackedStringArray()
+		var cost := DesignRules.upgrade_cost(entry.get("level", 1))
+		lines.append("Pointing at: %s%s | U upgrade: %s | right click take off" % [_label(entry),
+			" (%s)" % ", ".join(bonus_names) if not bonus_names.is_empty() else "",
+			"%d scrap" % cost if cost >= 0 else "highest level"])
+	if not candidate.is_empty() and candidate_reason != DesignRules.OK:
+		lines.append("Does not fit here: %s" % candidate_reason)
+	if not last_message.is_empty():
+		lines.append(last_message)
+	lines.append("A/D turn the camera, W/S raise it, wheel zoom")
+	_panel.text = "\n".join(lines)
+
+
+static func _label(entry: Dictionary) -> String:
+	var type := ModuleCatalog.get_type(entry["type"])
+	var level: int = entry.get("level", 1)
+	return "%s L%d" % [type.display_name if type else String(entry["type"]), level]

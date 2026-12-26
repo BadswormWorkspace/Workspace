@@ -15,6 +15,8 @@ signal module_state_changed(module: RobotModule, state: RobotModule.State)
 signal module_destroyed(module: RobotModule)
 ## Emitted once per group of modules that came off.
 signal modules_detached(debris: Debris, modules: Array[RobotModule])
+## The cubes left of a destroyed module came off as scrap.
+signal scrap_detached(debris: Debris)
 signal destroyed
 
 ## Colour a cube fades towards as it loses health.
@@ -73,7 +75,7 @@ func build(robot_design: RobotDesign) -> void:
 		var type := ModuleCatalog.get_type(entry["type"])
 		if type == null:
 			continue
-		var module := RobotModule.new(type, entry["cell"], entry.get("facing", RobotDesign.DEFAULT_FACING))
+		var module := RobotModule.new(type, entry["cell"], entry.get("facing", RobotDesign.DEFAULT_FACING), entry.get("level", 1))
 		if module.footprint.any(func(cell: Vector3i) -> bool: return taken.has(cell)):
 			push_warning("%s: module '%s' at %s overlaps another module" % [name, type.id, module.origin])
 			continue
@@ -104,7 +106,7 @@ func build(robot_design: RobotDesign) -> void:
 			_forget(module)
 			module.view.free_nodes()
 			module.view = null
-	_update_mobility()
+	_update_function()
 
 
 func get_modules() -> Array[RobotModule]:
@@ -225,11 +227,13 @@ func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
 			left -= _deal(module, cube, left, velocity)
 
 
-## Damages a cube and returns how much of the damage it took.
+## Damages a cube and returns how much of the damage it used up. A shielded
+## module takes only part of what reaches it, and uses up as much more.
 func _deal(module: RobotModule, cube: RobotModule.Cube, amount: float, push: Vector3) -> float:
-	var taken := minf(amount, cube.health)
-	damage_cube(module, cube, amount, push)
-	return taken
+	var factor := module.damage_taken_factor()
+	var taken := minf(amount * factor, cube.health)
+	damage_cube(module, cube, amount * factor, push)
+	return taken / factor
 
 
 ## The standing cubes within reach of a hit, nearest first, as
@@ -297,7 +301,7 @@ func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float, pus
 	for remaining in module.cubes:
 		_paint(module, remaining, false)
 	module.view.upload()
-	_update_mobility()
+	_update_function()
 
 
 ## Destroys every cube of a module, as if each had been shot away.
@@ -323,7 +327,7 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 		# The arc is checked in the weapon's design pose, so a joint turns it.
 		if not WeaponArc.contains(module, pose.basis.inverse() * (to_local_basis * direction)):
 			continue
-		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask, module.type.damage):
+		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask, module.damage()):
 			module.cooldown = module.fire_interval(base_interval)
 			fired += 1
 	shots_fired += fired
@@ -340,7 +344,7 @@ func aim_joints_at(point: Vector3, delta: float) -> void:
 		if Vector2(to_point.x, to_point.z).length_squared() < 0.01:
 			continue
 		var want := atan2(-to_point.x, -to_point.z)
-		var step := deg_to_rad(joint.type.joint_turn_rate_degrees) * joint.function_factor() * delta
+		var step := deg_to_rad(joint.type.joint_turn_rate_degrees) * joint.function_factor() * joint.level_factor() * delta
 		var turned := joint.yaw
 		if joint.type.yaw_limit_degrees >= 180.0:
 			turned = wrapf(joint.yaw + clampf(angle_difference(joint.yaw, want), -step, step), -PI, PI)
@@ -413,7 +417,7 @@ static func model_pieces(type: ModuleType) -> Dictionary:
 func _paint(module: RobotModule, cube: RobotModule.Cube, upload := true) -> void:
 	var tint := design.tint if design else Color.WHITE
 	var base := tint if module.view.has_piece(cube) else module.type.color * tint
-	var color := base.lerp(WORN, (1.0 - clampf(cube.health / module.type.cube_health, 0.0, 1.0)) * 0.7)
+	var color := base.lerp(WORN, (1.0 - clampf(cube.health / module.max_cube_health(), 0.0, 1.0)) * 0.7)
 	if module.state() == RobotModule.State.DAMAGED:
 		color = color * DAMAGED_BRIGHTNESS
 	color.a = 1.0
@@ -436,8 +440,9 @@ func _destroy_module(module: RobotModule) -> void:
 		module.view.free_nodes()
 		module.view = null
 	else:
-		_detach([module], [], module.cubes.size())
+		var scrap := _detach([module], [], module.cubes.size())
 		module.cubes.clear()
+		scrap_detached.emit(scrap)
 	_forget(module)
 	module_destroyed.emit(module)
 	if module == _core:
@@ -446,7 +451,7 @@ func _destroy_module(module: RobotModule) -> void:
 		return
 	for group: Array[RobotModule] in _loose_groups():
 		_detach_modules(group)
-	_update_mobility()
+	_update_function()
 
 
 ## The groups of modules with no link to the core.
@@ -468,10 +473,13 @@ func _modules_at(indices: PackedInt32Array) -> Array[RobotModule]:
 
 func _detach_modules(group: Array[RobotModule]) -> void:
 	var types: Array[ModuleType] = []
+	var levels: Array[int] = []
 	for module in group:
 		_forget(module)
 		types.append(module.type)
+		levels.append(module.level)
 	var debris := _detach(group, types, 0)
+	debris.module_levels = levels
 	modules_detached.emit(debris, group)
 
 
@@ -493,6 +501,15 @@ func _detach(group: Array[RobotModule], types: Array[ModuleType], scrap: int) ->
 			center += module.pose() * RobotModule.cell_center(cube.cell)
 			count += 1
 	debris.mass = maxf(mass, 1.0)
+	if count > 0:
+		debris.local_center = center / count
+		var reach := 0.0
+		for module in group:
+			for cube in module.cubes:
+				var point := module.pose() * RobotModule.cell_center(cube.cell)
+				debris.cube_points.append(point)
+				reach = maxf(reach, debris.local_center.distance_to(point))
+		debris.radius = reach + RobotModule.CELL_SIZE * 0.87
 	get_parent().add_child(debris)
 	debris.global_transform = global_transform
 	for module in group:
@@ -522,6 +539,13 @@ func _destroy() -> void:
 	destroyed.emit()
 
 
+## After the modules are built, or one changes state or leaves: the bonuses
+## every module holds, and how the robot moves.
+func _update_function() -> void:
+	BonusRules.apply(_modules)
+	_update_mobility()
+
+
 func _update_mobility() -> void:
 	var thrust := 0.0
 	var mass := 0.0
@@ -529,7 +553,7 @@ func _update_mobility() -> void:
 	for module in _modules:
 		mass += module.mass()
 		if module.type.is_locomotion():
-			thrust += module.type.thrust * module.function_factor()
+			thrust += module.type.thrust * module.function_factor() * module.level_factor()
 			if strongest == null or module.type.thrust > strongest.type.thrust:
 				strongest = module
 	_mobility = clampf(thrust / mass, 0.0, 1.0) if mass > 0.0 else 0.0

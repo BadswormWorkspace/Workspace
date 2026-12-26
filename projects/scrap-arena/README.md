@@ -155,6 +155,9 @@ Contents:
 - Robots, the player's and the enemies', lose pieces and functions when hit.
   Pieces detached from enemies are collected during the fight and mounted in a
   workshop between waves.
+- Simple module upgrades and three bonus rules, two between neighbours and one
+  circuit, in the workshop: enough to tell whether they make rebuilding more
+  fun (owner's choice, 2026-12-25).
 - A run made of an enemy wave, a workshop and a wave with a larger enemy.
 - Win: destroy the larger enemy. Loss: your core is destroyed.
 
@@ -269,10 +272,8 @@ re-verified.
   handles vehicles is still to be checked in the documentation.
 - Melee weapons (axes, blades): how a hit is detected and how much it costs to
   make it feel right.
-- How much of upgrades and bonuses goes into M1. Agent proposal: two or three
-  bonus rules and simple upgrades in the stage 5 workshop, enough to tell
-  whether they make rebuilding more fun.
-- The upgrade system and the bonus rules themselves.
+- The upgrade system and the bonus rules themselves, beyond the simple ones
+  M1 tries.
 
 ## Decision log
 
@@ -404,10 +405,44 @@ re-verified.
   change of course then avoids the shots; an enemy attacks only with a clear
   line and only from weapons whose arc covers the player; the indicator is an
   arrow on a ring round the crosshair, large and in the enemy's colour while it
-  telegraphs; a destroyed enemy is replaced after 6 s.
+  telegraphs; a destroyed enemy is replaced after 6 s (replaced by waves in
+  stage 5, see below).
 - Two rules the agent added after a scripted fight, for the owner's review:
   only one enemy attacks at a time, and with enemies in the arena the dummy
   stands as a target and does not fire. With all three attacking at once and
   the dummy firing, the starter was destroyed 11.6 s in, without destroying
   any; with the rules it lasted the 60 s and destroyed five.
 - Built in stage 4 (`evidence/stage-4.md`).
+
+**2026-12-26, salvage, waves and the workshop (owner and agent, numbers for the owner's review)**
+
+- On 2026-12-25 the owner chose to bring module upgrades and bonus rules into
+  M1 with stage 5.
+- The agent's choices, for the owner's review:
+  - **Salvage.** Modules that come off a robot whole, the enemies' or the
+    player's, are salvage under a green diamond; the last cubes of a
+    destroyed module are scrap under a yellow one. Driving within 2.5 m of
+    any of their cubes collects them, during a fight or after. The dummy's
+    pieces are not salvage.
+  - **Waves.** A wave is one enemy of each type and ends when all three are
+    destroyed; this replaces the stage 4 rule that a destroyed enemy comes
+    back after 6 s. Enter opens the workshop, and salvage still on the floor
+    then is lost. An enemy appears only where there is room for it, and
+    waits while there is none.
+  - **Workshop.** The robot stands repaired, without the modules it lost. A
+    module may go only where it overlaps nothing and links to the core; a
+    green or red ghost shows where it would go. Left click mounts, right
+    click takes off, Q and E choose, F turns, U upgrades, X scraps (half a
+    scrap per cube), Enter starts the next wave.
+  - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
+    cube health and 20% more function (damage, thrust or turn rate). Level 2
+    costs 12 scrap, level 3 costs 24.
+  - **Bonus rules,** the same for every robot. Shielded: a module linked to
+    an armour or glacis plate takes 75% of the damage. Paired: a weapon
+    linked to another weapon deals 120%. Fire control: weapons a head
+    reaches through intact modules fire with 80% of their interval, and an
+    enemy's pause after an attack is 80% as long.
+- In the agent's sessions the starter cleared both waves with its core
+  untouched. Whether the fight has become too easy is for the owner's play
+  test.
+- Built in stage 5 (`evidence/stage-5.md`).

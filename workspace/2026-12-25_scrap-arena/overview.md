@@ -5,7 +5,7 @@ Working title.
 **Status:** M1 in progress. Stages 0, 1 and 2 are done and accepted by the
 owner: a third-person arena with robots defined by data, and a target dummy
 that fires back and loses pieces. Stages 2b, 2c and 2d are built and wait for
-the owner's play test, and so do stages 3 and 4. Robots are made of modules of
+the owner's play test, and so do stages 3, 4 and 5. Robots are made of modules of
 several cubes, damaged cube by cube, each module intact, working, damaged or
 destroyed (2b). You can drive a tank whose turret turns to the crosshair, or a
 humanoid robot whose waist turns to aim while its legs walk (2c). Cubes are
@@ -14,9 +14,24 @@ and the tank is a detailed model built in Blender and cut along its cubes
 (2d). The dummy stands under a two-storey house: shoot out the pillars and the
 floor above falls on it (3). Three enemy robots fight you in the arena, each
 announcing its attack in its own way, with an arrow at the crosshair for one
-attacking from out of view (4).
+attacking from out of view (4). They come in waves; what comes off them is
+salvage you collect by driving over it, and between waves a workshop
+repairs your robot and lets you mount, upgrade and scrap modules, with three
+bonus rules for how they sit (5).
 
-## Latest captures (stage 4, native, 1600 x 900)
+## Latest captures (stage 5, native, 1600 x 900)
+
+![Wave 1 cleared: the gunner's wreck lies in front of the player's robot under a large green diamond, two small yellow diamonds hang over scrap, and a green banner says to collect the salvage and press Enter for the workshop](captures/stage-5-salvage.png)
+
+![The workshop: the starter robot stands repaired, a green see-through ghost of a cannon sits on top of its armour plate, and the panel on the left lists the inventory, the scrap and the module pointed at](captures/stage-5-workshop.png)
+
+![The workshop: a red see-through ghost of a cannon sticks out behind the robot's core, and the panel says it does not fit because it does not link to the core](captures/stage-5-workshop-refused.png)
+
+![In the agent's session, the moment wave 1 is cleared: the siege tank's wreck stands under a green diamond, and the status line counts 9 modules already collected](captures/stage-5-wave-cleared.png)
+
+![The workshop in the agent's session after the left click: the collected cannon sits behind the starter's right cannon, against the core, and the panel says Mounted Cannon L1](captures/stage-5-mounted.png)
+
+## Stage 4 captures
 
 ![The gunner, a blue starter robot 16 m away, aims at the player's robot: a red line runs from each of its two cannons to the player's robot](captures/stage-4-gunner.png)
 
@@ -28,16 +43,16 @@ attacking from out of view (4).
 
 ![In the agent's fight: the siege tank telegraphs from behind on the right, its orange line coming into the player's robot and an orange arrow pointing to it; two small grey arrows up and to the left mark the other two enemies, out of view and not attacking](captures/stage-4-fight-markers.png)
 
-Stage 3 captures: the house (`captures/stage-3-house.png`), its left half
+Stage 5 evidence, with commands and raw output:
+`projects/scrap-arena/evidence/stage-5.md`. Stage 3 captures: the house (`captures/stage-3-house.png`), its left half
 falling on the dummy (`stage-3-collapse-falling.png`) and at rest
 (`stage-3-collapse-rest.png`). Stage 2d captures: the detailed tank whole (`captures/stage-2d-tank.png`),
 hit (`stage-2d-tank-hit.png`), with its turret dropped
 (`stage-2d-tank-drop.png`), in the game (`stage-2d-tank-in-game.png`) and from
 the rear (`stage-2d-tank-rear.png`), and the dummy with pieces shot off
-(`stage-2d-dummy.png`). Evidence, with commands and raw output:
-`projects/scrap-arena/evidence/stage-4.md` (earlier stages: `stage-1.md`,
-`stage-2.md`, `stage-2b.md`, `stage-2c.md`, `stage-2d.md`, `stage-3.md`; their
-captures are in `captures/`).
+(`stage-2d-dummy.png`). Earlier evidence: `stage-1.md`, `stage-2.md`,
+`stage-2b.md`, `stage-2c.md`, `stage-2d.md`, `stage-3.md` and `stage-4.md` in
+`projects/scrap-arena/evidence/`; their captures are in `captures/`.
 
 ## Play it
 
@@ -76,8 +91,34 @@ round the crosshair, pointing where it is (up ahead, down behind): small and
 grey while it waits, large and in its colour while it telegraphs, with a ring
 that fills as the shot nears. An enemy fires only from weapons whose arc
 covers you, so shooting off its cannons leaves it harmless on that side, and
-it needs a clear line, so cover works. A destroyed enemy is replaced 6 s
-later.
+it needs a clear line, so cover works.
+
+They come in waves of three, one of each type. A destroyed enemy leaves the
+modules it still had on the floor under a green diamond; the last cubes of a
+destroyed module lie under a yellow one, as scrap. Drive close to them to
+collect them, during the fight or after: your status line counts the modules
+and the scrap. When all three are destroyed, a banner says the wave is
+cleared: collect what is left and press Enter. Whatever is still on the
+floor then is lost.
+
+The **workshop** opens where you stand. Your robot is whole again, but the
+modules you lost are still missing. Point at a face of the robot and a ghost
+of the selected module shows where it would go: green where it fits, red
+where it does not, and the panel says why. A module must link to the core,
+and a cannon's front does not link. Left click mounts it, right click takes
+the module you point at back into the inventory (not the core, and not one
+that holds others). Q and E choose a module, F turns it, U upgrades the
+module you point at with scrap (level 2 for 12, level 3 for 24), X turns the
+selected module into scrap. A and D turn the camera round the robot, W and S
+raise it, the wheel zooms. Enter brings the next wave, for now the same three
+enemies.
+
+Three bonuses follow how modules sit, on every robot: a module touching an
+armour or glacis plate takes a quarter less damage, a weapon touching another
+weapon deals a fifth more, and weapons linked to a head through intact
+modules fire faster. A damaged module gives and gets no bonus, and the first
+hit on a module of the head's circuit breaks it. The status line lists the
+bonuses your robot holds.
 
 Their shots hit you as the dummy's did before: what stands in front of your
 core takes the hits. A shot damages the cube it hits; what it has left over goes on to the cubes around, so a strong shot
@@ -126,13 +167,16 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner's play tests of stages 2b, 2c, 2d, 3 and 4, and the owner's review
-of the enemies: their numbers, one attacker at a time, and the dummy standing
-silent. Then stage 5: salvage and the workshop.
+The owner's play tests of stages 2b, 2c, 2d, 3, 4 and 5. The owner's review of
+the enemies (their numbers, one attacker at a time, the dummy standing
+silent) and of stage 5's numbers: upgrades, bonus rules, salvage and waves.
+In the agent's sessions the starter cleared both waves with its core
+untouched, so the fight may now be too easy. Then, with the owner's go-ahead,
+stage 6: the complete run, with a larger enemy and the win.
 
 Decided direction beyond M1: robot-vehicles with several kinds of locomotion,
-melee weapons such as axes and blades, module upgrades, and bonuses from how
-modules are arranged.
+melee weapons such as axes and blades, and fuller module upgrades and
+arrangement bonuses than the simple ones M1 tries.
 
 ## Specification
 

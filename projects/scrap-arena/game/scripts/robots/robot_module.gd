@@ -11,6 +11,17 @@ extends RefCounted
 
 enum State { INTACT, WORKING, DAMAGED, DESTROYED }
 
+## Bonuses a module can hold, as bits of RobotModule.bonuses (see BonusRules).
+const SHIELDED := 1
+const PAIRED := 2
+const FIRE_CONTROL := 4
+## The highest upgrade level, and what each level above the first adds: to the
+## health of every cube, and to the module's function (a weapon's damage,
+## locomotion's thrust, a joint's turn rate).
+const MAX_LEVEL := 3
+const HEALTH_PER_LEVEL := 0.25
+const FUNCTION_PER_LEVEL := 0.2
+
 const CELL_SIZE := 0.5
 const UP := Vector3i(0, 1, 0)
 const DOWN := Vector3i(0, -1, 0)
@@ -52,18 +63,24 @@ var view: ModuleView
 ## For a rotating joint: how far it has turned what it carries, in radians,
 ## counter-clockwise seen from above.
 var yaw := 0.0
+## Upgrade level, from 1 to MAX_LEVEL.
+var level := 1
+## The bonuses it holds now, as SHIELDED, PAIRED and FIRE_CONTROL bits; the
+## robot recomputes them whenever a module changes state.
+var bonuses := 0
 
 
-func _init(module_type: ModuleType, at_cell: Vector3i, facing_dir := Vector3i(0, 0, -1)) -> void:
+func _init(module_type: ModuleType, at_cell: Vector3i, facing_dir := Vector3i(0, 0, -1), upgrade_level := 1) -> void:
 	type = module_type
 	origin = at_cell
 	facing = facing_dir
+	level = clampi(upgrade_level, 1, MAX_LEVEL)
 	var basis := facing_basis(facing_dir)
 	for offset in module_type.cubes:
 		var cube := Cube.new()
 		cube.cell = at_cell + Vector3i((basis * Vector3(offset)).round())
 		cube.offset = offset
-		cube.health = module_type.cube_health
+		cube.health = max_cube_health()
 		footprint.append(cube.cell)
 		cubes.append(cube)
 
@@ -100,6 +117,31 @@ func function_factor() -> float:
 	return 0.0
 
 
+## Health of each of its cubes when whole, raised by its level.
+func max_cube_health() -> float:
+	return type.cube_health * (1.0 + HEALTH_PER_LEVEL * (level - 1))
+
+
+## What its level multiplies its function by.
+func level_factor() -> float:
+	return 1.0 + FUNCTION_PER_LEVEL * (level - 1)
+
+
+func has_bonus(bonus: int) -> bool:
+	return bonuses & bonus != 0
+
+
+## Damage of each of its shots: the type's, raised by its level and by being
+## paired with another weapon.
+func damage() -> float:
+	return type.damage * level_factor() * (BonusRules.PAIRED_DAMAGE if has_bonus(PAIRED) else 1.0)
+
+
+## Share of a hit's damage it takes: less when shielded by a neighbour.
+func damage_taken_factor() -> float:
+	return BonusRules.SHIELDED_DAMAGE if has_bonus(SHIELDED) else 1.0
+
+
 ## True while the module gives and receives its own and neighbour bonuses.
 func gives_bonuses() -> bool:
 	return state() == State.INTACT or state() == State.WORKING
@@ -111,9 +153,11 @@ func counts_for_circuits() -> bool:
 
 
 ## Seconds between shots in the current state: a damaged weapon fires more
-## slowly. Pass a base interval to scale another rhythm, such as a volley.
+## slowly, one in a fire-control circuit faster. Pass a base interval to scale
+## another rhythm, such as a volley.
 func fire_interval(base := -1.0) -> float:
-	return (type.fire_interval if base < 0.0 else base) / maxf(function_factor(), 0.01)
+	var interval := (type.fire_interval if base < 0.0 else base) / maxf(function_factor(), 0.01)
+	return interval * (BonusRules.FIRE_CONTROL_INTERVAL if has_bonus(FIRE_CONTROL) else 1.0)
 
 
 func mass() -> float:
