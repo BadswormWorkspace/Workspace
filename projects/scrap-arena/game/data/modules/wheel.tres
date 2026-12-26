@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="PackedScene" path="res://data/models/vehicle/wheel.glb" id="1_ki564"]
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"wheel"
+display_name = "Wheel"
+kind = 2
+cubes = Array[Vector3i]([Vector3i(0, 0, 1), Vector3i(0, 1, 0), Vector3i(0, 1, 1), Vector3i(0, 1, 2), Vector3i(0, 2, 1)])
+cube_health = 5.625
+cube_mass = 0.875
+color = Color(0.09, 0.09, 0.09, 1)
+model = ExtResource("1_ki564")
+thrust = 90.0
+handling = 2
+top_speed = 14.0
+acceleration = 7.0
+wheel_radius = 0.75

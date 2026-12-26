@@ -69,11 +69,12 @@ const PICKUP_HEIGHT := 3.0
 const SPOT_RETRY_SECONDS := 1.0
 ## How long a message about salvage or a new wave stays on screen.
 const MESSAGE_SECONDS := 3.0
-## The designs keys 1, 2 and 3 choose.
+## The designs keys 1, 2, 3 and 4 choose.
 const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/player_starter.tres",
 	"res://data/robots/strider.tres",
 	"res://data/robots/tank.tres",
+	"res://data/robots/vehicle.tres",
 ]
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
@@ -727,7 +728,7 @@ func _build_hud() -> void:
 	threat_indicator.arena = self
 	hud.add_child(threat_indicator)
 	_hint = Label.new()
-	_hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank | R restart | Esc release mouse"
+	_hint.text = "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
 	_hint.position = Vector2(16.0, 12.0)
 	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(_hint)

@@ -161,6 +161,11 @@ func get_top_speed() -> float:
 	return _top_speed
 
 
+## How fast its locomotion speeds it up, in metres per second each second.
+func get_acceleration() -> float:
+	return _acceleration
+
+
 func get_handling() -> ModuleType.Handling:
 	return _handling
 
@@ -393,10 +398,15 @@ static func _within_limit(joint: RobotModule, want: float) -> float:
 ## Moves towards a world-space direction, scaled by mobility. A destroyed robot
 ## has no cubes left to stand on, so it no longer moves at all.
 func drive(wish: Vector3, delta: float) -> void:
+	var target := wish * _top_speed * _mobility
+	move_with(Vector3(velocity.x, 0.0, velocity.z).move_toward(target, _acceleration * delta), delta)
+
+
+## Moves with a world-space horizontal velocity, falling while off the floor.
+## A destroyed robot no longer moves at all.
+func move_with(horizontal: Vector3, delta: float) -> void:
 	if not alive:
 		return
-	var target := wish * _top_speed * _mobility
-	var horizontal := Vector3(velocity.x, 0.0, velocity.z).move_toward(target, _acceleration * delta)
 	velocity.x = horizontal.x
 	velocity.z = horizontal.z
 	if not is_on_floor():

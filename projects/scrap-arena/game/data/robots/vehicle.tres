@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="RobotDesign" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/robot_design.gd" id="1_design"]
+
+[resource]
+script = ExtResource("1_design")
+display_name = "Vehicle"
+modules = Array[Dictionary]([
+{"type": &"wheel", "cell": Vector3i(-3, 0, -5), "facing": Vector3i(0, 0, -1)},
+{"type": &"wheel", "cell": Vector3i(-3, 0, 2), "facing": Vector3i(0, 0, -1)},
+{"type": &"wheel", "cell": Vector3i(2, 0, -3), "facing": Vector3i(0, 0, 1)},
+{"type": &"wheel", "cell": Vector3i(2, 0, 4), "facing": Vector3i(0, 0, 1)},
+{"type": &"vehicle_chassis", "cell": Vector3i(-3, 1, -6), "facing": Vector3i(0, 0, -1)},
+{"type": &"vehicle_ram", "cell": Vector3i(-3, 1, -7), "facing": Vector3i(0, 0, -1)},
+{"type": &"vehicle_cabin", "cell": Vector3i(-3, 3, -2), "facing": Vector3i(0, 0, -1)},
+{"type": &"core", "cell": Vector3i(-1, 1, -1), "facing": Vector3i(0, 0, -1)},
+{"type": &"vehicle_turret", "cell": Vector3i(-2, 5, -2), "facing": Vector3i(0, 0, -1)},
+{"type": &"vehicle_gun", "cell": Vector3i(-1, 6, -5), "facing": Vector3i(0, 0, -1), "mount": Vector3i(0, 5, 0)}
+])

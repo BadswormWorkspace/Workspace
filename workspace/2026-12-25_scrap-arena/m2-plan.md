@@ -239,7 +239,7 @@ suite pass, and a scripted full run won in the district. Evidence:
 - The car handling numbers (top speed, grip, slide, steer angle by speed) are
   the builder's. The tests below pin the behaviour.
 
-- [ ] **Step 1: Write `tests/test_m2_stage2.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage2.gd` with these checks.**
   - **The design:** `vehicle.tres` loads; its body reports
     `get_handling() == ModuleType.Handling.CAR` and four wheel modules.
   - **Aiming:** while the vehicle turns, its turret keeps facing a fixed aim
@@ -263,11 +263,11 @@ suite pass, and a scripted full run won in the district. Evidence:
     `get_mobility() == 0`; no errors printed.
   - **Through a run:** `DesignRules.design_of(vehicle)` keeps its module
     count, and `arena.choose_design(3)` starts a run with the vehicle.
-- [ ] **Step 2:** run it. Expected: FAIL (`Handling.CAR` missing).
-- [ ] **Step 3:** add the module types with numbers like the tank's. The
+- [x] **Step 2:** run it. Expected: FAIL (`Handling.CAR` missing).
+- [x] **Step 3:** add the module types with numbers like the tank's. The
   wheel is `LOCOMOTION`, handling `CAR`, with its `wheel_radius`. The ram has
   `ram = true`. The gun copies `cannon.tres`'s weapon numbers.
-- [ ] **Step 4:** write `art/vehicle/build_vehicle.py` on the pattern of
+- [x] **Step 4:** write `art/vehicle/build_vehicle.py` on the pattern of
   `art/tank/build_tank.py`:
   - parts built in code with live bevels, in the tank's materials plus glass;
   - one volume proxy per module, and cubes from the cells it fills by at
@@ -278,17 +278,31 @@ suite pass, and a scripted full run won in the district. Evidence:
   `blender -b --factory-startup -P ../art/vehicle/build_vehicle.py`. Then run
   `godot --headless --path . --editor --quit` and
   `godot --headless --path . -s res://tools/apply_model_layout.gd -- ../art/vehicle/vehicle_layout.json res://data/robots/vehicle.tres`.
-- [ ] **Step 5:** implement `CarHandling`, `RobotBody.move_with`,
+- [x] **Step 5:** implement `CarHandling`, `RobotBody.move_with`,
   `PlayerRobot._drive_car`, `WheelMotion` and `ModuleView.motion`, then add
   key 4. W/S are throttle and brake-reverse, and A/D steer.
-- [ ] **Step 6:** run the new test (expected `m2 stage 2: PASS`) and every M1
+- [x] **Step 6:** run the new test (expected `m2 stage 2: PASS`) and every M1
   suite (unchanged PASS).
-- [ ] **Step 7:** native captures of the vehicle in the district blockout,
+- [x] **Step 7:** native captures of the vehicle in the district blockout,
   standing and cornering, and a short clip of cornering. Write the evidence;
   the owner may drive it from here. Commit: "Add the Scrap Arena four-wheeled
   vehicle with car handling (M2 stage 2)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-26, by agent checks only; the owner has not driven
+the vehicle. Key 4 starts a run with `data/robots/vehicle.tres`, a heavy
+armoured four-wheeler of six new module types around the core, modelled by
+`art/vehicle/build_vehicle.py` in the clean industrial style: a cabin with
+glass and a roll cage, a front ram, mounting markers, a roof turret with twin
+barrels, panel relief and markings as geometry. It is drawn with 96,184
+triangles, the tank 51,832. `CarHandling` drives it like a car: the front
+wheels steer, by less at speed, it cannot turn on the spot, it slides a little
+out of a turn and S brakes, then reverses. `WheelMotion` spins the wheels,
+steers the front ones and rides each on its suspension, moving the meshes only.
+It gets through a run, the workshop included; with no wheels left it stops.
+`tests/test_m2_stage2.gd` and every M1 suite pass, with two expectations of
+`test_stage2c.gd` moved to the fourth key and design. The roof ring is square,
+because the workshop finds a joint by the cell it is placed by. Evidence:
+`projects/scrap-arena/evidence/m2-stage-2.md`.
 
 ### Task 3: Cel shading and light
 

@@ -63,6 +63,12 @@ var view: ModuleView
 ## For a rotating joint: how far it has turned what it carries, in radians,
 ## counter-clockwise seen from above.
 var yaw := 0.0
+## For a wheel: how far it has rolled, as an angle in radians within half a
+## turn either way, growing as it rolls forward. 0 for anything else.
+var spin := 0.0
+## For a wheel: how far it is steered, in radians, positive to the left. 0 for
+## anything else, and for a wheel that does not steer.
+var steer := 0.0
 ## Upgrade level, from 1 to MAX_LEVEL.
 var level := 1
 ## The bonuses it holds now, as SHIELDED, PAIRED and FIRE_CONTROL bits; the

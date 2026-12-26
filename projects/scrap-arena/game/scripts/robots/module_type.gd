@@ -14,6 +14,9 @@ enum Handling {
 	FREE,
 	## Drives forward and back along the hull and turns on the spot (tracks).
 	TRACKS,
+	## Drives like a car (wheels): the front wheels steer, it has momentum and
+	## slides a little, and it cannot turn on the spot (see CarHandling).
+	CAR,
 }
 
 ## Unique key used by robot designs.
@@ -33,6 +36,8 @@ enum Handling {
 ## Faces that cannot attach to a neighbour, in module space. A weapon blocks its
 ## muzzle face.
 @export var blocked_faces: Array[Vector3i] = []
+## A ram, at the front of a vehicle, made to strike what it drives into.
+@export var ram := false
 
 @export_group("Bonuses")
 ## A module linked to this one takes less damage while both give bonuses
@@ -60,6 +65,9 @@ enum Handling {
 @export var acceleration := 40.0
 ## How fast tracks turn the hull, in degrees per second at full mobility.
 @export var turn_rate_degrees := 60.0
+## For a wheel: its radius in metres, from its axle, which runs along x through
+## the middle of its cubes, to the ground under its lowest cube.
+@export var wheel_radius := 0.0
 
 @export_group("Joint")
 ## How fast a rotating joint turns what it carries, in degrees per second.

@@ -300,7 +300,7 @@ func _check_keys_choose_the_design() -> void:
 	var keys := []
 	for action in InputActions.CHOOSE_DESIGN:
 		keys.append((InputMap.action_get_events(action)[0] as InputEventKey).physical_keycode)
-	_expect(keys == [KEY_1, KEY_2, KEY_3], "keys 1, 2 and 3 are bound to the three designs")
+	_expect(keys == [KEY_1, KEY_2, KEY_3, KEY_4], "keys 1 to 4 are bound to the four designs")
 	var arena := await _arena_with(STARTER_DESIGN)
 	current_scene = arena
 	arena.choose_design(2)
@@ -319,7 +319,7 @@ func _check_keys_choose_the_design() -> void:
 		heights[one.player.design.display_name] = one.camera_rig.pivot_height
 		one.free()
 		await _physics_frames(1)
-	_expect(heights == {"Starter": 3.0, "Strider": 6.0, "Tank": 3.0},
+	_expect(heights == {"Starter": 3.0, "Strider": 6.0, "Tank": 3.0, "Vehicle": 3.5},
 		"the camera rises to see over taller robots (%s)" % [heights])
 	Arena.player_design_path = STARTER_DESIGN
 

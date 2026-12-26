@@ -8,12 +8,17 @@ extends RobotBody
 ##   nearer the view, and turns to the view only when the joint cannot reach.
 ## - tracks: forward and back move along the hull, left and right turn it on
 ##   the spot.
+## - wheels: it drives like a car (see CarHandling). W speeds it up, S brakes
+##   it, then backs it up; A and D steer the front wheels, so it turns only
+##   while it moves.
 
 const DESIGN_PATH := "res://data/robots/player_starter.tres"
 
 @export var turn_rate := 8.0
 
 var camera_rig: CameraRig
+var _car := CarHandling.new()
+var _wheel_motion := WheelMotion.new()
 
 
 func _ready() -> void:
@@ -31,6 +36,8 @@ func _physics_process(delta: float) -> void:
 	var view_yaw := camera_rig.yaw if camera_rig else rotation.y
 	if get_handling() == ModuleType.Handling.TRACKS:
 		_drive_tracks(input, delta)
+	elif get_handling() == ModuleType.Handling.CAR:
+		_drive_car(input, delta)
 	else:
 		_drive_free(input, view_yaw, delta)
 	if alive and camera_rig and camera_rig.is_aim_active():
@@ -69,6 +76,20 @@ func _drive_tracks(input: Vector2, delta: float) -> void:
 		var turn := -input.x * deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta
 		rotation.y = wrapf(rotation.y + turn, -PI, PI)
 	drive(-global_basis.z * -input.y, delta)
+
+
+func _drive_car(input: Vector2, delta: float) -> void:
+	if not alive:
+		return
+	var yaw := _car.step(-input.y, -input.x, get_top_speed() * get_mobility(), get_acceleration(),
+		WheelMotion.wheelbase(self), delta)
+	rotation.y = wrapf(rotation.y + yaw, -PI, PI)
+	move_with(_car.velocity(global_basis), delta)
+	# What it hit, or what pushed it, changes how it moves on.
+	var moving := global_basis.inverse() * Vector3(velocity.x, 0.0, velocity.z)
+	_car.forward_speed = -moving.z
+	_car.lateral_speed = moving.x
+	_wheel_motion.update(self, _car.steer_angle, _car.forward_speed, delta)
 
 
 ## Fires every weapon covering the crosshair once, ignoring cooldowns.

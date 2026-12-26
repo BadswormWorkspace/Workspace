@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="PackedScene" path="res://data/models/vehicle/vehicle_turret.glb" id="1_c158v"]
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"vehicle_turret"
+display_name = "Roof turret"
+kind = 4
+cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(0, 0, 3), Vector3i(1, 0, 0), Vector3i(1, 0, 1), Vector3i(1, 0, 2), Vector3i(1, 0, 3), Vector3i(2, 0, 0), Vector3i(2, 0, 1), Vector3i(2, 0, 2), Vector3i(2, 0, 3), Vector3i(3, 0, 0), Vector3i(3, 0, 1), Vector3i(3, 0, 2), Vector3i(3, 0, 3)])
+cube_health = 11.25
+cube_mass = 1.5
+color = Color(0.3, 0.3, 0.33, 1)
+model = ExtResource("1_c158v")

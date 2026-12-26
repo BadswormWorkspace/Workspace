@@ -36,15 +36,24 @@ extends Node
 ##       enemy destroyed, a cannon and an armour plate in the inventory, the
 ##       workshop open and pointing at the top of the armour, where a cannon
 ##       fits; workshop-refused points behind the core, where it does not.
+##   --capture=<absolute path.png> --design=4 --scenario=vehicle-standing|vehicle-cornering|vehicle-drive
+##       The vehicle in the district, the dummy silent and the turret left as
+##       it is. vehicle-standing: standing in the yard, seen from its front
+##       left. vehicle-cornering: driving in from the spawn, then caught part
+##       way through a left turn as it rolls on, seen from its front left by a
+##       camera that keeps to its heading, so the steered front wheel shows.
+##       vehicle-drive, for a clip with --write-movie: a short drive that turns
+##       left, then right, then brakes, followed from its rear left by a camera
+##       that turns after it slowly, so the turns show.
 ##   --enemies
 ##       Bring the enemies into a mode that runs without them: the benches, the
 ##       other captures and the autoplay sessions of the earlier stages. In a
 ##       bench the player's robot is taken off its layer, so enemy shots pass
 ##       through it and the bench is not cut short by a loss; the enemies still
 ##       attack, and the bench projectiles still hit them.
-##   --design=<1|2|3>
-##       Start with that design (starter, strider, tank), as keys 1, 2 and 3
-##       do in the game. Works with or without the modes above.
+##   --design=<1|2|3|4>
+##       Start with that design (starter, strider, tank, vehicle), as keys 1
+##       to 4 do in the game. Works with or without the modes above.
 ##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves|run|run-loss]
 ##       Play a scripted session through the input actions (see Autoplay,
 ##       AutoplayVehicles, AutoplayEnemies, AutoplayWaves and AutoplayRun),
@@ -64,6 +73,14 @@ const BENCH_SPEED := 40.0
 const COLLAPSE_LIMIT_SECONDS := 20.0
 ## The scenarios that need the M1 arena's house or pillar.
 const M1_SCENARIOS: Array[String] = ["pillar", "dummy", "joint", "house", "collapse"]
+## The keys held in the vehicle scenarios, each for a number of physics frames.
+const CORNERING_KEYS := [[[InputActions.MOVE_FORWARD], 50], [[InputActions.MOVE_LEFT], 55]]
+const DRIVE_KEYS := [[[InputActions.MOVE_FORWARD], 60], [[InputActions.MOVE_FORWARD, InputActions.MOVE_LEFT], 75],
+	[[InputActions.MOVE_FORWARD, InputActions.MOVE_RIGHT], 100], [[InputActions.MOVE_BACK], 45], [[], 45]]
+## How fast the camera turns after the vehicle in those scenarios, per second,
+## and from where it looks, as a turn from the vehicle's heading.
+const CORNERING_VIEW := [6.0, deg_to_rad(-125.0)]
+const DRIVE_VIEW := [1.5, deg_to_rad(-40.0)]
 
 var arena: Arena
 var bench_count := 0
@@ -87,7 +104,7 @@ var _most_falling := 0
 var _all_settled_ms := -1.0
 
 
-## The design index given with --design (1 to 3), or 0 when there is none.
+## The design index given with --design (1 to 4), or 0 when there is none.
 static func chosen_design() -> int:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--design="):
@@ -299,6 +316,14 @@ func _run_capture() -> void:
 			await _run_salvage_scenario()
 		"workshop", "workshop-refused":
 			await _run_workshop_scenario(scenario == "workshop-refused")
+		"vehicle-standing":
+			_run_vehicle_standing_scenario()
+		"vehicle-cornering", "vehicle-drive":
+			if scenario == "vehicle-cornering":
+				await _run_vehicle_drive_scenario(CORNERING_KEYS, CORNERING_VIEW)
+			else:
+				await _run_vehicle_drive_scenario(DRIVE_KEYS, DRIVE_VIEW)
+			capture_frames = 0
 		_:
 			arena.teleport_player(arena.layout.player_spawn, deg_to_rad(20.0))
 			arena.camera_rig.pitch = deg_to_rad(-12.0)
@@ -515,6 +540,41 @@ static func _mean(values: PackedFloat64Array) -> float:
 	for value in values:
 		total += value
 	return total / values.size()
+
+
+## The robot standing in the yard, turned a little left, and the camera at its
+## front left looking back at it.
+func _run_vehicle_standing_scenario() -> void:
+	arena.dummy.fire_enabled = false
+	arena.camera_rig.force_aim = false
+	var facing := deg_to_rad(25.0)
+	arena.teleport_player(Vector3(4.0, 0.05, 6.0), facing)
+	arena.camera_rig.yaw = facing - deg_to_rad(140.0)
+	arena.camera_rig.pitch = deg_to_rad(-16.0)
+	arena.camera_rig.spring_arm.spring_length = 9.5
+
+
+## Drives the robot from the spawn with the keys held in turn, the camera
+## turning after its heading as the view says: how fast, and from where. The
+## last keys are still held when it returns.
+func _run_vehicle_drive_scenario(keys: Array, view: Array) -> void:
+	arena.dummy.fire_enabled = false
+	arena.camera_rig.force_aim = false
+	arena.teleport_player(arena.layout.player_spawn, 0.0)
+	arena.camera_rig.yaw = view[1]
+	arena.camera_rig.pitch = deg_to_rad(-15.0)
+	arena.camera_rig.spring_arm.spring_length = 10.5
+	var held: Array = []
+	for step: Array in keys:
+		for action: StringName in held:
+			Input.action_release(action)
+		held = step[0]
+		for action: StringName in held:
+			Input.action_press(action)
+		for i: int in step[1]:
+			await get_tree().physics_frame
+			var follow := 1.0 - exp(-float(view[0]) * get_physics_process_delta_time())
+			arena.camera_rig.yaw = lerp_angle(arena.camera_rig.yaw, arena.player.rotation.y + float(view[1]), follow)
 
 
 ## Destroys the cubes of a dummy's module whose cells match.

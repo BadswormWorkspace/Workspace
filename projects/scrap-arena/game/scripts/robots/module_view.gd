@@ -19,6 +19,11 @@ const TIP_ALONG := 0.4
 
 var mesh: MeshInstance3D
 var colliders: Array[CollisionShape3D] = []
+## How the mesh moves on its own, in robot space after the pose: for a wheel,
+## its spin, steer and suspension travel (see WheelMotion). Only the mesh
+## moves; the colliders stay where the pose puts them. Call place() after
+## setting it.
+var motion := Transform3D.IDENTITY
 
 # Weak, as the module holds its view.
 var _module_ref: WeakRef
@@ -67,12 +72,14 @@ func cube_mesh(cube: RobotModule.Cube) -> Mesh:
 	return box
 
 
-## Where cube_mesh sits in robot space, where the module's joint has turned it.
+## Where cube_mesh sits in robot space, where the module's joint has turned it
+## and its motion has moved it.
 func cube_transform(cube: RobotModule.Cube) -> Transform3D:
 	var center := RobotModule.cell_center(cube.cell)
+	var placed := _module.pose() * motion
 	if has_piece(cube):
-		return _module.pose() * Transform3D(RobotModule.facing_basis(_module.facing), center)
-	return _module.pose() * Transform3D(Basis.IDENTITY, center + cube.box_offset)
+		return placed * Transform3D(RobotModule.facing_basis(_module.facing), center)
+	return placed * Transform3D(Basis.IDENTITY, center + cube.box_offset)
 
 
 ## Sets the colour a cube's material is multiplied by. Pass upload = false
@@ -118,10 +125,11 @@ func rebuild_colliders(parent: Node3D) -> void:
 	place()
 
 
-## Moves the mesh and colliders to where the module's joint has turned them.
+## Moves the mesh and colliders to where the module's joint has turned them,
+## and the mesh on by its motion.
 func place() -> void:
 	var pose := _module.pose()
-	mesh.transform = pose
+	mesh.transform = pose * motion
 	for i in colliders.size():
 		colliders[i].transform = pose * Transform3D(Basis.IDENTITY, _box_centers[i])
 

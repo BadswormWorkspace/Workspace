@@ -11,8 +11,9 @@ const MOVE_RIGHT := &"move_right"
 const FIRE := &"fire"
 const RELEASE_MOUSE := &"release_mouse"
 const RESTART := &"restart"
-## Restart the arena with the first, second or third design.
-const CHOOSE_DESIGN: Array[StringName] = [&"choose_design_1", &"choose_design_2", &"choose_design_3"]
+## Restart the arena with the first, second, third or fourth design.
+const CHOOSE_DESIGN: Array[StringName] = [&"choose_design_1", &"choose_design_2", &"choose_design_3",
+	&"choose_design_4"]
 ## Go on: from a cleared wave to the workshop, from the workshop to the next wave.
 const CONTINUE := &"continue"
 ## Workshop: choose, turn, upgrade and scrap modules.
@@ -34,6 +35,7 @@ static func ensure() -> void:
 	_add_key(CHOOSE_DESIGN[0], KEY_1)
 	_add_key(CHOOSE_DESIGN[1], KEY_2)
 	_add_key(CHOOSE_DESIGN[2], KEY_3)
+	_add_key(CHOOSE_DESIGN[3], KEY_4)
 	_add_key(CONTINUE, KEY_ENTER)
 	_add_key(CONTINUE, KEY_KP_ENTER)
 	_add_key(PREVIOUS_PART, KEY_Q)
