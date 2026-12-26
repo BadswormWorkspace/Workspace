@@ -18,6 +18,20 @@ enum Handling {
 	## slides a little, and it cannot turn on the spot (see CarHandling).
 	CAR,
 }
+## How a joint moves what it carries. The mount defines where pieces connect;
+## the joint defines how they move. Every joint in play is a rotor; the hinge
+## and the plate come from the mount bench (see JointMotor and MountBay).
+enum JointKind {
+	## Turns what it carries about its axis, yaw_limit_degrees each way, or all
+	## the way round at 180 or more.
+	ROTOR,
+	## Turns what it carries about its axis between two end stops,
+	## yaw_limit_degrees each way.
+	HINGE,
+	## A rigid plate: holds what it carries in position and orientation. It
+	## never turns.
+	PLATE,
+}
 
 ## Unique key used by robot designs.
 @export var id: StringName
@@ -38,6 +52,10 @@ enum Handling {
 @export var blocked_faces: Array[Vector3i] = []
 ## A ram, at the front of a vehicle, made to strike what it drives into.
 @export var ram := false
+## A brace: a rigid link that may join a module on a joint to one that is not,
+## bridging the joint, which then can no longer move (see RobotGraph). No
+## module in play is one; the mount bench has one.
+@export var braces := false
 
 @export_group("Bonuses")
 ## A module linked to this one takes less damage while both give bonuses
@@ -79,9 +97,26 @@ enum Handling {
 @export_group("Joint")
 ## How fast a rotating joint turns what it carries, in degrees per second.
 @export var joint_turn_rate_degrees := 90.0
-## How far it turns each way from where the design points it. 180 or more
-## turns all the way round.
+## How far it turns each way, about its axis, from where the design points it.
+## 180 or more turns a rotor all the way round.
 @export var yaw_limit_degrees := 180.0
+@export var joint_kind: JointKind = JointKind.ROTOR
+## The axis it turns about, in module space, through the middle of its cubes.
+## Zero means vertical in robot space whichever way the module faces, as for
+## every joint in play.
+@export var joint_axis := Vector3i.ZERO
+## Its simplified motor (see JointMotor). Every joint in play has none and
+## turns at joint_turn_rate_degrees, with no inertia (see RobotBody).
+## The most torque it applies either way, in newton metres.
+@export var motor_torque := 0.0
+## Torque per radian between where it is and its target.
+@export var motor_stiffness := 0.0
+## Torque per radian per second of its speed that it brakes with, within its
+## most torque.
+@export var motor_damping := 0.0
+## Friction in its bearing, as torque per radian per second, on top of the
+## motor's.
+@export var bearing_friction := 0.0
 
 @export_group("Weapon")
 ## The cube that shots leave from, in module space.

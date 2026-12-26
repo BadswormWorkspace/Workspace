@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ModuleType" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/module_type.gd" id="1_module"]
+
+[resource]
+script = ExtResource("1_module")
+id = &"bench_rotor"
+display_name = "Rotor"
+kind = 4
+cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(1, 0, 0), Vector3i(0, 0, 1), Vector3i(1, 0, 1)])
+cube_health = 11.25
+cube_mass = 1.5
+color = Color(0.89, 0.576, 0.322, 1)
+motor_torque = 100.0
+motor_stiffness = 300.0
+motor_damping = 80.0
+bearing_friction = 1.0

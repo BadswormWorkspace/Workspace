@@ -62,9 +62,12 @@ var cooldown := 0.0
 var mount: RobotModule
 ## Its mesh and colliders while it is part of a robot.
 var view: ModuleView
-## For a rotating joint: how far it has turned what it carries, in radians,
-## counter-clockwise seen from above.
+## For a joint: how far it has turned what it carries about its axis, in
+## radians; for a rotor about the vertical, counter-clockwise seen from above.
 var yaw := 0.0
+## For a joint its motor drives (see JointMotor): how fast it turns, in
+## radians per second, positive as yaw grows. 0 for anything else.
+var joint_speed := 0.0
 ## For a wheel: how far it has rolled, as an angle in radians within half a
 ## turn either way, growing as it rolls forward. 0 for anything else.
 var spin := 0.0
@@ -194,12 +197,20 @@ func pose() -> Transform3D:
 	return mount.joint_transform() if mount else Transform3D.IDENTITY
 
 
-## For a rotating joint: the turn it applies to what it carries, about the
-## vertical axis through the middle of the joint.
+## For a joint: the turn it applies to what it carries, about its axis through
+## the middle of the joint.
 func joint_transform() -> Transform3D:
 	var pivot := footprint_center()
-	var turn := Basis(Vector3.UP, yaw)
+	var turn := Basis(joint_axis(), yaw)
 	return Transform3D(turn, pivot - turn * pivot)
+
+
+## For a joint: the axis it turns about, in robot space. Vertical, unless its
+## type names an axis, which then turns with the module's facing.
+func joint_axis() -> Vector3:
+	if type.joint_axis == Vector3i.ZERO:
+		return Vector3.UP
+	return (facing_basis(facing) * Vector3(type.joint_axis)).normalized()
 
 
 ## The middle of the box around every cell the module was built with, in robot

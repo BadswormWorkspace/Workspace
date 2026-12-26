@@ -7,9 +7,10 @@ extends CharacterBody3D
 ## follows its cubes left (see RobotModule). A destroyed module's remaining
 ## cubes fall as scrap, and every module no longer linked to the core comes off
 ## as Debris. Losing the core destroys the robot. Modules mounted on a rotating
-## joint turn with it (see aim_joints_at). The locomotion modules set the top
-## speed, the acceleration and how the robot steers. Subclasses decide how the
-## robot drives and aims.
+## joint turn with it (see aim_joints_at). A joint can also give way without
+## being destroyed (see give_way), which only the mount bench does. The
+## locomotion modules set the top speed, the acceleration and how the robot
+## steers. Subclasses decide how the robot drives and aims.
 
 signal module_state_changed(module: RobotModule, state: RobotModule.State)
 signal module_destroyed(module: RobotModule)
@@ -50,6 +51,8 @@ var _top_speed := 9.0
 var _acceleration := 40.0
 var _handling := ModuleType.Handling.FREE
 var _hull_turn_rate_degrees := 60.0
+# The joints that have given way, in no order. None in play.
+var _given_way: Array[RobotModule] = []
 
 
 ## A robot must appear where nothing overlaps it: a loose body caught inside
@@ -215,6 +218,7 @@ func find_module_at(cell: Vector3i) -> RobotModule:
 
 func _forget(module: RobotModule) -> void:
 	_modules.erase(module)
+	_given_way.erase(module)
 	for cell in module.footprint:
 		if _module_at_cell.get(cell) == module:
 			_module_at_cell.erase(cell)
@@ -360,11 +364,16 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 
 
 ## Turns every rotating joint a step towards a world point, at its turn rate
-## (halved while damaged) and within its limits.
+## (halved while damaged) and within its limits. Only rotors about the
+## vertical aim; a hinge or a plate, and a joint that has given way, stay
+## where they are. JointMotor drives the mount bench's joints instead.
 func aim_joints_at(point: Vector3, delta: float) -> void:
 	if not alive:
 		return
 	for joint in get_joints():
+		if joint.type.joint_kind != ModuleType.JointKind.ROTOR or joint.type.joint_axis != Vector3i.ZERO \
+				or _given_way.has(joint):
+			continue
 		var to_point := global_basis.inverse() * (point - to_global(joint.footprint_center()))
 		if Vector2(to_point.x, to_point.z).length_squared() < 0.01:
 			continue
@@ -484,11 +493,46 @@ func _destroy_module(module: RobotModule) -> void:
 	_update_function()
 
 
+## Breaks a joint's hold on what it carries, as when a mount gives way: the
+## joint stays on its carrier, and every module left with no path to the core
+## comes off as Debris. A module that a brace links to the core keeps that
+## path and stays. Returns false for a module that is not a joint of this
+## robot, or one that has given way already.
+func give_way(joint: RobotModule) -> bool:
+	if not alive or not _modules.has(joint) or not joint.type.is_joint() or _given_way.has(joint):
+		return false
+	_given_way.append(joint)
+	joint.joint_speed = 0.0
+	for group: Array[RobotModule] in _loose_groups():
+		_detach_modules(group)
+	_update_function()
+	return true
+
+
+func has_given_way(joint: RobotModule) -> bool:
+	return _given_way.has(joint)
+
+
+## True when a joint cannot move: a rigid plate, or a joint whose load a brace
+## links back to its own side (see RobotGraph.is_bridged).
+func is_joint_locked(joint: RobotModule) -> bool:
+	if joint.type.joint_kind == ModuleType.JointKind.PLATE:
+		return true
+	return RobotGraph.is_bridged(_modules, _modules.find(joint), _given_way_indices())
+
+
+func _given_way_indices() -> PackedInt32Array:
+	var indices := PackedInt32Array()
+	for joint in _given_way:
+		indices.append(_modules.find(joint))
+	return indices
+
+
 ## The groups of modules with no link to the core.
 func _loose_groups() -> Array[Array]:
 	var core_index := _modules.find(_core)
 	var loose: Array[Array] = []
-	for group in RobotGraph.components(_modules):
+	for group in RobotGraph.components(_modules, _given_way_indices()):
 		if core_index < 0 or not group.has(core_index):
 			loose.append(_modules_at(group))
 	return loose
@@ -557,12 +601,13 @@ func _destroy() -> void:
 	alive = false
 	# Read every group before detaching: detaching changes the indices.
 	var groups: Array[Array] = []
-	for group in RobotGraph.components(_modules):
+	for group in RobotGraph.components(_modules, _given_way_indices()):
 		groups.append(_modules_at(group))
 	for group: Array[RobotModule] in groups:
 		_detach_modules(group)
 	_modules.clear()
 	_module_at_cell.clear()
+	_given_way.clear()
 	_mobility = 0.0
 	collision_layer = 0
 	velocity = Vector3.ZERO
