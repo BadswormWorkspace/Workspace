@@ -7,9 +7,9 @@ between fights fun?
 
 **Status:** stages 0, 1 and 2 done. Stages 2b (modules made of several cubes),
 2c (a robot and a tank), 2d (smaller cubes and a detailed tank), 3 (a
-collapsing building), 4 (enemies) and 5 (salvage and the workshop) are built
-and wait for the owner's play test; stage 6 follows once the owner gives the
-go-ahead.
+collapsing building), 4 (enemies), 5 (salvage and the workshop) and 6 (the
+complete run) are built and wait for the owner's play test; stage 7, the
+review, comes next.
 
 **Exists:** the game specification (`projects/scrap-arena/README.md`), this
 card, Godot 4.8 installed on the development machine, and a project in
@@ -18,10 +18,11 @@ built from modules of several cubes with a target dummy (stages 2 and 2b), and
 three designs to drive: the starter, a humanoid robot and a tank (stage 2c),
 0.5 m cubes and a detailed tank (stage 2d), a house that collapses on the
 dummy (stage 3), three enemy types with telegraphed attacks and a marker
-for threats out of view (stage 4), and waves, salvage collected by driving
-over it and a workshop with upgrades and bonus rules (stage 5).
-**Missing:** the complete run: a wave with a larger enemy, the win and an end
-screen.
+for threats out of view (stage 4), waves, salvage collected by driving
+over it and a workshop with upgrades and bonus rules (stage 5), and a run that
+ends in a final wave against the Warlord, with a win, a loss and an end screen
+(stage 6).
+**Missing:** the review (stage 7) and the owner's play tests.
 
 ## Stages
 
@@ -252,6 +253,20 @@ Added at the owner's request (specification, decision log).
   enemy. Destroying the larger enemy wins; losing the core loses. An end screen
   offers a restart.
 - **Check:** played runs reach both a win and a loss.
+- **Result:** built. A run is wave 1, the workshop, then a final wave of the
+  Warlord and a gunner; the workshop names the final wave and a label shows
+  the Warlord's core. The Warlord is a rust-red strider of 15 modules, nearly
+  twice the volume of the siege tank, around a new heavy core that holds 800
+  against the others' 80. Destroying its core wins; losing the player's core
+  loses. The end screen shows how the run ended and what it came to, the game
+  stops 2 s later, and Enter, R or the Play again button start a new run. In
+  the agent's sessions two runs were won, destroying the Warlord in 9 s and
+  13 s of the final wave. One run was lost in wave 1 in play, and one in the
+  final wave with the robot scripted to stop fighting back. The sessions also
+  found a robot being flung 20 m by one it stood on, now fixed. The new
+  checks pass, and so do those of the earlier stages. Captures and the
+  sessions are in `projects/scrap-arena/evidence/stage-6.md`. **Owner play
+  test pending.**
 
 ### 7. Review
 

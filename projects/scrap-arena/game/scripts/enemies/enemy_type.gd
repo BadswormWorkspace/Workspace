@@ -20,6 +20,8 @@ enum Telegraph {
 @export var design: RobotDesign
 ## Replaces the design's tint, to tell enemies from the player's robots.
 @export var tint := Color(1, 1, 1)
+## The enemy of the final wave: destroying it wins the run.
+@export var leader := false
 
 @export_group("Movement")
 @export var movement: Movement = Movement.KEEP_DISTANCE

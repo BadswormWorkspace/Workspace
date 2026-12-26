@@ -55,7 +55,12 @@ var _hull_turn_rate_degrees := 60.0
 ## A robot must appear where nothing overlaps it: a loose body caught inside
 ## it is pushed up by its lower cubes while it steps out of that body, and the
 ## two climb together without end. Arena._has_room_for_dummy checks the room.
+##
+## Only the world and loose pieces carry a robot that stands on them. A robot
+## standing on another robot is not carried along by it: otherwise one that
+## ends up on top of another rides it, and is flung with it when it is moved.
 func _ready() -> void:
+	platform_floor_layers = Layers.WORLD | Layers.PROPS
 	if design:
 		build(design)
 
@@ -111,6 +116,20 @@ func build(robot_design: RobotDesign) -> void:
 
 func get_modules() -> Array[RobotModule]:
 	return _modules.duplicate()
+
+
+## Health left in the core's cubes.
+func core_health() -> float:
+	var health := 0.0
+	if _core:
+		for cube in _core.cubes:
+			health += cube.health
+	return health
+
+
+## Health the core's cubes hold when whole, at its level.
+func core_max_health() -> float:
+	return _core.max_cube_health() * _core.type.cubes.size() if _core else 0.0
 
 
 func get_core() -> RobotModule:

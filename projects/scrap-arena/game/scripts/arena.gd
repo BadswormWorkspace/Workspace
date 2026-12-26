@@ -6,10 +6,12 @@ extends Node3D
 ## player robot, a target dummy robot standing under the house, the enemies,
 ## the third-person camera and the HUD. Built in code while it is a graybox.
 ##
-## With enemies the arena runs in waves. A wave brings one enemy of each type
-## and ends when all are destroyed; then the player collects what is left and
-## presses Enter for the workshop, where the robot is repaired and edited (see
-## Workshop), and Enter again brings the next wave. Modules that come off the
+## With enemies the arena runs a run of waves. A wave brings one enemy of each
+## type it lists and ends when all are destroyed; then the player collects what
+## is left and presses Enter for the workshop, where the robot is repaired and
+## edited (see Workshop), and Enter again brings the next wave. The final wave
+## brings the leader: destroying it wins the run, and losing the core loses it.
+## Either way an end screen offers to play again. Modules that come off the
 ## enemies or the player's robot, and the scrap of destroyed modules, are
 ## salvage: driving close to it collects it into the inventory.
 
@@ -26,13 +28,19 @@ const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 ## centred on DUMMY_SPAWN, so the dummy stands under its floor.
 const HOUSE_ORIGIN := Vector3(7.0, 0.0, -25.0)
 const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
-## The enemy types, one enemy of each, and where each first appears. The walker
-## and the siege tank start behind the player, who faces -Z.
-const ENEMY_TYPES: Array[String] = [
+## The waves of a run, as the enemy types each brings, one enemy of each. The
+## final wave brings the leader, the Warlord, with a gunner.
+const WAVE_1: Array[String] = [
 	"res://data/enemies/gunner.tres",
 	"res://data/enemies/walker.tres",
 	"res://data/enemies/siege_tank.tres",
 ]
+const FINAL_WAVE: Array[String] = [
+	"res://data/enemies/warlord.tres",
+	"res://data/enemies/gunner.tres",
+]
+## Where the enemy in each place of a wave first appears. In wave 1 the walker
+## and the siege tank start behind the player, who faces -Z.
 const ENEMY_SPAWNS: Array[Vector3] = [
 	Vector3(-20.0, 0.05, -6.0), Vector3(-22.0, 0.05, 20.0), Vector3(20.0, 0.05, 20.0),
 ]
@@ -64,9 +72,9 @@ const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/tank.tres",
 ]
 const DUMMY_RESPAWN_SECONDS := 3.0
-## After the player's core is destroyed, the pieces fall for this long before
-## the game stops.
-const LOSS_PAUSE_SECONDS := 2.0
+## Once the run is won or lost, the pieces fall for this long before the game
+## stops.
+const END_PAUSE_SECONDS := 2.0
 ## Room a dummy needs, around its origin and above the floor, at any heading:
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
 const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
@@ -87,15 +95,27 @@ var dummy: DummyRobot
 ## Whether this arena brings enemies. With them the dummy stands as a target
 ## and does not fire.
 var enemies_on := false
-## The current enemy of each type, alive or not, in the order of ENEMY_TYPES.
+## The current enemy of each type of the wave, alive or not, in the order of
+## wave_types().
 var enemies: Array[EnemyRobot] = []
+## The leader of the final wave while it is in the arena.
+var leader: EnemyRobot
 var threat_indicator: ThreatIndicator
 ## The projectile system of each enemy type, by type id.
 var enemy_projectiles_by_type := {}
 
-enum Phase { FIGHT, CLEARED, WORKSHOP }
+enum Phase { FIGHT, CLEARED, WORKSHOP, OVER }
 var phase := Phase.FIGHT
 var wave := 1
+## The waves of the run, in order; the last is brought again once reached. The
+## checks of stage 5 run wave 1 over and over.
+static var run_waves: Array = [WAVE_1, FINAL_WAVE]
+## What the run came to, for the end screen.
+var waves_cleared := 0
+var enemies_destroyed := 0
+var modules_collected := 0
+## Seconds in the arena, not counting the workshop.
+var run_seconds := 0.0
 var inventory := Inventory.new()
 ## Debris that can be collected.
 var salvage: Array[Debris] = []
@@ -119,17 +139,23 @@ var house: Building
 var dev_options: DevRunOptions
 ## True once the player's core is destroyed.
 var lost := false
+## True once the leader is destroyed.
+var won := false
+var end_screen: EndScreen
 var _status: Label
-var _loss_message: Label
+var _leader_label: Label
 
 
-## R and the design keys, which also work while the game is stopped after a loss.
+## R and the design keys, and Enter once the run is over, which also work
+## while the game is stopped at the end.
 class RestartKeys extends Node:
 	var arena: Arena
 
 	func _unhandled_input(event: InputEvent) -> void:
-		if event.is_action_pressed(InputActions.RESTART):
+		if event.is_action_pressed(InputActions.RESTART) or (arena.is_over() and event.is_action_pressed(InputActions.CONTINUE)):
+			get_viewport().set_input_as_handled()
 			arena.restart()
+			return
 		for i in InputActions.CHOOSE_DESIGN.size():
 			if event.is_action_pressed(InputActions.CHOOSE_DESIGN[i]):
 				arena.choose_design(i)
@@ -180,6 +206,9 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_message_left -= delta
 	_message.visible = _message_left > 0.0
+	if not is_over() and phase != Phase.WORKSHOP:
+		run_seconds += delta
+	_update_leader_label()
 	if player == null:
 		_status.text = ""
 		return
@@ -189,7 +218,8 @@ func _process(delta: float) -> void:
 	else:
 		text += "   |   Dummy destroyed, a new one is coming"
 	if enemies_on:
-		text += "   |   Wave %d: enemies %d/%d" % [wave, get_enemies().size(), enemies.size()]
+		var wave_name := "Final wave" if is_final_wave() else "Wave %d" % wave
+		text += "   |   %s: enemies %d/%d" % [wave_name, get_enemies().size(), enemies.size()]
 		var bonus_counts := {}
 		for module in player.get_modules():
 			for bonus_name in BonusRules.names(module):
@@ -234,18 +264,54 @@ func choose_design(index: int) -> void:
 	restart()
 
 
-## The player's core is gone: say so, free the mouse, let the pieces fall, then
-## stop the game until a restart.
+## True once the run is won or lost.
+func is_over() -> bool:
+	return won or lost
+
+
+## The player's core is gone: the run is lost, unless it was already won.
 func _on_player_destroyed() -> void:
+	if won:
+		return
 	lost = true
-	_loss_message.visible = true
+	_end_run()
+
+
+## The leader is gone: the run is won. The other enemies stop where they are.
+func _win() -> void:
+	if is_over():
+		return
+	won = true
+	waves_cleared += 1
+	for enemy in get_enemies():
+		enemy.target = null
+	_end_run()
+
+
+## Shows the end screen in place of the fight's HUD and the salvage markers,
+## frees the mouse, lets the pieces fall, then stops the game until a restart.
+func _end_run() -> void:
+	phase = Phase.OVER
+	_set_fight_hud(false)
+	for child in get_children():
+		if child is SalvageMarker:
+			child.queue_free()
+	var lines := PackedStringArray()
+	if enemies_on:
+		lines.append("Waves cleared %d of %d   |   Enemies destroyed %d" % [waves_cleared, run_waves.size(), enemies_destroyed])
+		lines.append("Modules collected %d   |   Time in the arena %d:%02d" % [modules_collected, int(run_seconds) / 60, int(run_seconds) % 60])
+	if won:
+		var leader_name := String(leader.enemy_type.display_name) if leader else "leader"
+		end_screen.show_result(true, "Victory", "The %s is destroyed" % leader_name, lines)
+	else:
+		end_screen.show_result(false, "Defeat", "Your robot is destroyed" + (" in wave %d" % wave if enemies_on else ""), lines)
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().create_timer(LOSS_PAUSE_SECONDS).timeout.connect(_stop_after_loss)
+	get_tree().create_timer(END_PAUSE_SECONDS).timeout.connect(_stop_at_end)
 
 
-func _stop_after_loss() -> void:
-	if is_inside_tree() and lost:
+func _stop_at_end() -> void:
+	if is_inside_tree() and is_over():
 		get_tree().paused = true
 
 
@@ -290,6 +356,13 @@ func stage_enemy(enemy: EnemyRobot, behind := false) -> void:
 	enemy.attack_after(1.0)
 
 
+## Brings a wave of the run at once, in place of the current one. Used by
+## checks and captures.
+func jump_to_wave(wave_number: int) -> void:
+	wave = wave_number
+	_start_wave()
+
+
 ## Moves the player without interpolating from the old position.
 func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.global_position = to
@@ -329,11 +402,41 @@ func _start_wave() -> void:
 		if enemy and is_instance_valid(enemy):
 			enemy.queue_free()
 	enemies.clear()
-	for i in ENEMY_TYPES.size():
+	leader = null
+	for i in wave_types().size():
 		enemies.append(null)
 		_spawn_enemy_when_free(i)
 	_banner.visible = false
-	show_message("Wave %d" % wave)
+	var leader_type := _leader_type(wave)
+	if leader_type:
+		show_message("Final wave: destroy the %s" % leader_type.display_name)
+	else:
+		show_message("Wave %d" % wave)
+
+
+## The enemy types of the current wave.
+func wave_types() -> Array[String]:
+	return _types_of(wave)
+
+
+func _types_of(wave_number: int) -> Array[String]:
+	var types: Array[String] = []
+	types.assign(run_waves[clampi(wave_number, 1, run_waves.size()) - 1])
+	return types
+
+
+## True when the current wave brings the leader.
+func is_final_wave() -> bool:
+	return _leader_type(wave) != null
+
+
+## The leader a wave brings, or null.
+func _leader_type(wave_number: int) -> EnemyType:
+	for path in _types_of(wave_number):
+		var type: EnemyType = load(path)
+		if type.leader:
+			return type
+	return null
 
 
 ## Spawns an enemy as soon as there is a free spot for it, looking again every
@@ -376,6 +479,9 @@ func open_workshop() -> void:
 	salvage.clear()
 	workshop = Workshop.new(robot_design, inventory, at)
 	workshop.next_wave = wave + 1
+	var next_leader := _leader_type(wave + 1)
+	if next_leader:
+		workshop.next_leader = next_leader.display_name
 	if left_behind > 0:
 		workshop.last_message = "%d piece%s of salvage left on the floor %s lost" % [
 			left_behind, "" if left_behind == 1 else "s", "was" if left_behind == 1 else "were"]
@@ -414,7 +520,7 @@ func _watch_for_salvage(robot: RobotBody) -> void:
 
 
 func _add_salvage(debris: Debris) -> void:
-	if debris.module_types.is_empty() and debris.scrap_cubes <= 0:
+	if is_over() or (debris.module_types.is_empty() and debris.scrap_cubes <= 0):
 		return
 	debris.salvage = true
 	salvage.append(debris)
@@ -428,6 +534,7 @@ func _collect(debris: Debris) -> void:
 	for i in debris.module_types.size():
 		var level: int = debris.module_levels[i] if i < debris.module_levels.size() else 1
 		inventory.add(debris.module_types[i].id, level)
+		modules_collected += 1
 		names.append(debris.module_types[i].display_name)
 	inventory.scrap += debris.scrap_cubes
 	if debris.scrap_cubes > 0:
@@ -454,7 +561,7 @@ func get_enemies() -> Array[EnemyRobot]:
 
 ## A new enemy of a type at a spot, facing the player.
 func _spawn_enemy(index: int, at: Vector3) -> void:
-	var type: EnemyType = load(ENEMY_TYPES[index])
+	var type: EnemyType = load(wave_types()[index])
 	var enemy := EnemyRobot.new()
 	enemy.name = String(type.display_name).replace(" ", "")
 	enemy.enemy_type = type
@@ -468,6 +575,8 @@ func _spawn_enemy(index: int, at: Vector3) -> void:
 	enemy.destroyed.connect(_on_enemy_destroyed.bind(index, enemy))
 	_watch_for_salvage(enemy)
 	enemies[index] = enemy
+	if type.leader:
+		leader = enemy
 	add_child(enemy)
 
 
@@ -491,10 +600,18 @@ func _projectiles_for(type: EnemyType) -> ProjectileSystem:
 
 
 ## A destroyed enemy is gone for the wave; once all are, the wave is cleared.
+## The leader's end wins the run.
 func _on_enemy_destroyed(_index: int, old: EnemyRobot) -> void:
 	old.queue_free()
+	if is_over():
+		return
+	enemies_destroyed += 1
+	if old.enemy_type.leader:
+		_win()
+		return
 	if phase == Phase.FIGHT and get_enemies().is_empty() and _pending_enemies == 0:
 		phase = Phase.CLEARED
+		waves_cleared += 1
 		_banner.text = "Wave %d cleared\nCollect the salvage, then press Enter for the workshop" % wave
 		_banner.visible = true
 
@@ -502,7 +619,7 @@ func _on_enemy_destroyed(_index: int, old: EnemyRobot) -> void:
 ## The first spot with room for an enemy type: near where it first appears,
 ## then near where the other types do. Null when every one is taken.
 func _free_enemy_spot(index: int) -> Variant:
-	var type: EnemyType = load(ENEMY_TYPES[index])
+	var type: EnemyType = load(wave_types()[index])
 	var room := _room_for(type.design)
 	for i in ENEMY_SPAWNS.size():
 		var spawn: Vector3 = ENEMY_SPAWNS[(index + i) % ENEMY_SPAWNS.size()]
@@ -671,18 +788,12 @@ func _build_hud() -> void:
 	_status.position = Vector2(16.0, 38.0)
 	_status.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
 	hud.add_child(_status)
-	_loss_message = Label.new()
-	_loss_message.name = "LossMessage"
-	_loss_message.text = "Your robot is destroyed\nR to restart, 1 2 3 to choose a robot"
-	_loss_message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	_loss_message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_loss_message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_loss_message.add_theme_font_size_override("font_size", 40)
-	_loss_message.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4))
-	_loss_message.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
-	_loss_message.add_theme_constant_override("outline_size", 8)
-	_loss_message.visible = false
-	hud.add_child(_loss_message)
+	_leader_label = _centred_label(26, Color(1.0, 1.0, 1.0))
+	_leader_label.name = "LeaderLabel"
+	_leader_label.offset_top = 100.0
+	_leader_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_leader_label.visible = false
+	hud.add_child(_leader_label)
 	_banner = _centred_label(30, Color(0.55, 1.0, 0.65))
 	_banner.name = "WaveBanner"
 	_banner.offset_top = 120.0
@@ -695,6 +806,19 @@ func _build_hud() -> void:
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_message.visible = false
 	hud.add_child(_message)
+	end_screen = EndScreen.new()
+	end_screen.restart_requested.connect(restart)
+	hud.add_child(end_screen)
+
+
+## The leader's name, core and weapons at the top of the screen while it fights.
+func _update_leader_label() -> void:
+	var shown := leader != null and is_instance_valid(leader) and leader.alive and phase == Phase.FIGHT
+	_leader_label.visible = shown
+	if shown:
+		_leader_label.text = "%s   |   Core %d/%d   |   Weapons %d" % [String(leader.enemy_type.display_name).to_upper(),
+			ceili(leader.core_health()), roundi(leader.core_max_health()), leader.get_weapons().size()]
+		_leader_label.add_theme_color_override("font_color", leader.enemy_type.color)
 
 
 static func _centred_label(font_size: int, color: Color) -> Label:

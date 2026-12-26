@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="RobotDesign" format=3]
+
+[ext_resource type="Script" path="res://scripts/robots/robot_design.gd" id="1_design"]
+
+[resource]
+script = ExtResource("1_design")
+display_name = "Warlord"
+modules = Array[Dictionary]([
+{"type": &"strider_leg", "cell": Vector3i(-5, 0, -1), "facing": Vector3i(0, 0, -1), "level": 2},
+{"type": &"strider_leg", "cell": Vector3i(3, 0, -1), "facing": Vector3i(0, 0, -1), "level": 2},
+{"type": &"frame", "cell": Vector3i(-5, 6, -1), "facing": Vector3i(0, 0, -1), "level": 3},
+{"type": &"frame", "cell": Vector3i(3, 6, -1), "facing": Vector3i(0, 0, -1), "level": 3},
+{"type": &"heavy_core", "cell": Vector3i(0, 6, 0), "facing": Vector3i(0, 0, -1), "level": 2},
+{"type": &"frame", "cell": Vector3i(0, 6, -4), "facing": Vector3i(1, 0, 0), "level": 3},
+{"type": &"frame", "cell": Vector3i(0, 6, 2), "facing": Vector3i(1, 0, 0), "level": 3},
+{"type": &"armor", "cell": Vector3i(-1, 2, -1), "facing": Vector3i(0, 0, -1), "level": 2},
+{"type": &"waist", "cell": Vector3i(-1, 8, -1), "facing": Vector3i(0, 0, -1), "level": 3},
+{"type": &"torso", "cell": Vector3i(-1, 10, -1), "facing": Vector3i(0, 0, -1), "mount": Vector3i(-1, 8, -1), "level": 2},
+{"type": &"head", "cell": Vector3i(-1, 12, -2), "facing": Vector3i(0, 0, -1), "mount": Vector3i(-1, 8, -1)},
+{"type": &"heavy_cannon", "cell": Vector3i(-3, 8, -5), "facing": Vector3i(0, 0, -1), "mount": Vector3i(-1, 8, -1)},
+{"type": &"armor", "cell": Vector3i(-5, 10, -3), "facing": Vector3i(0, 0, -1), "mount": Vector3i(-1, 8, -1), "level": 2},
+{"type": &"cannon", "cell": Vector3i(3, 10, -1), "facing": Vector3i(0, 0, -1), "mount": Vector3i(-1, 8, -1)},
+{"type": &"cannon", "cell": Vector3i(3, 12, -1), "facing": Vector3i(0, 0, -1), "mount": Vector3i(-1, 8, -1)}
+])

@@ -331,7 +331,8 @@ func _check_losing_stops_the_game() -> void:
 	arena.dummy.fire_enabled = true
 	await _physics_frames(60)
 	var shots_alive := arena.dummy.shots_fired
-	var message: Label = arena.get_node("HUD/LossMessage")
+	# Stage 6 replaced the loss message with the end screen.
+	var message: EndScreen = arena.end_screen
 	var hidden_before := not message.visible
 	arena.player.destroy_module(arena.player.get_core())
 	var shots_at_loss := arena.dummy.shots_fired
@@ -342,9 +343,9 @@ func _check_losing_stops_the_game() -> void:
 		"once the player's core is destroyed the dummy stops firing (%d shots in 1 s before, %d in 2.3 s after)" % [
 			shots_alive, arena.dummy.shots_fired - shots_at_loss])
 	_expect(hidden_before and message.visible and arena.lost,
-		"a message in the middle of the screen says so (%s)" % message.text.replace("\n", " / "))
+		"a message in the middle of the screen says so (%s / %s)" % [message.title.text, message.reason.text])
 	_expect(running_after_one_second and paused,
-		"the pieces fall for %.0f s, then the game stops" % Arena.LOSS_PAUSE_SECONDS)
+		"the pieces fall for %.0f s, then the game stops" % Arena.END_PAUSE_SECONDS)
 	var press := InputEventAction.new()
 	press.action = InputActions.RESTART
 	press.pressed = true

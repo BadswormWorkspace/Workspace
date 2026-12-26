@@ -16,10 +16,14 @@ extends Node
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
 ##       two front pillars of the house's left bay break first.
-##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-walker|enemy-tank|threat-behind
+##   --capture=<absolute path.png> --scenario=enemy-gunner|enemy-walker|enemy-tank|enemy-warlord|threat-behind
 ##       One enemy alone, the others removed and the dummy silent: in front of
 ##       the robot at its range, or behind it for threat-behind. The capture is
-##       taken as soon as the enemy's telegraph locks its aim.
+##       taken as soon as the enemy's telegraph locks its aim. For the warlord
+##       the arena first jumps to the final wave.
+##   --capture=<absolute path.png> --scenario=victory|defeat
+##       The end screen: victory in the final wave once the warlord's core is
+##       destroyed, defeat in wave 1 once the robot's core is.
 ##   --capture=<absolute path.png> --scenario=salvage|workshop|workshop-refused
 ##       salvage: the gunner alone in front of the robot loses a cannon, then
 ##       its core, and its pieces lie marked on the floor. workshop: every
@@ -35,10 +39,11 @@ extends Node
 ##   --design=<1|2|3>
 ##       Start with that design (starter, strider, tank), as keys 1, 2 and 3
 ##       do in the game. Works with or without the modes above.
-##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves]
+##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves|run|run-loss]
 ##       Play a scripted session through the input actions (see Autoplay,
-##       AutoplayVehicles, AutoplayEnemies and AutoplayWaves), printing a log
-##       and saving captures in the folder, then quit.
+##       AutoplayVehicles, AutoplayEnemies, AutoplayWaves and AutoplayRun),
+##       printing a log and saving captures in the folder, then quit. run plays
+##       a whole run; run-loss stops fighting back in the final wave.
 ##
 ## The mouse is not captured in these modes.
 
@@ -118,8 +123,8 @@ static func from_command_line() -> DevRunOptions:
 ## Whether the arena brings its enemies: only for the modes about them, so the
 ## earlier modes measure and show what they always did.
 func wants_enemies() -> bool:
-	return enemies_flag or autoplay_session in ["enemies", "waves"] or (not capture_path.is_empty()
-		and (scenario.begins_with("enemy-") or scenario in ["threat-behind", "salvage", "workshop", "workshop-refused"]))
+	return enemies_flag or autoplay_session in ["enemies", "waves", "run", "run-loss"] or (not capture_path.is_empty()
+		and (scenario.begins_with("enemy-") or scenario in ["threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat"]))
 
 
 func _ready() -> void:
@@ -144,6 +149,10 @@ func _ready() -> void:
 				autoplay = AutoplayEnemies.new()
 			"waves":
 				autoplay = AutoplayWaves.new()
+			"run", "run-loss":
+				var run := AutoplayRun.new()
+				run.lose = autoplay_session == "run-loss"
+				autoplay = run
 			_:
 				autoplay = Autoplay.new()
 		autoplay.name = "Autoplay"
@@ -257,9 +266,11 @@ func _run_capture() -> void:
 			await _run_joint_scenario()
 		"house", "collapse":
 			await _run_house_scenario(scenario == "collapse")
-		"enemy-gunner", "enemy-walker", "enemy-tank", "threat-behind":
+		"enemy-gunner", "enemy-walker", "enemy-tank", "enemy-warlord", "threat-behind":
 			await _run_enemy_scenario()
 			capture_frames = 0
+		"victory", "defeat":
+			await _run_end_scenario(scenario == "victory")
 		"salvage":
 			await _run_salvage_scenario()
 		"workshop", "workshop-refused":
@@ -317,7 +328,9 @@ func _run_dummy_scenario() -> void:
 ## locked, with a glow caught in a bright flash.
 func _run_enemy_scenario() -> void:
 	arena.dummy.fire_enabled = false
-	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank"}.get(scenario, &"gunner")
+	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank", "enemy-warlord": &"warlord"}.get(scenario, &"gunner")
+	if wanted == &"warlord":
+		arena.jump_to_wave(Arena.run_waves.size())
 	var chosen := arena.keep_only_enemy(wanted)
 	var behind := scenario == "threat-behind"
 	arena.stage_enemy(chosen, behind)
@@ -326,9 +339,13 @@ func _run_enemy_scenario() -> void:
 		if not behind:
 			# Keep the enemy on the crosshair, right of the robot.
 			var to_enemy := chosen.get_center_global() - arena.camera_rig.camera.global_position
-			arena.camera_rig.yaw = atan2(-to_enemy.x, -to_enemy.z)
+			# The warlord's lines are seen from a little to the side, so the
+			# robot does not hide the one coming straight at it.
+			arena.camera_rig.yaw = atan2(-to_enemy.x, -to_enemy.z) + (0.45 if wanted == &"warlord" else 0.0)
 		await get_tree().physics_frame
-		if chosen.is_locked() and chosen.phase == EnemyRobot.Phase.TELEGRAPH:
+		# The warlord's capture waits for an attack with every weapon.
+		var all_weapons := wanted != &"warlord" or chosen.attack_weapons().size() == chosen.get_weapons().size()
+		if chosen.is_locked() and chosen.phase == EnemyRobot.Phase.TELEGRAPH and all_weapons:
 			var glow := chosen.enemy_type.telegraph == EnemyType.Telegraph.GLOW
 			if not glow or int(chosen.telegraph_time / TelegraphView.FLASH_SECONDS) % 2 == 0:
 				break
@@ -390,6 +407,27 @@ func _run_workshop_scenario(refused: bool) -> void:
 	else:
 		workshop.hover_face(Vector3i(-1, 5, -1), Vector3i(0, 1, 0))
 	capture_frames = 20
+
+
+## The end of a run, won or lost, with the robot and the enemies where they
+## stand: the warlord's core destroyed in front of the robot in the final wave,
+## or the robot's own core in wave 1. The capture comes once the game stops.
+func _run_end_scenario(victory: bool) -> void:
+	arena.dummy.fire_enabled = false
+	if victory:
+		arena.jump_to_wave(Arena.run_waves.size())
+		var warlord := arena.keep_only_enemy(&"warlord")
+		warlord.attacks_enabled = false
+		arena.stage_enemy(warlord, false)
+		arena.camera_rig.pitch = deg_to_rad(-4.0)
+		for i in 30:
+			await get_tree().physics_frame
+		warlord.destroy_module(warlord.get_core())
+	else:
+		for i in 30:
+			await get_tree().physics_frame
+		arena.player.destroy_module(arena.player.get_core())
+	capture_frames = roundi(Arena.END_PAUSE_SECONDS * Engine.physics_ticks_per_second) + 10
 
 
 ## The robot stands in front of the house, right of the tall pillar, and the

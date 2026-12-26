@@ -22,6 +22,8 @@ func _initialize() -> void:
 func _run() -> void:
 	Arena.enemies_enabled = true
 	BonusRules.enabled = true
+	# The final wave of stage 6 is not part of these checks: wave 1 comes again.
+	Arena.run_waves = [Arena.WAVE_1]
 	_check_neighbour_bonuses()
 	_check_the_fire_control_circuit()
 	_check_upgrade_levels()

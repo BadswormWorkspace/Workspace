@@ -29,8 +29,10 @@ var design: RobotDesign
 var inventory: Inventory
 ## Where the robot stands, facing -Z of this transform.
 var place: Transform3D
-## Shown on the panel: the wave the workshop leads to.
+## Shown on the panel: the wave the workshop leads to, and who leads it when
+## it is the final wave.
 var next_wave := 2
+var next_leader := ""
 
 var preview: RobotBody
 var camera: Camera3D
@@ -357,7 +359,10 @@ func _place_camera() -> void:
 
 func _update_panel() -> void:
 	var lines := PackedStringArray()
-	lines.append("WORKSHOP: wave %d comes next. Enter starts it." % next_wave)
+	if next_leader.is_empty():
+		lines.append("WORKSHOP: wave %d comes next. Enter starts it." % next_wave)
+	else:
+		lines.append("WORKSHOP: the final wave comes next, led by the %s. Enter starts it." % next_leader)
 	lines.append("Inventory (Q/E choose, F turn, left click mount, X scrap):")
 	var entries := inventory.entries()
 	if entries.is_empty():

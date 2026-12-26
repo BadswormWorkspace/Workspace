@@ -2,8 +2,9 @@ class_name AutoplayWaves
 extends AutoplayEnemies
 
 ## A scripted session for stage 5, through the same input actions a player
-## uses. The starter fights wave 1 as in the stage 4 session, driving towards
-## an enemy that holds back beyond CLOSE_IN_DISTANCE, then drives over
+## uses. The starter fights wave 1 as in the stage 4 session, aiming at the
+## nearest enemy that can still fire and driving towards it while it holds
+## back beyond CLOSE_IN_DISTANCE, then drives over
 ## the salvage to collect it, presses Enter for the workshop and mounts a
 ## collected module with the mouse where the ghost shows green, upgrades it if
 ## there is scrap enough, presses Enter for wave 2 and fights it, logging
@@ -19,6 +20,11 @@ const CLOSE_IN_DISTANCE := 14.0
 const PIECE_SECONDS := 8.0
 ## Seconds it spends collecting in all.
 const COLLECT_SECONDS := 45.0
+
+## Seconds the next fight lasts at most, and whether the robot only stands
+## there: no fire, no dodging, no closing in.
+var wave_seconds := WAVE_SECONDS
+var passive := false
 
 ## The cell where the collected module went, and whether it has fired since.
 var _mounted_cell := Vector3i.ZERO
@@ -57,9 +63,10 @@ func _fight_wave() -> bool:
 		_log("player %s at %s is now %s" % [module.type.id, module.origin, _state_name(state)]))
 	var mounted: RobotModule = player.find_module_at(_mounted_cell) if _mounted else null
 	var mounted_fired := false
-	Input.action_press(InputActions.FIRE)
+	if not passive:
+		Input.action_press(InputActions.FIRE)
 	var ticks := 0
-	while player.alive and arena.phase == Arena.Phase.FIGHT and ticks < WAVE_SECONDS * 60.0:
+	while player.alive and arena.phase == Arena.Phase.FIGHT and ticks < wave_seconds * 60.0:
 		for enemy in arena.get_enemies():
 			if not seen.has(enemy):
 				seen.append(enemy)
@@ -67,14 +74,15 @@ func _fight_wave() -> bool:
 				if ticks > 0:
 					_log("a %s came in late, at %s, %.0f m away" % [enemy.enemy_type.display_name,
 						_flat_text(enemy.global_position), enemy.global_position.distance_to(player.global_position)])
-		var target := _nearest_enemy()
-		if target:
+		var target := _target_enemy()
+		if target and not passive:
 			_aim_at(target.get_core_global())
-		if target and target.global_position.distance_to(player.global_position) > CLOSE_IN_DISTANCE:
+		if target and not passive and target.global_position.distance_to(player.global_position) > CLOSE_IN_DISTANCE:
 			Input.action_press(InputActions.MOVE_FORWARD)
 		else:
 			Input.action_release(InputActions.MOVE_FORWARD)
-		_dodge()
+		if not passive:
+			_dodge()
 		if mounted and not mounted_fired and mounted.cooldown > 0.0:
 			mounted_fired = true
 			_log("the %s collected in wave %d fired in wave %d" % [mounted.type.id, wave - 1, wave])
@@ -85,14 +93,29 @@ func _fight_wave() -> bool:
 	Input.action_release(InputActions.MOVE_LEFT)
 	Input.action_release(InputActions.MOVE_RIGHT)
 	var cleared := arena.phase == Arena.Phase.CLEARED
-	_log("wave %d %s after %.0f s: %s | %s" % [wave, "cleared" if cleared else ("lost" if not player.alive else "not cleared"),
-		ticks / 60.0, player.get_status_text(), _enemies_text()])
+	var outcome := "cleared" if cleared else ("lost" if not player.alive else ("won" if arena.won else "not cleared"))
+	_log("wave %d %s after %.0f s: %s | %s" % [wave, outcome, ticks / 60.0, player.get_status_text(), _enemies_text()])
 	if mounted:
 		_log("the collected %s %s in wave %d (%s)" % [mounted.type.id, "fired" if mounted_fired else "did NOT fire", wave,
 			_state_name(mounted.state())])
 	for id: StringName in _attacks_by_type:
 		_log("%s so far: %d attacks, %d shots" % [id, _attacks_by_type[id], _shots_by_type.get(id, 0)])
 	return cleared
+
+
+## The nearest enemy that can still fire, as a player would pick it, or the
+## nearest one once none can.
+func _target_enemy() -> EnemyRobot:
+	var best: EnemyRobot
+	var best_distance := INF
+	for enemy in arena.get_enemies():
+		if enemy.get_weapons().is_empty():
+			continue
+		var distance := enemy.global_position.distance_to(arena.player.global_position)
+		if distance < best_distance:
+			best = enemy
+			best_distance = distance
+	return best if best else _nearest_enemy()
 
 
 ## Drives over each piece of salvage, nearest first, aiming the camera at it

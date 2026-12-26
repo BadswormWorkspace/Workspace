@@ -446,3 +446,28 @@ re-verified.
   untouched. Whether the fight has become too easy is for the owner's play
   test.
 - Built in stage 5 (`evidence/stage-5.md`).
+
+**2026-12-26, the complete run (agent, for the owner's review)**
+
+- The owner gave the go-ahead for stage 6 and left the agent to build it
+  overnight. The agent's choices, for the owner's review:
+  - **The run.** Wave 1 (gunner, walker, siege tank), the workshop, then a
+    final wave of the Warlord and a gunner. Destroying the Warlord's core
+    wins; destroying the gunner does not. Losing the player's core loses, and
+    whichever comes first counts.
+  - **The Warlord.** A rust-red strider of 15 modules, 5 x 7 x 4.5 m, most
+    at level 2 or 3, around a new heavy core of 32 cubes that holds 800
+    against the others' 80. It carries a heavy cannon at chest height and two
+    paired cannons, all three under the head's fire control. It holds about 24 m, slow, and stands
+    still to attack: a cyan line from each weapon for 1.3 s, then two shots
+    from each. A label at the top of the screen shows its core and weapons.
+  - **The end screen.** Victory or defeat, how the run ended, waves cleared,
+    enemies destroyed, modules collected and time, and a Play again button.
+    The pieces fall for 2 s, then the game stops. Enter, R, the button and
+    keys 1 to 3 start a new run.
+- A robot no longer rides another robot it stands on: a Warlord standing for
+  a frame on the player's body was flung 20 m with it.
+- In the agent's runs the starter destroyed the Warlord in 9 s and 13 s of
+  the final wave, aiming perfectly at its core. Whether it should be tougher
+  is for the owner's play test.
+- Built in stage 6 (`evidence/stage-6.md`).
