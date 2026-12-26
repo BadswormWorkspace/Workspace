@@ -22,8 +22,9 @@ visible: fragments, dust, sparks and cracks.
 same day for the cel-shaded look).
 
 **Status:** written and approved 2026-12-26. Revised the same day when the owner
-chose the cel-shaded look: Task 3 rewritten; Tasks 4, 5 and 7 adjusted. Task 3b
-added the same day: wheels and tracks that break by sections.
+chose the cel-shaded look: Task 3 rewritten; Tasks 4, 5 and 7 adjusted. Tasks 3b
+and 3c added the same day: wheels and tracks that break by sections, and only
+detailed machines in the district.
 
 Commands run from `projects/scrap-arena/game/` unless stated otherwise:
 - `godot` stands for `Godot_v4.8-stable_win64_console.exe`;
@@ -81,12 +82,12 @@ catch them. Each one has its test in the task named.
 
 1. **A car can corner itself.** It cannot turn on the spot, but reversing with
    full steer must turn it, so it gets out from against a wall. Test in Task 2.
-2. **Rubble on spawn points.** After the largest collapse, new enemies and the
-   dummy must still find a clear spot, never spawning inside debris. Test in
+2. **Rubble on spawn points.** After the largest collapse, new enemies must
+   still find a clear spot, never spawning inside debris. Test in
    Task 4.
 3. **Too many effects at once.** 500 projectiles hitting at once must stay
    within the effect caps, with frame time on target. Test in Task 5.
-4. **Restart mid-collapse.** R, or keys 1 to 4, while fragments fall and
+4. **Restart mid-collapse.** R, or a design key, while fragments fall and
    effects play must leave no fragment, effect or falling piece behind. Test
    in Task 5.
 5. **A vehicle that lost wheels.** With a front wheel gone it still drives and
@@ -514,6 +515,85 @@ the outline pass on runs at p95 6.8 ms. Evidence:
 
 **Result:** _pending._
 
+### Task 3c: Only detailed machines in the district
+
+*(Added on 2026-12-26 at the owner's request; design goal 9.)*
+
+**Output:**
+- **Player choice.** In the district, key 1 starts a run with the vehicle, the
+  default, and key 2 with the tank. Keys 3 and 4 do nothing there.
+- **Enemies.** Every enemy is a siege tank. The final wave brings the leader,
+  a tank at level 3, with one siege tank.
+- **No dummy** in the district, and the HUD names only its two keys.
+- **M1 unchanged.** The M1 arena keeps its four keys, its waves and its dummy.
+
+**Files:**
+- Create:
+  - `tests/test_m2_stage3c.gd`
+  - `data/robots/tank_leader.tres`
+  - `data/enemies/tank_leader.tres`
+- Modify:
+  - `scripts/levels/arena_layout.gd`, `m1_level.gd`, `district_level.gd`;
+  - `scripts/arena.gd`: design keys, waves, the dummy, the HUD hint;
+  - `scripts/dev_run_options.gd`;
+  - the M2 tests that staged the starter or the dummy in the district.
+
+**Interfaces:**
+- Consumes: `ArenaLayout` (Task 1), the vehicle (Task 2).
+- Produces:
+  - **`ArenaLayout`** gains:
+    - `player_designs: Array[String]`: the designs keys 1, 2... choose; the
+      first is the default;
+    - `waves: Array`: each wave an `Array[String]` of enemy-type paths; the
+      last is the final wave;
+    - `has_dummy: bool`.
+  - **`M1Level`** sets `Arena.PLAYER_DESIGNS`, `[Arena.WAVE_1,
+    Arena.FINAL_WAVE]` and `true`, so M1 behaves as before.
+  - **`DistrictLevel`** sets:
+    - designs `[vehicle.tres, tank.tres]`;
+    - wave 1 of three siege tanks, and a final wave of `tank_leader` and one
+      siege tank;
+    - `has_dummy = false`. `Arena.dummy` stays `null` there, and the HUD shows
+      no dummy line.
+  - **`Arena.player_design_path`.** An explicit path, set by a test or
+    `--design`, is used as it is. With none set, the level's first design is
+    used. A design key beyond the level's list does nothing.
+    `--design=N` picks what key N picks in that arena.
+  - **`run_waves`** defaults to the level's waves.
+  - **`tank_leader`.**
+    - Its robot design is `tank.tres`'s modules, each at level 3.
+    - Its enemy type takes `siege_tank.tres`'s fields, with `leader = true`,
+      `shots_per_weapon = 2` and the Warlord's tint.
+  - **Scenarios.** Those that need the dummy quit with code 2 in the district,
+    like those that need the house.
+- **M2 tests that staged the starter or the dummy in the district.** They may
+  keep the starter as an explicit fixture, or move to the vehicle, the tank or
+  M1. Each change is named in the evidence. No M1 test changes.
+
+- [ ] **Step 1: Write `tests/test_m2_stage3c.gd` with these checks.**
+  - **Default:** the district with no design set starts the vehicle.
+  - **Keys:** key 1 restarts it with the vehicle and key 2 with the tank. Keys
+    3 and 4 change nothing.
+  - **Waves:** with enemies on, wave 1 brings three siege tanks. The final
+    wave brings the leader (every module at level 3, `leader` true) and a
+    siege tank.
+  - **No cubes:** through a run, every module of every robot in the district
+    has a model (`type.model != null`).
+  - **No dummy:** `arena.dummy` is `null` in the district. The HUD hint names
+    only the vehicle and the tank.
+  - **M1:** `scenes/arena.tscn` starts the starter by default, keeps four
+    keys, and spawns its dummy.
+- [ ] **Step 2:** run it. Expected: FAIL.
+- [ ] **Step 3:** implement, then update the M2 tests the change breaks.
+- [ ] **Step 4:** run the new test, `test_m2_stage1` to `test_m2_stage3b` and
+  the M1 suites. Expected: PASS.
+- [ ] **Step 5: Captures and evidence.** Make native captures of wave 1 of
+  siege tanks and of the leader in the district. Write the evidence, then
+  commit: "Keep only detailed machines in the Scrap Arena district (M2 stage
+  3c)".
+
+**Result:** _pending._
+
 ### Task 4: The building kit and visible breaking
 
 **Output:**
@@ -578,14 +658,14 @@ the outline pass on runs at p95 6.8 ms. Evidence:
   - **Fragments:** breaking a kit piece spawns one body per `frag_*` child of
     its fragments scene; all are settled static within 10 s.
   - **Small debris never blocks:** settled fragments under 1.0 m are on
-    `DEBRIS`; the vehicle, and the starter on legs, each driven forward
+    `DEBRIS`; the vehicle, and the starter on legs as a fixture, each driven forward
     through a debris pile advance more than 3 m in 2 s.
   - **Cracks:** `crack_amount()` is 0 at full health and above 0 below 60%.
   - **The catwalk:** dropped on an enemy staged beneath it, it damages the
     enemy (core or module health lower).
   - **Spawns stay clear (Review Focus 2):** after the workshop's full
-    collapse, `_free_enemy_spot` and `_clear_dummy_spot` return spots where
-    `_has_room` holds.
+    collapse, `_free_enemy_spot` returns spots where `_has_room` holds (the
+    district has no dummy since Task 3c).
   - **M1 untouched:** `test_stage3` still passes.
 - [ ] **Step 2:** run it. Expected: FAIL.
 - [ ] **Step 3:** write `art/kit/build_kit.py`. It models each piece with
@@ -745,7 +825,8 @@ behaviour is visible in the game, and the owner accepts it after playing.
 
 - [ ] **Step 1: Run every suite.** That is M1's `test_stage1` to
   `test_stage6`, `check_physics_engine`, and `test_m2_stage1` to
-  `test_m2_stage6` with `test_m2_stage3b`. Expected: all PASS, exit 0.
+  `test_m2_stage6` with `test_m2_stage3b` and `test_m2_stage3c`. Expected:
+  all PASS, exit 0.
 - [ ] **Step 2: Measure** in the district a fight
   (`-- --bench=500 --bench-frames=12000 --enemies`) and the workshop's full
   collapse with effects (`-- --bench-collapse`), three runs each, at
@@ -772,5 +853,5 @@ behaviour is visible in the game, and the owner accepts it after playing.
 ## Dependencies
 
 1 comes first. 2 and 3 need 1 and are independent of each other. 3b needs 2
-and runs after 3, as both change the robot modules. 4 needs 3, 5 needs 4, and
-6 needs 2, 3b and 4. 7 comes last.
+and runs after 3, as both change the robot modules. 3c runs after 3b. 4 needs
+3 and 3c, 5 needs 4, and 6 needs 2, 3b and 4. 7 comes last.

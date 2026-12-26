@@ -152,6 +152,17 @@ Decided by the owner during the brainstorm, for the later parts:
    - This holds for the vehicle's wheels and for every track, the player's and
      the enemies'.
    - Without its front wheels the vehicle no longer steers.
+9. **Only detailed machines in the district** (owner, 2026-12-26). The robots
+   built only of plain cubes leave the district: the starter, the strider, the
+   Warlord and the target dummy.
+   - The player chooses the vehicle (key 1, the default) or the tank (key 2).
+   - Every enemy is a siege tank. The final wave's leader is a tank with every
+     module at level 3, in the Warlord's colour.
+   - There is no target dummy.
+   - The M1 arena keeps all of them: M1 was accepted, and its tests build on
+     the starter.
+   - The cube robots return as detailed mechs in part 2. Enemy vehicles need
+     an AI that drives like a car; they come later, with ramming in mind.
 
 **The look to aim for** *(revised)*. First the owner named Battlefield as the
 reference for "semi-realistic". Then, on 2026-12-26, the owner asked for "uno
@@ -278,12 +289,17 @@ outcome and left the how:
   the change, and M1's evidence still matches what M1 shows.
 - **Rubble never traps the vehicle.** Small fragments do not block it, so a car
   that cannot turn on the spot does not get boxed in by its own destruction.
-- **Keys.** Since stage 6, keys 1 to 3 start a new run with a design. Key 4
-  starts one with the vehicle, so it must work through a whole run, workshop
-  included.
+- **Keys.** In the district, key 1 starts a new run with the vehicle and key 2
+  with the tank (goal 9). The M1 arena keeps keys 1 to 4, the vehicle on 4. The
+  vehicle must work through a whole run, workshop included.
 - **The camera shakes** a little on heavy impacts.
 - **The M1 arena stays** as a scenario for the M1 tests and benches. The game
   opens on the new district.
+
+- **Key order and the leader (goal 9).** The vehicle is key 1 because the owner
+  asked for one detailed base machine. The leader is the tank's own model at
+  level 3: a bigger leader needs a model of its own, which waits for the
+  machines' later parts.
 
 ## Left to the builder
 
