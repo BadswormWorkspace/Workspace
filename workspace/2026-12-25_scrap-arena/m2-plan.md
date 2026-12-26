@@ -52,6 +52,9 @@ Commands run from `projects/scrap-arena/game/` unless stated otherwise:
   during a fight and during the full collapse of the largest building with
   every effect on.
 - **M1 keeps working.** Every M1 test and bench keeps passing, unchanged.
+  One exception, ruled during Task 2: `test_stage2c` compares the list of
+  designs, their keys and their camera heights exactly, so adding a design
+  extends those expectations. Nothing else in an M1 test changes.
 - **Repository content in English.** No volatile totals in prose.
 - **Commits.**
   - Commit only these paths, with
