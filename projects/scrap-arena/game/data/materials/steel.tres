@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/surface.gdshader" id="1_surface"]
+
+[resource]
+shader = ExtResource("1_surface")
+shader_parameter/albedo = Color(0.34, 0.34, 0.35, 1)
+shader_parameter/shine = 0.5
+shader_parameter/rust = 0.25
+shader_parameter/chips = 0.6
+shader_parameter/dirt_height = 0.4

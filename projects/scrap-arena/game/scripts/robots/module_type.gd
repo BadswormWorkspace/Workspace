@@ -91,6 +91,12 @@ enum Handling {
 @export var min_pitch_degrees := -30.0
 @export var max_pitch_degrees := 45.0
 
+@export_group("Appearance")
+## How much dirt covers the module low down in the district's cel-shaded look:
+## 0 none, 1 the dirt's colour where it reaches. Its only wear; the M1 arena
+## draws none.
+@export_range(0.0, 1.0) var grime := 0.0
+
 
 func is_weapon() -> bool:
 	return kind == Kind.WEAPON

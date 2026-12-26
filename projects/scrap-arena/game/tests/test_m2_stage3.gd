@@ -1,0 +1,197 @@
+extends SceneTree
+
+## M2 stage 3 checks: the district drawn cel shaded, the M1 arena as it was.
+## In the district the shader global cel_look is 1, the environment has the
+## haze and linear tonemapping, one screen pass draws the outlines, building
+## pieces have surfaces drawn by surface.gdshader, and the vehicle's modules
+## show dirt low down. In the M1 arena cel_look is 0 and nothing of this is
+## there. Run headless from the game folder:
+##   godot --headless --path . -s res://tests/test_m2_stage3.gd
+## Prints one line per check and exits with code 0 only when all pass.
+
+const STARTER_DESIGN := "res://data/robots/player_starter.tres"
+const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
+const M1_SCENE := "res://scenes/arena.tscn"
+const DISTRICT_SCENE := "res://scenes/district.tscn"
+const SURFACE_SHADER := "res://shaders/surface.gdshader"
+const SURFACES: Array[StringName] = [&"asphalt", &"concrete", &"brick", &"steel", &"glass"]
+## The vehicle's own module types; its core is the generic one every design
+## shares, which stays clean.
+const VEHICLE_TYPES: Array[StringName] = [&"vehicle_chassis", &"vehicle_cabin", &"vehicle_ram", &"wheel",
+	&"vehicle_turret", &"vehicle_gun"]
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	Arena.enemies_enabled = false
+	BonusRules.enabled = false
+	_check_the_global_is_declared()
+	_check_the_materials()
+	await _check_the_district_look()
+	await _check_the_m1_look_is_unchanged()
+	await _check_district_pieces_have_surfaces()
+	await _check_the_m1_house_keeps_its_colours()
+	await _check_the_vehicle_gets_grime_and_the_starter_none()
+	Arena.player_design_path = STARTER_DESIGN
+
+	print("m2 stage 3: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
+	quit(0 if _failures == 0 else 1)
+
+
+func _check_the_global_is_declared() -> void:
+	var declared: Variant = ProjectSettings.get_setting("shader_globals/cel_look")
+	_expect(declared is Dictionary and declared.get("type") == "float" and is_zero_approx(float(declared.get("value", -1.0))),
+		"project.godot declares the shader global cel_look, a float that is 0 by default (%s)" % [declared])
+
+
+func _check_the_materials() -> void:
+	var wrong := PackedStringArray()
+	for surface in SURFACES:
+		var material := load("res://data/materials/%s.tres" % surface) as ShaderMaterial
+		if material == null or material.shader == null or material.shader.resource_path != SURFACE_SHADER:
+			wrong.append(String(surface))
+	_expect(wrong.is_empty(), "asphalt, concrete, brick, steel and glass are materials of surface.gdshader (wrong: %s)" % [wrong if not wrong.is_empty() else "none"])
+	var colours := {}
+	for surface in SURFACES:
+		var material := load("res://data/materials/%s.tres" % surface) as ShaderMaterial
+		if material:
+			colours[material.get_shader_parameter(&"albedo")] = true
+	_expect(colours.size() == SURFACES.size(), "each surface has its own colour (%d colours)" % colours.size())
+
+
+func _check_the_district_look() -> void:
+	var arena := await _arena(DISTRICT_SCENE)
+	_expect(is_equal_approx(Look.cel_look(), 1.0), "in the district cel_look is 1 (%.1f)" % Look.cel_look())
+	var environment := _environment(arena)
+	_expect(environment != null and environment.fog_enabled and environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR,
+		"the district's environment has fog and linear tonemapping (fog %s, tonemap %d)" % [
+			environment.fog_enabled if environment else "-", environment.tonemap_mode if environment else -1])
+	var sun := arena.get_node_or_null("Sun") as DirectionalLight3D
+	_expect(sun != null and sun.shadow_enabled and sun.light_color.r > sun.light_color.b,
+		"its sun is warm and casts shadows (%s)" % [sun.light_color if sun else "no sun"])
+	var outlines := _outlines(arena)
+	_expect(outlines.size() == 1 and outlines[0].get_parent() == arena.camera_rig.camera,
+		"the district has one outline pass, on the game camera (%d)" % outlines.size())
+	arena.free()
+
+
+func _check_the_m1_look_is_unchanged() -> void:
+	var arena := await _arena(M1_SCENE)
+	_expect(is_zero_approx(Look.cel_look()), "in the M1 arena cel_look is 0 (%.1f)" % Look.cel_look())
+	var environment := _environment(arena)
+	_expect(environment != null and not environment.fog_enabled and environment.tonemap_mode == Environment.TONE_MAPPER_FILMIC
+		and environment.background_mode == Environment.BG_SKY and environment.sky.sky_material is ProceduralSkyMaterial,
+		"the M1 environment is unchanged: the procedural sky, filmic tonemapping and no fog")
+	_expect(_outlines(arena).is_empty(), "the M1 arena has no outline pass")
+	arena.free()
+
+
+func _check_district_pieces_have_surfaces() -> void:
+	var arena := await _arena(DISTRICT_SCENE)
+	var brick: BuildingPiece
+	var missing := PackedStringArray()
+	for building: Building in arena.find_children("*", "Building", false, false):
+		for piece in building.get_pieces():
+			if piece.type.surface.is_empty() or piece.type.material == null:
+				missing.append(String(piece.name))
+			elif piece.type.surface == &"brick" and brick == null:
+				brick = piece
+	_expect(missing.is_empty(), "every piece of the district's buildings has a surface and a material (missing: %s)" % [
+		", ".join(missing.slice(0, 5)) if not missing.is_empty() else "none"])
+	var material := _material_of(brick) if brick else null
+	_expect(brick != null and material != null and material.resource_path == "res://data/materials/brick.tres"
+		and (material as ShaderMaterial).shader.resource_path == SURFACE_SHADER,
+		"a district piece of brick draws with data/materials/brick.tres, a surface.gdshader material (%s: %s)" % [
+			brick.name if brick else "no brick piece", material.resource_path if material else "no material"])
+	arena.free()
+
+
+func _check_the_m1_house_keeps_its_colours() -> void:
+	var arena := await _arena(M1_SCENE)
+	var wrong := PackedStringArray()
+	for piece in arena.house.get_pieces():
+		var material := _material_of(piece) as StandardMaterial3D
+		if not piece.type.surface.is_empty() or material == null or material.albedo_color != piece.type.color:
+			wrong.append(String(piece.name))
+	_expect(not arena.house.get_pieces().is_empty() and wrong.is_empty(),
+		"every M1 house piece still draws with a StandardMaterial3D in its type's colour (wrong: %s)" % [
+			", ".join(wrong.slice(0, 5)) if not wrong.is_empty() else "none"])
+	arena.free()
+
+
+func _check_the_vehicle_gets_grime_and_the_starter_none() -> void:
+	Arena.player_design_path = VEHICLE_DESIGN
+	var vehicle := await _arena(DISTRICT_SCENE, false)
+	var clean := PackedStringArray()
+	for module in vehicle.player.get_modules():
+		if module.type.id in VEHICLE_TYPES and _grime_values(module).any(func(grime: float) -> bool: return grime <= 0.0):
+			clean.append(String(module.type.id))
+	var types := VEHICLE_TYPES.filter(func(id: StringName) -> bool: return (load("res://data/modules/%s.tres" % id) as ModuleType).grime > 0.0)
+	_expect(types.size() == VEHICLE_TYPES.size() and clean.is_empty(),
+		"every vehicle module type has grime, and its modules' materials have grime_amount above 0 (without: %s)" % [clean if not clean.is_empty() else "none"])
+	vehicle.free()
+	Arena.player_design_path = STARTER_DESIGN
+	var starter := await _arena(DISTRICT_SCENE, false)
+	var dirty := PackedStringArray()
+	for module in starter.player.get_modules():
+		if _grime_values(module).any(func(grime: float) -> bool: return grime != 0.0):
+			dirty.append(String(module.type.id))
+	_expect(not starter.player.get_modules().is_empty() and dirty.is_empty(),
+		"the starter's modules' materials have grime_amount 0 (with grime: %s)" % [dirty if not dirty.is_empty() else "none"])
+	starter.free()
+
+
+## The grime_amount of each of a module's materials.
+static func _grime_values(module: RobotModule) -> Array[float]:
+	var values: Array[float] = []
+	var mesh := module.view.mesh.mesh
+	for surface in mesh.get_surface_count():
+		var material := mesh.surface_get_material(surface) as ShaderMaterial
+		values.append(float(material.get_shader_parameter(&"grime_amount")) if material else -1.0)
+	return values
+
+
+static func _environment(arena: Arena) -> Environment:
+	var world := arena.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	return world.environment if world else null
+
+
+static func _outlines(arena: Arena) -> Array[Node]:
+	return arena.find_children("Outlines", "", true, false)
+
+
+## The material a building piece's box is drawn with.
+static func _material_of(piece: BuildingPiece) -> Material:
+	for child in piece.get_children():
+		var view := child as MeshInstance3D
+		if view:
+			return view.material_override if view.material_override else view.mesh.surface_get_material(0)
+	return null
+
+
+## A new arena of a scene, after it has run a few physics frames. The design
+## stays as set unless reset is on.
+func _arena(scene: String, reset := true) -> Arena:
+	if reset:
+		Arena.player_design_path = STARTER_DESIGN
+	var arena: Arena = load(scene).instantiate()
+	root.add_child(arena)
+	arena.dummy.fire_enabled = false
+	await _physics_frames(10)
+	return arena
+
+
+func _expect(condition: bool, description: String) -> void:
+	print("%s  %s" % ["PASS" if condition else "FAIL", description])
+	if not condition:
+		_failures += 1
+
+
+func _physics_frames(count: int) -> void:
+	for i in count:
+		await physics_frame

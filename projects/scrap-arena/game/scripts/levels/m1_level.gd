@@ -7,8 +7,10 @@ extends RefCounted
 ## the Arena constants they name.
 
 
-## The sky, the sun and the tonemapping, as they have been since stage 1.
+## The sky, the sun and the tonemapping, as they have been since stage 1. The
+## shader global cel_look is set to 0, so robots draw as they always have.
 static func build_environment(arena: Arena) -> void:
+	Look.set_cel_look(0.0)
 	var sky_material := ProceduralSkyMaterial.new()
 	var sky := Sky.new()
 	sky.sky_material = sky_material

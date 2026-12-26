@@ -380,7 +380,7 @@ look; see the design's revision.)*
     `uniform float grime_amount`, a flat dirt band low on the robot. Only the
     vehicle's types set it above 0.
 
-- [ ] **Step 1: Write `tests/test_m2_stage3.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage3.gd` with these checks.**
   - **The look:** in the district, `cel_look` reads 1, and the
     `WorldEnvironment` has `fog_enabled` and
     `tonemap_mode == Environment.TONE_MAPPER_LINEAR`. In the M1 arena,
@@ -393,19 +393,19 @@ look; see the design's revision.)*
     house piece still uses a `StandardMaterial3D` in its type's colour.
   - **Grime:** the vehicle's module materials have `grime_amount > 0`; the
     starter's have 0.
-- [ ] **Step 2:** run it. Expected: FAIL.
-- [ ] **Step 3:** implement:
+- [x] **Step 2:** run it. Expected: FAIL.
+- [x] **Step 3:** implement:
   - the shader global and the shared band lighting;
   - the surface and outline shaders, `Look` and the materials;
   - the `PieceType`, `BuildingPiece` and `ModuleType` changes;
   - the module shader's band lighting and grime.
 
   Apply them to the district blockout and the vehicle.
-- [ ] **Step 4:** run the new test (PASS), `test_m2_stage1`, `test_m2_stage2`
+- [x] **Step 4:** run the new test (PASS), `test_m2_stage1`, `test_m2_stage2`
   and the M1 suites (unchanged). Bench a fight in the district:
   `godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies`.
   Expected: p95 under 16.7 ms with the outline pass on.
-- [ ] **Step 5: Captures, with the evidence.** Make native captures of:
+- [x] **Step 5: Captures, with the evidence.** Make native captures of:
   - the same view in the M1 arena and in the district;
   - the vehicle in the district;
   - the district from about the reference render's angle.
@@ -414,10 +414,23 @@ look; see the design's revision.)*
   the evidence. Also list what the owner should look at: whether the vehicle
   reads as a war machine in the new look, as the design's revision asks.
   Write the evidence.
-- [ ] **Step 6:** commit:
+- [x] **Step 6:** commit:
   "Draw the Scrap Arena district and its robots cel shaded (M2 stage 3)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-26, by agent checks only; the owner has not seen
+the new look. The district is drawn cel shaded, matched to the reference
+render: the sun in three hard bands with purple shadows, dark brown outlines
+from one screen pass over depth and normals, and haze in depth under an orange
+sky. Asphalt, concrete, brick, steel and glass are surface materials with wear
+drawn as flat shapes from noise, and every district box and building piece
+has one. The vehicle has dirt low down and no rust. The shader global
+`cel_look` is 0 in the M1 arena, where robots are drawn by a copy of the
+engine's own lighting: before and after captures differ by at most 1 in 255 on
+a robot's pixels. Haze starts further out than in the study, and faces that
+look up take no rim light, so the far ground is darker than in the render.
+`tests/test_m2_stage3.gd` and every earlier suite pass; a district fight with
+the outline pass on runs at p95 6.8 ms. Evidence:
+`projects/scrap-arena/evidence/m2-stage-3.md`.
 
 ### Task 3b: Wheels and tracks that break by sections
 

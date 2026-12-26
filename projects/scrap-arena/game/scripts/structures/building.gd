@@ -39,18 +39,21 @@ var _next_id := 0
 ## the right bay has walls at the back and the right. origin is the floor
 ## point under the centre of the back left pillar; the house extends to +x
 ## and +z. Pieces are named after their bay, storey and place, such as
-## Bay0GroundPillarFrontLeft, Bay0Floor, Bay1UpperWallRight.
-func build_house(origin: Vector3) -> void:
+## Bay0GroundPillarFrontLeft, Bay0Floor, Bay1UpperWallRight. The piece types
+## are the graybox ones unless given, as the district gives its surfaced ones.
+func build_house(origin: Vector3, pillar_type: PieceType = PILLAR, floor_type: PieceType = FLOOR,
+		wall_type: PieceType = WALL) -> void:
 	var half := PILLAR_WIDTH * 0.5
 	var shared := origin.x + BAY
-	_add_bay(0, origin, Vector2(origin.x - half, origin.x + half), Vector2(shared - half, shared), false)
-	_add_bay(1, origin, Vector2(shared, shared + half), Vector2(shared + BAY - half, shared + BAY + half), true)
+	var types: Array[PieceType] = [pillar_type, floor_type, wall_type]
+	_add_bay(0, origin, Vector2(origin.x - half, origin.x + half), Vector2(shared - half, shared), false, types)
+	_add_bay(1, origin, Vector2(shared, shared + half), Vector2(shared + BAY - half, shared + BAY + half), true, types)
 
 
 ## A bay between two pillar lines, given as their spans in x. Bay 0 has its
 ## outer walls on the left, bay 1 on the right; ground walls stand only where
-## ground_walls is set.
-func _add_bay(bay: int, origin: Vector3, left: Vector2, right: Vector2, ground_walls: bool) -> void:
+## ground_walls is set. types are the pillar, floor and wall types.
+func _add_bay(bay: int, origin: Vector3, left: Vector2, right: Vector2, ground_walls: bool, types: Array[PieceType]) -> void:
 	var prefix := "Bay%d" % bay
 	var back := origin.z
 	var front := origin.z + BAY
@@ -62,14 +65,14 @@ func _add_bay(bay: int, origin: Vector3, left: Vector2, right: Vector2, ground_w
 		var middle := bottom + height * 0.5
 		for span: Vector2 in [left, right]:
 			for z: float in [back, front]:
-				add_piece(PILLAR, "%s%sPillar%s%s" % [prefix, storey, "Back" if z == back else "Front", "Left" if span == left else "Right"],
+				add_piece(types[0], "%s%sPillar%s%s" % [prefix, storey, "Back" if z == back else "Front", "Left" if span == left else "Right"],
 					Vector3((span.x + span.y) * 0.5, middle, z), Vector3(span.y - span.x, height, PILLAR_WIDTH))
 		if storey == "Upper" or ground_walls:
-			add_piece(WALL, "%s%sWallBack" % [prefix, storey], Vector3((left.y + right.x) * 0.5, middle, back),
+			add_piece(types[2], "%s%sWallBack" % [prefix, storey], Vector3((left.y + right.x) * 0.5, middle, back),
 				Vector3(right.x - left.y, height, WALL_THICKNESS))
-			add_piece(WALL, "%s%sWall%s" % [prefix, storey, outer_side], Vector3((outer.x + outer.y) * 0.5, middle, (back + front) * 0.5),
+			add_piece(types[2], "%s%sWall%s" % [prefix, storey, outer_side], Vector3((outer.x + outer.y) * 0.5, middle, (back + front) * 0.5),
 				Vector3(WALL_THICKNESS, height, BAY - PILLAR_WIDTH))
-		add_piece(FLOOR, prefix + ("Floor" if storey == "Ground" else "Roof"),
+		add_piece(types[1], prefix + ("Floor" if storey == "Ground" else "Roof"),
 			Vector3((left.x + right.y) * 0.5, bottom + height + SLAB * 0.5, (back + front) * 0.5),
 			Vector3(right.y - left.x, SLAB, BAY + PILLAR_WIDTH))
 		bottom += height + SLAB
@@ -157,7 +160,7 @@ func _scatter_rubble(piece: BuildingPiece, push: Vector3) -> void:
 	var chunk := minf(RUBBLE_SIZE, minf(piece.size.x, minf(piece.size.y, piece.size.z)))
 	var mesh := BoxMesh.new()
 	mesh.size = Vector3.ONE * chunk
-	mesh.material = Graybox.make_material(piece.current_color())
+	mesh.material = piece.type.material if piece.type.material else Graybox.make_material(piece.current_color())
 	var away := push.normalized() * 2.0 if push.length() > 0.0 else Vector3.ZERO
 	for i in RUBBLE_CHUNKS:
 		var offset := Vector3(randf_range(-0.5, 0.5), randf_range(-0.5, 0.5), randf_range(-0.5, 0.5)) * (piece.size - Vector3.ONE * chunk)

@@ -18,3 +18,4 @@ handling = 2
 top_speed = 14.0
 acceleration = 7.0
 wheel_radius = 0.75
+grime = 0.55

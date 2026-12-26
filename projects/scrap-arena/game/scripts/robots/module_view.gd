@@ -258,6 +258,7 @@ func _material_like(source: Material) -> ShaderMaterial:
 	var material := ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter(&"cube_state", _texture)
+	material.set_shader_parameter(&"grime_amount", _module.type.grime)
 	var standard := source as BaseMaterial3D
 	if standard:
 		material.set_shader_parameter(&"albedo", standard.albedo_color)

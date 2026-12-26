@@ -45,6 +45,10 @@ extends Node
 ##       vehicle-drive, for a clip with --write-movie: a short drive that turns
 ##       left, then right, then brakes, followed from its rear left by a camera
 ##       that turns after it slowly, so the turns show.
+##   --capture=<absolute path.png> --design=4 --scenario=look
+##       The vehicle in the district in front of the workshop, the dummy silent
+##       behind it, seen from low down at its front right, about as the
+##       reference render of the cel-shaded look sees its vehicle.
 ##   --enemies
 ##       Bring the enemies into a mode that runs without them: the benches, the
 ##       other captures and the autoplay sessions of the earlier stages. In a
@@ -81,6 +85,10 @@ const DRIVE_KEYS := [[[InputActions.MOVE_FORWARD], 60], [[InputActions.MOVE_FORW
 ## and from where it looks, as a turn from the vehicle's heading.
 const CORNERING_VIEW := [6.0, deg_to_rad(-125.0)]
 const DRIVE_VIEW := [1.5, deg_to_rad(-40.0)]
+## Where the vehicle stands in the look scenario, and where the camera looks:
+## north-north-west, with the sun behind it.
+const LOOK_SPOT := Vector3(-4.0, 0.05, -23.0)
+const LOOK_VIEW_DEGREES := 25.0
 
 var arena: Arena
 var bench_count := 0
@@ -318,6 +326,8 @@ func _run_capture() -> void:
 			await _run_workshop_scenario(scenario == "workshop-refused")
 		"vehicle-standing":
 			_run_vehicle_standing_scenario()
+		"look":
+			_run_look_scenario()
 		"vehicle-cornering", "vehicle-drive":
 			if scenario == "vehicle-cornering":
 				await _run_vehicle_drive_scenario(CORNERING_KEYS, CORNERING_VIEW)
@@ -552,6 +562,19 @@ func _run_vehicle_standing_scenario() -> void:
 	arena.camera_rig.yaw = facing - deg_to_rad(140.0)
 	arena.camera_rig.pitch = deg_to_rad(-16.0)
 	arena.camera_rig.spring_arm.spring_length = 9.5
+
+
+## The vehicle in front of the workshop, its front turned to the camera's
+## right, and the camera low down, as the look's reference render has it.
+func _run_look_scenario() -> void:
+	arena.dummy.fire_enabled = false
+	arena.camera_rig.force_aim = false
+	var view := deg_to_rad(LOOK_VIEW_DEGREES)
+	arena.teleport_player(LOOK_SPOT, view - deg_to_rad(140.0))
+	arena.camera_rig.yaw = view
+	arena.camera_rig.pitch = deg_to_rad(-4.0)
+	arena.camera_rig.pivot_height = 1.6
+	arena.camera_rig.spring_arm.spring_length = 7.5
 
 
 ## Drives the robot from the spawn with the keys held in turn, the camera

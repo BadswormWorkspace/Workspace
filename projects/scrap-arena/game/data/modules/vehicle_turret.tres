@@ -13,3 +13,4 @@ cube_health = 11.25
 cube_mass = 1.5
 color = Color(0.3, 0.3, 0.33, 1)
 model = ExtResource("1_c158v")
+grime = 0.55

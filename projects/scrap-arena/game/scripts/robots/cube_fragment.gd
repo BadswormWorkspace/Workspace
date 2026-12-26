@@ -34,6 +34,10 @@ static func spawn(parent: Node, place: Transform3D, mesh: Mesh, velocity: Vector
 	fragment.add_child(shape)
 	var view := MeshInstance3D.new()
 	view.mesh = mesh
+	# In the district the fragment is drawn in the same bands as its robot.
+	if Look.cel_look() > 0.5:
+		for surface in mesh.get_surface_count():
+			view.set_surface_override_material(surface, Look.cel_like(mesh.surface_get_material(surface)))
 	fragment.add_child(view)
 	parent.add_child(fragment)
 	fragment.global_transform = place
