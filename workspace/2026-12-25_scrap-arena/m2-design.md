@@ -6,6 +6,14 @@ and CC0 textures allowed. It comes from
 a brainstorm with the owner right after M1 was accepted. Once approved, a plan
 with stages and checks follows, as `m2-plan.md`.
 
+**Revised on 2026-12-26: the look is cel shaded.** While stage 2 was being
+built, the owner reopened the look and chose a cel-shaded style, "wasteland",
+from three rendered options. Mad Max, Carmageddon and mechs are references
+for the kinds of vehicles and robots only: there will be machines in worse and
+in better shape, so the finishes by level stay as decided. The sections
+changed are marked *(revised)*; what the owner said is in "The look to aim
+for".
+
 ## Intent
 
 M1 answered its question: breaking enemies in combat and rebuilding between
@@ -19,15 +27,16 @@ owner wants three things:
 - **a module system** in which the player transforms a vehicle by arranging
   modules on it;
 - **fun destruction:** in the instanced arenas, destroying things and
-  opponents is fun, in a semi-realistic environment.
+  opponents is fun, in a semi-realistic environment. *(Revised: the
+  environment stays believable in what it holds and how it breaks, but it is
+  drawn cel shaded.)*
 
 ## M2 as a whole
 
 The owner agreed to split M2 into projects done one at a time, in this order:
 
 1. **The first slice (this document).** The detailed four-wheeled base vehicle,
-   driven like a car, in a piece of semi-realistic arena where destruction
-   looks good. It shows early whether the look is right, before the work
+   driven like a car, in a piece of arena where destruction looks good. It shows early whether the look is right, before the work
    multiplies.
 2. **The detailed robot base.**
 3. **Modules added to the bases, finishes by level, and a configuration
@@ -57,6 +66,13 @@ Decided by the owner during the brainstorm, for the later parts:
   The renders come from `projects/scrap-arena/art/studies/style_study.py`.
 - **Enemy module levels** are to be tried with the configuration screen, not
   fixed in advance.
+- **The kinds of machines** take after Mad Max, Carmageddon and mechs: rams,
+  spikes, welded armour, exhaust stacks, saws, rotary guns (owner,
+  2026-12-26). The finish by level still says how well kept a machine is.
+- **Next idea, to brainstorm after part 1's design work** (owner,
+  2026-12-26): a score for the destruction a player causes, with bonuses for
+  chaining destruction and damage together. What the score gives the player
+  is still open.
 - **Still open, to settle in part 3:** whether the stage 2d tank is remade so
   its pieces fit a module system (its hull, glacis, engine deck, tracks, turret
   and heavy cannon can be salvaged and mounted anywhere today), or kept as it
@@ -81,7 +97,7 @@ Decided by the owner during the brainstorm, for the later parts:
      itself, as today.
    - This is a third way to steer, next to legs (free movement) and tracks
      (tank steering).
-3. **A semi-realistic arena: an industrial district at the edge of a town.**
+3. **An arena: an industrial district at the edge of a town.**
    It replaces the grey square as the arena the game opens on. It holds:
    - a yard of cracked asphalt;
    - a two-storey workshop of brick and concrete, with a steel canopy;
@@ -103,9 +119,19 @@ Decided by the owner during the brainstorm, for the later parts:
      concrete, shards on glass.
    - **Collapses throw dust.** Heavy impacts shake the camera a little.
    - **Robots spark when hit.**
-6. **Light and materials.** Semi-realistic daylight with sun, sky, haze,
-   shadows and ambient occlusion. Brick, concrete, asphalt, steel and glass
-   are each told apart by their material.
+6. **The cel look, light and materials** *(revised)*. Everything is drawn cel
+   shaded, as in `references/m2-look-wasteland.png`:
+   - three hard bands of light, under a warm, low sun, with shadows tinted
+     towards purple;
+   - dark brown outlines on everything: robots, buildings, fragments and
+     debris;
+   - dust haze that thickens with distance;
+   - wear drawn as flat shapes: rust patches, chipped paint, dirt low down.
+
+   Brick, concrete, asphalt, steel and glass are told apart by colour and by
+   their wear shapes. Robots and the vehicle sit in the same light. How much
+   wear a machine shows follows its level, so the L2 vehicle gets dirt low
+   down but no rust.
 7. **Ramming, computed.** At speed, the vehicle's contact damages what it
    strikes, by speed and mass, at the point of contact:
    - robots' cubes;
@@ -116,18 +142,29 @@ Decided by the owner during the brainstorm, for the later parts:
    at low speed. It uses the same kind of rule as the damage dealt by falling
    pieces; it is not simulated physics.
 
-**The look to aim for.** The owner named Battlefield as the reference for
-"semi-realistic": materials that read as real, haze and light, dust, and
-destruction that leaves chunks and debris. It sets the level of realism to aim
-for, at the scale this project can produce; it is not a game to copy, and no
-names, assets or recognisable elements are taken from it.
+**The look to aim for** *(revised)*. First the owner named Battlefield as the
+reference for "semi-realistic". Then, on 2026-12-26, the owner asked for "uno
+stile mad-max/mech/carmageddon, con cell shading", saw three cel-shaded
+renders of the same scene, and chose "wasteland":
+`references/m2-look-wasteland.png`, rendered by
+`projects/scrap-arena/art/studies/cel_study.py`.
+- **Battlefield no longer sets the look.** What stays from it is destruction
+  that leaves chunks and debris.
+- **Mad Max, Carmageddon and mechs** were named for the kinds of machines,
+  not for the world: "poi ci saranno mezzi messi peggio e messi meglio".
+- **The render is a target for light and drawing,** not for the models. Its
+  vehicle and mech are quick sketches, and its heavy rust is one machine's
+  condition, not the world's.
+
+None of these is a game to copy: no names, assets or recognisable elements
+are taken from them.
 
 ## Non-goals (part 1)
 
 - **What waits for later parts:** the robot base, the modules, the finishes
   by level and the configuration screen.
-- **The enemies keep their current look.** They get the new effects; detailed
-  enemies come with the modules.
+- **The enemies keep their current models.** They get the cel shading and the
+  new effects; detailed enemies come with the modules.
 - **Audio,** even though it matters a lot to destruction.
 - **The look of the interface and the HUD.**
 - **Physics left out:** fracture computed at run time, Jolt vehicles, ramming
@@ -152,10 +189,11 @@ These would make part 1 a failure even if it technically works:
   scripts. Editable sources (`.py`, `.blend`) are kept next to their exported
   models.
 - **Nothing paid or generated.** No paid providers, no image generation, no
-  bought assets. Free textures under CC0 are allowed (owner, 2026-12-26).
-  Each licence is read and recorded in `THIRD_PARTY_NOTICES.md`. The
-  repository has no large-file storage, so the textures are few and of
-  modest resolution.
+  bought assets. Free textures under CC0 are allowed (owner, 2026-12-26), but
+  the cel look needs none *(revised)*: wear is drawn by the shaders. A texture
+  used after all has its licence read and recorded in
+  `THIRD_PARTY_NOTICES.md`, and stays small, since the repository has no
+  large-file storage.
 - **Structures follow the specification.** They are divided into pieces in
   advance. A piece is a physics body only while it falls, and building pieces
   are larger than robot cubes.
@@ -190,6 +228,22 @@ For the destructible environment:
 - **C. Fracture computed at run time.** Excluded by the specification: too
   costly for the physics.
 
+For the cel look *(revised)*, the agent's call, as the owner described the
+outcome and left the how:
+
+- **Band lighting in every material, outlines from one screen pass (chosen).**
+  The shaders quantise the light into bands. One full-screen pass finds edges
+  from depth and normals and draws them.
+  - Trade-offs: it covers everything the camera sees, including fragments,
+    debris and robots whose cubes disappear, at the cost of one pass per
+    frame. Line thickness is the same everywhere, rather than set per object.
+- **Outlines as a shell around each object.** It gives control per object,
+  but it doubles what is drawn. It also has to follow the cubes the module
+  shader hides, and every fragment would need its own shell.
+- **Textures painted by hand.** This gives the most artistic control, but it is
+  a great deal of work and weight for the repository. Wear drawn by the
+  shaders follows a module's level for free.
+
 ## The agent's calls (the owner can correct any of them)
 
 - **The place:** an industrial district on the edge of a town. It is full of
@@ -197,15 +251,18 @@ For the destructible environment:
   differently; and the catwalk dropped on an enemy is the idea the game
   started from.
 - **The vehicle:** a heavy armoured off-roader, as described above.
-- **Where textures come from:** CC0 libraries such as Poly Haven or ambientCG.
+- **No textures from outside** *(revised)*: the shaders draw the wear.
 - **Cracks before a piece breaks.** A damaged building piece shows cracks, so
   you can see what is about to give way.
 - **The landmarks made whole:** the catwalk and a water tower.
-- **The vehicle's finish:** clean industrial in part 1. To sit in a textured
-  world, it gets surface detail: panel relief, grime towards the ground and
-  small markings. It gets no rust and no chipped paint, which stay the sign of
-  L1, so part 3's ladder still reads. Finishes by level arrive with the
-  modules.
+- **The vehicle's finish:** clean industrial in part 1, with panel relief,
+  dirt towards the ground and small markings. It gets no rust and no chipped
+  paint, which stay the sign of L1, so part 3's ladder still reads. Finishes
+  by level arrive with the modules. If the vehicle lacks the character of a
+  war machine in the new look (spikes, stacks), that is judged with the owner
+  on the stage 3 captures.
+- **The M1 arena keeps its old look,** so the same view in both arenas shows
+  the change, and M1's evidence still matches what M1 shows.
 - **Rubble never traps the vehicle.** Small fragments do not block it, so a car
   that cannot turn on the spot does not get boxed in by its own destruction.
 - **Keys.** Since stage 6, keys 1 to 3 start a new run with a design. Key 4
@@ -226,8 +283,8 @@ For the destructible environment:
   angle by speed.
 - **Moving parts:** how the wheels and the suspension move.
 - **The effects:** their technique and their limits.
-- **The look settings:** the light, sky, haze and tonemapping, and which
-  textures to use.
+- **The look settings:** the bands, colours, line thickness, light, sky,
+  haze and tonemapping, matched to the reference render.
 - **The plan:** the stage breakdown, and what each stage shows.
 
 ## Acceptance
@@ -255,6 +312,8 @@ As in M1, there are three separate results:
    - the vehicle ramming through a fence and into an enemy;
    - glass breaking;
    - sparks on a robot;
-   - the same view in the M1 arena and in the new one.
+   - the same view in the M1 arena and in the new one;
+   - the district next to the reference render, with the differences named.
 3. **The owner plays it and accepts it:** the game has its look, and
-   destroying things is fun.
+   destroying things is fun. The look is judged in the game, not in the
+   render.

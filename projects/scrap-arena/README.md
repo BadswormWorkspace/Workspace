@@ -254,7 +254,7 @@ re-verified.
 ## Open questions
 
 - Platforms: PC only, or consoles too?
-- Art direction: direction set for M2 (decision log, 2026-12-26); the final
+- Art direction: cel shaded, "wasteland" (decision log, 2026-12-26); the final
   look is still to be accepted.
 - The final objective of a run.
 - How parts are found on the overworld.
@@ -506,3 +506,18 @@ re-verified.
   with visible destruction, then the robot base, then the modules, the
   finishes and a configuration screen to try them. Design:
   `workspace/2026-12-25_scrap-arena/m2-design.md`.
+
+**2026-12-26, the look is cel shaded (owner)**
+
+- Shown three cel-shaded renders of the same scene, the owner chose
+  "wasteland": three hard bands of light, a warm, low sun, shadows tinted
+  towards purple, dark brown outlines, dust haze with distance, and wear drawn
+  as flat shapes. Reference: `workspace/2026-12-25_scrap-arena/references/m2-look-wasteland.png`.
+  It replaces Battlefield as the reference for the look; destruction stays as
+  designed.
+- Mad Max, Carmageddon and mechs are references for the kinds of machines
+  only. There will be machines in worse and in better shape, so the finishes by
+  level stay: L1 scrap, L2 clean industrial, L3 painted.
+- Next idea, to brainstorm: a score for the destruction a player causes, with
+  bonuses for chaining destruction and damage. What the score gives the player
+  is still open.

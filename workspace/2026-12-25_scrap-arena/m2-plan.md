@@ -16,11 +16,13 @@ visible: fragments, dust, sparks and cracks.
 - Buildings keep the M1 collapse rules. Their pieces gain models, materials,
   fragments and surfaces, and effects listen to hits and breaks.
 
-**Tech stack:** Godot 4.8 (GDScript, Jolt), Blender 5.3 (Python), CC0 textures.
+**Tech stack:** Godot 4.8 (GDScript, Jolt), Blender 5.3 (Python).
 
-**Spec:** `workspace/2026-12-25_scrap-arena/m2-design.md` (approved 2026-12-26).
+**Spec:** `workspace/2026-12-25_scrap-arena/m2-design.md` (approved 2026-12-26, revised the
+same day for the cel-shaded look).
 
-**Status:** written 2026-12-26, waiting for the owner's review.
+**Status:** written and approved 2026-12-26. Revised the same day when the owner
+chose the cel-shaded look: Task 3 rewritten; Tasks 4, 5 and 7 adjusted.
 
 Commands run from `projects/scrap-arena/game/` unless stated otherwise:
 - `godot` stands for `Godot_v4.8-stable_win64_console.exe`;
@@ -34,9 +36,13 @@ Commands run from `projects/scrap-arena/game/` unless stated otherwise:
   scripts. Editable sources (`.py`, `.blend`) sit next to their exported models.
 - **Nothing paid or generated.** No paid providers, no image generation, no
   bought assets.
-- **Textures.** CC0 textures are allowed. Each licence is read and recorded in
-  `THIRD_PARTY_NOTICES.md`. They are few and of modest resolution, because the
-  repository has no large-file storage.
+- **The look is cel shaded,** as in
+  `workspace/2026-12-25_scrap-arena/references/m2-look-wasteland.png`. Wear is
+  drawn by the shaders, so no outside textures are needed. CC0 textures stay
+  allowed: one used after all has its licence recorded in
+  `THIRD_PARTY_NOTICES.md` and stays small, since the repository has no
+  large-file storage. Each new material draws cel in the district
+  (`cel_look`, Task 3).
 - **Structures follow the specification.** They are divided into pieces in
   advance; a piece is a physics body only while it falls; building pieces are
   larger than robot cubes.
@@ -284,84 +290,114 @@ suite pass, and a scripted full run won in the district. Evidence:
 
 **Result:** _pending._
 
-### Task 3: Light and materials
+### Task 3: Cel shading and light
 
-**Output:** the district under semi-realistic daylight: sun, sky, haze,
-shadows, ambient occlusion and AgX tonemapping. Asphalt, concrete, brick,
-steel and glass each read as their material, with CC0 textures. The M1 arena
-keeps its look.
+*(Rewritten on 2026-12-26, when the owner chose the cel-shaded "wasteland"
+look; see the design's revision.)*
+
+**Output:**
+- **The district in the chosen look,** matched to
+  `workspace/2026-12-25_scrap-arena/references/m2-look-wasteland.png`:
+  - three hard bands of light, under a warm, low sun, with shadows tinted
+    towards purple;
+  - dark brown outlines on everything the camera sees;
+  - dust haze that thickens with distance.
+- **Wear drawn as flat shapes by the shaders,** with no outside textures.
+  Asphalt, concrete, brick, steel and glass are told apart by colour and wear
+  shapes.
+- **Robots and the vehicle in the same light.** The vehicle gets dirt low
+  down and no rust.
+- **The M1 arena keeps its old look.**
 
 **Files:**
 - Create:
-  - `assets/textures/<name>/` with each set's maps and a `SOURCE.txt` giving
-    the asset page and licence;
   - `scripts/levels/look.gd`;
+  - `shaders/cel_light.gdshaderinc`, the shared band lighting;
   - `shaders/surface.gdshader`;
+  - `shaders/outline.gdshader`;
   - `data/materials/{asphalt,concrete,brick,steel,glass}.tres`;
   - `tests/test_m2_stage3.gd`.
 - Modify:
+  - `project.godot`: a shader global `cel_look`;
+  - `shaders/module.gdshader`: band lighting, grime;
+  - `scripts/robots/module_type.gd`: `grime`;
+  - `scripts/robots/module_view.gd`: pass `grime` to the shader;
+  - the vehicle's module types: `grime` above 0;
   - `scripts/structures/piece_type.gd`: `surface`, `material`;
   - `scripts/structures/building_piece.gd`: `setup`;
-  - `scripts/levels/district_level.gd`;
-  - `shaders/module.gdshader`: grime;
-  - `THIRD_PARTY_NOTICES.md`: one new entry.
+  - `scripts/levels/m1_level.gd` and `scripts/levels/district_level.gd`:
+    apply each level's look.
 
 **Interfaces:**
+- Consumes: `Arena.level`, `M1Level`, `DistrictLevel` and the level's
+  environment hook (Task 1); the vehicle's module types (Task 2).
 - Produces:
-  - **`Look.environment() -> Environment`:** sky, `TONE_MAPPER_AGX`, SSAO on,
-    fog or volumetric haze on, glow; **`Look.sun() -> DirectionalLight3D`**.
-  - **On `PieceType`:** `@export var surface: StringName`, one of `&"asphalt"`,
-    `&"concrete"`, `&"brick"`, `&"steel"`, `&"glass"`, empty for M1 pieces;
-    and `@export var material: Material`, where `null` keeps the graybox
-    colour.
-  - **`shaders/surface.gdshader`:** world-triplanar albedo, normal and
-    roughness, so any box size tiles; `instance uniform float crack = 0.0`
-    (used in Task 4).
-  - **`module.gdshader`:** `uniform float grime_amount = 0.0` and
-    `uniform float grime_height`, which darken albedo towards the robot's
-    bottom. Only the vehicle's materials set them.
+  - **The shader global `global uniform float cel_look`,** declared in
+    `project.godot`. It is 0 in the M1 arena and 1 in the district, set by
+    each level through `RenderingServer.global_shader_parameter_set`. Every
+    shader that draws cel reads it, so `module.gdshader` keeps M1's look
+    in the M1 arena.
+  - **`shaders/cel_light.gdshaderinc`:** a `light()` body shared by the
+    surface and module shaders. It quantises diffuse light and shadow into
+    three hard bands, and tints the darkest band with
+    `uniform vec3 shadow_tint`. Metal gets one hard highlight band.
+  - **`Look.environment() -> Environment`:** a warm sky gradient, depth fog
+    in the haze colour, `TONE_MAPPER_LINEAR` (so the bands keep their
+    authored colours), and little glow.
+  - **`Look.sun() -> DirectionalLight3D`:** low and warm, with shadows.
+  - **`Look.add_outlines(camera: Camera3D) -> Node`:** one full-screen pass
+    that finds edges from depth and normals and draws them in dark brown. It
+    stays under the HUD. The technique is the builder's: a full-screen quad
+    with a spatial shader, or a compositor effect.
+  - **On `PieceType`:** `@export var surface: StringName`, one of
+    `&"asphalt"`, `&"concrete"`, `&"brick"`, `&"steel"`, `&"glass"`, empty for
+    M1 pieces; and `@export var material: Material`, where `null` keeps the
+    graybox colour.
+  - **`shaders/surface.gdshader`:**
+    - cel lighting;
+    - wear shapes from world-space noise, cut hard, so any box size works;
+    - `instance uniform float crack = 0.0`, used in Task 4.
+  - **On `ModuleType`:** `@export var grime := 0.0` (Appearance group).
+    `ModuleView` passes it to `module.gdshader`'s
+    `uniform float grime_amount`, a flat dirt band low on the robot. Only the
+    vehicle's types set it above 0.
 
-- [ ] **Step 1:** pick the texture sets on Poly Haven or ambientCG, 1K: an
-  asphalt, a concrete, a brick and a metal. Read each licence page, and record
-  the asset page, the author and CC0 in `SOURCE.txt` and in a new
-  `THIRD_PARTY_NOTICES.md` entry.
-- [ ] **Step 2: Write `tests/test_m2_stage3.gd` with these checks.**
-  - **The look:** the district's `WorldEnvironment` has
-    `tonemap_mode == Environment.TONE_MAPPER_AGX`, `ssao_enabled` and fog or
-    volumetric fog enabled; the M1 arena's environment is unchanged
+- [ ] **Step 1: Write `tests/test_m2_stage3.gd` with these checks.**
+  - **The look:** in the district, `cel_look` reads 1, and the
+    `WorldEnvironment` has `fog_enabled` and
+    `tonemap_mode == Environment.TONE_MAPPER_LINEAR`. In the M1 arena,
+    `cel_look` reads 0 and the environment is unchanged
     (`TONE_MAPPER_FILMIC`).
+  - **Outlines:** the district has the outline pass, and the M1 arena has
+    none.
   - **Materials:** a district piece of surface `&"brick"` uses
-    `data/materials/brick.tres`; an M1 house piece still uses a
-    `StandardMaterial3D` in its type's colour.
+    `data/materials/brick.tres`, whose shader is `surface.gdshader`. An M1
+    house piece still uses a `StandardMaterial3D` in its type's colour.
   - **Grime:** the vehicle's module materials have `grime_amount > 0`; the
     starter's have 0.
-- [ ] **Step 3:** run it. Expected: FAIL.
-- [ ] **Step 4:** implement `Look`, the surface shader and materials, and the
-  `PieceType` and `BuildingPiece` changes. Apply them to the district
-  blockout, plus the vehicle's grime.
-- [ ] **Step 5:** run the new test (PASS) and the M1 suites (unchanged).
-  Bench a fight in the district:
+- [ ] **Step 2:** run it. Expected: FAIL.
+- [ ] **Step 3:** implement:
+  - the shader global and the shared band lighting;
+  - the surface and outline shaders, `Look` and the materials;
+  - the `PieceType`, `BuildingPiece` and `ModuleType` changes;
+  - the module shader's band lighting and grime.
+
+  Apply them to the district blockout and the vehicle.
+- [ ] **Step 4:** run the new test (PASS), `test_m2_stage1`, `test_m2_stage2`
+  and the M1 suites (unchanged). Bench a fight in the district:
   `godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies`.
-  Expected: p95 under 16.7 ms.
-- [ ] **Step 6:** native captures, the same view in the M1 arena and in the
-  district, and the vehicle in the district. Write the evidence.
-- [ ] **Step 7: Commit, keeping the owner's edits out.**
-  - `THIRD_PARTY_NOTICES.md` holds the owner's own uncommitted edits, and a
-    commit naming a path takes that path's whole working file.
-  - So the new entry goes in at the end of the file, as a patch against
-    `HEAD`, and the commit is built in a temporary index:
-    `GIT_INDEX_FILE=<scratch>/m2.index git read-tree HEAD`, then `git add` the
-    two project paths and `git apply --cached <entry.patch>` with the same
-    variable, then `git commit -F -`.
-  - Then bring the real index in step for those paths with
-    `git reset -q -- projects/scrap-arena workspace/2026-12-25_scrap-arena THIRD_PARTY_NOTICES.md`,
-    and apply the same patch to the working file.
-  - Check that `git show --stat HEAD` lists only the new entry for that file,
-    that `git diff -- THIRD_PARTY_NOTICES.md` shows only the owner's edits, and
-    that `git diff --cached --name-only | wc -l` is what it was before the
-    commit.
-  - Commit message: "Light the Scrap Arena district and give its surfaces CC0
-    materials (M2 stage 3)".
+  Expected: p95 under 16.7 ms with the outline pass on.
+- [ ] **Step 5: Captures, with the evidence.** Make native captures of:
+  - the same view in the M1 arena and in the district;
+  - the vehicle in the district;
+  - the district from about the reference render's angle.
+
+  Compare the last one with the reference render and name the differences in
+  the evidence. Also list what the owner should look at: whether the vehicle
+  reads as a war machine in the new look, as the design's revision asks.
+  Write the evidence.
+- [ ] **Step 6:** commit:
+  "Draw the Scrap Arena district and its robots cel shaded (M2 stage 3)".
 
 **Result:** _pending._
 
@@ -398,8 +434,9 @@ keeps its look.
     ground floor in the M1 arena and the workshop's in the district.
 
 **Interfaces:**
-- Consumes: `PieceType.surface` and `material`, and the surface shader's
-  `crack` (Task 3).
+- Consumes: `PieceType.surface` and `material`, the surface shader's `crack`,
+  and the cel lighting (Task 3). Kit models and fragments draw with the
+  surface materials, so they get the bands, the wear and the outlines.
 - Produces:
   - **On `PieceType`:** `@export var model: PackedScene`,
     `@export var fragments: PackedScene` (children `frag_0` …, placed in piece
@@ -464,6 +501,8 @@ keeps its look.
 - **Breaks and collapses:** dust clouds.
 - **Heavy impacts:** a short camera shake that never moves the aim.
 - **Limits:** every effect has a lifetime and a cap.
+- **Drawn in the cel look** (Task 3): dust and smoke as puffs with hard bands
+  of light, sparks as bright streaks, chips and shards in flat colours.
 
 **Files:**
 - Create:
@@ -605,11 +644,13 @@ behaviour is visible in the game, and the owner accepts it after playing.
   - the vehicle ramming;
   - glass breaking;
   - sparks on a robot;
-  - the same view in the M1 arena and the district.
+  - the same view in the M1 arena and the district;
+  - the district next to the reference render, with the differences named.
 
   Add short clips for motion.
 - [ ] **Step 4: The owner plays it** and answers whether the game has its
-  look, and whether destroying things is fun.
+  look, judged in the game rather than in the render, and whether destroying
+  things is fun.
 - [ ] **Step 5: Close out.** Write `evidence/m2-stage-7.md`, update this plan,
   `overview.md` and the README decision log, and commit.
 
