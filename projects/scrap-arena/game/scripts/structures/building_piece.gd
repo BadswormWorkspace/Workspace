@@ -22,6 +22,13 @@ var health := 0.0
 var max_health := 0.0
 var piece_id := -1
 var building: Building
+## Where the piece stood: its global transform once its building placed it.
+## Its wear is drawn in this frame (see pin_wear), so a falling piece keeps
+## its patches, rust and brick courses: it takes over the piece's mesh, and
+## with it the frame. Anything else drawn from the piece copies this value: a
+## mesh placed at `local` in the piece, as a chunk of rubble or a fragment,
+## is pinned to `rest_frame * local`.
+var rest_frame := Transform3D.IDENTITY
 
 ## Its own graybox material, darkened as it loses health; null when it is
 ## drawn with its type's shared surface material.
@@ -44,6 +51,23 @@ func setup(piece_type: PieceType, piece_size: Vector3) -> void:
 		_view = Graybox.box_mesh_instance(narrow, _material)
 	add_child(_view)
 	add_child(Graybox.box_collider(narrow))
+
+
+## Records where the piece stands as its rest frame and pins its mesh's wear
+## there. Its building calls it once the piece is placed.
+func record_rest_frame() -> void:
+	rest_frame = global_transform
+	pin_wear(_view, rest_frame * _view.transform)
+
+
+## Draws a mesh's wear as it was with the mesh at `frame` in the world, however
+## the mesh moves after (the surface shader's rest_* instance uniforms). A
+## mesh never pinned draws its wear where it is, as scenery that never moves.
+static func pin_wear(view: GeometryInstance3D, frame: Transform3D) -> void:
+	view.set_instance_shader_parameter(&"rest_x", frame.basis.x)
+	view.set_instance_shader_parameter(&"rest_y", frame.basis.y)
+	view.set_instance_shader_parameter(&"rest_z", frame.basis.z)
+	view.set_instance_shader_parameter(&"rest_origin", frame.origin)
 
 
 func volume() -> float:

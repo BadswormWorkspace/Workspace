@@ -87,6 +87,7 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	piece.setup(type, piece_size)
 	add_child(piece)
 	piece.global_position = center
+	piece.record_rest_frame()
 	_pieces[piece.piece_id] = piece
 	_graph.add(piece.piece_id, piece.box())
 	return piece
@@ -164,5 +165,8 @@ func _scatter_rubble(piece: BuildingPiece, push: Vector3) -> void:
 	var away := push.normalized() * 2.0 if push.length() > 0.0 else Vector3.ZERO
 	for i in RUBBLE_CHUNKS:
 		var offset := Vector3(randf_range(-0.5, 0.5), randf_range(-0.5, 0.5), randf_range(-0.5, 0.5)) * (piece.size - Vector3.ONE * chunk)
-		var place := Transform3D(Basis.IDENTITY, piece.global_position + offset)
-		CubeFragment.spawn(get_parent(), place, mesh, away, chunk * chunk * chunk * piece.type.density, chunk)
+		var local := Transform3D(Basis.IDENTITY, offset)
+		var fragment := CubeFragment.spawn(get_parent(), piece.global_transform * local, mesh, away,
+			chunk * chunk * chunk * piece.type.density, chunk)
+		# The chunk keeps the wear of the place in the piece it came from.
+		BuildingPiece.pin_wear(fragment.view, piece.rest_frame * local)

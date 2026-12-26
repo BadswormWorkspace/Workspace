@@ -3,8 +3,9 @@
 Date: 2026-12-26. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
 NVIDIA GeForce RTX 4070. Engine: Godot 4.8.stable.official.6b1d9928d, Vulkan
 Forward+, Jolt Physics, physics interpolation on.
-Source revision: `72d2de5` plus the changes of this stage; the commit that adds
-this file is the build the results below describe.
+Source revision: `72d2de5` plus the changes of this stage; the commit that added
+this file (`9356c10`) is the build the results below describe, up to the
+review fix, which gives its own.
 
 Commands run from `projects/scrap-arena/game/` (the captures from
 `projects/scrap-arena/`, as `game`), with `godot` standing for
@@ -52,8 +53,10 @@ The district is drawn in the look the owner chose, matched to
   It sees whatever the opaque pass drew, so robots, buildings, fragments and
   debris all get lines, and a cube the module shader hides leaves none.
 - **The surfaces** (`shaders/surface.gdshader`, `shaders/wear.gdshaderinc`,
-  `data/materials/`). Wear as flat shapes cut hard from value noise in world
-  space, so a box of any size gets them at the same scale. No textures.
+  `data/materials/`). Wear as flat shapes cut hard from value noise in the
+  world as each piece stood at rest, so a box of any size gets them at the
+  same scale and a piece that falls carries them with it (see the review fix
+  below). No textures.
   - asphalt: dark, with lighter worn patches and thin dark cracks, as the
     study's ground;
   - concrete: pale, with lighter patches and dirt low down;
@@ -188,7 +191,9 @@ shows nothing else), and none differs by more than 1. They come from the one
 part of the engine's lighting a shader cannot copy: the specular's energy
 compensation, which the engine reads from a lookup texture. The copy uses
 Karis's analytic fit instead; without any compensation the tank capture
-differed on 10,825 pixels, also by 1 at most. One of three aerial runs after
+differed on 10,825 pixels, also by 1 at most. M1's robots now rely on a hand
+copy of Godot 4.8's lighting, so these M1 captures should be checked again
+after any engine upgrade. One of three aerial runs after
 the change framed the arena from another place, so every pixel differed; the
 two runs after it were as above. The aerial camera is not drawn by any shader
 this stage touches.
@@ -284,6 +289,120 @@ The agent also looked at the vehicle with a third of its ram and cabin cubes
 shot off (a scratch script outside the repository, from the look scenario's
 view): the holes show what is behind them, with no lines over them, and the
 fragments that fly off have outlines and the bands too.
+
+## Review fix: wear fixed to each piece
+
+Source revision: `da0bdec` (the stage's `9356c10` and a plan change) plus
+this fix; the commit that adds this section is the build it describes.
+
+**The finding.** `surface.gdshader` drew wear from the world position and the
+world normal. A falling piece takes over the standing piece's mesh and its
+shared material, and rubble takes the same material, so patches, rust and
+brick courses slid across them as they fell. A wall that settled flat lost
+its courses, because whether a face is a wall came from the world normal, and
+a tilted wall kept rows level with the ground.
+
+**The fix.**
+
+- `BuildingPiece.rest_frame` is where the piece stood: its global transform,
+  recorded by `record_rest_frame()`, which `Building.add_piece` calls once the
+  piece is placed. `BuildingPiece.pin_wear(view, frame)` sets the surface
+  shader's instance uniforms `rest_x`, `rest_y`, `rest_z` and `rest_origin`
+  (the columns and origin of the frame) on a mesh.
+- The shader draws all wear from the vertex and normal in that frame, so a
+  piece at rest draws what it drew before. A mesh never pinned uses its own
+  frame: the scenery boxes and the yard, which never move, and the robots'
+  cel materials, which draw no wear.
+- A falling piece takes over the piece's mesh and so keeps its uniforms. A
+  chunk of rubble at `local` in the piece is pinned to `rest_frame * local`,
+  the place it came from (`Building._scatter_rubble`, through
+  `CubeFragment.view`). Task 4's fragments copy `rest_frame` the same way;
+  its doc comment says so.
+- A full frame rather than an origin, so a turn is kept too: a model turned
+  by Task 4's `yaw_quarters`, or a fragment turned in its piece, draws the
+  pattern it had in place.
+- The derivatives for brick joints and glass glints are now taken before the
+  branch on whether a face is a wall, which differs from pixel to pixel.
+
+**The checks can fail.** Two mutations, each undone and the file compared
+with a copy taken before:
+
+- `Building.add_piece` not calling `record_rest_frame()`: `m2 stage 3: FAIL (3
+  failed)`, exit code 1 (the standing pieces, the rubble and the falling
+  pieces);
+- `_scatter_rubble` not pinning its chunks: `m2 stage 3: FAIL (1 failed)`, exit
+  code 1:
+
+```text
+FAIL  each chunk of rubble from a broken pillar is pinned to where it came from in the pillar (6 chunks, wrong: <null>, <null>, <null>, <null>, <null>, <null>)
+```
+
+**GREEN.** Exit code 0, no error or warning:
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage3.gd
+PASS  project.godot declares the shader global cel_look, a float that is 0 by default ({ "type": "float", "value": 0.0 })
+PASS  asphalt, concrete, brick, steel and glass are materials of surface.gdshader (wrong: none)
+PASS  each surface has its own colour (5 colours)
+PASS  in the district cel_look is 1 (1.0)
+PASS  the district's environment has fog and linear tonemapping (fog true, tonemap 0)
+PASS  its sun is warm and casts shadows ((1.0, 0.9357, 0.8095, 1.0))
+PASS  the district has one outline pass, on the game camera (1)
+PASS  in the M1 arena cel_look is 0 (0.0)
+PASS  the M1 environment is unchanged: the procedural sky, filmic tonemapping and no fog
+PASS  the M1 arena has no outline pass
+PASS  every piece of the district's buildings has a surface and a material (missing: none)
+PASS  a district piece of brick draws with data/materials/brick.tres, a surface.gdshader material (Bay0UpperWallBack: res://data/materials/brick.tres)
+PASS  surface.gdshader declares the instance uniforms rest_x, rest_y, rest_z and rest_origin (missing: none)
+PASS  every standing district piece has its own transform as its rest frame, and its mesh is pinned to it (wrong: none)
+PASS  each chunk of rubble from a broken pillar is pinned to where it came from in the pillar (6 chunks, wrong: none)
+PASS  the pieces that fall keep the rest frame of the pieces they were, after 5 of them moved more than 0.5 m (8 fell, 2 walls; lost: none)
+PASS  every M1 house piece still draws with a StandardMaterial3D in its type's colour (wrong: none)
+PASS  every vehicle module type has grime, and its modules' materials have grime_amount above 0 (without: none)
+PASS  the starter's modules' materials have grime_amount 0 (with grime: none)
+m2 stage 3: PASS
+```
+
+The new checks are the four after the brick one. The falling pieces are the
+workshop's left bay above its two front ground pillars, broken one after the
+other; the count of moved pieces is after 45 physics frames.
+
+**Every other suite, exit code 0 each, no error or warning:**
+`test_m2_stage1` (22 checks), `test_m2_stage2` (24), `test_stage1` (10),
+`test_stage2` (26), `test_stage2b` (16), `test_stage2c` (26), `test_stage2d`
+(13), `test_stage3` (19, the M1 house and its collapse), `test_stage4` (31),
+`test_stage5` (47) and `test_stage6` (29). The editor import prints no error
+or warning, and the headless district boot (`--quit-after 1800`) exits with
+code 0.
+
+**The look did not change.** The two district captures were taken again after
+the fix with the commands under "Native captures" and replace the earlier
+ones. Compared with the earlier ones and with a run of the build before the
+fix taken the same day (`<scratch>/diff.py`):
+
+| Capture | Before vs before (run to run) | Before vs after |
+|---|---|---|
+| `m2-stage-3-look.png` | max 39, 88 pixels, 3 above 2 | max 101, 486 pixels (0.03%), 4 above 2 |
+| `m2-stage-3-district-overview.png` | max 238, 3,497 pixels, 668 above 2 | max 236, 1,713 pixels (0.12%), 482 above 2 |
+
+- **The look capture:** most of the differing pixels are on the workshop's
+  upper brick wall and differ by 1 or 2 out of 255. A capture with the
+  derivatives put back inside the wall branch is identical to the one after
+  the fix, so these come from the rest frame's arithmetic in the shader, not
+  from the moved derivatives. One pixel on the edge of the vehicle's orange
+  stripe differs by 101, in both runs after the fix. The vehicle is not drawn
+  by the surface shader, and the two runs before the fix also differed by
+  single pixels on and around the vehicle (39 at most); this one was not
+  traced further. Nothing differs that an eye can see.
+- **The overview capture:** the differing pixels are on the shots in flight
+  and, in the earlier capture, a red fragment flying in front of the starter,
+  as between two runs of the same build. The buildings, the yard and the
+  boxes are the same.
+
+A scratch script outside the repository dropped the workshop's left bay and
+captured it from above once it had settled, with the fallen floor and roof
+hidden: the two brick walls that fell lie tilted, one almost flat, and their
+courses run along their own edges.
 
 ## Choices made in this stage
 

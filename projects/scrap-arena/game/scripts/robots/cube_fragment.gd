@@ -13,6 +13,9 @@ const MAX_ALIVE := 160
 
 static var _alive: Array = []
 
+## The mesh it shows.
+var view: MeshInstance3D
+
 var _age := 0.0
 
 
@@ -32,13 +35,13 @@ static func spawn(parent: Node, place: Transform3D, mesh: Mesh, velocity: Vector
 	fragment.mass = maxf(piece_mass, 0.2)
 	var shape := Graybox.box_collider(Vector3.ONE * size * 0.8)
 	fragment.add_child(shape)
-	var view := MeshInstance3D.new()
-	view.mesh = mesh
+	fragment.view = MeshInstance3D.new()
+	fragment.view.mesh = mesh
 	# In the district the fragment is drawn in the same bands as its robot.
 	if Look.cel_look() > 0.5:
 		for surface in mesh.get_surface_count():
-			view.set_surface_override_material(surface, Look.cel_like(mesh.surface_get_material(surface)))
-	fragment.add_child(view)
+			fragment.view.set_surface_override_material(surface, Look.cel_like(mesh.surface_get_material(surface)))
+	fragment.add_child(fragment.view)
 	parent.add_child(fragment)
 	fragment.global_transform = place
 	fragment.reset_physics_interpolation()

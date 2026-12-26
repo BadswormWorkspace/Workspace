@@ -3,9 +3,10 @@ extends SceneTree
 ## M2 stage 3 checks: the district drawn cel shaded, the M1 arena as it was.
 ## In the district the shader global cel_look is 1, the environment has the
 ## haze and linear tonemapping, one screen pass draws the outlines, building
-## pieces have surfaces drawn by surface.gdshader, and the vehicle's modules
-## show dirt low down. In the M1 arena cel_look is 0 and nothing of this is
-## there. Run headless from the game folder:
+## pieces have surfaces drawn by surface.gdshader with their wear pinned to
+## where they stood, and the vehicle's modules show dirt low down. In the M1
+## arena cel_look is 0 and nothing of this is there. Run headless from the game
+## folder:
 ##   godot --headless --path . -s res://tests/test_m2_stage3.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -19,6 +20,10 @@ const SURFACES: Array[StringName] = [&"asphalt", &"concrete", &"brick", &"steel"
 ## shares, which stays clean.
 const VEHICLE_TYPES: Array[StringName] = [&"vehicle_chassis", &"vehicle_cabin", &"vehicle_ram", &"wheel",
 	&"vehicle_turret", &"vehicle_gun"]
+## The surface shader's instance uniforms that pin a mesh's wear to its rest frame.
+const REST_UNIFORMS: Array[StringName] = [&"rest_x", &"rest_y", &"rest_z", &"rest_origin"]
+## Broken, they drop the workshop's left bay above them, brick walls included.
+const FRONT_LEFT_PILLARS: Array[String] = ["Bay0GroundPillarFrontLeft", "Bay0GroundPillarFrontRight"]
 
 var _failures := 0
 
@@ -35,6 +40,7 @@ func _run() -> void:
 	await _check_the_district_look()
 	await _check_the_m1_look_is_unchanged()
 	await _check_district_pieces_have_surfaces()
+	await _check_wear_stays_with_the_pieces()
 	await _check_the_m1_house_keeps_its_colours()
 	await _check_the_vehicle_gets_grime_and_the_starter_none()
 	Arena.player_design_path = STARTER_DESIGN
@@ -111,6 +117,68 @@ func _check_district_pieces_have_surfaces() -> void:
 	arena.free()
 
 
+## Wear is drawn in the frame a piece stood in, not where its mesh is now: a
+## standing piece is pinned where it stands, a falling piece keeps the frame
+## of the piece it was however it turns, and rubble keeps the place in the
+## piece it came from.
+func _check_wear_stays_with_the_pieces() -> void:
+	var code := (load(SURFACE_SHADER) as Shader).code
+	var undeclared := REST_UNIFORMS.filter(func(uniform: StringName) -> bool:
+		return not code.contains("instance uniform vec3 %s " % uniform))
+	_expect(undeclared.is_empty(), "surface.gdshader declares the instance uniforms rest_x, rest_y, rest_z and rest_origin (missing: %s)" % [
+		undeclared if not undeclared.is_empty() else "none"])
+	var arena := await _arena(DISTRICT_SCENE)
+	var unpinned := PackedStringArray()
+	var pieces := 0
+	for building: Building in arena.find_children("*", "Building", false, false):
+		for piece in building.get_pieces():
+			pieces += 1
+			if not piece.rest_frame.is_equal_approx(piece.global_transform) \
+					or not _same_frame(_pinned_frame(_view_of(piece)), piece.global_transform):
+				unpinned.append(String(piece.name))
+	_expect(pieces > 0 and unpinned.is_empty(),
+		"every standing district piece has its own transform as its rest frame, and its mesh is pinned to it (wrong: %s)" % [
+			", ".join(unpinned.slice(0, 5)) if not unpinned.is_empty() else "none"])
+
+	var workshop := arena.get_node("Workshop") as Building
+	var frames := {}
+	for piece in workshop.get_pieces():
+		frames[String(piece.name)] = piece.rest_frame
+	var pillar := workshop.find_piece(FRONT_LEFT_PILLARS[0])
+	var before := arena.find_children("*", "CubeFragment", false, false)
+	workshop.break_piece(pillar)
+	var stray := PackedStringArray()
+	var chunks := 0
+	for fragment: CubeFragment in arena.find_children("*", "CubeFragment", false, false):
+		if fragment in before:
+			continue
+		chunks += 1
+		var frame: Variant = _pinned_frame(fragment.view)
+		if not _same_frame(frame, fragment.global_transform) or not pillar.box().grow(0.001).has_point(fragment.global_position):
+			stray.append(str(frame))
+	_expect(chunks > 0 and stray.is_empty(),
+		"each chunk of rubble from a broken pillar is pinned to where it came from in the pillar (%d chunks, wrong: %s)" % [
+			chunks, ", ".join(stray) if not stray.is_empty() else "none"])
+
+	var fallen: Array[FallingPiece] = []
+	workshop.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void: fallen.append_array(bodies))
+	workshop.break_piece(workshop.find_piece(FRONT_LEFT_PILLARS[1]))
+	await _physics_frames(45)
+	var moved := 0
+	var lost := PackedStringArray()
+	for body in fallen:
+		var rest: Transform3D = frames.get(String(body.name), Transform3D())
+		if not _same_frame(_pinned_frame(_view_of(body)), rest):
+			lost.append(String(body.name))
+		if body.global_position.distance_to(rest.origin) > 0.5:
+			moved += 1
+	var walls := fallen.filter(func(body: FallingPiece) -> bool: return body.kind == &"wall").size()
+	_expect(walls > 0 and moved > 0 and lost.is_empty(),
+		"the pieces that fall keep the rest frame of the pieces they were, after %d of them moved more than 0.5 m (%d fell, %d walls; lost: %s)" % [
+			moved, fallen.size(), walls, ", ".join(lost) if not lost.is_empty() else "none"])
+	arena.free()
+
+
 func _check_the_m1_house_keeps_its_colours() -> void:
 	var arena := await _arena(M1_SCENE)
 	var wrong := PackedStringArray()
@@ -163,6 +231,30 @@ static func _environment(arena: Arena) -> Environment:
 
 static func _outlines(arena: Arena) -> Array[Node]:
 	return arena.find_children("Outlines", "", true, false)
+
+
+## A building piece's or a falling piece's mesh.
+static func _view_of(body: Node3D) -> MeshInstance3D:
+	for child in body.get_children():
+		if child is MeshInstance3D:
+			return child
+	return null
+
+
+## The rest frame a mesh's wear is pinned to, or null when it is not pinned.
+static func _pinned_frame(view: GeometryInstance3D) -> Variant:
+	if view == null:
+		return null
+	var columns := []
+	for uniform in REST_UNIFORMS:
+		columns.append(view.get_instance_shader_parameter(uniform))
+	if not columns.all(func(column: Variant) -> bool: return column is Vector3):
+		return null
+	return Transform3D(Basis(columns[0], columns[1], columns[2]), columns[3])
+
+
+static func _same_frame(frame: Variant, expected: Transform3D) -> bool:
+	return frame is Transform3D and (frame as Transform3D).is_equal_approx(expected)
 
 
 ## The material a building piece's box is drawn with.
