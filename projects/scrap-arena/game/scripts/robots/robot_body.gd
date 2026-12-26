@@ -303,7 +303,8 @@ func find_cube_at_point(local: Vector3) -> Array:
 
 
 ## Takes health from one cube. A cube left with none breaks off as a fragment,
-## pushed along the given direction, such as a shot's velocity.
+## pushed along the given direction, such as a shot's velocity. A module that
+## breaks by sections is destroyed at once when that leaves a section empty.
 func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float, push := Vector3.ZERO) -> void:
 	if not alive or not _modules.has(module) or not module.cubes.has(cube) or amount <= 0.0:
 		return
@@ -315,7 +316,7 @@ func damage_cube(module: RobotModule, cube: RobotModule.Cube, amount: float, pus
 	module.cubes.erase(cube)
 	_break_off(module, cube, push)
 	module.view.rebuild_colliders(self)
-	var after := module.state()
+	var after := RobotModule.State.DESTROYED if module.is_cut() else module.state()
 	if after == before:
 		return
 	module_state_changed.emit(module, after)

@@ -68,6 +68,13 @@ enum Handling {
 ## For a wheel: its radius in metres, from its axle, which runs along x through
 ## the middle of its cubes, to the ground under its lowest cube.
 @export var wheel_radius := 0.0
+## How the module breaks apart, in module space. Each 1 marks an axis whose
+## coordinate identifies a section: the cubes that share it form one. Once
+## every cube of some section is gone the module breaks at once, whatever its
+## state (see RobotModule.is_cut). Zero: it breaks by its states only. A track
+## is (0, 0, 1), its slices across its width and height; a wheel is (0, 1, 1),
+## each of its cubes a section across its width.
+@export var section_axes := Vector3i.ZERO
 
 @export_group("Joint")
 ## How fast a rotating joint turns what it carries, in degrees per second.

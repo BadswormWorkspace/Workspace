@@ -42,6 +42,16 @@ static func center_of_mass(robot: RobotBody) -> Vector3:
 	return sum / mass if mass > 0.0 else robot.get_bounds().get_center()
 
 
+## True while a wheel ahead of the robot's centre of mass is left: the wheels
+## that steer. Without one the robot goes straight.
+static func has_steering_wheels(robot: RobotBody) -> bool:
+	var center := center_of_mass(robot).z
+	for wheel in wheels_of(robot):
+		if wheel.footprint_center().z < center:
+			return true
+	return false
+
+
 ## From the front wheels to the rear ones along the robot, in metres; when it
 ## lacks wheels at one end, a share of its length.
 static func wheelbase(robot: RobotBody) -> float:

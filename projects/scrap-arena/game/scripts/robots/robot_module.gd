@@ -8,6 +8,8 @@ extends RefCounted
 ##   working    >= working     full function, own and neighbour bonuses
 ##   damaged    >= damaged     reduced function, no bonuses, still links
 ##   destroyed  below damaged  no function; the remaining cubes fall off
+## A module that breaks by sections is destroyed as well once its cubes no
+## longer cover every section (see is_cut).
 
 enum State { INTACT, WORKING, DAMAGED, DESTROYED }
 
@@ -111,6 +113,22 @@ func state() -> State:
 	if share >= type.damaged_threshold and not cubes.is_empty():
 		return State.DAMAGED
 	return State.DESTROYED
+
+
+## True when the module breaks by sections and every cube of some section is
+## gone, whatever share of its cubes is left. A section is the cubes of the
+## type that share their coordinates on the type's section axes, in module
+## space.
+func is_cut() -> bool:
+	if type.section_axes == Vector3i.ZERO:
+		return false
+	var standing := {}
+	for cube in cubes:
+		standing[cube.offset * type.section_axes] = true
+	for offset in type.cubes:
+		if not standing.has(offset * type.section_axes):
+			return true
+	return false
 
 
 ## Share of its function the module delivers in its current state.

@@ -45,6 +45,15 @@ extends Node
 ##       vehicle-drive, for a clip with --write-movie: a short drive that turns
 ##       left, then right, then brakes, followed from its rear left by a camera
 ##       that turns after it slowly, so the turns show.
+##   --capture=<absolute path.png> --design=4 --scenario=vehicle-wheel-off
+##       The vehicle standing in the yard, seen from its front left as in
+##       vehicle-standing, a moment after its front left wheel lost the cube at
+##       its hub: the whole wheel has come off, and the vehicle has picked it up
+##       as scrap.
+##   --capture=<absolute path.png> --scenario=enemy-track-cut
+##       The siege tank alone, not attacking. Four lost cubes cut one slice of
+##       its left track: the track has come off as scrap, and the tank drives on
+##       with the other, leaving it behind, seen from its left.
 ##   --capture=<absolute path.png> --design=4 --scenario=look
 ##       The vehicle in the district in front of the workshop, the dummy silent
 ##       behind it, seen from low down at its front right, about as the
@@ -85,6 +94,11 @@ const DRIVE_KEYS := [[[InputActions.MOVE_FORWARD], 60], [[InputActions.MOVE_FORW
 ## and from where it looks, as a turn from the vehicle's heading.
 const CORNERING_VIEW := [6.0, deg_to_rad(-125.0)]
 const DRIVE_VIEW := [1.5, deg_to_rad(-40.0)]
+## How long after the wheel breaks the wheel-off scenario is captured, in
+## physics frames.
+const WHEEL_OFF_FRAMES := 14
+## How long after the cut the track-cut scenario is captured, in physics frames.
+const TRACK_CUT_FRAMES := 100
 ## Where the vehicle stands in the look scenario, and where the camera looks:
 ## north-north-west, with the sun behind it.
 const LOOK_SPOT := Vector3(-4.0, 0.05, -23.0)
@@ -326,6 +340,11 @@ func _run_capture() -> void:
 			await _run_workshop_scenario(scenario == "workshop-refused")
 		"vehicle-standing":
 			_run_vehicle_standing_scenario()
+		"vehicle-wheel-off":
+			await _run_wheel_off_scenario()
+		"enemy-track-cut":
+			await _run_track_cut_scenario()
+			capture_frames = 0
 		"look":
 			_run_look_scenario()
 		"vehicle-cornering", "vehicle-drive":
@@ -562,6 +581,68 @@ func _run_vehicle_standing_scenario() -> void:
 	arena.camera_rig.yaw = facing - deg_to_rad(140.0)
 	arena.camera_rig.pitch = deg_to_rad(-16.0)
 	arena.camera_rig.spring_arm.spring_length = 9.5
+
+
+## The vehicle standing as in vehicle-standing loses the cube at the hub of its
+## front left wheel, which takes the whole wheel off as scrap. The capture comes
+## WHEEL_OFF_FRAMES later: the arch is empty, and the vehicle has picked its own
+## scrap up, as it does in play.
+func _run_wheel_off_scenario() -> void:
+	_run_vehicle_standing_scenario()
+	for i in 30:
+		await get_tree().physics_frame
+	var vehicle := arena.player
+	var front_left: RobotModule
+	for module in vehicle.get_modules():
+		var hub := module.footprint_center()
+		if module.type.id == &"wheel" and hub.z < 0.0 and hub.x < 0.0:
+			front_left = module
+	for cube in front_left.cubes.duplicate():
+		if cube.offset == Vector3i(0, 1, 1):
+			vehicle.damage_cube(front_left, cube, cube.health)
+	capture_frames = WHEEL_OFF_FRAMES
+
+
+## The siege tank alone, staged as in enemy-tank but not attacking, loses the
+## four cubes of one slice of its left track, which takes the whole track off as
+## scrap. The robot, hidden, goes far ahead of it, so the tank drives on with its
+## other track and leaves the scrap behind. The capture comes TRACK_CUT_FRAMES
+## after the cut, from the tank's left, looking at the scrap and the tank.
+func _run_track_cut_scenario() -> void:
+	arena.dummy.fire_enabled = false
+	var tank := arena.keep_only_enemy(&"siege_tank")
+	tank.attacks_enabled = false
+	arena.stage_enemy(tank)
+	for i in 30:
+		await get_tree().physics_frame
+	var left: RobotModule
+	for module in tank.get_modules():
+		if module.type.id == &"track" and (left == null or module.footprint_center().x < left.footprint_center().x):
+			left = module
+	for cube in left.cubes.duplicate():
+		if cube.offset.z == 6:
+			tank.damage_cube(left, cube, cube.health)
+	var far := tank.global_position - tank.global_basis.z * 45.0
+	var bounds := arena.layout.bounds
+	far.x = clampf(far.x, bounds.position.x + 3.0, bounds.end.x - 3.0)
+	far.z = clampf(far.z, bounds.position.z + 3.0, bounds.end.z - 3.0)
+	arena.teleport_player(Vector3(far.x, 0.05, far.z), 0.0)
+	arena.player.visible = false
+	# The camera stands on the tank's left, where the track was, looking across
+	# at the scrap and at the tank driving away along it.
+	var scrap: Debris = arena.salvage[0]
+	var side := -tank.global_basis.x
+	var middle := Node3D.new()
+	middle.name = "TrackCutTarget"
+	arena.add_child(middle)
+	arena.camera_rig.target = middle
+	arena.camera_rig.pivot_height = 0.8
+	arena.camera_rig.pitch = deg_to_rad(-18.0)
+	arena.camera_rig.spring_arm.spring_length = 11.0
+	arena.camera_rig.yaw = atan2(side.x, side.z)
+	for i in TRACK_CUT_FRAMES:
+		await get_tree().physics_frame
+		middle.global_position = (tank.global_position + scrap.center_global()) * 0.5
 
 
 ## The vehicle in front of the workshop, its front turned to the camera's

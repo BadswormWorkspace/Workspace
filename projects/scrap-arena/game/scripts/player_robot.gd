@@ -10,7 +10,7 @@ extends RobotBody
 ##   the spot.
 ## - wheels: it drives like a car (see CarHandling). W speeds it up, S brakes
 ##   it, then backs it up; A and D steer the front wheels, so it turns only
-##   while it moves.
+##   while it moves, and not at all once it has lost them.
 
 const DESIGN_PATH := "res://data/robots/player_starter.tres"
 
@@ -81,8 +81,12 @@ func _drive_tracks(input: Vector2, delta: float) -> void:
 func _drive_car(input: Vector2, delta: float) -> void:
 	if not alive:
 		return
-	var yaw := _car.step(-input.y, -input.x, get_top_speed() * get_mobility(), get_acceleration(),
-		WheelMotion.wheelbase(self), delta)
+	# Without a wheel ahead of its centre of mass there is nothing to steer with.
+	var steering := WheelMotion.has_steering_wheels(self)
+	if not steering:
+		_car.steer_angle = 0.0
+	var yaw := _car.step(-input.y, -input.x if steering else 0.0, get_top_speed() * get_mobility(),
+		get_acceleration(), WheelMotion.wheelbase(self), delta)
 	rotation.y = wrapf(rotation.y + yaw, -PI, PI)
 	move_with(_car.velocity(global_basis), delta)
 	# What it hit, or what pushed it, changes how it moves on.
