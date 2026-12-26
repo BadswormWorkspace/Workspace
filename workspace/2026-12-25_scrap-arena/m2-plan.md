@@ -687,7 +687,7 @@ M2 tests changed only as the evidence names, and no M1 test changed. Evidence:
 - The kit's sizes are on the 0.5 m grid. Pieces, fragment cuts and the
   district's buildings are the builder's.
 
-- [ ] **Step 1: Write `tests/test_m2_stage4.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage4.gd` with these checks.**
   - **The M1 rule:** a kit wall on a kit floor slab on two kit pillars stands;
     breaking both pillars makes slab and wall fall.
   - **Fragments:** breaking a kit piece spawns one body per `frag_*` child of
@@ -702,24 +702,37 @@ M2 tests changed only as the evidence names, and no M1 test changed. Evidence:
     collapse, `_free_enemy_spot` returns spots where `_has_room` holds (the
     district has no dummy since Task 3c).
   - **M1 untouched:** `test_stage3` still passes.
-- [ ] **Step 2:** run it. Expected: FAIL.
-- [ ] **Step 3:** write `art/kit/build_kit.py`. It models each piece with
+- [x] **Step 2:** run it. Expected: FAIL.
+- [x] **Step 3:** write `art/kit/build_kit.py`. It models each piece with
   bevels and detail, cuts each into fragments with planes (no run-time
   fracture), and exports. Run it, then import the models.
-- [ ] **Step 4:** implement the `PieceType`, `BuildingPiece`, `Building` and
+- [x] **Step 4:** implement the `PieceType`, `BuildingPiece`, `Building` and
   `FallingPiece` changes and the `DEBRIS` layer. Replace the district's
   blockout with the kit buildings and landmarks.
-- [ ] **Step 5:** run the new test (PASS) and the M1 suites (unchanged). Bench
+- [x] **Step 5:** run the new test (PASS) and the M1 suites (unchanged). Bench
   the workshop's full collapse:
   `godot --path . --resolution 1600x900 -- --bench-collapse`.
   Expected: p95 under 16.7 ms, and the M1 collapse bench on
   `res://scenes/arena.tscn` as in M1.
-- [ ] **Step 6:** native captures of a building standing, a wall broken into
+- [x] **Step 6:** native captures of a building standing, a wall broken into
   its fragments, a cracked piece and the catwalk falling on an enemy. Write
   the evidence and commit: "Build the Scrap Arena district from a kit of
   breakable pieces (M2 stage 4)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-26, by agent checks only; the owner has not seen
+the kit, broken a building of it or driven through its rubble. The district's
+buildings, landmarks and props are built from 20 modelled pieces, each cut in
+advance into 5 to 19 fragments by `art/kit/build_kit.py`; a broken piece splits
+into its fragments, which settle as static debris, small ones on `DEBRIS`, and
+a worn piece shows cracks below 60% of its health. Beyond the brief: a second
+new layer, `FRAGMENTS`, so falling whole pieces pass through falling fragments;
+fragments start as one body, falling over or spreading level, passing through
+the pieces that frame the broken one; a fragment that only trembles in place is
+at rest; the props are kit buildings too. `tests/test_m2_stage4.gd` and every
+earlier suite pass; `test_m2_stage1` and `test_m2_stage3` changed as the
+evidence names, and no M1 test changed. The workshop's collapse bench has p95
+2.2 to 2.3 ms; the M1 house falls as in M1. Evidence:
+`projects/scrap-arena/evidence/m2-stage-4.md`.
 
 ### Task 4b: The prototype machines become test fixtures
 

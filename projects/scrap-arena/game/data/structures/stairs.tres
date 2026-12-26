@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="PieceType" format=3]
+
+[ext_resource type="Script" path="res://scripts/structures/piece_type.gd" id="1_piece"]
+[ext_resource type="Material" path="res://data/materials/steel.tres" id="2_material"]
+[ext_resource type="PackedScene" path="res://data/models/kit/stairs.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://data/models/kit/stairs_fragments.glb" id="4_fragments"]
+
+[resource]
+script = ExtResource("1_piece")
+id = &"stairs"
+display_name = "Stairs"
+health_per_cubic_metre = 4.0
+density = 2.0
+color = Color(0.34, 0.34, 0.35, 1)
+surface = &"steel"
+material = ExtResource("2_material")
+model = ExtResource("3_model")
+fragments = ExtResource("4_fragments")
+size = Vector3(1.5, 5.0, 5.0)

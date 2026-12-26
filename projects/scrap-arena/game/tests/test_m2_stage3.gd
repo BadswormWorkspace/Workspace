@@ -119,8 +119,9 @@ func _check_district_pieces_have_surfaces() -> void:
 
 ## Wear is drawn in the frame a piece stood in, not where its mesh is now: a
 ## standing piece is pinned where it stands, a falling piece keeps the frame
-## of the piece it was however it turns, and rubble keeps the place in the
-## piece it came from.
+## of the piece it was however it turns, and a fragment keeps the place in the
+## piece it came from (since M2 stage 4 a district piece breaks into its kit
+## fragments, not into chunks of rubble).
 func _check_wear_stays_with_the_pieces() -> void:
 	var code := (load(SURFACE_SHADER) as Shader).code
 	var undeclared := REST_UNIFORMS.filter(func(uniform: StringName) -> bool:
@@ -145,19 +146,18 @@ func _check_wear_stays_with_the_pieces() -> void:
 	for piece in workshop.get_pieces():
 		frames[String(piece.name)] = piece.rest_frame
 	var pillar := workshop.find_piece(FRONT_LEFT_PILLARS[0])
-	var before := arena.find_children("*", "CubeFragment", false, false)
 	workshop.break_piece(pillar)
 	var stray := PackedStringArray()
 	var chunks := 0
-	for fragment: CubeFragment in arena.find_children("*", "CubeFragment", false, false):
-		if fragment in before:
-			continue
+	# The pillar's fragments, just spawned; nothing else falls yet.
+	for fragment in workshop.get_falling():
 		chunks += 1
 		var frame: Variant = _pinned_frame(fragment.view)
-		if not _same_frame(frame, fragment.global_transform) or not pillar.box().grow(0.001).has_point(fragment.global_position):
+		if not fragment.is_fragment or not _same_frame(frame, fragment.global_transform) \
+				or not pillar.box().grow(0.001).has_point(fragment.global_position):
 			stray.append(str(frame))
 	_expect(chunks > 0 and stray.is_empty(),
-		"each chunk of rubble from a broken pillar is pinned to where it came from in the pillar (%d chunks, wrong: %s)" % [
+		"each fragment of a broken pillar is pinned to where it came from in the pillar (%d fragments, wrong: %s)" % [
 			chunks, ", ".join(stray) if not stray.is_empty() else "none"])
 
 	var fallen: Array[FallingPiece] = []
@@ -172,7 +172,7 @@ func _check_wear_stays_with_the_pieces() -> void:
 			lost.append(String(body.name))
 		if body.global_position.distance_to(rest.origin) > 0.5:
 			moved += 1
-	var walls := fallen.filter(func(body: FallingPiece) -> bool: return body.kind == &"wall").size()
+	var walls := fallen.filter(func(body: FallingPiece) -> bool: return String(body.kind).ends_with("wall")).size()
 	_expect(walls > 0 and moved > 0 and lost.is_empty(),
 		"the pieces that fall keep the rest frame of the pieces they were, after %d of them moved more than 0.5 m (%d fell, %d walls; lost: %s)" % [
 			moved, fallen.size(), walls, ", ".join(lost) if not lost.is_empty() else "none"])

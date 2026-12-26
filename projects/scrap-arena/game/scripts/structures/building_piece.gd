@@ -2,9 +2,10 @@ class_name BuildingPiece
 extends StaticBody3D
 
 ## One standing piece of a building: a box of some kind (pillar, floor, wall)
-## with its own health. Shots wear it down and darken it, or crack it where it
-## is drawn with its type's surface material; at zero it breaks into rubble,
-## and its building works out what no longer stands.
+## with its own health, drawn as its type's model where it has one. Shots wear
+## it down and darken it, or crack it where it is drawn with its type's
+## surface material; at zero it breaks into its type's fragments, or into
+## rubble without them, and its building works out what no longer stands.
 
 ## Colour a piece fades towards as it loses health.
 const WORN := Color(0.16, 0.14, 0.12)
@@ -15,9 +16,16 @@ const WORN := Color(0.16, 0.14, 0.12)
 ## material are drawn to their full place, so the outline pass finds no gap
 ## between neighbours to draw.
 const JOINT := 0.05
+## A piece shows cracks from this share of its health down, more as it loses
+## the rest.
+const CRACK_FROM := 0.6
 
 var type: PieceType
+## Its box's size in the world. A piece turned a quarter has its model's x
+## and z swapped here; the box itself never turns.
 var size := Vector3.ONE
+## How many quarter turns about y its model is turned.
+var yaw_quarters := 0
 var health := 0.0
 var max_health := 0.0
 var piece_id := -1
@@ -30,26 +38,35 @@ var building: Building
 ## is pinned to `rest_frame * local`.
 var rest_frame := Transform3D.IDENTITY
 
+## Its mesh: its type's model, or its box.
+var view: MeshInstance3D
+
 ## Its own graybox material, darkened as it loses health; null when it is
 ## drawn with its type's shared surface material.
 var _material: StandardMaterial3D
-var _view: MeshInstance3D
 
 
-func setup(piece_type: PieceType, piece_size: Vector3) -> void:
+## Sets the piece up as a piece of a type, piece_size being the size of its
+## model, turned by yaw quarters about y.
+func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 	type = piece_type
-	size = piece_size
+	yaw_quarters = posmod(yaw, 4)
+	size = Vector3(piece_size.z, piece_size.y, piece_size.x) if yaw_quarters % 2 == 1 else piece_size
+	basis = Basis(Vector3.UP, yaw_quarters * PI * 0.5)
 	max_health = type.health_per_cubic_metre * volume()
 	health = max_health
 	collision_layer = Layers.WORLD
 	collision_mask = 0
-	var narrow := size - Vector3(JOINT, 0.0, JOINT)
-	if type.material:
-		_view = Graybox.box_mesh_instance(size, type.material)
+	var narrow := piece_size - Vector3(JOINT, 0.0, JOINT)
+	if type.model_mesh():
+		view = MeshInstance3D.new()
+		view.mesh = type.model_mesh()
+	elif type.material:
+		view = Graybox.box_mesh_instance(piece_size, type.material)
 	else:
 		_material = Graybox.make_material(type.color)
-		_view = Graybox.box_mesh_instance(narrow, _material)
-	add_child(_view)
+		view = Graybox.box_mesh_instance(narrow, _material)
+	add_child(view)
 	add_child(Graybox.box_collider(narrow))
 
 
@@ -57,7 +74,7 @@ func setup(piece_type: PieceType, piece_size: Vector3) -> void:
 ## there. Its building calls it once the piece is placed.
 func record_rest_frame() -> void:
 	rest_frame = global_transform
-	pin_wear(_view, rest_frame * _view.transform)
+	pin_wear(view, rest_frame * view.transform)
 
 
 ## Draws a mesh's wear as it was with the mesh at `frame` in the world, however
@@ -78,7 +95,8 @@ func mass() -> float:
 	return type.density * volume()
 
 
-## Its box in the world; buildings are not turned.
+## Its box in the world; buildings are not turned, and a turned piece's box
+## is its model's box turned.
 func box() -> AABB:
 	return AABB(global_position - size * 0.5, size)
 
@@ -86,6 +104,12 @@ func box() -> AABB:
 ## Its type's colour, darkened by the health it has lost.
 func current_color() -> Color:
 	return type.color.lerp(WORN, (1.0 - health / max_health) * 0.6)
+
+
+## How cracked it is drawn: 0 down to CRACK_FROM of its health, rising to 1
+## as it loses the rest.
+func crack_amount() -> float:
+	return clampf((CRACK_FROM - health / max_health) / CRACK_FROM, 0.0, 1.0)
 
 
 ## Called by the projectile system and by falling pieces.
@@ -96,6 +120,6 @@ func take_hit(damage: float, _hit_position: Vector3, velocity: Vector3) -> void:
 	if _material:
 		_material.albedo_color = current_color()
 	else:
-		_view.set_instance_shader_parameter(&"crack", 1.0 - health / max_health)
+		view.set_instance_shader_parameter(&"crack", crack_amount())
 	if health <= 0.0 and building:
 		building.break_piece(self, velocity)

@@ -1,12 +1,16 @@
 class_name FallingPiece
 extends RigidBody3D
 
-## A building piece that lost its support. It falls as a physics body and
-## crushes what it lands on: a robot or a standing piece takes damage in
-## proportion to the falling piece's mass and the speed of the point that
-## strikes, through the same take_hit a shot uses. A floor swinging down on
-## its back pillars strikes hardest with its front edge. Once at rest it freezes into static debris that blocks robots
-## and shots like a wall.
+## A building piece that lost its support, or a fragment of a broken one. It
+## falls as a physics body and crushes what it lands on: a robot or a standing
+## piece takes damage in proportion to the falling piece's mass and the speed
+## of the point that strikes, through the same take_hit a shot uses. A floor
+## swinging down on its back pillars strikes hardest with its front edge. Once
+## at rest it freezes into static debris that blocks robots and shots like a
+## wall. A fragment falls on FRAGMENTS, which falling whole pieces pass
+## through; one smaller than SMALL_DEBRIS rests on DEBRIS instead of WORLD,
+## where only falling pieces meet it: small rubble never traps a robot, and it
+## neither crushes robots nor stops shots.
 
 signal settled(piece: FallingPiece)
 
@@ -18,17 +22,34 @@ const MAX_CRUSH := 300.0
 ## The same body is struck again only after this long, and only if the piece
 ## has gathered speed again.
 const STRIKE_COOLDOWN := 0.5
-## Below this speed and spin for REST_SECONDS, a piece is at rest.
+## Below this speed and spin for REST_SECONDS, a piece is at rest. A
+## fragment is at rest too once it has moved and turned less than
+## REST_SPEED * REST_SECONDS, in metres and radians, in REST_SECONDS: one
+## that only trembles where it lies, on the rounded edge of another, is going
+## nowhere.
 const REST_SPEED := 0.2
 const REST_SECONDS := 0.5
 ## A piece still moving after this long freezes where it is.
 const MAX_FALL_SECONDS := 10.0
+## A body whose largest extent, in metres, is under this is small debris.
+const SMALL_DEBRIS := 1.0
+## A fragment weighs at least this, so a crumb does not jitter on its hull.
+const MIN_FRAGMENT_MASS := 1.0
 
 var kind: StringName
 var is_settled := false
 ## Damage dealt so far, summed over everything it struck.
 var damage_dealt := 0.0
+## Its mesh.
+var view: MeshInstance3D
+## Its largest extent, in metres.
+var extent := 0.0
+## Whether it is a fragment of a broken piece rather than a whole piece.
+var is_fragment := false
 
+## Where a fragment was when its latest REST_SECONDS began, and how long ago.
+var _window_start := Transform3D.IDENTITY
+var _window_time := 0.0
 var _previous_velocity := Vector3.ZERO
 var _previous_spin := Vector3.ZERO
 var _last_strike := {}
@@ -46,16 +67,65 @@ static func replace(piece: BuildingPiece) -> FallingPiece:
 	body.name = piece_name
 	body.kind = piece.type.id
 	body.mass = piece.mass()
-	body.collision_layer = Layers.PROPS
-	body.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
-	body.contact_monitor = true
-	body.max_contacts_reported = 8
+	body.extent = maxf(piece.size.x, maxf(piece.size.y, piece.size.z))
+	body.view = piece.view
+	body._fall_on_layers()
 	piece.get_parent().add_child(body)
 	body.global_transform = piece.global_transform
 	for child in piece.get_children():
 		child.reparent(body, false)
 	body.reset_physics_interpolation()
 	return body
+
+
+## A fragment of a broken piece: a falling body drawn by mesh, which collides
+## as its convex hull (hull_of), placed at place under parent and moving at
+## velocity. kind is its piece's type.
+static func spawn_fragment(parent: Node, mesh: Mesh, place: Transform3D, fragment_mass: float, velocity: Vector3,
+		piece_kind: StringName) -> FallingPiece:
+	var body := FallingPiece.new()
+	body.kind = piece_kind
+	body.is_fragment = true
+	body.mass = maxf(fragment_mass, MIN_FRAGMENT_MASS)
+	body.extent = mesh.get_aabb().get_longest_axis_size()
+	body.view = MeshInstance3D.new()
+	body.view.mesh = mesh
+	body.add_child(body.view)
+	var collider := CollisionShape3D.new()
+	collider.shape = hull_of(mesh)
+	body.add_child(collider)
+	body._fall_on_layers()
+	parent.add_child(body)
+	body.global_transform = place
+	body._window_start = place
+	body.linear_velocity = velocity
+	body.reset_physics_interpolation()
+	return body
+
+
+## The convex hull a fragment collides as, made once per mesh and kept on it.
+## The hull keeps every point of it (Mesh.create_convex_shape's simplify is
+## off), which takes milliseconds where simplifying takes seconds.
+static func hull_of(mesh: Mesh) -> Shape3D:
+	if not mesh.has_meta(&"hull"):
+		mesh.set_meta(&"hull", mesh.create_convex_shape(true, false))
+	return mesh.get_meta(&"hull")
+
+
+## A whole piece falls among the props and meets robots, props and debris
+## but no falling fragment. A fragment falls on FRAGMENTS and meets the world,
+## debris and other fragments, and robots too unless it is small debris.
+func _fall_on_layers() -> void:
+	contact_monitor = true
+	max_contacts_reported = 8
+	if not is_fragment:
+		collision_layer = Layers.PROPS
+		collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.DEBRIS
+	else:
+		collision_layer = Layers.FRAGMENTS
+		collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.FRAGMENTS
+		if extent >= SMALL_DEBRIS:
+			collision_mask |= Layers.PLAYER | Layers.ENEMIES
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -108,8 +178,24 @@ func _physics_process(delta: float) -> void:
 		_rest_time += delta
 	else:
 		_rest_time = 0.0
-	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age >= MAX_FALL_SECONDS:
+	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age >= MAX_FALL_SECONDS or _trembles_in_place(delta):
 		settle()
+
+
+## Whether a fragment has just spent REST_SECONDS hardly moving or turning.
+func _trembles_in_place(delta: float) -> bool:
+	if not is_fragment:
+		return false
+	_window_time += delta
+	if _window_time < REST_SECONDS:
+		return false
+	var limit := REST_SPEED * REST_SECONDS
+	var moved := global_position.distance_to(_window_start.origin)
+	var turned := (global_basis.get_rotation_quaternion() * _window_start.basis.get_rotation_quaternion().inverse()).get_angle()
+	var still := moved < limit and turned < limit and _age > REST_SECONDS
+	_window_start = global_transform
+	_window_time = 0.0
+	return still
 
 
 func settle() -> void:
@@ -118,6 +204,6 @@ func settle() -> void:
 	is_settled = true
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
-	collision_layer = Layers.WORLD
+	collision_layer = Layers.DEBRIS if extent < SMALL_DEBRIS else Layers.WORLD
 	contact_monitor = false
 	settled.emit(self)

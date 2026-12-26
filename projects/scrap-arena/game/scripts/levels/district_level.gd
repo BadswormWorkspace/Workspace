@@ -1,12 +1,13 @@
 class_name DistrictLevel
 extends RefCounted
 
-## The industrial district at the edge of a town, blocked out in plain boxes
-## where a later stage of M2 puts the building kit and the landmarks. It is
-## drawn in the cel-shaded look (see Look): every box has a surface material,
-## asphalt, concrete, brick, steel or glass. The workshop and the second
-## building are made of building pieces, so they already break and fall as in
-## M1.
+## The industrial district at the edge of a town, drawn in the cel-shaded look
+## (see Look). Its buildings, landmarks and props are built from the kit's
+## pieces (art/kit/build_kit.py, data/structures/), each with its model and the
+## fragments it breaks into, and every one of them stands and falls by the M1
+## rule (see Building): the workshop, the annex, the catwalk and the water
+## tower are placed by DistrictBuildings; each container stack, tank, fence
+## line, barrier and light pole here is a building of its own.
 ##
 ## North is -Z; the player faces it at the start. From south to north:
 ##   - the south approach, where the player starts, with containers, a fence
@@ -14,11 +15,11 @@ extends RefCounted
 ##   - the yard, open asphalt where fights happen, with a fence and light poles
 ##     at its sides;
 ##   - the apron, where the enemies appear;
-##   - the workshop (two storeys) and the second building, with a catwalk
-##     between them at the height of the workshop's upper floor and the dummy
-##     standing under it.
-## Containers, tanks and fences fill the east and west bands, and a water tower
-## stands in the north east.
+##   - the workshop (two storeys, with a shed at its west end) and the annex,
+##     with the catwalk between them at the height of the workshop's upper
+##     floor.
+## Containers, tanks and fences fill the east and west bands, and the water
+## tower stands in the north east.
 ##
 ## Only detailed machines play here: the player chooses the vehicle or the tank,
 ## every enemy is a siege tank and the leader is the tank at level 3, and there
@@ -28,29 +29,10 @@ extends RefCounted
 const SIZE := Vector2(100.0, 90.0)
 ## The open yard in the middle, square.
 const YARD_SIZE := 44.0
-## Where the workshop's back left pillar stands (see Building.build_house). Its
-## front faces the yard.
-const WORKSHOP_ORIGIN := Vector3(-28.0, 0.0, -41.5)
-## The second building: the floor point at its north west corner, and its size.
-const SECOND_CORNER := Vector3(7.5, 0.0, -42.0)
-const SECOND_SIZE := Vector3(16.0, 5.0, 11.0)
-## The catwalk between the buildings: its middle, and its size.
-const CATWALK_CENTER := Vector3(0.0, 5.35, -36.5)
-const CATWALK_SIZE := Vector3(16.0, 0.3, 3.0)
-const RAILING_HEIGHT := 1.0
-## The floor point under the middle of the water tower.
-const WATER_TOWER_BASE := Vector3(38.0, 0.0, -34.0)
-## A shipping container, across its width (x), height and length (z).
-const CONTAINER_SIZE := Vector3(2.4, 2.6, 12.0)
-const BARRIER_SIZE := Vector3(4.0, 0.9, 0.6)
-const TANK_SIZE := Vector3(6.0, 8.0, 6.0)
-const FENCE_HEIGHT := 2.2
-const FENCE_THICKNESS := 0.15
-const LIGHT_POLE_HEIGHT := 9.0
 
 const PLAYER_SPAWN := Vector3(0.0, 0.05, 30.0)
-## Under the catwalk.
-const DUMMY_SPAWN := Vector3(0.0, 0.05, -36.5)
+## The district has no dummy; a dummy would start in the middle of the yard.
+const DUMMY_SPAWN := Vector3(0.0, 0.05, 0.0)
 const ENEMY_SPAWNS: Array[Vector3] = [
 	Vector3(-16.0, 0.05, -24.0), Vector3(16.0, 0.05, -24.0), Vector3(0.0, 0.05, -24.0),
 ]
@@ -68,19 +50,21 @@ const SIEGE_TANK := "res://data/enemies/siege_tank.tres"
 const WAVE_1: Array[String] = [SIEGE_TANK, SIEGE_TANK, SIEGE_TANK]
 const FINAL_WAVE: Array[String] = ["res://data/enemies/tank_leader.tres", SIEGE_TANK]
 
-## Paint on steel, as the colour of a surface.steel material (see _painted).
+const CONTAINER := preload("res://data/structures/container.tres")
+const STORAGE_TANK := preload("res://data/structures/storage_tank.tres")
+const FENCE_PANEL := preload("res://data/structures/fence_panel.tres")
+const BARRIER := preload("res://data/structures/barrier.tres")
+const LIGHT_POLE := preload("res://data/structures/light_pole.tres")
+
+## Paint on steel, as the colour of a surface.steel material (see
+## DistrictBuildings.painted).
 const TANK_PAINT := Color(0.6, 0.6, 0.57)
-const WATER_TANK_PAINT := Color(0.42, 0.5, 0.55)
 const FENCE_PAINT := Color(0.3, 0.38, 0.44)
-const CLADDING_PAINT := Color(0.45, 0.5, 0.55)
 const CONTAINER_COLORS: Array[Color] = [
 	Color(0.55, 0.24, 0.2), Color(0.2, 0.33, 0.52), Color(0.26, 0.44, 0.32), Color(0.62, 0.48, 0.22),
 ]
 ## The yard's asphalt, laid later than the ground's and darker.
 const YARD_ASPHALT := Color(0.22, 0.215, 0.21)
-
-## Steel materials painted a colour, made once each (see _painted).
-static var _paints := {}
 
 
 ## The district's sky, haze and low sun, and its outlines; the shader global
@@ -101,10 +85,10 @@ static func build_environment(arena: Arena) -> void:
 static func build(arena: Arena) -> ArenaLayout:
 	_build_ground(arena)
 	_build_perimeter(arena)
-	_build_workshop(arena)
-	_build_second_building(arena)
-	_build_catwalk(arena)
-	_build_water_tower(arena)
+	var workshop := _building(arena, "Workshop", DistrictBuildings.workshop())
+	_building(arena, "Annex", DistrictBuildings.annex())
+	_building(arena, "Catwalk", DistrictBuildings.catwalk())
+	_building(arena, "WaterTower", DistrictBuildings.water_tower())
 	_build_west_and_east_bands(arena)
 	_build_south_approach(arena)
 	_build_light_poles(arena)
@@ -119,6 +103,7 @@ static func build(arena: Arena) -> ArenaLayout:
 	layout.player_designs = PLAYER_DESIGNS.duplicate()
 	layout.waves = [WAVE_1, FINAL_WAVE]
 	layout.has_dummy = false
+	layout.largest_building = workshop
 	return layout
 
 
@@ -151,88 +136,23 @@ static func _build_perimeter(arena: Arena) -> void:
 	arena.add_child(_static_box("WallEast", Vector3(thickness, Arena.WALL_HEIGHT, SIZE.y), Vector3(half.x + thickness * 0.5, y, 0.0), concrete))
 
 
-## The M1 house, standing on the north edge with its open front to the yard:
-## concrete pillars and floors, brick walls.
-static func _build_workshop(arena: Arena) -> void:
-	var workshop := Building.new()
-	workshop.name = "Workshop"
-	arena.add_child(workshop)
-	workshop.build_house(WORKSHOP_ORIGIN, _surfaced(Building.PILLAR, &"concrete"), _surfaced(Building.FLOOR, &"concrete"),
-		_surfaced(Building.WALL, &"brick"))
-
-
-## A low building with four walls and a flat roof, as high as the workshop's
-## upper floor, so the catwalk can reach it. The roof rests on the walls. Its
-## walls are painted steel cladding, its roof concrete.
-static func _build_second_building(arena: Arena) -> void:
-	var building := Building.new()
-	building.name = "SecondBuilding"
-	arena.add_child(building)
-	var cladding := _surfaced(Building.WALL, &"steel")
-	cladding.color = CLADDING_PAINT
-	cladding.material = _painted(CLADDING_PAINT)
-	var roof := _surfaced(Building.FLOOR, &"concrete")
-	var corner := SECOND_CORNER
-	var size := SECOND_SIZE
-	var thickness := Building.WALL_THICKNESS
-	var middle := Vector3(corner.x + size.x * 0.5, size.y * 0.5, corner.z + size.z * 0.5)
-	var side_depth := size.z - thickness * 2.0
-	building.add_piece(cladding, "BackWall", middle + Vector3(0.0, 0.0, (thickness - size.z) * 0.5), Vector3(size.x, size.y, thickness))
-	building.add_piece(cladding, "FrontWall", middle + Vector3(0.0, 0.0, (size.z - thickness) * 0.5), Vector3(size.x, size.y, thickness))
-	building.add_piece(cladding, "LeftWall", middle + Vector3((thickness - size.x) * 0.5, 0.0, 0.0), Vector3(thickness, size.y, side_depth))
-	building.add_piece(cladding, "RightWall", middle + Vector3((size.x - thickness) * 0.5, 0.0, 0.0), Vector3(thickness, size.y, side_depth))
-	building.add_piece(roof, "Roof", Vector3(middle.x, size.y + Building.SLAB * 0.5, middle.z), Vector3(size.x, Building.SLAB, size.z))
-
-
-## A steel deck from the workshop's upper floor to the second building's
-## roof, with a railing on each side. It ends inside the walls it reaches.
-static func _build_catwalk(arena: Arena) -> void:
-	var steel := Look.material(&"steel")
-	arena.add_child(_static_box("Catwalk", CATWALK_SIZE, CATWALK_CENTER, steel))
-	var top := CATWALK_CENTER.y + CATWALK_SIZE.y * 0.5
-	for side: float in [-1.0, 1.0]:
-		var railing_z := CATWALK_CENTER.z + side * (CATWALK_SIZE.z - FENCE_THICKNESS) * 0.5
-		arena.add_child(_static_box("CatwalkRailing%s" % ("North" if side < 0.0 else "South"),
-			Vector3(CATWALK_SIZE.x, RAILING_HEIGHT, FENCE_THICKNESS), Vector3(CATWALK_CENTER.x, top + RAILING_HEIGHT * 0.5, railing_z), steel))
-
-
-## A painted steel tank on four steel legs, with a lid.
-static func _build_water_tower(arena: Arena) -> void:
-	var tower := Node3D.new()
-	tower.name = "WaterTower"
-	tower.position = WATER_TOWER_BASE
-	arena.add_child(tower)
-	var leg_height := 12.0
-	var leg_size := Vector3(0.7, leg_height, 0.7)
-	var tank_size := Vector3(7.0, 5.0, 7.0)
-	var spread := 2.6
-	for i in 4:
-		var corner := Vector3(spread if i % 2 == 0 else -spread, leg_height * 0.5, spread if i < 2 else -spread)
-		tower.add_child(_static_box("Leg%d" % i, leg_size, corner, Look.material(&"steel")))
-	tower.add_child(_static_box("Tank", tank_size, Vector3(0.0, leg_height + tank_size.y * 0.5, 0.0), _painted(WATER_TANK_PAINT)))
-	tower.add_child(_static_box("Lid", Vector3(3.0, 1.5, 3.0), Vector3(0.0, leg_height + tank_size.y + 0.75, 0.0), Look.material(&"steel")))
-
-
 ## Containers, tanks and fences along the west and east sides of the yard.
 static func _build_west_and_east_bands(arena: Arena) -> void:
-	# West: a row of containers along the wall, two of them stacked, and tanks.
-	_container(arena, "ContainerW0", Vector3(-44.0, 0.0, -28.0), false, 0)
-	_container(arena, "ContainerW1", Vector3(-44.0, 0.0, -14.0), false, 1)
-	_container(arena, "ContainerW2", Vector3(-44.0, CONTAINER_SIZE.y, -14.0), false, 2)
-	_container(arena, "ContainerW3", Vector3(-44.0, 0.0, 0.0), false, 3)
-	_container(arena, "ContainerW4", Vector3(-36.0, 0.0, 18.0), true, 0)
-	_container(arena, "ContainerW5", Vector3(-36.0, CONTAINER_SIZE.y, 18.0), true, 3)
-	_box(arena, "TankW0", TANK_SIZE, Vector3(-34.0, 0.0, -8.0), _painted(TANK_PAINT))
-	_fence(arena, "FenceW0", Vector3(-27.0, 0.0, -16.0), 12.0, false)
-	_fence(arena, "FenceW1", Vector3(-27.0, 0.0, 16.0), 12.0, false)
+	# West: a row of containers along the wall, two of them stacked, and a tank.
+	_containers(arena, "ContainerW0", Vector3(-44.0, 0.0, -28.0), false, [0])
+	_containers(arena, "ContainerW1", Vector3(-44.0, 0.0, -14.0), false, [1, 2])
+	_containers(arena, "ContainerW3", Vector3(-44.0, 0.0, 0.0), false, [3])
+	_containers(arena, "ContainerW4", Vector3(-36.0, 0.0, 18.0), true, [0, 3])
+	_tank(arena, "TankW0", Vector3(-34.0, 0.0, -8.0), 0)
+	_fence(arena, "FenceW0", Vector3(-27.0, 0.0, -16.0), 4, false)
+	_fence(arena, "FenceW1", Vector3(-27.0, 0.0, 16.0), 4, false)
 	# East: tanks along the middle, containers at the south end, a fence each side.
-	_box(arena, "TankE0", TANK_SIZE, Vector3(38.0, 0.0, -12.0), _painted(TANK_PAINT))
-	_box(arena, "TankE1", TANK_SIZE, Vector3(38.0, 0.0, 6.0), _painted(TANK_PAINT))
-	_container(arena, "ContainerE0", Vector3(44.0, 0.0, 22.0), false, 1)
-	_container(arena, "ContainerE1", Vector3(44.0, CONTAINER_SIZE.y, 22.0), false, 0)
-	_container(arena, "ContainerE2", Vector3(44.0, 0.0, 36.0), false, 2)
-	_fence(arena, "FenceE0", Vector3(27.0, 0.0, -16.0), 12.0, false)
-	_fence(arena, "FenceE1", Vector3(27.0, 0.0, 16.0), 12.0, false)
+	_tank(arena, "TankE0", Vector3(38.0, 0.0, -12.0), 2)
+	_tank(arena, "TankE1", Vector3(38.0, 0.0, 6.0), 2)
+	_containers(arena, "ContainerE0", Vector3(44.0, 0.0, 22.0), false, [1, 0])
+	_containers(arena, "ContainerE2", Vector3(44.0, 0.0, 36.0), false, [2])
+	_fence(arena, "FenceE0", Vector3(27.0, 0.0, -16.0), 4, false)
+	_fence(arena, "FenceE1", Vector3(27.0, 0.0, 16.0), 4, false)
 
 
 ## Concrete barriers across the way into the yard, and two beside the apron,
@@ -243,42 +163,66 @@ static func _build_south_approach(arena: Arena) -> void:
 		Vector3(-31.0, 0.0, -27.0), Vector3(31.0, 0.0, -27.0),
 	]
 	for i in barriers.size():
-		_box(arena, "Barrier%d" % i, BARRIER_SIZE, barriers[i], Look.material(&"concrete"))
-	_container(arena, "ContainerS0", Vector3(-30.0, 0.0, 38.0), true, 1)
-	_container(arena, "ContainerS1", Vector3(30.0, 0.0, 38.0), true, 0)
-	_fence(arena, "FenceS0", Vector3(-20.0, 0.0, 41.0), 14.0, true)
-	_fence(arena, "FenceS1", Vector3(20.0, 0.0, 41.0), 14.0, true)
+		_building(arena, "Barrier%d" % i, [_standing(BARRIER, "Barrier", barriers[i], 1)])
+	_containers(arena, "ContainerS0", Vector3(-30.0, 0.0, 38.0), true, [1])
+	_containers(arena, "ContainerS1", Vector3(30.0, 0.0, 38.0), true, [0])
+	_fence(arena, "FenceS0", Vector3(-20.0, 0.0, 41.0), 4, true)
+	_fence(arena, "FenceS1", Vector3(20.0, 0.0, 41.0), 4, true)
 
 
-## A steel pole with a glass lamp head at each corner of the yard, and two on
-## the approach.
+## A light pole at each corner of the yard, and two on the approach, their
+## lamps reaching towards the middle.
 static func _build_light_poles(arena: Arena) -> void:
 	var half := YARD_SIZE * 0.5 + 4.0
 	var spots: Array[Vector2] = [Vector2(-half, -half), Vector2(half, -half), Vector2(-half, half), Vector2(half, half),
 		Vector2(-12.0, 34.0), Vector2(12.0, 34.0)]
 	for i in spots.size():
-		_box(arena, "LightPole%d" % i, Vector3(0.35, LIGHT_POLE_HEIGHT, 0.35), Vector3(spots[i].x, 0.0, spots[i].y), Look.material(&"steel"))
-		_box(arena, "LightPole%dHead" % i, Vector3(1.6, 0.3, 0.6), Vector3(spots[i].x, LIGHT_POLE_HEIGHT, spots[i].y), Look.material(&"glass"))
+		# The model's lamp reaches towards +x; half a turn sends it towards -x.
+		_building(arena, "LightPole%d" % i, [_standing(LIGHT_POLE, "LightPole", Vector3(spots[i].x, 0.0, spots[i].y),
+			0 if spots[i].x < 0.0 else 2)])
 
 
-## A static box standing on the floor, or on what is below, at a point under
-## its middle.
-static func _box(arena: Arena, node_name: String, size: Vector3, base: Vector3, material: Material) -> void:
-	arena.add_child(_static_box(node_name, size, base + Vector3(0.0, size.y * 0.5, 0.0), material))
+## A building of kit pieces, added to the arena and built from placements.
+static func _building(arena: Arena, node_name: String, placements: Array[Dictionary]) -> Building:
+	var building := Building.new()
+	building.name = node_name
+	arena.add_child(building)
+	building.build_from(placements)
+	return building
 
 
-## A painted steel container lying along z, or along x. The color is an index
-## into CONTAINER_COLORS.
-static func _container(arena: Arena, node_name: String, base: Vector3, along_x: bool, color: int) -> void:
-	var size := Vector3(CONTAINER_SIZE.z, CONTAINER_SIZE.y, CONTAINER_SIZE.x) if along_x else CONTAINER_SIZE
-	_box(arena, node_name, size, base, _painted(CONTAINER_COLORS[color]))
+## A placement of a kit piece standing on the floor, or on what is below, at a
+## point under its middle.
+static func _standing(type: PieceType, piece_name: String, base: Vector3, yaw_quarters := 0) -> Dictionary:
+	return {"type": type, "name": piece_name, "center": base + Vector3(0.0, type.size.y * 0.5, 0.0),
+		"yaw_quarters": yaw_quarters}
 
 
-## A painted steel fence of a length, along x or along z, standing at its
-## middle.
-static func _fence(arena: Arena, node_name: String, base: Vector3, length: float, along_x: bool) -> void:
-	var size := Vector3(length, FENCE_HEIGHT, FENCE_THICKNESS) if along_x else Vector3(FENCE_THICKNESS, FENCE_HEIGHT, length)
-	_box(arena, node_name, size, base, _painted(FENCE_PAINT))
+## A stack of painted containers lying along z, or along x, the lowest on the
+## floor at base. The colours are indices into CONTAINER_COLORS, lowest first.
+static func _containers(arena: Arena, node_name: String, base: Vector3, along_x: bool, colours: Array[int]) -> void:
+	var placements: Array[Dictionary] = []
+	for level in colours.size():
+		var type := DistrictBuildings.painted(CONTAINER, CONTAINER_COLORS[colours[level]])
+		placements.append(_standing(type, "Container%d" % level, base + Vector3(0.0, level * CONTAINER.size.y, 0.0),
+			1 if along_x else 0))
+	_building(arena, node_name, placements)
+
+
+## A painted storage tank on the floor at base, turned by yaw quarters.
+static func _tank(arena: Arena, node_name: String, base: Vector3, yaw_quarters: int) -> void:
+	_building(arena, node_name, [_standing(DistrictBuildings.painted(STORAGE_TANK, TANK_PAINT), "Tank", base, yaw_quarters)])
+
+
+## A line of painted fence panels, along x or along z, centred on base.
+static func _fence(arena: Arena, node_name: String, base: Vector3, panels: int, along_x: bool) -> void:
+	var type := DistrictBuildings.painted(FENCE_PANEL, FENCE_PAINT)
+	var placements: Array[Dictionary] = []
+	for i in panels:
+		var along := (i + 0.5 - panels * 0.5) * FENCE_PANEL.size.z
+		var offset := Vector3(along, 0.0, 0.0) if along_x else Vector3(0.0, 0.0, along)
+		placements.append(_standing(type, "Panel%d" % i, base + offset, 1 if along_x else 0))
+	_building(arena, node_name, placements)
 
 
 ## A static box whose origin is its centre, as Graybox.static_box, drawn with
@@ -292,21 +236,3 @@ static func _static_box(node_name: String, size: Vector3, center: Vector3, mater
 	body.add_child(Graybox.box_mesh_instance(size, material))
 	body.add_child(Graybox.box_collider(size))
 	return body
-
-
-## A building piece type as the graybox one, of a surface and drawn with its
-## material.
-static func _surfaced(base: PieceType, surface: StringName) -> PieceType:
-	var type: PieceType = base.duplicate()
-	type.surface = surface
-	type.material = Look.material(surface)
-	return type
-
-
-## The steel material painted a colour; its rust and chips show through.
-static func _painted(color: Color) -> Material:
-	if not _paints.has(color):
-		var paint: ShaderMaterial = Look.material(&"steel").duplicate()
-		paint.set_shader_parameter(&"albedo", color)
-		_paints[color] = paint
-	return _paints[color]

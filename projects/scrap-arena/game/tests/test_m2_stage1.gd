@@ -123,13 +123,15 @@ func _check_the_perimeter_is_closed() -> void:
 func _check_the_district_has_its_landmarks_and_props() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var workshop := arena.get_node_or_null("Workshop") as Building
-	var second := arena.get_node_or_null("SecondBuilding") as Building
+	var second := arena.get_node_or_null("Annex") as Building
 	_expect(workshop != null and second != null and not workshop.get_pieces().is_empty() and not second.get_pieces().is_empty(),
-		"the district has a workshop and a second building, made of pieces")
-	var catwalk := arena.get_node_or_null("Catwalk") as StaticBody3D
+		"the district has a workshop and a second building, the annex, made of pieces")
+	# Since M2 stage 4 the catwalk is a building of kit pieces, its deck one of them.
+	var catwalk := arena.get_node_or_null("Catwalk") as Building
+	var deck_piece := catwalk.find_piece("CatwalkDeck") if catwalk else null
 	var spans := false
-	if workshop and second and catwalk:
-		var deck := _box_of(catwalk)
+	if workshop and second and deck_piece:
+		var deck := deck_piece.box()
 		var left := _box_of_building(workshop)
 		var right := _box_of_building(second)
 		spans = deck.position.x <= left.end.x and deck.end.x >= right.position.x and deck.position.y >= SPAWN_ROOM.y
@@ -237,13 +239,7 @@ static func _hits(space: PhysicsDirectSpaceState3D, from: Vector3, to: Vector3) 
 	return not space.intersect_ray(query).is_empty()
 
 
-## The box of a static body made of one box shape.
-static func _box_of(body: StaticBody3D) -> AABB:
-	var shape := (body.find_children("*", "CollisionShape3D", true, false)[0] as CollisionShape3D)
-	var size := (shape.shape as BoxShape3D).size
-	return AABB(shape.global_position - size * 0.5, size)
-
-
+## The box around every standing piece of a building.
 static func _box_of_building(building: Building) -> AABB:
 	var box := AABB()
 	var first := true

@@ -79,4 +79,5 @@ static func build(arena: Arena) -> ArenaLayout:
 	layout.player_designs = Arena.PLAYER_DESIGNS.duplicate()
 	layout.waves = [Arena.WAVE_1, Arena.FINAL_WAVE]
 	layout.has_dummy = true
+	layout.largest_building = arena.house
 	return layout

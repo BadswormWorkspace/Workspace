@@ -9,11 +9,13 @@ extends Node
 ##       taken off its layer, so the dummy's shots pass through it and a loss
 ##       cannot stop the bench.
 ##   --bench-collapse
-##       Break every ground-floor piece of the house after the warm-up, so the
-##       whole house falls, then print frame-time statistics for the rendered
-##       frames from the break until the last piece is at rest (at most
-##       COLLAPSE_LIMIT_SECONDS), the most pieces falling at once and when the
-##       last one settled, and quit.
+##       Break every ground piece of the level's largest building after the
+##       warm-up, so the whole building falls: the house in the M1 arena, the
+##       workshop in the district, whose pieces break into their fragments.
+##       Then print frame-time statistics for the rendered frames from the
+##       break until the last piece and fragment is at rest (at most
+##       COLLAPSE_LIMIT_SECONDS), the most falling at once and when the last
+##       one settled, and quit.
 ##   --capture=<absolute path.png> [--scenario=overview|aerial|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
@@ -63,6 +65,16 @@ extends Node
 ##       The vehicle in the district in front of the workshop, the dummy silent
 ##       behind it, seen from low down at its front right, about as the
 ##       reference render of the cel-shaded look sees its vehicle.
+##   --capture=<absolute path.png> --scenario=kit-standing|kit-fragments|kit-cracked|kit-catwalk
+##       The district's buildings of kit pieces, seen by a camera that stands
+##       free of the robot. kit-standing: the workshop, the catwalk and the
+##       annex standing, from the yard, the vehicle in front of them.
+##       kit-fragments: a window wall of the annex's front broken, its
+##       fragments at rest before it. kit-cracked: the annex's front left
+##       pillar and the window wall beside it worn down to KIT_WORN_TO of their
+##       health, the wall beside them untouched. kit-catwalk: a siege tank, not
+##       attacking, staged under the catwalk, whose legs break; the capture is
+##       taken --capture-frames physics frames after the break.
 ##   --enemies
 ##       Bring the enemies into a mode that runs without them: the benches, the
 ##       other captures and the autoplay sessions of the earlier stages. In a
@@ -81,15 +93,16 @@ extends Node
 ##       a whole run; run-loss stops fighting back in the final wave. The
 ##       sessions play the arena's first design, unless --design names another.
 ##
-## --bench-collapse and the pillar, dummy, joint, house and collapse scenarios
-## need the M1 arena's house or pillar; the modules and vehicles autoplay
-## sessions need its dummy; and the scenarios that stage a gunner, a walker or
-## the Warlord (enemy-gunner, enemy-gunner-one-cannon, enemy-walker,
-## enemy-warlord, threat-behind, salvage, victory) need those enemies. In the
-## district, which has no house, pillar or dummy and brings only siege tanks and
-## its leader tank, they print an error and quit with code 2, so name the M1
-## scene for them:
-##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --bench-collapse
+## The pillar, dummy, joint, house and collapse scenarios need the M1 arena's
+## house or pillar; the modules and vehicles autoplay sessions need its dummy;
+## and the scenarios that stage a gunner, a walker or the Warlord
+## (enemy-gunner, enemy-gunner-one-cannon, enemy-walker, enemy-warlord,
+## threat-behind, salvage, victory) need those enemies. In the district, which
+## has no house, pillar or dummy and brings only siege tanks and its leader
+## tank, they print an error and quit with code 2, so name the M1 scene for
+## them:
+##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --capture=<path> --scenario=collapse
+## The kit scenarios need the district's kit buildings; the M1 arena has none.
 ##
 ## The mouse is not captured in these modes.
 
@@ -125,6 +138,16 @@ const TRACK_CUT_FRAMES := 100
 ## north-north-west, with the sun behind it.
 const LOOK_SPOT := Vector3(-4.0, 0.05, -23.0)
 const LOOK_VIEW_DEGREES := 25.0
+## The kit scenarios: what the camera looks at in each, from which heading
+## and pitch in degrees, and from how far, in metres.
+const KIT_VIEWS := {
+	"kit-standing": [Vector3(-8.0, 4.0, -27.0), 10.0, -7.0, 24.0],
+	"kit-fragments": [Vector3(14.0, 1.0, -31.0), -25.0, -16.0, 13.0],
+	"kit-cracked": [Vector3(11.0, 2.4, -32.5), 8.0, -5.0, 9.5],
+	"kit-catwalk": [Vector3(0.0, 2.5, -31.0), 24.0, -4.0, 10.0],
+}
+## How much of their health the kit-cracked scenario leaves its pieces.
+const KIT_WORN_TO := 0.2
 
 var arena: Arena
 var bench_count := 0
@@ -198,14 +221,15 @@ static func from_command_line() -> DevRunOptions:
 ## earlier modes measure and show what they always did.
 func wants_enemies() -> bool:
 	return enemies_flag or autoplay_session in ENEMY_SESSIONS or (not capture_path.is_empty()
-		and (scenario.begins_with("enemy-") or scenario in ["wave", "threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat"]))
+		and (scenario.begins_with("enemy-") or scenario in ["wave", "threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat",
+			"kit-catwalk"]))
 
 
 func _ready() -> void:
 	arena.camera_rig.force_aim = true
 	var unmet := _unmet_need()
 	if not unmet.is_empty():
-		printerr("%s; run it in res://scenes/arena.tscn" % unmet)
+		printerr(unmet)
 		set_process(false)
 		set_physics_process(false)
 		get_tree().quit(2)
@@ -213,7 +237,8 @@ func _ready() -> void:
 	if bench_count > 0 or bench_collapse:
 		DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 		if bench_collapse:
-			print("bench: house collapse, from the break after %d warm-up frames until every piece is at rest" % WARMUP_FRAMES)
+			print("bench: %s collapse, from the break after %d warm-up frames until every piece is at rest" % [
+				_collapsing().name.to_lower(), WARMUP_FRAMES])
 		else:
 			print("bench: %d projectiles, %d frames after %d warm-up frames" % [bench_count, bench_frames, WARMUP_FRAMES])
 		# The player's robot is off its layer, so shots pass through it: a loss
@@ -244,16 +269,21 @@ func _ready() -> void:
 		add_child(autoplay)
 
 
-## What the mode asked for needs that the arena's level lacks, as a sentence,
-## or an empty string.
+## What the mode asked for needs that the arena's level lacks, as a sentence
+## that names the scene to run it in, or an empty string.
 func _unmet_need() -> String:
+	const IN_M1 := "; run it in res://scenes/arena.tscn"
 	var capturing := not capture_path.is_empty()
-	if arena.house == null and (bench_collapse or (capturing and scenario in M1_SCENARIOS)):
-		return "%s needs the M1 arena's house and pillar" % ("--bench-collapse" if bench_collapse else "--scenario=" + scenario)
+	if bench_collapse and arena.layout.largest_building == null:
+		return "--bench-collapse needs a level with a building" + IN_M1
+	if arena.house == null and capturing and scenario in M1_SCENARIOS:
+		return "--scenario=%s needs the M1 arena's house and pillar" % scenario + IN_M1
+	if capturing and KIT_VIEWS.has(scenario) and arena.get_node_or_null("Annex") == null:
+		return "--scenario=%s needs the district's kit buildings; run it in res://scenes/district.tscn" % scenario
 	if arena.dummy == null and not autoplay_dir.is_empty() and autoplay_session not in ENEMY_SESSIONS:
-		return "--autoplay-session=%s needs the M1 arena's dummy" % autoplay_session
+		return "--autoplay-session=%s needs the M1 arena's dummy" % autoplay_session + IN_M1
 	if capturing and SCENARIO_ENEMIES.has(scenario) and not _level_brings(SCENARIO_ENEMIES[scenario]):
-		return "--scenario=%s needs the %s, which the arena's waves do not bring" % [scenario, SCENARIO_ENEMIES[scenario]]
+		return "--scenario=%s needs the %s, which the arena's waves do not bring" % [scenario, SCENARIO_ENEMIES[scenario]] + IN_M1
 	return ""
 
 
@@ -308,8 +338,8 @@ func _report_bench() -> void:
 	print("projectiles alive at end: %d" % arena.projectiles.count())
 	print("frame time ms (%d frames): %s" % [_frame_times_ms.size(), _stats(_frame_times_ms)])
 	if bench_collapse:
-		print("house: %d pieces standing at end | most falling at once: %d | %s" % [
-			arena.house.get_pieces().size(), _most_falling,
+		print("%s: %d pieces standing at end | most falling at once: %d | %s" % [
+			_collapsing().name.to_lower(), _collapsing().get_pieces().size(), _most_falling,
 			"all settled %.2f s after the pillars broke" % (_all_settled_ms / 1000.0) if _all_settled_ms >= 0.0 else "still falling at end"])
 		print("slowest frames: %s" % _slowest_frames(5))
 	else:
@@ -325,17 +355,21 @@ func _report_bench() -> void:
 			arena.get_enemies().size(), attacks, shots, _mean(_frame_times_ms) * _frame_times_ms.size() / 1000.0])
 
 
+## The building the collapse bench brings down.
+func _collapsing() -> Building:
+	return arena.layout.largest_building
+
+
 ## Breaks the ground floor once the warm-up is over, then follows the fall.
 func _track_collapse() -> void:
 	if _collapse_started_usec == 0:
 		if _frames_seen < WARMUP_FRAMES:
 			return
 		_collapse_started_usec = Time.get_ticks_usec()
-		for piece in arena.house.get_pieces():
-			if piece.name.contains("Ground"):
-				arena.house.break_piece(piece)
+		for piece in _collapsing().ground_pieces():
+			_collapsing().break_piece(piece)
 		return
-	var falling := arena.house.get_falling().size()
+	var falling := _collapsing().get_falling().size()
 	_most_falling = maxi(_most_falling, falling)
 	if falling == 0 and _all_settled_ms < 0.0:
 		_all_settled_ms = (Time.get_ticks_usec() - _collapse_started_usec) / 1000.0
@@ -394,6 +428,8 @@ func _run_capture() -> void:
 			capture_frames = 0
 		"look":
 			_run_look_scenario()
+		"kit-standing", "kit-fragments", "kit-cracked", "kit-catwalk":
+			await _run_kit_scenario()
 		"vehicle-cornering", "vehicle-drive":
 			if scenario == "vehicle-cornering":
 				await _run_vehicle_drive_scenario(CORNERING_KEYS, CORNERING_VIEW)
@@ -729,6 +765,61 @@ func _run_look_scenario() -> void:
 	arena.camera_rig.pitch = deg_to_rad(-4.0)
 	arena.camera_rig.pivot_height = 1.6
 	arena.camera_rig.spring_arm.spring_length = 7.5
+
+
+## Frames the kit buildings as KIT_VIEWS says, and breaks or wears down
+## what the scenario shows.
+func _run_kit_scenario() -> void:
+	_silence_dummy()
+	var view: Array = KIT_VIEWS[scenario]
+	# The vehicle stands in front of the workshop, to give the scale; elsewhere
+	# it stays out of the way at the spawn. Placing it turns the camera after
+	# it, so it comes first.
+	if scenario == "kit-standing":
+		arena.teleport_player(Vector3(-6.0, 0.05, -24.0), deg_to_rad(150.0))
+	var middle := Node3D.new()
+	middle.name = "KitTarget"
+	middle.position = view[0]
+	arena.add_child(middle)
+	var rig := arena.camera_rig
+	rig.force_aim = false
+	rig.target = middle
+	rig.pivot_height = 0.0
+	rig.yaw = deg_to_rad(view[1])
+	rig.pitch = deg_to_rad(view[2])
+	rig.spring_arm.spring_length = view[3]
+	var annex := arena.get_node("Annex") as Building
+	match scenario:
+		"kit-fragments":
+			for i in 30:
+				await get_tree().physics_frame
+			# Broken by a shot from the yard, so its fragments fall out towards it.
+			annex.break_piece(annex.find_piece("WallFront1"), Vector3(0.0, 0.0, 6.0))
+			for i in 600:
+				if annex.get_falling().is_empty():
+					break
+				await get_tree().physics_frame
+			capture_frames = 0
+		"kit-cracked":
+			for piece_name in ["PillarFrontLeft", "WallFront0"]:
+				var piece := annex.find_piece(piece_name)
+				piece.take_hit(piece.max_health * (1.0 - KIT_WORN_TO), piece.global_position, Vector3.ZERO)
+		"kit-catwalk":
+			while arena.get_enemies().size() < arena.wave_types().size():
+				await get_tree().physics_frame
+			var tank := arena.keep_only_enemy(&"siege_tank")
+			tank.attacks_enabled = false
+			tank.target = null
+			var catwalk := arena.get_node("Catwalk") as Building
+			var under := catwalk.find_piece("CatwalkDeck").box().get_center()
+			# Turned along the deck, so it is seen from the side.
+			tank.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(under.x, 0.05, under.z))
+			tank.reset_physics_interpolation()
+			for i in 30:
+				await get_tree().physics_frame
+			for piece in catwalk.get_pieces():
+				if piece.name.begins_with("CatwalkLeg"):
+					catwalk.break_piece(piece)
 
 
 ## Drives the robot from the spawn with the keys held in turn, the camera
