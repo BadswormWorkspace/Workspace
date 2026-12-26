@@ -22,7 +22,8 @@ visible: fragments, dust, sparks and cracks.
 same day for the cel-shaded look).
 
 **Status:** written and approved 2026-12-26. Revised the same day when the owner
-chose the cel-shaded look: Task 3 rewritten; Tasks 4, 5 and 7 adjusted.
+chose the cel-shaded look: Task 3 rewritten; Tasks 4, 5 and 7 adjusted. Task 3b
+added the same day: wheels and tracks that break by sections.
 
 Commands run from `projects/scrap-arena/game/` unless stated otherwise:
 - `godot` stands for `Godot_v4.8-stable_win64_console.exe`;
@@ -418,6 +419,88 @@ look; see the design's revision.)*
 
 **Result:** _pending._
 
+### Task 3b: Wheels and tracks that break by sections
+
+*(Added on 2026-12-26 at the owner's request; design goal 8.)*
+
+**Output:**
+- **Tough, all-or-nothing wheels and tracks.** With a few cubes gone they keep
+  working, by the usual states. Once the missing cubes cut a whole section,
+  the module breaks at once and comes off as scrap.
+- **No steering without front wheels.** The vehicle with no front wheel left
+  goes straight.
+- **Everyone's.** This holds for the vehicle's wheels and for the tank's
+  tracks, the player's and the enemies'.
+
+**Files:**
+- Create: `tests/test_m2_stage3b.gd`
+- Modify:
+  - `scripts/robots/module_type.gd`: `section_axes`;
+  - `scripts/robots/robot_module.gd`: `is_cut()`;
+  - `scripts/robots/robot_body.gd`: `damage_cube`;
+  - `scripts/robots/wheel_motion.gd` and `scripts/player_robot.gd`: steering
+    wheels;
+  - `data/modules/track.tres`, `data/modules/wheel.tres`: `section_axes`,
+    `cube_health`.
+
+**Interfaces:**
+- Consumes: `WheelMotion` and `CarHandling` (Task 2), and the existing module
+  states and scrap detaching (`RobotBody._destroy_module`).
+- Produces:
+  - **On `ModuleType`:** `@export var section_axes := Vector3i.ZERO`
+    (Locomotion group), in module space. Zero means the module breaks by the
+    usual states only. Each 1 marks an axis whose coordinate identifies a
+    section:
+    - `track` is `Vector3i(0, 0, 1)`: the cubes that share `z` form a section
+      across the track's width and height;
+    - `wheel` is `Vector3i(0, 1, 1)`: the cubes that share `y` and `z` form a
+      section across the wheel's width. The wheel is one cube wide, so each
+      of its cubes is a section.
+  - **`RobotModule.is_cut() -> bool`:** true when `section_axes` is not zero
+    and every footprint cube of some section is gone.
+  - **In `RobotBody.damage_cube`:** a module that `is_cut()` is destroyed at
+    once, by the same path as a module whose state reaches `DESTROYED`. It
+    emits `module_state_changed(module, DESTROYED)`, goes through
+    `_destroy_module`, and its remaining cubes come off as scrap.
+  - **`WheelMotion.has_steering_wheels(robot: RobotBody) -> bool`:** true
+    while a wheel ahead of the centre of mass is left. `PlayerRobot._drive_car`
+    passes `steer_input` 0 when it is false.
+  - **Toughness:** `track.tres` and `wheel.tres` get `cube_health` at least
+    double their current 5.625. The exact number is the builder's.
+- The M1 tank's tracks change with this rule, as the owner asked. If an M1
+  check pins a track's health or how it breaks, its update is recorded in the
+  evidence as the owner's decision, like the Task 2 ruling.
+
+- [ ] **Step 1: Write `tests/test_m2_stage3b.gd` with these checks.**
+  - **Not cut:** a track that loses one cube in each of four different slices
+    is not cut. It is not destroyed and the tank's mobility stays above 0.
+  - **Cut:** a track that loses all four cubes of one slice is destroyed at
+    once. `scrap_detached` is emitted, and the tank's mobility drops.
+  - **Wheels:** a vehicle wheel that loses one cube is destroyed at once and
+    comes off as scrap.
+  - **Toughness:** the `cube_health` of `wheel.tres` and `track.tres` is at
+    least twice that of `vehicle_chassis.tres` and at least 11.25.
+  - **No steering:** with both front wheels destroyed, the vehicle at speed
+    under full steer for 1 s changes its yaw by under 1 degree. With one front
+    wheel left, it still yaws (Task 2's check stays).
+  - **Enemies:** an enemy siege tank whose track is shot through one slice
+    loses that track in a scene.
+- [ ] **Step 2:** run it. Expected: FAIL (`section_axes` missing).
+- [ ] **Step 3:** implement:
+  - `section_axes` and `is_cut()`;
+  - the check in `damage_cube`;
+  - the steering wheels;
+  - the data.
+- [ ] **Step 4:** run the new test (PASS), `test_m2_stage1` to
+  `test_m2_stage3` and the M1 suites. Expected: PASS. Any M1 change follows
+  the note above.
+- [ ] **Step 5: Captures and evidence.** Make native captures of the vehicle
+  just after a wheel came off, and of an enemy tank after a track was cut.
+  Write the evidence, then commit: "Make Scrap Arena wheels and tracks break
+  by sections (M2 stage 3b)".
+
+**Result:** _pending._
+
 ### Task 4: The building kit and visible breaking
 
 **Output:**
@@ -648,8 +731,8 @@ less damage than the rest of the vehicle, and nothing happens at low speed.
 behaviour is visible in the game, and the owner accepts it after playing.
 
 - [ ] **Step 1: Run every suite.** That is M1's `test_stage1` to
-  `test_stage6`, `check_physics_engine` and `test_m2_stage1` to
-  `test_m2_stage6`. Expected: all PASS, exit 0.
+  `test_stage6`, `check_physics_engine`, and `test_m2_stage1` to
+  `test_m2_stage6` with `test_m2_stage3b`. Expected: all PASS, exit 0.
 - [ ] **Step 2: Measure** in the district a fight
   (`-- --bench=500 --bench-frames=12000 --enemies`) and the workshop's full
   collapse with effects (`-- --bench-collapse`), three runs each, at
@@ -675,5 +758,6 @@ behaviour is visible in the game, and the owner accepts it after playing.
 
 ## Dependencies
 
-1 comes first. 2 and 3 need 1 and are independent of each other. 4 needs 3,
-5 needs 4, and 6 needs 2 and 4. 7 comes last.
+1 comes first. 2 and 3 need 1 and are independent of each other. 3b needs 2
+and runs after 3, as both change the robot modules. 4 needs 3, 5 needs 4, and
+6 needs 2, 3b and 4. 7 comes last.

@@ -141,6 +141,17 @@ Decided by the owner during the brainstorm, for the later parts:
    The ram takes less damage than the rest of the vehicle, and nothing happens
    at low speed. It uses the same kind of rule as the damage dealt by falling
    pieces; it is not simulated physics.
+8. **Wheels and tracks break by sections** (owner, 2026-12-26).
+   - They are tough: losing even one of their cubes takes clearly more fire
+     than losing a cube elsewhere.
+   - With a few cubes gone they keep working, by the usual states.
+   - Once the missing cubes cut a whole section across them, they break at
+     once and come off as scrap. For a track, a section is a slice across its
+     width and height at one point of its length. For a wheel, it is one
+     position around the axle across the wheel's full width.
+   - This holds for the vehicle's wheels and for every track, the player's and
+     the enemies'.
+   - Without its front wheels the vehicle no longer steers.
 
 **The look to aim for** *(revised)*. First the owner named Battlefield as the
 reference for "semi-realistic". Then, on 2026-12-26, the owner asked for "uno
@@ -169,8 +180,10 @@ are taken from them.
 - **The look of the interface and the HUD.**
 - **Physics left out:** fracture computed at run time, Jolt vehicles, ramming
   simulated by physics (ramming is computed, goal 7).
-- **New gameplay rules other than ramming.** No balance changes beyond the
-  vehicle's handling, its ramming numbers and the arena's layout.
+- **New gameplay rules other than ramming and the breaking of wheels and
+  tracks** (goal 8). No balance changes beyond the vehicle's handling, its
+  ramming numbers, the toughness of wheels and tracks, and the arena's
+  layout.
 
 ## Anti-goals
 
@@ -301,6 +314,8 @@ As in M1, there are three separate results:
    - a destroyed piece splits into its fragments, which come to rest as
      static debris;
    - the catwalk dropped on an enemy damages it;
+   - a wheel or track keeps working with a few cubes gone, breaks off once a
+     section is cut, and the vehicle stops steering without its front wheels;
    - effects appear and are cleaned up;
    - every M1 check still passes;
    - frame time meets its target in a fight and in the largest collapse.
