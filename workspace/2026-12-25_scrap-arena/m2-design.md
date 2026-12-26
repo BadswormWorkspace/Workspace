@@ -77,6 +77,18 @@ Decided by the owner during the brainstorm, for the later parts:
   there is "the possibility of having many combinations with different
   effects". Today's workshop combinations change numbers (shielded, paired,
   circuits); part 3 is to explore combinations whose effects show in play.
+  The vehicle is to show off how configurable the system is, with "the physics
+  of the modules in action". The owner chose, for part 3:
+  - **modules that are mechanisms:** hinged parts that swing with their own
+    inertia, such as a flail on a chain, a wrecking ball, a catapult arm or a
+    piston ram. They hit what they meet, with damage from their speed.
+  - **weight felt in the handling, simulated:** the scripted handling reads
+    mass and centre of mass. Heavier means slower to accelerate; a high centre
+    of mass means more visible roll, and a tip-over when overdone.
+
+  A full rigid-body vehicle with suspension would mean redoing the stage 2
+  handling and the enemies' movement. It waits until the simulated version has
+  been played and found not physical enough.
 - **Still open, to settle in part 3:** whether the stage 2d tank is remade so
   its pieces fit a module system (its hull, glacis, engine deck, tracks, turret
   and heavy cannon can be salvaged and mounted anywhere today), or kept as it
