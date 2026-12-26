@@ -181,11 +181,14 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-The owner chooses what follows M1. Open from M1: the difficulty, which the
-owner found hard but too early to judge with graybox models; the agent's
-numbers, which the owner has not reviewed (enemies, one attacker at a time,
-the silent dummy, salvage, upgrades, bonus rules, the Warlord, the end
-screen); and the known limits recorded for each stage.
+M2, the look. Part 1 is designed and approved (`m2-design.md`): a detailed
+four-wheeled vehicle driven like a car, in an industrial district where
+destruction is visible. Its plan with stages and checks comes next. Open from
+M1: the difficulty, which the owner found hard but too early to judge with
+graybox models; the agent's numbers, which the owner has not reviewed
+(enemies, one attacker at a time, the silent dummy, salvage, upgrades, bonus
+rules, the Warlord, the end screen); and the known limits recorded for each
+stage.
 
 Decided direction beyond M1: robot-vehicles with several kinds of locomotion,
 melee weapons such as axes and blades, and fuller module upgrades and

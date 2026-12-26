@@ -254,7 +254,8 @@ re-verified.
 ## Open questions
 
 - Platforms: PC only, or consoles too?
-- Art direction.
+- Art direction: direction set for M2 (decision log, 2026-12-26); the final
+  look is still to be accepted.
 - The final objective of a run.
 - How parts are found on the overworld.
 - How the switch between the isometric overworld and the third-person arena
@@ -485,3 +486,23 @@ re-verified.
   salvage, upgrades, bonus rules, the Warlord, the end screen) the owner had
   no opinion yet. They stand as built, open for review after M1.
 - The owner accepted M1 (`evidence/stage-7.md`).
+
+**2026-12-26, direction for M2: the look (owner)**
+
+- The next milestone gives the game its graphical feel. Destroying things and
+  opponents in the instanced arenas must be fun, in a semi-realistic
+  environment; the owner named Battlefield as the level of realism to aim
+  for.
+- Vehicles start from a detailed base designed as a whole, a robot and a
+  four-wheeled vehicle. Modules are added to the base to transform it:
+  Robocraft-like, less cubic, adding volume, attachment points, armour and
+  weapons. A vehicle built only from blocks was rejected.
+- A module's finish shows its level: L1 scrap, L2 clean industrial, L3
+  painted in the colours of whoever built it. Quality is the existing level,
+  not a new property.
+- The four-wheeled vehicle drives like a car, arcade style, and rams: damage
+  at speed is computed, not simulated.
+- M2 is done in parts: first the vehicle in a piece of semi-realistic arena
+  with visible destruction, then the robot base, then the modules, the
+  finishes and a configuration screen to try them. Design:
+  `workspace/2026-12-25_scrap-arena/m2-design.md`.
