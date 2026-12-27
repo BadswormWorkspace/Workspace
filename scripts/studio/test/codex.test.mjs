@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import fsPromises, { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
+import fs, { rmSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
+import { Readable } from 'node:stream';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-import { codexUsage, isInside, readCodexUsage } from '../codex.mjs';
+import { codexUsage, readCodexUsage } from '../codex.mjs';
+import { jsonl, withPatched, withTempDir } from './helpers.mjs';
 
 const fixtures = resolve(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'codex');
 const WORKTREE = '/studio/nora';
@@ -30,17 +31,6 @@ function tokenCount(usage, timestamp = '2026-12-20T09:00:10.000Z') {
 }
 
 const sum = tokens => Object.values(tokens).reduce((all, value) => all + value, 0);
-
-async function withTempDir(fn) {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'studio-codex-')));
-  try {
-    return await fn(dir);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
-
-const jsonl = records => `${records.map(record => JSON.stringify(record)).join('\n')}\n`;
 
 test('codexUsage maps a token count to a usage', () => {
   const [usage, ...rest] = codexUsage([
@@ -153,6 +143,24 @@ test('codexUsage skips a rollout without a usable session_meta', () => {
   assert.deepEqual(codexUsage([sessionMeta({ cwd: null }), ...body], WORKTREE), []);
   assert.deepEqual(codexUsage([{ type: 'session_meta' }, ...body], WORKTREE), []);
   assert.deepEqual(codexUsage([], WORKTREE), []);
+  assert.deepEqual(codexUsage([null, sessionMeta(), ...body], WORKTREE), []);
+});
+
+test('codexUsage identifies the session by the first record', () => {
+  const body = [turnContext('gpt-5.5'), tokenCount({ input_tokens: 10, output_tokens: 1 })];
+  assert.deepEqual(codexUsage([body[0], sessionMeta(), body[1]], WORKTREE), []);
+  assert.equal(codexUsage([sessionMeta(), ...body, sessionMeta({ cwd: '/studio/marco' })], WORKTREE).length, 1);
+});
+
+test('codexUsage does not attribute a session whose cwd is empty or relative', () => {
+  // A relative cwd resolves against this process's folder, so use that folder as the worktree to catch a false match.
+  const worktree = process.cwd();
+  for (const cwd of ['', '.', '..', 'src', './src/game']) {
+    const records = [sessionMeta({ cwd }), turnContext('gpt-5.5'), tokenCount({ input_tokens: 10, output_tokens: 1 })];
+    assert.deepEqual(codexUsage(records, worktree), [], JSON.stringify(cwd));
+  }
+  const absolute = [sessionMeta({ cwd: join(worktree, 'src') }), tokenCount({ input_tokens: 10, output_tokens: 1 })];
+  assert.equal(codexUsage(absolute, worktree).length, 1);
 });
 
 test('codexUsage ignores events that carry no totals, other records and nulls', () => {
@@ -188,28 +196,6 @@ test('codexUsage never reports a negative or fractional count', () => {
   assert.deepEqual(junk.tokens, { input: 0, cacheRead: 0, cacheWrite5m: 0, cacheWrite1h: 0, output: 4 });
 });
 
-test('isInside is true for the folder itself and what lies below it', () => {
-  assert.equal(isInside('/studio/nora', '/studio/nora', 'posix'), true);
-  assert.equal(isInside('/studio/nora/', '/studio/nora', 'posix'), true);
-  assert.equal(isInside('/studio/nora/src/game', '/studio/nora', 'posix'), true);
-  assert.equal(isInside('/studio/nora/..cache', '/studio/nora', 'posix'), true);
-});
-
-test('isInside is false for the parent, siblings and a sibling that shares a prefix', () => {
-  assert.equal(isInside('/studio', '/studio/nora', 'posix'), false);
-  assert.equal(isInside('/studio/marco', '/studio/nora', 'posix'), false);
-  assert.equal(isInside('/studio/nora2', '/studio/nora', 'posix'), false);
-  assert.equal(isInside('/studio/nora2/src', '/studio/nora', 'posix'), false);
-  assert.equal(isInside('D:\\studio\\nora2', 'D:\\studio\\nora', 'win32'), false);
-});
-
-test('isInside compares case on posix, and ignores case and slash direction on win32', () => {
-  assert.equal(isInside('/studio/Nora/src', '/studio/nora', 'posix'), false);
-  assert.equal(isInside('D:\\Studio\\Nora\\Src', 'd:/studio/nora', 'win32'), true);
-  assert.equal(isInside('d:/studio/nora/src', 'D:\\Studio\\Nora', 'win32'), true);
-  assert.equal(isInside('E:\\studio\\nora\\src', 'D:\\studio\\nora', 'win32'), false);
-});
-
 test('readCodexUsage reads rollouts in the worktree, skipping other worktrees, torn lines and other files', async () => {
   const usages = await readCodexUsage({ home: fixtures, worktree: WORKTREE });
   assert.deepEqual(
@@ -230,19 +216,6 @@ test('readCodexUsage returns nothing when there are no sessions', async () => {
   });
 });
 
-/** Run `fn` with `fs/promises.readFile` replaced by `replacement(original)`; the ESM named import sees it too. */
-async function withReadFile(replacement, fn) {
-  const original = fsPromises.readFile;
-  fsPromises.readFile = replacement(original);
-  syncBuiltinESMExports();
-  try {
-    return await fn();
-  } finally {
-    fsPromises.readFile = original;
-    syncBuiltinESMExports();
-  }
-}
-
 /** A sessions folder with two rollouts, so a failing read of the first leaves the second to count. */
 async function homeWithTwoRollouts(home) {
   const day = join(home, 'sessions', '2026', '12', '20');
@@ -253,14 +226,29 @@ async function homeWithTwoRollouts(home) {
   return first;
 }
 
+/** Run `fn` with `fs.createReadStream` replaced by `replacement(original)`; the ESM named import sees it too. */
+const withCreateReadStream = (replacement, fn) => withPatched(fs, 'createReadStream', replacement, fn);
+
+test('readCodexUsage skips a rollout that disappears before it is opened', async () => {
+  await withTempDir(async home => {
+    const vanishing = await homeWithTwoRollouts(home);
+    // The folder listing has already named the first rollout when it is deleted: remove it right before the open.
+    await withCreateReadStream(createReadStream => (file, ...rest) => {
+      if (file === vanishing) rmSync(file);
+      return createReadStream(file, ...rest);
+    }, async () => {
+      const usages = await readCodexUsage({ home, worktree: WORKTREE });
+      assert.deepEqual(usages.map(usage => usage.tokens.output), [5]);
+    });
+  });
+});
+
 test('readCodexUsage skips a rollout that disappears while it is being read', async () => {
   await withTempDir(async home => {
     const vanishing = await homeWithTwoRollouts(home);
-    // The folder listing has already named the first rollout when it is deleted: remove it right before the read.
-    await withReadFile(readFile => async (file, ...rest) => {
-      if (file === vanishing) await rm(file);
-      return readFile(file, ...rest);
-    }, async () => {
+    await withCreateReadStream(createReadStream => (file, ...rest) => file === vanishing
+      ? new Readable({ read() { this.destroy(Object.assign(new Error(`ENOENT: ${file}`), { code: 'ENOENT' })); } })
+      : createReadStream(file, ...rest), async () => {
       const usages = await readCodexUsage({ home, worktree: WORKTREE });
       assert.deepEqual(usages.map(usage => usage.tokens.output), [5]);
     });
@@ -271,14 +259,70 @@ test('readCodexUsage still fails when a rollout cannot be read for any other rea
   for (const code of ['EACCES', 'EISDIR']) {
     await withTempDir(async home => {
       const unreadable = await homeWithTwoRollouts(home);
-      await withReadFile(readFile => async (file, ...rest) => {
-        if (file === unreadable) throw Object.assign(new Error(`${code}: cannot read ${file}`), { code });
-        return readFile(file, ...rest);
-      }, async () => {
+      await withCreateReadStream(createReadStream => (file, ...rest) => file === unreadable
+        ? new Readable({ read() { this.destroy(Object.assign(new Error(`${code}: cannot read ${file}`), { code })); } })
+        : createReadStream(file, ...rest), async () => {
         await assert.rejects(readCodexUsage({ home, worktree: WORKTREE }), { code });
       });
     });
   }
+});
+
+test('readCodexUsage still fails when a rollout cannot be opened for any other reason', async () => {
+  await withTempDir(async home => {
+    const unreadable = await homeWithTwoRollouts(home);
+    await withCreateReadStream(createReadStream => (file, ...rest) => {
+      const stream = createReadStream(file, ...rest);
+      if (file === unreadable) stream.once('open', () => stream.destroy(Object.assign(new Error('EACCES'), { code: 'EACCES' })));
+      return stream;
+    }, async () => {
+      await assert.rejects(readCodexUsage({ home, worktree: WORKTREE }), { code: 'EACCES' });
+    });
+  });
+});
+
+test('readCodexUsage does not read on into a rollout that belongs to another worktree', async () => {
+  await withTempDir(async home => {
+    const day = join(home, 'sessions', '2026', '12', '20');
+    await mkdir(day, { recursive: true });
+    // A foreign session followed by a long body: 2 MiB, of which the reader may take the first chunk or two.
+    const filler = jsonl(Array.from({ length: 10_000 }, () => tokenCount({ input_tokens: 10, output_tokens: 1 })));
+    const foreign = join(day, 'rollout-2026-12-20T09-00-00-foreign.jsonl');
+    await writeFile(foreign, jsonl([sessionMeta({ cwd: '/studio/marco' })]) + filler);
+    const size = Buffer.byteLength(filler);
+    assert.ok(size > 1_000_000, `the filler must be much larger than a chunk, got ${size}`);
+    let bytes = 0;
+    await withCreateReadStream(createReadStream => (file, ...rest) => {
+      const stream = createReadStream(file, ...rest);
+      stream.on('data', chunk => { bytes += Buffer.byteLength(chunk); });
+      return stream;
+    }, async () => {
+      assert.deepEqual(await readCodexUsage({ home, worktree: WORKTREE }), []);
+    });
+    assert.ok(bytes > 0 && bytes < size / 4, `read ${bytes} of ${size} bytes`);
+  });
+});
+
+test('readCodexUsage counts a rollout whose first line is torn, as the first record that parses decides', async () => {
+  await withTempDir(async home => {
+    const day = join(home, 'sessions', '2026', '12', '20');
+    await mkdir(day, { recursive: true });
+    await writeFile(join(day, 'rollout-2026-12-20T09-00-00-a.jsonl'), `{"timestamp":"2026-12-20\n${jsonl([sessionMeta(), tokenCount({ output_tokens: 3 })])}`);
+    await writeFile(join(day, 'rollout-2026-12-20T10-00-00-b.jsonl'), jsonl([tokenCount({ output_tokens: 4 }), sessionMeta()]));
+    const usages = await readCodexUsage({ home, worktree: WORKTREE });
+    assert.deepEqual(usages.map(usage => usage.tokens.output), [3]);
+  });
+});
+
+test('readCodexUsage reads lines ended by CRLF and a last line without a line end', async () => {
+  await withTempDir(async home => {
+    const day = join(home, 'sessions', '2026', '12', '20');
+    await mkdir(day, { recursive: true });
+    const lines = [sessionMeta(), turnContext('gpt-5.5'), tokenCount({ output_tokens: 3 }), tokenCount({ output_tokens: 8 })].map(record => JSON.stringify(record));
+    await writeFile(join(day, 'rollout-2026-12-20T09-00-00-a.jsonl'), lines.join('\r\n'));
+    const usages = await readCodexUsage({ home, worktree: WORKTREE });
+    assert.deepEqual(usages.map(usage => usage.tokens.output), [3, 5]);
+  });
 });
 
 test('readCodexUsage defaults to CODEX_HOME', async () => {

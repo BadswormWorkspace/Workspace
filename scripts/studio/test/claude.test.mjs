@@ -1,13 +1,12 @@
 import assert from 'node:assert/strict';
-import fsPromises, { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
-import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 import { claudeUsage, readClaudeUsage } from '../claude.mjs';
 import { claudeProjectDir } from '../paths.mjs';
+import { jsonl, withReadFile, withTempDir } from './helpers.mjs';
 
 const fixtures = resolve(dirname(fileURLToPath(import.meta.url)), 'fixtures', 'claude');
 const WORKTREE = '/studio/nora';
@@ -34,17 +33,6 @@ function assistant({ id = 'msg_1', cwd = WORKTREE, model = 'claude-sonnet-5-5', 
     ...rest,
   };
 }
-
-async function withTempDir(fn) {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'studio-claude-')));
-  try {
-    return await fn(dir);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
-
-const jsonl = records => `${records.map(record => JSON.stringify(record)).join('\n')}\n`;
 
 test('claudeUsage maps a record to a usage', () => {
   const [usage, ...rest] = claudeUsage([
@@ -193,19 +181,6 @@ test('readClaudeUsage attributes the whole project folder, wherever each record 
     assert.equal((await readClaudeUsage({ home, worktree: WORKTREE })).length, 3);
   });
 });
-
-/** Run `fn` with `fs/promises.readFile` replaced by `replacement(original)`; the ESM named import sees it too. */
-async function withReadFile(replacement, fn) {
-  const original = fsPromises.readFile;
-  fsPromises.readFile = replacement(original);
-  syncBuiltinESMExports();
-  try {
-    return await fn();
-  } finally {
-    fsPromises.readFile = original;
-    syncBuiltinESMExports();
-  }
-}
 
 /** A project folder with two transcripts, so a failing read of s1.jsonl leaves s2.jsonl to count. */
 async function projectWithTwoTranscripts(home) {

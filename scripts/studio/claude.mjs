@@ -1,14 +1,12 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import path from 'node:path';
 
+import { count, listDir, text } from './fs.mjs';
 import { claudeProjectDir } from './paths.mjs';
 
 /** Claude Code's own placeholder messages; they cost nothing. */
 const SYNTHETIC_MODEL = '<synthetic>';
-
-const count = value => (Number.isFinite(value) && value > 0 ? Math.trunc(value) : 0);
-const text = value => (typeof value === 'string' ? value : null);
 
 function countable(record) {
   return record?.type === 'assistant'
@@ -59,15 +57,6 @@ export function claudeUsage(records) {
     }
   }
   return usages;
-}
-
-async function listDir(dir) {
-  try {
-    return await readdir(dir, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return [];
-    throw error;
-  }
 }
 
 const isTranscript = entry => entry.isFile() && entry.name.endsWith('.jsonl');

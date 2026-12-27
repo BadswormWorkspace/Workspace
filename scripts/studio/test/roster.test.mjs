@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
-import { claudeProjectDir, repoRoot, resolveStudioDir, samePath } from '../paths.mjs';
+import { claudeProjectDir, isInside, repoRoot, resolveStudioDir, samePath } from '../paths.mjs';
 import { formatRoster, parseRoster, readRole } from '../roster.mjs';
+import { withTempDir } from './helpers.mjs';
 
 const run = promisify(execFile);
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
@@ -27,15 +27,6 @@ const NORA = {
 };
 const MARCO = { ...NORA, name: 'marco', role: 'artist', cli: 'codex', model: 'gpt-5.5', predecessor: 'nora' };
 
-async function withTempDir(fn) {
-  const dir = await realpath(await mkdtemp(join(tmpdir(), 'studio-roster-')));
-  try {
-    return await fn(dir);
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-}
-
 const exists = path => access(path).then(() => true, () => false);
 
 test('samePath ignores case and separators on win32', () => {
@@ -43,6 +34,28 @@ test('samePath ignores case and separators on win32', () => {
   assert.equal(samePath('/a/B', '/a/b', 'linux'), false);
   assert.equal(samePath('D:\\R\\ws', 'D:\\R\\other', 'win32'), false);
   assert.equal(samePath('/a/b/', '/a/b', 'linux'), true);
+});
+
+test('isInside is true for the folder itself and what lies below it', () => {
+  assert.equal(isInside('/studio/nora', '/studio/nora', 'linux'), true);
+  assert.equal(isInside('/studio/nora/', '/studio/nora', 'linux'), true);
+  assert.equal(isInside('/studio/nora/src/game', '/studio/nora', 'linux'), true);
+  assert.equal(isInside('/studio/nora/..cache', '/studio/nora', 'linux'), true);
+});
+
+test('isInside is false for the parent, siblings and a sibling that shares a prefix', () => {
+  assert.equal(isInside('/studio', '/studio/nora', 'linux'), false);
+  assert.equal(isInside('/studio/marco', '/studio/nora', 'linux'), false);
+  assert.equal(isInside('/studio/nora2', '/studio/nora', 'linux'), false);
+  assert.equal(isInside('/studio/nora2/src', '/studio/nora', 'linux'), false);
+  assert.equal(isInside('D:\\studio\\nora2', 'D:\\studio\\nora', 'win32'), false);
+});
+
+test('isInside compares case on posix, and ignores case and slash direction on win32', () => {
+  assert.equal(isInside('/studio/Nora/src', '/studio/nora', 'linux'), false);
+  assert.equal(isInside('D:\\Studio\\Nora\\Src', 'd:/studio/nora', 'win32'), true);
+  assert.equal(isInside('d:/studio/nora/src', 'D:\\Studio\\Nora', 'win32'), true);
+  assert.equal(isInside('E:\\studio\\nora\\src', 'D:\\studio\\nora', 'win32'), false);
 });
 
 test('claudeProjectDir encodes like Claude Code', () => {

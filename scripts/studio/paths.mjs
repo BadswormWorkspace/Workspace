@@ -11,6 +11,15 @@ export function samePath(a, b, platform = process.platform) {
   return normalise(a, flavour, platform) === normalise(b, flavour, platform);
 }
 
+/** Whether `child` is `parent` or lies below it, compared the way the platform's file system does. */
+export function isInside(child, parent, platform = process.platform) {
+  if (samePath(child, parent, platform)) return true;
+  const flavour = platform === 'win32' ? path.win32 : path.posix;
+  const relative = flavour.relative(parent, child);
+  // `..cache` is a folder name; only `..` as a whole segment leaves the parent. A different drive comes back absolute.
+  return relative !== '' && relative !== '..' && !relative.startsWith(`..${flavour.sep}`) && !flavour.isAbsolute(relative);
+}
+
 function normalise(value, flavour, platform) {
   const resolved = flavour.resolve(value);
   const root = flavour.parse(resolved).root;

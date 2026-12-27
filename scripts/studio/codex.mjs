@@ -1,19 +1,19 @@
-import { readdir, readFile } from 'node:fs/promises';
+import { createReadStream } from 'node:fs';
 import { homedir } from 'node:os';
 import path from 'node:path';
+import { createInterface } from 'node:readline';
 
-import { samePath } from './paths.mjs';
+import { count, listDir, text } from './fs.mjs';
+import { isInside } from './paths.mjs';
 
-const count = value => (Number.isFinite(value) && value > 0 ? Math.trunc(value) : 0);
-const text = value => (typeof value === 'string' ? value : null);
-
-/** Whether `child` is `parent` or lies below it, comparing paths the way the platform's file system does. */
-export function isInside(child, parent, platform = process.platform) {
-  if (samePath(child, parent, platform)) return true;
-  const flavour = platform === 'win32' ? path.win32 : path.posix;
-  const relative = flavour.relative(parent, child);
-  // `..cache` is a folder name; only `..` as a whole segment leaves the parent. A different drive comes back absolute.
-  return relative !== '' && relative !== '..' && !relative.startsWith(`..${flavour.sep}`) && !flavour.isAbsolute(relative);
+/**
+ * Whether `record` opens a session started in `worktree` or inside it (a `cd` moves the session, not the employee).
+ * The cwd must be absolute: a relative one would be resolved against this process's folder and could match by accident.
+ */
+function startedIn(record, worktree) {
+  if (record?.type !== 'session_meta') return false;
+  const cwd = text(record.payload?.cwd);
+  return cwd !== null && path.isAbsolute(cwd) && isInside(cwd, worktree);
 }
 
 /** The cumulative counters of a `token_count` event, or `null` when the event carries none (`info: null`). */
@@ -42,17 +42,15 @@ function delta(totals, previous) {
 }
 
 /**
- * Token usage of one Codex rollout, if its session was started in `worktree` or inside it
- * (a `cd` moves the session, not the employee it belongs to).
+ * Token usage of one Codex rollout, if its session was started in `worktree` or inside it.
+ * A rollout opens with its `session_meta`; a rollout that does not belongs to no one.
  * A `token_count` event holds the totals of the session so far, so each usage is the change since the previous event.
  * Codex counts cached input inside `input_tokens` and reasoning inside `output_tokens`; both are taken out or left in accordingly.
  * The branch is the one the session started on: employees use one session per issue.
  */
 export function codexUsage(records, worktree) {
-  const meta = records.find(record => record?.type === 'session_meta');
-  const cwd = text(meta?.payload?.cwd);
-  if (cwd === null || !isInside(cwd, worktree)) return [];
-  const branch = text(meta.payload.git?.branch);
+  if (!startedIn(records[0], worktree)) return [];
+  const branch = text(records[0].payload.git?.branch);
 
   const usages = [];
   let model = null;
@@ -79,15 +77,6 @@ export function codexUsage(records, worktree) {
   return usages;
 }
 
-async function listDir(dir) {
-  try {
-    return await readdir(dir, { withFileTypes: true });
-  } catch (error) {
-    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return [];
-    throw error;
-  }
-}
-
 const isRollout = entry => entry.isFile() && entry.name.startsWith('rollout-') && entry.name.endsWith('.jsonl');
 
 /** Every rollout under `dir`; Codex files them by date, `YYYY/MM/DD`. */
@@ -101,24 +90,36 @@ async function rolloutFiles(dir) {
   return files.sort();
 }
 
-/** The records of one rollout that can matter to the ledger; the rest is most of the file. */
-async function readRolloutRecords(file) {
-  let content;
+/**
+ * The records of one rollout that can matter to the ledger, or none when it was not started in `worktree`.
+ * The file is streamed, never held whole: rollouts are large, and most of them belong to someone else,
+ * which the first record already tells. The records kept are few and small.
+ */
+async function readRolloutRecords(file, worktree) {
+  const stream = createReadStream(file, { encoding: 'utf8' });
+  const lines = createInterface({ input: stream, crlfDelay: Infinity });
+  const records = [];
   try {
-    content = await readFile(file, 'utf8');
+    for await (const line of lines) {
+      let record;
+      try {
+        record = JSON.parse(line);
+      } catch {
+        continue; // blank, or a line the CLI was still writing
+      }
+      if (records.length === 0) {
+        if (!startedIn(record, worktree)) return [];
+        records.push(record);
+      } else if (record?.type === 'turn_context' || totalsOf(record) !== null) {
+        records.push(record);
+      }
+    }
   } catch (error) {
     if (error.code === 'ENOENT') return []; // Codex or a clean-up removed it after the folder was listed
     throw error;
-  }
-  const records = [];
-  for (const line of content.split('\n')) {
-    let record;
-    try {
-      record = JSON.parse(line);
-    } catch {
-      continue; // blank, or a line the CLI was still writing
-    }
-    if (record?.type === 'session_meta' || record?.type === 'turn_context' || totalsOf(record) !== null) records.push(record);
+  } finally {
+    lines.close();
+    stream.destroy();
   }
   return records;
 }
@@ -130,7 +131,7 @@ async function readRolloutRecords(file) {
 export async function readCodexUsage({ home = process.env.CODEX_HOME || path.join(homedir(), '.codex'), worktree }) {
   const usages = [];
   for (const file of await rolloutFiles(path.join(home, 'sessions'))) {
-    usages.push(...codexUsage(await readRolloutRecords(file), worktree));
+    usages.push(...codexUsage(await readRolloutRecords(file, worktree), worktree));
   }
   return usages;
 }
