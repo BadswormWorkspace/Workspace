@@ -315,6 +315,65 @@ test('work with no usable time is kept without since and left out, and reported,
   assert.deepEqual(period.undated, { usage: 2, jobs: 1 });
 });
 
+test('since counts points only for issues closed in the period', () => {
+  const since = '2026-12-15T00:00:00Z';
+  const work = {
+    issues: [
+      closedIssue(7, 'M', { closedAt: '2026-12-10T08:00:00Z' }), // accepted before the period, worked on in it
+      closedIssue(8, 'S', { closedAt: '2026-12-20T08:00:00Z' }),
+      closedIssue(9, 'L', { closedAt: '2026-12-21T08:00:00Z' }), // rejected in the period
+      closedIssue(10, 'M', { closedAt: '2026-12-15T01:00:00+01:00' }), // closed exactly at since, in another offset
+    ],
+    pulls: [pull(7, 'MERGED'), pull(8, 'MERGED'), pull(10, 'MERGED')],
+    usage: [
+      usage('7-door-script', { input: MILLION }, { at: '2026-12-16T09:00:00Z' }),
+      usage('8-lamp', { input: MILLION }, { at: '2026-12-18T09:00:00Z' }),
+      usage('9-bridge', { output: MILLION }, { at: '2026-12-19T09:00:00Z' }),
+    ],
+  };
+
+  const period = ledgerFor({ ...work, since });
+  assert.deepEqual(period.rows.map(({ number }) => number), [7, 8, 9, 10]);
+  assert.equal(row(period, 7).outcome, 'accepted'); // the outcome is still what it is; it just was not decided in the period
+  assertEur(row(period, 7).cost.eur, 2); // but its cost in the period counts
+  assert.equal(period.summary.acceptedPoints, 1 + 2); // #8 and #10, not #7
+  assert.equal(period.summary.rejectedPoints, 4);
+  assertEur(period.summary.cost.eur, 2 + 2 + 10);
+  assertEur(period.summary.efficiency, (2 + 2 + 10) / 3);
+
+  const allTime = ledgerFor(work);
+  assert.equal(allTime.summary.acceptedPoints, 2 + 1 + 2);
+  assert.equal(allTime.summary.rejectedPoints, 4);
+});
+
+test('since omits issues with no activity and no outcome in the period', () => {
+  const since = '2026-12-15T00:00:00Z';
+  const work = {
+    issues: [
+      issue(1, 'S'), // never worked on
+      issue(2, 'S'), // worked on only before the period
+      closedIssue(3, 'M', { closedAt: '2026-12-10T08:00:00Z' }), // decided before the period
+      closedIssue(4, 'M', { closedAt: '2026-12-15T00:30:00+01:00' }), // 23:30 UTC the day before: its text sorts after since, the instant does not
+      issue(5, 'L'), // merged, but the issue is not closed, so nothing was decided
+      issue(6, 'S'), // worked on in the period
+      closedIssue(7, 'S', { closedAt: '2026-12-16T08:00:00Z' }), // decided in the period, no work in it
+    ],
+    pulls: [pull(3, 'MERGED'), pull(4, 'MERGED'), pull(5, 'MERGED'), pull(7, 'MERGED')],
+    usage: [
+      usage('2-lamp', { input: MILLION }, { at: '2026-12-10T09:00:00Z' }),
+      usage('6-bridge', { input: MILLION }, { at: '2026-12-16T09:00:00Z' }),
+    ],
+  };
+
+  const period = ledgerFor({ ...work, since });
+  assert.deepEqual(period.rows.map(({ number }) => number), [6, 7]);
+  assertEur(period.summary.cost.eur, 2); // the usage of #2 is before the period
+  assert.equal(period.summary.acceptedPoints, 1);
+  assert.equal(period.unattributed.eur, 0);
+
+  assert.deepEqual(ledgerFor(work).rows.map(({ number }) => number), [1, 2, 3, 4, 5, 6, 7]);
+});
+
 test('a since that is not a date is an error, not an empty period', () => {
   assert.throws(() => ledgerFor({ since: 'last week' }), /since/);
 });
@@ -373,6 +432,13 @@ test('formatRecord marks a lower bound, an unranked employee and left-out work',
 test('formatRecord handles an employee with no issues', () => {
   const record = formatRecord(ledgerFor());
   assert.ok(record.startsWith(NOTICE));
+  assert.doesNotMatch(record, /\| Issue \|/);
+});
+
+test('formatRecord says so when a period has no issue to show', () => {
+  const record = formatRecord(ledgerFor({ since: '2026-12-15', issues: [issue(7, 'M')] }));
+  assert.match(record, /Period: since 2026-12-15; points count only for issues closed in it/);
+  assert.match(record, /No issue has work or an outcome in this period\./);
   assert.doesNotMatch(record, /\| Issue \|/);
 });
 

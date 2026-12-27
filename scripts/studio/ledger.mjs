@@ -4,6 +4,15 @@ import { priceJob, priceUsage } from './prices.mjs';
 /**
  * The ledger turns what an employee used (token usage, paid generation jobs) and what became of their
  * issues into an estimated cost per accepted size point. It is pure: everything it needs is passed in.
+ *
+ * Beyond `employee`, `ranked`, `rows`, `unattributed` and `summary`, a ledger carries:
+ * - `since`: the `since` it was built with, as given, `null` for all recorded work;
+ * - `priceListChecked`: the `checked` date of the price list its costs come from, kept for `lockRecord`;
+ * - `undated`: `{ usage, jobs }`, how many usage records and generation jobs a `since` left out because
+ *   their `at` is no time. They are never in the cost and they do not make it a lower bound; the record says so.
+ *
+ * A ledger for a period (`since`) counts the cost of the usage and jobs taken in it, and the points of the
+ * issues whose outcome was decided in it, that is closed in it. Its rows are the issues with either.
  */
 
 const TOKEN_CLASSES = ['input', 'cacheRead', 'cacheWrite5m', 'cacheWrite1h', 'output'];
@@ -84,7 +93,9 @@ function rowDate(issue, stamps) {
 /**
  * The ledger of one employee: a row per issue, the cost that belongs to no issue, and the summary.
  * Usage and jobs go to the row of the issue their branch names (`<issue-number>-<slug>`) when it is one
- * of `issues`, otherwise to `unattributed`. `since` keeps the usage and jobs taken at or after that time.
+ * of `issues`, otherwise to `unattributed`. `since` keeps the usage and jobs taken at or after that time;
+ * it also keeps only the issues with such work or closed at or after that time, and only those closed
+ * then earn or lose points, so a period's cost is never divided by points decided earlier.
  * Unpriced usage and jobs add no money but make a lower bound; so does a CLI whose tokens cannot be read.
  * Efficiency is the whole cost, unattributed included, per accepted point, for a ranked employee with any.
  */
@@ -109,7 +120,9 @@ export function buildLedger({ employee, ranked, usage = [], jobs = [], issues = 
     }
   }
 
-  const rows = issues
+  const decidedInPeriod = issue => from === null || timeOf(issue.closedAt) >= from;
+  const inRows = issues.filter(issue => from === null || books.get(issue.number).stamps.length > 0 || decidedInPeriod(issue));
+  const rows = inRows
     .map(issue => {
       const book = books.get(issue.number);
       const points = SIZE_POINTS.get(issue.size) ?? null;
@@ -134,7 +147,8 @@ export function buildLedger({ employee, ranked, usage = [], jobs = [], issues = 
   addCost(cost, unattributed);
   if (!COUNTED_CLIS.has(employee.cli)) cost.lowerBound = true;
 
-  const pointsOf = outcome => rows.reduce((sum, row) => sum + (row.outcome === outcome ? (row.points ?? 0) : 0), 0);
+  const decided = new Set(inRows.filter(decidedInPeriod).map(issue => issue.number));
+  const pointsOf = outcome => rows.reduce((sum, row) => sum + (decided.has(row.number) && row.outcome === outcome ? (row.points ?? 0) : 0), 0);
   const acceptedPoints = pointsOf('accepted');
   const isRanked = ranked === true;
 
@@ -222,7 +236,7 @@ export function formatRecord(ledger) {
     `# Record of ${employee.name}`,
     '',
     `- Role: ${employee.role} (${employee.cli}, ${employee.model})`,
-    `- Period: ${ledger.since === null ? 'all recorded work' : `since ${ledger.since}`}`,
+    `- Period: ${ledger.since === null ? 'all recorded work' : `since ${ledger.since}; points count only for issues closed in it`}`,
     `- Estimated cost: ${costText(summary.cost)}`,
     `- Unattributed cost: ${costText(ledger.unattributed)}`,
     `- Tokens: ${tokens}`,
@@ -237,12 +251,12 @@ export function formatRecord(ledger) {
   const leftOut = leftOutText(ledger.undated ?? { usage: 0, jobs: 0 });
   if (leftOut !== null) lines.push('', leftOut);
   lines.push('', '## Issues', '');
-  if (ledger.rows.length === 0) lines.push('No issues are labelled for this employee.');
-  else lines.push(...issueTable(ledger.rows));
+  if (ledger.rows.length > 0) lines.push(...issueTable(ledger.rows));
+  else lines.push(ledger.since === null ? 'No issues are labelled for this employee.' : 'No issue has work or an outcome in this period.');
   return `${lines.join('\n')}\n`;
 }
 
-/** The snapshot kept when an employee is dismissed: when it was taken, the date of the price list it used, and the ledger. */
+/** The snapshot kept when an employee is dismissed: when it was taken (`now`, the current time unless given), the date of the price list it used, and the ledger. */
 export function lockRecord(ledger, now = new Date()) {
   return { generatedAt: now.toISOString(), priceListChecked: ledger.priceListChecked ?? null, ledger };
 }
