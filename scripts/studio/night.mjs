@@ -27,6 +27,8 @@ const REQUEST_TIMEOUT_MS = 30_000;
 /** The most characters of a reason that `job.json` keeps. */
 const REASON_LIMIT = 2000;
 const QUEUE = path.join('jobs', 'night');
+/** What a job folder may be called: 1 to 64 letters, digits, dots, underscores and hyphens. */
+const JOB_ID = /^[A-Za-z0-9._-]{1,64}$/;
 const REQUEST = 'request.json';
 const MARKER = 'prompt.json';
 const RECEIPT = 'job.json';
@@ -110,12 +112,15 @@ export function nextWindowStart(date, window = {}) {
 
 // --- The queue ---
 
-/** Every folder under the worktrees' `jobs/night/`. */
+/**
+ * Every folder under the worktrees' `jobs/night/` whose name is a job ID. Any other folder is not a job:
+ * it is never submitted, checked or printed, so a name cannot carry text to whoever reads the output.
+ */
 async function* jobFolders(worktrees) {
   for (const worktree of worktrees) {
     const queueDir = path.join(worktree, QUEUE);
     for (const entry of await listDir(queueDir)) {
-      if (entry.isDirectory()) yield path.join(queueDir, entry.name);
+      if (entry.isDirectory() && JOB_ID.test(entry.name)) yield path.join(queueDir, entry.name);
     }
   }
 }

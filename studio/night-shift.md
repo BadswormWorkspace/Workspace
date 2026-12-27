@@ -14,7 +14,7 @@ each job folder.
 Open a Claude Code chat in the studio checkout and type:
 
 ```
-/loop Run npm run studio:night. If it prints "running" or "submitted", wait about 5 minutes and run it again. If it prints "outside window", wait until the next start it names. If it prints "queue empty", wait until the next window.
+/loop Run npm run studio:night. If it prints "running" or "submitted", wait about 5 minutes and run it again. If it prints "downloaded" or "failed", run it again. If it prints "outside window", wait until the next start it names. If it prints "queue empty", wait until the next window.
 ```
 
 ## What each run does
@@ -61,9 +61,11 @@ default). The queue is read from every worktree on the roster.
 
 ## Queue a job (the artist, by day)
 
-In your own worktree, make a folder `jobs/night/<id>/` with two files. Write
-`workflow.json` first and `request.json` last: a folder without `request.json` is
-treated as still being prepared and is left alone.
+In your own worktree, make a folder `jobs/night/<id>/` with two files. The `<id>`
+is 1 to 64 letters, digits, dots, underscores or hyphens (`boss-concept_01`): a
+folder with any other name, a space for one, is not a job and is never run or
+printed. Write `workflow.json` first and `request.json` last: a folder without
+`request.json` is treated as still being prepared and is left alone.
 
 - `workflow.json`: the ComfyUI workflow in API format (in ComfyUI, "Save (API
   Format)"). The editor format is refused.

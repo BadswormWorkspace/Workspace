@@ -21,9 +21,11 @@ leave a receipt for every generation job so its cost is known.
 - Use fal or Higgsfield only when local quality is not enough, and say why in
   the issue.
 - By day, queue local jobs in `jobs/night/` of your own worktree instead of
-  running them; `studio/night-shift.md` shows how. The night shift runs them
-  (`npm run studio:night`); in the morning, review the results in each job
-  folder's `assets/` and its `job.json`, and queue the next round.
+  running them; `studio/night-shift.md` shows how. Name each job folder with 1
+  to 64 letters, digits, `.`, `_` or `-`: the night shift skips any other name.
+  The night shift runs the jobs (`npm run studio:night`); in the morning, review
+  the results in each job folder's `assets/` and its `job.json`, and queue the
+  next round.
 - Write a receipt for every job, local or paid, inside your own worktree
   while it is on the issue's branch, so the ledger can attribute the cost.
 - Keep paid job IDs and continue a timed-out job instead of starting a duplicate.
