@@ -118,7 +118,10 @@ The owner asked for four things:
    - collision follows the skin, so shots and rams cannot pass through visible
      pieces;
    - nothing may be placed in a moving part's sweep, such as the turret and its
-     barrel or a joint's range;
+     barrel or a joint's range. *Amended by `m2-occupancy-design.md`
+     (approved 2026-12-27): for joints, a piece mounted in the sweep reduces
+     the joint's arc instead, and the rule stays as written for the base's
+     locomotion;*
    - skirts leave room for wheel travel.
 4. **Structural modules** of both families mount on ports, and offer ports
    themselves. Each movement module must have something that drives it
