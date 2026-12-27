@@ -10,7 +10,9 @@ const ENEMIES := 8 ## Enemy robots (from stage 4).
 ## Small rubble at rest: the fragments of a broken piece under
 ## FallingPiece.SMALL_DEBRIS once they settle. Only falling pieces and
 ## fragments meet it, so robots drive and walk through it and shots and the
-## aim pass it (from M2 stage 4).
+## aim pass it (from M2 stage 4). A piece held at rest on a live robot lies on
+## it too, and stays there while it slides off, so that robot drives out from
+## under it (see FallingPiece._lie_on_robots; from M2 stage 7).
 const DEBRIS := 16
 ## The fragments of a broken piece while they fall. They meet the world,
 ## debris and each other, and the big ones meet robots too; falling whole

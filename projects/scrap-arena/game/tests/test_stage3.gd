@@ -156,7 +156,9 @@ func _check_shots_wear_a_pillar_down() -> void:
 
 ## The check of the stage: breaking the two front pillars of the left bay
 ## drops that bay, and only it, on the dummy below, which takes damage. Every
-## fallen piece comes to rest as static debris on the world layer.
+## fallen piece comes to rest as static debris on the world layer, but those
+## that lie on the dummy, or on such a piece: since M2 stage 7 a piece at rest
+## on a robot is held there unfrozen, to fall when the robot goes.
 func _check_the_left_bay_falls_on_the_dummy() -> void:
 	var arena := await _arena()
 	var house := arena.house
@@ -187,9 +189,14 @@ func _check_the_left_bay_falls_on_the_dummy() -> void:
 		"the dummy underneath takes %.0f damage (health %.0f to %.0f); the floor dealt %.0f" % [
 			before - after, before, after, floor_body.damage_dealt if floor_body else 0.0])
 	var bodies := house.get_children().filter(func(node: Node) -> bool: return node is FallingPiece)
-	_expect(seconds < SETTLE_SECONDS and bodies.size() == fell.size() and bodies.all(func(body: FallingPiece) -> bool:
-		return body.is_settled and body.freeze and body.freeze_mode == RigidBody3D.FREEZE_MODE_STATIC and body.collision_layer == Layers.WORLD),
-		"all %d fallen pieces are at rest %.1f s after the break, frozen static on the world layer" % [bodies.size(), seconds])
+	var frozen := bodies.filter(func(body: FallingPiece) -> bool:
+		return body.is_settled and body.freeze and body.freeze_mode == RigidBody3D.FREEZE_MODE_STATIC and body.collision_layer == Layers.WORLD)
+	var held := bodies.filter(func(body: FallingPiece) -> bool: return body.is_held and not body.freeze)
+	var on_dummy := held.all(func(body: FallingPiece) -> bool:
+		return _bodies_under(body).any(func(other: Node) -> bool: return other == dummy or other in held))
+	_expect(seconds < SETTLE_SECONDS and bodies.size() == fell.size() and frozen.size() + held.size() == bodies.size() and on_dummy,
+		"all %d fallen pieces are at rest %.1f s after the break: %d frozen static on the world layer, and %d held unfrozen where they lie on the dummy or on each other (%s)" % [
+			bodies.size(), seconds, frozen.size(), held.size(), ", ".join(held.map(func(body: FallingPiece) -> String: return String(body.name)))])
 	var drops := {}
 	for body: FallingPiece in bodies:
 		drops[String(body.name)] = snappedf(heights[String(body.name)] - body.global_position.y, 0.1)
@@ -242,6 +249,27 @@ func _check_a_new_dummy_comes_after_the_house_fell() -> void:
 		"after the whole house fell, a new dummy stands on the floor clear of the fallen pieces, at %s" % [
 			fresh.global_position.snapped(Vector3.ONE * 0.1) if fresh != old else "none"])
 	arena.free()
+
+
+## The bodies a falling piece rests on: those its colliders meet moved 5 cm
+## down, among those it collides with.
+func _bodies_under(body: FallingPiece) -> Array[Node]:
+	var found: Array[Node] = []
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.exclude = [body.get_rid()]
+	query.collision_mask = body.collision_mask
+	var space := body.get_world_3d().direct_space_state
+	for child in body.get_children():
+		var collider := child as CollisionShape3D
+		if collider == null or collider.disabled or collider.shape == null:
+			continue
+		query.shape = collider.shape
+		query.transform = collider.global_transform.translated(Vector3.DOWN * 0.05)
+		for hit: Dictionary in space.intersect_shape(query):
+			var other := hit["collider"] as Node
+			if other and not found.has(other):
+				found.append(other)
+	return found
 
 
 ## A fallen piece's box in the world, around its turned mesh.

@@ -168,11 +168,12 @@ func rests_on(piece: BuildingPiece) -> Array[String]:
 	return names
 
 
-## The pieces that fell and are still moving.
+## The pieces that fell and are still moving: neither frozen nor held at rest
+## on something that can move (see FallingPiece.is_held).
 func get_falling() -> Array[FallingPiece]:
 	var moving: Array[FallingPiece] = []
 	for body in _falling:
-		if is_instance_valid(body) and not body.is_settled:
+		if is_instance_valid(body) and not body.is_settled and not body.is_held:
 			moving.append(body)
 	return moving
 
