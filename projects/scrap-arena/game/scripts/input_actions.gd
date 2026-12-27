@@ -22,6 +22,9 @@ const NEXT_PART := &"next_part"
 const TURN_PART := &"turn_part"
 const UPGRADE := &"upgrade"
 const SCRAP := &"scrap"
+## Debug hangar: drive the copy of the design in the yard, and come back to the
+## editor. Only the debug hangar reads it.
+const TEST_DRIVE := &"test_drive"
 
 
 static func ensure() -> void:
@@ -43,6 +46,7 @@ static func ensure() -> void:
 	_add_key(TURN_PART, KEY_F)
 	_add_key(UPGRADE, KEY_U)
 	_add_key(SCRAP, KEY_X)
+	_add_key(TEST_DRIVE, KEY_T)
 
 
 ## Adds a key to an action, creating the action if needed; a key it already

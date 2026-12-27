@@ -12,8 +12,21 @@ extends Node3D
 ##
 ## Controls: Q and E choose the module, F turns it, A and D turn the camera
 ## round the robot, W and S raise and lower it, the mouse wheel zooms.
+##
+## The panel carries the stats of the design (see DesignStats), as "now" and,
+## while a module that fits is shown, "now → with it".
+##
+## In sandbox mode, the debug hangar's editor, the catalogue of the hangar
+## replaces the inventory and nothing is used up: mounting takes nothing and
+## taking off adds nothing, U takes the module pointed at through its levels
+## for free, X does nothing, and the parts of a base cannot be mounted or
+## taken off (see DesignRules). Markers on the model show the centre of mass
+## and the arc of each weapon (see EditorMarkers).
 
 signal finished(design: RobotDesign)
+## The design was edited: a module was mounted or taken off, or one changed
+## level. Not emitted for an edit that was refused.
+signal design_changed(design: RobotDesign)
 
 ## The directions F turns a module through, starting with forward.
 const FACINGS: Array[Vector3i] = [Vector3i(0, 0, -1), Vector3i(-1, 0, 0), Vector3i(0, 0, 1), Vector3i(1, 0, 0)]
@@ -24,9 +37,25 @@ const ZOOM_STEP := 0.8
 const FACE_PROBE := 0.1
 const GHOST_OK := Color(0.3, 1.0, 0.45, 0.45)
 const GHOST_REFUSED := Color(1.0, 0.25, 0.2, 0.45)
+## How many rows of the catalogue the sandbox panel shows at once.
+const CATALOGUE_ROWS := 9
+const SANDBOX_TITLE := "DEBUG HANGAR: T drives it, Enter leaves."
+## The stats the panel shows: the key of DesignStats.of, the name, the unit
+## and the decimals shown. The centre of mass moves by centimetres with a
+## module, so its height has two.
+const STATS: Array[Array] = [
+	["mass", "Mass", "kg", 1],
+	["top_speed", "Top speed", "m/s", 1],
+	["acceleration", "Acceleration", "m/s²", 1],
+	["com_height", "Centre of mass height", "m", 2],
+	["firepower", "Firepower", "dmg/s", 1],
+]
 
 var design: RobotDesign
+## What the player holds. In sandbox mode it is not used.
 var inventory: Inventory
+## True in the debug hangar: see the header. Set before the workshop is ready.
+var sandbox := false
 ## Where the robot stands, facing -Z of this transform.
 var place: Transform3D
 ## Shown on the panel: the wave the workshop leads to, and who leads it when
@@ -36,7 +65,9 @@ var next_leader := ""
 
 var preview: RobotBody
 var camera: Camera3D
-## Index into inventory.entries() of the module to mount.
+## The markers on the model, in sandbox mode only.
+var markers: EditorMarkers
+## Index into mountable_entries() of the module to mount.
 var selected := 0
 var facing_index := 0
 ## The module entry the ghost shows, or empty.
@@ -58,6 +89,13 @@ var _mouse := Vector2(-1.0, -1.0)
 var _pointing := false
 var _beside := Vector3i.ZERO
 var _normal := Vector3i.ZERO
+## The catalogue of the sandbox, which does not change.
+var _catalogue: Array[Dictionary] = []
+## The stats of the design, and of the design with the candidate when that fits.
+var _stats_now := {}
+var _stats_with := {}
+## The candidate that _stats_with was worked out for.
+var _stats_for := {}
 
 
 func _init(robot_design: RobotDesign, held: Inventory, at: Transform3D) -> void:
@@ -97,7 +135,13 @@ func _ready() -> void:
 	_panel.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 	_panel.add_theme_constant_override("outline_size", 4)
 	hud.add_child(_panel)
+	if sandbox:
+		markers = EditorMarkers.new()
+		add_child(markers)
+		design_changed.connect(_show_markers)
 	_rebuild()
+	_show_markers()
+	_update_panel()
 	if DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 
@@ -150,9 +194,19 @@ func _unhandled_input(event: InputEvent) -> void:
 	get_viewport().set_input_as_handled()
 
 
-## The inventory entry selected, or empty when the inventory has no modules.
+## What can be mounted: the inventory's modules, or in sandbox mode the
+## catalogue of the hangar.
+func mountable_entries() -> Array[Dictionary]:
+	if not sandbox:
+		return inventory.entries()
+	if _catalogue.is_empty():
+		_catalogue = DebugHangarCatalog.entries()
+	return _catalogue
+
+
+## The entry selected, or empty when there is nothing to mount.
 func selected_entry() -> Dictionary:
-	var entries := inventory.entries()
+	var entries := mountable_entries()
 	if entries.is_empty():
 		return {}
 	selected = clampi(selected, 0, entries.size() - 1)
@@ -160,14 +214,14 @@ func selected_entry() -> Dictionary:
 
 
 func choose(index: int) -> void:
-	var count := inventory.entries().size()
+	var count := mountable_entries().size()
 	selected = wrapi(index, 0, count) if count > 0 else 0
 	_refresh_candidate()
 
 
-## Selects the inventory entry of a type and level; false when there is none.
+## Selects the entry of a type and level; false when there is none.
 func select(type_id: StringName, level := 1) -> bool:
-	var entries := inventory.entries()
+	var entries := mountable_entries()
 	for i in entries.size():
 		if entries[i]["type"] == type_id and entries[i]["level"] == level:
 			choose(i)
@@ -215,10 +269,12 @@ func place_selected() -> String:
 	if candidate_reason != DesignRules.OK:
 		last_message = "Cannot mount it here: %s" % candidate_reason
 		return candidate_reason
-	inventory.take(candidate["type"], candidate["level"])
+	if not sandbox:
+		inventory.take(candidate["type"], candidate["level"])
 	design.modules.append(candidate)
 	last_message = "Mounted %s" % _label(candidate)
 	_rebuild()
+	design_changed.emit(design)
 	return DesignRules.OK
 
 
@@ -228,27 +284,36 @@ func remove_hovered() -> String:
 	if hovered < 0:
 		last_message = "Point at a module to take it off"
 		return last_message
-	var reason := DesignRules.check_remove(design, hovered)
+	var reason := DesignRules.check_remove(design, hovered, sandbox)
 	if reason != DesignRules.OK:
 		last_message = "Cannot take it off: %s" % reason
 		return reason
 	var entry: Dictionary = design.modules[hovered]
 	design.modules.remove_at(hovered)
-	inventory.add(entry["type"], entry.get("level", 1))
+	if not sandbox:
+		inventory.add(entry["type"], entry.get("level", 1))
 	last_message = "Took off %s" % _label(entry)
 	hovered = -1
 	_rebuild()
+	design_changed.emit(design)
 	return DesignRules.OK
 
 
-## Raises the level of the module pointed at, paying scrap. Returns
-## DesignRules.OK or why it was refused.
+## Raises the level of the module pointed at, paying scrap. In sandbox mode it
+## takes the level to the next, from the highest back to the first, for free.
+## Returns DesignRules.OK or why it was refused.
 func upgrade_hovered() -> String:
 	if hovered < 0:
-		last_message = "Point at a module to upgrade it"
+		last_message = "Point at a module to upgrade it" if not sandbox else "Point at a module to change its level"
 		return last_message
 	var entry: Dictionary = design.modules[hovered]
 	var level: int = entry.get("level", 1)
+	if sandbox:
+		entry["level"] = _next_level(level)
+		last_message = "Level set: %s" % _label(entry)
+		_rebuild()
+		design_changed.emit(design)
+		return DesignRules.OK
 	var cost := DesignRules.upgrade_cost(level)
 	if cost < 0:
 		last_message = "%s is at the highest level" % _label(entry)
@@ -260,11 +325,15 @@ func upgrade_hovered() -> String:
 	entry["level"] = level + 1
 	last_message = "Upgraded to %s" % _label(entry)
 	_rebuild()
+	design_changed.emit(design)
 	return DesignRules.OK
 
 
-## Turns the selected inventory module into scrap. Returns the scrap gained.
+## Turns the selected inventory module into scrap. Returns the scrap gained;
+## in sandbox mode, where nothing is scrap, it does nothing.
 func scrap_selected() -> int:
+	if sandbox:
+		return 0
 	var entry := selected_entry()
 	if entry.is_empty():
 		last_message = "No modules to scrap"
@@ -293,6 +362,8 @@ func _rebuild() -> void:
 	_place_camera()
 	if _pointing and hovered >= design.modules.size():
 		hovered = -1
+	_stats_now = DesignStats.of(design)
+	_stats_for = {}
 	_refresh_candidate()
 
 
@@ -316,8 +387,28 @@ func _refresh_candidate() -> void:
 		var mount: Variant = _mount_for_face()
 		if mount != null:
 			candidate["mount"] = mount
-		candidate_reason = DesignRules.check_place(design, candidate)
+		candidate_reason = DesignRules.check_place(design, candidate, sandbox)
+	_refresh_stats_with()
 	_show_ghost()
+
+
+## The stats of the design with the candidate mounted, when it fits; empty
+## otherwise. Worked out again only when the candidate changes.
+func _refresh_stats_with() -> void:
+	if candidate.is_empty() or candidate_reason != DesignRules.OK:
+		_stats_with = {}
+		_stats_for = {}
+	elif candidate != _stats_for:
+		var trial := RobotDesign.new()
+		trial.modules.append_array(design.modules)
+		trial.modules.append(candidate)
+		_stats_with = DesignStats.of(trial)
+		_stats_for = candidate.duplicate()
+
+
+func _show_markers(_edited: RobotDesign = null) -> void:
+	if markers:
+		markers.show_for(design, place)
 
 
 ## A module set against a module on a joint goes on that joint too, and one
@@ -361,31 +452,68 @@ func _place_camera() -> void:
 
 func _update_panel() -> void:
 	var lines := PackedStringArray()
-	if next_leader.is_empty():
-		lines.append("WORKSHOP: wave %d comes next. Enter starts it." % next_wave)
+	if sandbox:
+		lines.append(SANDBOX_TITLE)
+		lines.append("Catalogue (Q/E choose, F turn, left click mount):")
+		_append_catalogue(lines)
+		lines.append("Facing: %s" % FACING_NAMES[facing_index])
 	else:
-		lines.append("WORKSHOP: the final wave comes next, led by the %s. Enter starts it." % next_leader)
-	lines.append("Inventory (Q/E choose, F turn, left click mount, X scrap):")
-	var entries := inventory.entries()
-	if entries.is_empty():
-		lines.append("   no modules")
-	for i in entries.size():
-		lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i])])
-	lines.append("Scrap: %d   Facing: %s" % [inventory.scrap, FACING_NAMES[facing_index]])
+		if next_leader.is_empty():
+			lines.append("WORKSHOP: wave %d comes next. Enter starts it." % next_wave)
+		else:
+			lines.append("WORKSHOP: the final wave comes next, led by the %s. Enter starts it." % next_leader)
+		lines.append("Inventory (Q/E choose, F turn, left click mount, X scrap):")
+		var entries := inventory.entries()
+		if entries.is_empty():
+			lines.append("   no modules")
+		for i in entries.size():
+			lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i])])
+		lines.append("Scrap: %d   Facing: %s" % [inventory.scrap, FACING_NAMES[facing_index]])
 	if hovered >= 0:
 		var entry: Dictionary = design.modules[hovered]
 		var module: RobotModule = preview.find_module_at(entry["cell"]) if preview else null
 		var bonus_names := BonusRules.names(module) if module else PackedStringArray()
-		var cost := DesignRules.upgrade_cost(entry.get("level", 1))
-		lines.append("Pointing at: %s%s | U upgrade: %s | right click take off" % [_label(entry),
+		var level: int = entry.get("level", 1)
+		var cost := DesignRules.upgrade_cost(level)
+		lines.append("Pointing at: %s%s | U %s | right click take off" % [_label(entry),
 			" (%s)" % ", ".join(bonus_names) if not bonus_names.is_empty() else "",
-			"%d scrap" % cost if cost >= 0 else "highest level"])
+			"level %d" % _next_level(level) if sandbox else "upgrade: %s" % ("%d scrap" % cost if cost >= 0 else "highest level")])
 	if not candidate.is_empty() and candidate_reason != DesignRules.OK:
 		lines.append("Does not fit here: %s" % candidate_reason)
 	if not last_message.is_empty():
 		lines.append(last_message)
+	_append_stats(lines)
 	lines.append("A/D turn the camera, W/S raise it, wheel zoom")
 	_panel.text = "\n".join(lines)
+
+
+## The rows of the catalogue around the one selected, with a dot row on a side
+## where there are more.
+func _append_catalogue(lines: PackedStringArray) -> void:
+	var entries := mountable_entries()
+	var first := clampi(selected - CATALOGUE_ROWS / 2, 0, maxi(entries.size() - CATALOGUE_ROWS, 0))
+	var last := mini(first + CATALOGUE_ROWS, entries.size())
+	lines.append("   ..." if first > 0 else "")
+	for i in range(first, last):
+		lines.append("%s %s" % [">" if i == selected else " ", _label(entries[i])])
+	lines.append("   ..." if last < entries.size() else "")
+
+
+## What the design comes to, as "now", and "now → with it" while the module
+## shown fits.
+func _append_stats(lines: PackedStringArray) -> void:
+	var versus := not _stats_with.is_empty()
+	lines.append("Stats (now → with it):" if versus else "Stats (now):")
+	for stat in STATS:
+		var number := "%%.%df %%s" % stat[3]
+		var now := number % [_stats_now[stat[0]], stat[2]]
+		lines.append("   %s: %s" % [stat[1], "%s → %s" % [now, number % [_stats_with[stat[0]], stat[2]]] if versus else now])
+
+
+## The level an upgrade in sandbox mode takes a module to: the next, and the
+## first after the highest.
+static func _next_level(level: int) -> int:
+	return level % RobotModule.MAX_LEVEL + 1
 
 
 static func _label(entry: Dictionary) -> String:

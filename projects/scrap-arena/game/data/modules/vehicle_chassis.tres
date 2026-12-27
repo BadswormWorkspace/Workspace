@@ -12,4 +12,5 @@ cube_health = 6.25
 cube_mass = 1.125
 color = Color(0.7, 0.71, 0.66, 1)
 model = ExtResource("1_i7bmo")
+base_part = true
 grime = 0.55

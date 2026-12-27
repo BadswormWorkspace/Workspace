@@ -81,6 +81,8 @@ the task named.
 
 ### Task 1: Hangar rules: the base lock and the sandbox catalogue
 
+**Result:** `ModuleType.base_part`, the `lock_base` parameter of `DesignRules.check_place` and `check_remove`, and `DebugHangarCatalog.entries()` are in, and `tests/test_debug_hangar_rules.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-1.md`).
+
 **Files:**
 - Modify: `scripts/robots/module_type.gd` (new export)
 - Modify: `data/modules/{core,wheel,vehicle_chassis,vehicle_cabin,hull,track,engine_deck}.tres` (`base_part = true`)
@@ -121,8 +123,11 @@ the task named.
 
 ### Task 2: Design stats
 
+**Result:** `RobotBody.locomotion_of` (the speeds `_update_mobility` now takes from it, with a `has_locomotion` key beyond the plan's so that a body still keeps the speeds of the last locomotion module it lost) and `DesignStats.of` (its centre of mass from the new `WheelMotion.center_of_mass_of`, the one the game's wheels use) are in, and `tests/test_debug_hangar_stats.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-2.md`).
+
 **Files:**
 - Modify: `scripts/robots/robot_body.gd` (extract the locomotion numbers)
+- Modify: `scripts/robots/wheel_motion.gd` (extract `center_of_mass_of`)
 - Create: `scripts/debug_hangar/design_stats.gd`
 - Test: `tests/test_debug_hangar_stats.gd`
 
@@ -130,14 +135,18 @@ the task named.
 - Produces:
   - `static func RobotBody.locomotion_of(modules: Array[RobotModule]) -> Dictionary`
     with keys `mobility`, `top_speed`, `acceleration`, `handling`,
-    `turn_rate_degrees`: exactly what `_update_mobility` computes today.
+    `turn_rate_degrees`, `has_locomotion` (whether any module drives; without
+    one the speeds are the body's starting values, which a body keeps when it
+    loses its last one): exactly what `_update_mobility` computes today.
     `_update_mobility` calls it, so the game's numbers and the stats share
     one source.
   - `static func DesignStats.of(design: RobotDesign) -> Dictionary` with keys
     `mass` (kg, sum of `RobotModule.mass()`), `top_speed` (m/s,
     `top_speed * mobility`), `acceleration` (m/s², `acceleration * mobility`),
-    `com` (`Vector3`, robot space, mass-weighted mean of
-    `footprint_center()`), `com_height` (`com.y`, metres), `firepower`
+    `com` (`Vector3`, robot space, the cube-weighted centre of mass that
+    `WheelMotion.center_of_mass` gives the game, shared through the new
+    `static func WheelMotion.center_of_mass_of(modules: Array[RobotModule]) -> Vector3`),
+    `com_height` (`com.y`, metres), `firepower`
     (damage per second: sum over weapons of `damage() / fire_interval()`).
     It builds modules with `DesignRules.modules_of`, drops nulls, runs
     `BonusRules.apply` on them, and creates no node.
@@ -159,6 +168,8 @@ the task named.
 ---
 
 ### Task 3: Robot controls
+
+**Result:** `RobotControls` and `PlayerRobot.controls` are in (set, the robot takes its move, fire, aim point, aiming and view yaw from the controls and reads neither `Input` nor `camera_rig`, on wheels, tracks and legs; null, nothing changes), and `tests/test_debug_hangar_controls.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-3.md`).
 
 **Files:**
 - Create: `scripts/robots/robot_controls.gd`
@@ -194,6 +205,8 @@ the task named.
 ---
 
 ### Task 4: The sandbox editor, with stats and markers
+
+**Result:** `Workshop.sandbox` (the debug hangar's catalogue, nothing used up, levels cycled for free, the base locked), `Workshop.design_changed`, the panel's stats block (`now → with it` while a module that fits is shown) and `EditorMarkers` (a sphere at the centre of mass, a fan for each weapon's arc) are in, and `tests/test_debug_hangar_editor.gd` and every existing test pass (evidence, with captures of the panel and markers: `projects/scrap-arena/evidence/debug-hangar-stage-4.md`).
 
 **Files:**
 - Modify: `scripts/workshop/workshop.gd`
@@ -241,9 +254,11 @@ the task named.
 
 ### Task 5: The hangar and the driven test
 
+**Result:** `scenes/debug_hangar.tscn` (an `Arena` in the new `debug_hangar` level built by `DebugHangarLevel`), `DebugHangar` (the sandbox workshop on the platform, the copy in the yard, `start_test`/`end_test` on T, the save with its fallback to the vehicle, Enter saving and starting the district), `InputActions.TEST_DRIVE` and `-- --debug-hangar` are in, and `tests/test_debug_hangar_scene.gd` and every existing test pass (evidence, with captures of the editor, the door view and the test drive: `projects/scrap-arena/evidence/debug-hangar-stage-5.md`).
+
 **Files:**
 - Create: `scripts/levels/debug_hangar_level.gd`, `scenes/debug_hangar.tscn`
-- Create: `scripts/debug_hangar/hangar.gd`
+- Create: `scripts/debug_hangar/debug_hangar.gd`
 - Modify: `scripts/arena.gd` (third level), `scripts/dev_run_options.gd`, `scripts/input_actions.gd`
 - Test: `tests/test_debug_hangar_scene.gd`
 
@@ -300,9 +315,11 @@ the task named.
 
 ### Task 6: The preview loop
 
+**Result:** `PreviewLoop` (sprint up the ramp, tight turn, brake, fire at the nearest target, 8.75 s) drives the copy while the developer edits, and `DebugHangar` starts it again at its end (putting a whole copy back at the start, building any other again) and after every edit (the copy built again in the frame after the edit's), with the yard cleared and the targets rebuilt (the hangar's walls too after a test), R and the design keys do nothing in the hangar, and `tests/test_debug_hangar_loop.gd` and every existing test pass, with p95 under 11 ms at 1600 x 900 while editing and the frames around each edit and loop end measured, after the final review fixes (evidence, with captures through the door: `projects/scrap-arena/evidence/debug-hangar-stage-6.md`).
+
 **Files:**
 - Create: `scripts/debug_hangar/preview_loop.gd`
-- Modify: `scripts/debug_hangar/hangar.gd`, `scripts/levels/debug_hangar_level.gd`
+- Modify: `scripts/debug_hangar/debug_hangar.gd`, `scripts/levels/debug_hangar_level.gd`
 - Test: `tests/test_debug_hangar_loop.gd`
 
 **Interfaces:**

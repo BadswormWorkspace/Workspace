@@ -12,3 +12,4 @@ cube_health = 6.25
 cube_mass = 1.125
 color = Color(0.42, 0.46, 0.36, 1)
 model = ExtResource("1_3r6is")
+base_part = true

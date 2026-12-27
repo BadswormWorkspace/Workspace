@@ -11,6 +11,8 @@ const UPGRADE_COSTS: Array[int] = [0, 0, 12, 24]
 
 ## Why an edit is refused, or OK.
 const OK := ""
+## Why a module that is part of a base is refused, when the base is locked.
+const BASE_REFUSAL := "it is part of the base"
 
 
 ## The design of a robot as it stands: its remaining modules, whole again.
@@ -55,11 +57,14 @@ static func modules_of(entries: Array[Dictionary]) -> Array[RobotModule]:
 
 
 ## OK when the entry can join the design: it overlaps nothing and links to the
-## core. Otherwise the reason.
-static func check_place(design: RobotDesign, entry: Dictionary) -> String:
+## core. Otherwise the reason. With lock_base, a module that is part of a base
+## cannot join (see ModuleType.base_part).
+static func check_place(design: RobotDesign, entry: Dictionary, lock_base := false) -> String:
 	var type := ModuleCatalog.get_type(entry["type"])
 	if type == null:
 		return "unknown module"
+	if lock_base and type.base_part:
+		return BASE_REFUSAL
 	if type.is_core():
 		return "a robot has one core"
 	if entry.has("mount") and type.is_joint():
@@ -77,9 +82,14 @@ static func check_place(design: RobotDesign, entry: Dictionary) -> String:
 
 
 ## OK when the module at an index can come off and leave every other module
-## linked to the core. Otherwise the reason.
-static func check_remove(design: RobotDesign, index: int) -> String:
+## linked to the core. Otherwise the reason. With lock_base, a module that is
+## part of a base cannot come off (see ModuleType.base_part).
+static func check_remove(design: RobotDesign, index: int, lock_base := false) -> String:
 	var type := ModuleCatalog.get_type(design.modules[index]["type"])
+	if type == null:
+		return "unknown module"
+	if lock_base and type.base_part:
+		return BASE_REFUSAL
 	if type.is_core():
 		return "the core cannot come off"
 	var entries := design.modules.duplicate()

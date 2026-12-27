@@ -56,6 +56,10 @@ enum JointKind {
 ## bridging the joint, which then can no longer move (see RobotGraph). No
 ## module in play is one; the mount bench has one.
 @export var braces := false
+## A part of a base: what a machine is built on rather than what is mounted on
+## it. The debug hangar locks it in place (see DesignRules.check_place), and
+## offers none of it to mount (see DebugHangarCatalog).
+@export var base_part := false
 
 @export_group("Bonuses")
 ## A module linked to this one takes less damage while both give bonuses
