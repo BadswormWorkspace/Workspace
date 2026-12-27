@@ -923,9 +923,24 @@ test('the night shift prompt ends the night with one report on the board', async
   const prompt = /^\/loop (.+)$/m.exec(await readRepo('studio/night-shift.md'))?.[1];
 
   assert.ok(prompt, 'the document holds the /loop prompt');
-  assert.match(prompt, /If it prints "outside window" after a night in which it submitted jobs, post one night report/);
-  assert.ok(prompt.includes('`npm run studio:board -- post --as night-shift --title "Night report <date>" --body="<jobs downloaded and failed, by folder>"` and then wait until the next start'));
+  assert.match(prompt, /If it prints "outside window" or "queue empty" after a night in which it submitted jobs, post one night report \(once per night\)/);
+  assert.ok(prompt.includes('`npm run studio:board -- post --as night-shift --title "Night report <date>" --body="<jobs downloaded and failed, by folder>"` and then wait until the next window'));
+  assert.match(prompt, /If it prints "outside window" in any other case, wait until the next start it names\. If it prints "queue empty" in any other case, wait until the next window\.$/);
   assert.match(prompt, /^Run npm run studio:night\. If it prints "running" or "submitted"/);
+});
+
+test('the night shift prompt waits for ComfyUI and stops with a board note on an error', async () => {
+  const prompt = /^\/loop (.+)$/m.exec(await readRepo('studio/night-shift.md'))?.[1];
+
+  assert.match(prompt, /If it prints "ComfyUI is not running", wait about 15 minutes and run it again while the window is open/);
+  assert.match(prompt, /If it prints "night shift error", stop the loop and post one board note with `npm run studio:board -- post --as night-shift --title "Night shift error <date>" --body="<the folder it names>"`/);
+});
+
+test('the README promises the night report for both ways a night ends', async () => {
+  const readme = (await readRepo('studio/README.md')).replace(/\s+/g, ' ');
+
+  assert.match(readme, /when the window closes or the queue is empty, it posts one report on the leadership board, once per night/);
+  assert.match(readme, /waits about 15 minutes and tries again; on an unexpected error it stops and posts one note that names the job folder/);
 });
 
 test('the artist names the paid-job skills and starts no paid job at night', async () => {
@@ -934,6 +949,43 @@ test('the artist names the paid-job skills and starts no paid job at night', asy
   assert.match(artist, /`fal-ai-generation` skill/);
   assert.match(artist, /`higgsfield-workflow` skill/);
   assert.match(artist, /no paid job is started then/);
+});
+
+test('every role template and the README forbid merging your own pull request', async () => {
+  for (const role of ['artist', 'game-designer', 'gameplay-programmer', 'partner', 'playtester', 'producer', 'qa']) {
+    const text = (await readRepo(`studio/roles/${role}.md`)).replace(/\s+/g, ' ');
+    assert.ok(text.includes('Never merge your own pull request; the owner merges.'), role);
+  }
+  assert.match((await readRepo('studio/README.md')).replace(/\s+/g, ' '), /Never merge your own pull request; the owner merges\./);
+});
+
+test('the producer proposes hires and dismissals on the board and never abandons a worktree', async () => {
+  const producer = (await readRepo('studio/roles/producer.md')).replace(/\s+/g, ' ');
+  const readme = (await readRepo('studio/README.md')).replace(/\s+/g, ' ');
+
+  assert.match(producer, /post the exact `npm run studio:staff -- ...` command on the leadership board\. It is run only after the owner confirms in chat, or the owner runs it/);
+  assert.match(producer, /You never use `--abandon`/);
+  assert.match(readme, /The producer posts the exact command, .* on the leadership board as a proposal\. It is run only after the owner confirms in chat, or the owner runs it\. The producer never uses `--abandon`\./);
+  for (const text of [producer, readme, await readRepo('studio/roster.md')]) assert.doesNotMatch(text, /producer prepares|Prepare hires/i);
+});
+
+test('the README names the CLIs a hire accepts, the accepted bases and what a dismissal keeps', async () => {
+  const readme = (await readRepo('studio/README.md')).replace(/\s+/g, ' ');
+  const config = JSON.parse(await readRepo('studio/config.json'));
+
+  assert.match(readme, /`hire` takes `--cli claude` or `--cli codex`/);
+  assert.match(readme, /--cli <claude\|codex>/);
+  assert.deepEqual(config.acceptedBases, ['main']);
+  assert.match(readme, /The owner adds each game's parent branch there, for example `concept\/scrap-arena`/);
+  assert.match(readme, /Work merged anywhere else, into another issue branch or a scratch branch, earns no points/);
+  assert.match(readme, /`fire` copies every `job\.json` of the worktree to `alumni\/<name>\/receipts\/`/);
+  assert.match(readme, /night-shift outputs still in `jobs\/night\/<id>\/assets\/`/);
+});
+
+test('AGENTS.md names the producer as the one who also works in the studio checkout', async () => {
+  const agents = (await readRepo('AGENTS.md')).replace(/\s+/g, ' ');
+
+  assert.match(agents, /The producer is the exception: it also works in the studio checkout, where it commits the desk changes and opens the periodic pull request from `studio` to `main`\./);
 });
 
 test('AGENTS.md lets an employee reach its own desk in the studio checkout and nothing else there', async () => {

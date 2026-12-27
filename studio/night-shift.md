@@ -14,7 +14,7 @@ each job folder.
 Open a Claude Code chat in the studio checkout and type:
 
 ```
-/loop Run npm run studio:night. If it prints "running" or "submitted", wait about 5 minutes and run it again. If it prints "downloaded" or "failed", run it again. If it prints "outside window" after a night in which it submitted jobs, post one night report (once per night) with `npm run studio:board -- post --as night-shift --title "Night report <date>" --body="<jobs downloaded and failed, by folder>"` and then wait until the next start it names. If it prints "outside window" in any other case, wait until the next start it names. If it prints "queue empty", wait until the next window.
+/loop Run npm run studio:night. If it prints "running" or "submitted", wait about 5 minutes and run it again. If it prints "downloaded" or "failed", run it again. If it prints "ComfyUI is not running", wait about 15 minutes and run it again while the window is open; once 07:00 has passed, treat it as "outside window". If it prints "night shift error", stop the loop and post one board note with `npm run studio:board -- post --as night-shift --title "Night shift error <date>" --body="<the folder it names>"`. If it prints "outside window" or "queue empty" after a night in which it submitted jobs, post one night report (once per night) with `npm run studio:board -- post --as night-shift --title "Night report <date>" --body="<jobs downloaded and failed, by folder>"` and then wait until the next window (for "outside window", until the start it names). If it prints "outside window" in any other case, wait until the next start it names. If it prints "queue empty" in any other case, wait until the next window.
 ```
 
 ## What each run does
@@ -46,8 +46,8 @@ Only one job runs at a time. A second run never submits a job again.
 | `failed <folder>`, then `category: <category>` and `receipt: <job.json path>` | 0 | The job failed. The reason is in the receipt, not on screen. It is not run again. |
 | `outside window, next start <ISO>` | 0 | It is not 02:00 to 07:00 and nothing is running. `<ISO>` is the next opening, in UTC. |
 | `queue empty` | 0 | Nothing is waiting. |
-| `ComfyUI is not running at <url>` | 1 | ComfyUI did not answer. A job being submitted stays queued and a job being checked stays running, so the next run tries again. Start ComfyUI. |
-| `night shift error: see <folder> or rerun with --debug` | 1 | Something the command did not expect went wrong while it worked on that job folder. Its message may hold text from ComfyUI or a request, so it is not printed. The `/loop` prompt does not use `--debug`; run `npm run studio:night -- --debug` yourself to read the message. |
+| `ComfyUI is not running at <url>` | 1 | ComfyUI did not answer. A job being submitted stays queued and a job being checked stays running, so the next run tries again. Start ComfyUI. The `/loop` prompt waits about 15 minutes and runs it again while the window is open. |
+| `night shift error: see <folder> or rerun with --debug` | 1 | Something the command did not expect went wrong while it worked on that job folder. Its message may hold text from ComfyUI or a request, so it is not printed. The `/loop` prompt stops and posts one board note as `night-shift` that names the folder; it does not use `--debug`. Run `npm run studio:night -- --debug` yourself to read the message, then start the loop again. |
 
 The category of a failure is one of `comfyui-error` (ComfyUI refused the workflow,
 reported an error or saved nothing), `timeout`, `invalid-request` (the request or
@@ -66,11 +66,13 @@ default). The queue is read from every worktree on the roster.
 
 ## The night report
 
-When the window has closed after a night in which the session submitted jobs, it
-posts one report on the leadership board (the Workspace card "Workspace -
-Company"), through `npm run studio:board`, as author `night-shift`: the entry is
-titled `[night-shift] Night report <date>`, with today's date as YYYY-MM-DD, and
-has the status `review`. The command accepts `--as night-shift` only when it runs
+When the night's work is over after a night in which the session submitted jobs,
+it posts one report, once per night, on the leadership board (the Workspace card
+"Workspace - Company"), through `npm run studio:board`, as author `night-shift`.
+The night is over when the command prints `outside window` (the window closed) or
+`queue empty` (every job was finished before it closed); the session then waits
+for the next window. The entry is titled `[night-shift] Night report <date>`, with
+today's date as YYYY-MM-DD, and has the status `review`. The command accepts `--as night-shift` only when it runs
 in the studio checkout, outside every employee's worktree, which is where the
 session was opened; elsewhere it refuses with "You can post only as yourself."
 
@@ -82,6 +84,11 @@ command printed. It never copies a receipt's `error` text, which is outside text
 In the morning the owner reads the report in Workspace, and the artist reads it
 with `npm run studio:board -- list`. A night with no job submitted leaves no
 report.
+
+A `night shift error` is not a report. The loop stops and posts one separate
+entry, `[night-shift] Night shift error <date>`, whose body names the job folder
+the command printed and nothing else: the reason stays unprinted (see above), and
+the owner reads it with `npm run studio:night -- --debug`.
 
 ## Queue a job (the artist, by day)
 
@@ -137,7 +144,10 @@ and skips previews.
 
 To retry a failed job, queue a new folder. In the morning the artist reviews each
 job's `assets/` and `job.json`, keeps what the issue needs and queues the next
-round.
+round. Keeping means moving the file out of `assets/` to where the issue uses it:
+`jobs/` is Git-ignored, and an output left in `jobs/night/<id>/assets/` counts as
+not reviewed, so dismissing the employee is refused until it is moved (see
+`studio/README.md`, "Hiring and dismissing").
 
 ## Limits
 

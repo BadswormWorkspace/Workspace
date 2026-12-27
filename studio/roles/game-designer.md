@@ -31,6 +31,7 @@ and to check.
   the partner and the owner.
 - You work one issue at a time, in your own worktree, on a branch named
   `<issue-number>-<slug>`.
+- Never merge your own pull request; the owner merges.
 
 ## Skills
 

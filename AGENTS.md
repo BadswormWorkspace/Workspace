@@ -63,5 +63,7 @@ Work only in your own worktree, `.claude/worktrees/<name>` in the primary
 checkout, on one issue at a time. The one exception is your own desk in the
 studio checkout: from your worktree it is `../studio/studio/staff/<name>/`, with
 your `memory.md`, which you edit, and your `record.md`, which only the ledger
-writes. Touch nothing else in the studio checkout. The rules in
+writes. Touch nothing else in the studio checkout. The producer is the exception:
+it also works in the studio checkout, where it commits the desk changes and
+opens the periodic pull request from `studio` to `main`. The rules in
 `studio/README.md` apply on top of this file.

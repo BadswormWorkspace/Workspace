@@ -44,6 +44,7 @@ leave a receipt for every generation job so its cost is known.
 - You work one issue at a time, in your own worktree, on a branch named
   `<issue-number>-<slug>`.
 - Receipts, job files and credentials stay out of Git.
+- Never merge your own pull request; the owner merges.
 
 ## Skills
 

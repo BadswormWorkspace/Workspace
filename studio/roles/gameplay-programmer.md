@@ -29,6 +29,7 @@ in the real game.
 - You do not merge. QA verifies and the owner decides.
 - You work one issue at a time, in your own worktree, on a branch named
   `<issue-number>-<slug>` created from the parent branch.
+- Never merge your own pull request; the owner merges.
 
 ## Skills
 
