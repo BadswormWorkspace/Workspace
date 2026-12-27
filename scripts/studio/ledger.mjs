@@ -1,3 +1,4 @@
+import { DEFAULT_ACCEPTED_BASES } from './config.mjs';
 import { issueNumber, issueOutcome } from './github.mjs';
 import { priceJob, priceUsage } from './prices.mjs';
 
@@ -111,7 +112,7 @@ function rowDate(issue, stamps) {
  * Unpriced usage and jobs add no money but make a lower bound; so does a CLI whose tokens cannot be read.
  * Efficiency is the whole cost, unattributed included, per accepted point, for a ranked employee with any.
  */
-export function buildLedger({ employee, ranked, usage = [], jobs = [], issues = [], pulls = [], prices, since }) {
+export function buildLedger({ employee, ranked, usage = [], jobs = [], issues = [], pulls = [], acceptedBases = DEFAULT_ACCEPTED_BASES, prices, since }) {
   const from = sinceTime(since);
   const usages = inPeriod(usage, from);
   const generations = inPeriod(jobs, from);
@@ -147,7 +148,7 @@ export function buildLedger({ employee, ranked, usage = [], jobs = [], issues = 
         size: issue.size,
         points,
         unsized: points === null,
-        ...issueOutcome(issue, pulls),
+        ...issueOutcome(issue, pulls, acceptedBases),
         cost: book.cost,
         jobs: book.jobs,
         date: rowDate(issue, book.stamps),

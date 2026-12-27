@@ -1,5 +1,6 @@
 import { execFile } from 'node:child_process';
 
+import { DEFAULT_ACCEPTED_BASES } from './config.mjs';
 import { text } from './fs.mjs';
 
 /** Most output `gh` may print before it is stopped: a thousand pull requests with their comments is far past Node's 1 MiB default. */
@@ -88,10 +89,11 @@ export async function fetchPulls(gh = runGh) {
 
 const isMerged = pull => pull.state === MERGED || text(pull.mergedAt) !== null;
 /**
- * Whether the owner's merge decided `pull`: it was merged, and into a parent branch. A pull request merged into another
- * issue branch (`<issue-number>-<slug>`) was merged by a session that can merge there, not by the owner, so it is no acceptance.
+ * Whether the owner's merge decided `pull`: it was merged, and into one of the `bases` the owner named as parents.
+ * A merge anywhere else, into another issue branch or a scratch branch, can be done by the session itself and is no acceptance;
+ * a pull request whose base is missing or unknown is not accepted either.
  */
-const isAccepted = pull => isMerged(pull) && issueNumber(pull.baseRefName) === null;
+const isAccepted = (pull, bases) => isMerged(pull) && bases.includes(text(pull.baseRefName));
 const isClosedUnmerged = pull => pull.state === CLOSED && !isMerged(pull);
 
 /** The verdict a comment ends with, lower-cased; `null` when it has none. */
@@ -116,15 +118,15 @@ function latestVerdict(pulls) {
 
 /**
  * What became of `issue`, judged by the pull requests whose branch starts with its number:
- * `accepted` when one was merged into a branch that is not an issue branch, else `rejected` when the issue
- * is closed, else `rework` when an attempt was closed unmerged, else `open`. `attempts` is the number of those pull requests;
+ * `accepted` when one was merged into one of `acceptedBases` (the branches the owner named, `["main"]` by default), else
+ * `rejected` when the issue is closed, else `rework` when an attempt was closed unmerged, else `open`. `attempts` is the number of those pull requests;
  * `qa` is the latest `QA: approved` or `QA: changes requested` comment on them, `null` without one.
  */
-export function issueOutcome(issue, pulls) {
+export function issueOutcome(issue, pulls, acceptedBases = DEFAULT_ACCEPTED_BASES) {
   const own = pulls.filter(pull => issueNumber(pull.headRefName) === issue.number);
   const attempts = own.length;
   const qa = latestVerdict(own);
-  if (own.some(isAccepted)) return { outcome: 'accepted', attempts, qa };
+  if (own.some(pull => isAccepted(pull, acceptedBases))) return { outcome: 'accepted', attempts, qa };
   if (issue.state === CLOSED) return { outcome: 'rejected', attempts, qa };
   if (own.some(isClosedUnmerged)) return { outcome: 'rework', attempts, qa };
   return { outcome: 'open', attempts, qa };

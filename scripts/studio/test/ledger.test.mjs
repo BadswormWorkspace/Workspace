@@ -49,6 +49,7 @@ const closedIssue = (number, size, overrides = {}) =>
 const pull = (number, state, overrides = {}) => ({
   number: 100 + number,
   headRefName: `${number}-work`,
+  baseRefName: 'main',
   state,
   mergedAt: state === 'MERGED' ? '2026-12-21T10:00:00Z' : null,
   comments: [],
@@ -97,6 +98,30 @@ test('rework and rejected attempts cost and earn nothing', () => {
   assert.equal(ledger.summary.rejectedPoints, 1);
   assertEur(ledger.summary.cost.eur, 2 + 10 + 2);
   assertEur(ledger.summary.efficiency, (2 + 10 + 2) / 2);
+});
+
+test('only a merge into an accepted base earns points', () => {
+  const issues = [closedIssue(7, 'M'), closedIssue(8, 'S'), closedIssue(9, 'L'), closedIssue(10, 'S')];
+  const pulls = [
+    pull(7, 'MERGED'),
+    pull(8, 'MERGED', { baseRefName: 'tmp' }),
+    pull(9, 'MERGED', { baseRefName: '7-door-script' }),
+    pull(10, 'MERGED', { baseRefName: undefined }),
+  ];
+  const ledger = ledgerFor({ issues, pulls });
+  assert.deepEqual(ledger.rows.map(({ number, outcome }) => [number, outcome]), [[7, 'accepted'], [8, 'rejected'], [9, 'rejected'], [10, 'rejected']]);
+  assert.equal(ledger.summary.acceptedPoints, 2);
+  assert.equal(ledger.summary.rejectedPoints, 1 + 4 + 1);
+});
+
+test('a configured game parent earns points, and main stops earning them when it is not listed', () => {
+  const issues = [closedIssue(7, 'M'), closedIssue(8, 'S')];
+  const pulls = [pull(7, 'MERGED', { baseRefName: 'concept/scrap-arena' }), pull(8, 'MERGED')];
+  const listed = ledgerFor({ issues, pulls, acceptedBases: ['main', 'concept/scrap-arena'] });
+  assert.equal(listed.summary.acceptedPoints, 3);
+  const gameOnly = ledgerFor({ issues, pulls, acceptedBases: ['concept/scrap-arena'] });
+  assert.deepEqual(gameOnly.rows.map(({ number, outcome }) => [number, outcome]), [[7, 'accepted'], [8, 'rejected']]);
+  assert.equal(ledgerFor({ issues, pulls }).summary.acceptedPoints, 1, 'the default list is main alone');
 });
 
 test('unsized issue costs but earns nothing', () => {

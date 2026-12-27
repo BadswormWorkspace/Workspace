@@ -4,6 +4,7 @@ import { copyFile, mkdir, realpath, rename, rm, writeFile } from 'node:fs/promis
 import path from 'node:path';
 
 import { ledgerOf, readersFrom } from '../studio-ledger.mjs';
+import { readAcceptedBases } from './config.mjs';
 import { exists, listDir } from './fs.mjs';
 import { fetchIssues, fetchPulls } from './github.mjs';
 import { COUNTED_CLIS, lockRecord, summaryLine } from './ledger.mjs';
@@ -293,7 +294,7 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   const roster = formatRoster(employees.filter(candidate => candidate !== employee));
 
   const json = asJson(gh);
-  const [pulls, issues, prices] = await Promise.all([fetchPulls(json), fetchIssues(name, json), loadPrices(path.join(studioDir, 'prices.json'))]);
+  const [pulls, issues, prices, acceptedBases] = await Promise.all([fetchPulls(json), fetchIssues(name, json), loadPrices(path.join(studioDir, 'prices.json')), readAcceptedBases(studioDir)]);
   const present = await exists(worktree);
   let removable = false; // there is a worktree, and git agrees that it is one
   let receipts = []; // the job.json files of that worktree: kept whatever else is discarded, because a paid job id is evidence
@@ -308,7 +309,7 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   } else {
     throw new Error(`Cannot dismiss ${name}: ${worktree} is not a git worktree, so nothing there can be checked or removed.\nLook at the folder, or run again with --abandon to dismiss ${name} and leave it where it is.`);
   }
-  const ledger = await ledgerOf(employee, { studioDir, root, prices, pulls, issues, readers: readersFrom(deps) });
+  const ledger = await ledgerOf(employee, { studioDir, root, prices, pulls, issues, acceptedBases, readers: readersFrom(deps) });
   const open = (await gh(['issue', 'list', '--label', `staff:${name}`, '--state', 'open'])).trim();
 
   await mkdir(path.dirname(alumnus), { recursive: true });

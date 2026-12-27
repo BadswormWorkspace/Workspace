@@ -40,6 +40,7 @@ const rawIssue = (number, size, owner, overrides = {}) => ({
 const rawPull = (number, overrides = {}) => ({
   number: 100 + number,
   headRefName: `${number}-work`,
+  baseRefName: 'main',
   state: 'MERGED',
   mergedAt: '2026-12-21T10:00:00Z',
   comments: [],
@@ -304,7 +305,7 @@ test('predecessor efficiency comes from studio/alumni/<name>/record.lock', () =>
       ranked: true,
       usage: [usage('3-old', { input: 3 * MILLION })],
       issues: [{ number: 3, title: 'Old', url: null, state: 'CLOSED', stateReason: 'COMPLETED', closedAt: '2026-11-01T00:00:00Z', size: 'M', game: null }],
-      pulls: [{ number: 103, headRefName: '3-old', state: 'MERGED', mergedAt: '2026-11-01T00:00:00Z', comments: [] }],
+      pulls: [{ number: 103, headRefName: '3-old', baseRefName: 'main', state: 'MERGED', mergedAt: '2026-11-01T00:00:00Z', comments: [] }],
       prices: PRICES,
     });
     await mkdir(path.join(studio, 'alumni', 'gus'), { recursive: true });
@@ -376,4 +377,23 @@ test('a roster name that could leave the studio folder is refused', () =>
     assert.equal(await main(['--studio', studio, '--all'], deps), 1);
     assert.match(out.stderr, /\.\.\/evil/);
     assert.deepEqual(Object.keys(await snapshot(dir)).filter(file => file.endsWith('record.md')), []);
+  }));
+
+test('the accepted bases come from studio/config.json, main when it names none', () =>
+  withTempDir(async dir => {
+    const studio = await makeStudio(dir, TEAM);
+    const intoGame = { ...work, pulls: [rawPull(7, { baseRefName: 'concept/scrap-arena' }), rawPull(9, { baseRefName: 'tmp' })] };
+    const acceptedPoints = async () => {
+      const { deps, out } = fakes(dir, intoGame);
+      assert.equal(await main(['--studio', studio, '--review'], deps), 0, out.stderr);
+      return JSON.parse(out.stdout).ranked['gameplay-programmer'].employees[0].acceptedPoints;
+    };
+
+    assert.equal(await acceptedPoints(), 0, 'no config: only main');
+    await writeFile(path.join(studio, 'config.json'), JSON.stringify({ acceptedBases: ['main', 'concept/scrap-arena'] }));
+    assert.equal(await acceptedPoints(), 2, 'the game parent the owner listed is accepted; tmp is not');
+    await writeFile(path.join(studio, 'config.json'), JSON.stringify({ acceptedBases: [] }));
+    const { deps, out } = fakes(dir, intoGame);
+    assert.equal(await main(['--studio', studio, '--review'], deps), 1);
+    assert.match(out.stderr, /acceptedBases must be a list of branch names/);
   }));

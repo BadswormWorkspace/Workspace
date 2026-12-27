@@ -43,6 +43,7 @@ const closedIssue = (number, size, overrides = {}) => ({
 const pull = (number, state) => ({
   number: 100 + number,
   headRefName: `${number}-work`,
+  baseRefName: 'main',
   state,
   mergedAt: state === 'MERGED' ? '2026-12-21T10:00:00Z' : null,
   comments: [],

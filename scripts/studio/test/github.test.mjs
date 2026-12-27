@@ -26,11 +26,11 @@ const rawIssue = (overrides = {}) => ({
 /** A comment as `gh pr list --json comments` prints it. */
 const comment = (body, createdAt) => ({ id: `IC_${createdAt}`, author: { login: 'qa-bot' }, body, createdAt });
 
-/** A pull request as `gh pr list --json` prints it: an open one from the branch of issue 7 into `door-quest` unless overridden. */
+/** A pull request as `gh pr list --json` prints it: an open one from the branch of issue 7 into `main` unless overridden. */
 const rawPull = (overrides = {}) => ({
   number: 70,
   headRefName: '7-door-script',
-  baseRefName: 'door-quest',
+  baseRefName: 'main',
   state: 'OPEN',
   mergedAt: null,
   comments: [],
@@ -155,25 +155,45 @@ test('an issue is accepted when the merged pull request follows a rejected attem
   assert.deepEqual(issueOutcome(issue({ state: 'CLOSED' }), pulls), { outcome: 'accepted', attempts: 2, qa: null });
 });
 
-test('a pull request merged into another issue branch is no acceptance', () => {
-  const intoIssueBranch = merged({ baseRefName: '8-boss-vfx' });
-  assert.deepEqual(issueOutcome(issue(), [intoIssueBranch]), { outcome: 'open', attempts: 1, qa: null });
-  assert.deepEqual(issueOutcome(issue({ state: 'CLOSED' }), [intoIssueBranch]), { outcome: 'rejected', attempts: 1, qa: null });
-  const bydate = rawPull({ state: 'CLOSED', mergedAt: '2026-12-21T10:00:00Z', baseRefName: '7-door-script-wip' });
+test('a pull request merged into an accepted base is accepted', () => {
+  assert.deepEqual(issueOutcome(issue(), [merged({ baseRefName: 'main' })]), { outcome: 'accepted', attempts: 1, qa: null });
+  assert.deepEqual(issueOutcome(issue(), [merged({ baseRefName: 'main' })], ['main']).outcome, 'accepted');
+});
+
+test('a merge anywhere but into an accepted base is no acceptance', () => {
+  const noBase = merged();
+  delete noBase.baseRefName;
+  const elsewhere = [
+    merged({ baseRefName: 'tmp' }),
+    merged({ baseRefName: '8-boss-vfx' }), // another issue branch
+    merged({ baseRefName: '7-door-script-wip' }),
+    merged({ baseRefName: 'feature/7-door-script' }),
+    merged({ baseRefName: 'Main' }), // branch names are case-sensitive
+    merged({ baseRefName: '' }),
+    merged({ baseRefName: null }),
+    merged({ baseRefName: 42 }),
+    noBase,
+  ];
+  for (const pull of elsewhere) {
+    assert.deepEqual(issueOutcome(issue(), [pull]), { outcome: 'open', attempts: 1, qa: null }, String(pull.baseRefName));
+    assert.equal(issueOutcome(issue({ state: 'CLOSED' }), [pull]).outcome, 'rejected', String(pull.baseRefName));
+  }
+  const bydate = rawPull({ state: 'CLOSED', mergedAt: '2026-12-21T10:00:00Z', baseRefName: 'tmp' });
   assert.equal(issueOutcome(issue(), [bydate]).outcome, 'open', 'a merge date does not make it an acceptance either');
 });
 
-test('a merge into a parent branch accepts the issue, even after a merge into an issue branch', () => {
-  const pulls = [merged({ number: 71, baseRefName: '8-boss-vfx' }), merged({ number: 72, baseRefName: 'door-quest' })];
-  assert.equal(issueOutcome(issue(), pulls).outcome, 'accepted');
-  for (const baseRefName of ['main', 'door-quest', 'studio', 'feature/7-door-script']) {
-    assert.equal(issueOutcome(issue(), [merged({ baseRefName })]).outcome, 'accepted', baseRefName);
-  }
+test('a configured game parent branch is accepted, and main only while it is listed', () => {
+  const intoGame = merged({ baseRefName: 'concept/scrap-arena' });
+  assert.equal(issueOutcome(issue(), [intoGame], ['main', 'concept/scrap-arena']).outcome, 'accepted');
+  assert.equal(issueOutcome(issue(), [intoGame]).outcome, 'open', 'the default list is main alone');
+  assert.equal(issueOutcome(issue(), [merged({ baseRefName: 'main' })], ['concept/scrap-arena']).outcome, 'open');
+  assert.equal(issueOutcome(issue(), [merged({ baseRefName: 'tmp' })], []).outcome, 'open', 'an empty list accepts nothing');
 });
 
-test('a pull request merged without a base name is read as merged into a parent branch', () => {
-  const { baseRefName, ...bare } = merged();
-  assert.equal(issueOutcome(issue(), [bare]).outcome, 'accepted');
+test('a merge into a parent branch accepts the issue, even after a merge elsewhere', () => {
+  const pulls = [merged({ number: 71, baseRefName: '8-boss-vfx' }), merged({ number: 72, baseRefName: 'door-quest' })];
+  assert.equal(issueOutcome(issue(), pulls).outcome, 'open');
+  assert.equal(issueOutcome(issue(), pulls, ['door-quest']).outcome, 'accepted');
 });
 
 test('a pull request counts as merged by its merge date as well as by its state', () => {

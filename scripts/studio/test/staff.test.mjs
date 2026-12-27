@@ -88,6 +88,7 @@ const rawIssue = (number, size, owner, overrides = {}) => ({
 const rawPull = number => ({
   number: 100 + number,
   headRefName: `${number}-work`,
+  baseRefName: 'main',
   state: 'MERGED',
   mergedAt: '2026-12-21T10:00:00Z',
   comments: [],
@@ -425,6 +426,36 @@ test('fire moves the desk, writes dismissal and record.lock, removes the row', (
     assert.match(out.stdout, /Dismissed nora/);
     assert.ok(out.stdout.includes('8\tOPEN\tIssue 8'), 'the open issues are listed for the producer');
     assert.ok(out.stdout.endsWith(`Commit the change in the studio checkout: ${studio}\n`), out.stdout);
+  }));
+
+test('fire counts only the merges into the accepted bases of studio/config.json', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const dismissed = async () => {
+      const { deps } = fakes({ issues: [rawIssue(7, 'M', 'nora')], pulls: [{ ...rawPull(7), baseRefName: 'concept/scrap-arena' }] });
+      await fire({ studioDir: studio, root: dir, ...FIRE }, deps);
+      return JSON.parse(await readFile(path.join(studio, 'alumni', 'nora', 'record.lock'), 'utf8')).ledger.summary.acceptedPoints;
+    };
+    assert.equal(await dismissed(), 0, 'no config: a merge into a game branch is not an acceptance');
+
+    const listed = await firingStudio(path.join(dir, 'listed'));
+    await writeFile(path.join(listed, 'config.json'), JSON.stringify({ acceptedBases: ['main', 'concept/scrap-arena'] }));
+    const { deps } = fakes({ issues: [rawIssue(7, 'M', 'nora')], pulls: [{ ...rawPull(7), baseRefName: 'concept/scrap-arena' }] });
+    await fire({ studioDir: listed, root: path.join(dir, 'listed'), ...FIRE }, deps);
+    assert.equal(JSON.parse(await readFile(path.join(listed, 'alumni', 'nora', 'record.lock'), 'utf8')).ledger.summary.acceptedPoints, 2);
+  }));
+
+test('fire refuses an unusable config before it changes anything', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    await writeFile(path.join(studio, 'config.json'), JSON.stringify({ acceptedBases: 'main' }));
+    const before = await snapshot(dir);
+    const { deps, calls } = fakes();
+
+    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), /acceptedBases must be a list/);
+
+    assert.deepEqual(await snapshot(dir), before);
+    assert.equal(calls.git.some(args => args.includes('remove')), false);
   }));
 
 test('fire says so when the employee has no open issues', () =>

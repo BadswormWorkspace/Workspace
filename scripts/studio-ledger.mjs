@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 
 import { readClaudeUsage } from './studio/claude.mjs';
 import { readCodexUsage } from './studio/codex.mjs';
+import { readAcceptedBases } from './studio/config.mjs';
 import { fetchIssues, fetchPulls, runGh } from './studio/github.mjs';
 import { buildLedger, formatRecord } from './studio/ledger.mjs';
 import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
@@ -85,7 +86,7 @@ async function readUsage(employee, worktree, { claude, codex }) {
 }
 
 /** The ledger of one employee; usage and receipts come from its own worktree, never from the repository root. */
-export async function ledgerOf(employee, { studioDir, root, prices, pulls, issues, readers, since }) {
+export async function ledgerOf(employee, { studioDir, root, prices, pulls, issues, acceptedBases, readers, since }) {
   const worktree = path.resolve(root, employee.worktree);
   const { ranked } = await readRole(studioDir, employee.role);
   return buildLedger({
@@ -95,6 +96,7 @@ export async function ledgerOf(employee, { studioDir, root, prices, pulls, issue
     jobs: await readers.receipts(worktree),
     issues,
     pulls,
+    acceptedBases,
     prices,
     since,
   });
@@ -149,6 +151,7 @@ async function run(command, deps, stdout) {
 
   const employees = await readEmployees(studioDir);
   const prices = await loadPrices(path.join(studioDir, 'prices.json'));
+  const acceptedBases = await readAcceptedBases(studioDir);
   const [pulls, ...issueLists] = await Promise.all([fetchPulls(gh), ...employees.map(employee => fetchIssues(employee.name, gh))]);
   const issuesOf = new Map(employees.map((employee, at) => [employee.name, issueLists[at]]));
 
@@ -160,7 +163,7 @@ async function run(command, deps, stdout) {
   // every ledger is built before anything is written, so a failure leaves the studio as it was
   const ledgers = [];
   for (const employee of targets) {
-    ledgers.push(await ledgerOf(employee, { studioDir, root, prices, pulls, issues: issuesOf.get(employee.name), readers, since: command.since }));
+    ledgers.push(await ledgerOf(employee, { studioDir, root, prices, pulls, issues: issuesOf.get(employee.name), acceptedBases, readers, since: command.since }));
   }
 
   if (command.mode !== 'review') {
