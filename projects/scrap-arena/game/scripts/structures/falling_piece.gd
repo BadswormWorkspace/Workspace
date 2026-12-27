@@ -4,18 +4,21 @@ extends RigidBody3D
 ## A building piece that lost its support, or a fragment of a broken one. It
 ## falls as a physics body and crushes what it lands on: a robot or a standing
 ## piece takes damage in proportion to the falling piece's mass and the speed
-## of the point that strikes, through the same take_hit a shot uses. A floor
-## swinging down on its back pillars strikes hardest with its front edge. Once
-## at rest it freezes into static debris that blocks robots and shots like a
-## wall, but not where it rests on something that can move away (see
-## _rests_on_something_moving): at rest on a robot, a vehicle or a loose body
-## it is held instead, a body the physics engine lets sleep, so it falls or
-## slides off when what holds it goes, dies or drives away, and never hangs
-## frozen over a robot (see SUPPORT_SHIFT); a robot it lies on drives out from
-## under it (see _lie_on_robots). A fragment falls on FRAGMENTS, which falling
-## whole pieces pass through; one smaller than SMALL_DEBRIS rests on DEBRIS
-## instead of WORLD, where only falling pieces meet it: small rubble never
-## traps a robot, and it neither crushes robots nor stops shots.
+## of the point that strikes (see CRUSH_PER_MASS_SPEED), through the same
+## take_hit a shot uses. A floor swinging down on its back pillars strikes
+## hardest with its front edge. Once at rest it freezes into static debris
+## that blocks robots and shots like a wall, but not where it rests on
+## something that can move away (see _rests_on_something_moving): at rest on a
+## robot, a vehicle or a loose body it is held instead, a body the physics
+## engine lets sleep, so it falls or slides off when what holds it goes, dies
+## or drives away, and never hangs frozen over a robot (see SUPPORT_SHIFT). A
+## whole piece found lying on a live robot, or on a piece lying so, moves to
+## Layers.ON_ROBOTS until it freezes, so robots drive out from under it and
+## through it, while shots still stop on it (see _ride_robots). A fragment
+## falls on FRAGMENTS, which falling whole pieces pass through; one smaller
+## than SMALL_DEBRIS rests on DEBRIS instead of WORLD, where only falling
+## pieces meet it: small rubble never traps a robot, and it neither crushes
+## robots nor stops shots.
 ##
 ## It reports each strike on anything, the ground and other debris too, with
 ## struck, for the dust and the camera shake of a heavy fall (see
@@ -27,7 +30,13 @@ signal settled(piece: FallingPiece)
 ## contacts, as often as STRIKE_COOLDOWN lets it strike that body.
 signal struck(position: Vector3, damage: float)
 
-## Damage per unit of mass and metre per second of speed at the impact.
+## Damage per unit of mass and metre per second of speed at the impact: the
+## speed of the point that strikes. Against a robot only its speed towards
+## the robot along the contact counts, and no more than the speed at which
+## it closes on the robot's own point there: so a piece the robot pushes,
+## drives into or out from under does not strike it, and one that falls on it
+## strikes it as before. A held piece does not strike what it is held on, the
+## robot under it included, however it rocks there (from M2 stage 7).
 const CRUSH_PER_MASS_SPEED := 0.1
 ## Slower impacts do no damage, so a piece resting on something does not grind it.
 const MIN_CRUSH_SPEED := 2.0
@@ -66,13 +75,14 @@ const REST_PROBE := 0.05
 ## that is freed, stops colliding, or is teleported away, it wakes itself for
 ## those too: when a body it rests on, as it was when the piece fell asleep, is
 ## gone, has another collision layer, or has moved or turned more than
-## SUPPORT_SHIFT, in metres and radians. It stays held while anything it rests
-## on can move, carried along or not; held pieces at rest on each other for
-## REST_SECONDS, down to static things, freeze together. Once nothing it rests
-## on can move: if the pieces it was held on froze where they were, it freezes
-## too, at once if it is at rest; if they went, it falls again under the rules
-## above, MAX_FALL_SECONDS from then, and freezes only after it has come to
-## rest anew, so never at once where something was just taken from under it.
+## SUPPORT_SHIFT, in metres and radians, where the physics engine has it (see
+## _placed). It stays held while anything it rests on can move, carried along
+## or not; held pieces at rest on each other for REST_SECONDS, down to static
+## things, freeze together. Once nothing it rests on can move: if the pieces it
+## was held on froze where they were, it freezes too, at once if it is at
+## rest; if they went, it falls again under the rules above, MAX_FALL_SECONDS
+## from then, and freezes only after it has come to rest anew, so never at
+## once where something was just taken from under it.
 const SUPPORT_SHIFT := 0.02
 ## The most pieces, itself included, a piece coming to rest looks under for
 ## something that can move (see _rests_on_something_moving).
@@ -120,6 +130,9 @@ var _under: Array[int] = []
 ## The bodies it is held on that can move, by instance id, each with its
 ## transform and collision layer as they were while the piece was awake.
 var _supports := {}
+## Whether a live robot was among the bodies it touched in the latest physics
+## step (see _ride_robots).
+var _touched_robot := false
 
 
 ## A falling body in place of a standing piece, taking over its mesh and
@@ -176,18 +189,19 @@ static func hull_of(mesh: Mesh) -> Shape3D:
 	return mesh.get_meta(&"hull")
 
 
-## A whole piece falls among the props and meets robots, props and debris
-## but no falling fragment. A fragment falls on FRAGMENTS and meets the world,
-## debris and other fragments, and robots too unless it is small debris.
+## A whole piece falls among the props and meets robots, props, debris and
+## pieces on robots, but no falling fragment. A fragment falls on FRAGMENTS and
+## meets the world, debris, other fragments and pieces on robots, and robots
+## too unless it is small debris.
 func _fall_on_layers() -> void:
 	contact_monitor = true
 	max_contacts_reported = 8
 	if not is_fragment:
 		collision_layer = Layers.PROPS
-		collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.DEBRIS
+		collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.DEBRIS | Layers.ON_ROBOTS
 	else:
 		collision_layer = Layers.FRAGMENTS
-		collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.FRAGMENTS
+		collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.FRAGMENTS | Layers.ON_ROBOTS
 		if extent >= SMALL_DEBRIS:
 			collision_mask |= Layers.PLAYER | Layers.ENEMIES
 
@@ -196,29 +210,41 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	if is_settled:
 		return
 	# Contacts come from the step that just ran, so the speed of the impact is
-	# the one seen before it, at the point of contact.
+	# the one seen before it, at the point of contact; against a robot, the
+	# part of it towards the robot along the contact normal, which points from
+	# the robot into the piece, at most the speed at which the two close.
 	var centre := state.transform.origin + state.center_of_mass
 	var touched := {}
+	var touched_robot := false
 	for i in state.get_contact_count():
 		var collider := state.get_contact_collider_object(i)
 		if collider == null:
 			continue
+		if collider is RobotBody and (collider as RobotBody).alive:
+			touched_robot = true
 		var key := collider.get_instance_id()
-		if _age - float(_last_strike.get(key, -INF)) < STRIKE_COOLDOWN:
+		if _age - float(_last_strike.get(key, -INF)) < STRIKE_COOLDOWN or is_held and _supports.has(key):
 			continue
 		var point := state.get_contact_collider_position(i)
 		var point_velocity := _previous_velocity + _previous_spin.cross(point - centre)
+		var speed := point_velocity.length()
+		if collider is RobotBody:
+			var normal := state.get_contact_local_normal(i)
+			var closing := -(point_velocity - state.get_contact_collider_velocity_at_position(i)).dot(normal)
+			speed = maxf(minf(-point_velocity.dot(normal), closing), 0.0)
 		if not touched.has(key):
-			touched[key] = {"collider": collider, "points": [], "fastest": Vector3.ZERO}
+			touched[key] = {"collider": collider, "points": [], "fastest": Vector3.ZERO, "speed": 0.0}
 		touched[key]["points"].append(point)
-		if point_velocity.length() > (touched[key]["fastest"] as Vector3).length():
+		if speed > float(touched[key]["speed"]):
 			touched[key]["fastest"] = point_velocity
+			touched[key]["speed"] = speed
 	for key: int in touched:
 		var fastest: Vector3 = touched[key]["fastest"]
-		if fastest.length() < MIN_CRUSH_SPEED:
+		var speed: float = touched[key]["speed"]
+		if speed < MIN_CRUSH_SPEED:
 			continue
 		_last_strike[key] = _age
-		var damage := minf(mass * fastest.length() * CRUSH_PER_MASS_SPEED, MAX_CRUSH)
+		var damage := minf(mass * speed * CRUSH_PER_MASS_SPEED, MAX_CRUSH)
 		var points: Array = touched[key]["points"]
 		var middle := Vector3.ZERO
 		for point: Vector3 in points:
@@ -231,6 +257,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			_pending.append([collider, damage / points.size(), point, fastest])
 	_previous_velocity = state.linear_velocity
 	_previous_spin = state.angular_velocity
+	_touched_robot = touched_robot
 
 
 # Damage is dealt, and strikes reported, here rather than during the physics
@@ -249,10 +276,16 @@ func _physics_process(delta: float) -> void:
 		struck.emit(strike[0], strike[1])
 	if is_settled:
 		return
+	# Asleep, nothing under it has moved, or it would be awake.
+	if not sleeping and (is_held or _touched_robot and collision_layer != Layers.ON_ROBOTS and not is_fragment):
+		_find_under()
+		_ride_robots()
 	if is_held:
-		# Asleep, nothing under it has moved, or it would be awake.
-		if not sleeping:
-			_find_under()
+		# A body it was held on that it no longer rests on, one that died or
+		# drove off, was taken from under it: it comes to rest anew before it
+		# may freeze on what is left.
+		if _supports.keys().any(func(id: int) -> bool: return not _under.has(id)):
+			_rest_time = 0.0
 		if _under.any(func(id: int) -> bool: return not _is_static(instance_from_id(id))):
 			if linear_velocity.length() < REST_SPEED and angular_velocity.length() < REST_SPEED:
 				_rest_time += delta
@@ -261,7 +294,6 @@ func _physics_process(delta: float) -> void:
 			if _rest_time >= REST_SECONDS and _settle_if_grounded():
 				return
 			_watch_supports()
-			_lie_on_robots()
 			return
 		# Nothing under it can move any more. If that is because what held it
 		# froze where it was, it is at rest on static things already.
@@ -269,8 +301,6 @@ func _physics_process(delta: float) -> void:
 				and angular_velocity.length() < REST_SPEED and _settle_if_grounded():
 			return
 		_fall_again()
-	if collision_layer == Layers.DEBRIS and not _touches_live_robot():
-		_fall_on_layers()
 	if linear_velocity.length() < REST_SPEED and angular_velocity.length() < REST_SPEED:
 		_rest_time += delta
 	else:
@@ -278,6 +308,7 @@ func _physics_process(delta: float) -> void:
 	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age - _fall_start >= MAX_FALL_SECONDS \
 			or _trembles_in_place(delta):
 		_find_under()
+		_ride_robots()
 		if _rests_on_something_moving():
 			_hold()
 		else:
@@ -317,41 +348,28 @@ func _hold() -> void:
 	_rest_time = 0.0
 	_supports.clear()
 	_watch_supports()
-	_lie_on_robots()
 
 
-## While it is held on a live robot, or on a piece held so in turn, it lies on
-## DEBRIS: it still rests on the robot, through its own mask, but the robot's
-## moves and looks no longer meet it, so the robot drives out from under it,
-## pushing it, rather than being stopped by it. It stays there while it
-## touches a live robot, sliding off one too, and goes back to the layers it
-## falls on once it touches none. Shots and the aim pass it meanwhile, as
-## they pass small rubble.
-func _lie_on_robots() -> void:
-	if _held_on_robot({}):
-		collision_layer = Layers.DEBRIS
-	elif collision_layer == Layers.DEBRIS and not _touches_live_robot():
-		_fall_on_layers()
-
-
-## Whether a live robot is among the bodies it touches.
-func _touches_live_robot() -> bool:
-	return get_colliding_bodies().any(func(body: Node) -> bool:
-		return body is RobotBody and (body as RobotBody).alive)
-
-
-## Whether it is held on a live robot, directly or through held pieces under
-## it; seen holds the pieces already asked, by instance id.
-func _held_on_robot(seen: Dictionary) -> bool:
-	seen[get_instance_id()] = true
-	for id: int in _supports:
-		var under := instance_from_id(id)
-		if under is RobotBody and (under as RobotBody).alive:
-			return true
-		var piece := under as FallingPiece
-		if piece and piece.is_held and not seen.has(id) and piece._held_on_robot(seen):
-			return true
-	return false
+## A whole piece moves to Layers.ON_ROBOTS once a live robot, or a piece
+## already there, is among what it rests on (see _find_under), and stays there
+## until it freezes: while it rests on the robot, and while it slides or falls
+## off it, or lies against it, at rest or not. It still rests on the robot,
+## and is pushed by it, through its own mask, but no robot's moves meet it, so
+## a robot it was found on drives out from under it and through it rather
+## than stopping against it, and through the pieces lying on it too; shots and
+## the aim still stop on it. It looks under it for that, while awake, when it
+## is held, when it comes to rest, and in any physics step in which it touched
+## a live robot. A fragment stays on FRAGMENTS, which robots' moves pass
+## already.
+func _ride_robots() -> void:
+	if is_fragment or collision_layer == Layers.ON_ROBOTS:
+		return
+	for id: int in _under:
+		var body := instance_from_id(id)
+		if body is RobotBody and (body as RobotBody).alive \
+				or body is FallingPiece and (body as FallingPiece).collision_layer == Layers.ON_ROBOTS:
+			collision_layer = Layers.ON_ROBOTS
+			return
 
 
 ## Whether a fragment has just spent REST_SECONDS hardly moving or turning,
@@ -376,13 +394,15 @@ func _trembles_in_place(delta: float) -> bool:
 	return still or _windows_in_place >= STILL_WINDOWS
 
 
-## Freezes it, and every piece under it that is held or at rest itself, when
-## all it rests on is static: the level's static bodies, standing pieces,
-## pieces already frozen, or pieces held or at rest that rest on such things in
-## turn, so a heap of pieces at rest on each other freezes together. With a
-## robot, a loose body or a piece still moving anywhere under it, it does not.
-## A held piece goes by what it saw under it when it last looked; one at rest
-## looks again (see _find_under). Returns whether it froze.
+## Freezes it, and every piece under it that is at rest itself, held or not,
+## when all it rests on is static: the level's static bodies, standing pieces,
+## pieces already frozen, or pieces at rest that rest on such things in turn,
+## so a heap of pieces at rest on each other freezes together. With a robot, a
+## loose body or a piece still moving anywhere under it, it does not; nor
+## with a held piece that has not been at rest on what is under it now for
+## REST_SECONDS, as when the robot under it just died. A held piece goes by
+## what it saw under it when it last looked; one not held looks again (see
+## _find_under). Returns whether it froze.
 func _settle_if_grounded() -> bool:
 	var heap: Array[FallingPiece] = [self]
 	var seen := {get_instance_id(): true}
@@ -393,7 +413,7 @@ func _settle_if_grounded() -> bool:
 			if seen.has(id) or _is_static(body):
 				continue
 			var under := body as FallingPiece
-			if under == null or not (under.is_held or under._is_at_rest()):
+			if under == null or not under._is_at_rest():
 				return false
 			if not under.is_held:
 				under._find_under()
@@ -459,16 +479,26 @@ func _watch_supports() -> void:
 				_rest_time = 0.0
 				sleeping = false
 				return
-			_supports[id] = [body.global_transform, body.collision_layer]
+			_supports[id] = [_placed(body), body.collision_layer]
 		return
 	for id: int in _supports:
 		var body := instance_from_id(id) as CollisionObject3D
 		var was: Array = _supports[id]
 		if body == null or not body.is_inside_tree() or body.collision_layer != was[1] \
-				or _shifted(body.global_transform, was[0]):
+				or _shifted(_placed(body), was[0]):
 			_rest_time = 0.0
 			sleeping = false
 			return
+
+
+## Where a body is in the physics engine. A robot moved by hand, as by a
+## teleport, is at its new place on the node at once, but in the engine, and
+## so to the shape query under a piece (see _find_under), only from the next
+## physics step: noting it by its node, a piece held on it that fell asleep in
+## that step would note it where it went, look under it where it was, and
+## never wake (from M2 stage 7, the review's first round).
+static func _placed(body: CollisionObject3D) -> Transform3D:
+	return PhysicsServer3D.body_get_state(body.get_rid(), PhysicsServer3D.BODY_STATE_TRANSFORM)
 
 
 ## Whether every body it was held on is a falling piece that has frozen since,
@@ -490,8 +520,7 @@ static func _shifted(now: Transform3D, was: Transform3D) -> bool:
 
 
 ## A held piece rests on nothing that can move any more: it falls again, under
-## every rest rule afresh, and on the layers it falls on once it touches no
-## live robot (see _lie_on_robots).
+## every rest rule afresh, on the layer it is on (see _ride_robots).
 func _fall_again() -> void:
 	is_held = false
 	sleeping = false

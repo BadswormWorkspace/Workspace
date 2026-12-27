@@ -995,3 +995,591 @@ the deck frozen in the air.
   final suite such a deck passes only if it ends frozen on static things
   below its centre; a deck still held, or frozen in the air, fails.
 - **The probes are scratch code**, outside the repository.
+
+### Fix round 1: the review of `4da477e`
+
+Date: 2026-12-27 and 28. Source revision: this change on top of
+`58d9ca1`. That commit landed during the round, at 23:02 on the 27th; it
+changes art files, its own evidence and two models, `data/models/m04/m04_torso.glb` and
+`data/models/r03/r03_wheel.glb`, that no scene, script or resource of the
+game loads (`grep -rl "m04_torso\|r03_wheel" projects/scrap-arena/game` lists
+only their `.import` files and the editor's cache), so for the game the base
+is `4da477e`. This round changes `falling_piece.gd`, `layers.gd`, `arena.gd`
+and `tests/test_m2_stage7_support.gd`; `building.gd` and `test_stage3.gd`
+stay as in `4da477e`. No data file changes.
+
+"On `4da477e`" below means `falling_piece.gd`, `layers.gd` and `arena.gd` as
+in `4da477e`, with this round's suite where a suite is named.
+
+#### The review's findings, and what changed
+
+1. **A piece sliding off a robot stopped it, and check 3 could not tell.** A
+   piece held on a live robot lay on `DEBRIS`, but one that slid off and
+   touched no live robot went back to `PROPS`, where the robot's own moves
+   meet it, and a `CharacterBody3D` stops against a rigid body in its way.
+   Check 3's share clause passed before the fix (22.3 m against 22.2 m).
+   *Now:* a whole piece found on a live robot, or on a piece found so, moves
+   to a layer of its own, `Layers.ON_ROBOTS`, and keeps it until it freezes;
+   check 3 runs three stagings and fails when the tank's moves meet the deck
+   before it freezes, or when the deck strikes the tank while held on it.
+2. **`DEBRIS` let shots, the aim, the player and other robots through the
+   held piece, and broke the `FRAGMENTS` invariant unrecorded.** *Now:*
+   `ON_ROBOTS` replaces `DEBRIS` for such pieces; shots, the aim, falling
+   pieces and falling fragments meet it, robots' moves do not, and the
+   comments in `layers.gd` say so, the change to the `FRAGMENTS` invariant
+   included.
+3. **A held piece could crush the robot under it with no time limit.** The
+   speed tested was the piece's own, so a piece carried on a robot driving
+   faster than `MIN_CRUSH_SPEED` (2 m/s) struck it every `STRIKE_COOLDOWN`.
+   *Now:* against a robot only the piece's speed towards the robot along the
+   contact counts, no more than the speed at which the two close; and a held
+   piece does not strike what it is held on.
+
+Two more defects came up in this round's runs, both fixed:
+
+4. **A held piece could miss its robot's teleport** (check 1 failed once on
+   `4da477e`, the deck asleep 3.25 m up where the tank had been). This
+   explains "One check 1 not explained" above.
+5. **A held piece could freeze in the air when the robot under it died**, on
+   this round's code before its last two changes: with the deck on
+   `ON_ROBOTS` from its first touch of the tank, falling leg fragments meet
+   it and can lie under its edge.
+
+#### The mechanism
+
+- **`Layers.ON_ROBOTS` (64).** A whole piece looks under it, 5 cm down
+  (`_find_under`, as for the rest rules): while it is held and awake, at
+  each rest rule, and in any physics step in which a live robot was among
+  its contacts (`_touched_robot`, noted in `_integrate_forces`) while it is
+  not yet on the layer. Once a live robot, or a piece already on
+  `ON_ROBOTS`, is among the bodies that look meets, it moves to `ON_ROBOTS`
+  (`_ride_robots`) and stays there while it rests on the robot, slides or
+  falls off it, or lies against it, until it freezes: `settle()` puts it on
+  `WORLD`, or `DEBRIS` if small, as before. There is no way back to `PROPS`;
+  a piece that slid off onto the floor freezes there by the rest rules. The
+  pieces lying on the deck, its railings, take the layer from it: without
+  that, in 18 drives of the 2.5 m staging (scratch `held_strike2.gd`, on
+  the round's code before it) the tank covered 11.0 to 21.0 m of 22.5, and
+  its moves met a piece still falling in 1 to 29 frames of each drive; the
+  stagings probe named it, a railing on `PROPS` (`drove 16.2 m | blocked by
+  falling pieces 3 frames (CatwalkRailingNorth1 L4)`). With it, the tank
+  covered 22.5 m in all 22 drives of that staging on the final code
+  (below).
+- **What meets it.** No robot's mask has the layer (enemies and the dummy:
+  `WORLD | PLAYER | PROPS | ENEMIES`; the player: `WORLD | PROPS | ENEMIES`),
+  so a robot's `move_and_slide`, its `test_move` and the enemy's look-ahead,
+  which use the robot's own mask, pass the piece. The piece's mask keeps
+  `PLAYER` and `ENEMIES`, and Jolt makes two bodies collide when either's
+  mask has the other's layer, so it still rests on the robot and is pushed
+  by it. `AIMABLE`, `PLAYER_SHOTS` and `ENEMY_SHOTS` gain `ON_ROBOTS`, as do
+  the masks of whole falling pieces and of fragments, and the room a robot's
+  respawn looks for (`Arena._has_room`). That closes "The dummy's respawn
+  ignores `DEBRIS`" above for whole pieces on robots; small rubble at rest
+  stays on `DEBRIS`, which the respawn ignores, as since stage 4.
+- **Fragments stay on `FRAGMENTS`.** No robot's mask has it, so a robot's
+  moves pass a fragment lying on it already, and a fragment over
+  `SMALL_DEBRIS`, whose mask has the robots' layers, still rests on one.
+- **The `FRAGMENTS` invariant.** Whole pieces falling free, on `PROPS`, still
+  pass falling fragments. A whole piece on `ON_ROBOTS` meets them both ways:
+  fragments falling on it rest on it, as this round's brief asked, and it can
+  rest on fragments under it, the legs' fragments included (defect 5 below).
+  The comment of `FRAGMENTS` says so.
+- **Removed:** `_lie_on_robots`, `_touches_live_robot` (a
+  `get_colliding_bodies()` array each physics frame), `_held_on_robot` and
+  the fall-back from `DEBRIS`; the comment of `DEBRIS` reads as at stage 4.
+
+#### Crush
+
+Against a robot the speed of the striking point now counts only along the
+contact normal, towards the robot (`get_contact_local_normal` points from
+the collider into the piece: `(0.0, 1.0, 0.0)` for a box on the floor and
+for one on a body under it, scratch `normal.gd`), and at most at the speed
+at which the point closes on the robot's own (`get_contact_collider_velocity_at_position`).
+Against anything else it is the point's speed, as before, so a collapse
+strikes the floor, standing pieces and other pieces as before. A held piece
+does not strike a body it is held on (one in `_supports`).
+
+Why this and not one of the review's two fixes alone:
+
+- **Skipping strikes on supports alone** covers only held pieces. A piece
+  sliding off, lying against or pushed by a robot is not held and has no
+  supports; with its own speed it strikes a robot that pushes it at 2 m/s or
+  more every `STRIKE_COOLDOWN`.
+- **The speed towards the robot alone** still let a held deck strike its
+  tank: the physics makes real impacts while a piece lies on a driving
+  robot. With that rule as it is now and no other, in 54 drives of the three
+  stagings (scratch `held_strike2.gd`, six processes), three held decks
+  struck the tank, for 58, 57 and 56: tipping off its rear onto the hull,
+  rocking onto its top, and the tilted deck of the 2.5 m staging slapping
+  down on it.
+
+  ```text
+    f123 strike 58.0 held true L64 | point (-1.8, 2.0, -32.8), tank top 3.00 | own point v (0.39, -3.82, 3.91) | deck v (-1.3, -1.29, 2.11) w (-0.87, 0.14, -0.12) | tank v (-0.39, 0.0, 3.52)
+    f126 strike 28.4 held true L64 | point (0.69, 2.0, -31.56), tank top 3.00 | own point v (-0.02, -3.04, 6.74) | deck v (-0.03, -0.12, 4.95) w (-0.53, 0.05, 0.09) | tank v (0.07, 0.0, 5.6)
+    f126 strike 28.4 held true L64 | point (-0.29, 3.0, -30.54), tank top 3.00 | own point v (-0.02, -3.04, 6.74) | deck v (-0.03, -0.12, 4.95) w (-0.53, 0.05, 0.09) | tank v (0.07, 0.0, 5.6)
+    f252 strike 27.8 held true L64 | point (-4.63, 2.5, -26.13), tank top 3.00 | own point v (-1.05, -3.17, -1.11) | deck v (-0.57, -0.94, -1.39) w (0.14, -0.15, 0.18) | tank v (0.97, 0.0, 0.23)
+    f252 strike 27.8 held true L64 | point (-1.83, 2.5, -25.42), tank top 3.00 | own point v (-1.05, -3.17, -1.11) | deck v (-0.57, -0.94, -1.39) w (0.14, -0.15, 0.18) | tank v (0.97, 0.0, 0.23)
+  ```
+
+  An earlier form of the rule gave the same in 1 of 38 drives of the
+  capture's staging (`held_strike.gd`), and the first run of every suite on
+  this round's code, before the hold rule, failed check 3 so: `the deck
+  deals the tank 62 in the 114 frames it lies held on it`. The comment of
+  `MIN_CRUSH_SPEED` says a piece resting on something does not grind it; a
+  piece held on a robot rests on it however it rocks there, so it does not
+  strike its supports.
+- **The cap at the piece's own speed towards the robot.** Without it, a
+  robot driving at 2 m/s or more into a piece at rest, one it pushes through
+  on `ON_ROBOTS` or one that stops it, would take crush damage at its own
+  speed, which no rule before did; with it, a piece strikes a robot only by
+  moving towards it.
+- The velocity passed to `take_hit` is the piece's own point velocity, as
+  before the round.
+
+A deck that falls off its tank still strikes it once it is released, as a
+piece falling on a robot: on the final code it dealt the tank 73 and 80 in
+two of the 22 drives of the capture's staging, nothing while held.
+
+#### Defect 4: the teleport
+
+A `CharacterBody3D` moved by setting its `global_position` is at its new
+place on the node at once, but in the physics engine only from the next
+physics step (scratch `kin_state.gd`):
+
+```text
+before the move: node (0.0, 0.0, 0.0), server (0.0, 0.0, 0.0), query at the old place hits 1
+moved, same frame: node (0.0, 0.0, 12.0), server (0.0, 0.0, 0.0), query at the old place hits 1
+next frame: node (0.0, 0.0, 12.0), server (0.0, 0.0, 12.0), query at the old place hits 0
+```
+
+A held deck awake in that frame noted the tank by its node, at its new
+place, while its look under it, a shape query, still met the tank at the old
+one. When the physics step of that frame put the deck to sleep, its watch
+compared the node with that note, saw no shift, and never woke it.
+`_watch_supports` now notes and compares where the engine has each support
+(`_placed`, `PhysicsServer3D.body_get_state`). Check 1 alone, eight times a
+process, in a scratch copy (`move_hunt.gd`):
+
+| Code | Runs of check 1 | Failed | Runs in which the deck fell asleep in the step the tank left |
+|---|---|---|---|
+| `4da477e` (3 processes) | 24 | 1, drop 0.00 m | 1 |
+| this round before defect 5's fix (4 processes) | 32 | 0, drops 2.06 to 2.32 m | 1 |
+
+The failing run on `4da477e` (`L16` is `DEBRIS`):
+
+```text
+  before: c (0.0, 3.25, -35.0) rot (0.0, 0.0, 0.0) v 0.00 w 0.00 held true settled false sleep false L16 M31 rest 8.40 | under Siegetank | supports Siegetank | ...
+  f0: c (0.0, 3.25, -35.0) rot (0.0, 0.0, 0.0) v 0.00 w 0.00 held true settled false sleep true L16 M31 rest 8.42 | under Siegetank | supports Siegetank | ...
+  f5: c (0.0, 3.25, -35.0) rot (0.0, 0.0, 0.0) v 0.00 w 0.00 held true settled false sleep true L16 M31 rest 8.50 | under Siegetank | supports Siegetank | ...
+  after: c (0.0, 3.25, -35.0) rot (0.0, 0.0, 0.0) v 0.00 w 0.00 held true settled false sleep true L16 M31 rest 11.50 | under Siegetank | supports Siegetank | ...
+FAIL  the deck rests on the tank (at rest 3.57 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), and 10.5 s after the break, frozen false, the tank is moved 12 m away: its centre drops 0.00 m within 3.0 s (at least 1.0)
+```
+
+The same race on this round's code, woken in the next frame:
+
+```text
+  f0: c (0.0, 3.25, -35.0) rot (0.0, 0.0, 0.0) v 0.00 w 0.00 held true settled false sleep true L64 M95 rest 9.43 | under Siegetank | supports Siegetank | ...
+  f1: c (0.0, 3.24, -35.0) rot (0.0, 0.0, 0.0) v 0.16 w 0.00 held true settled false sleep false L64 M95 rest 0.00 | under Siegetank | supports Siegetank | touching
+  f2: c (0.0, 3.24, -35.0) rot (0.0, 0.0, 0.0) v 0.33 w 0.00 held false settled false sleep false L64 M95 rest 0.02 | under  | supports  | touching
+PASS  the deck rests on the tank (at rest 2.45 s after the break, the deck's bottom at 2.99 m, the tank's top at 3.00 m), and 10.5 s after the break, frozen false, the tank is moved 12 m away: its centre drops 2.11 m within 3.0 s (at least 1.0)
+```
+
+#### Defect 5: the robot under a held piece dies
+
+On the round's code before this fix, check 2 failed in 4 of 6 processes
+of a scratch copy of the suite (`held_strike3.gd`, which runs checks 1 and 2
+first): the deck frozen 3.25 m up, `unfrozen false`, and 0.00 m lower once
+the salvage was collected. A
+scratch copy running check 2 four times a process (`core_hunt.gd`), noting
+the deck at the core's destruction and when it froze:
+
+```text
+  core: held true frozen false sleep false L64 y 3.25 v 0.00 rest 0.12 | under CatwalkLegEastFragment1(L32), Siegetank(L8) | supports CatwalkLegEastFragment1, Siegetank
+  deck settled at age 2.23, held false, layer was 1, y 3.25, v 0.00 | under CatwalkLegEastFragment1(RigidBody3D L32 static false) | supports  | trace [... "function": "settle" ... "function": "_settle_if_grounded", "line": 421 ... "function": "_physics_process", "line": 293 }]
+   c0: held false frozen true sleep false L1 y 3.25 v 0.00 rest 0.02 | under CatwalkLegEastFragment1(L1) | supports
+```
+
+The deck lay on the tank and on a leg fragment at rest. A dead robot's
+collision layer is 0, so in the next frame the deck's look no longer met the
+tank, only the fragment; a railing held on the deck, at rest for
+`REST_SECONDS`, then froze its heap, and `_settle_if_grounded` let any held
+piece into a heap, so the deck froze with it on the fragment, 3.25 m up,
+in the frame the tank died. Two changes:
+
+- A held piece that no longer rests on a body it was held on comes to rest
+  anew (`_rest_time` back to 0) before it may freeze on what is left, as the
+  comment of `SUPPORT_SHIFT` already said for a piece whose supports all
+  went.
+- A heap freezes only if every held piece in it has itself been at rest for
+  `REST_SECONDS`, as that comment says ("held pieces at rest on each other
+  for REST_SECONDS, down to static things, freeze together"); before, any
+  held piece passed.
+
+| Code | Runs of check 2 (`core_hunt.gd`) | Deck frozen in the air |
+|---|---|---|
+| `4da477e` (4 processes) | 16 | 0 (1 run failed short of the drop: 0.94 m after the salvage went) |
+| this round, before the fix (4 processes) | 16 | 8 |
+| this round, with the first change only (6 processes) | 24 | 11 |
+| this round, final (6, then 3 processes) | 24, then 12 | 0: each deck lay unfrozen on the salvage and fell 2.12 to 2.29 m once it was collected |
+
+#### The spec point: a piece on a falling piece still moving freezes
+
+The brief asked that a piece freeze only where all it rests on is static,
+"pieces or fragments that are already frozen" among them. The fix, before
+and after this round, freezes a piece at rest on falling pieces that are
+unfrozen and still moving, as long as no robot, loose body or held piece
+lies under them (`_rests_on_something_moving`). This departs from the brief
+on purpose: holding a piece on any falling piece not yet at rest delayed the
+workshop's collapse (6.40, 5.90 and 7.85 s to rest against 5.70, 6.38 and
+7.25 s, and one `test_m2_stage4` run at the 10 s cap; "Rejected on the way",
+above). The cost is that such a piece can stay frozen where a piece under it
+then moves away; the pieces of a collapse come to rest within seconds of
+each other, and none was seen hanging so. It is listed among the decisions
+of the report for the owner's ruling.
+
+#### The suite
+
+`tests/test_m2_stage7_support.gd` keeps checks 1, 2 and 4, widens check 3
+and gains two checks:
+
+- **Check 3 in three stagings** (`DRIVE_STAGINGS`): the capture's (the tank
+  under the deck's middle, turned along it), the tank 2.5 m along the deck,
+  and the tank turned across it (yaw 0). The deck must be found on the tank
+  (`_bodies_under(deck).has(tank)`, so the tilted deck of the 2.5 m staging,
+  its lowest point 1.52 m up, counts), and each drive passes only if: the
+  tank covers at least half its distance with the legs standing; the deck
+  ends at least 1.0 m lower, or at rest on static things only, or carried on
+  the tank at least half the tank's distance; **the tank's own moves never
+  meet the deck before it freezes** (`deck_met`, from the tank's slide
+  collisions); the deck was held on the tank at some point; and **the deck
+  deals the tank nothing in the physics steps it is held on it** (the tank
+  among its `_supports`), read from the strikes the step just noted
+  (`_pending`), with the hold read after the step, since a piece is released
+  in its own physics frame before it.
+- **Shots and the aim stop on the deck on the tank**: a player's and an
+  enemy's projectile, fired level at the middle of the deck's side from
+  8 m, and an `AIMABLE` ray, each meet the deck.
+- **A fragment riding a driving tank does not crush it**: a 200 kg box
+  fragment dropped on the tank's top is held there within 3 s, the tank
+  drives 5 s, and the fragment deals nothing and the tank's health is
+  unchanged.
+
+On `4da477e` (exit code 1; a second run gave the same five failures, the
+three drives at 111, 308 and 362 dealt to the tank while held on it):
+
+```text
+PASS  the deck rests on the tank (at rest 3.57 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), and 10.5 s after the break, frozen false, the tank is moved 12 m away: its centre drops 1.68 m within 3.0 s (at least 1.0, or at rest on static things only: true, on CatwalkLegEastFragment3, CatwalkLegEastFragment0, CatwalkLegWestFragment0)
+PASS  the deck rests on the tank (at rest 3.38 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), and the tank loses its core: the deck's centre drops 0.00 m within 3.0 s (at least 1.0); it lies on the tank's salvage true, unfrozen true, and once the salvage is collected its centre is 1.36 m below where it rested on the tank within 3.0 s (at least 1.0, or at rest on static things only: true, on CatwalkLegEastFragment3, CatwalkLegWestFragment0, CatwalkRailingSouth3)
+FAIL  0.0 m along the deck, turned 1.57: the deck rests on the tank (at rest 3.07 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), frozen false, on layer 16, the legs' 10 fragments are cleared, and the tank drives at the player for 5 s: 22.2 m, against 22.2 m with the legs standing (at least 50%); the deck's lowest point ends 3.00 m lower (at least 1.0), or it is at rest on static things only (true, on Floor, CatwalkRailingSouth3), or carried on the tank (false, 1.9 m along with it); the tank's moves meet the deck in 0 frames (none); the deck deals the tank 85 in the 103 physics steps it is held on it (none) and 85 in all; the tank loses 90 health in all; the deck deals 308 in all; and the tank's moves meet any piece still falling in 0 frames
+FAIL  2.5 m along the deck, turned 1.57: the deck rests on the tank (at rest 4.97 s after the break, the deck's bottom at 1.52 m, the tank's top at 3.00 m), frozen false, on layer 16, the legs' 10 fragments are cleared, and the tank drives at the player for 5 s: 15.3 m, against 22.5 m with the legs standing (at least 50%); the deck's lowest point ends 1.53 m lower (at least 1.0), or it is at rest on static things only (false, on Floor, Siegetank, CatwalkRailingSouth1, CatwalkRailingSouth0), or carried on the tank (false, 15.7 m along with it); the tank's moves meet the deck in 3 frames (none); the deck deals the tank 210 in the 110 physics steps it is held on it (none) and 464 in all; the tank loses 468 health in all; the deck deals 464 in all; and the tank's moves meet any piece still falling in 12 frames
+FAIL  0.0 m along the deck, turned 0.00: the deck rests on the tank (at rest 2.72 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), frozen false, on layer 16, the legs' 10 fragments are cleared, and the tank drives at the player for 5 s: 21.8 m, against 26.7 m with the legs standing (at least 50%); the deck's lowest point ends 1.27 m lower (at least 1.0), or it is at rest on static things only (false, on Debris, CatwalkRailingSouth0), or carried on the tank (false, 20.3 m along with it); the tank's moves meet the deck in 2 frames (none); the deck deals the tank 406 in the 156 physics steps it is held on it (none) and 624 in all; the tank loses 1387 health in all; the deck deals 702 in all; and the tank's moves meet any piece still falling in 27 frames
+FAIL  the deck rests on the tank (at rest 4.13 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), held true, on layer 16; fired level at the middle of its side from 8 m, the player's shot hits WallNorth, the enemy's hits WallNorth, and the aim meets nothing (each the deck)
+FAIL  a 200 kg fragment dropped on the tank's top is held there true (0.73 s), and the tank drives at the player for 5 s, 22.2 m: the fragment deals 851 (none), the tank's health goes 5280 to 4531 (unchanged), and the fragment ends 0.07 m up, held false, on layer 32
+PASS  with no tank under it the deck falls and freezes as static debris on WORLD 1.68 s after the break, 1.03 m up; all 19 bodies of the catwalk froze, the last 3.42 s after the break, before the 10 s limit (all at rest 3.42 s after the break)
+m2 stage 7 support: FAIL (5 failed)
+```
+
+So check 3 now fails on `4da477e` in each staging of both runs: by the
+damage clause in all six drives, and by the clause on the tank's moves in
+three (3 and 2 frames in this run, 14 in the 2.5 m staging of the second).
+Its share clause passes in all six (51 to 100%), as the review found; before
+this round only the drop clause told the defect apart.
+
+On the final code, in the run of every suite below (exit code 0):
+
+```text
+PASS  the deck rests on the tank (at rest 2.58 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), and 10.5 s after the break, frozen false, the tank is moved 12 m away: its centre drops 2.08 m within 3.0 s (at least 1.0, or at rest on static things only: true, on CatwalkLegEastFragment3, CatwalkLegEastFragment0, CatwalkLegWestFragment3, CatwalkLegWestFragment0, CatwalkRailingSouth1)
+PASS  the deck rests on the tank (at rest 3.05 s after the break, the deck's bottom at 2.99 m, the tank's top at 3.00 m), and the tank loses its core: the deck's centre drops 0.00 m within 3.0 s (at least 1.0); it lies on the tank's salvage true, unfrozen true, and once the salvage is collected its centre is 2.21 m below where it rested on the tank within 3.0 s (at least 1.0, or at rest on static things only: false, on CatwalkLegEastFragment3, CatwalkLegEastFragment0, CatwalkLegWestFragment3)
+PASS  0.0 m along the deck, turned 1.57: the deck rests on the tank (at rest 2.42 s after the break, the deck's bottom at 2.99 m, the tank's top at 3.00 m), frozen false, on layer 64, the legs' 10 fragments are cleared, and the tank drives at the player for 5 s: 22.2 m, against 22.2 m with the legs standing (at least 50%); the deck's lowest point ends 3.02 m lower (at least 1.0), or it is at rest on static things only (false, on Floor, CatwalkRailingSouth2), or carried on the tank (false, 17.4 m along with it); the tank's moves meet the deck in 0 frames (none); the deck deals the tank 0 in the 236 physics steps it is held on it (none) and 0 in all; the tank loses 0 health in all; the deck deals 235 in all; and the tank's moves meet any piece still falling in 0 frames
+PASS  2.5 m along the deck, turned 1.57: the deck rests on the tank (at rest 4.95 s after the break, the deck's bottom at 1.52 m, the tank's top at 3.00 m), frozen false, on layer 64, the legs' 10 fragments are cleared, and the tank drives at the player for 5 s: 22.5 m, against 22.5 m with the legs standing (at least 50%); the deck's lowest point ends 1.52 m lower (at least 1.0), or it is at rest on static things only (false, on Floor, Siegetank, CatwalkRailingSouth1, CatwalkRailingSouth0), or carried on the tank (true, 24.8 m along with it); the tank's moves meet the deck in 0 frames (none); the deck deals the tank 0 in the 300 physics steps it is held on it (none) and 0 in all; the tank loses 12 health in all; the deck deals 64 in all; and the tank's moves meet any piece still falling in 0 frames
+PASS  0.0 m along the deck, turned 0.00: the deck rests on the tank (at rest 3.02 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), frozen false, on layer 64, the legs' 10 fragments are cleared, and the tank drives at the player for 5 s: 26.7 m, against 26.7 m with the legs standing (at least 50%); the deck's lowest point ends -0.00 m lower (at least 1.0), or it is at rest on static things only (false, on Siegetank), or carried on the tank (true, 26.5 m along with it); the tank's moves meet the deck in 0 frames (none); the deck deals the tank 0 in the 300 physics steps it is held on it (none) and 0 in all; the tank loses 9 health in all; the deck deals 80 in all; and the tank's moves meet any piece still falling in 0 frames
+PASS  the deck rests on the tank (at rest 2.40 s after the break, the deck's bottom at 3.00 m, the tank's top at 3.00 m), held true, on layer 64; fired level at the middle of its side from 8 m, the player's shot hits CatwalkDeck, the enemy's hits CatwalkDeck, and the aim meets CatwalkDeck (each the deck)
+PASS  a 200 kg fragment dropped on the tank's top is held there true (0.73 s), and the tank drives at the player for 5 s, 22.2 m: the fragment deals 0 (none), the tank's health goes 5280 to 5280 (unchanged), and the fragment ends 2.99 m up, held true, on layer 32
+PASS  with no tank under it the deck falls and freezes as static debris on WORLD 1.68 s after the break, 1.03 m up; all 19 bodies of the catwalk froze, the last 3.60 s after the break, before the 10 s limit (all at rest 3.60 s after the break)
+m2 stage 7 support: PASS
+```
+
+In three more runs of the suite on the final code, each its own process,
+all eight checks passed each time. A scratch copy of the suite that runs
+checks 1 and 2 once and the three drives three times a process
+(`held_strike3.gd`, six processes) gave 66 PASS lines and no FAIL. Over the
+22 drives of each staging on the final code (these 18, the three runs and
+the run above), the tank's moves met the deck in no frame and the deck dealt
+the tank nothing while held on it; the tank covered 22.2 m in every drive of
+the capture's staging, 22.5 m in every drive of the 2.5 m one and 26.7 m in
+every drive of yaw 0, as without the deck; and it lost at most 63 health in
+a drive: 62 and 63 in the two in which the deck struck it as it fell off,
+and 12 or less in the others.
+
+#### Every suite
+
+```text
+> godot --headless --path . -s res://tests/<suite>.gd
+```
+
+Each suite in its own process, one at a time, in this order, on the final
+code. No file was added, so the import was not run again.
+
+| Suite | Exit | Final line of the log | PASS lines | FAIL lines | Time |
+|---|---|---|---|---|---|
+| `test_stage1` | 0 | `stage 1: PASS` | 10 | 0 | 5 s |
+| `test_stage2` | 0 | `stage 2: PASS` | 26 | 0 | 11 s |
+| `test_stage2b` | 0 | `stage 2b: PASS` | 16 | 0 | 8 s |
+| `test_stage2c` | 0 | `stage 2c: PASS` | 26 | 0 | 33 s |
+| `test_stage2d` | 0 | `stage 2d: PASS` | 13 | 0 | 10 s |
+| `test_stage3` | 0 | `stage 3: PASS` | 19 | 0 | 29 s |
+| `test_stage4` | 0 | `stage 4: PASS` | 31 | 0 | 37 s |
+| `test_stage5` | 0 | `stage 5: PASS` | 47 | 0 | 18 s |
+| `test_stage6` | 0 | `stage 6: PASS` | 29 | 0 | 10 s |
+| `check_physics_engine` | 0 | `at: set_param (modules/jolt_physics/joints/jolt_pin_joint_3d.cpp:103)` | 0 | 0 | 1 s |
+| `test_m2_stage1` | 0 | `m2 stage 1: PASS` | 22 | 0 | 6 s |
+| `test_m2_stage2` | 0 | `m2 stage 2: PASS` | 24 | 0 | 13 s |
+| `test_m2_stage3` | 0 | `m2 stage 3: PASS` | 19 | 0 | 4 s |
+| `test_m2_stage3b` | 0 | `m2 stage 3b: PASS` | 20 | 0 | 12 s |
+| `test_m2_stage3c` | 0 | `m2 stage 3c: PASS` | 34 | 0 | 14 s |
+| `test_m2_stage4` | 0 | `m2 stage 4: PASS` | 28 | 0 | 66 s |
+| `test_m2_stage4b` | 0 | `m2 stage 4b: PASS` | 19 | 0 | 7 s |
+| `test_m2_stage5` | 0 | `m2 stage 5: PASS` | 18 | 0 | 20 s |
+| `test_m2_stage6` | 0 | `m2 stage 6: PASS` | 19 | 0 | 42 s |
+| `test_mount_bench` | 0 | `mount bench: PASS` | 16 | 0 | 3 s |
+| `test_debug_hangar_loop` | 0 | `debug hangar loop: PASS` | 30 | 0 | 53 s |
+| `test_debug_hangar_scene` | 0 | `debug hangar scene: PASS` | 32 | 0 | 14 s |
+| `test_m2_stage7_support` | 0 | `m2 stage 7 support: PASS` | 8 | 0 | 85 s |
+
+No log has an `ERROR` line. Two have warnings, both known:
+`check_physics_engine` ends with the pin-joint warning known since M1
+(`physics_engine setting: Jolt Physics` comes before it), and
+`test_debug_hangar_scene` prints the debug hangar's warning twice. That
+warning comes from the hangar's own fallback for a save that does not build,
+which that suite exercises, and it appears on `4da477e` and on `ebd0fa4` the
+same way. On `4da477e` (exit code 0, 32 PASS lines, `debug hangar scene:
+PASS`), lines 26 to 33 and 39 to 42 of its log:
+
+```text
+Debug hangar: editing Vehicle from user://test_debug_hangar_scene_design.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
+PASS  with a save that builds, the workshop and the copy start from it (9 modules)
+WARNING: The debug hangar's save user://test_debug_hangar_scene_design.tres does not build; starting from res://data/robots/vehicle.tres
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] load_design (res://scripts/debug_hangar/debug_hangar.gd:118)
+       [1] _init (res://scripts/debug_hangar/debug_hangar.gd:61)
+       [2] _ready (res://scripts/arena.gd:225)
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
+PASS  with a save naming an unknown module type, the hangar starts from the vehicle
+WARNING: The debug hangar's save user://test_debug_hangar_scene_design.tres does not build; starting from res://data/robots/vehicle.tres
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+```
+
+With `falling_piece.gd`, `building.gd`, `layers.gd` and `arena.gd` as in
+`ebd0fa4` the log has the same two warnings at the same lines, 28 and 41,
+after the same two PASS lines (exit code 0, 32 PASS lines).
+
+#### The other stagings, before and after
+
+The scratch probe of the stagings above (`drive_r1.gd`, the round's copy of
+`drive_var.gd`), once each, the legs' fragments cleared; the tank's health
+is its cubes' total, and "met" counts the frames in which the tank's own
+moves met a falling piece not yet frozen:
+
+| Staging | Without the deck (m) | `4da477e`: m, met, health lost | Final: m, met, health lost | Final: the deck at the end |
+|---|---|---|---|---|
+| dx 0, yaw 1.57 (the capture's) | 22.2 | 22.2, 0, 95 | 22.2, 0, 61 | frozen, its lowest point on the floor |
+| dx 1 | 22.3 | 22.3, 0, 88 | 22.3, 0, 0 | carried, held on the tank's top |
+| dx -1 | 22.2 | 19.9, 2, 122 | 22.2, 0, 3 | frozen, its lowest point on the floor |
+| dx 2.5 | 22.5 | 15.8, 17, 699 | 22.5, 0, 11 | held, tilted, its lowest point 0.05 m up |
+| dx -2.5 | 22.0 | 22.0, 0, 0 | 22.0, 0, 0 | frozen, its lowest point on the floor |
+| yaw 0 | 26.7 | 14.8, 31, 567 | 26.7, 0, 0 | frozen, its lowest point 2.99 m up |
+| yaw pi | 26.7 | 13.3, 0, 1188 | 26.7, 0, 0 | frozen, its lowest point 3.00 m up |
+| dx 1, yaw 0 | 26.7 | 12.1, 44, 1405 | 26.7, 0, 8 | held, its lowest point 0.12 m up |
+| dx -1, yaw pi | 26.7 | 11.8, 1, 1337 | 26.7, 0, 0 | carried, held on the tank's top |
+
+On `4da477e` the tank's moves met the deck or a railing on `PROPS`, slid
+off it, in five stagings (`blocked by falling pieces 17 frames (CatwalkDeck
+L4)` in dx 2.5, `CatwalkRailingNorth2 L4, CatwalkDeck L4` in yaw 0); in yaw
+pi it covered 13.3 m with no such frame, which the probe, counting only the
+tank's slide collisions, does not explain. On the final code its moves met
+no falling piece in any staging, it covered its whole distance in each, and
+it lost at most 61 health. In yaw 0 and yaw pi the deck ended frozen about
+3.0 m up, some 1.4 m on from where it had lain on the tank: in a rerun of
+those two stagings, four times each (`drive_r1b.gd`, which also lists what
+lies within 2 cm of the deck at the end), the tank carried it in five, and
+in three it froze against the front pillars, `PillarFrontLeft` and
+`Bay1GroundPillarFrontRight` within 2 cm of it and no other body under
+it:
+
+```text
+END piece at (-0.06, 3.27, -33.56), rot (0.0, 0.11, -0.01), frozen true, under:  | within 2 cm: PillarFrontLeft(y 2.25, z -32.50), CatwalkRailingSouth3(y 3.93, z -32.96), CatwalkRailingSouth2(y 3.72, z -32.99), CatwalkRailingSouth1(y 3.78, z -32.72), CatwalkRailingSouth0(y 3.83, z -32.71), Bay1GroundPillarFrontRight(y 2.25, z -32.50) | tank at (0.02, 0.0, -8.26)
+```
+
+The deck is 16 m long and the front pillars stand 16 m apart: the wedge
+seen before the round ("Short of the drop", above), there 0.09 and 0.51 m
+lower than on the tank, here about level with it.
+
+#### Benches
+
+```text
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --bench-drive
+```
+
+The driven fight, native, windowed, once, on the final code. The runner
+waited until for 30 s no headless Blender (`-b`, `--background`) and no
+Godot `--bench` or `--editor` process ran, and listed the Blender and Godot
+processes then and after the run: none at either check, so none of the idle
+Blender viewers (PIDs 24084, 5284 and 29016) was open, and no headless
+Blender ran at either. It did not sample during the run. The whole machine's
+CPU load read 57% at the gate and 54% after; the owner's game
+(`DuneSandbox`) was running when checked after the benches.
+
+```text
+driven fight (00:09:20, exit code 0)
+window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s
+frame time ms (12000 frames): mean 5.908 | p50 4.773 | p95 10.071 | max 14.554
+impact effects alive at once, at most: 84 of 120
+projectile update per physics tick ms (4253 ticks): mean 1.092 | p50 1.079 | p95 1.506 | max 2.575
+driven: rams robot 23, piece 1, knocked 0, other 2 | the player's vehicle alive at the end
+enemies: 3 alive at end, the current ones made 31 attacks and fired 31 shots, over 70.9 s measured
+```
+
+| Measure | Fix round 1 | The fix (`4da477e`) | Task 7, its counted runs |
+|---|---|---|---|
+| p95 (ms) | **10.071** | 11.363 | 10.222, 7.154, 10.664 |
+| rams of robots | 23 | 29 | 19, 11, 16 |
+| vehicle at the end | alive | alive | alive in each |
+
+It stays under the 16.7 ms target, within the range of the runs before it.
+One run on a machine loaded by other work cannot show a cost as small as
+the round's; the cost where pieces lie on a robot is measured next.
+
+#### The cost of held pieces
+
+A scratch probe (`held_cost.gd`) stages the tank turned across the deck
+(yaw pi, where the deck and its railings can ride it the whole drive), clears
+the legs' fragments and drives the tank at the player for 5 s, headless, with
+`--fixed-fps 60`, so that each frame runs one physics tick and the time from
+one physics frame to the next is what the frame cost, its physics step and
+scripts included. `--control=1` frees every piece of the catwalk before the
+same drive. Then it times the held deck's own work of a physics frame over
+2000 calls each: its shape query under it, its watch of its supports and its
+check of what is under it.
+
+```text
+> godot --headless --fixed-fps 60 --path . -s held_cost.gd -- --control=<0|1>
+```
+
+Each run behind the same gate, one at a time. Runs 4 and 5 were also
+watched while they ran, a process list every 2 s: no headless Blender and no
+Godot bench or editor in any sample. At the gate of run 3's control the
+listing, taken just after 30 s clear, showed a headless Blender run of other
+work that had started in between; that pair is shown, not counted. The
+whole machine's CPU load read 51 to 100% at the gates, from other work.
+
+```text
+gate, run 1, control 0: 00:11:18 clear for 30 s; Blender/Godot processes now: none; CPU load 71%
+RESULT control=0 drove 26.8 m | 9 catwalk pieces, 5 held at the end | held awake: 5.4 per frame, on ON_ROBOTS: 6.8 per frame | frame to frame ms over 300 frames: mean 3.318 p50 3.336 p95 4.277 max 5.595
+DECK held true, under it 1 bodies, 1 colliders | per call: shape query under it 22.7 us, watch of supports 1.7 us, check of what is under it 0.9 us
+gate, run 1, control 1: 00:13:26 clear for 30 s; Blender/Godot processes now: none; CPU load 60%
+RESULT control=1 drove 26.8 m | 0 catwalk pieces, 0 held at the end | held awake: 0.0 per frame, on ON_ROBOTS: 0.0 per frame | frame to frame ms over 300 frames: mean 3.098 p50 2.957 p95 4.080 max 11.329
+gate, run 2, control 0: 00:14:07 clear for 30 s; Blender/Godot processes now: none; CPU load 72%
+RESULT control=0 drove 26.8 m | 9 catwalk pieces, 0 held at the end | held awake: 2.1 per frame, on ON_ROBOTS: 3.3 per frame | frame to frame ms over 300 frames: mean 3.226 p50 3.154 p95 4.481 max 9.157
+DECK held false, under it 0 bodies, 1 colliders | per call: shape query under it 5.9 us, watch of supports 0.3 us, check of what is under it 0.3 us
+gate, run 2, control 1: 00:14:48 clear for 30 s; Blender/Godot processes now: none; CPU load 69%
+RESULT control=1 drove 26.8 m | 0 catwalk pieces, 0 held at the end | held awake: 0.0 per frame, on ON_ROBOTS: 0.0 per frame | frame to frame ms over 300 frames: mean 3.064 p50 3.051 p95 3.729 max 4.466
+gate, run 3, control 0: 00:15:29 clear for 30 s; Blender/Godot processes now: none; CPU load 51%
+RESULT control=0 drove 26.8 m | 9 catwalk pieces, 5 held at the end | held awake: 5.4 per frame, on ON_ROBOTS: 6.8 per frame | frame to frame ms over 300 frames: mean 3.592 p50 3.325 p95 5.479 max 19.208
+DECK held true, under it 1 bodies, 1 colliders | per call: shape query under it 25.6 us, watch of supports 1.9 us, check of what is under it 0.9 us
+gate, run 3, control 1: 00:16:16 clear for 30 s; Blender/Godot processes now: 34844 blender.exe <its command line: "-b --factory-startup -P <a script of other work> -- <paths under projects/scrap-arena/art and workspace>">; CPU load 72%
+RESULT control=1 drove 26.8 m | 0 catwalk pieces, 0 held at the end | held awake: 0.0 per frame, on ON_ROBOTS: 0.0 per frame | frame to frame ms over 300 frames: mean 3.254 p50 3.177 p95 4.177 max 6.892
+gate, run 4, control 0: 00:20:03 clear for 30 s; Blender/Godot processes now: none; CPU load 74%
+RESULT control=0 drove 26.8 m | 9 catwalk pieces, 0 held at the end | held awake: 2.1 per frame, on ON_ROBOTS: 3.3 per frame | frame to frame ms over 300 frames: mean 3.712 p50 3.415 p95 6.148 max 7.546
+DECK held false, under it 0 bodies, 1 colliders | per call: shape query under it 5.6 us, watch of supports 0.3 us, check of what is under it 0.7 us
+gate, run 4, control 1: 00:20:48 clear for 30 s; Blender/Godot processes now: none; CPU load 79%
+RESULT control=1 drove 26.8 m | 0 catwalk pieces, 0 held at the end | held awake: 0.0 per frame, on ON_ROBOTS: 0.0 per frame | frame to frame ms over 300 frames: mean 3.590 p50 3.171 p95 6.215 max 10.173
+gate, run 5, control 0: 00:21:33 clear for 30 s; Blender/Godot processes now: none; CPU load 100%
+RESULT control=0 drove 26.8 m | 9 catwalk pieces, 0 held at the end | held awake: 2.1 per frame, on ON_ROBOTS: 3.3 per frame | frame to frame ms over 300 frames: mean 4.081 p50 3.790 p95 7.111 max 8.858
+DECK held false, under it 0 bodies, 1 colliders | per call: shape query under it 5.9 us, watch of supports 0.2 us, check of what is under it 0.3 us
+gate, run 5, control 1: 00:22:21 clear for 30 s; Blender/Godot processes now: none; CPU load 87%
+RESULT control=1 drove 26.8 m | 0 catwalk pieces, 0 held at the end | held awake: 0.0 per frame, on ON_ROBOTS: 0.0 per frame | frame to frame ms over 300 frames: mean 2.912 p50 2.713 p95 5.334 max 8.916
+```
+
+| Pair | Held pieces awake per frame | With the pieces: mean, p95 (ms) | Without: mean, p95 (ms) | Difference: mean, p95 (ms) |
+|---|---|---|---|---|
+| 1 | 5.4 (5 held at the end) | 3.318, 4.277 | 3.098, 4.080 | +0.220, +0.197 |
+| 2 | 2.1 (none held at the end) | 3.226, 4.481 | 3.064, 3.729 | +0.162, +0.752 |
+| 3, not counted | 5.4 (5 held at the end) | 3.592, 5.479 | 3.254, 4.177 | +0.338, +1.302 |
+| 4 | 2.1 (none held at the end) | 3.712, 6.148 | 3.590, 6.215 | +0.122, -0.067 |
+| 5 | 2.1 (none held at the end) | 4.081, 7.111 | 2.912, 5.334 | +1.169, +1.777 |
+
+The physics differs between processes here too: in pairs 1 and 3 the deck
+and its railings rode the tank the whole drive (5.4 pieces held and awake
+per frame, 6.8 on `ON_ROBOTS`), in 2, 4 and 5 the deck came off it early
+(2.1 and 3.3). Where they rode it, frames took 0.22 ms more on average in
+the pair counted (0.34 in pair 3). The held deck's own work of a physics
+frame was 22.7 and 25.6 us for its shape query, 1.7 and 1.9 us for the watch
+of its supports and 0.9 us for the check of what is under it; 5.4 pieces at
+about that cost come to some 0.14 ms a frame, the size of the difference.
+Where the deck came off early the differences, 0.12 to 1.17 ms, are no
+larger than the spread of the control alone (2.912 to 3.590 ms on average
+across its runs) on a machine this loaded. Every mean and p95 stays far
+under the 16.7 ms target; the slowest single frames were 19.2 ms in pair
+3's held run and 11.3 ms in pair 1's control.
+
+#### The review's minor items
+
+The ledgered minors stay, except where this round replaced their code:
+
+- **Per-tick allocations.** `_touches_live_robot` (an array from
+  `get_colliding_bodies()` and a lambda each physics frame for each whole
+  piece on `DEBRIS` not held on a robot, one sliding off it included) and
+  `_held_on_robot` (a dictionary each physics frame for each held piece
+  awake) are gone with `_lie_on_robots`. A held piece now builds an array of its supports' ids
+  and a lambda each physics frame (`_supports.keys().any(...)`, the reset of
+  its rest), as its existing `_under.any(...)` beside it does. A whole piece
+  that touched a live robot in the last step and is not yet on `ON_ROBOTS`
+  also runs `_find_under` that frame, with its query's result array, until
+  the piece takes the layer.
+- **The contact cap of 8, `intersect_shape`'s `max_results`, `get_falling`
+  and the duplication in the test**: unchanged. The new checks reuse the
+  suite's helpers (`_staged_tank`, `_deck_on_tank`, `_drive`) rather than
+  adding copies.
+
+#### Open after fix round 1
+
+Closed by this round:
+
+- "Moving loose pieces against a robot still stop it", for whole pieces that
+  have lain on a robot or on a piece lying so: in the nine stagings the
+  tank's own moves met no falling piece. A loose piece that never lay on a
+  robot, as one lying against its side on the floor, still stops it, as
+  loose props do since stage 4.
+- "A piece held on a live robot does not stop shots or the aim": checked by
+  the suite.
+- "Their cost was not measured apart from the benches": measured above.
+- "The dummy's respawn ignores `DEBRIS`", for whole pieces on robots: the
+  respawn's room counts `ON_ROBOTS`. A fragment lying on a robot stays on
+  `FRAGMENTS`, which the respawn does not count, as since stage 4.
+- "One check 1 not explained": defect 4 above.
+
+Still open:
+
+- **The crush rule is two rules** (the speed towards the robot, and no strike
+  on what a held piece is held on), where the review offered either; the
+  owner may want one. A piece released from a robot still strikes it as it
+  falls off.
+- **A piece on `ON_ROBOTS` keeps it until it freezes**: robots drive through
+  it while it slides or lies awake on the floor after leaving the robot,
+  until it comes to rest there and freezes, `REST_SECONDS` at least.
+- **The fragments of what held up a piece can now hold it up on the robot**
+  (defect 5); the rest rules handle it as measured, but a piece lying on a
+  robot and on fragments is a new case.
+- **The deck can wedge between the front pillars**, 16 m apart, as before
+  the round: in yaw 0 and yaw pi the tank drove out from under it and it
+  froze 2.9 to 3.0 m up with the pillars within 2 cm of it and no other
+  body under it, in 3 of 8 drives of a scratch rerun (`drive_r1b.gd`); in the
+  other 5 the tank carried it.
+- **A piece held on salvage stays until the salvage is collected or moves.**
+- **The legs' fragments box in a tank under the catwalk** (Task 7's 0.3 m);
+  the suite clears them for its drives.
+- **Physics differs between processes**: the deck's rest time in check 2
+  read 2.20 to 4.25 s across this round's runs of both codes, and the held
+  cost probe's deck rode the tank the whole drive in two of five pairs.
+- **The probes are scratch code**, outside the repository.

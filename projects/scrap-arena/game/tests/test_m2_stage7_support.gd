@@ -8,13 +8,41 @@ extends SceneTree
 ## legs broken over a siege tank staged beneath it as in the kit-catwalk
 ## capture, comes to rest on the tank; then the tank is moved away, or loses
 ## its core, or drives off, each in a district of its own. A deck dropped on
-## the floor still freezes. Run headless from the game folder:
+## the floor still freezes. Since the fix's first review round: the tank also
+## drives from two stagings where a piece sliding off it once stopped it; a
+## shot and the aim stop on the deck lying on the tank; and nothing lying on
+## a driving tank crushes it. Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_m2_stage7_support.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## How far the tank is moved across the deck, which is 3 m wide, in metres.
 const MOVE_AWAY := 12.0
+## Where the tank stands under the deck: how far it is moved along the deck
+## from its middle, in metres, and its yaw, in radians. This is the
+## kit-catwalk capture's staging, the tank turned along the deck under its
+## middle.
+const CAPTURE_STAGING := Vector2(0.0, PI * 0.5)
+## The stagings of the drive check: the capture's, the tank 2.5 m along the
+## deck, and the tank turned across it. In the last two, before the review
+## round, a piece that slid off the tank as it turned lay against it on the
+## layer pieces fall on, and the tank stood against it: in probe runs it
+## covered 4.8 to 10.2 m of 22.5 from the second and 6.5 or 11.0 m of 26.7
+## from the third in some runs, and nearly all of it in others.
+const DRIVE_STAGINGS: Array[Vector2] = [CAPTURE_STAGING, Vector2(2.5, PI * 0.5), Vector2(0.0, 0.0)]
+## The box a driving tank carries on its top, in metres, and its mass, in
+## kilograms: a fragment, as it is over FallingPiece.SMALL_DEBRIS and so meets
+## robots. Before the review round, carried at the tank's top speed, it
+## struck the tank for min(200 x 5.6 x 0.1, 300) = 112 every
+## FallingPiece.STRIKE_COOLDOWN.
+const RIDER_SIZE := Vector3(1.2, 0.4, 1.2)
+const RIDER_MASS := 200.0
+## How long a fragment dropped on the tank's top may take to come to rest
+## there, in seconds.
+const RIDER_REST_SECONDS := 3.0
+## How far from the deck the shots and the aim start, in metres: level with
+## its middle, on the open side, towards TARGET_SPOT, over the tank's top.
+const SHOT_DISTANCE := 8.0
 ## Once the tank goes or dies, the deck's centre must drop at least DROP
 ## metres within FALL_SECONDS. Resting on the tank, the deck's bottom is
 ## about 3.0 m over the floor; free, it reaches the floor in
@@ -35,9 +63,6 @@ const DRIVE_SHARE := 0.5
 const TARGET_SPOT := Vector3(0.0, 0.05, 30.0)
 ## The longest the catwalk may take to come to rest after its legs break.
 const REST_LIMIT_SECONDS := 10.0
-## How near the tank's top the deck's lowest point must lie for the deck to
-## rest on the tank, in metres.
-const ON_TOP := 0.15
 
 var _failures := 0
 
@@ -49,7 +74,10 @@ func _initialize() -> void:
 func _run() -> void:
 	await _check_the_deck_falls_when_the_tank_is_moved_away()
 	await _check_the_deck_falls_when_the_tank_loses_its_core()
-	await _check_the_deck_does_not_pin_a_driving_tank()
+	for staging in DRIVE_STAGINGS:
+		await _check_the_deck_does_not_pin_a_driving_tank(staging)
+	await _check_shots_and_the_aim_stop_on_the_deck_on_the_tank()
+	await _check_a_fragment_riding_a_tank_does_not_crush_it()
 	await _check_a_deck_on_the_floor_still_freezes()
 	Arena.enemies_enabled = true
 
@@ -121,29 +149,41 @@ func _check_the_deck_falls_when_the_tank_loses_its_core() -> void:
 	await _physics_frames(2)
 
 
-## The tank, given the player as its target, drives for DRIVE_SECONDS: with
-## the legs standing, the deck high over it; then, in a new district, with
-## the deck come to rest on it. With the deck it covers at least DRIVE_SHARE
-## of the distance, and the deck comes off it rather than staying where the
-## tank's top was: its lowest point ends at least DROP lower, or, unfrozen
-## until the tank drove, it comes to rest on static things only. Carried off
-## a little turned, it can wedge between the front pillars as it slides off,
-## its lowest point about 2.6 m up. The legs' fragments are cleared
-## from the floor before it drives, since they box the tank in between them
-## whether the deck lies on it or not (measured before the fix: 0.3 m in 5 s
-## with the deck on it, and 0.3 m with the deck and its railings removed), so
-## only the catwalk's own pieces are about it.
-func _check_the_deck_does_not_pin_a_driving_tank() -> void:
-	var standing := await _staged_tank()
+## The tank, staged at staging (see DRIVE_STAGINGS) and given the player as
+## its target, drives for DRIVE_SECONDS: with the legs standing, the deck
+## high over it; then, in a new district, with the deck come to rest on it.
+## With the deck it covers at least DRIVE_SHARE of the distance, and the deck
+## does not stay where the tank's top was: its lowest point ends at least
+## DROP lower; or, unfrozen until the tank drove, it comes to rest on static
+## things only; or it is carried, still held on the tank at the end and moved
+## along with it at least DRIVE_SHARE of the tank's distance. Carried off a
+## little turned, it can wedge between the front pillars as it slides off, its
+## lowest point about 2.6 m up. The tank's own moves never meet the deck
+## before it freezes, on it, sliding off it or lying against it (frozen, it
+## is static debris, a wall to robots), and the deck deals the tank no damage
+## while it is held on it, as the tank drives, turns under it or drives out
+## from under it. The line also gives what the deck dealt
+## the tank in all, falling off it included, what the tank lost in all, from
+## anything, what the deck dealt in all, to anything, and in how many physics
+## frames the tank's own moves met any piece still falling, such as a railing
+## that slid off the deck before it was found on the tank.
+## The legs' fragments are cleared from the floor before it drives, since
+## they box the tank in between them whether the deck lies on it or not
+## (measured before the fix: 0.3 m in 5 s with the deck on it, and 0.3 m with
+## the deck and its railings removed), so only the catwalk's own pieces are
+## about it.
+func _check_the_deck_does_not_pin_a_driving_tank(staging: Vector2) -> void:
+	var where := "%.1f m along the deck, turned %.2f" % [staging.x, staging.y]
+	var standing := await _staged_tank(staging)
 	if standing.is_empty():
-		_expect(false, "a tank under the deck is not pinned (not staged)")
+		_expect(false, "a tank under the deck, %s, is not pinned (not staged)" % where)
 		return
-	var free_run := await _drive(standing["arena"], standing["tank"])
+	var free_run: Dictionary = await _drive(standing["arena"], standing["tank"], null)
 	(standing["arena"] as Arena).free()
 	await _physics_frames(2)
-	var staged := await _deck_on_tank()
+	var staged := await _deck_on_tank(staging)
 	if staged.is_empty():
-		_expect(false, "a tank with the deck at rest on it is not pinned (not staged)")
+		_expect(false, "a tank with the deck at rest on it, %s, is not pinned (not staged)" % where)
 		return
 	var deck: FallingPiece = staged["deck"]
 	var arena: Arena = staged["arena"]
@@ -151,16 +191,92 @@ func _check_the_deck_does_not_pin_a_driving_tank() -> void:
 	for fragment: FallingPiece in rubble:
 		fragment.free()
 	await _physics_frames(2)
+	var tank: EnemyRobot = staged["tank"]
 	var from := _lowest(deck)
+	var start := deck.global_position
 	var frozen := deck.freeze
-	var pinned_run := await _drive(arena, staged["tank"])
+	var layer := deck.collision_layer
+	var run: Dictionary = await _drive(arena, tank, deck)
 	var down := from - _lowest(deck)
 	var below := PackedStringArray()
 	var rests := _rests_on_static(deck, below)
-	_expect(free_run > 0.0 and pinned_run >= free_run * DRIVE_SHARE and (down >= DROP or not frozen and rests),
-		"the deck rests on the tank (%s), frozen %s, the legs' %d fragments are cleared, and the tank drives at the player for %.0f s: %.1f m, against %.1f m with the legs standing (at least %.0f%%); the deck's lowest point ends %.2f m lower (at least %.1f, or at rest on static things only: %s, on %s)" % [
-			staged["rest"], frozen, rubble.size(), DRIVE_SECONDS, pinned_run, free_run, DRIVE_SHARE * 100.0, down, DROP, rests, ", ".join(below)])
+	var along := Vector2(deck.global_position.x - start.x, deck.global_position.z - start.z).length()
+	var carried: bool = deck.is_held and not deck.freeze and is_instance_valid(tank) and _bodies_under(deck).has(tank) \
+		and along >= run["metres"] * DRIVE_SHARE
+	var share_met: bool = free_run["metres"] > 0.0 and run["metres"] >= free_run["metres"] * DRIVE_SHARE
+	_expect(share_met and (down >= DROP or not frozen and rests or carried) and run["deck_met"] == 0 and run["held_frames"] > 0 \
+			and run["to_tank_held"] == 0.0,
+		"%s: the deck rests on the tank (%s), frozen %s, on layer %d, the legs' %d fragments are cleared, and the tank drives at the player for %.0f s: %.1f m, against %.1f m with the legs standing (at least %.0f%%); the deck's lowest point ends %.2f m lower (at least %.1f), or it is at rest on static things only (%s, on %s), or carried on the tank (%s, %.1f m along with it); the tank's moves meet the deck in %d frames (none); the deck deals the tank %.0f in the %d physics steps it is held on it (none) and %.0f in all; the tank loses %.0f health in all; the deck deals %.0f in all; and the tank's moves meet any piece still falling in %d frames" % [
+			where, staged["rest"], frozen, layer, rubble.size(), DRIVE_SECONDS, run["metres"], free_run["metres"], DRIVE_SHARE * 100.0, down, DROP, rests,
+			", ".join(below), carried, along, run["deck_met"], run["to_tank_held"], run["held_frames"], run["to_tank"], run["loss"], run["dealt"], run["blocked"]])
 	(staged["arena"] as Arena).free()
+	await _physics_frames(2)
+
+
+## With the deck at rest on the tank, a shot of the player's and one of an
+## enemy's, fired level at the middle of the deck's side from SHOT_DISTANCE
+## away, stop on it, and so does the aim's ray: the deck lying on a robot
+## still stops shots, as a loose piece does (see Layers.ON_ROBOTS).
+func _check_shots_and_the_aim_stop_on_the_deck_on_the_tank() -> void:
+	var staged := await _deck_on_tank()
+	if staged.is_empty():
+		_expect(false, "shots and the aim stop on the deck at rest on the tank (not staged)")
+		return
+	var arena: Arena = staged["arena"]
+	var deck: FallingPiece = staged["deck"]
+	var from := deck.global_position + Vector3.BACK * SHOT_DISTANCE
+	var ray := PhysicsRayQueryParameters3D.create(from, deck.global_position + Vector3.FORWARD * SHOT_DISTANCE, Layers.AIMABLE)
+	var aimed: Dictionary = deck.get_world_3d().direct_space_state.intersect_ray(ray)
+	var aim_on := String((aimed["collider"] as Node).name) if not aimed.is_empty() else "nothing"
+	var hits := {}
+	arena.projectiles.hit.connect(func(collider: Object, _at: Vector3, _normal: Vector3, _velocity: Vector3) -> void:
+		hits[hits.size()] = String((collider as Node).name) if collider is Node else "?")
+	for mask: int in [Layers.PLAYER_SHOTS, Layers.ENEMY_SHOTS]:
+		arena.projectiles.spawn(from, Vector3.FORWARD * 70.0, mask, 0.0)
+		await _physics_frames(int(Engine.physics_ticks_per_second * 0.5))
+	var names := PackedStringArray()
+	for key: int in hits:
+		names.append(hits[key])
+	var held_on_tank := deck.is_held and not deck.freeze
+	_expect(held_on_tank and aim_on == String(deck.name) and names.size() == 2 and names[0] == String(deck.name) and names[1] == String(deck.name),
+		"the deck rests on the tank (%s), held %s, on layer %d; fired level at the middle of its side from %.0f m, the player's shot hits %s, the enemy's hits %s, and the aim meets %s (each the deck)" % [
+			staged["rest"], held_on_tank, deck.collision_layer, SHOT_DISTANCE, names[0] if names.size() > 0 else "nothing",
+			names[1] if names.size() > 1 else "nothing", aim_on])
+	arena.free()
+	await _physics_frames(2)
+
+
+## A fragment dropped on the top of the tank, staged under the standing
+## catwalk, comes to rest there, held, and the tank drives at the player for
+## DRIVE_SECONDS: the fragment deals no damage and the tank loses no health,
+## whether it stays on the tank or slides off (see
+## FallingPiece.CRUSH_PER_MASS_SPEED).
+func _check_a_fragment_riding_a_tank_does_not_crush_it() -> void:
+	var staged := await _staged_tank()
+	if staged.is_empty():
+		_expect(false, "a fragment riding a driving tank does not crush it (not staged)")
+		return
+	var arena: Arena = staged["arena"]
+	var tank: EnemyRobot = staged["tank"]
+	var box := BoxMesh.new()
+	box.size = RIDER_SIZE
+	var top := tank.global_position.y + tank.get_bounds().end.y
+	var place := Transform3D(Basis.IDENTITY, Vector3(tank.global_position.x, top + RIDER_SIZE.y, tank.global_position.z))
+	var rider := FallingPiece.spawn_fragment(arena, box, place, RIDER_MASS, Vector3.ZERO, &"test_rider")
+	var ticks := 0
+	while not rider.is_held and ticks < int(RIDER_REST_SECONDS * Engine.physics_ticks_per_second):
+		await physics_frame
+		ticks += 1
+	var held := rider.is_held
+	var dealt := rider.damage_dealt
+	var health := _total_health(tank)
+	var run: Dictionary = await _drive(arena, tank, rider)
+	var after := _total_health(tank) if is_instance_valid(tank) else 0.0
+	_expect(held and is_equal_approx(rider.damage_dealt, dealt) and is_equal_approx(after, health) and run["metres"] > 0.0,
+		"a %.0f kg fragment dropped on the tank's top is held there %s (%.2f s), and the tank drives at the player for %.0f s, %.1f m: the fragment deals %.0f (none), the tank's health goes %.0f to %.0f (unchanged), and the fragment ends %.2f m up, held %s, on layer %d" % [
+			RIDER_MASS, held, float(ticks) / Engine.physics_ticks_per_second, DRIVE_SECONDS, run["metres"], rider.damage_dealt - dealt, health, after,
+			_lowest(rider), rider.is_held, rider.collision_layer])
+	arena.free()
 	await _physics_frames(2)
 
 
@@ -194,9 +310,10 @@ func _check_a_deck_on_the_floor_still_freezes() -> void:
 
 
 ## A district with a siege tank alone, not attacking and with no target,
-## turned along the catwalk's deck and standing under its middle, 30 physics
-## frames on, as the kit-catwalk capture stages it. Empty when it has no tank.
-func _staged_tank() -> Dictionary:
+## standing under the catwalk's deck at staging (see DRIVE_STAGINGS), 30
+## physics frames on; the first staging is the kit-catwalk capture's, the tank
+## turned along the deck under its middle. Empty when it has no tank.
+func _staged_tank(staging := CAPTURE_STAGING) -> Dictionary:
 	Arena.enemies_enabled = true
 	var arena := await _arena()
 	var frames := 0
@@ -213,18 +330,20 @@ func _staged_tank() -> Dictionary:
 	tank.attacks_enabled = false
 	tank.target = null
 	var under := deck.box().get_center()
-	tank.global_transform = Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(under.x, 0.05, under.z))
+	tank.global_transform = Transform3D(Basis(Vector3.UP, staging.y), Vector3(under.x + staging.x, 0.05, under.z))
 	tank.velocity = Vector3.ZERO
 	tank.reset_physics_interpolation()
 	await _physics_frames(30)
 	return {"arena": arena, "tank": tank, "catwalk": catwalk}
 
 
-## The staged tank with the catwalk's legs broken over it and every body of
-## the catwalk at rest, the deck on the tank's top: the arena, the tank, the
-## deck and a line on where the deck rests. Empty when it was not so staged.
-func _deck_on_tank() -> Dictionary:
-	var staged := await _staged_tank()
+## The tank staged at staging with the catwalk's legs broken over it and
+## every body of the catwalk at rest, the deck resting on the tank, which is
+## among the bodies under it (see _bodies_under), level on its top or tilted
+## off it: the arena, the tank, the deck and a line on where the deck rests.
+## Empty when it was not so staged.
+func _deck_on_tank(staging := CAPTURE_STAGING) -> Dictionary:
+	var staged := await _staged_tank(staging)
 	if staged.is_empty():
 		return {}
 	var arena: Arena = staged["arena"]
@@ -235,8 +354,9 @@ func _deck_on_tank() -> Dictionary:
 	var deck := catwalk.get_node_or_null("CatwalkDeck") as FallingPiece
 	var top := tank.global_position.y + tank.get_bounds().end.y
 	var bottom := _lowest(deck) if deck else -1.0
+	var on_tank := deck != null and _bodies_under(deck).has(tank)
 	var rest := "at rest %.2f s after the break, the deck's bottom at %.2f m, the tank's top at %.2f m" % [seconds, bottom, top]
-	if deck == null or seconds > REST_LIMIT_SECONDS or absf(bottom - top) > ON_TOP or not tank.alive:
+	if deck == null or seconds > REST_LIMIT_SECONDS or not on_tank or not tank.alive:
 		print("     not staged: %s, the tank %s" % [rest, "alive" if tank.alive else "destroyed"])
 		arena.free()
 		await _physics_frames(2)
@@ -246,15 +366,70 @@ func _deck_on_tank() -> Dictionary:
 	return staged
 
 
-## Gives the tank the player, waiting at TARGET_SPOT, as its target, and
-## returns how far across the floor it drives in DRIVE_SECONDS.
-func _drive(arena: Arena, tank: EnemyRobot) -> float:
+## Gives the tank the player, waiting at TARGET_SPOT, as its target, lets it
+## drive for DRIVE_SECONDS, and returns how far across the floor it drove
+## ("metres"); the health it lost in all, from anything ("loss"); the damage
+## piece, if any, dealt the tank in all ("to_tank"), and in the physics steps
+## that ran with piece held unfrozen on the tank ("to_tank_held",
+## "held_frames"); what piece
+## dealt in all, to anything ("dealt"); and in how many physics frames the
+## tank's own moves met a falling piece not yet frozen ("blocked"), and piece
+## itself not yet frozen ("deck_met"). A piece's damage is read from the
+## strikes it is about to deal, which the physics step notes before each
+## physics frame begins (see FallingPiece._integrate_forces).
+func _drive(arena: Arena, tank: EnemyRobot, piece: FallingPiece) -> Dictionary:
 	arena.teleport_player(TARGET_SPOT, 0.0)
 	var start := tank.global_position
+	var last := start
+	var first_health := _total_health(tank)
+	var health := first_health
+	var dealt := piece.damage_dealt if piece else 0.0
+	var result := {"metres": 0.0, "loss": 0.0, "to_tank": 0.0, "to_tank_held": 0.0, "held_frames": 0, "dealt": 0.0, "blocked": 0,
+		"deck_met": 0}
+	var key := tank.get_instance_id()
 	tank.target = arena.player
-	await _physics_frames(int(DRIVE_SECONDS * Engine.physics_ticks_per_second))
-	var moved := tank.global_position - start
-	return Vector2(moved.x, moved.z).length()
+	for i in int(DRIVE_SECONDS * Engine.physics_ticks_per_second):
+		await physics_frame
+		# The strikes the physics step just noted, and whether piece was held on
+		# the tank in that step: a piece is released, and notes what it is held
+		# on, in its own physics frame, before the step.
+		var held := piece != null and is_instance_valid(piece) and piece.is_held and not piece.freeze and piece._supports.has(key)
+		if piece != null and is_instance_valid(piece):
+			for hit: Array in piece._pending:
+				if hit[0] == tank:
+					result["to_tank"] += hit[1]
+					if held:
+						result["to_tank_held"] += hit[1]
+		if held:
+			result["held_frames"] += 1
+		if not is_instance_valid(tank):
+			health = 0.0
+			break
+		health = _total_health(tank)
+		last = tank.global_position
+		var met_falling := false
+		var met_piece := false
+		for c in tank.get_slide_collision_count():
+			var body := tank.get_slide_collision(c).get_collider() as FallingPiece
+			if body and not body.is_settled:
+				met_falling = true
+				met_piece = met_piece or body == piece
+		result["blocked"] += int(met_falling)
+		result["deck_met"] += int(met_piece)
+	var moved := last - start
+	result["metres"] = Vector2(moved.x, moved.z).length()
+	result["loss"] = first_health - health
+	if piece and is_instance_valid(piece):
+		result["dealt"] = piece.damage_dealt - dealt
+	return result
+
+
+static func _total_health(robot: RobotBody) -> float:
+	var total := 0.0
+	for module in robot.get_modules():
+		for cube in module.cubes:
+			total += cube.health
+	return total
 
 
 ## How far a body's centre drops below from within seconds, at most.

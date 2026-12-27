@@ -763,7 +763,8 @@ func _has_room(spot: Vector3, room: Vector3) -> bool:
 	query.shape = box
 	query.transform = Transform3D(Basis.IDENTITY, spot + Vector3(0.0, 0.1 + room.y * 0.5, 0.0))
 	# The box starts above the floor, so walls and cover count but the floor does not.
-	query.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
+	# So do pieces lying on robots, which robots' moves pass (see Layers.ON_ROBOTS).
+	query.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.ON_ROBOTS
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
 
 
