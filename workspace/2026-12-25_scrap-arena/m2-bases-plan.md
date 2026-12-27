@@ -249,18 +249,24 @@ Paths below are relative to `projects/scrap-arena/` unless they start with
 a base. `art/shared/base_pipeline.py` builds a base with `BaseBuild`: parts,
 proxies, ports drawn with the vehicle's mount marker, hangers, keep-clear boxes
 and cylinders, a pivot and placements, a type placed more than once being
-modelled once and copied. `finish` claims the cubes, generates face, edge and
-corner skin anchors on the body types (`art/shared/attachments.py`), cuts and
-exports the pieces, counting dropped triangles, and writes the layout and the
-.blend. `art/shared/verify_base.py` measures the saved base again; besides the
-listed checks it finds each face, roof and hanger anchor's seat on a solid
-surface, apart from the ray code. `art/shared/cel_preview.py` renders the four
-views and the overlay in the cel-wasteland look. `modelling.py` gains the
-vehicle's lathe, sweep and arch helpers for the wheeled bases. A cell that is
-no cube of a type is now cut a hair smaller where it meets the type's cubes, so
-a surface on the grid is not cut twice as the vehicle's cut would. The test
-also covers a turned copy, a flipped offset and the five renders, and fails on
-each of the three breaks. The game does not read the new layout keys yet.
+modelled once and copied. `finish` places the core in the design on the core
+cells (the game's 2 x 2 x 2 core type), claims the cubes, generates face, edge
+and corner skin anchors on the body types (`art/shared/attachments.py`: five
+rays a face, one ray of its own for each edge and corner) and leaves out those
+in keep-clear volumes, cuts and exports the pieces, counting dropped
+triangles, and writes the layout and the .blend. `art/shared/verify_base.py`
+measures the saved base again; besides the listed checks it checks the core's
+placement, finds each face, roof and hanger anchor's seat on a solid surface
+and casts the anchors' rays by rules of its own, apart from the ray code.
+`art/shared/cel_preview.py` renders the four views and the overlay in the
+cel-wasteland look. `modelling.py` gains the vehicle's lathe, sweep and arch
+helpers for the wheeled bases. A cell that is no cube of a type is now cut a
+hair smaller where it meets the type's cubes, so a surface on the grid is not
+cut twice as the vehicle's cut would. The test also covers a turned copy, a
+flipped offset, a lamp on a corner, tubes along an edge and across a face off
+its centre, a keep-clear box over a face and the five renders, and fails on
+each of the task's three breaks and the three of its review's fix round. The
+game does not read the new layout keys yet.
 Evidence: `projects/scrap-arena/evidence/m2-bases-1.md`.
 
 ### Task 2: R03, the dune buggy

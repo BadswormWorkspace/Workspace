@@ -9,6 +9,8 @@ one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
   - every glb has exactly one piece per cube;
   - no cube belongs to two types, and the core cells are free, every placement
     of every type counted;
+  - the design places the core once, its cubes (the game's core type) on
+    exactly the core cells;
   - each type's dropped triangles, cut again from its parts, are at most
     MAX_DROPPED of all its triangles cut: those dropped and those in its glb;
   - each port lies within PORT_REACH of a solid part of its own type, with n
@@ -16,6 +18,11 @@ one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
   - each anchor's offset, measured again, is within OFFSET_TOLERANCE, and a
     face, roof or hanger anchor's seat, p + offset * n, lies within as much of
     a solid surface of a body type;
+  - by rules of its own, apart from attachments.py: each of a face or roof
+    anchor's five rays (its centre and FACE_SPREAD each way along the face's
+    axes, from RAY_START out, at most RAY_REACH long) first meets a solid part
+    of a body type facing within MAX_TILT_DEGREES of n, and an edge or corner
+    anchor's own ray, with no limit of length or tilt, first meets one;
   - no port or anchor lies inside a keep-clear volume: neither its p nor the
     point it seats a piece at, p moved out by its offset along its faces;
   - the whole base, drawn, has at most TRIANGLE_BUDGET triangles, the vehicle's
@@ -25,6 +32,7 @@ run_checks() does the work and returns the lines, for the pipeline's test.
 """
 
 import json
+import math
 import struct
 import sys
 from pathlib import Path
@@ -35,14 +43,20 @@ from mathutils import Matrix, Vector
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attachments  # noqa: E402
 from attachments import CELL, SurfaceCaster  # noqa: E402
-from base_pipeline import (SLOTS, Cutter, cut_type, drawn_parts, islands_of, part_objects, place_cell,  # noqa: E402
-                           place_point, read_build, unplace_point)
+from base_pipeline import (SLOTS, Cutter, core_cubes, cut_type, drawn_parts, islands_of, part_objects,  # noqa: E402
+                           place_cell, place_point, read_build, unplace_point)
 
 PORT_REACH = 0.02
 OFFSET_TOLERANCE = 0.01
 MAX_DROPPED = 0.01
 TRIANGLE_BUDGET = 120000
 EPSILON = 1e-6
+# The anchors' ray rules as the brief sets them, kept apart from attachments.py
+# so that a change there shows here.
+RAY_START = 0.30
+RAY_REACH = 0.75
+MAX_TILT_DEGREES = 30.0
+FACE_SPREAD = 0.15
 
 
 def read_glb(path):
@@ -128,6 +142,20 @@ def check_cubes(types, design, core_cells):
     return results
 
 
+def check_core(design, core_cells):
+    """The design must place the core once, its cubes on the core cells."""
+    placed = [entry for entry in design if entry["type"] == "core"]
+    if len(placed) != 1:
+        return [(False, f"core: the design places the core {len(placed)} times, not once")]
+    entry, core = placed[0], {tuple(c) for c in core_cells}
+    cells = {place_cell(entry, cube) for cube in core_cubes()}
+    where = f"placed at {fmt(entry['cell'])} facing {fmt(entry['facing'])}"
+    if cells != core:
+        return [(False, f"core: {where}, it covers {sorted(cells - core)} off the core cells and leaves "
+                        f"{sorted(core - cells)} of them")]
+    return [(True, f"core: {where}, on the core cells")]
+
+
 def check_dropped(types, design, core_cells, glbs):
     owners = placed_cells(types, design)
     core = {tuple(c) for c in core_cells}
@@ -185,10 +213,42 @@ def measured_offset(caster, anchor, origin, body_types):
     return attachments.measure_offset(caster, Vector(anchor["p"]) + Vector(origin) * CELL, anchor["n"], body_types)
 
 
+def ray_meets(caster, point, n, body_types, reach, max_tilt_degrees):
+    """None when a ray from point + n * RAY_START towards -n first meets a solid
+    part of a body type, facing within max_tilt_degrees of n unless that is
+    None; otherwise what the ray meets."""
+    n = Vector(n).normalized()
+    hit = caster.cast(Vector(point) + n * RAY_START, -n, reach)
+    if hit is None:
+        return "nothing"
+    _distance, normal, obj = hit
+    if not obj.get("solid", False) or obj.get("module") not in body_types:
+        return f"{obj.name}, no solid part of a body type"
+    if max_tilt_degrees is not None:
+        tilt = math.degrees(normal.angle(n)) if normal.length > EPSILON else 180.0
+        if tilt > max_tilt_degrees:
+            return f"{obj.name} facing {tilt:.0f} degrees off n"
+    return None
+
+
+def face_ray_points(point, n):
+    """A face anchor's ray points: its p, then FACE_SPREAD from it each way
+    along the two axes across n."""
+    across = [k for k in range(3) if abs(n[k]) < 0.5]
+    points = [Vector(point)]
+    for k in across:
+        for side in (1, -1):
+            moved = Vector(point)
+            moved[k] += side * FACE_SPREAD
+            points.append(moved)
+    return points
+
+
 def check_anchors(types, design, body_types):
-    """Measures every anchor's offset again by the anchors' own rule, and checks
+    """Measures every anchor's offset again by the anchors' own rule; checks
     apart from that rule that a face, roof or hanger anchor's seat, p + offset
-    * n, lies on a solid surface of a body type."""
+    * n, lies on a solid surface of a body type; and casts the rays of face,
+    roof, edge and corner anchors by verify's own rules."""
     origins = {type_id: tuple(entry["origin"]) for type_id, entry in types.items()}
     caster = SurfaceCaster(drawn_parts(list(types), origins, design))
     surfaces = SurfaceCaster([(obj, matrix) for obj, matrix in drawn_parts(list(body_types), origins, design)
@@ -210,18 +270,30 @@ def check_anchors(types, design, body_types):
             if anchor["offset"] is None or abs(measured - anchor["offset"]) > OFFSET_TOLERANCE:
                 problems.append(f"{name} offset {anchor['offset']} measured {measured:.4f}")
                 continue
+            p = Vector(anchor["p"]) + shift
             if anchor["kind"] in ("edge", "corner"):
+                met = ray_meets(caster, p, anchor["n"], body, sys.float_info.max, None)
+                if met:
+                    problems.append(f"{name} ray first meets {met}")
                 continue
-            seat = Vector(anchor["p"]) + shift + Vector(anchor["n"]) * anchor["offset"]
+            seat = p + Vector(anchor["n"]) * anchor["offset"]
             distance = surfaces.distance_to(seat)
             if distance is None or distance > OFFSET_TOLERANCE:
                 where = "far from any" if distance is None else f"{distance:.3f} m from a"
                 problems.append(f"{name} seat {fmt(seat - shift)} is {where} solid surface of a body type")
+                continue
+            if anchor["kind"] in ("face", "roof"):
+                for point in face_ray_points(p, anchor["n"]):
+                    met = ray_meets(caster, point, anchor["n"], body, RAY_REACH, MAX_TILT_DEGREES)
+                    if met:
+                        problems.append(f"{name} ray at {fmt(point - shift)} first meets {met}")
+                        break
         if problems:
             results.append((False, f"{type_id}: anchors off: " + "; ".join(problems)))
         else:
             results.append((True, f"{type_id}: {len(entry['anchors'])} anchor offsets measured again within "
-                                  f"{OFFSET_TOLERANCE:g} m, the face, roof and hanger seats on a solid surface"))
+                                  f"{OFFSET_TOLERANCE:g} m; face, roof and hanger seats on a solid surface; the "
+                                  f"rays of face, roof, edge and corner anchors meet a solid part of a body type"))
     return results
 
 
@@ -281,6 +353,7 @@ def run_checks(layout_path, blend_path):
             glbs[type_id] = read_glb(path)
     results += check_pieces(types, glbs)
     results += check_cubes(types, design, build["core_cells"])
+    results += check_core(design, build["core_cells"])
     results += check_dropped(types, design, build["core_cells"], glbs)
     results += check_ports(types)
     results += check_anchors(types, design, build["body_types"])

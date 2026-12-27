@@ -8,7 +8,10 @@ and placements, then calls finish(), which:
   1. claims the cubes of each module type: the 0.5 m cells its proxies fill by
      at least a threshold, a cell going to the first type in the build order
      that claims it, the core's cells kept free;
-  2. generates the skin anchors on the body types (art/shared/attachments.py);
+  2. generates the skin anchors on the body types (art/shared/attachments.py),
+     leaving out any whose p or seat lies in a keep-clear volume, at any
+     placement; a hanger the base script declares is kept, for verify_base.py
+     to fail if it lies in one;
   3. cuts each type's parts into one piece per cube by a boolean intersection
      with the cube, the cut faces getting the dark "cut" material. Geometry in
      a cell that is no cube of the base joins the nearest cube's piece; geometry
@@ -20,6 +23,11 @@ and placements, then calls finish(), which:
   4. exports each type's pieces, each centred on its cube and named
      cell_x_y_z after the cube's cell in module space, to <models_dir>/<type>.glb;
   5. writes the layout JSON and saves the editable scene to the .blend.
+
+The core is the game's own module type (game/data/modules/core.tres, 2 x 2 x
+2 cubes). The core cells given to finish must be its cubes where it is placed:
+finish adds its placement to the design, on the lowest core cell facing -z,
+as the vehicle's layout has it, unless the base script placed it already.
 
 Everything a base script gives BaseBuild is in the base's design space, the
 space its parts are modelled in: Godot's axes, x right, y up, -z forward, in
@@ -43,6 +51,7 @@ and cel_preview.py read.
 import json
 import math
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -85,6 +94,8 @@ BUILD_TEXT = "base_build.json"
 TO_BLENDER = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 # How many decimals the layout keeps.
 DECIMALS = 6
+# The game's core module type, whose cubes the core cells must be.
+CORE_TYPE = Path(__file__).resolve().parents[2] / "game" / "data" / "modules" / "core.tres"
 
 
 # --- Placements ----------------------------------------------------------------
@@ -450,6 +461,26 @@ def anchor_id(anchor):
     return f"{anchor['kind']}_{'_'.join(str(c) for c in anchor['cell'])}_{names}"
 
 
+def core_cubes(path=CORE_TYPE):
+    """The core's cubes in its module space, read from the game's core type."""
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if line.startswith("cubes = "):
+            return [tuple(int(v) for v in found)
+                    for found in re.findall(r"Vector3i\((-?\d+), (-?\d+), (-?\d+)\)", line)]
+    raise ValueError(f"{path} lists no cubes")
+
+
+def inside_keep_clear(volume, point):
+    """True when a point lies in a keep-clear volume, both in the volume's
+    type's module space."""
+    d = Vector(point) - Vector(volume["center"])
+    if volume["shape"] == "box":
+        return all(abs(d[i]) <= volume["size"][i] / 2 for i in range(3))
+    axis = Vector(volume["axis"]).normalized()
+    along = d.dot(axis)
+    return abs(along) <= volume["half_length"] and (d - axis * along).length <= volume["radius"]
+
+
 def read_build(blend_text=BUILD_TEXT):
     """The build data a saved .blend holds, or None."""
     text = bpy.data.texts.get(blend_text)
@@ -577,6 +608,7 @@ class BaseBuild:
         "dropped_triangles"}}."""
         self._check_types(build_order, body_types)
         core = sorted({tuple(c) for c in core_cells})
+        self._place_core(core)
 
         # 1. Cubes: the first type to claim a cell keeps it, for each of its
         # placements.
@@ -600,9 +632,16 @@ class BaseBuild:
         body = set(body_types)
         occupied = set(claimed)
         anchors = {type_id: [] for type_id in build_order}
+        volumes = self._placed_volumes(origins)
         for type_id in body_types:
             faces = attachments.generate_face_anchors(cubes[type_id], occupied, caster, body)
-            anchors[type_id] = faces + attachments.generate_edge_anchors(faces)
+            generated = faces + attachments.generate_edge_anchors(faces, caster, body)
+            blocked = [self._in_keep_clear(type_id, a, origins[type_id], volumes) for a in generated]
+            left_out = [anchor_id({**a, "cell": [a["cell"][i] - origins[type_id][i] for i in range(3)]})
+                        for a, inside in zip(generated, blocked) if inside]
+            if left_out:
+                print(f"{type_id}: anchors left out in keep-clear volumes: {', '.join(left_out)}")
+            anchors[type_id] = [a for a, inside in zip(generated, blocked) if not inside]
         for hanger in self.hangers:
             offset = attachments.measure_offset(caster, hanger["p"], hanger["n"], body)
             if offset is None:
@@ -645,6 +684,46 @@ class BaseBuild:
         print(f"wrote {self.layout_path}")
         self._save_blend(layout, body_types, core)
         return report
+
+    def _place_core(self, core):
+        """Adds the core's placement to the design, on the lowest core cell facing
+        -z, unless the base script placed it, and checks that it covers exactly
+        the core cells."""
+        if not core:
+            raise ValueError("a base needs its core cells")
+        placed = [entry for entry in self.design if entry["type"] == "core"]
+        if len(placed) > 1:
+            raise ValueError(f"the core is placed {len(placed)} times: {placed}")
+        if placed:
+            entry = placed[0]
+        else:
+            entry = {"type": "core", "cell": [min(c[i] for c in core) for i in range(3)], "facing": list(FORWARD)}
+            self.design.append(entry)
+        cells = sorted(place_cell(entry, cube) for cube in core_cubes())
+        if cells != core:
+            raise ValueError(f"the core placed at {entry['cell']} facing {entry['facing']} covers {cells}, "
+                             f"not the core cells {core}")
+
+    def _placed_volumes(self, origins):
+        """Every keep-clear volume in its type's module space, with each of the
+        type's placements, as (volume, placement)."""
+        placed = []
+        for volume in self.keep_clear:
+            shift = Vector(origins[volume["module"]]) * CELL
+            local = {**volume, "center": volume["center"] - shift}
+            placed.extend((local, entry) for entry in self.design if entry["type"] == volume["module"])
+        return placed
+
+    def _in_keep_clear(self, type_id, anchor, origin, volumes):
+        """True when a generated anchor's p or seat, at any placement of its
+        type, lies in a keep-clear volume at any placement of that volume's."""
+        p = Vector(anchor["p"]) - Vector(origin) * CELL
+        seat = p + sum((Vector(f) for f in anchor["faces"]), Vector()) * anchor["offset"]
+        for entry in (e for e in self.design if e["type"] == type_id):
+            for point in (place_point(entry, p), place_point(entry, seat)):
+                if any(inside_keep_clear(volume, unplace_point(owner, point)) for volume, owner in volumes):
+                    return True
+        return False
 
     def _check_types(self, build_order, body_types):
         known = set(build_order)

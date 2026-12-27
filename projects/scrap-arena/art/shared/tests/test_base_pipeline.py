@@ -11,12 +11,16 @@ renders it with cel_preview, prints one PASS or FAIL line per check, then
 
 The fixture, in design space (x right, y up, -z forward, cells of 0.5 m):
   - box, the body type: a 2 x 1 x 1 m block on cells (0..3, 0..1, 0..1). Its
-    front (-z) panel is inset by 0.10 m inside a frame. A tube (solid=False)
-    stands in front of its right face's lower front cell. It has a port on its
-    top and a hanger on its right face.
+    front (-z) panel is inset by 0.10 m inside a frame. Things that are not
+    solid (solid=False) stand in front of it: a tube before its right face's
+    lower front cell, a lamp on its upper back left corner, a tube along its
+    lower back edge and a tube across one back face, off the face's centre. It
+    has a port on its top, a hanger on its right face, a wheel's keep-clear
+    cylinder and a keep-clear box over one back face's centre.
   - lump: a block on cell (1, 2, 1) whose foot reaches down into box's cube
     (1, 1, 1), with a lamp on top. Its proxy also covers (2, 1, 1), which box
-    claims first, and the core cell (2, 2, 1), which stays free.
+    claims first, and the core's lowest cell (2, 2, 1). The core, the game's
+    2 x 2 x 2 module, sits on cells (2..3, 2..3, 1..2), on box's top.
   - peg: a block on cell (-2, 0, 0) with a plate in front of box's left face,
     placed a second time turned around on cell (5, 0, 1), where the copy's
     plate stands in front of box's right face.
@@ -39,15 +43,27 @@ BACKWARD = (0, 0, 1)
 DIRECTIONS = ((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1))
 BOX_CELLS = {(x, y, z) for x in range(4) for y in range(2) for z in range(2)}
 LUMP_CELL = (1, 2, 1)
+# The core's cells: the game's core module type, 2 x 2 x 2 cubes, placed on
+# its lowest cell CORE_CELL facing -z.
 CORE_CELL = (2, 2, 1)
+CORE_CELLS = {(x, y, z) for x in (2, 3) for y in (2, 3) for z in (1, 2)}
 PEG_CELL = (-2, 0, 0)
 PEG_COPY_CELL = (5, 0, 1)
 PORT = {"cell": (1, 1, 0), "p": (0.75, 1.0, 0.25), "n": (0, 1, 0), "u": (0, 0, -1)}
 HANGER = {"cell": (3, 1, 1), "p": (2.0, 0.75, 0.75), "n": (1, 0, 0), "u": (0, 1, 0)}
-# Faces of box that are open but whose ray first meets something that is not
-# box's solid surface: the tube, the port's marker, peg's plate and the plate
-# of peg's turned copy.
-BLOCKED_FACES = {((3, 0, 0), (1, 0, 0)), ((1, 1, 0), (0, 1, 0)), ((0, 0, 0), (-1, 0, 0)), ((3, 0, 1), (1, 0, 0))}
+# Faces of box that are open but one of whose rays first meets something that
+# is not box's solid surface: the tube, the port's marker, peg's plate, the
+# plate of peg's turned copy and the tube across a back face off its centre.
+BLOCKED_FACES = {((3, 0, 0), (1, 0, 0)), ((1, 1, 0), (0, 1, 0)), ((0, 0, 0), (-1, 0, 0)), ((3, 0, 1), (1, 0, 0)),
+                 ((2, 1, 1), (0, 0, 1))}
+OFF_CENTRE_FACE = ((2, 1, 1), (0, 0, 1))
+# The edges along box's lower back edge, under the tube along it, and the
+# corner under the lamp.
+BLOCKED_EDGES = {((x, 0, 1), frozenset({(0, -1, 0), (0, 0, 1)})) for x in range(4)}
+LAMP_CORNER = ((0, 1, 1), frozenset({(-1, 0, 0), (0, 1, 0), (0, 0, 1)}))
+# The face whose centre lies in box's keep-clear box: anchored by its rays, but
+# left out because a piece there would be in a moving part's way.
+KEEP_CLEAR_FACE = ((1, 1, 1), (0, 0, 1))
 VIEWS = ("front", "side", "top", "three_quarter", "overlay")
 
 
@@ -76,17 +92,24 @@ def build_fixture(scratch):
                       scratch / "fixture.blend")
     # box: a body inset at the front, inside a frame of four bars.
     build.part("box", "body", bm_box((0.0, 0.0, 0.10), (2.0, 1.0, 1.0)), "paint", bevel=0.02)
-    frame = bm_box((0.0, 0.0, 0.0), (2.0, 0.05, 0.10))
-    bm_box((0.0, 0.95, 0.0), (2.0, 1.0, 0.10), bm=frame)
-    bm_box((0.0, 0.0, 0.0), (0.05, 1.0, 0.10), bm=frame)
-    bm_box((1.95, 0.0, 0.0), (2.0, 1.0, 0.10), bm=frame)
+    # The bars reach 0.02 m into the body, so no face ray grazes their edges.
+    frame = bm_box((0.0, 0.0, 0.0), (2.0, 0.05, 0.12))
+    bm_box((0.0, 0.95, 0.0), (2.0, 1.0, 0.12), bm=frame)
+    bm_box((0.0, 0.0, 0.0), (0.05, 1.0, 0.12), bm=frame)
+    bm_box((1.95, 0.0, 0.0), (2.0, 1.0, 0.12), bm=frame)
     build.part("box", "frame", frame, "panel")
     build.part("box", "pipe", bm_tube(bmesh.new(), (2.12, 0.05, 0.25), (2.12, 0.45, 0.25), 0.05), "steel",
+               solid=False)
+    build.part("box", "corner_lamp", bm_box((-0.04, 0.96, 0.96), (0.04, 1.04, 1.04)), "lamp", solid=False)
+    build.part("box", "edge_pipe", bm_tube(bmesh.new(), (0.10, 0.0, 1.0), (1.90, 0.0, 1.0), 0.03), "steel",
+               solid=False)
+    build.part("box", "face_pipe", bm_tube(bmesh.new(), (1.40, 0.55, 1.05), (1.40, 0.95, 1.05), 0.03), "steel",
                solid=False)
     build.proxy("box", bm_box((0.0, 0.0, 0.0), (2.0, 1.0, 1.0)))
     build.port("box", "top", PORT["cell"], PORT["p"], PORT["n"], PORT["u"])
     build.hanger("box", "skirt", HANGER["cell"], HANGER["p"], HANGER["n"], HANGER["u"])
     build.keep_clear_cylinder("box", "wheel", (2.6, 0.4, 0.5), (1, 0, 0), 0.35, 0.15)
+    build.keep_clear_box("box", "hatch", (0.75, 0.75, 1.0), (0.1, 0.1, 0.1))
     # lump: a block on box, its foot inside box's cube (1, 1, 1).
     build.part("lump", "block", bm_box((0.55, 0.80, 0.55), (0.95, 1.45, 0.95)), "accent")
     build.part("lump", "lamp", bm_box((0.70, 1.45, 0.70), (0.80, 1.49, 0.80)), "lamp", solid=False)
@@ -101,7 +124,7 @@ def build_fixture(scratch):
     build.place("lump", LUMP_CELL, FORWARD, mount=(1, 1, 1))
     build.place("peg", PEG_CELL, FORWARD)
     build.place("peg", PEG_COPY_CELL, BACKWARD)
-    return build.finish(["box", "lump", "peg"], ["box"], [CORE_CELL], {})
+    return build.finish(["box", "lump", "peg"], ["box"], sorted(CORE_CELLS), {})
 
 
 def design_cells(entry):
@@ -160,7 +183,10 @@ def check_layout(checks, layout, report):
     for placement in layout["design"]:
         if placement["type"] in types:
             placed |= placed_cells(types[placement["type"]], placement)
-    checks.check("the core cell stays free", CORE_CELL not in placed and PEG_COPY_CELL in placed)
+    checks.check("the core cells stay free", not CORE_CELLS & placed and PEG_COPY_CELL in placed)
+    cores = [e for e in layout["design"] if e["type"] == "core"]
+    checks.check("the design places the core once, on its lowest cell, facing -z",
+                 cores == [{"type": "core", "cell": list(CORE_CELL), "facing": list(FORWARD)}], f"{cores}")
     checks.check("peg is modelled once and placed twice, the copy turned around",
                  design_cells(peg) == {PEG_CELL}
                  and [e["facing"] for e in layout["design"] if e["type"] == "peg"] == [list(FORWARD), list(BACKWARD)])
@@ -173,26 +199,47 @@ def check_layout(checks, layout, report):
     keys = {(cell, normals[0]) for cell, normals in map(face_key, faces)}
     checks.check("the face behind the tube has no anchor", ((3, 0, 0), (1, 0, 0)) not in keys)
     checks.check("the face behind the turned copy's plate has no anchor", ((3, 0, 1), (1, 0, 0)) not in keys)
-    occupied = BOX_CELLS | {LUMP_CELL, CORE_CELL, PEG_CELL, PEG_COPY_CELL}
+    occupied = BOX_CELLS | {LUMP_CELL, PEG_CELL, PEG_COPY_CELL} | CORE_CELLS
     open_faces = {(cell, n) for cell in BOX_CELLS for n in DIRECTIONS if add(cell, n) not in occupied}
-    expected = open_faces - BLOCKED_FACES
+    # The faces whose rays all meet box's surface, and those of them anchored.
+    surfaced = open_faces - BLOCKED_FACES
+    expected = surfaced - {KEEP_CLEAR_FACE}
     roofs_right = all((a["kind"] == "roof") == (face_key(a)[1] == ((0, 1, 0),)) for a in faces)
-    checks.check("box has face anchors on its open faces but those behind the tube, the plates and the port's marker",
+    checks.check("box has face anchors on its open faces but those behind the tube, the plates, the port's marker "
+                 "and the off-centre tube, and the one in the keep-clear box",
                  keys == expected and len(faces) == len(keys) and roofs_right,
                  f"missing {sorted(expected - keys)}, extra {sorted(keys - expected)}")
+    checks.check("the tube across a back face off its centre takes that face's anchor and leaves its neighbours'",
+                 OFF_CENTRE_FACE in open_faces and OFF_CENTRE_FACE not in keys
+                 and {((3, 1, 1), (0, 0, 1)), ((2, 0, 1), (0, 0, 1))} <= keys)
+    checks.check("the face whose centre lies in box's keep-clear box has no anchor",
+                 KEEP_CLEAR_FACE in open_faces and KEEP_CLEAR_FACE not in keys)
     other = [a for t in ("lump", "peg") for a in types[t]["anchors"]]
     checks.check("no anchors on lump and peg, which are no body types", not other)
 
-    edges_expected, corners_expected = expected_spanning(expected)
+    edges_expected, corners_expected = expected_spanning(surfaced)
+    edges_expected -= BLOCKED_EDGES
+    corners_expected -= {LAMP_CORNER}
     edges = anchors_of(layout, "box", ("edge",))
     corners = anchors_of(layout, "box", ("corner",))
     edge_keys = {(cell, frozenset(normals)) for cell, normals in map(face_key, edges)}
     corner_keys = {(cell, frozenset(normals)) for cell, normals in map(face_key, corners)}
-    checks.check("every convex edge of box between two anchored faces has an edge anchor with two faces",
+    lamp_faces = {(LAMP_CORNER[0], n) for n in LAMP_CORNER[1]}
+    lamp_edges = {(LAMP_CORNER[0], frozenset(pair)) for pair in
+                  [(a, b) for a in LAMP_CORNER[1] for b in LAMP_CORNER[1] if a < b]}
+    checks.check("the lamp on box's corner takes that corner's anchor and leaves its faces' and edges'",
+                 LAMP_CORNER not in corner_keys and lamp_faces <= keys and lamp_edges <= edge_keys)
+    under_tube = {((x, 0, 1), n) for x in range(4) for n in ((0, -1, 0), (0, 0, 1))}
+    tube_corner = ((0, 0, 1), frozenset({(-1, 0, 0), (0, -1, 0), (0, 0, 1)}))
+    checks.check("the tube along box's lower back edge takes the edge anchors along it and leaves the faces and "
+                 "the corner beside them",
+                 not BLOCKED_EDGES & edge_keys and under_tube <= keys and tube_corner in corner_keys)
+    checks.check("every convex edge of box between two anchored faces has an edge anchor with two faces, "
+                 "but those under the tube",
                  edge_keys == edges_expected and len(edges) == len(edge_keys)
                  and all(len(a["faces"]) == 2 for a in edges),
                  f"missing {len(edges_expected - edge_keys)}, extra {len(edge_keys - edges_expected)}")
-    checks.check("every corner of box with three anchored faces has a corner anchor",
+    checks.check("every corner of box with three anchored faces has a corner anchor, but the one under the lamp",
                  corner_keys == corners_expected and corners_expected and len(corners) == len(corner_keys),
                  f"missing {sorted(corners_expected - corner_keys)}, extra {sorted(corner_keys - corners_expected)}")
     offsets = {face_key(a)[0] + face_key(a)[1]: a["offset"] for a in faces}
@@ -310,6 +357,47 @@ def check_verify(checks, layout, scratch):
     checks.check("verify fails an inset anchor whose offset has the wrong sign",
                  len(new) == 1 and new[0].startswith("FAIL box: anchors off:") and "face_1_0_0_-z offset" in new[0],
                  f"{new}")
+
+    checks.check("verify passes the core placed on the core cells",
+                 any(line.startswith("PASS core:") for line in base), f"{[l for l in base if 'core' in l]}")
+
+    def move_core(changed):
+        cores = [e for e in changed["design"] if e["type"] == "core"]
+        if cores:
+            cores[0]["cell"] = [2, 2, 0]
+        else:
+            changed["design"].append({"type": "core", "cell": [2, 2, 0], "facing": list(FORWARD)})
+
+    new = variant("core_moved", move_core)
+    checks.check("verify fails a core placed off the core cells",
+                 len(new) == 1 and new[0].startswith("FAIL core:"), f"{new}")
+
+    def offset_of(changed, cell, n):
+        return next(a["offset"] for a in changed["types"]["box"]["anchors"]
+                    if a["kind"] in ("face", "roof") and a["cell"] == list(cell) and a["n"] == list(n))
+
+    def anchor_under_lamp(changed):
+        cell, normals = LAMP_CORNER[0], sorted(LAMP_CORNER[1], reverse=True)
+        root3, root6 = math.sqrt(3.0), math.sqrt(6.0)
+        changed["types"]["box"]["anchors"].append(
+            {"id": "corner_0_1_1_-x+y+z", "kind": "corner", "cell": list(cell), "faces": [list(n) for n in normals],
+             "offset": max(offset_of(changed, cell, n) for n in normals), "p": [0.0, 1.0, 1.0],
+             "n": [-1 / root3, 1 / root3, 1 / root3], "u": [1 / root6, 2 / root6, -1 / root6]})
+
+    new = variant("anchor_under_lamp", anchor_under_lamp)
+    checks.check("verify fails a corner anchor whose ray first meets the lamp",
+                 len(new) == 1 and new[0].startswith("FAIL box: anchors off:") and "corner_0_1_1_-x+y+z ray" in new[0]
+                 and "first meets" in new[0], f"{new}")
+
+    def anchor_behind_tube(changed):
+        changed["types"]["box"]["anchors"].append(
+            {"id": "face_2_1_1_+z", "kind": "face", "cell": [2, 1, 1], "faces": [[0, 0, 1]], "offset": 0.0,
+             "p": [1.25, 0.75, 1.0], "n": [0, 0, 1], "u": [0, 1, 0]})
+
+    new = variant("anchor_behind_tube", anchor_behind_tube)
+    checks.check("verify fails a face anchor one of whose rays first meets the off-centre tube",
+                 len(new) == 1 and new[0].startswith("FAIL box: anchors off:") and "face_2_1_1_+z ray at" in new[0]
+                 and "first meets" in new[0], f"{new}")
 
     def wheel_on_hanger(changed):
         wheel = next(v for v in changed["types"]["box"]["keep_clear"] if v["id"] == "wheel")
