@@ -169,6 +169,8 @@ the task named.
 
 ### Task 3: Robot controls
 
+**Result:** `RobotControls` and `PlayerRobot.controls` are in (set, the robot takes its move, fire, aim point, aiming and view yaw from the controls and reads neither `Input` nor `camera_rig`, on wheels, tracks and legs; null, nothing changes), and `tests/test_debug_hangar_controls.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-3.md`).
+
 **Files:**
 - Create: `scripts/robots/robot_controls.gd`
 - Modify: `scripts/player_robot.gd` (`_physics_process`)

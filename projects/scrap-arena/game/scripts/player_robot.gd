@@ -25,6 +25,10 @@ const DESIGN_PATH := "res://data/robots/vehicle.tres"
 @export var turn_rate := 8.0
 
 var camera_rig: CameraRig
+## What drives it in place of the player. Null, it reads the player's keys and
+## its camera rig. Set, it moves, aims and fires by these alone: it ignores
+## Input and the camera rig, and its own heading is its view.
+var controls: RobotControls
 ## How it drives on wheels: its speed, its slide and its steering. The arena
 ## and the checks set its speeds to stage it.
 var car := CarHandling.new()
@@ -48,19 +52,19 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	_let_go_of_settled()
-	var input := Input.get_vector(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT,
-		InputActions.MOVE_FORWARD, InputActions.MOVE_BACK)
-	var view_yaw := camera_rig.yaw if camera_rig else rotation.y
+	var input := controls.move if controls else Input.get_vector(InputActions.MOVE_LEFT,
+		InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACK)
+	var view_yaw := camera_rig.yaw if camera_rig and controls == null else rotation.y
 	if get_handling() == ModuleType.Handling.TRACKS:
 		_drive_tracks(input, delta)
 	elif get_handling() == ModuleType.Handling.CAR:
 		_drive_car(input, delta)
 	else:
 		_drive_free(input, view_yaw, delta)
-	if alive and camera_rig and camera_rig.is_aim_active():
+	if alive and _is_aiming():
 		var point := _aim_point()
 		aim_joints_at(point, delta)
-		if Input.is_action_pressed(InputActions.FIRE):
+		if _is_firing():
 			fire_weapons_at(point, Layers.PLAYER_SHOTS)
 
 
@@ -274,6 +278,23 @@ func get_status_text() -> String:
 		states.get(RobotModule.State.WORKING, 0), states.get(RobotModule.State.DAMAGED, 0)]
 
 
+## Whether the robot aims: the controls say so, or the player's aim input counts.
+func _is_aiming() -> bool:
+	if controls:
+		return controls.aiming
+	return camera_rig != null and camera_rig.is_aim_active()
+
+
+## Whether the robot fires, once it aims: the controls say so, or FIRE is held.
+func _is_firing() -> bool:
+	if controls:
+		return controls.fire
+	return Input.is_action_pressed(InputActions.FIRE)
+
+
+## The world point it aims at: the controls', or where the camera rig looks.
 func _aim_point() -> Vector3:
+	if controls:
+		return controls.aim_point
 	var exclude: Array[RID] = [get_rid()]
 	return camera_rig.get_aim_point(exclude)
