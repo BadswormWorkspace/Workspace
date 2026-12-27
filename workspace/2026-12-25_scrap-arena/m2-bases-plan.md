@@ -211,7 +211,7 @@ Paths below are relative to `projects/scrap-arena/` unless they start with
   - With `overlay`, it also draws ports (orange), anchors (cyan) and
     keep-clear volumes (red wire) on a fifth view.
 
-- [ ] **Step 1: Write `art/shared/tests/test_base_pipeline.py`.** It builds a
+- [x] **Step 1: Write `art/shared/tests/test_base_pipeline.py`.** It builds a
   fixture with `BaseBuild` into a scratch folder outside the repository: a
   2 x 1 x 1 m body type `box` with one face's panel inset by 0.10 m, a
   `solid=False` tube in front of another face, and a second type `lump` that
@@ -231,21 +231,37 @@ Paths below are relative to `projects/scrap-arena/` unless they start with
     - fails a port with normal (0.7, 0, 0.7);
     - fails a hanger inside a `keep_clear_cylinder`;
   - the layout JSON has every key listed in the Interfaces.
-- [ ] **Step 2:** run
+- [x] **Step 2:** run
   `"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P ../art/shared/tests/test_base_pipeline.py`
   from `game/`. Expected: it fails with a missing module.
-- [ ] **Step 3:** implement the four shared modules.
-- [ ] **Step 4:** run the test again. Expected: one `PASS` line per check,
+- [x] **Step 3:** implement the four shared modules.
+- [x] **Step 4:** run the test again. Expected: one `PASS` line per check,
   `base pipeline: PASS` and exit 0. Then deliberately break the code three
   ways and confirm the test fails each time:
   - the solid filter;
   - the offset sign;
   - the keep-clear check.
-- [ ] **Step 5:** write `evidence/m2-bases-1.md` (commands, raw output, the
+- [x] **Step 5:** write `evidence/m2-bases-1.md` (commands, raw output, the
   breaks) and commit: "Add the shared Scrap Arena base pipeline with ports,
   skin anchors and checks (M2 bases 1)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-27, by agent checks only; the owner has not seen
+a base. `art/shared/base_pipeline.py` builds a base with `BaseBuild`: parts,
+proxies, ports drawn with the vehicle's mount marker, hangers, keep-clear boxes
+and cylinders, a pivot and placements, a type placed more than once being
+modelled once and copied. `finish` claims the cubes, generates face, edge and
+corner skin anchors on the body types (`art/shared/attachments.py`), cuts and
+exports the pieces, counting dropped triangles, and writes the layout and the
+.blend. `art/shared/verify_base.py` measures the saved base again; besides the
+listed checks it finds each face, roof and hanger anchor's seat on a solid
+surface, apart from the ray code. `art/shared/cel_preview.py` renders the four
+views and the overlay in the cel-wasteland look. `modelling.py` gains the
+vehicle's lathe, sweep and arch helpers for the wheeled bases. A cell that is
+no cube of a type is now cut a hair smaller where it meets the type's cubes, so
+a surface on the grid is not cut twice as the vehicle's cut would. The test
+also covers a turned copy, a flipped offset and the five renders, and fails on
+each of the three breaks. The game does not read the new layout keys yet.
+Evidence: `projects/scrap-arena/evidence/m2-bases-1.md`.
 
 ### Task 2: R03, the dune buggy
 

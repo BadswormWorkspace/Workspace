@@ -1,9 +1,10 @@
 """Shapes, materials and scene helpers shared by the Scrap Arena Blender scripts.
 
-The building kit (art/kit/build_kit.py) imports them. The tank and the vehicle
-scripts (art/tank/build_tank.py, art/vehicle/build_vehicle.py) still carry
-their own copies of the same helpers, which this module was taken from; they
-can import it the next time they change.
+The building kit (art/kit/build_kit.py) and the base pipeline
+(art/shared/base_pipeline.py) import them. The tank and the vehicle scripts
+(art/tank/build_tank.py, art/vehicle/build_vehicle.py) still carry their own
+copies of the same helpers, which this module was taken from; they can import
+it the next time they change.
 
 Coordinates are Godot's: x right, y up, -z forward, in metres. Blender is z
 up and -y forward, so b() turns a Godot point into a Blender one.
@@ -133,6 +134,51 @@ def bm_prism(points, axis, start, end, top_points=None, bm=None):
         faces.append(bm.faces.new([low[i], low[j], high[j], high[i]]))
     bmesh.ops.recalc_face_normals(bm, faces=faces)
     return bm
+
+
+def bm_lathe(bm, center, profile, segments, out=-1.0, smooth=True):
+    """A closed surface turned round an axis along x through a Godot point,
+    from a closed profile of (radius, offset) points; the offset runs along
+    x, positive towards `out`."""
+    rings = []
+    for k in range(segments):
+        t = 2 * math.pi * k / segments
+        rings.append([bm.verts.new(b(center[0] + out * d, center[1] + r * math.cos(t), center[2] + r * math.sin(t)))
+                      for r, d in profile])
+    faces = []
+    for k in range(segments):
+        a, c = rings[k], rings[(k + 1) % segments]
+        for i in range(len(profile)):
+            j = (i + 1) % len(profile)
+            face = bm.faces.new([a[i], a[j], c[j], c[i]])
+            face.smooth = smooth
+            faces.append(face)
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    return bm
+
+
+def bm_sweep(bm, stations):
+    """A closed bar through stations, each a loop of Godot points with the same
+    count, capped at both ends."""
+    loops = [[bm.verts.new(b(*p)) for p in station] for station in stations]
+    faces = [bm.faces.new(loops[0]), bm.faces.new(list(reversed(loops[-1])))]
+    for a, c in zip(loops, loops[1:]):
+        for i in range(len(a)):
+            j = (i + 1) % len(a)
+            faces.append(bm.faces.new([a[i], a[j], c[j], c[i]]))
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    return bm
+
+
+def arch_points(cz, cy, radius, bottom, count=14):
+    """Points (z, y) round a wheel arch, from the back of the opening at a
+    height over the top to its front, centred on (cz, cy)."""
+    start = math.asin(max(-1.0, min(1.0, (bottom - cy) / radius)))
+    points = []
+    for i in range(count + 1):
+        t = start + (math.pi - 2 * start) * i / count
+        points.append((cz + radius * math.cos(t), cy + radius * math.sin(t)))
+    return points
 
 
 def bolts(bm, points, axis, radius=0.022, length=0.03, segments=6):

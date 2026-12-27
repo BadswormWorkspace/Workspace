@@ -1,0 +1,307 @@
+"""Check a Scrap Arena base that art/shared/base_pipeline.py built.
+
+  blender -b --factory-startup -P art/shared/verify_base.py -- <layout.json> <blend>
+
+It opens the saved .blend, reads the layout and the exported glbs, measures
+everything again from them rather than trusting the build's report, prints
+one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
+`verify <name>: FAIL` and exits 1. The checks:
+  - every glb has exactly one piece per cube;
+  - no cube belongs to two types, and the core cells are free, every placement
+    of every type counted;
+  - each type's dropped triangles, cut again from its parts, are at most
+    MAX_DROPPED of all its triangles cut: those dropped and those in its glb;
+  - each port lies within PORT_REACH of a solid part of its own type, with n
+    one of +-x, +-y, +-z and u a unit vector perpendicular to it;
+  - each anchor's offset, measured again, is within OFFSET_TOLERANCE, and a
+    face, roof or hanger anchor's seat, p + offset * n, lies within as much of
+    a solid surface of a body type;
+  - no port or anchor lies inside a keep-clear volume: neither its p nor the
+    point it seats a piece at, p moved out by its offset along its faces;
+  - the whole base, drawn, has at most TRIANGLE_BUDGET triangles, the vehicle's
+    budget in evidence/m2-stage-2.md.
+
+run_checks() does the work and returns the lines, for the pipeline's test.
+"""
+
+import json
+import struct
+import sys
+from pathlib import Path
+
+import bpy
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import attachments  # noqa: E402
+from attachments import CELL, SurfaceCaster  # noqa: E402
+from base_pipeline import (SLOTS, Cutter, cut_type, drawn_parts, islands_of, part_objects, place_cell,  # noqa: E402
+                           place_point, read_build, unplace_point)
+
+PORT_REACH = 0.02
+OFFSET_TOLERANCE = 0.01
+MAX_DROPPED = 0.01
+TRIANGLE_BUDGET = 120000
+EPSILON = 1e-6
+
+
+def read_glb(path):
+    """The pieces of a glb: {node name: [triangles of each node so named]}."""
+    data = path.read_bytes()
+    length, kind = struct.unpack_from("<II", data, 12)
+    if data[:4] != b"glTF" or kind != 0x4E4F534A:
+        raise ValueError(f"{path.name} is no glb")
+    gltf = json.loads(data[20:20 + length])
+    accessors = gltf.get("accessors", [])
+    pieces = {}
+    for node in gltf.get("nodes", []):
+        if "mesh" not in node:
+            continue
+        triangles = 0
+        for primitive in gltf["meshes"][node["mesh"]]["primitives"]:
+            accessor = primitive.get("indices", primitive["attributes"]["POSITION"])
+            triangles += accessors[accessor]["count"] // 3
+        pieces.setdefault(node.get("name", ""), []).append(triangles)
+    return pieces
+
+
+def fmt(values):
+    return "(" + ", ".join(f"{v:g}" for v in values) + ")"
+
+
+def is_unit(v):
+    return abs(Vector(v).length - 1.0) <= EPSILON
+
+
+def is_axis(v):
+    """True for +-x, +-y and +-z: a unit vector with one component not zero."""
+    return is_unit(v) and sum(1 for c in v if abs(c) > EPSILON) == 1
+
+
+def check_pieces(types, glbs):
+    results = []
+    for type_id, entry in types.items():
+        pieces = glbs.get(type_id)
+        name = f"{type_id}.glb"
+        if pieces is None:
+            results.append((False, f"{type_id}: {name} is missing"))
+            continue
+        cubes = {"cell_%d_%d_%d" % tuple(c) for c in entry["cubes"]}
+        missing = sorted(cubes - set(pieces))
+        extra = sorted(set(pieces) - cubes)
+        repeated = sorted(n for n, found in pieces.items() if len(found) > 1)
+        if missing or extra or repeated:
+            results.append((False, f"{type_id}: {name} has cubes with no piece {missing}, pieces with no cube "
+                                   f"{extra}, pieces repeated {repeated}"))
+        else:
+            results.append((True, f"{type_id}: {name} has one piece per cube (cubes: {len(cubes)})"))
+    return results
+
+
+def placed_cells(types, design):
+    """{design cell: [type of each placement there]}."""
+    owners = {}
+    for placement in design:
+        entry = types.get(placement["type"])
+        if entry is None:
+            continue
+        for cube in entry["cubes"]:
+            owners.setdefault(place_cell(placement, cube), []).append(placement["type"])
+    return owners
+
+
+def check_cubes(types, design, core_cells):
+    owners = placed_cells(types, design)
+    shared = {cell: found for cell, found in owners.items() if len(found) > 1}
+    taken = sorted(cell for cell in map(tuple, core_cells) if cell in owners)
+    results = []
+    if shared:
+        results.append((False, "cubes: cells of two types: "
+                               + "; ".join(f"{fmt(c)} {', '.join(found)}" for c, found in sorted(shared.items()))))
+    else:
+        results.append((True, f"cubes: no cube belongs to two types (cubes placed: {len(owners)})"))
+    if taken:
+        results.append((False, "cubes: core cells taken: " + "; ".join(f"{fmt(c)} {', '.join(owners[c])}"
+                                                                       for c in taken)))
+    else:
+        results.append((True, f"cubes: the core cells are free (core cells: {len(core_cells)})"))
+    return results
+
+
+def check_dropped(types, design, core_cells, glbs):
+    owners = placed_cells(types, design)
+    core = {tuple(c) for c in core_cells}
+    slots = [bpy.data.materials.new(f"verify_{slot}") for slot in SLOTS] + [bpy.data.materials.new("verify_cut")]
+    cutter = Cutter(slots)
+    results = []
+    for type_id, entry in types.items():
+        origin = entry["origin"]
+        cubes = [tuple(c[i] + origin[i] for i in range(3)) for c in entry["cubes"]]
+        others = {cell for cell, found in owners.items() if type_id not in found} | core
+        islands = islands_of(type_id)
+        dropped = cut_type(islands, cubes, others, cutter, keep=False)[1] if islands else 0
+        cut = dropped + sum(sum(found) for found in glbs.get(type_id, {}).values())
+        share = dropped / cut if cut else 0.0
+        results.append((share <= MAX_DROPPED, f"{type_id}: {dropped} of the {cut} triangles cut are dropped "
+                                              f"({share * 100:.2f}%, limit {MAX_DROPPED * 100:g}%)"))
+    cutter.remove()
+    return results
+
+
+def check_ports(types):
+    results = []
+    for type_id, entry in types.items():
+        if not entry["ports"]:
+            continue
+        caster = SurfaceCaster([(obj, Matrix.Identity(4)) for obj in part_objects(type_id, solid_only=True)])
+        shift = Vector(entry["origin"]) * CELL
+        for port in entry["ports"]:
+            problems = []
+            distance = caster.distance_to(Vector(port["p"]) + shift)
+            where = "no solid surface" if distance is None else f"{distance:.3f} m from a solid surface of {type_id}"
+            if distance is None or distance > PORT_REACH:
+                problems.append(f"{where} (limit {PORT_REACH:g})")
+            n, u = port["n"], port["u"]
+            if not is_axis(n):
+                problems.append(f"n {fmt(n)} is not a unit axis (+-x, +-y or +-z)")
+            if not is_unit(u) or abs(Vector(n).dot(Vector(u))) > EPSILON:
+                problems.append(f"u {fmt(u)} is not a unit vector perpendicular to n")
+            if problems:
+                results.append((False, f"port {type_id}/{port['id']}: " + "; ".join(problems)))
+            else:
+                results.append((True, f"port {type_id}/{port['id']}: {where} (limit {PORT_REACH:g}), "
+                                      f"n {fmt(n)} on an axis, u {fmt(u)} perpendicular"))
+    return results
+
+
+def measured_offset(caster, anchor, origin, body_types):
+    """An anchor's offset measured again, or None when a ray finds no solid
+    surface: for an edge or corner, the outermost of its faces'."""
+    if anchor["kind"] in ("edge", "corner"):
+        cell = tuple(anchor["cell"][i] + origin[i] for i in range(3))
+        offsets = [attachments.measure_offset(caster, attachments.face_center(cell, f), f, body_types)
+                   for f in anchor["faces"]]
+        return None if None in offsets else max(offsets)
+    return attachments.measure_offset(caster, Vector(anchor["p"]) + Vector(origin) * CELL, anchor["n"], body_types)
+
+
+def check_anchors(types, design, body_types):
+    """Measures every anchor's offset again by the anchors' own rule, and checks
+    apart from that rule that a face, roof or hanger anchor's seat, p + offset
+    * n, lies on a solid surface of a body type."""
+    origins = {type_id: tuple(entry["origin"]) for type_id, entry in types.items()}
+    caster = SurfaceCaster(drawn_parts(list(types), origins, design))
+    surfaces = SurfaceCaster([(obj, matrix) for obj, matrix in drawn_parts(list(body_types), origins, design)
+                              if obj["solid"]])
+    body = set(body_types)
+    results = []
+    for type_id, entry in types.items():
+        if not entry["anchors"]:
+            results.append((True, f"{type_id}: no anchors to measure"))
+            continue
+        shift = Vector(entry["origin"]) * CELL
+        problems = []
+        for anchor in entry["anchors"]:
+            name = f"{anchor['kind']} {anchor['id']}"
+            measured = measured_offset(caster, anchor, entry["origin"], body)
+            if measured is None:
+                problems.append(f"{name} rests on no solid surface of a body type")
+                continue
+            if anchor["offset"] is None or abs(measured - anchor["offset"]) > OFFSET_TOLERANCE:
+                problems.append(f"{name} offset {anchor['offset']} measured {measured:.4f}")
+                continue
+            if anchor["kind"] in ("edge", "corner"):
+                continue
+            seat = Vector(anchor["p"]) + shift + Vector(anchor["n"]) * anchor["offset"]
+            distance = surfaces.distance_to(seat)
+            if distance is None or distance > OFFSET_TOLERANCE:
+                where = "far from any" if distance is None else f"{distance:.3f} m from a"
+                problems.append(f"{name} seat {fmt(seat - shift)} is {where} solid surface of a body type")
+        if problems:
+            results.append((False, f"{type_id}: anchors off: " + "; ".join(problems)))
+        else:
+            results.append((True, f"{type_id}: {len(entry['anchors'])} anchor offsets measured again within "
+                                  f"{OFFSET_TOLERANCE:g} m, the face, roof and hanger seats on a solid surface"))
+    return results
+
+
+def inside_volume(volume, point):
+    """True when a module-space point lies in a keep-clear volume."""
+    d = Vector(point) - Vector(volume["center"])
+    if volume["shape"] == "box":
+        return all(abs(d[i]) <= volume["size"][i] / 2 for i in range(3))
+    axis = Vector(volume["axis"]).normalized()
+    along = d.dot(axis)
+    return abs(along) <= volume["half_length"] and (d - axis * along).length <= volume["radius"]
+
+
+def check_keep_clear(types, design):
+    volumes = [(type_id, volume, placement) for type_id, entry in types.items() for volume in entry["keep_clear"]
+               for placement in design if placement["type"] == type_id]
+    found = []
+    for type_id, entry in types.items():
+        items = [("port", port, [port["p"]]) for port in entry["ports"]]
+        for anchor in entry["anchors"]:
+            seat = Vector(anchor["p"])
+            if anchor["offset"] is not None:
+                seat += sum((Vector(f) for f in anchor["faces"]), Vector()) * anchor["offset"]
+            items.append((anchor["kind"], anchor, [anchor["p"], seat]))
+        for placement in (p for p in design if p["type"] == type_id):
+            for kind, item, points in items:
+                for owner, volume, volume_placement in volumes:
+                    if any(inside_volume(volume, unplace_point(volume_placement, place_point(placement, point)))
+                           for point in points):
+                        entry_text = f"{kind} {type_id}/{item['id']} in {owner}/{volume['id']}"
+                        if entry_text not in found:
+                            found.append(entry_text)
+    if found:
+        return [(False, "keep-clear: " + "; ".join(found))]
+    return [(True, f"keep-clear: no port or anchor inside a keep-clear volume (volumes placed: {len(volumes)})")]
+
+
+def check_triangles(types, design, glbs):
+    total = sum(sum(sum(found) for found in glbs.get(p["type"], {}).values()) for p in design if p["type"] in types)
+    return [(total <= TRIANGLE_BUDGET, f"triangles: the base is drawn with {total} triangles "
+                                       f"(budget {TRIANGLE_BUDGET})")]
+
+
+def run_checks(layout_path, blend_path):
+    """Opens the .blend and returns the checks as (passed, line) pairs."""
+    layout = json.loads(Path(layout_path).read_text(encoding="utf-8"))
+    bpy.ops.wm.open_mainfile(filepath=str(blend_path))
+    build = read_build()
+    if build is None:
+        return [(False, f"{Path(blend_path).name} holds no build data; build it with base_pipeline.py")]
+    types, design = layout["types"], layout["design"]
+    models = Path(blend_path).parent / build["models_dir"]
+    glbs, results = {}, []
+    for type_id in types:
+        path = models / f"{type_id}.glb"
+        if path.exists():
+            glbs[type_id] = read_glb(path)
+    results += check_pieces(types, glbs)
+    results += check_cubes(types, design, build["core_cells"])
+    results += check_dropped(types, design, build["core_cells"], glbs)
+    results += check_ports(types)
+    results += check_anchors(types, design, build["body_types"])
+    results += check_keep_clear(types, design)
+    results += check_triangles(types, design, glbs)
+    return results
+
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if len(args) != 2:
+        print("usage: blender -b --factory-startup -P verify_base.py -- <layout.json> <blend>")
+        sys.exit(2)
+    name = json.loads(Path(args[0]).read_text(encoding="utf-8")).get("name", Path(args[0]).stem)
+    results = run_checks(args[0], args[1])
+    for passed, line in results:
+        print(f"{'PASS' if passed else 'FAIL'} {line}")
+    passed = all(ok for ok, _line in results)
+    print(f"verify {name}: {'PASS' if passed else 'FAIL'}")
+    sys.exit(0 if passed else 1)
+
+
+if __name__ == "__main__":
+    main()
