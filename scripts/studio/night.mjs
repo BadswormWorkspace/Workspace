@@ -22,8 +22,10 @@ export const DEFAULT_COMFY_URL = 'http://127.0.0.1:8188';
 
 /** How long a submitted job may run before it is cancelled. */
 const TIMEOUT_MS = 2 * 60 * 60 * 1000;
-/** How long ComfyUI may take to answer one request (a download of an output has no limit). */
+/** How long ComfyUI may take to answer one request. */
 const REQUEST_TIMEOUT_MS = 30_000;
+/** How long the download of one output may take, body included. */
+const DOWNLOAD_TIMEOUT_MS = 10 * 60 * 1000;
 /** The most characters of a reason that `job.json` keeps. */
 const REASON_LIMIT = 2000;
 const QUEUE = path.join('jobs', 'night');
@@ -245,14 +247,14 @@ function loopbackBase(url) {
 }
 
 /**
- * A request to ComfyUI. It never follows a redirect off the local server, and every request but a download
- * gives up after 30 s. A failure is a `ComfyRedirectError` when a redirect was refused, else a `ComfyUnreachableError`.
+ * A request to ComfyUI. It never follows a redirect off the local server, and gives up after 30 s, or after 10 minutes
+ * for the download of an output. A failure is a `ComfyRedirectError` when a redirect was refused, else a `ComfyUnreachableError`.
  */
 function connection(base, doFetch) {
   return async (route, init = {}) => {
-    const limit = route.startsWith('/view?') ? {} : { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
+    const signal = AbortSignal.timeout(route.startsWith('/view?') ? DOWNLOAD_TIMEOUT_MS : REQUEST_TIMEOUT_MS);
     try {
-      return await doFetch(`${base}${route}`, { redirect: 'error', ...limit, ...init });
+      return await doFetch(`${base}${route}`, { redirect: 'error', signal, ...init });
     } catch (cause) {
       if (/redirect/i.test(String(cause?.cause?.message ?? ''))) throw new ComfyRedirectError(base, cause);
       throw new ComfyUnreachableError(base, cause);
@@ -379,17 +381,21 @@ function shorten(name) {
   return `${name.slice(0, MAX_NAME - extension.length)}${extension}`;
 }
 
+/** `name` cut to 100 characters with its extension kept, and without the dots and spaces a file system drops from the end of a name. */
+const fit = name => shorten(name).replace(/[. ]+$/, '');
+
 /**
  * A file name safe to write into `assets/`: the last path segment only, without characters or names the file system
  * treats specially, at most 100 characters with its extension kept, and not one already used.
+ * The name is cut and trimmed first, and only the name that is left is checked: an empty one becomes `output` and
+ * a device name (`nul`, `con.png`) gets a `_` in front, so no cut can turn a name that passed into one that must not.
  */
 function safeName(filename, taken) {
-  let name = filename.split(/[\\/]/).pop().replace(/[<>:"|?*\u0000-\u001f]/g, '_').replace(/[. ]+$/, '');
+  let name = fit(filename.split(/[\\/]/).pop().replace(/[<>:"|?*\u0000-\u001f]/g, '_'));
   if (name === '') name = 'output';
-  if (DEVICE_NAME.test(name)) name = `_${name}`;
-  name = shorten(name).replace(/[. ]+$/, ''); // a cut can leave a dot or a space at the end
+  if (DEVICE_NAME.test(name)) name = fit(`_${name}`);
   let candidate = name;
-  for (let copy = 2; taken.has(candidate.toLowerCase()); copy += 1) candidate = shorten(`${copy}-${name}`).replace(/[. ]+$/, '');
+  for (let copy = 2; taken.has(candidate.toLowerCase()); copy += 1) candidate = fit(`${copy}-${name}`);
   taken.add(candidate.toLowerCase());
   return candidate;
 }
@@ -403,7 +409,12 @@ async function downloadAll(call, folder, files, outputs) {
   for (const { filename, subfolder } of files) {
     const response = await call(`/view?${new URLSearchParams({ filename, subfolder, type: 'output' })}`);
     if (!response.ok) throw new JobFailure('download-failed', `ComfyUI could not serve ${filename} (HTTP ${response.status})`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    let bytes;
+    try {
+      bytes = Buffer.from(await response.arrayBuffer());
+    } catch {
+      throw new JobFailure('download-failed', `${filename} could not be read from ComfyUI to the end`);
+    }
     const name = safeName(filename, taken);
     try {
       await mkdir(path.join(folder, ASSETS), { recursive: true });
@@ -489,9 +500,11 @@ async function writeReceipt(folder, { described, promptId, createdAt, outputs, f
 
 /**
  * Send the job in `folder` to ComfyUI and leave `prompt.json` (`{ prompt_id, submitted_at, client_id }`): from then on the job is running.
- * Returns `{ state: 'submitted', folder }`. A job that cannot be sent (its request is unusable, or ComfyUI refuses the workflow)
- * is recorded as failed and never rerun: `{ state: 'failed', folder, job }`. A ComfyUI that is not running throws a
- * `ComfyUnreachableError` and leaves the job queued. A folder that was already submitted is refused.
+ * Returns `{ state: 'submitted', folder }`. If ComfyUI takes the workflow but `prompt.json` cannot be written, the run
+ * is cancelled by prompt ID (best effort) and the error is thrown. A job that cannot be sent (its request is unusable,
+ * ComfyUI refuses the workflow, or it answers with a prompt ID this runner does not accept, in which case that run is
+ * cancelled too) is recorded as failed and never rerun: `{ state: 'failed', folder, job }`. A ComfyUI that is not
+ * running throws a `ComfyUnreachableError` and leaves the job queued. A folder that was already submitted is refused.
  * `comfy`: `url` (a loopback address), `fetch`, `now()` and `clientId`; the last two exist for tests.
  */
 export async function submitJob(folder, comfy = {}) {
@@ -502,8 +515,18 @@ export async function submitJob(folder, comfy = {}) {
   try {
     const workflow = await readWorkflow(folder, await readRequest(folder));
     const promptId = await submit(call, workflow, clientId);
+    if (!PROMPT_ID.test(promptId)) {
+      // a run this runner could never follow: stop it rather than leave it on the GPU
+      await cancel(call, promptId);
+      throw new JobFailure('comfyui-error', 'ComfyUI took the workflow under a prompt ID that is not accepted, and the run was cancelled');
+    }
     const marker = { prompt_id: promptId, submitted_at: new Date(at).toISOString(), client_id: clientId };
-    await writeFile(path.join(folder, MARKER), `${JSON.stringify(marker, null, 2)}\n`, { flag: 'wx' });
+    try {
+      await writeFile(path.join(folder, MARKER), `${JSON.stringify(marker, null, 2)}\n`, { flag: 'wx' });
+    } catch (error) {
+      await cancel(call, promptId); // the run would go on with nobody to follow it, and the next run would submit the job again
+      throw error;
+    }
     return { state: 'submitted', folder };
   } catch (error) {
     if (!(error instanceof JobFailure)) throw error;

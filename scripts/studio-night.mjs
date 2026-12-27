@@ -98,7 +98,7 @@ function describeError(error, { debug, folder }) {
   const message = error?.message ?? String(error);
   if (error instanceof UsageError) return `${message}\n${USAGE}\n`;
   if (error instanceof NightShiftError || error instanceof RosterError || debug) return `${message}\n`;
-  return folder === null ? 'night shift error: rerun with --debug\n' : `night shift error: see ${path.join(folder, 'job.json')} or rerun with --debug\n`;
+  return folder === null ? 'night shift error: rerun with --debug\n' : `night shift error: see ${folder} or rerun with --debug\n`;
 }
 
 /**

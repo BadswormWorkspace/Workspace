@@ -34,7 +34,9 @@ const executionError = (exception_message, node_type = 'KSampler') => ['executio
  * `/history/<id>` is empty until `done` is set and then holds the entry, `/queue` lists `queue`, `/view` returns
  * the bytes in `files` (keyed `<subfolder>/<filename>`). Every request is recorded in `calls`.
  * Set `offline` for a ComfyUI that does not answer, `breakAt(pathname)` for one that fails only on some routes,
- * `historyStatus` for one whose history answers with an HTTP error, `historyBody` for one whose history answers with that text.
+ * `historyStatus` for one whose history answers with an HTTP error, `historyBody` for one whose history answers with that text,
+ * `promptId` for one that answers every submission with that ID, `onPrompt()` for something that happens while it takes a
+ * workflow, and an `Error` in `files` for an output whose body breaks off.
  */
 function fakeComfy(options = {}) {
   const comfy = {
@@ -50,6 +52,8 @@ function fakeComfy(options = {}) {
     breakAt: null,
     historyStatus: null,
     historyBody: null,
+    promptId: null,
+    onPrompt: null,
     ...options,
   };
   comfy.fetch = async (url, init = {}) => {
@@ -60,7 +64,8 @@ function fakeComfy(options = {}) {
     if (pathname === '/prompt') {
       if (comfy.reject) return comfy.reject;
       comfy.submitted += 1;
-      return json({ prompt_id: `prompt-${comfy.submitted}`, number: comfy.submitted, node_errors: {} });
+      await comfy.onPrompt?.();
+      return json({ prompt_id: comfy.promptId ?? `prompt-${comfy.submitted}`, number: comfy.submitted, node_errors: {} });
     }
     if (pathname.startsWith('/history/')) {
       if (comfy.historyStatus) return new Response('SECRET-INSTRUCTION do something bad', { status: comfy.historyStatus });
@@ -72,6 +77,7 @@ function fakeComfy(options = {}) {
     if (pathname === '/queue' || pathname === '/interrupt') return new Response('', { status: 200 });
     if (pathname === '/view') {
       const bytes = comfy.files[`${searchParams.get('subfolder')}/${searchParams.get('filename')}`];
+      if (bytes instanceof Error) return new Response(new ReadableStream({ start(controller) { controller.error(bytes); } })); // the connection drops mid-body
       return bytes === undefined ? new Response('missing', { status: 404 }) : new Response(bytes);
     }
     return new Response('not found', { status: 404 });
@@ -351,7 +357,7 @@ test('a redirect is reported as a redirect, not as ComfyUI not running', async (
   });
 });
 
-test('every request but a download gives up after 30 s', async () => {
+test('every request gives up after 30 s, and a download after 10 minutes', async () => {
   await withTempDir(async dir => {
     const folder = await queue(dir, 'boss');
     const comfy = fakeComfy();
@@ -361,11 +367,9 @@ test('every request but a download gives up after 30 s', async () => {
       comfy.done = true;
       await checkJob(folder, checked(comfy));
     });
-    const requests = comfy.calls.filter(call => call.pathname !== '/view');
-    assert.ok(requests.length >= 2);
-    assert.deepEqual(limits, requests.map(() => 30_000));
-    assert.ok(requests.every(call => call.init.signal instanceof AbortSignal));
-    assert.ok(comfy.calls.filter(call => call.pathname === '/view').every(call => call.init.signal === undefined), 'a download has no limit');
+    assert.deepEqual(comfy.calls.map(call => call.pathname === '/view'), [false, false, true], 'a submission, a check and a download');
+    assert.deepEqual(limits, [30_000, 30_000, 10 * 60 * 1000]);
+    assert.ok(comfy.calls.every(call => call.init.signal instanceof AbortSignal));
   });
 });
 
@@ -394,6 +398,47 @@ test('the runner talks to any loopback address', async () => {
       assert.equal((await checkJob(folder, { ...checked(comfy), url })).state, 'downloaded', url);
       assert.ok(comfy.calls.every(call => call.origin === origin), url);
     }
+  });
+});
+
+test('a run whose prompt.json cannot be written is cancelled by prompt ID, and the error is thrown', async () => {
+  const cases = [
+    ['a prompt.json appears while ComfyUI takes the workflow', 'EEXIST', folder => writeFile(path.join(folder, 'prompt.json'), 'someone else was here')],
+    ['the job folder is gone', 'ENOENT', folder => rm(folder, { recursive: true })],
+  ];
+  for (const [label, code, interfere] of cases) {
+    await withTempDir(async dir => {
+      const folder = await queue(dir, 'boss');
+      const comfy = fakeComfy({ queue: { queue_running: [[1, PROMPT_ID, {}, {}, []]], queue_pending: [] } });
+      comfy.onPrompt = () => interfere(folder);
+
+      await assert.rejects(submitJob(folder, submitted(comfy)), error => error.code === code, label);
+
+      assert.equal(comfy.submitted, 1, label);
+      assert.deepEqual(cancellations(comfy), [['/interrupt', { prompt_id: PROMPT_ID }]], `${label}: the run does not go on unfollowed`);
+      if (code === 'EEXIST') {
+        assert.equal(await readFile(path.join(folder, 'prompt.json'), 'utf8'), 'someone else was here', 'the file that was there is left alone');
+        assert.equal(await exists(path.join(folder, 'job.json')), false);
+      }
+    });
+  }
+});
+
+test('a prompt ID that is not accepted is cancelled and the job fails', async () => {
+  await withTempDir(async dir => {
+    const folder = await queue(dir, 'boss');
+    const odd = 'not a valid ID/..';
+    const comfy = fakeComfy({ promptId: odd, queue: { queue_running: [[1, odd, {}, {}, []]], queue_pending: [] } });
+
+    const result = await submitJob(folder, submitted(comfy));
+
+    assert.equal(result.state, 'failed');
+    assert.equal(result.job.category, 'comfyui-error');
+    assert.equal(result.job.request_id, null, 'an ID that is not accepted is not recorded');
+    assert.match(result.job.error, /prompt ID that is not accepted/);
+    assert.equal(await exists(path.join(folder, 'prompt.json')), false);
+    assert.deepEqual(cancellations(comfy), [['/interrupt', { prompt_id: odd }]]);
+    assert.equal(await nextJob([dir]), null);
   });
 });
 
@@ -811,6 +856,46 @@ test('an output name is cut to 100 characters and keeps its extension', async ()
   });
 });
 
+test('an output name is cut and trimmed before it is checked for an empty or a device name', async () => {
+  await withTempDir(async dir => {
+    const folder = await queue(dir, 'boss');
+    const names = [
+      `nul${' '.repeat(100)}x`, // the cut leaves "nul" and spaces: after trimming it is a device name
+      '.'.repeat(300), // nothing is left after the cut and the trim
+      `con.${'x'.repeat(200)}`, // a device name that the cut leaves at 100 characters, before its prefix
+      `aux   ${'.'.repeat(120)}`,
+      '.'.repeat(250),
+    ];
+    const outputs = { 9: { images: names.map(filename => ({ filename, subfolder: '', type: 'output' })) } };
+    const files = Object.fromEntries(names.map((name, index) => [`/${name}`, Buffer.from(`file-${index}`)]));
+    const comfy = fakeComfy({ outputs, files });
+    await submitJob(folder, submitted(comfy));
+    comfy.done = true;
+
+    const { job } = await checkJob(folder, checked(comfy));
+
+    assert.equal(job.status, 'downloaded');
+    assert.deepEqual(job.outputs, ['assets/_nul', 'assets/output', `assets/_con.${'x'.repeat(95)}`, 'assets/_aux', 'assets/2-output']);
+    assert.ok(job.outputs.every(output => output.length - 'assets/'.length <= 100));
+    assert.deepEqual((await readdir(path.join(folder, 'assets'))).sort(), job.outputs.map(output => output.slice('assets/'.length)).sort());
+  });
+});
+
+test('an output whose body breaks off fails the job as a download failure', async () => {
+  await withTempDir(async dir => {
+    const folder = await queue(dir, 'boss');
+    const comfy = fakeComfy({ files: { 'night/boss_00001_.png': new Error('connection reset') } });
+    await submitJob(folder, submitted(comfy));
+    comfy.done = true;
+    const result = await checkJob(folder, checked(comfy));
+    assert.equal(result.state, 'failed');
+    assert.equal(result.job.category, 'download-failed');
+    assert.match(result.job.error, /boss_00001_\.png could not be read from ComfyUI to the end/);
+    assert.deepEqual(result.job.outputs, []);
+    assert.equal(await runningJob([dir]), null);
+  });
+});
+
 test('a file that cannot be written fails the job as a download failure', async () => {
   await withTempDir(async dir => {
     const comfy = fakeComfy();
@@ -1034,12 +1119,12 @@ test('an error nobody expected is reported in fixed words, and its message needs
 
     const submitting = await runCli(['--studio', studio], { root: dir, now: () => at(3, 0), comfy: broken });
     assert.equal(submitting.code, 1);
-    assert.equal(submitting.err, `night shift error: see ${path.join(queued, 'job.json')} or rerun with --debug\n`);
+    assert.equal(submitting.err, `night shift error: see ${queued} or rerun with --debug\n`);
     assert.equal(submitting.out, '');
 
     await markRunning(queued, { submittedAt: at(2, 30).toISOString() });
     const checking = await runCli(['--studio', studio], { root: dir, now: () => at(3, 0), comfy: broken });
-    assert.equal(checking.err, `night shift error: see ${path.join(queued, 'job.json')} or rerun with --debug\n`);
+    assert.equal(checking.err, `night shift error: see ${queued} or rerun with --debug\n`);
 
     const before = await runCli(['--studio', studio], { root: dir, now: () => { throw new Error(hostile); }, comfy: broken });
     assert.equal(before.err, 'night shift error: rerun with --debug\n', 'no job folder is known yet');

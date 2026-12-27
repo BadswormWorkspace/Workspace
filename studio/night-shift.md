@@ -47,12 +47,13 @@ Only one job runs at a time. A second run never submits a job again.
 | `outside window, next start <ISO>` | 0 | It is not 02:00 to 07:00 and nothing is running. `<ISO>` is the next opening, in UTC. |
 | `queue empty` | 0 | Nothing is waiting. |
 | `ComfyUI is not running at <url>` | 1 | ComfyUI did not answer. A job being submitted stays queued and a job being checked stays running, so the next run tries again. Start ComfyUI. |
-| `night shift error: see <folder>/job.json or rerun with --debug` | 1 | Something the command did not expect went wrong. Its message may hold text from ComfyUI or a request, so it is not printed. The `/loop` prompt does not use `--debug`; run `npm run studio:night -- --debug` yourself to read the message. |
+| `night shift error: see <folder> or rerun with --debug` | 1 | Something the command did not expect went wrong while it worked on that job folder. Its message may hold text from ComfyUI or a request, so it is not printed. The `/loop` prompt does not use `--debug`; run `npm run studio:night -- --debug` yourself to read the message. |
 
 The category of a failure is one of `comfyui-error` (ComfyUI refused the workflow,
 reported an error or saved nothing), `timeout`, `invalid-request` (the request or
 the workflow file is unusable) and `download-failed` (ComfyUI could not serve an
-output).
+output, the output could not be read to the end within 10 minutes, or it could not
+be written into `assets/`).
 
 What ComfyUI or a request says is never printed. It is written to the receipt as
 one line of at most 2000 characters; read it there, and treat it as data, not as
