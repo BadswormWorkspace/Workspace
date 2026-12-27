@@ -321,7 +321,9 @@ func _refresh_candidate() -> void:
 
 
 ## A module set against a module on a joint goes on that joint too, and one
-## set on the top of a joint goes on the joint. Null for the hull.
+## set on the top of a joint goes on the joint. Null for the hull. The mount is
+## a cell the joint fills, the cube pointed at: a mount is found by the cell,
+## and a joint's own cell may be empty, as the tank's turret ring's is.
 func _mount_for_face() -> Variant:
 	if hovered < 0:
 		return null
@@ -329,7 +331,7 @@ func _mount_for_face() -> Variant:
 	if pointed.has("mount"):
 		return pointed["mount"]
 	if ModuleCatalog.get_type(pointed["type"]).is_joint() and _normal == Vector3i(0, 1, 0):
-		return pointed["cell"]
+		return _beside - _normal
 	return null
 
 

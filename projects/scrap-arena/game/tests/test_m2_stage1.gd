@@ -17,6 +17,8 @@ const YARD := Vector3(40.0, 4.5, 40.0)
 const WAVE_SECONDS := 10
 ## The props the blockout stands in for, by the start of their node names.
 const PROPS: Array[String] = ["Container", "Barrier", "Tank", "LightPole", "Fence"]
+## How many idle frames a scene reload may take before a check gives up on it.
+const RELOAD_FRAMES := 60
 
 var _failures := 0
 
@@ -187,15 +189,13 @@ func _check_a_restart_stays_in_the_arena_that_runs() -> void:
 		var arena := await _arena(scene)
 		current_scene = arena
 		arena.restart()
-		await _physics_frames(5)
-		var fresh := current_scene as Arena
+		var fresh := await _scene_after_reload(arena)
 		_expect(fresh != null and fresh != arena and fresh.level == level and fresh.layout != null,
 			"restarting a run in the %s starts it again in the %s" % [level, level])
 		if fresh and fresh != arena:
 			var second: String = fresh.layout.player_designs[1]
 			fresh.choose_design(1)
-			await _physics_frames(5)
-			var chosen := current_scene as Arena
+			var chosen := await _scene_after_reload(fresh)
 			_expect(chosen != null and chosen != fresh and chosen.level == level and chosen.player.design.resource_path == second,
 				"choosing a design in the %s keeps the %s" % [level, level])
 			Arena.player_design_path = STARTER_DESIGN
@@ -272,3 +272,15 @@ func _expect(condition: bool, description: String) -> void:
 func _physics_frames(count: int) -> void:
 	for i in count:
 		await physics_frame
+
+
+## The arena the tree runs once a reload has put a new one in place of old.
+## reload_current_scene swaps the scene at the end of an idle frame, after
+## however many physics frames the load lets pass, so the wait is for idle
+## frames, at most RELOAD_FRAMES of them.
+func _scene_after_reload(old: Arena) -> Arena:
+	var frames := 0
+	while frames < RELOAD_FRAMES and not (current_scene is Arena and current_scene != old):
+		await process_frame
+		frames += 1
+	return current_scene as Arena
