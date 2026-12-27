@@ -3,8 +3,9 @@ extends SceneTree
 ## Debug hangar stats: what a design weighs, how fast it goes, where its centre
 ## of mass sits and how much damage it deals each second, worked out from the
 ## design alone (DesignStats.of), with the numbers a RobotBody built from it
-## has. RobotBody.locomotion_of is the one place the speed numbers come from:
-## the body and the stats share it. Run headless from the game folder:
+## has. RobotBody.locomotion_of is the one place the speed numbers come from,
+## and WheelMotion.center_of_mass_of the one the centre of mass comes from: the
+## body and the stats share them. Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_debug_hangar_stats.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -35,6 +36,7 @@ func _run() -> void:
 	M1Level.register_prototypes()
 	_check_the_keys()
 	_check_against_a_body()
+	_check_shipped_numbers()
 	_check_the_bonuses()
 	_check_the_centre_of_mass()
 	_check_adding_a_gun()
@@ -66,9 +68,10 @@ func _check_the_keys() -> void:
 
 
 ## For each of the game's designs and the prototype machines, mass, speeds,
-## centre of mass and firepower equal what a RobotBody built from it has: its modules' masses, its top speed
-## and acceleration at its mobility, the mass-weighted middle of its modules,
-## and the damage its weapons deal each second after the bonuses.
+## centre of mass and firepower equal what a RobotBody built from it has: its
+## modules' masses, its top speed and acceleration at its mobility, the centre
+## of mass the game's wheels steer by (WheelMotion.center_of_mass), and the
+## damage its weapons deal each second after the bonuses.
 func _check_against_a_body() -> void:
 	for path in [VEHICLE_DESIGN, TANK_DESIGN, TANK_LEADER_DESIGN, STRIDER_DESIGN, WARLORD_DESIGN, STARTER_DESIGN]:
 		var design: RobotDesign = load(path)
@@ -78,14 +81,12 @@ func _check_against_a_body() -> void:
 		root.add_child(body)
 		var modules := body.get_modules()
 		var mass := 0.0
-		var weighted := Vector3.ZERO
 		var firepower := 0.0
 		for module in modules:
 			mass += module.mass()
-			weighted += module.footprint_center() * module.mass()
 			if module.type.is_weapon():
 				firepower += module.damage() / module.fire_interval()
-		var com := weighted / mass
+		var com := WheelMotion.center_of_mass(body)
 		var name: String = design.display_name if design.display_name != "" else path.get_file().get_basename()
 		_expect(absf(stats["mass"] - mass) < TOLERANCE,
 			"%s: mass is the sum of its modules' masses (%.3f, body %.3f)" % [name, stats["mass"], mass])
@@ -96,7 +97,7 @@ func _check_against_a_body() -> void:
 			"%s: acceleration is the body's at its mobility (%.3f, body %.3f)" % [name, stats["acceleration"],
 				body.get_acceleration() * body.get_mobility()])
 		_expect(stats["com"].distance_to(com) < TOLERANCE and absf(stats["com_height"] - com.y) < TOLERANCE,
-			"%s: the centre of mass is the mass-weighted middle of the modules (%s, body %s), its height the y of it" % [
+			"%s: the centre of mass is the game's, cube by cube (%s, body %s), its height the y of it" % [
 				name, stats["com"], com])
 		_expect(absf(stats["firepower"] - firepower) < TOLERANCE,
 			"%s: firepower is what its weapons deal each second after the bonuses (%.3f, body %.3f)" % [
@@ -130,24 +131,54 @@ func _check_the_bonuses() -> void:
 			BonusRules.FIRE_CONTROL_INTERVAL, circuit, by_hand])
 
 
-## The mass-weighted middle, worked out by hand for a core with a ram beside it:
-## the core (8 cubes of 1.25 kg) and the ram (12 cubes of 1.75 kg).
+## The centre of mass, worked out by hand cube by cube for a core with a ram
+## beside it: the core's 8 cubes of 1.25 kg and the ram's 12 of 1.75 kg.
 func _check_the_centre_of_mass() -> void:
 	var design := _core_with_ram(Vector3i(2, 0, 0))
 	var stats := DesignStats.of(design)
-	var core_mass := 8 * 1.25
-	var ram_mass := 12 * 1.75
 	# The core fills cells 0 and 1 of x, y and z, the ram cells 2 to 7 of x, 0
 	# and 1 of y and 0 of z. A cell is 0.5 m and cell 0 starts at 0, so the
-	# middle of cells a to b is (a + b + 1) cells from the start.
-	var core_middle := Vector3(0 + 1 + 1, 0 + 1 + 1, 0 + 1 + 1) * 0.5 * 0.5
-	var ram_middle := Vector3(2 + 7 + 1, 0 + 1 + 1, 0 + 0 + 1) * 0.5 * 0.5
-	var com := (core_middle * core_mass + ram_middle * ram_mass) / (core_mass + ram_mass)
-	_expect(absf(stats["mass"] - (core_mass + ram_mass)) < TOLERANCE,
+	# middle of a cell is its number and a half, times 0.5.
+	var sum := Vector3.ZERO
+	var mass := 0.0
+	for x in range(0, 2):
+		for y in range(0, 2):
+			for z in range(0, 2):
+				sum += (Vector3(x, y, z) + Vector3.ONE * 0.5) * 0.5 * 1.25
+				mass += 1.25
+	for x in range(2, 8):
+		for y in range(0, 2):
+			sum += (Vector3(x, y, 0) + Vector3.ONE * 0.5) * 0.5 * 1.75
+			mass += 1.75
+	var com := sum / mass
+	_expect(absf(stats["mass"] - mass) < TOLERANCE and absf(mass - (8 * 1.25 + 12 * 1.75)) < TOLERANCE,
 		"a core with a ram beside it weighs 8 x 1.25 + 12 x 1.75 kg (%.3f)" % stats["mass"])
 	_expect(stats["com"].distance_to(com) < TOLERANCE,
-		"its centre of mass is where the two weigh against each other (%s, by hand %s)" % [stats["com"], com])
+		"its centre of mass is where its cubes weigh against each other (%s, by hand %s)" % [stats["com"], com])
 	_expect(absf(stats["com_height"] - com.y) < TOLERANCE, "its centre of mass height is the y of that (%.3f)" % stats["com_height"])
+	# With a cube gone, the centre of mass is among the cubes left, not in the
+	# middle of the footprint the module was built with.
+	var worn := RobotModule.new(ModuleCatalog.get_type(&"vehicle_ram"), Vector3i(2, 0, 0))
+	worn.cubes.pop_back()
+	var worn_cubes: Array[RobotModule] = [worn]
+	var worn_sum := Vector3.ZERO
+	for cube in worn.cubes:
+		worn_sum += (Vector3(cube.cell) + Vector3.ONE * 0.5) * 0.5
+	_expect(WheelMotion.center_of_mass_of(worn_cubes).distance_to(worn_sum / worn.cubes.size()) < TOLERANCE
+			and WheelMotion.center_of_mass_of(worn_cubes).distance_to(worn.footprint_center()) > TOLERANCE,
+		"a module with a cube gone has its centre of mass among the cubes left, not in the middle of its footprint")
+	var none: Array[RobotModule] = []
+	_expect(WheelMotion.center_of_mass_of(none) == Vector3.ZERO, "without modules the centre of mass is the zero vector")
+
+
+## What the game's own designs come to, as plain numbers: the vehicle weighs
+## 320 kg and reaches 14.0 m/s, the tank reaches 7.0 m/s.
+func _check_shipped_numbers() -> void:
+	var vehicle := DesignStats.of(load(VEHICLE_DESIGN))
+	var tank := DesignStats.of(load(TANK_DESIGN))
+	_expect(absf(vehicle["mass"] - 320.0) < TOLERANCE and absf(vehicle["top_speed"] - 14.0) < TOLERANCE,
+		"the vehicle weighs 320 kg and reaches 14.0 m/s (%.3f kg, %.3f m/s)" % [vehicle["mass"], vehicle["top_speed"]])
+	_expect(absf(tank["top_speed"] - 7.0) < TOLERANCE, "the tank reaches 7.0 m/s (%.3f m/s)" % tank["top_speed"])
 
 
 ## Adding the turret gun to a vehicle that has none raises the mass and the

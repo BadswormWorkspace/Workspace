@@ -123,10 +123,11 @@ the task named.
 
 ### Task 2: Design stats
 
-**Result:** `RobotBody.locomotion_of` (the speeds `_update_mobility` now takes from it, with a `has_locomotion` key beyond the plan's so that a body still keeps the speeds of the last locomotion module it lost) and `DesignStats.of` are in, and `tests/test_debug_hangar_stats.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-2.md`).
+**Result:** `RobotBody.locomotion_of` (the speeds `_update_mobility` now takes from it, with a `has_locomotion` key beyond the plan's so that a body still keeps the speeds of the last locomotion module it lost) and `DesignStats.of` (its centre of mass from the new `WheelMotion.center_of_mass_of`, the one the game's wheels use) are in, and `tests/test_debug_hangar_stats.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-2.md`).
 
 **Files:**
 - Modify: `scripts/robots/robot_body.gd` (extract the locomotion numbers)
+- Modify: `scripts/robots/wheel_motion.gd` (extract `center_of_mass_of`)
 - Create: `scripts/debug_hangar/design_stats.gd`
 - Test: `tests/test_debug_hangar_stats.gd`
 
@@ -134,14 +135,18 @@ the task named.
 - Produces:
   - `static func RobotBody.locomotion_of(modules: Array[RobotModule]) -> Dictionary`
     with keys `mobility`, `top_speed`, `acceleration`, `handling`,
-    `turn_rate_degrees`: exactly what `_update_mobility` computes today.
+    `turn_rate_degrees`, `has_locomotion` (whether any module drives; without
+    one the speeds are the body's starting values, which a body keeps when it
+    loses its last one): exactly what `_update_mobility` computes today.
     `_update_mobility` calls it, so the game's numbers and the stats share
     one source.
   - `static func DesignStats.of(design: RobotDesign) -> Dictionary` with keys
     `mass` (kg, sum of `RobotModule.mass()`), `top_speed` (m/s,
     `top_speed * mobility`), `acceleration` (m/s², `acceleration * mobility`),
-    `com` (`Vector3`, robot space, mass-weighted mean of
-    `footprint_center()`), `com_height` (`com.y`, metres), `firepower`
+    `com` (`Vector3`, robot space, the cube-weighted centre of mass that
+    `WheelMotion.center_of_mass` gives the game, shared through the new
+    `static func WheelMotion.center_of_mass_of(modules: Array[RobotModule]) -> Vector3`),
+    `com_height` (`com.y`, metres), `firepower`
     (damage per second: sum over weapons of `damage() / fire_interval()`).
     It builds modules with `DesignRules.modules_of`, drops nulls, runs
     `BonusRules.apply` on them, and creates no node.

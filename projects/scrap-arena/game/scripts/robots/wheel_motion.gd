@@ -33,13 +33,25 @@ static func wheels_of(robot: RobotBody) -> Array[RobotModule]:
 
 ## The robot's centre of mass in robot space, in the design pose.
 static func center_of_mass(robot: RobotBody) -> Vector3:
+	var modules := robot.get_modules()
+	for module in modules:
+		if module.mass() > 0.0:
+			return center_of_mass_of(modules)
+	return robot.get_bounds().get_center()
+
+
+## The centre of mass of modules in robot space and in their design pose, cube
+## by cube: the middle of the cells of their standing cubes, each weighed by
+## its mass. The zero vector when they have none. The robot's and the debug
+## hangar's stats come from here.
+static func center_of_mass_of(modules: Array[RobotModule]) -> Vector3:
 	var sum := Vector3.ZERO
 	var mass := 0.0
-	for module in robot.get_modules():
+	for module in modules:
 		for cube in module.cubes:
 			sum += RobotModule.cell_center(cube.cell) * module.type.cube_mass
 			mass += module.type.cube_mass
-	return sum / mass if mass > 0.0 else robot.get_bounds().get_center()
+	return sum / mass if mass > 0.0 else Vector3.ZERO
 
 
 ## True while a wheel ahead of the robot's centre of mass is left: the wheels
