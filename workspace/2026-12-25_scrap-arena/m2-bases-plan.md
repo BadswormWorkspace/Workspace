@@ -33,6 +33,10 @@ design:
 - the tank's attachment points (stage 6);
 - the module batches (stage 7).
 
+Task 4b also follows `workspace/2026-12-25_scrap-arena/m2-occupancy-design.md`
+(approved 2026-12-27) for its art-side part, the occupancy volumes. That
+design's game-side parts wait for the stage 1 and stage 7 plans.
+
 Paths below are relative to `projects/scrap-arena/` unless they start with
 `workspace/`.
 
@@ -433,6 +437,89 @@ arms"), modelled in detail by script. It is the robot base of part 2.
 
 **Result:** _pending._
 
+### Task 4b: Occupancy volumes for the three bases
+
+**Output:** every module type of R03, R07 and M04 carries an occupancy volume
+in its layout: a few convex shapes that contain the type's whole model. These
+are the "simple volumes" of `m2-occupancy-design.md` goal 1. From them, the
+game will later refuse overlapping mounts and reduce joint arcs.
+
+**Files:**
+- Modify:
+  - `art/shared/base_pipeline.py`
+  - `art/shared/verify_base.py`
+  - `art/shared/cel_preview.py`
+  - `art/shared/tests/test_base_pipeline.py`
+- Modify, only where a type's proxies do not contain its model:
+  `art/r03/build_r03.py`, `art/r07/build_r07.py`, `art/m04/build_m04.py`.
+- Re-export: the three bases' layouts, blends and glbs. Only the layouts
+  should change; if a glb changes, the evidence says why.
+
+**Interfaces:**
+- Consumes: Task 1's `BaseBuild`, `proxy()`, `finish()` and `verify_base`;
+  the build scripts of Tasks 2–4.
+- Produces:
+  - **`BaseBuild.occupancy(module: str, bm) -> None`:** an authored convex
+    shape for the type's occupancy.
+    - When a type has any authored shapes, they are its occupancy, and its
+      proxies still claim its cubes.
+    - When it has none, each of its proxies becomes one shape.
+  - **Layout key, per type:** `"occupancy": [{"id": str, "points": [[x, y, z], ...]}]`.
+    - Each entry is the convex hull of one shape, in the type's module space,
+      in metres, with at most 64 points.
+    - A copy placement reads its type's shapes through the placement's
+      facing, as ports do.
+  - **`verify_base` checks, two new ones:**
+    - **`occupancy present`:** every type has at least one shape.
+    - **`occupancy contains`:** every vertex of every part of the type, solid
+      or not, lies inside at least one of its hulls within
+      `OCCUPANCY_TOLERANCE = 0.02` m. A failure names the type, the farthest
+      vertex outside and its distance.
+  - **`render_views(..., overlay=True)`:** also draws the occupancy hulls, as
+    green wireframes, in the overlay view.
+  - **What is not checked:** overlaps between a base's own types. Base parts
+    touch by design (`m2-occupancy-design.md` goal 5).
+
+- [ ] **Step 1: Extend `art/shared/tests/test_base_pipeline.py`.**
+  - **Fixture:** the fixture's `box` keeps its proxies as occupancy; the
+    fixture's `lump` gets an authored `occupancy` box.
+  - **Assert:**
+    - The layout has `occupancy` for every type: `box` has one shape per
+      proxy, and `lump` has its authored shape only.
+    - Every hull has at most 64 points, and its points lie in module space: a
+      copy placement's hull, once placed, matches the drawn copy.
+    - `verify_base` passes `occupancy contains` on the clean fixture.
+    - It fails a variant where a part reaches 0.10 m outside every hull,
+      naming that type and a distance of 0.10 ± 0.01.
+    - It fails a variant whose type has no shape (`occupancy present`).
+    - It fails `occupancy contains` when a `solid=False` tube lies outside the
+      hulls. Tubes occupy space, even though nothing rests on them.
+    - The overlay render still writes its five PNGs.
+- [ ] **Step 2:** run the test from `game/`. Expected: the new checks fail
+  and the old ones pass.
+- [ ] **Step 3:** implement the method, the layout key, the two checks and the
+  overlay wireframes.
+- [ ] **Step 4:** run the test. Expected: `base pipeline: PASS`, exit 0. Then
+  break the containment check, and separately the copy-placement transform,
+  and confirm the test fails each time.
+- [ ] **Step 5:** re-run each base's build and `verify_base`.
+  - Wherever `occupancy contains` fails, author `occupancy` shapes in that
+    base's script until it passes. Do not grow proxies, which would change
+    the cubes.
+  - Expected: `verify r03: PASS`, `verify r07: PASS` and `verify m04: PASS`.
+  - Record each type's shape count, and which types needed authored shapes
+    and why.
+- [ ] **Step 6:** re-render each base's overlay view into
+  `captures/m2-bases-4b-<base>-overlay.png`. Look at each one: the green hulls
+  must wrap the model closely, without large empty volumes. Name any hull
+  much bigger than its part, since an oversized hull shrinks arcs for
+  nothing.
+- [ ] **Step 7:** run the Godot import. Expected: clean.
+- [ ] **Step 8:** write `evidence/m2-bases-4b.md` and commit: "Give the
+  Scrap Arena R03, R07 and M04 module types occupancy volumes (M2 bases 4b)".
+
+**Result:** _pending._
+
 ### Task 5: The owner's review of the three bases
 
 **Output:** the owner's verdict on R03, R07 and M04, recorded.
@@ -445,6 +532,8 @@ arms"), modelled in detail by script. It is the robot base of part 2.
 - [ ] **Step 1:** render a lineup at the same scale and in the cel look, from
   the front three-quarter and from the side. It shows the vehicle and the
   tank (from their `.blend` files or their glbs) next to R03, R07 and M04.
+  The owner also sees each base's overlay from Task 4b, with the occupancy
+  hulls.
 - [ ] **Step 2:** the controller shows the owner the lineup and each base's
   renders, in Italian, and asks for approval or changes. Requested changes go
   back to Tasks 2–4 as fix rounds.
