@@ -969,12 +969,14 @@ of a wheel cube). After the controller's rulings, a knocked prop lets the
 vehicle through only until it has settled clear of it (kept while the vehicle
 is inside, ended at once on DEBRIS), and a check shows a tank driving at the
 vehicle closing at 19.6 m/s against 14 standing, a blow of 78.4 against 56.
-Every suite passes, the new one with each deliberate break caught; captures
-and a clip of the vehicle through a fence and into a siege tank. Open: the
-owner's feel and the balance, settled rubble stopping the vehicle dead, a ram
-into a robot driving at the vehicle weaker or missing from some starts (a
-first contact from below), and, for Task 7, how fast a knocked prop flies and
-the effects hidden behind the vehicle. Evidence:
+After the task review, a contact is taken along the level part of its normal
+(`RamRule.side_of`), and one on a robot's underside along the line between
+the two, so a full-speed ram on a standing or oncoming siege tank counts from
+every start gap swept over one tick's travel. Every suite passes, the new one
+with each deliberate break caught; captures and a clip of the vehicle through
+a fence and into a siege tank. Open: the owner's feel and the balance,
+settled rubble stopping the vehicle dead, and, for Task 7, how fast a knocked
+prop flies and the effects hidden behind the vehicle. Evidence:
 `projects/scrap-arena/evidence/m2-stage-6.md`.
 
 ### Task 7: Review with the owner
@@ -987,9 +989,12 @@ behaviour is visible in the game, and the owner accepts it after playing.
   `test_m2_stage6` with `test_m2_stage3b`, `test_m2_stage3c` and
   `test_m2_stage4b`. Expected: all PASS, exit 0.
 - [ ] **Step 2: Measure** in the district a fight
-  (`-- --bench=500 --bench-frames=12000 --enemies`) and the workshop's full
-  collapse with effects (`-- --bench-collapse`), three runs each, at
-  `--resolution 1600x900`. Expected: p95 under 16.7 ms.
+  (`-- --bench=500 --bench-frames=12000 --enemies`), the same fight with the
+  player's vehicle driven at the enemies, ramming them
+  (`-- --bench=500 --bench-frames=12000 --bench-drive`, which also reports
+  the rams), and the workshop's full collapse with effects
+  (`-- --bench-collapse`), three runs each, at `--resolution 1600x900`.
+  Expected: p95 under 16.7 ms.
 - [ ] **Step 3: Capture** the design's list:
   - the vehicle in the district, and cornering;
   - a wall shot through;

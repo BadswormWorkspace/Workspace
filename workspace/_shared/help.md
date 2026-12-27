@@ -59,8 +59,7 @@ the editor keeps your draft and asks you to review the latest version. Save
 before closing the app. Previous saved contents are kept locally in
 `.mrmak/card-backups/`.
 
-The starter's My Dream Game and Creative MCP Connections include editable example
-tabs. Existing custom HTML pages keep their layouts. Phone access can read the
+Existing custom HTML pages keep their layouts. Phone access can read the
 new cards; their editor is available in the desktop Workspace.
 
 ## Files and previews

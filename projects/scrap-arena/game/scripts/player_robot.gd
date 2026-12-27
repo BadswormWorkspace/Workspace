@@ -153,10 +153,14 @@ func _drive_car(input: Vector2, delta: float) -> void:
 ## robots and standing pieces take the blow, light props are knocked over and
 ## the robot drives on through them, and its own cubes where it touched take
 ## their share. Floors and slopes it can drive on, loose bodies and whatever
-## it rammed within the cooldown are not rammed.
+## it rammed within the cooldown are not rammed. A contact is taken along its
+## side (RamRule.side_of), which is the normal the blow and the signal carry;
+## one on a face above or below the robot has none, and is taken along the
+## level line from the other robot to this one, or, with anything else, is
+## neither a ram nor in the way.
 func _ram(wanted: Vector3, delta: float) -> void:
 	_ram_clock += delta
-	# The hardest contact with each collider, as [collider, at, normal, relative velocity].
+	# The hardest contact with each collider, as [collider, at, side, relative velocity].
 	var strikes := {}
 	var blocked := false
 	for i in get_slide_collision_count():
@@ -164,6 +168,11 @@ func _ram(wanted: Vector3, delta: float) -> void:
 		var collider := contact.get_collider()
 		var normal := contact.get_normal()
 		if collider == null or normal.angle_to(up_direction) <= floor_max_angle + 0.01:
+			continue
+		normal = RamRule.side_of(normal)
+		if normal == Vector3.ZERO and collider is RobotBody:
+			normal = RamRule.side_of(get_center_global() - (collider as RobotBody).get_center_global())
+		if normal == Vector3.ZERO:
 			continue
 		var relative := wanted - _horizontal_velocity_of(collider)
 		var closing := relative.dot(-normal)

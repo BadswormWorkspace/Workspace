@@ -6,7 +6,8 @@ extends SceneTree
 ## it knocks a light prop (a fence panel, a light pole, a barrier) over whole
 ## and drives on through it, until the prop has settled clear of it, when they
 ## collide again; below RamRule.MIN_RAM_SPEED nothing happens. A robot driving
-## towards the vehicle meets it faster, and takes a harder blow. Each
+## towards the vehicle meets it faster, and takes a harder blow; a full-speed
+## ram on a robot counts from wherever the vehicle starts. Each
 ## thing struck is rammed once per RamRule.COOLDOWN. Only a robot on wheels
 ## rams. The checks stage the vehicle by teleport and set its speed, and none
 ## of them depends on how a collapse falls: they look at what was struck, what
@@ -19,6 +20,7 @@ extends SceneTree
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const TANK_DESIGN := "res://data/robots/tank.tres"
 const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const SIEGE_TANK := "res://data/enemies/siege_tank.tres"
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 const STRUCTURES := "res://data/structures/%s.tres"
 ## The kit's light props, and kit pieces that are not.
@@ -61,6 +63,14 @@ const EAST_PANEL_Z := [-20.5, -17.5, -14.5]
 const OVERLAP_TOLERANCE := 0.02
 ## How long the vehicle is driven, W held, into a settled piece or out of one.
 const DRIVE_SECONDS := 4.0
+## The sweep of start gaps: the first, in metres, how far apart the next ones
+## are, up to one tick's travel of the two towards each other, and how much of
+## the speed the two meet at a ram may miss, as a share.
+const SWEEP_GAP := 6.0
+const SWEEP_STEP := 0.03
+const SWEEP_SLACK := 0.03
+## How many ticks the sweep's new robots are given to come to rest.
+const SETTLE_FRAMES := 20
 
 var _failures := 0
 
@@ -78,6 +88,7 @@ func _run() -> void:
 	InputActions.ensure()
 	_check_the_rule()
 	await _check_robots()
+	await _check_rams_from_any_gap()
 	await _check_the_ram_takes_less()
 	await _check_light_props()
 	await _check_knocked_props_settle()
@@ -91,8 +102,8 @@ func _run() -> void:
 
 
 ## The rule: no blow below MIN_RAM_SPEED, a blow that grows with the speed and
-## the mass from there, a ram's share below the rest's, and the kit's light
-## props marked light.
+## the mass from there, a ram's share below the rest's, a contact taken along
+## its side, and the kit's light props marked light.
 func _check_the_rule() -> void:
 	var low := RamRule.damage(VEHICLE_MASS, RamRule.MIN_RAM_SPEED - 0.01)
 	var slow := RamRule.damage(VEHICLE_MASS, SLOW_SPEED)
@@ -109,6 +120,14 @@ func _check_the_rule() -> void:
 		and is_equal_approx(RamRule.COOLDOWN, 0.5),
 		"the ram takes a smaller share of a blow than the rest of the vehicle (%.2f against %.2f), and a thing struck is rammed again after %.1f s" % [
 			RamRule.RAM_SHARE, RamRule.SELF_SHARE, RamRule.COOLDOWN])
+	var below := RamRule.side_of(Vector3.DOWN)
+	var slanted := RamRule.side_of(Vector3(0.6, -0.8, 0.0))
+	var steep := RamRule.side_of(Vector3(0.05, 1.0, 0.0))
+	var level := RamRule.side_of(Vector3(0.0, 0.0, -2.0))
+	_expect(below == Vector3.ZERO and slanted.is_equal_approx(Vector3.RIGHT) and steep == Vector3.ZERO
+		and level.is_equal_approx(Vector3.FORWARD),
+		"a contact is taken along its side: none for a face straight below (%s) or nearly above (%s), the level part, of length 1, of a slanted one (%s) and of a level one (%s)" % [
+			below, steep, slanted, level])
 	var wrong := PackedStringArray()
 	for id in LIGHT_TYPES + HEAVY_TYPES:
 		var type := load(STRUCTURES % id) as PieceType
@@ -223,6 +242,95 @@ func _check_robot_coming(arena: Arena, enemy: EnemyRobot, rams: Array[Dictionary
 		and blow > float(standing["blow"]) and loss > standing_loss,
 		"driven at the same speed (%.1f m/s) into the tank coming at %.1f m/s, the vehicle closes at %.1f m/s (%.1f into it standing), strikes a blow of %.1f (%.1f) and the tank loses %.1f health (%.1f)" % [
 			top, coming, closing, standing.get("closing", 0.0), blow, standing.get("blow", 0.0), loss, standing_loss])
+
+
+## A full-speed ram on a siege tank counts from wherever the vehicle starts.
+## In the yard, the vehicle drives at the tank's nose from start gaps
+## SWEEP_STEP apart over one tick's travel of the two towards each other, the
+## tank standing, then driving at the vehicle: from every gap the tank is
+## rammed at the speed the two meet at, whichever of their faces touch first.
+## Each run has a new vehicle and a new tank, so no run's damage changes the
+## next one's.
+func _check_rams_from_any_gap() -> void:
+	var arena := await _district(VEHICLE_DESIGN)
+	var tank_type := load(SIEGE_TANK) as EnemyType
+	for oncoming: bool in [false, true]:
+		var closings := PackedStringArray()
+		var short := 0
+		var meet := 0.0
+		var coming := 0.0
+		var k := 0
+		while true:
+			var run := await _ram_from_gap(arena, tank_type, oncoming, k * SWEEP_STEP)
+			if run.is_empty():
+				break
+			meet = run["meet"]
+			coming = run["coming"]
+			var closing: float = run["closing"]
+			if closing < meet * (1.0 - SWEEP_SLACK):
+				short += 1
+			closings.append("%.2f: %s" % [run["gap"], "%.1f" % closing if closing > 0.0 else "none"])
+			k += 1
+		_expect(closings.size() > 1 and short == 0,
+			"driven at full speed into a siege tank %s, nose to nose, from %d start gaps %.2f m apart over one tick's travel, the vehicle rams it from every one at the %.1f m/s they meet at (%d short): %s" % [
+				"driving at it at %.1f m/s" % coming if oncoming else "standing", closings.size(), SWEEP_STEP, meet,
+				short, ", ".join(closings)])
+	arena.free()
+	await _physics_frames(2)
+
+
+## One run of the sweep in the yard: a new vehicle in place of the player and
+## a new siege tank, at rest, nose to nose, the vehicle SWEEP_GAP plus offset
+## away; then the vehicle at full speed, W held, and the tank standing, or
+## driving at it at its full speed, moved by a Driver after the vehicle in
+## each tick. The closing speed of the vehicle's first ram on the tank, 0 for
+## none, with the gap, the speed the two meet at and the tank's; empty once
+## the offset is past one tick's travel of the two. Whatever the run added to
+## the arena but the vehicle is freed after it.
+func _ram_from_gap(arena: Arena, tank_type: EnemyType, oncoming: bool, offset: float) -> Dictionary:
+	arena.player.queue_free()
+	await physics_frame
+	var before := arena.get_children()
+	var tank := EnemyRobot.new()
+	tank.enemy_type = tank_type
+	tank.attacks_enabled = false
+	tank.position = TANK_SPOT
+	var vehicle_design := load(VEHICLE_DESIGN) as RobotDesign
+	arena._spawn_player(vehicle_design, Transform3D(Basis(Vector3.UP, PI), TANK_SPOT + Vector3.FORWARD * 20.0))
+	var vehicle := arena.player
+	arena.add_child(tank)
+	tank.set_physics_process(false)
+	var driver := Driver.new()
+	driver.robot = tank
+	arena.add_child(driver)
+	await _physics_frames(SETTLE_FRAMES)
+	var top := vehicle.get_top_speed() * vehicle.get_mobility()
+	var coming := tank.get_top_speed() * tank.get_mobility() * tank_type.speed_scale if oncoming else 0.0
+	var run := {}
+	if offset < (top + coming) / Engine.physics_ticks_per_second:
+		var gap := SWEEP_GAP + offset
+		var nose := tank.global_position.z + tank.get_bounds().position.z
+		var front := -vehicle.get_bounds().position.z
+		_stage(arena, Vector3(TANK_SPOT.x, vehicle.global_position.y, nose - gap - front), 180.0, top)
+		driver.horizontal = Vector3.FORWARD * coming
+		tank.velocity = driver.horizontal
+		var rams := _record_rams(vehicle)
+		Input.action_press(InputActions.MOVE_FORWARD)
+		var closing := 0.0
+		for i in int(CONTACT_SECONDS * Engine.physics_ticks_per_second):
+			await physics_frame
+			var on_tank := rams.filter(func(entry: Dictionary) -> bool: return entry["collider"] == tank)
+			if not on_tank.is_empty():
+				closing = on_tank[0]["closing"]
+				break
+		Input.action_release(InputActions.MOVE_FORWARD)
+		run = {"closing": closing, "gap": gap, "meet": top + coming, "coming": coming}
+	# What the run left, the tank, its driver and what came off either, goes.
+	for child in arena.get_children():
+		if not before.has(child) and child != arena.player:
+			child.queue_free()
+	await _physics_frames(2)
+	return run
 
 
 ## The ram: head on into the district's south wall, then side on, each at full

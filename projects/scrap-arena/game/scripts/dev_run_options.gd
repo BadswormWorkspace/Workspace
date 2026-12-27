@@ -3,11 +3,19 @@ extends Node
 
 ## Optional command-line modes that produce evidence. Pass them after "--":
 ##
-##   --bench=<projectiles> [--bench-frames=<n>]
+##   --bench=<projectiles> [--bench-frames=<n>] [--bench-drive]
 ##       Keep that many projectiles in flight, then print frame-time statistics
 ##       for n rendered frames (default 600), and the most impact effects alive
 ##       at once, and quit. The player's robot is taken off its layer, so the
 ##       dummy's shots pass through it and a loss cannot stop the bench.
+##       With --bench-drive the fight has driving and ramming in it: the
+##       enemies come as with --enemies, and BenchDriver drives the player's
+##       vehicle at the nearest enemy at full throttle, steering at it and
+##       backing out when stuck, its cubes made too tough to lose, so it rams
+##       the enemies and whatever stands in its way; off its layer, it still
+##       meets them, since it moves by its mask. The report adds the rams, by
+##       what was rammed. It needs a design on wheels: the district's first,
+##       or --design=4 in the M1 arena.
 ##   --bench-collapse
 ##       Break every ground piece of the level's largest building after the
 ##       warm-up, so the whole building falls: the house in the M1 arena, the
@@ -214,6 +222,8 @@ var arena: Arena
 var bench_count := 0
 var bench_frames := 600
 var bench_collapse := false
+## Whether BenchDriver drives the player's vehicle in the fight bench.
+var bench_drive := false
 var capture_path := ""
 var capture_frames := 90
 var scenario := "overview"
@@ -231,6 +241,7 @@ var _frame_seconds := PackedFloat64Array()
 var _most_falling := 0
 var _most_effects := 0
 var _all_settled_ms := -1.0
+var _driver: BenchDriver
 
 
 ## Whether --debug-hangar has sent the game to the hangar yet in this run.
@@ -274,6 +285,9 @@ static func from_command_line() -> DevRunOptions:
 			"bench-collapse":
 				options.bench_collapse = true
 				found = true
+			"bench-drive":
+				options.bench_drive = true
+				found = true
 			"capture":
 				options.capture_path = value
 				found = true
@@ -297,7 +311,7 @@ static func from_command_line() -> DevRunOptions:
 ## Whether the arena brings its enemies: only for the modes about them, so the
 ## earlier modes measure and show what they always did.
 func wants_enemies() -> bool:
-	return enemies_flag or autoplay_session in ENEMY_SESSIONS or (not capture_path.is_empty()
+	return enemies_flag or bench_drive or autoplay_session in ENEMY_SESSIONS or (not capture_path.is_empty()
 		and (scenario.begins_with("enemy-") or scenario in ["wave", "threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat",
 			"kit-catwalk", "effects-sparks", "effects-telegraph-dust", "ram"]))
 
@@ -323,6 +337,12 @@ func _ready() -> void:
 		if bench_count > 0 or arena.enemies_on:
 			arena.player.collision_layer = 0
 			print("bench: the player's robot off its layer%s" % (", with the enemies" if arena.enemies_on else ""))
+		if bench_drive:
+			_driver = BenchDriver.new()
+			_driver.name = "BenchDriver"
+			_driver.arena = arena
+			add_child(_driver)
+			print("bench: the player's vehicle driven at the nearest enemy, ramming")
 	elif not capture_path.is_empty():
 		_run_capture()
 	elif not autoplay_dir.is_empty():
@@ -353,6 +373,10 @@ func _unmet_need() -> String:
 	var capturing := not capture_path.is_empty()
 	if bench_collapse and arena.layout.largest_building == null:
 		return "--bench-collapse needs a level with a building" + IN_M1
+	if bench_drive and bench_count <= 0:
+		return "--bench-drive drives the fight bench: give --bench=<projectiles> too"
+	if bench_drive and arena.player.get_handling() != ModuleType.Handling.CAR:
+		return "--bench-drive needs a design on wheels: the district's first, or --design=4 in res://scenes/arena.tscn"
 	if arena.house == null and capturing and scenario in M1_SCENARIOS:
 		return "--scenario=%s needs the M1 arena's house and pillar" % scenario + IN_M1
 	if capturing and (KIT_VIEWS.has(scenario) or scenario in EFFECT_SCENARIOS or RAM_DRIVES.has(scenario)) \
@@ -427,6 +451,8 @@ func _report_bench() -> void:
 		print("slowest frames: %s" % _slowest_frames(5))
 	else:
 		print("projectile update per physics tick ms (%d ticks): %s" % [_projectile_tick_ms.size(), _stats(_projectile_tick_ms)])
+	if _driver:
+		print("driven: rams %s | the player's vehicle %s at the end" % [_driver.report(), "alive" if arena.player.alive else "destroyed"])
 	if arena.enemies_on:
 		var attacks := 0
 		var shots := 0

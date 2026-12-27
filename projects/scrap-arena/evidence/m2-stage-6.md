@@ -3,10 +3,11 @@
 Date: 2026-12-27. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
 NVIDIA GeForce RTX 4070. Engine: Godot 4.8.stable.official.6b1d9928d, Vulkan
 Forward+, Jolt Physics, physics interpolation on. Source revision: `1b4f92b`
-plus the changes of this stage, committed as `e724d5f`, then the follow-up on
+plus the changes of this stage, committed as `e724d5f`; then the follow-up on
 top of it that the controller's rulings asked for (see "Follow-up after the
-rulings"). The results below describe the follow-up's commit, except those
-said to be made on `e724d5f`.
+rulings"), committed as `a57819e`; then fix round 1 after the task review (see
+"Fix round 1"). The results below describe fix round 1's commit, except those
+said to be made on an earlier one.
 
 Commands run from `projects/scrap-arena/game/` (the captures from the same
 folder, with an absolute path), with `godot` standing for
@@ -36,6 +37,8 @@ of the blow than the rest of it, and nothing happens at low speed.
     vehicle's speed after the blow a knocked prop leaves at; and
     `speed_kept(mass, prop_mass)`, the share of its speed the vehicle keeps
     through a prop.
+  - From fix round 1: `side_of(direction)`, the level direction a contact is
+    taken along, and `MIN_SIDE` = 0.1 (see the closing speed).
 - **`PlayerRobot`** (`scripts/player_robot.gd`), in car handling only:
   `_drive_car` calls `_ram` after `move_with`, before the car's speeds are
   read back from the velocity. `_ram` reads `get_slide_collision`, keeps the
@@ -83,18 +86,25 @@ of the blow than the rest of it, and nothing happens at low speed.
   is 16. A siege tank shell does 45, so a full-speed ram is about one shell.
   The vehicle's share of a head-on ram, 56 x 0.15 = 8.4, is a little less
   than one ram cube (8.75 health); its side takes 28 (see the cost below).
-- **The closing speed** is the speed along the contact's normal at which the
-  two meet: the vehicle's wanted velocity this tick (`car.velocity`) less the
-  other's horizontal velocity when it is a robot, zero for anything else,
-  along the normal. Contacts whose normal is within the floor angle (45
-  degrees) of up are never rams: otherwise driving up a ramp would ram it.
+- **The closing speed** is the speed at which the two meet along the side of
+  the contact: the vehicle's wanted velocity this tick (`car.velocity`) less
+  the other's horizontal velocity when it is a robot, zero for anything
+  else, along the normal's horizontal part made of length 1
+  (`RamRule.side_of`), since both move level; that side is also the normal
+  the blow and the `rammed` signal carry. Contacts whose normal is within
+  the floor angle (45 degrees) of up are never rams: otherwise driving up a
+  ramp would ram it. A normal leaning less than `MIN_SIDE` (0.1, as a sine,
+  about 6 degrees) from straight down, a face above the vehicle, has no
+  side: with a robot the contact is taken along the level line from the
+  robot's middle to the vehicle's, and with anything else it is neither a
+  ram nor in the way. Before fix round 1 the closing speed was taken along
+  the raw normal, and such a contact was no ram (see Findings).
   A robot's velocity is that of its last move. The arena adds the player
   before each wave's enemies, so in a tick the vehicle moves first and reads
   an enemy driving at it at the velocity it drove with. A probe run of the
   check with the tank moved before the vehicle in the tick instead (the
   test's driver first among the arena's children) gave the same closing
-  speed, 19.6 m/s, at the test's start; from other starts the closing speed
-  read differs (see Findings).
+  speed, 19.6 m/s, at the test's start (on `a57819e`).
 - **What is not rammed:** loose rigid bodies (salvage, crates, pieces still
   falling): none has health to take a blow, and a loose crate costing the
   vehicle cubes would make salvage a hazard. A frozen one, such as a settled
@@ -185,6 +195,34 @@ The test gains `_check_robot_coming`, run in `_check_robots` on its tank, and
 `_settle_through`, `_drive_into`, `_passes`, `_overlap_depth` and the
 `Driver` node); `_wait_for_ram` takes the index of the first ram to count.
 
+## Fix round 1
+
+The task review's important finding: a full-speed ram on an oncoming robot
+depended on where the vehicle started, and the checks passed from starts
+that happened to work. A contact whose normal points down, as when the
+vehicle's top meets the underside of the siege tank's cannon, gave a closing
+speed of about 0, counted as in the way, and the vehicle was stopped with no
+ram (see Findings).
+
+- **`RamRule.side_of`** and `PlayerRobot._ram`: a contact is taken along its
+  side, the level part of its normal made of length 1; one with no side
+  (within `MIN_SIDE` of straight up or down) is taken, with a robot, along the
+  level line from the robot's middle to the vehicle's, and with anything
+  else is skipped, neither a ram nor in the way (see the closing speed). The
+  side is the normal stored with the strike, used for the blow, the
+  vehicle's own share and the `rammed` signal.
+- **The test** gains `_check_rams_from_any_gap`, with `_ram_from_gap`: in the
+  yard, a new vehicle (in place of the player, through `Arena._spawn_player`)
+  and a new siege tank each run, at rest, nose to nose, the vehicle from
+  start gaps 0.03 m apart from 6.00 m over one tick's travel of the two (8
+  for the tank standing, 11 for it driving at the vehicle at 5.6 m/s); from
+  every gap the tank must be rammed at no less than 0.97 of the speed the
+  two meet at. What a run adds to the arena but the vehicle is freed after
+  it: in a draft without that, the ram from 6.09 m with the tank driving at
+  the vehicle broke a module off it (8 of its 9 left), and the runs after
+  it missed or read odd closing speeds (none, 6.5, 24.7); freeing what each
+  run added ended that. `_check_the_rule` checks `side_of`.
+
 ## Agent checks
 
 **RED.** `tests/test_m2_stage6.gd` written first, before any of the stage's
@@ -250,17 +288,39 @@ the fall. Before it, a first draft laid the staged panel flat on the floor
 under the vehicle and measured it 0.00 m inside: the chassis clears the floor
 between the wheels (see Findings).
 
-**GREEN.** On the follow-up's tree, from the full run below: exit code 0, no
+**RED for fix round 1.** The sweep written first, on `a57819e`'s code: exit
+code 1, the two sweep lines failing, both from the start the probe found,
+6.09 m; the other 16 lines passed and are not repeated:
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage6.gd
+FAIL  driven at full speed into a siege tank standing, nose to nose, from 8 start gaps 0.03 m apart over one tick's travel, the vehicle rams it from every one at the 14.0 m/s they meet at (1 short): 6.00: 14.0, 6.03: 14.0, 6.06: 14.0, 6.09: none, 6.12: 14.0, 6.15: 14.0, 6.18: 14.0, 6.21: 14.0
+FAIL  driven at full speed into a siege tank driving at it at 5.6 m/s, nose to nose, from 11 start gaps 0.03 m apart over one tick's travel, the vehicle rams it from every one at the 19.6 m/s they meet at (1 short): 6.00: 19.6, 6.03: 19.6, 6.06: 19.6, 6.09: none, 6.12: 19.6, 6.15: 19.6, 6.18: 19.6, 6.21: 19.6, 6.24: 19.6, 6.27: 19.6, 6.30: 19.6
+m2 stage 6: FAIL (2 failed)
+```
+
+That draft did not yet free what each run added, nor check `side_of`, which
+did not exist yet; the break "closing speed along the raw normal" below
+gives the same two failures with the final test. An earlier draft swept on a
+bare floor of its own, with a new vehicle and tank each run, and passed on
+`a57819e`'s code from every gap: there the first contacts were level, and
+why the yard differs was not found; the sweep runs in the yard, where the
+probe found the miss.
+
+**GREEN.** On fix round 1's tree, from the full run below: exit code 0, no
 error or warning.
 
 ```text
 > godot --headless --path . -s res://tests/test_m2_stage6.gd
 PASS  RamRule.damage is 0 below 4.0 m/s (0.0 at 3.99 m/s, 0.0 at 2 m/s) and grows with speed and mass from there: for 320 kg 16.0 at 4.0, 32.0 at 8 and 56.0 at 14 m/s; for twice the mass 64.0 at 8
 PASS  the ram takes a smaller share of a blow than the rest of the vehicle (0.15 against 0.50), and a thing struck is rammed again after 0.5 s
+PASS  a contact is taken along its side: none for a face straight below ((0.0, 0.0, 0.0)) or nearly above ((0.0, 0.0, 0.0)), the level part, of length 1, of a slanted one ((1.0, 0.0, 0.0)) and of a level one ((0.0, 0.0, -1.0))
 PASS  the fence panel, the light pole and the barrier are light, the walls, pillars, containers and tanks are not (wrong: none)
 PASS  driven into the siege tank at 2 m/s (2.12 at most, W held), the vehicle touches it (yes) and nothing happens: the tank's health 4605.0 to 4605.0, the vehicle's 2362.5 to 2362.5, 0 rams, 0 effects, shake 0.00
-PASS  driven into it at full speed (14.0 m/s, 14.0 closing), the tank loses 56.0 health of 4605.0 (a blow of 56.0), sparks fly (1 bursts) and the camera shakes (0.86); the vehicle loses 8.4
+PASS  driven into it at full speed (14.0 m/s, 14.0 closing), the tank loses 56.0 health of 4605.0 (a blow of 56.0), sparks fly (1 bursts) and the camera shakes (0.87); the vehicle loses 8.4
 PASS  driven at the same speed (14.0 m/s) into the tank coming at 5.6 m/s, the vehicle closes at 19.6 m/s (14.0 into it standing), strikes a blow of 78.4 (56.0) and the tank loses 78.4 health (56.0)
+PASS  driven at full speed into a siege tank standing, nose to nose, from 8 start gaps 0.03 m apart over one tick's travel, the vehicle rams it from every one at the 14.0 m/s they meet at (0 short): 6.00: 14.0, 6.03: 14.0, 6.06: 14.0, 6.09: 14.0, 6.12: 14.0, 6.15: 14.0, 6.18: 14.0, 6.21: 14.0
+PASS  driven at full speed into a siege tank driving at it at 5.6 m/s, nose to nose, from 11 start gaps 0.03 m apart over one tick's travel, the vehicle rams it from every one at the 19.6 m/s they meet at (0 short): 6.00: 19.6, 6.03: 19.6, 6.06: 19.6, 6.09: 19.6, 6.12: 19.6, 6.15: 19.6, 6.18: 19.6, 6.21: 19.6, 6.24: 19.6, 6.27: 19.6, 6.30: 19.6
 PASS  the vehicle loses less health ramming a wall with its ram at 14.0 m/s (8.4: vehicle_ram 8.4; 0 cubes) than with its side at 14.0 m/s (27.7: wheel 21.5, vehicle_chassis 6.3; 1 cubes)
 PASS  driven into the wall again at full speed within 0.5 s of the ram, it is not rammed again (0); after that it is (1)
 PASS  rammed at full speed (14.0 m/s), the fence panel becomes a falling piece, whole (yes), and goes the way the vehicle drove (9.4 m in 0.5 s) while the rest of its building stands (yes); the vehicle keeps at least 13.3 m/s of its speed meanwhile
@@ -275,14 +335,15 @@ m2 stage 6: PASS
 ```
 
 The camera's shake after the tank changes a little from run to run with
-where the camera is: 0.85 to 0.87 in this stage's runs. After the full run
-only the test's header comment changed; the test run again then exits with
-code 0 and prints the same 16 lines, the shake aside. What the checks
-cover, all in the district:
+where the camera is: 0.85 to 0.87 in this stage's runs. Nothing changed
+after the full run of fix round 1. What the checks cover, all in the
+district:
 
 - **The rule (brief: the rule):** `damage` at and below `MIN_RAM_SPEED`, at 2
   m/s, and growing with speed and mass; `RAM_SHARE` below `SELF_SHARE`;
-  `COOLDOWN` 0.5; the kit's light props marked light and its heavy types not.
+  `COOLDOWN` 0.5; the kit's light props marked light and its heavy types not;
+  from fix round 1, `side_of`: none for a direction straight down or nearly
+  up, the level part made of length 1 of a slanted or level one.
 - **Robots (brief: robots):** a siege tank staged in the yard, not attacking,
   driven into from behind. Held at 2 m/s (the speed set each tick, W held)
   the vehicle touches it and nothing happens: no health lost on either side,
@@ -296,6 +357,12 @@ cover, all in the district:
   half the tank's speed, and the blow and the tank's loss must beat the
   standing ones. Added last among the arena's children, the driver moves the
   tank after the vehicle in each tick, as the tank's own processing would.
+- **A ram from any start (fix round 1, the review's check):** the sweep of
+  "Fix round 1", for the tank standing and driving at the vehicle: from
+  every start gap 0.03 m apart over one tick's travel, the first ram on the
+  tank closes at no less than 0.97 of the speed the two meet at, 14.0 or
+  19.6 m/s. Each run's vehicle and tank are new, so no run's damage changes
+  the next one.
 - **The ram (brief: the ram):** the south perimeter wall, head on with the
   ram the gap short of it, then side on, sliding sideways at the same closing
   speed (the side speed set so that one tick's grip leaves 14 m/s). The
@@ -335,8 +402,9 @@ cover, all in the district:
 
 **The checks can fail.** Each of these breaks one change on purpose, runs the
 test and puts the change back (`<scratch>/mutate.py` on `e724d5f`, then
-`<scratch>/mutate_fix.py` on the follow-up's tree, the files' checksums the
-same afterwards); each exits with code 1. On `e724d5f`:
+`<scratch>/mutate_fix.py` on the follow-up's tree and `<scratch>/mutate_round1.py`
+on fix round 1's, the files' checksums the same afterwards); each exits with
+code 1. On `e724d5f`:
 
 - **`RAM_SHARE` as large as `SELF_SHARE`:** 2 fail, `0.50 against 0.50` and
   the head-on ram costing more than the side (`27.9` against `27.5`).
@@ -368,13 +436,24 @@ A probe, not a break: with the test's driver moved first among the arena's
 children, so that the tank moves before the vehicle in each tick, the test
 exits with code 0 and the vehicle closes at the same 19.6 m/s.
 
-**Other suites.** On the follow-up's tree, each run as
+On fix round 1's tree:
+
+- **The closing speed along the raw normal (the side and its fallback
+  removed):** 2 fail, the two sweep lines, each with `6.09: none` (`1
+  short`), as in the RED run.
+- **No fallback for a robot (a contact with no side skipped, robot or
+  not):** 2 fail, the same two lines: skipped, the contact under the
+  cannon is still no ram, and no later contact rams the tank either.
+- **`side_of` not made of length 1:** 1 fails, the rule's line, the slanted
+  side `(0.6, 0.0, 0.0)` and the level one `(0.0, 0.0, -2.0)`.
+
+**Other suites.** On fix round 1's tree, each run as
 `godot --headless --path . -s res://tests/<suite>.gd`, one after the other,
 `test_m2_stage6` first:
 
 | Suite | Checks passed |
 |---|---|
-| `test_m2_stage6` | 16 |
+| `test_m2_stage6` | 19 |
 | `test_m2_stage1` | 22 |
 | `test_m2_stage2` | 24 |
 | `test_m2_stage3` | 19 |
@@ -400,7 +479,8 @@ checks as in stage 5's evidence. `check_physics_engine` exits with code 0 and
 prints only the Jolt pin-joint warning it printed before. The import,
 `godot --headless --path . --editor --quit`, exits with code 0 and prints no
 error or warning. On `e724d5f` the same suites passed the same checks, in two
-full runs, `test_m2_stage6` with its 12 checks of then.
+full runs, `test_m2_stage6` with its 12 checks of then, and on `a57819e` in
+one, with its 16.
 
 No frame-time bench was run: the brief asks for none, and the ram reads the
 contacts of the move the vehicle already made, once a tick.
@@ -495,14 +575,20 @@ the vehicle, then moved 1 to 2 pixels a frame, back and forth, for 6 frames.
 - **The vehicle overtakes a falling pole's foot**: the pole's top falls
   ahead of the vehicle while its foot ends up inside the vehicle's nose,
   which it passes through.
-- **Into a robot driving at it, the ram depends on how the two first meet.**
-  A probe staged the moving-robot check from twelve start gaps 0.03 m apart
-  (the two close 0.33 m a tick): the vehicle closed at 19.6 m/s from nine of
-  them, at 18.4 from two, and from one (6.09 m) did not ram at all. There its
-  first contact with the tank had a normal pointing straight down, as
-  against an underside, along which the closing speed is 0; that contact
-  stopped it, and it pressed on below 1 m/s, too slow to ram. The test's own
-  start, 6.00 m, is one of the nine. Not measured for the standing tank.
+- **Before fix round 1, a full-speed ram on a tank could do nothing,
+  depending on where the vehicle started.** On `a57819e`, a probe staged the
+  moving-robot check from twelve start gaps 0.03 m apart (the two close 0.33
+  m a tick) on one tank: the vehicle closed at 19.6 m/s from nine, at 18.4
+  from the last two, 6.30 and 6.33 m, on the tank the runs before had struck
+  (with a new tank each run, as in the fix round's sweep, 6.30 m gave 19.6),
+  and from one, 6.09 m, did not ram at all. The cause, from the contact: the
+  siege tank's heavy cannon reaches about 0.87 m past its hull, its
+  underside 2.0 m up, the height of the vehicle's chassis top. Met there, a
+  hair below, the vehicle's first contact with the tank had a normal
+  pointing straight down, along which the closing speed was 0: no ram, and
+  the contact stopped the vehicle, which then pressed on below 1 m/s, too
+  slow to ram. The fix round's sweep, with a new vehicle and a new tank each
+  run, found the same start missing for the standing tank too.
 - **A robot driving into the vehicle standing still is not rammed.** A probe:
   the tank driven at 5.6 m/s into the vehicle, which stood still, touched it
   on 51 of 90 ticks with no ram; the tank's own move stops it against the
@@ -539,13 +625,13 @@ the vehicle, then moved 1 to 2 pixels a frame, back and forth, for 6 frames.
   owner at Task 7, by the controller's ruling.
 - **A ram hidden from the camera** shows only through the stop and the shake
   (see Findings): for the owner at Task 7, by the controller's ruling.
-- **A ram into a robot driving at the vehicle can come out weaker or not at
-  all:** in the probe, 18.4 m/s instead of 19.6 from two starts in twelve,
-  and no ram from one, where a first contact whose normal points down is no
-  ram and stops the vehicle (see Findings).
 - **Enemies do not ram,** and a robot driving into the vehicle standing
   still does it no harm (see Findings); the brief asks only for the
   vehicle.
+- **A contact with no side on anything but a robot,** such as a building's
+  overhang met at the vehicle's top, is no ram and does not count as in the
+  way. Whether one can stop the vehicle, as the cannon's underside did
+  before fix round 1, was not measured.
 - **`test_m2_stage3c`'s wait for a reloaded scene,** unreliable under load
   before this stage (see stage 5's evidence); it passed in every full run of
   this stage.

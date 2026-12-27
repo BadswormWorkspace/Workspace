@@ -44,11 +44,17 @@ const RUBBLE_SIZE := 0.8
 ## they land on what was below it.
 const FRAGMENT_SPREAD := 0.5
 const FRAGMENT_TOPPLE := 2.5
+## A piece whose middle is this close to the building's, in metres along the
+## way it falls over, stands on the building's middle (see _fall_way).
+const ON_MIDDLE := 0.05
 
 var _graph := SupportGraph.new()
 var _pieces := {}
 var _falling: Array[FallingPiece] = []
 var _next_id := 0
+## The box round every piece the building was built with, standing or not:
+## its middle is the one a broken piece falls away from (see _fall_way).
+var _built_box := AABB()
 
 
 ## The arena house: two bays side by side and two storeys. Each bay stands on
@@ -127,6 +133,7 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	add_child(piece)
 	piece.global_position = center
 	piece.record_rest_frame()
+	_built_box = piece.box() if piece.piece_id == 0 else _built_box.merge(piece.box())
 	_pieces[piece.piece_id] = piece
 	_graph.add(piece.piece_id, piece.box())
 	return piece
@@ -271,8 +278,10 @@ func _hemming(piece: BuildingPiece) -> Array[BuildingPiece]:
 ## The way a broken piece falls over, level, or zero when it does not: a
 ## piece no taller than it is narrow does not, nor does a square one that was
 ## not pushed. Otherwise it falls the way it was pushed, or else across its
-## narrower side to a side with room (_has_room_beside), either way when both
-## have it, and not at all when neither has.
+## narrower side to a side with room (_has_room_beside), and not at all when
+## neither has. When both have room it falls away from the middle of the
+## building as built (_built_box), +x or +z before -x or -z when it stands on
+## the middle, so an unpushed collapse falls the same way every time.
 func _fall_way(piece: BuildingPiece, push: Vector3, hemming: Array[BuildingPiece]) -> Vector3:
 	if piece.size.y <= minf(piece.size.x, piece.size.z):
 		return Vector3.ZERO
@@ -283,7 +292,10 @@ func _fall_way(piece: BuildingPiece, push: Vector3, hemming: Array[BuildingPiece
 		return Vector3.ZERO
 	var across := Vector3.RIGHT if piece.size.x < piece.size.z else Vector3.BACK
 	var free := [across, -across].filter(func(way: Vector3) -> bool: return _has_room_beside(piece, way, hemming))
-	return free.pick_random() if not free.is_empty() else Vector3.ZERO
+	if free.size() < 2:
+		return free[0] if not free.is_empty() else Vector3.ZERO
+	var out := (piece.global_position - _built_box.get_center()).dot(across)
+	return -across if out < -ON_MIDDLE else across
 
 
 ## Whether the place a piece's own thickness beside it, the way given, is clear

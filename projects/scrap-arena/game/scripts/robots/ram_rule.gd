@@ -3,10 +3,14 @@ extends RefCounted
 
 ## How a robot on wheels rams what it drives into: computed, not simulated, by
 ## the same kind of rule as a falling piece's crush (see FallingPiece). The
-## closing speed is the speed along the contact's normal at which the two meet,
-## relative to a robot that moves. From MIN_RAM_SPEED up, the blow is the
-## vehicle's mass times that speed times DAMAGE_PER_MASS_SPEED; slower, nothing
-## happens.
+## closing speed is the speed at which the two meet, relative to a robot that
+## moves, along the side of the contact (side_of): the normal's horizontal
+## part, since both move level. A contact on a face straight above or below,
+## as the vehicle's top under a hull's overhang, has no side: with a robot it
+## is taken along the level line between the two, and with anything else it
+## is no ram and does not count as blocking. From MIN_RAM_SPEED up, the blow is
+## the vehicle's mass times that speed times DAMAGE_PER_MASS_SPEED; slower,
+## nothing happens.
 ##
 ## A robot or a standing building piece takes the blow through take_hit, and
 ## the vehicle's cubes where it touched take SELF_SHARE of it, RAM_SHARE where
@@ -37,6 +41,9 @@ const LIGHT_SHARE := 0.25
 const KNOCK_SPEED := 1.5
 ## The same collider is rammed again only after this long, in seconds.
 const COOLDOWN := 0.5
+## A direction leaning less than this from straight up or down, as the sine
+## of the angle, has no side (see side_of).
+const MIN_SIDE := 0.1
 
 
 ## The blow of a vehicle of that mass meeting something at that closing speed:
@@ -45,6 +52,15 @@ static func damage(mass: float, closing_speed: float) -> float:
 	if closing_speed < MIN_RAM_SPEED:
 		return 0.0
 	return mass * closing_speed * DAMAGE_PER_MASS_SPEED
+
+
+## The level direction of length 1 a direction leans to: its horizontal part,
+## or zero when it leans less than MIN_SIDE from straight up or down.
+static func side_of(direction: Vector3) -> Vector3:
+	var level := Vector3(direction.x, 0.0, direction.z)
+	if level.is_zero_approx() or level.length() < MIN_SIDE * direction.length():
+		return Vector3.ZERO
+	return level.normalized()
 
 
 ## The share of its speed a vehicle of that mass keeps when it knocks over a

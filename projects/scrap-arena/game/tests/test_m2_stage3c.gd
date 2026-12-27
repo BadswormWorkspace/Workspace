@@ -19,11 +19,16 @@ const WARLORD_TYPE := "res://tests/fixtures/prototypes/enemies/warlord.tres"
 const M1_SCENE := "res://scenes/arena.tscn"
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## The fields a leader changes from the siege tank; every other one is the same.
-const LEADER_CHANGES: Array[StringName] = [&"id", &"display_name", &"design", &"leader", &"shots_per_weapon", &"tint"]
+## shot_spacing is among them since the final review: its two shells a weapon
+## leave apart, not in one tick on one line.
+const LEADER_CHANGES: Array[StringName] = [&"id", &"display_name", &"design", &"leader", &"shots_per_weapon",
+	&"shot_spacing", &"tint"]
 const DISTRICT_HINT := "WASD move | Mouse aim | Left click fire | 1 vehicle, 2 tank | R restart | Esc release mouse"
 const M1_HINT := "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
 ## How long a wave may take to bring its enemies, in seconds.
 const WAVE_SECONDS := 10
+## How many idle frames a scene reload may take before a check gives up on it.
+const RELOAD_FRAMES := 60
 
 var _failures := 0
 
@@ -39,10 +44,12 @@ func _run() -> void:
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	_check_the_leader_is_the_tank_at_level_3()
+	_check_the_workshop_puts_a_gun_back_on_its_joint()
 	await _check_the_district_starts_the_vehicle()
 	await _check_the_district_keys()
 	await _check_the_district_has_no_dummy()
 	await _check_the_district_waves()
+	await _check_the_leader_fires_its_two_shells_apart()
 	await _check_the_waves_a_check_sets_are_used_as_they_are()
 	await _check_no_robot_of_the_district_is_plain_cubes()
 	await _check_the_m1_arena_is_as_it_was()
@@ -54,7 +61,7 @@ func _run() -> void:
 
 
 ## The leader's robot is the tank's modules, each at level 3, and its type the
-## siege tank's with a leader's three changes.
+## siege tank's with a leader's changes (LEADER_CHANGES).
 func _check_the_leader_is_the_tank_at_level_3() -> void:
 	var tank: RobotDesign = load(TANK_DESIGN)
 	var design: RobotDesign = load(LEADER_DESIGN)
@@ -71,9 +78,10 @@ func _check_the_leader_is_the_tank_at_level_3() -> void:
 	var siege: EnemyType = load(SIEGE_TANK)
 	var leader: EnemyType = load(LEADER_TYPE)
 	var warlord: EnemyType = load(WARLORD_TYPE)
-	_expect(leader != null and leader.leader and leader.shots_per_weapon == 2 and leader.tint == warlord.tint
+	_expect(leader != null and leader.leader and leader.shots_per_weapon == 2 and leader.shot_spacing > 0.0 and leader.tint == warlord.tint
 		and leader.design == design and leader.id == &"tank_leader" and not siege.leader and siege.shots_per_weapon == 1,
-		"the leader type is a leader with two shots a weapon, the Warlord's tint and its own design (tint %s)" % [leader.tint if leader else "none"])
+		"the leader type is a leader with two shots a weapon %.2f s apart, the Warlord's tint and its own design (tint %s)" % [
+			leader.shot_spacing if leader else 0.0, leader.tint if leader else "none"])
 	var differing := PackedStringArray()
 	if leader:
 		for property: Dictionary in leader.get_property_list():
@@ -83,6 +91,97 @@ func _check_the_leader_is_the_tank_at_level_3() -> void:
 				differing.append(String(property_name))
 	_expect(leader != null and differing.is_empty(),
 		"every other field of the leader type is the siege tank's (different: %s)" % [differing if not differing.is_empty() else "none"])
+
+
+## The workshop puts the guns taken off a joint back on it, through the path a
+## player's click takes: the face pointed at, the candidate the workshop makes
+## there and its placing. The tank's heavy cannon and turret come off; the
+## turret goes back where it was from the top of the turret ring, whose origin
+## is a cell the ring's cubes do not fill, and the cannon from the turret's
+## front, both on the ring. The vehicle's gun comes off its turret, whose
+## origin its cubes fill, and goes back on the turret's top where it fits.
+func _check_the_workshop_puts_a_gun_back_on_its_joint() -> void:
+	var tank := _workshop_of(TANK_DESIGN)
+	var cannon := _entry_of(tank.design, &"heavy_cannon")
+	var turret := _entry_of(tank.design, &"turret")
+	var answers := PackedStringArray()
+	for gun in [cannon, turret]:
+		tank.hover_face(_cells_of(gun)[0], Vector3i.UP)
+		answers.append(tank.remove_hovered())
+	answers.append(_put_back(tank, turret, _cells_of(_entry_of(tank.design, &"turret_ring")), Vector3i.UP))
+	answers.append(_put_back(tank, cannon, _cells_of(turret), Vector3i(0, 0, -1)))
+	var ring := tank.preview.find_module_at(_cells_of(_entry_of(tank.design, &"turret_ring"))[0])
+	var turret_back := tank.preview.find_module_at(_cells_of(turret)[0])
+	var cannon_back := tank.preview.find_module_at(_cells_of(cannon)[0])
+	_expect(Array(answers).all(func(answer: String) -> bool: return answer == DesignRules.OK) and ring != null
+		and turret_back != null and turret_back.type.id == &"turret" and turret_back.mount == ring
+		and cannon_back != null and cannon_back.type.id == &"heavy_cannon" and cannon_back.mount == ring,
+		"the workshop takes the tank's heavy cannon and turret off and puts them back where they were, on the turret ring (answers: %s)" % [
+			", ".join(Array(answers).map(func(answer: String) -> String: return "OK" if answer == DesignRules.OK else answer))])
+	tank.free()
+
+	var vehicle := _workshop_of(VEHICLE_DESIGN)
+	var gun := _entry_of(vehicle.design, &"vehicle_gun")
+	vehicle.hover_face(_cells_of(gun)[0], Vector3i.UP)
+	var removed := vehicle.remove_hovered()
+	var turret_cells := _cells_of(_entry_of(vehicle.design, &"vehicle_turret"))
+	var placed := "no top face of the turret fits it"
+	vehicle.select(&"vehicle_gun")
+	for cell in turret_cells:
+		vehicle.hover_face(cell, Vector3i.UP)
+		if not vehicle.candidate.is_empty() and vehicle.candidate_reason == DesignRules.OK:
+			placed = vehicle.place_selected()
+			break
+	var placed_gun: RobotModule
+	for module in vehicle.preview.get_modules():
+		if module.type.id == &"vehicle_gun":
+			placed_gun = module
+	_expect(removed == DesignRules.OK and placed == DesignRules.OK and placed_gun != null and placed_gun.mount != null
+		and placed_gun.mount.type.id == &"vehicle_turret",
+		"the workshop takes the vehicle's gun off its turret and puts it back on the turret's top, on the turret (took off: %s, put back: %s)" % [
+			"OK" if removed == DesignRules.OK else removed, "OK" if placed == DesignRules.OK else placed])
+	vehicle.free()
+
+
+## A workshop, in the tree, editing a copy of a design, with an empty inventory.
+func _workshop_of(path: String) -> Workshop:
+	var source: RobotDesign = load(path)
+	var design := RobotDesign.new()
+	design.display_name = source.display_name
+	for entry: Dictionary in source.modules:
+		design.modules.append(entry.duplicate())
+	var workshop := Workshop.new(design, Inventory.new(), Transform3D.IDENTITY)
+	root.add_child(workshop)
+	return workshop
+
+
+## Puts the inventory's module of an entry's type back where the entry placed
+## it, turned the entry's way, pointing at the faces of cells that look along
+## normal, as a player would look for the one where the ghost covers it.
+## Returns the workshop's answer.
+func _put_back(workshop: Workshop, entry: Dictionary, cells: Array[Vector3i], normal: Vector3i) -> String:
+	if not workshop.select(entry["type"]):
+		return "no %s in the inventory" % entry["type"]
+	while Workshop.FACINGS[workshop.facing_index] != entry["facing"]:
+		workshop.turn()
+	for cell in cells:
+		workshop.hover_face(cell, normal)
+		if not workshop.candidate.is_empty() and workshop.candidate["cell"] == entry["cell"]:
+			return workshop.place_selected()
+	return "no face gives the %s its cell" % entry["type"]
+
+
+## The cells a design entry's module fills.
+static func _cells_of(entry: Dictionary) -> Array[Vector3i]:
+	return RobotModule.new(ModuleCatalog.get_type(entry["type"]), entry["cell"], entry["facing"]).footprint
+
+
+## A design's first entry of a module type, or an empty one.
+static func _entry_of(design: RobotDesign, type_id: StringName) -> Dictionary:
+	for entry in design.modules:
+		if entry["type"] == type_id:
+			return entry
+	return {}
 
 
 ## With no design set the district starts the vehicle; a path set by a check is
@@ -174,6 +273,41 @@ func _check_the_district_waves() -> void:
 		and leader.core_max_health() > other.core_max_health(),
 		"it wears the Warlord's tint, fires two shots a weapon and has a stronger core than the siege tank's (%.0f against %.0f)" % [
 			leader.core_max_health() if leader else 0.0, other.core_max_health() if other else 0.0])
+	arena.free()
+	Arena.enemies_enabled = false
+
+
+## The leader, alone in front of the player, fires its two shells its type's
+## shot_spacing apart, from its one heavy cannon: two shells the player can
+## see, not two in one tick on one line that look like one and hit twice.
+func _check_the_leader_fires_its_two_shells_apart() -> void:
+	Arena.enemies_enabled = true
+	var arena := await _arena(DISTRICT_SCENE, "", 0)
+	await _wait_for_enemies(arena, 3)
+	arena.jump_to_wave(2)
+	await _wait_for_enemies(arena, 2)
+	var leader := arena.keep_only_enemy(&"tank_leader")
+	if leader == null:
+		_expect(false, "the leader fires its two shells apart (no leader in the final wave)")
+		arena.free()
+		Arena.enemies_enabled = false
+		return
+	leader.attacks_enabled = true
+	arena.stage_enemy(leader)
+	var shots: Array[Dictionary] = []
+	leader.shot_fired.connect(func(_enemy: EnemyRobot, weapon: RobotModule, velocity: Vector3) -> void:
+		shots.append({"tick": Engine.get_physics_frames(), "weapon": weapon.type.id, "velocity": velocity}))
+	var ticks := 0
+	while leader.attacks_made == 0 and ticks < WAVE_SECONDS * Engine.physics_ticks_per_second:
+		await physics_frame
+		ticks += 1
+	var spacing := -1.0
+	if shots.size() == 2:
+		spacing = float(shots[1]["tick"] - shots[0]["tick"]) / Engine.physics_ticks_per_second
+	var wanted := leader.enemy_type.shot_spacing
+	_expect(shots.size() == 2 and shots.all(func(shot: Dictionary) -> bool: return shot["weapon"] == &"heavy_cannon")
+		and wanted > 0.0 and absf(spacing - wanted) <= 1.0 / Engine.physics_ticks_per_second,
+		"the leader fires its two heavy shells %.2f s apart, its type's shot spacing of %.2f s (%d shots)" % [spacing, wanted, shots.size()])
 	arena.free()
 	Arena.enemies_enabled = false
 
@@ -304,13 +438,20 @@ func _press_key(number: int) -> Arena:
 
 
 ## Presses an input action the way a player's key does, and returns the arena
-## that runs a few physics frames later.
+## that runs once the scene has been reloaded. reload_current_scene swaps the
+## scene at the end of an idle frame, after however many physics frames the
+## load lets pass, so the wait is for idle frames: until a new arena runs, or
+## RELOAD_FRAMES of them for a key that reloads nothing.
 func _press_action(action: StringName) -> Arena:
+	var before := current_scene
 	var press := InputEventAction.new()
 	press.action = action
 	press.pressed = true
 	Input.parse_input_event(press)
-	await _physics_frames(5)
+	var frames := 0
+	while frames < RELOAD_FRAMES and not (current_scene is Arena and current_scene != before):
+		await process_frame
+		frames += 1
 	var release := InputEventAction.new()
 	release.action = action
 	release.pressed = false
