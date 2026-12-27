@@ -1,6 +1,6 @@
 """Render a Scrap Arena base in the M2 cel-wasteland look, for review.
 
-  render_views(blend, out_dir, prefix, overlay=False) -> [paths]
+  render_views(blend, out_dir, prefix, overlay=False, pose=None, views=VIEWS) -> [paths]
 
 or from the command line:
 
@@ -11,7 +11,10 @@ scene Blender holds), draws every placement of every type, the copies too,
 and renders <out_dir>/<prefix>-front.png, -side.png, -top.png and
 -three_quarter.png at 1600x900 with Eevee. With overlay, a fifth view,
 <prefix>-overlay.png, shows the ports (orange), the skin anchors (cyan, at the
-surface they seat on) and the keep-clear volumes (red wire).
+surface they seat on) and the keep-clear volumes (red wire). A pose moves
+types' parts before anything is drawn, as their joints would turn them (a
+legged base's legs at the ends of their ranges); views picks which of the four
+views to render.
 
 The look is the cel-wasteland variant of art/studies/cel_study.py, the one the
 owner chose (workspace/2026-12-25_scrap-arena/references/m2-look-wasteland.png):
@@ -22,11 +25,12 @@ gets a wasteland colour here; the game's own shader draws the slots in play.
 A .blend without the pipeline's build data (the vehicle's, the tank's) renders
 too, as it was modelled, without copies or overlay.
 
-  render_preview(design, folder, prefix, wheel_type, wheel_cell, target, eyes) -> [paths]
+  render_preview(design, folder, prefix, copied_type, copied_cell, target, eyes) -> [paths]
 
 is the base scripts' quick look while modelling (their --preview option): it
 renders the uncut model a base script holds in the scene before
-BaseBuild.finish, plainly, with Eevee.
+BaseBuild.finish, plainly, with Eevee, drawing the copies of the one type a
+wheeled base places more than once; a base with no such type passes None.
 """
 
 import math
@@ -435,15 +439,20 @@ def render(scene, path):
     return path
 
 
-def render_views(blend, out_dir, prefix, overlay=False):
+def render_views(blend, out_dir, prefix, overlay=False, pose=None, views=VIEWS):
     """Renders a base's .blend from the front, the side, the top and three
-    quarters, and with overlay a fifth view of its attachments. Returns the
-    paths of the PNGs."""
+    quarters (or only the given views), and with overlay a fifth view of its
+    attachments. pose, {type: Blender-space 4x4 matrix}, first moves each part
+    of a type by its matrix, at every placement. Returns the paths of the
+    PNGs."""
     blend, out_dir = Path(blend), Path(out_dir)
     bpy.ops.wm.open_mainfile(filepath=str(blend))
     build = read_build()
     if overlay and build is None:
         raise ValueError(f"{blend.name} holds no build data to draw an overlay from")
+    for type_id, matrix in (pose or {}).items():
+        for obj in bpy.data.collections[type_id].objects:
+            obj.matrix_world = matrix @ obj.matrix_world
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = SAMPLES
@@ -460,7 +469,7 @@ def render_views(blend, out_dir, prefix, overlay=False):
     ground.data.materials.append(toon("ground", 80, max(distances.values())))
     out_dir.mkdir(parents=True, exist_ok=True)
     paths = []
-    for view in VIEWS:
+    for view in views:
         frame(cam, view, lo, hi)
         paths.append(render(scene, out_dir / f"{prefix}-{view}.png"))
     if overlay:
@@ -470,14 +479,16 @@ def render_views(blend, out_dir, prefix, overlay=False):
     return paths
 
 
-def render_preview(design, folder, prefix, wheel_type, wheel_cell, target, eyes):
+def render_preview(design, folder, prefix, copied_type, copied_cell, target, eyes):
     """Renders the uncut model a base script holds in the scene, before
     BaseBuild.finish, with Eevee under a plain sky and sun on a grey floor, for
     review while modelling: <folder>/<prefix>-<name>.png for each (name, eye)
-    in eyes, looking from eye at target (Godot points). The wheel type is
-    modelled once, at wheel_cell facing -z; its other placements in design are
-    drawn as copies. The folder is made absolute first: Blender reads a
-    relative output path its own way. Returns the paths of the PNGs."""
+    in eyes, looking from eye at target (Godot points). The copied type (a
+    wheeled base's wheel) is modelled once, at copied_cell facing -z; its other
+    placements in design are drawn as copies. With copied_type None nothing is
+    copied: every type is drawn where it is modelled. The folder is made
+    absolute first: Blender reads a relative output path its own way. Returns
+    the paths of the PNGs."""
     folder = Path(folder).resolve()
     folder.mkdir(parents=True, exist_ok=True)
     scene = bpy.context.scene
@@ -497,13 +508,13 @@ def render_preview(design, folder, prefix, wheel_type, wheel_cell, target, eyes)
     floor_bm.free()
     floor.data.materials.append(make_material("floor", (0.36, 0.37, 0.38), 0.0, 0.8))
     scene.collection.objects.link(floor)
-    wheel_cell = tuple(wheel_cell)
+    copied_cell = None if copied_type is None else tuple(copied_cell)
     for placement in design:
-        if placement["type"] != wheel_type or (tuple(placement["cell"]) == wheel_cell
-                                               and tuple(placement["facing"]) == FORWARD):
+        if placement["type"] != copied_type or (tuple(placement["cell"]) == copied_cell
+                                                and tuple(placement["facing"]) == FORWARD):
             continue
-        matrix = copy_matrix(wheel_cell, placement)
-        for obj in list(bpy.data.collections[wheel_type].objects):
+        matrix = copy_matrix(copied_cell, placement)
+        for obj in list(bpy.data.collections[copied_type].objects):
             copy = obj.copy()
             copy.matrix_world = matrix @ obj.matrix_world
             scene.collection.objects.link(copy)

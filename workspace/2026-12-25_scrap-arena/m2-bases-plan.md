@@ -449,7 +449,7 @@ arms"), modelled in detail by script. It is the robot base of part 2.
   - **Keep-clear:** a box per leg that covers the thigh and shin swept through
     their pivot ranges. Nothing may be mounted into it.
 
-- [ ] **Step 1:** write `build_m04.py`, with `--preview` as in Task 2. Add
+- [x] **Step 1:** write `build_m04.py`, with `--preview` as in Task 2. Add
   these checks to its own run, printed as `PASS`/`FAIL` lines:
   - **Soles:** in the neutral pose they lie within 0.02 m of y = 0.
   - **Same bend:** at a positive knee angle, both knees move backwards (+Z),
@@ -457,15 +457,32 @@ arms"), modelled in detail by script. It is the robot base of part 2.
   - **Clearance:** each joint is set to its minimum and then its maximum, one
     joint at a time with the others neutral, and the segment's pieces stay
     out of the torso's cubes.
-- [ ] **Step 2:** run the build and `verify_base`. Expected:
+- [x] **Step 2:** run the build and `verify_base`. Expected:
   `verify m04: PASS`, with the build's own checks passing.
-- [ ] **Step 3:** run the Godot import. Expected: clean.
-- [ ] **Step 4:** render `captures/m2-bases-4-*.png` with the overlay, plus
+- [x] **Step 3:** run the Godot import. Expected: clean.
+- [x] **Step 4:** render `captures/m2-bases-4-*.png` with the overlay, plus
   one view with each leg at the ends of its range. Look at each render.
-- [ ] **Step 5:** write `evidence/m2-bases-4.md` and commit: "Model the
+- [x] **Step 5:** write `evidence/m2-bases-4.md` and commit: "Model the
   Scrap Arena M04 reverse-knee biped base with its attachments (M2 bases 4)".
 
-**Result:** _pending._
+**Result:** done. M04 is a headless cockpit tub on two reverse-knee legs,
+4.5 m to the top of its rim (4.6 m over the exhausts), on feet 1.48 m long
+whose centres are 1.76 m apart. The tub has a visor, a chest plate, shoulder
+blocks, red side panels and hip plates, and a back pack with two exhausts;
+under it is the pelvis. Each leg is a thigh, a shin and a long two-toed foot,
+joined by pinned hinges: the hip turns ±35°, the knee -15° to +45° bending
+back, the ankle ±25°. The right leg's types are the left's mirrored. The
+torso carries the chest, back and top ports, two shoulder ports and two hip
+ports, and the skin anchors; one keep-clear box per leg holds the thigh's and
+shin's sweep. `verify m04: PASS`. The build's own leg checks pass: soles at
+y 0, the same bend on both legs, clearance from the torso's cubes, joints
+seated with nothing passing through at every joint's ends, and the keep-clear
+boxes. So do the agent's checks for ports, links to the core, the models
+folder, contact between parts, the mirrored glbs (surfaces within 0.0002 m)
+and all three joints' ends in combination. The Godot import is clean.
+`art/shared/cel_preview.py` gained a pose and a choice of views for the range
+renders; R03's and R07's outputs are unchanged. The owner has not seen M04.
+Evidence: `projects/scrap-arena/evidence/m2-bases-4.md`.
 
 ### Task 4b: Occupancy volumes for the three bases
 

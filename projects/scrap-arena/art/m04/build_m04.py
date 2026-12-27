@@ -1,0 +1,953 @@
+"""Build the Scrap Arena M04 reverse-knee biped base in Blender, cut it into 0.5 m cubes and export it.
+
+M04 is the reverse-knee biped with a headless cockpit torso and no arms of
+art/studies/chassis-candidates/mechs-01.png, the robot base of M2 part 2: a
+boxy cockpit tub with a visor across its front, carried on two digitigrade
+legs whose knees bend backwards, each standing on a long foot with two toes
+and a heel spur. The core rides in the tub as its pilot.
+
+  blender -b --factory-startup -P art/m04/build_m04.py
+      builds the base through art/shared/base_pipeline.py (the glbs in
+      game/data/models/m04/, art/m04/m04_layout.json and art/m04/m04.blend),
+      then runs the leg checks below on what it built, prints one PASS or
+      FAIL line for each, and exits 1 if any fails;
+  blender -b --factory-startup -P art/m04/build_m04.py -- --preview=<folder>
+      renders the uncut model from four sides with Eevee into <folder>, as
+      art/r03/build_r03.py does, and stops;
+  blender -b --factory-startup -P art/m04/build_m04.py -- --range=<folder>
+      renders the saved art/m04/m04.blend in the cel look with the legs at the
+      ends of their ranges, from the side and three quarters:
+      <folder>/m2-bases-4-range-*.png with the left leg at every joint's
+      minimum and the right leg at every joint's maximum, and
+      m2-bases-4-range-swapped-*.png the other way round.
+
+Its module types:
+  - m04_torso, the only body type: the tub round the core, its walls a cell
+    thick, with the visor and the chest plate in front, the shoulder blocks
+    and the hip plates on its sides, the back pack with its exhausts behind
+    and the rimmed deck with a hatch on top; and under it the pelvis with the
+    hips' inner bearings;
+  - m04_thigh_l, m04_shin_l and m04_foot_l: the left leg's segments;
+  - m04_thigh_r, m04_shin_r and m04_foot_r: the left leg's segments mirrored
+    across x = 0, part for part (Review Focus 4 of the plan): a turned-round
+    left leg would bend its knee forwards and point its toes back.
+
+Each leg type turns about a pivot whose axis is +x on both legs (a mirror
+across x keeps a turn about x as it is):
+  - the hip on the thigh, -35 to +35 degrees, positive swinging the leg
+    forwards;
+  - the knee on the shin, -15 to +45 degrees, positive bending the knee
+    backwards (the shin's foot end swings forwards, so with the foot planted
+    the knee moves back);
+  - the ankle on the foot, -25 to +25 degrees, positive lifting the toes.
+In the neutral pose, the design, the soles stand on y = 0.
+
+Every joint is a hinge that holds at any angle: the child segment's lug, a
+drum on the pivot axis that fills the leg's cell column (|x| 0.505 to 0.995),
+turns between two housings of the parent's just outside that column, and the
+child's pin runs on the axis through the lug. At the knee and the ankle the housings are the parent's fork
+tines, and the pin runs through both; at the hip they are the pelvis's
+bearing and the hip plate hanging from the tub's side, and the pin runs out
+through the plate. The tines and the hip plate lie in cells no type claims
+and the bearing in the pelvis's cube, so the cut keeps every housing with
+its own segment; the lug's cube is the child's.
+
+The keep-clear volumes stand for the base's own locomotion only
+(m2-occupancy-design.md): one box per leg, on m04_torso since it is fixed to
+the torso, holding the thigh and the shin at every hip and knee angle of
+their ranges. A part mounted on a joint reserves no space here.
+
+Coordinates are Godot's: x right, y up, -z forward, in metres, cell (x, y, z)
+spanning [x, x + 1] * 0.5 on each axis. Each type's parts stay in its own
+cubes or in cells no type claims: the cut drops geometry in another type's
+cubes or in the core's.
+"""
+
+import json
+import math
+import sys
+from pathlib import Path
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
+from mathutils.kdtree import KDTree
+
+HERE = Path(__file__).resolve().parent
+PROJECT = HERE.parents[1]
+sys.path.insert(0, str(PROJECT / "art" / "shared"))
+from base_pipeline import BaseBuild, inside  # noqa: E402
+from cel_preview import render_preview, render_views  # noqa: E402
+from modelling import b, bm_box, bm_cylinder, bm_pipe, bm_prism, bolt_heads, box, godot, number  # noqa: E402
+
+MODELS = PROJECT / "game" / "data" / "models" / "m04"
+MODELS_RES = "res://data/models/m04"
+LAYOUT = HERE / "m04_layout.json"
+BLEND = HERE / "m04.blend"
+
+TORSO = "m04_torso"
+SEGMENTS = ("thigh", "shin", "foot")
+LEG_TYPES = {side: {segment: f"m04_{segment}_{side[0]}" for segment in SEGMENTS} for side in ("left", "right")}
+BUILD_ORDER = [TORSO] + [LEG_TYPES[side][segment] for side in ("left", "right") for segment in SEGMENTS]
+BODY_TYPES = [TORSO]
+THRESHOLDS = {}
+FORWARD = (0, 0, -1)
+SIDES = (-1, 1)
+SIDE_NAMES = {-1: "left", 1: "right"}
+CELL = 0.5
+# The core rides in the tub, over the pelvis.
+CORE_CELLS = [(x, y, z) for x in (-1, 0) for y in (6, 7) for z in (-1, 0)]
+
+# --- The legs --------------------------------------------------------------------
+# Distances out from x = 0: the left leg's parts are modelled at -d, the
+# right leg's are their mirror images at +d.
+LEG_MID = 0.75
+# The lugs fill the leg's cell column; the housings and fork tines sit just
+# outside it, the knee's and the ankle's pins run through both tines.
+LUG = (0.505, 0.995)
+TINES = ((0.45, 0.497), (1.003, 1.05))
+PIN = (0.43, 1.07)
+# The joints, as (z, y): each leg moves in its own plane x = -+LEG_MID.
+HIP = (0.25, 2.75)
+KNEE = (0.75, 1.75)
+ANKLE = (0.25, 0.32)
+HIP_LUG_R, KNEE_LUG_R, ANKLE_LUG_R = 0.22, 0.19, 0.15
+AXIS = (1, 0, 0)
+RANGES = {"thigh": (-35.0, 35.0), "shin": (-15.0, 45.0), "foot": (-25.0, 25.0)}
+JOINT_NAMES = {"thigh": "hip", "shin": "knee", "foot": "ankle"}
+# The cells each left segment claims, as (y, z) in the left leg's cell column
+# x -2; the right leg's are in x 1. Each segment's cubes touch the next
+# segment's, so every placement links to the core.
+LEG_COLUMN = {"left": -2, "right": 1}
+LEG_CELLS = {"thigh": [(5, 0), (4, 0), (4, 1)], "shin": [(3, 1), (2, 1), (2, 0), (1, 0)],
+             "foot": [(0, -2), (0, -1), (0, 0), (0, 1)]}
+
+# --- The torso -------------------------------------------------------------------
+BODY_HALF = 1.0
+BODY_FRONT, BODY_BACK = -1.0, 1.0
+BODY_BOTTOM = 3.0
+CHIN = 0.14
+DECK = 4.35
+RIM_TOP = 4.5
+RIM = 0.12
+# The hip plates hang from the tub's sides to hold the thighs' pins; the
+# shoulder blocks above them carry the arm ports.
+HIP_PLATE = (1.003, 1.075)
+HIP_PLATE_TOP = 3.55
+SHOULDER = (1.0, 1.12)
+# The back pack stays within the two centre cell columns, leaving the outer
+# columns' back faces clear for skin, and stands out of the tub's back by less
+# than the 0.30 m from which art/shared/attachments.py casts its anchor rays:
+# a ray that started inside the pack would meet the pack's front face and the
+# tub's back together, coplanar, and the tie would go differently on each side.
+PACK_HALF = 0.47
+PACK_BACK = 1.28
+
+MIRROR = Matrix.Scale(-1.0, 4, (1.0, 0.0, 0.0))
+
+
+# --- Helpers ---------------------------------------------------------------------
+
+def lx(d):
+    """The left leg's x for a distance d out from x = 0."""
+    return -d
+
+
+def mirrored(bm):
+    """A copy of a bmesh mirrored across x = 0, its faces turned out again."""
+    copy = bm.copy()
+    bmesh.ops.transform(copy, matrix=MIRROR, verts=copy.verts)
+    bmesh.ops.reverse_faces(copy, faces=copy.faces)
+    return copy
+
+
+def leg_part(s, segment, name, bm, slot, bevel=0.0, solid=True):
+    """Adds a part of the left leg's segment, and its mirror image to the right
+    leg's segment."""
+    right = mirrored(bm)
+    s.part(LEG_TYPES["left"][segment], name, bm, slot, bevel, solid)
+    s.part(LEG_TYPES["right"][segment], name, right, slot, bevel, solid)
+
+
+def leg_proxy(s, segment, bm):
+    right = mirrored(bm)
+    s.proxy(LEG_TYPES["left"][segment], bm)
+    s.proxy(LEG_TYPES["right"][segment], right)
+
+
+def seg_points(start, end, profile):
+    """(z, y) points of a profile given as (t, s) in a leg segment's frame: t
+    metres from the joint `start` towards the joint `end`, s metres across the
+    segment, positive on the side that faces forwards (-z) when the segment
+    runs down from start."""
+    a = (Vector(end) - Vector(start)).normalized()
+    across = Vector((a.y, -a.x))
+    return [tuple(Vector(start) + a * t + across * s) for t, s in profile]
+
+
+def tine_outline(radius, reach, steps=8):
+    """A fork tine's outline in its segment's frame from the joint: half a disc
+    round the joint on the side away from the segment, then straight sides out
+    to `reach` along it."""
+    arc = [(radius * math.cos(math.pi / 2 + math.pi * k / steps), radius * math.sin(math.pi / 2 + math.pi * k / steps))
+           for k in range(steps + 1)]
+    return arc + [(reach, -radius), (reach, radius)]
+
+
+def lug(joint, radius):
+    """A child segment's lug: a drum on the joint's axis across the leg's cell
+    column."""
+    z, y = joint
+    return bm_cylinder((lx(LEG_MID), y, z), "x", radius, LUG[1] - LUG[0], segments=28)
+
+
+def pin_through(bm_pin, bm_nuts, joint, radius, nut_radius):
+    """A pin on the joint's axis through both fork tines, with a nut at each
+    end against a tine."""
+    z, y = joint
+    bm_cylinder((lx((PIN[0] + PIN[1]) / 2), y, z), "x", radius, PIN[1] - PIN[0], segments=16, bm=bm_pin)
+    for d in PIN:
+        bm_cylinder((lx(d), y, z), "x", nut_radius, 0.04, segments=6, bm=bm_nuts)
+
+
+def fork(joint, toward, radius, reach, bridge, half):
+    """A parent segment's fork at a joint: two tines beside the child's lug,
+    out to `reach` along the segment, and the bridge that joins them across
+    the leg's column from bridge[0] to bridge[1] along it, short of the
+    tines' ends. The bridge's ends stop inside the tines: faces flush with the
+    tines' leave coplanar faces, which the cut's boolean tessellates
+    differently on a mirrored leg."""
+    tines = bmesh.new()
+    outline = seg_points(joint, toward, tine_outline(radius, reach))
+    for d0, d1 in TINES:
+        bm_prism(outline, "x", lx(d0), lx(d1), bm=tines)
+    span = seg_points(joint, toward, [(bridge[0], -half), (bridge[0], half), (bridge[1], half), (bridge[1], -half)])
+    return tines, bm_prism(span, "x", lx(TINES[0][0] + 0.012), lx(TINES[1][1] - 0.012))
+
+
+def length(start, end):
+    return (Vector(end) - Vector(start)).length
+
+
+# --- The torso -------------------------------------------------------------------
+
+def build_torso(s):
+    build_body(s)
+    build_pelvis(s)
+    build_front(s)
+    build_sides(s)
+    build_back(s)
+    build_top(s)
+    s.proxy(TORSO, bm_box((-BODY_HALF, BODY_BOTTOM, BODY_FRONT), (BODY_HALF, 4.5, BODY_BACK)))
+    s.proxy(TORSO, bm_box((-0.5, 2.5, -0.5), (0.5, BODY_BOTTOM, 0.5)))
+
+
+def build_body(s):
+    """The cockpit tub round the core: walls a cell thick on four sides and a
+    roof over the core, each a block of the tub's side profile with its
+    chamfered chin and heel, the seams between them left as panel lines and
+    the core's cells inside left empty."""
+    f, k, top = BODY_FRONT, CHIN, DECK
+    full = [(f + k, BODY_BOTTOM), (BODY_BACK - k, BODY_BOTTOM), (BODY_BACK, BODY_BOTTOM + k), (BODY_BACK, top),
+            (f, top), (f, BODY_BOTTOM + k)]
+    front = [(f + k, BODY_BOTTOM), (-0.5, BODY_BOTTOM), (-0.5, top), (f, top), (f, BODY_BOTTOM + k)]
+    back = [(0.5, BODY_BOTTOM), (BODY_BACK - k, BODY_BOTTOM), (BODY_BACK, BODY_BOTTOM + k), (BODY_BACK, top),
+            (0.5, top)]
+    roof = [(-0.5, 4.0), (0.5, 4.0), (0.5, top), (-0.5, top)]
+    body = bmesh.new()
+    for x0, x1 in ((-BODY_HALF, -0.5), (0.5, BODY_HALF)):
+        bm_prism(full, "x", x0, x1, bm=body)
+    for profile in (front, back, roof):
+        bm_prism(profile, "x", -0.5, 0.5, bm=body)
+    s.part(TORSO, "body", body, "panel", bevel=0.025)
+
+
+def build_pelvis(s):
+    """The pelvis under the core's floor, between the hips, with ribs under
+    it, and the hips' inner bearings on its sides, which the thighs' lugs turn
+    against."""
+    s.part(TORSO, "pelvis", box(bmesh.new(), (-0.42, 2.53, -0.48), (0.42, BODY_BOTTOM, 0.48)), "track", bevel=0.02)
+    ribs = bmesh.new()
+    for x in (-0.3, 0.0, 0.3):
+        box(ribs, (x - 0.03, 2.505, -0.44), (x + 0.03, 2.535, 0.44))
+    s.part(TORSO, "pelvis_ribs", ribs, "steel", bevel=0.006)
+    bearings = bmesh.new()
+    for side in SIDES:
+        bm_cylinder((side * 0.46, HIP[1], HIP[0]), "x", 0.248, 0.08, segments=28, bm=bearings)
+    s.part(TORSO, "hip_bearings", bearings, "steel", bevel=0.008)
+
+
+def build_front(s):
+    """The cockpit's face: the visor across it in a dark frame under a brow,
+    the chest plate below with the chest port's seat, and a lamp at each of its
+    lower corners."""
+    f = BODY_FRONT
+    s.part(TORSO, "visor_frame", box(bmesh.new(), (-0.84, 3.8, f - 0.008), (0.84, 4.18, f)), "track")
+    s.part(TORSO, "visor", box(bmesh.new(), (-0.8, 3.84, f - 0.02), (0.8, 4.14, f - 0.008)), "glass", solid=False)
+    s.part(TORSO, "visor_bar", box(bmesh.new(), (-0.025, 3.84, f - 0.026), (0.025, 4.14, f - 0.008)), "track")
+    s.part(TORSO, "visor_brow", box(bmesh.new(), (-0.9, 4.18, f - 0.1), (0.9, 4.26, f)), "steel", bevel=0.012)
+    s.part(TORSO, "chest_plate", box(bmesh.new(), (-0.6, 3.16, f - 0.03), (0.6, 3.7, f)), "steel", bevel=0.01)
+    heads = bmesh.new()
+    bolt_heads(heads, [(x, y, f - 0.034) for x in (-0.54, 0.54) for y in (3.22, 3.64)], "z")
+    s.part(TORSO, "chest_plate_bolts", heads, "steel")
+    housings, lenses = bmesh.new(), bmesh.new()
+    for side in SIDES:
+        box(housings, (side * 0.68, 3.28, f - 0.04), (side * 0.9, 3.5, f))
+        box(lenses, (side * 0.7, 3.3, f - 0.046), (side * 0.88, 3.48, f - 0.04))
+    s.part(TORSO, "lamp_housings", housings, "track", solid=False)
+    s.part(TORSO, "lamps", lenses, "lamp", solid=False)
+
+
+def build_sides(s):
+    """Each side of the tub: the hip plate, which hangs below the tub to hold
+    the thigh's pin and carries the hip port above it; the shoulder block over
+    it with the arm port; a red panel with the number and a warning sign in
+    front; and a vent grille behind."""
+    hz, hy = HIP
+    r = 0.27
+    outline = [(hz + r * math.cos(a), hy + r * math.sin(a)) for a in (math.pi + math.pi * k / 10 for k in range(11))]
+    outline += [(hz + r, HIP_PLATE_TOP), (hz - r, HIP_PLATE_TOP)]
+    plates, shoulders, panels, numbers, signs, marks, vents, slats = (bmesh.new() for _ in range(8))
+    plate_heads, shoulder_heads = bmesh.new(), bmesh.new()
+    for side in SIDES:
+        bm_prism(outline, "x", side * HIP_PLATE[0], side * HIP_PLATE[1], bm=plates)
+        bolt_heads(plate_heads, [(side * (HIP_PLATE[1] + 0.004), y, z) for y in (2.98, 3.5) for z in (0.02, 0.48)], "x")
+        box(shoulders, (side * SHOULDER[0], 3.7, -0.55), (side * SHOULDER[1], 4.4, 0.25))
+        bolt_heads(shoulder_heads, [(side * (SHOULDER[1] + 0.004), y, z) for y in (3.76, 4.34) for z in (-0.49, 0.19)],
+                   "x")
+        face = side * BODY_HALF
+        box(panels, (face, 3.12, -0.92), (side * (BODY_HALF + 0.012), 3.62, -0.08))
+        # Read from outside, the left side runs to +z and the right to -z.
+        if side < 0:
+            number(numbers, "04", (-(BODY_HALF + 0.012), 3.2, -0.62), (0, 0, 1), (0, 1, 0), (-1, 0, 0), 0.15, 0.3)
+        else:
+            number(numbers, "04", (BODY_HALF + 0.012, 3.2, -0.27), (0, 0, -1), (0, 1, 0), (1, 0, 0), 0.15, 0.3)
+        bm_prism([(-0.88, 3.22), (-0.68, 3.22), (-0.78, 3.4)], "x", side * (BODY_HALF + 0.012),
+                 side * (BODY_HALF + 0.018), bm=signs)
+        box(marks, (side * (BODY_HALF + 0.018), 3.28, -0.79), (side * (BODY_HALF + 0.022), 3.36, -0.77))
+        box(marks, (side * (BODY_HALF + 0.018), 3.245, -0.79), (side * (BODY_HALF + 0.022), 3.265, -0.77))
+        box(vents, (face, 3.15, 0.6), (side * (BODY_HALF + 0.015), 3.85, 0.92))
+        for k in range(6):
+            y = 3.23 + 0.11 * k
+            box(slats, (side * (BODY_HALF + 0.015), y - 0.012, 0.62), (side * (BODY_HALF + 0.03), y + 0.012, 0.9))
+    s.part(TORSO, "hip_plates", plates, "paint", bevel=0.012)
+    s.part(TORSO, "hip_plate_bolts", plate_heads, "steel")
+    s.part(TORSO, "shoulder_blocks", shoulders, "track", bevel=0.02)
+    s.part(TORSO, "shoulder_bolts", shoulder_heads, "steel")
+    s.part(TORSO, "side_panels", panels, "paint", bevel=0.004)
+    s.part(TORSO, "side_numbers", numbers, "marking")
+    s.part(TORSO, "warning_signs", signs, "accent")
+    s.part(TORSO, "warning_marks", marks, "track")
+    s.part(TORSO, "vents", vents, "track")
+    s.part(TORSO, "vent_slats", slats, "steel")
+
+
+def build_back(s):
+    """The back pack, a power unit in the middle of the tub's back with a
+    grille on top and the back port's seat on its rear face, and two exhausts
+    that rise from it past the tub's rim on brackets."""
+    s.part(TORSO, "back_pack", box(bmesh.new(), (-PACK_HALF, 3.15, BODY_BACK), (PACK_HALF, 3.98, PACK_BACK)),
+           "paint", bevel=0.03)
+    s.part(TORSO, "pack_grille", box(bmesh.new(), (-0.38, 3.98, 1.05), (0.38, 3.995, 1.23)), "track")
+    pipes, caps, brackets = bmesh.new(), bmesh.new(), bmesh.new()
+    for side in SIDES:
+        x = side * 0.32
+        bm_pipe(pipes, [(x, 3.86, PACK_BACK - 0.02), (x, 3.86, 1.42), (x, 4.56, 1.42)], 0.05, segments=12, bend=0.06)
+        bm_cylinder((x, 4.58, 1.42), "y", 0.065, 0.05, segments=12, bm=caps)
+        box(brackets, (x - 0.035, 4.18, BODY_BACK), (x + 0.035, 4.24, 1.38))
+    s.part(TORSO, "exhausts", pipes, "steel", solid=False)
+    s.part(TORSO, "exhaust_caps", caps, "track", solid=False)
+    s.part(TORSO, "exhaust_brackets", brackets, "track")
+
+
+def build_top(s):
+    """The deck over the core inside a raised rim, so that the tub reads open
+    at the top, with a hatch at its back; the top port sits in front of the
+    hatch."""
+    f, k = BODY_FRONT, BODY_HALF - RIM
+    rim = bmesh.new()
+    box(rim, (-BODY_HALF, DECK, f), (BODY_HALF, RIM_TOP, f + RIM))
+    box(rim, (-BODY_HALF, DECK, BODY_BACK - RIM), (BODY_HALF, RIM_TOP, BODY_BACK))
+    for side in SIDES:
+        box(rim, (side * k, DECK, f + RIM), (side * BODY_HALF, RIM_TOP, BODY_BACK - RIM))
+    s.part(TORSO, "rim", rim, "steel", bevel=0.01)
+    heads = bmesh.new()
+    bolt_heads(heads, [(x, RIM_TOP + 0.006, z) for x in (-0.7, 0.0, 0.7) for z in (-0.94, 0.94)], "y")
+    bolt_heads(heads, [(x, RIM_TOP + 0.006, z) for x in (-0.94, 0.94) for z in (-0.5, 0.0, 0.5)], "y")
+    s.part(TORSO, "rim_bolts", heads, "steel")
+    s.part(TORSO, "hatch", box(bmesh.new(), (-0.38, DECK, 0.2), (0.38, DECK + 0.03, 0.78)), "steel", bevel=0.008)
+    s.part(TORSO, "hatch_hinge", bm_cylinder((0.0, DECK + 0.03, 0.8), "x", 0.03, 0.6, segments=12), "track")
+    handle = bm_pipe(bmesh.new(), [(-0.15, DECK + 0.03, 0.27), (-0.15, DECK + 0.09, 0.27), (0.15, DECK + 0.09, 0.27),
+                                   (0.15, DECK + 0.03, 0.27)], 0.012, segments=8, bend=0.02)
+    s.part(TORSO, "hatch_handle", handle, "steel", solid=False)
+
+
+# --- The legs --------------------------------------------------------------------
+
+def build_legs(s):
+    build_thigh(s)
+    build_shin(s)
+    build_foot(s)
+    for segment, cells in LEG_CELLS.items():
+        for y, z in cells:
+            x = LEG_COLUMN["left"]
+            leg_proxy(s, segment, bm_box((x * CELL, y * CELL, z * CELL), ((x + 1) * CELL, (y + 1) * CELL,
+                                                                          (z + 1) * CELL)))
+
+
+def build_thigh(s):
+    """The thigh: its lug at the hip between the pelvis's bearing and the hip
+    plate, on a pin out through the plate; a beam down and back to the knee's
+    fork, under a red armour block with a bolted plate on its outer face; and
+    the fork, whose tines hold the shin's knee pin."""
+    hz, hy = HIP
+    upper = length(HIP, KNEE)
+    leg_part(s, "thigh", "hip_lug", lug(HIP, HIP_LUG_R), "track", bevel=0.01)
+    leg_part(s, "thigh", "hip_pin", bm_cylinder((lx(0.86), hy, hz), "x", 0.07, 0.48, segments=16), "steel")
+    leg_part(s, "thigh", "hip_pin_nut", bm_cylinder((lx(1.095), hy, hz), "x", 0.1, 0.04, segments=6), "steel")
+    beam = seg_points(HIP, KNEE, [(0.05, -0.13), (0.05, 0.13), (upper - 0.45, 0.13), (upper - 0.45, -0.13)])
+    leg_part(s, "thigh", "thigh_beam", bm_prism(beam, "x", lx(0.6), lx(0.9)), "track", bevel=0.012)
+    armour = seg_points(HIP, KNEE, [(0.08, 0.2), (0.62, 0.22), (0.74, 0.12), (0.74, -0.18), (0.1, -0.2)])
+    leg_part(s, "thigh", "thigh_armour", bm_prism(armour, "x", lx(0.53), lx(0.97)), "paint", bevel=0.02)
+    plate = seg_points(HIP, KNEE, [(0.2, 0.14), (0.58, 0.15), (0.64, 0.08), (0.64, -0.12), (0.22, -0.13)])
+    leg_part(s, "thigh", "thigh_plate", bm_prism(plate, "x", lx(0.96), lx(0.985)), "steel", bevel=0.004)
+    heads = bmesh.new()
+    for t, w in ((0.26, 0.1), (0.26, -0.09), (0.56, 0.1), (0.56, -0.08)):
+        z, y = seg_points(HIP, KNEE, [(t, w)])[0]
+        bolt_heads(heads, [(lx(0.989), y, z)], "x")
+    leg_part(s, "thigh", "thigh_plate_bolts", heads, "steel")
+    tines, bridge = fork(KNEE, HIP, 0.2, 0.58, (0.4, 0.56), 0.15)
+    leg_part(s, "thigh", "knee_tines", tines, "track", bevel=0.008)
+    leg_part(s, "thigh", "knee_bridge", bridge, "track", bevel=0.01)
+
+
+def build_shin(s):
+    """The shin: its lug at the knee on the pin through the thigh's tines; a
+    dark beam down and forward to the ankle's fork, with a tan guard on its
+    front held by two bands; and the fork, whose tines hold the foot's ankle
+    pin."""
+    lower = length(KNEE, ANKLE)
+    leg_part(s, "shin", "knee_lug", lug(KNEE, KNEE_LUG_R), "track", bevel=0.01)
+    pin, nuts = bmesh.new(), bmesh.new()
+    pin_through(pin, nuts, KNEE, 0.065, 0.095)
+    leg_part(s, "shin", "knee_pin", pin, "steel")
+    leg_part(s, "shin", "knee_pin_nuts", nuts, "steel")
+    beam = seg_points(KNEE, ANKLE, [(0.1, -0.12), (0.1, 0.12), (lower - 0.33, 0.12), (lower - 0.33, -0.12)])
+    leg_part(s, "shin", "shin_beam", bm_prism(beam, "x", lx(0.58), lx(0.92)), "track", bevel=0.012)
+    guard = seg_points(KNEE, ANKLE, [(0.22, 0.1), (0.3, 0.19), (0.98, 0.19), (1.06, 0.1)])
+    leg_part(s, "shin", "shin_guard", bm_prism(guard, "x", lx(0.55), lx(0.95)), "panel", bevel=0.015)
+    bands = bmesh.new()
+    for t in (0.45, 0.8):
+        bm_prism(seg_points(KNEE, ANKLE, [(t, -0.14), (t, 0.21), (t + 0.05, 0.21), (t + 0.05, -0.14)]), "x", lx(0.565),
+                 lx(0.935), bm=bands)
+    leg_part(s, "shin", "shin_bands", bands, "steel", bevel=0.006)
+    tines, bridge = fork(ANKLE, KNEE, 0.17, 0.42, (0.28, 0.4), 0.14)
+    leg_part(s, "shin", "ankle_tines", tines, "track", bevel=0.008)
+    leg_part(s, "shin", "ankle_bridge", bridge, "track", bevel=0.01)
+
+
+def build_foot(s):
+    """The foot: its lug at the ankle on the pin through the shin's tines, on a
+    block over the foot's middle; a rubber sole under a tan shell, low under
+    the tines so that the foot turns clear of them; a toe box in front with two
+    dark toes; and a heel spur behind. Its sole stands a little outboard of the
+    leg's column, which widens the stance. Every face of the foot is flat (the
+    toes and the spur are wedges across x, not tapers along z), and the
+    shell's chamfers stay clear of the cells' cuts: the bevel and the cut's
+    boolean resolve a bent face by the winding of its vertices, which a mirror
+    reverses, so the left and right feet would differ there."""
+    az, ay = ANKLE
+    leg_part(s, "foot", "ankle_lug", lug(ANKLE, ANKLE_LUG_R), "track", bevel=0.008)
+    pin, nuts = bmesh.new(), bmesh.new()
+    pin_through(pin, nuts, ANKLE, 0.055, 0.085)
+    leg_part(s, "foot", "ankle_pin", pin, "steel")
+    leg_part(s, "foot", "ankle_pin_nuts", nuts, "steel")
+    leg_part(s, "foot", "ankle_block", box(bmesh.new(), (lx(0.57), 0.09, az - 0.13), (lx(0.93), ay, az + 0.13)),
+             "track", bevel=0.01)
+    leg_part(s, "foot", "sole", box(bmesh.new(), (lx(0.6), 0.0, -0.45), (lx(1.16), 0.07, 0.55)), "rubber",
+             bevel=0.01)
+    shell = [(-0.44, 0.06), (0.55, 0.06), (0.55, 0.1), (0.52, 0.13), (-0.41, 0.13), (-0.44, 0.1)]
+    leg_part(s, "foot", "foot_shell", bm_prism(shell, "x", lx(0.6), lx(1.16)), "panel", bevel=0.008)
+    toe_box = [(-0.46, 0.06), (-0.05, 0.06), (-0.05, 0.19), (-0.12, 0.25), (-0.46, 0.25)]
+    leg_part(s, "foot", "toe_box", bm_prism(toe_box, "x", lx(0.62), lx(1.14)), "panel", bevel=0.012)
+    toes = bmesh.new()
+    claw = [(-0.4, 0.0), (-0.7, 0.0), (-0.76, 0.03), (-0.71, 0.075), (-0.4, 0.19)]
+    for d in (0.72, 1.04):
+        bm_prism(claw, "x", lx(d - 0.09), lx(d + 0.09), bm=toes)
+    leg_part(s, "foot", "toes", toes, "track", bevel=0.008)
+    heel = bm_prism([(0.46, 0.0), (0.72, 0.0), (0.72, 0.04), (0.46, 0.15)], "x", lx(0.76), lx(0.96))
+    leg_part(s, "foot", "heel_spur", heel, "track", bevel=0.008)
+    heads = bmesh.new()
+    bolt_heads(heads, [(lx(d), 0.134, z) for d in (0.66, 1.1) for z in (-0.3, 0.45)], "y")
+    bolt_heads(heads, [(lx(d), 0.254, z) for d in (0.7, 1.06) for z in (-0.38, -0.2)], "y")
+    leg_part(s, "foot", "foot_bolts", heads, "steel")
+
+
+# --- Poses -----------------------------------------------------------------------
+
+def joint_matrix(pivot, degrees):
+    """The Blender-space turn of a joint by degrees about its pivot, a
+    design-space point p and axis."""
+    p = b(*pivot["p"])
+    return Matrix.Translation(p) @ Matrix.Rotation(math.radians(degrees), 4, b(*pivot["axis"])) @ Matrix.Translation(-p)
+
+
+def leg_pose(pivots, side, hip=0.0, knee=0.0, ankle=0.0):
+    """{type: Blender-space matrix} of a leg's segments with its joints turned:
+    the hip turns the thigh and what it carries, the knee the shin and the
+    foot, the ankle the foot."""
+    t = LEG_TYPES[side]
+    thigh = joint_matrix(pivots[t["thigh"]], hip)
+    shin = thigh @ joint_matrix(pivots[t["shin"]], knee)
+    return {t["thigh"]: thigh, t["shin"]: shin, t["foot"]: shin @ joint_matrix(pivots[t["foot"]], ankle)}
+
+
+def joint_pose(pivots, side, segment, degrees):
+    """A leg's pose with one joint, the one that turns `segment`, turned."""
+    return leg_pose(pivots, side, **{JOINT_NAMES[segment]: degrees})
+
+
+def layout_pivots(layout):
+    """Each pivoting type's pivot in design space."""
+    pivots = {}
+    for type_id, entry in layout["types"].items():
+        if "pivot" in entry:
+            pivot = entry["pivot"]
+            pivots[type_id] = {"p": Vector(pivot["p"]) + Vector(entry["origin"]) * CELL, "axis": Vector(pivot["axis"]),
+                               "min_deg": pivot["min_deg"], "max_deg": pivot["max_deg"]}
+    return pivots
+
+
+# --- Ports, pivots, keep-clear volumes and placements ------------------------------
+
+class Shape:
+    """A part's evaluated mesh, with its modifiers, in Blender space as built."""
+
+    def __init__(self, obj):
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        mesh.calc_loop_triangles()
+        self.name = obj.name.split(".", 1)[1]
+        self.verts = [obj.matrix_world @ v.co for v in mesh.vertices]
+        self.tris = [tuple(t.vertices) for t in mesh.loop_triangles]
+        evaluated.to_mesh_clear()
+        self._hull = None
+
+    def placed(self, matrix):
+        """(vertices, BVH tree, low corner, high corner) where a matrix moves it."""
+        verts = [matrix @ v for v in self.verts]
+        lo = Vector(min(v[i] for v in verts) for i in range(3))
+        hi = Vector(max(v[i] for v in verts) for i in range(3))
+        return verts, BVHTree.FromPolygons(verts, self.tris), lo, hi
+
+    def hull(self):
+        """The vertices of its convex hull, enough for the box it sweeps."""
+        if self._hull is None:
+            bm = bmesh.new()
+            for v in self.verts:
+                bm.verts.new(v)
+            result = bmesh.ops.convex_hull(bm, input=bm.verts)
+            used = {v for f in result["geom"] if isinstance(f, bmesh.types.BMFace) for v in f.verts}
+            self._hull = [v.co.copy() for v in (used or bm.verts)]
+            bm.free()
+        return self._hull
+
+
+def shapes_of(type_id):
+    return [Shape(obj) for obj in sorted(bpy.data.collections[type_id].objects, key=lambda o: o.name) if "slot" in obj]
+
+
+def sweep_points(pivots, side, shapes, hip_steps, knee_steps):
+    """The design-space hull points of a leg's thigh and shin at a grid of hip
+    and knee angles over their ranges, the ends included."""
+    t = LEG_TYPES[side]
+
+    def angles(segment, steps):
+        lo, hi = pivots[t[segment]]["min_deg"], pivots[t[segment]]["max_deg"]
+        return [lo + (hi - lo) * k / steps for k in range(steps + 1)]
+
+    thigh =[p for shape in shapes[t["thigh"]] for p in shape.hull()]
+    shin = [p for shape in shapes[t["shin"]] for p in shape.hull()]
+    for hip in angles("thigh", hip_steps):
+        for knee in angles("shin", knee_steps):
+            pose = leg_pose(pivots, side, hip=hip, knee=knee)
+            for matrix, points in ((pose[t["thigh"]], thigh), (pose[t["shin"]], shin)):
+                for p in points:
+                    yield godot(matrix @ p)
+
+
+def sweep_box(pivots, side, shapes, margin=0.02):
+    """The design-space box, axis-aligned, that holds a leg's thigh and shin
+    at every hip and knee angle in their ranges: their hulls at every 5 and 4
+    degrees, grown by a margin for the angles between."""
+    points = list(sweep_points(pivots, side, shapes, 14, 15))
+    lo = Vector(min(p[i] for p in points) for i in range(3)) - Vector((margin,) * 3)
+    hi = Vector(max(p[i] for p in points) for i in range(3)) + Vector((margin,) * 3)
+    return (lo + hi) / 2, hi - lo
+
+
+def declare_attachments(s):
+    """The ports, all on the torso, each p on a solid surface of it with n
+    pointing out; the legs' pivots; and each leg's keep-clear box."""
+    s.port(TORSO, "chest", (0, 6, -2), (0.0, 3.42, BODY_FRONT - 0.03), (0, 0, -1), (0, 1, 0))
+    s.port(TORSO, "back", (0, 7, 1), (0.0, 3.6, PACK_BACK), (0, 0, 1), (0, 1, 0))
+    s.port(TORSO, "top", (0, 8, -1), (0.0, DECK, -0.25), (0, 1, 0), (0, 0, -1))
+    for side in SIDES:
+        name, column = SIDE_NAMES[side], LEG_COLUMN[SIDE_NAMES[side]]
+        s.port(TORSO, f"shoulder_{name}", (column, 8, -1), (side * SHOULDER[1], 4.05, -0.15), (side, 0, 0), (0, 1, 0))
+        s.port(TORSO, f"hip_{name}", (column, 6, 0), (side * HIP_PLATE[1], 3.25, HIP[0]), (side, 0, 0), (0, 1, 0))
+    for side in SIDES:
+        types = LEG_TYPES[SIDE_NAMES[side]]
+        for segment, (z, y) in zip(SEGMENTS, (HIP, KNEE, ANKLE)):
+            s.pivot(types[segment], (side * LEG_MID, y, z), AXIS, *RANGES[segment])
+    pivots = {type_id: {**pivot, "p": Vector(pivot["p"])} for type_id, pivot in s.pivots.items()}
+    shapes = {type_id: shapes_of(type_id) for side in LEG_TYPES.values() for type_id in side.values()}
+    for side in ("left", "right"):
+        center, size = sweep_box(pivots, side, shapes)
+        s.keep_clear_box(TORSO, f"leg_{side}", tuple(center), tuple(size))
+
+
+def place_modules(s):
+    s.place(TORSO, (-2, 5, -2), FORWARD)
+    for side, column in LEG_COLUMN.items():
+        for segment, cells in LEG_CELLS.items():
+            s.place(LEG_TYPES[side][segment], (column, min(c[0] for c in cells), min(c[1] for c in cells)), FORWARD)
+
+
+# --- The leg checks --------------------------------------------------------------
+# Run on the base as built: the layout finish() wrote and the parts in the
+# scene, which the cut copied into the pieces.
+
+# A housing must stay this close to the child's lug or pin at every angle.
+SEAT_GAP = 0.010
+# The lug's centre must stay this close to the pivot axis.
+AXIS_TOLERANCE = 0.001
+# Each joint's hardware: the child's lug, pin and nuts, and the parent's
+# housings; the parent of the thigh is the torso.
+HARDWARE = {"thigh": (("hip_lug", "hip_pin", "hip_pin_nut"), ("hip_bearings", "hip_plates")),
+            "shin": (("knee_lug", "knee_pin", "knee_pin_nuts"), ("knee_tines",)),
+            "foot": (("ankle_lug", "ankle_pin", "ankle_pin_nuts"), ("ankle_tines",))}
+PARENT = {"thigh": None, "shin": "thigh", "foot": "shin"}
+CARRIED = {"thigh": ("thigh", "shin", "foot"), "shin": ("shin", "foot"), "foot": ("foot",)}
+
+
+def fmt(v):
+    return "(" + ", ".join(f"{c:.3f}" for c in v) + ")"
+
+
+def gap(a, c):
+    """How far apart two placed shapes are: 0 when they meet."""
+    va, ta, la, ha = a
+    vc, tc, lc, hc = c
+    if all(la[i] <= hc[i] and lc[i] <= ha[i] for i in range(3)) and ta.overlap(tc):
+        return 0.0
+    return min(min(tc.find_nearest(v)[3] for v in va), min(ta.find_nearest(v)[3] for v in vc))
+
+
+def passes_through(a, c):
+    """True when one placed shape's surface crosses the other's, or a vertex of
+    one lies inside the other."""
+    va, ta, la, ha = a
+    vc, tc, lc, hc = c
+    if not all(la[i] <= hc[i] and lc[i] <= ha[i] for i in range(3)):
+        return False
+    if ta.overlap(tc):
+        return True
+    for verts, tree, lo, hi in ((va, tc, lc, hc), (vc, ta, la, ha)):
+        if any(all(lo[i] <= v[i] <= hi[i] for i in range(3)) and inside([tree], v) for v in verts):
+            return True
+    return False
+
+
+def check_pivots(pivots, check):
+    rules = {"thigh": (lambda lo, hi: lo <= -35.0 and hi >= 35.0, "at least -35..+35"),
+             "shin": (lambda lo, hi: hi - lo >= 60.0 and hi > 0.0, "a range of at least 60, positive bending back"),
+             "foot": (lambda lo, hi: hi - lo >= 40.0, "a range of at least 40")}
+    for side, types in LEG_TYPES.items():
+        for segment, type_id in types.items():
+            pivot = pivots[type_id]
+            axis = pivot["axis"]
+            axis_ok = abs(abs(axis.x) - 1.0) < 1e-9 and abs(axis.y) < 1e-9 and abs(axis.z) < 1e-9
+            rule, text = rules[segment]
+            check(axis_ok and rule(pivot["min_deg"], pivot["max_deg"]),
+                  f"pivot {type_id}: {JOINT_NAMES[segment]} at {fmt(pivot['p'])}, axis {fmt(pivot['axis'])}, "
+                  f"{pivot['min_deg']:+g}..{pivot['max_deg']:+g} degrees ({text})")
+    for segment in SEGMENTS:
+        left, right = pivots[LEG_TYPES["left"][segment]], pivots[LEG_TYPES["right"][segment]]
+        mirror = Vector((-left["p"].x, left["p"].y, left["p"].z))
+        same = ((mirror - right["p"]).length < 1e-9 and (left["axis"] - right["axis"]).length < 1e-9
+                and left["min_deg"] == right["min_deg"] and left["max_deg"] == right["max_deg"])
+        check(same, f"pivot {JOINT_NAMES[segment]}: the right one is the left one mirrored across x = 0, with the same "
+                    f"axis {fmt(right['axis'])} and range")
+
+
+def check_mirror(shapes, layout, check):
+    """Each right part is its left part mirrored across x = 0, vertex for
+    vertex, and each right segment's cubes are the left one's mirrored."""
+    worst, worst_part, count = 0.0, None, 0
+    missing = []
+    for segment in SEGMENTS:
+        left = {shape.name: shape for shape in shapes[LEG_TYPES["left"][segment]]}
+        right = {shape.name: shape for shape in shapes[LEG_TYPES["right"][segment]]}
+        missing += sorted(set(left) ^ set(right))
+        for name in sorted(set(left) & set(right)):
+            lv, rv = [Vector((-v.x, v.y, v.z)) for v in left[name].verts], right[name].verts
+            if len(lv) != len(rv):
+                missing.append(name)
+                continue
+            # Each mirrored left vertex has a right vertex on it, and the other way round.
+            for points, others in ((lv, rv), (rv, lv)):
+                tree = KDTree(len(others))
+                for i, v in enumerate(others):
+                    tree.insert(v, i)
+                tree.balance()
+                far = max(tree.find(v)[2] for v in points)
+                if far > worst:
+                    worst, worst_part = far, f"{segment}.{name}"
+            count += len(lv)
+    cells_ok = True
+    for segment in SEGMENTS:
+        entries = [layout["types"][LEG_TYPES[side][segment]] for side in ("left", "right")]
+        cubes = [{tuple(entry["origin"][i] + c[i] for i in range(3)) for c in entry["cubes"]} for entry in entries]
+        cells_ok &= {(-c[0] - 1, c[1], c[2]) for c in cubes[0]} == cubes[1]
+    check(not missing and worst < 1e-6 and cells_ok,
+          f"mirror: every m04_*_r part is its m04_*_l part mirrored across x = 0 (largest difference {worst:.7f} m, at "
+          f"{worst_part}, over {count} vertices of the evaluated meshes; unmatched parts {missing}); the right cubes "
+          f"mirror the left ones: {cells_ok}")
+
+
+def check_soles(shapes, check):
+    for side, types in LEG_TYPES.items():
+        lows = {shape.name: min(godot(v).y for v in shape.verts) for shape in shapes[types["foot"]]
+                if shape.name in ("sole", "toes", "heel_spur")}
+        lowest = min(godot(v).y for shape in shapes[types["foot"]] for v in shape.verts)
+        check(all(abs(y) <= 0.02 for y in lows.values()) and abs(lowest) <= 0.02,
+              f"soles {types['foot']}: in the neutral pose the foot's lowest point is at y {lowest:+.4f}, the "
+              "bottoms of " + ", ".join(f"{name} {y:+.4f}" for name, y in sorted(lows.items()))
+              + " (limit 0.02 of y = 0)")
+
+
+def bend(pivots, shapes, side, knee):
+    """At a knee angle: how far the knee moves along z with the foot planted,
+    how far it stands behind the line from the hip to the ankle, and the
+    direction from the ankle to the toes, all in design space."""
+    t = LEG_TYPES[side]
+    hip, knee_p, ankle = (pivots[t[segment]]["p"] for segment in SEGMENTS)
+    pose = leg_pose(pivots, side, knee=knee)
+    ankle_now = godot(pose[t["foot"]] @ b(*ankle))
+    toes = next(shape for shape in shapes[t["foot"]] if shape.name == "toes")
+    centre = sum((godot(pose[t["foot"]] @ v) for v in toes.verts), Vector()) / len(toes.verts)
+    line_z = hip.z + (ankle_now.z - hip.z) * (knee_p.y - hip.y) / (ankle_now.y - hip.y)
+    toward = (centre - ankle_now).normalized()
+    return -(ankle_now - ankle), knee_p.z - line_z, toward
+
+
+def check_bend(pivots, shapes, check):
+    """Review Focus 4: at a positive knee angle both knees move backwards and
+    both feet's toes point forwards, the right leg as the left."""
+    found = {}
+    for side, types in LEG_TYPES.items():
+        top = pivots[types["shin"]]["max_deg"]
+        _move, behind_still, toward_still = bend(pivots, shapes, side, 0.0)
+        for knee in (top / 2, top):
+            move, behind, toward = bend(pivots, shapes, side, knee)
+            found[(side, knee)] = (move, behind, toward)
+            check(move.z > 0.0 and behind > behind_still > 0.0 and toward.z < 0.0 and toward_still.z < 0.0,
+                  f"same bend {types['shin']} at knee {knee:+g}: with the foot planted the knee moves {move.z:+.3f} m "
+                  f"along z (backwards); it stands {behind:.3f} m behind the hip-ankle line ({behind_still:.3f} m "
+                  f"neutral); the toes point {fmt(toward)} from the ankle ({fmt(toward_still)} neutral, -z forwards)")
+    worst = 0.0
+    for (side, knee), (move, behind, toward) in found.items():
+        if side != "left":
+            continue
+        r_move, r_behind, r_toward = found[("right", knee)]
+        worst = max(worst, abs(move.y - r_move.y), abs(move.z - r_move.z), abs(behind - r_behind),
+                    abs(toward.y - r_toward.y), abs(toward.z - r_toward.z), abs(toward.x + r_toward.x))
+    check(worst < 1e-6, f"same bend: the right leg bends as the left at each knee angle checked (largest difference "
+                        f"{worst:.7f})")
+
+
+def torso_cubes(layout):
+    entry = layout["types"][TORSO]
+    return {tuple(entry["origin"][i] + c[i] for i in range(3)) for c in entry["cubes"]}
+
+
+def check_clearance(pivots, shapes, layout, check):
+    """The brief's clearance: each joint at its minimum and then its maximum,
+    one at a time with the others neutral, and the parts it turns stay out of
+    the torso's cubes."""
+    cubes = torso_cubes(layout)
+    shrink = 1e-3
+    verts, tris = [], []
+    for cell in sorted(cubes):
+        lo = Vector(c * CELL + shrink for c in cell)
+        hi = Vector((c + 1) * CELL - shrink for c in cell)
+        bm = bm_box(tuple(lo), tuple(hi))
+        bm.faces.ensure_lookup_table()
+        start = len(verts)
+        verts += [v.co.copy() for v in bm.verts]
+        tris += [tuple(start + v.index for v in f.verts) for f in bm.faces]
+        bm.free()
+    cube_tree = BVHTree.FromPolygons(verts, tris)
+
+    def in_cube(v):
+        g = godot(v)
+        cell = tuple(math.floor(g[i] / CELL) for i in range(3))
+        return cell in cubes and all(cell[i] * CELL + shrink < g[i] < (cell[i] + 1) * CELL - shrink for i in range(3))
+
+    for side, types in LEG_TYPES.items():
+        for segment in SEGMENTS:
+            pivot = pivots[types[segment]]
+            for degrees in (pivot["min_deg"], pivot["max_deg"]):
+                pose = joint_pose(pivots, side, segment, degrees)
+                least, entered = math.inf, []
+                for carried in CARRIED[segment]:
+                    for shape in shapes[types[carried]]:
+                        placed_verts, tree, _lo, _hi = shape.placed(pose[types[carried]])
+                        if tree.overlap(cube_tree) or any(in_cube(v) for v in placed_verts):
+                            entered.append(f"{types[carried]}.{shape.name}")
+                        least = min(least, min(cube_tree.find_nearest(v)[3] for v in placed_verts))
+                names = ", ".join(CARRIED[segment])
+                verb = "stays" if len(CARRIED[segment]) == 1 else "stay"
+                # The tree holds the cubes shrunk by `shrink`: the distance to
+                # the cubes themselves is that much less.
+                check(not entered, f"clearance {side} {JOINT_NAMES[segment]} at {degrees:+g}: the {names} {verb} out "
+                                   f"of the torso's cubes (least distance {least - shrink:.3f} m)"
+                      + (f"; inside: {entered}" if entered else ""))
+
+
+def check_joints(pivots, shapes, check):
+    """Decision 2 of the brief's controller: at each joint's minimum, neutral
+    and maximum, the child's lug and pin stay seated in the parent's housings,
+    no gap opening, the lug centred on the axis; and nothing the joint turns
+    passes through the parent beyond the joint's hardware."""
+    torso = shapes_of(TORSO)
+    for side, types in LEG_TYPES.items():
+        for segment in SEGMENTS:
+            pivot = pivots[types[segment]]
+            child_hw, parent_hw = HARDWARE[segment]
+            parent = PARENT[segment]
+            parent_shapes = torso if parent is None else shapes[types[parent]]
+            axis_point, axis = b(*pivot["p"]), b(*pivot["axis"]).normalized()
+            for degrees in (pivot["min_deg"], 0.0, pivot["max_deg"]):
+                pose = joint_pose(pivots, side, segment, degrees)
+                fixed = Matrix.Identity(4) if parent is None else pose[types[parent]]
+                parents = [(shape, shape.placed(fixed)) for shape in parent_shapes]
+                held = [(shape, shape.placed(pose[types[segment]])) for shape in shapes[types[segment]]
+                        if shape.name in child_hw]
+                gaps = {shape.name: min(gap(h, placed) for _s, h in held) for shape, placed in parents
+                        if shape.name in parent_hw}
+                lug_verts = next(placed[0] for shape, placed in held if shape.name.endswith("_lug"))
+                centre = sum(lug_verts, Vector()) / len(lug_verts)
+                off_axis = (centre - axis_point - axis * (centre - axis_point).dot(axis)).length
+                seated = all(g <= SEAT_GAP for g in gaps.values()) and len(gaps) == len(parent_hw)
+                check(seated and off_axis <= AXIS_TOLERANCE,
+                      f"seat {side} {JOINT_NAMES[segment]} at {degrees:+g}: the {segment}'s lug and pin to the "
+                      + ", ".join(f"{name} {g:.3f} m" for name, g in sorted(gaps.items()))
+                      + f" (limit {SEAT_GAP}); the lug's centre {off_axis:.4f} m off the axis")
+                crossing = []
+                for carried in CARRIED[segment]:
+                    for shape in shapes[types[carried]]:
+                        moving = shape.placed(pose[types[carried]])
+                        for other, placed in parents:
+                            if carried == segment and shape.name in child_hw and other.name in parent_hw:
+                                continue
+                            if passes_through(moving, placed):
+                                crossing.append(f"{shape.name} x {other.name}")
+                owner = "the torso" if parent is None else f"the {parent}"
+                check(not crossing, f"no passing {side} {JOINT_NAMES[segment]} at {degrees:+g}: no part of the "
+                                    f"{', '.join(CARRIED[segment])} passes through {owner} beyond the "
+                                    f"{JOINT_NAMES[segment]}'s hardware"
+                      + (f"; crossing: {crossing}" if crossing else ""))
+
+
+def check_keep_clear(pivots, shapes, layout, check):
+    """Each leg's box holds its thigh and shin at a finer grid of hip and knee
+    angles than the one it was made from."""
+    entry = layout["types"][TORSO]
+    shift = Vector(entry["origin"]) * CELL
+    for side in ("left", "right"):
+        volume = next(v for v in entry["keep_clear"] if v["id"] == f"leg_{side}")
+        centre, half = Vector(volume["center"]) + shift, Vector(volume["size"]) / 2
+        worst = -math.inf
+        count = 0
+        for p in sweep_points(pivots, side, shapes, 28, 24):
+            count += 1
+            worst = max(worst, max(abs(p[i] - centre[i]) - half[i] for i in range(3)))
+        check(worst <= 0.0, f"keep-clear leg_{side}: centre {fmt(centre)}, size {fmt(Vector(volume['size']))}; the "
+                            f"thigh's and shin's hull points at every 2.5 degrees of hip and knee ({count} points) lie "
+                            f"inside it, the nearest {-worst:.3f} m from its faces")
+
+
+def run_checks(layout):
+    results = []
+
+    def check(ok, line):
+        results.append((bool(ok), line))
+
+    pivots = layout_pivots(layout)
+    shapes = {type_id: shapes_of(type_id) for side in LEG_TYPES.values() for type_id in side.values()}
+    check_pivots(pivots, check)
+    check_mirror(shapes, layout, check)
+    check_soles(shapes, check)
+    check_bend(pivots, shapes, check)
+    check_clearance(pivots, shapes, layout, check)
+    check_joints(pivots, shapes, check)
+    check_keep_clear(pivots, shapes, layout, check)
+    return results
+
+
+# --- Renders ---------------------------------------------------------------------
+
+# Where --preview looks from, at PREVIEW_TARGET: (name, eye) in Godot's axes.
+PREVIEW_TARGET = (0.0, 2.3, 0.0)
+PREVIEW_EYES = (("front_left", (-8.5, 5.2, -9.5)), ("rear_right", (8.5, 5.6, 9.5)),
+                ("side", (-14.5, 2.4, 0.0)), ("front", (0.8, 2.8, -14.5)))
+RANGE_VIEWS = ("side", "three_quarter")
+
+
+def render_range(folder):
+    """Renders the saved base with one leg at every joint's minimum and the
+    other at every joint's maximum, then the other way round."""
+    folder = Path(folder).resolve()
+    layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+    pivots = layout_pivots(layout)
+    for prefix, low, high in (("m2-bases-4-range", "left", "right"), ("m2-bases-4-range-swapped", "right", "left")):
+        pose = {}
+        for side, end in ((low, "min_deg"), (high, "max_deg")):
+            angles = [pivots[LEG_TYPES[side][segment]][end] for segment in SEGMENTS]
+            pose.update(leg_pose(pivots, side, *angles))
+        render_views(BLEND, folder, prefix, pose=pose, views=RANGE_VIEWS)
+
+
+# --- Main ------------------------------------------------------------------------
+
+def main():
+    args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    options = dict(a.split("=", 1) for a in args if a.startswith("--") and "=" in a)
+    if "--range" in options:
+        render_range(options["--range"])
+        return
+    s = BaseBuild("m04", MODELS, MODELS_RES, LAYOUT, BLEND)
+    build_torso(s)
+    build_legs(s)
+    declare_attachments(s)
+    place_modules(s)
+    if "--preview" in options:
+        render_preview(s.design, options["--preview"], "m04", None, None, PREVIEW_TARGET, PREVIEW_EYES)
+        return
+    report = s.finish(BUILD_ORDER, BODY_TYPES, CORE_CELLS, THRESHOLDS)
+    for type_id, entry in report.items():
+        print(f"{type_id}: {entry}")
+    results = run_checks(json.loads(LAYOUT.read_text(encoding="utf-8")))
+    for ok, line in results:
+        print(f"{'PASS' if ok else 'FAIL'} {line}")
+    passed = all(ok for ok, _line in results)
+    print(f"m04 leg checks: {'PASS' if passed else 'FAIL'}")
+    if not passed:
+        sys.exit(1)
+
+
+main()
