@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { list, post, setStatus } from './studio/board.mjs';
+import { checkPostingAs, list, post, setStatus } from './studio/board.mjs';
 import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
 
 /**
@@ -75,10 +75,12 @@ function describe({ id, title, body, status }) {
 
 async function run({ studio, command, values }, deps) {
   const { stdout = process.stdout, stderr = process.stderr } = deps;
-  const root = deps.root ?? await repoRoot(process.cwd());
+  const cwd = deps.cwd ?? process.cwd();
+  const root = deps.root ?? await repoRoot(cwd);
   const studioDir = await resolveStudioDir({ studio: studio === undefined ? undefined : path.resolve(studio), root });
   const now = (deps.now ?? (() => new Date()))();
   if (command === 'post') {
+    await checkPostingAs({ root, studioDir, author: values.as, cwd });
     const { id, warning } = await post({ root, studioDir, author: values.as, title: values.title, body: values.body, status: values.status, now });
     stdout.write(`posted ${id}\n`);
     if (warning) stderr.write(`${warning}\n`);
@@ -93,8 +95,10 @@ async function run({ studio, command, values }, deps) {
 
 /**
  * Run the command in `argv` and return the exit code: 0 on success, 1 with the reason on stderr otherwise.
- * `deps` replaces what touches the outside world: `now()`, the primary checkout's `root` and the `stdout` and `stderr`
- * to write to.
+ * `post` refuses `--as <name>` unless the command runs from that employee's own worktree (for `night-shift`: from the
+ * studio checkout, outside every employee's worktree), see `checkPostingAs`.
+ * `deps` replaces what touches the outside world: `now()`, the primary checkout's `root`, the working directory `cwd`
+ * and the `stdout` and `stderr` to write to.
  */
 export async function main(argv, deps = {}) {
   const { stderr = process.stderr } = deps;

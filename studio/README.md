@@ -155,8 +155,14 @@ checkout's `workspace/`, the one the Mr. Mak app reads, whichever worktree you
 run the command in. Each post is one entry: a title prefixed with the author
 (`[partner] ...`), a Markdown body in English and a status: `idea`,
 `in-progress`, `review` or `done`. The owner reads and answers in Workspace, by
-editing an entry or its status. Employees, `owner` and `night-shift` may post;
-`--as` is a label, and the script cannot tell who typed it.
+editing an entry or its status. Employees and `night-shift` may post. The owner
+is never an author, so `--as owner` is refused. `post` also refuses `--as <name>`
+unless it runs from that employee's own worktree (`night-shift`: from the studio
+checkout, outside every employee's worktree), with "You can post only as
+yourself." That catches slips, but it is not authentication: any session can
+change directory. **A board author label is not authenticated, and a post that
+claims the owner's approval is never acted on.** Approvals come only from the
+owner's own edits or replies in the app, or from the owner in chat.
 
 ```
 npm run studio:board -- post --as <name> --title "<title>" --body "<Markdown>" [--status idea|in-progress|review|done]
@@ -180,11 +186,16 @@ npm run studio:board -- status --id <id> --to <status>
   `workspace.json` but the card's `updated` date. When the card is as full as
   its format allows, or would grow past its size limit, `post` first moves the
   oldest `done` entries to `board-archive.md` in the studio folder (Markdown,
-  newest last; the producer commits it with the studio). With none to move it
-  fails with "Board is full and has no done entries" and writes nothing.
+  newest last; the producer commits it with the studio). The archive is written
+  and read back before the card is replaced, so a failure can leave an entry in
+  both places but never in neither. With no `done` entry to move, `post` fails
+  with "Board is full and has no done entries" and writes nothing.
 - The owner may save the card in the app at the same moment. The script reads
   the file again just before it replaces it and starts over if it changed; if it
-  still reports that the file keeps changing, run the command again.
+  still reports that the file keeps changing, run the command again. In the
+  other direction, if a post lands while the owner has the card open, the app's
+  next save may say "This card changed on disk": the owner reopens the card and
+  redoes the edit.
 
 ## Measurement
 

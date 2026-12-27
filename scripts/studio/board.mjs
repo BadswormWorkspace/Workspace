@@ -16,8 +16,11 @@ import { EMPLOYEE_NAME, readRoster } from './roster.mjs';
 /** What a title (with its author prefix) and a body may hold: the card format allows 200 and 40,000 characters. */
 const TITLE_MAX = 200;
 const BODY_MAX = 20_000;
-/** The authors that are not employees: the owner, and the night shift's morning report. */
-const OUTSIDE_AUTHORS = ['owner', 'night-shift'];
+/**
+ * The one author that is not an employee: the night shift's morning report. The owner is never an author: the owner
+ * answers by editing the card in the app, so a post that claims to come from the owner is a forgery.
+ */
+const NIGHT_SHIFT = 'night-shift';
 const CARD_FILE = 'content.card.json';
 const ARCHIVE_HEADER = '# Board archive\n\nEntries moved off the card "Workspace - Company" when it filled up, newest last.\n';
 /** The fields of an entry that an archive keeps besides its ID, title, status and body; the card format allows no others. */
@@ -29,6 +32,11 @@ const FULL = 'Board is full and has no done entries';
 /** Control characters other than the tab and the newline. */
 const CONTROL = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/g;
 const cleaned = value => value.replace(CONTROL, '');
+/**
+ * Every kind of line break as `\n`: CRLF, a lone CR, and the Unicode line and paragraph separators. JavaScript's
+ * multiline `^`, Markdown renderers and editors do not agree on what ends a line, so the archive allows only `\n`.
+ */
+const lineFeeds = value => value.replace(/\r\n|[\r\u2028\u2029]/g, '\n');
 
 const two = value => String(value).padStart(2, '0');
 /** The day as the owner's calendar has it, as YYYY-MM-DD: the form Mr. Mak writes in `updated`. */
@@ -180,24 +188,44 @@ function checkStatus(status) {
   if (!cardStatuses.includes(status)) throw new Error(`Unknown status: ${JSON.stringify(status)}. Use ${cardStatuses.join(', ')}.`);
 }
 
-/** An author is a name on the roster, `owner` or `night-shift`. */
+/** An author is a name on the roster or `night-shift`; never `owner`. */
 async function checkAuthor(studioDir, author) {
   const known = typeof author === 'string' && EMPLOYEE_NAME.test(author)
-    && (OUTSIDE_AUTHORS.includes(author) || (await readRoster(studioDir)).some(employee => employee.name === author));
-  if (!known) throw new Error(`Author ${JSON.stringify(author)} is not on the roster. Use a name from studio/roster.md, owner or night-shift.`);
+    && (author === NIGHT_SHIFT || (await readRoster(studioDir)).some(employee => employee.name === author));
+  if (!known) throw new Error(`Author ${JSON.stringify(author)} is not on the roster. Use a name from studio/roster.md or night-shift.`);
+}
+
+/**
+ * Refuse `author` unless `cwd` is where that author works, so that one session cannot post under another's name by
+ * mistake or on purpose: an employee works in their own roster worktree (resolved against `root`), and the night shift
+ * in the studio checkout but in no employee's worktree. An author that is not on the roster is left to `post`, which
+ * refuses it. This is the CLI's check, not `post`'s, and it is a guard, not authentication: any session can change
+ * directory, so a board label still proves nothing about who wrote the post.
+ */
+export async function checkPostingAs({ root, studioDir, author, cwd }) {
+  const worktrees = (await readRoster(studioDir)).map(employee => ({ name: employee.name, dir: path.resolve(root, employee.worktree) }));
+  let mine;
+  if (author === NIGHT_SHIFT) {
+    mine = isInside(path.resolve(cwd), path.dirname(path.resolve(studioDir))) && !worktrees.some(worktree => isInside(path.resolve(cwd), worktree.dir));
+  } else {
+    const own = worktrees.find(worktree => worktree.name === author);
+    if (own === undefined) return;
+    mine = isInside(path.resolve(cwd), own.dir);
+  }
+  if (!mine) throw new Error('You can post only as yourself.');
 }
 
 /** The title and body to store: control characters stripped, the title on one line, and both within their limits. */
 function checkText({ author, title, body }) {
   if (typeof title !== 'string') throw new Error('Title must be text.');
   if (typeof body !== 'string') throw new Error('Body must be text.');
-  const oneLine = cleaned(title).replace(/\s+/g, ' ').trim();
+  const oneLine = cleaned(lineFeeds(title)).replace(/\s+/g, ' ').trim();
   if (oneLine === '') throw new Error('A post needs a title.');
   const prefix = `[${author}] `;
   if (title.length > TITLE_MAX || prefix.length + oneLine.length > TITLE_MAX) {
     throw new Error(`Title is too long: after the "${prefix.trim()}" prefix it may have ${TITLE_MAX - prefix.length} characters at most.`);
   }
-  const text = cleaned(body);
+  const text = cleaned(lineFeeds(body));
   if (text.length > BODY_MAX) throw new Error(`Body is ${text.length} characters; the limit is ${BODY_MAX}.`);
   return { title: `${prefix}${oneLine}`, body: text };
 }
@@ -213,19 +241,30 @@ function nextNumber(ids, stamp, author) {
   return highest + 1;
 }
 
-/** The IDs in an archive: its headings, which start in the first column. Quoted bodies cannot make one. */
-const archivedIds = archive => [...archive.matchAll(/^## (\S+)$/gm)].map(match => match[1]);
+/** A heading of the archive: an entry's ID (the card format's own ID pattern) after `## `, alone on its line. */
+const HEADING = /^## ([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/;
+
+/**
+ * The IDs in an archive: its headings. The archive is split on `\n` only, and each line is tested whole, so a line break
+ * of another kind inside a quoted body can neither start a heading nor hide one. A `\r` before the `\n` (a file
+ * saved with Windows line endings) is not part of the line.
+ */
+const archivedIds = archive => archive.split('\n').map(line => HEADING.exec(line.replace(/\r$/, ''))?.[1]).filter(Boolean);
 
 /** One archived entry. The body is quoted line by line, so nothing in it can pass for a heading. */
 function archiveSection(entry, day) {
-  const quote = lines => lines.map(line => (line === '' ? '>' : `> ${line}`));
+  const quote = text => lineFeeds(text).split('\n').map(line => (line === '' ? '>' : `> ${line}`));
   const other = Object.fromEntries(KEPT_FIELDS.filter(field => entry[field] !== undefined).map(field => [field, entry[field]]));
-  const lines = quote((entry.body ?? '').split('\n'));
-  if (Object.keys(other).length > 0) lines.push('>', ...quote([`Other fields: ${JSON.stringify(other)}`]));
+  const lines = quote(entry.body ?? '');
+  if (Object.keys(other).length > 0) lines.push('>', ...quote(`Other fields: ${JSON.stringify(other)}`));
   return `\n## ${entry.id}\n\n**${entry.title.replace(/\s+/g, ' ')}** (status: ${entry.status}, archived ${day})\n\n${lines.join('\n')}\n`;
 }
 
-/** Add `entries` to the archive at `file`, after the ones it holds; an entry that is already there is not added twice. */
+/**
+ * Add `entries` to the archive at `file`, after the ones it holds (an entry that is already there is not added twice),
+ * then read the file back and check that it holds a heading for every one of them. It throws if one is missing, so
+ * that the caller never takes an entry off the card without the archive holding it.
+ */
 async function appendToArchive(file, entries, day) {
   await mkdir(path.dirname(file), { recursive: true });
   await rewrite(file, existing => {
@@ -235,6 +274,9 @@ async function appendToArchive(file, entries, day) {
     const head = existing === '' ? ARCHIVE_HEADER : existing.replace(/\n*$/, '\n');
     return head + fresh.map(entry => archiveSection(entry, day)).join('');
   }, { missingOk: true });
+  const held = new Set(archivedIds(await readIfThere(file) ?? ''));
+  const missing = entries.find(entry => !held.has(entry.id));
+  if (missing) throw new Error(`The archive does not hold ${missing.id}, so the card was left as it was.`);
 }
 
 /**
@@ -242,10 +284,14 @@ async function appendToArchive(file, entries, day) {
  * card's date in `workspace.json` could not be refreshed. The entry is `{ id: '<YYYYMMDD>-<author>-<n>', title:
  * '[<author>] <title>', body, status }`; `n` is one more than the highest one that author used that day, in the card or
  * in the archive, so that an ID is never used twice. When the card would pass its entry limit or its size limit, the
- * oldest `done` entries move to the archive first; with none to move, the post fails and nothing is written.
+ * oldest `done` entries move to the archive; with none to move, the post fails and nothing is written.
+ * The order is what keeps an entry from being lost: the archive is written first and read back, and only then is the
+ * card replaced. A failure in between (the card changed meanwhile, the rename failed) can leave an entry in both
+ * places, and a retry does not add it to the archive twice, but an entry can never be in neither.
  * `config` defaults to `<studioDir>/config.json`, `now` to the current time.
  */
 export async function post({ root, studioDir, config, author, title, body, status = 'review', now = new Date() }) {
+  if (studioDir === undefined) throw new Error('post needs studioDir, the studio folder that holds the roster and the archive.');
   const settings = await settingsFor({ config, studioDir });
   await checkAuthor(studioDir, author);
   checkStatus(status);
@@ -265,14 +311,17 @@ export async function post({ root, studioDir, config, author, title, body, statu
     const kept = [...existing];
     const moved = [];
     const candidate = () => ({ ...document, items: [...kept, entry] });
-    const tooBig = () => kept.length + 1 > CARD_MAX_ITEMS || Buffer.byteLength(serialize(source, candidate())) > CARD_MAX_BYTES;
+    // The app refuses a card over its byte limit, measured on its own two-space JSON; the file written must fit as well.
+    const tooBig = () => kept.length + 1 > CARD_MAX_ITEMS
+      || Buffer.byteLength(`${JSON.stringify(candidate(), null, 2)}\n`) > CARD_MAX_BYTES
+      || Buffer.byteLength(serialize(source, candidate())) > CARD_MAX_BYTES;
     while (tooBig()) {
       const at = kept.findIndex(item => item?.status === 'done');
       if (at < 0) throw new Error(FULL);
       moved.push(...kept.splice(at, 1));
     }
     const next = validateCard(candidate());
-    if (moved.length > 0) await appendToArchive(archive, moved, day);
+    if (moved.length > 0) await appendToArchive(archive, moved, day); // before the card is replaced, never after
     return serialize(source, next);
   });
 
