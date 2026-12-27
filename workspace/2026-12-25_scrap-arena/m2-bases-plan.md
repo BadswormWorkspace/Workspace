@@ -381,16 +381,31 @@ script.
   - **Keep-clear:** one per wheel, as in Task 2, with steering on the front
     axle only.
 
-- [ ] **Step 1:** write `build_r07.py`, with `--preview` as in Task 2.
-- [ ] **Step 2:** run the build and `verify_base`. Expected:
+- [x] **Step 1:** write `build_r07.py`, with `--preview` as in Task 2.
+- [x] **Step 2:** run the build and `verify_base`. Expected:
   `verify r07: PASS`.
-- [ ] **Step 3:** run the Godot import, as in Task 2. Expected: clean.
-- [ ] **Step 4:** render `captures/m2-bases-3-*.png` with the overlay, and
+- [x] **Step 3:** run the Godot import, as in Task 2. Expected: clean.
+- [x] **Step 4:** render `captures/m2-bases-3-*.png` with the overlay, and
   look at each render as in Task 2.
-- [ ] **Step 5:** write `evidence/m2-bases-3.md` and commit: "Model the
+- [x] **Step 5:** write `evidence/m2-bases-3.md` and commit: "Model the
   Scrap Arena R07 six-wheeled flatbed base with its attachments (M2 bases 3)".
 
-**Result:** _pending._
+**Result:** done. R07 is a cab-over flatbed truck, 6.88 m long and 2.66 m
+wide over its mirrors, on six 0.70 m wheels: a tan cab with a raked
+windscreen, a hazard panel and fender flares over the steered front axle, a
+ladder frame with bumpers, a grille and a tool box each side, and a striped
+flat bed over a driven tandem. The deck carries a grid of ports 0.75 m by
+1.0 m apart; the cab roof, the front, the rear and each tool box carry one.
+`verify r07: PASS`; the agent's own checks pass for port normals, port and
+hanger cells, links to the core, the models folder and contact between parts;
+the Godot import is clean. With equal cube masses only the front axle is
+ahead of the centre of mass, the middle axle over a metre behind it. Under
+the game's wheel motion every link ends on the wheel's round carrier, within
+0.015 m of it at any steer and travel, and nothing enters a tyre (least
+clearance 0.031 m, at the tandem's rails). The R03 helpers R07 shares moved
+unchanged to `art/shared/modelling.py`; R03's glbs are byte-identical and
+`verify r03: PASS`. The owner has not seen R07.
+Evidence: `projects/scrap-arena/evidence/m2-bases-3.md`.
 
 ### Task 4: M04, the reverse-knee biped
 
