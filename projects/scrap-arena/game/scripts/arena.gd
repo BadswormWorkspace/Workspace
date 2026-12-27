@@ -83,6 +83,9 @@ const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
 var layout: ArenaLayout
 var player: PlayerRobot
 var camera_rig: CameraRig
+## The sparks, dust, chips and shards of hits, the dust clouds of breaks and
+## falls, and the camera shake of heavy strikes.
+var effects: ImpactEffects
 var projectiles: ProjectileSystem
 var enemy_projectiles: ProjectileSystem
 ## The target dummy; null in a level with no dummy.
@@ -192,6 +195,17 @@ func _ready() -> void:
 	camera_rig = CameraRig.new()
 	camera_rig.name = "CameraRig"
 	camera_rig.capture_mouse_on_start = dev_options == null
+	effects = ImpactEffects.new()
+	effects.name = "Effects"
+	effects.camera_rig = camera_rig
+	add_child(effects)
+	_connect_effects(projectiles)
+	_connect_effects(enemy_projectiles)
+	for child in get_children():
+		var building := child as Building
+		if building:
+			building.piece_broken.connect(effects.on_piece_broken)
+			building.pieces_fell.connect(effects.on_pieces_fell)
 
 	var design_path := player_design_path if not player_design_path.is_empty() else layout.player_designs[0]
 	_spawn_player(load(design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
@@ -611,8 +625,14 @@ func _projectiles_for(type: EnemyType) -> ProjectileSystem:
 		system.color = type.color
 		system.radius = type.projectile_radius
 		add_child(system)
+		_connect_effects(system)
 		enemy_projectiles_by_type[type.id] = system
 	return enemy_projectiles_by_type[type.id]
+
+
+## The effects show where a projectile system's shots hit.
+func _connect_effects(system: ProjectileSystem) -> void:
+	system.hit.connect(effects.on_hit)
 
 
 ## A destroyed enemy is gone for the wave; once all are, the wave is cleared.

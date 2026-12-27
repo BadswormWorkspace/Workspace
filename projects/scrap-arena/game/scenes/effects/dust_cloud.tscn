@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/effect_puff.gdshader" id="1_puff"]
+
+[sub_resource type="Gradient" id="Gradient_fade"]
+offsets = PackedFloat32Array(0, 0.45, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.7, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_fade"]
+gradient = SubResource("Gradient_fade")
+
+[sub_resource type="Curve" id="Curve_grow"]
+_data = [Vector2(0, 0.3), 0.0, 2.0, 0, 0, Vector2(1, 1), 0.2, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="CurveTexture" id="CurveTexture_grow"]
+curve = SubResource("Curve_grow")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_cloud"]
+lifetime_randomness = 0.25
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 0.6, 1.5)
+direction = Vector3(0, 1, 0)
+spread = 90.0
+initial_velocity_min = 0.8
+initial_velocity_max = 2.6
+gravity = Vector3(0, 0.25, 0)
+damping_min = 0.7
+damping_max = 1.2
+scale_min = 1.2
+scale_max = 2.4
+scale_curve = SubResource("CurveTexture_grow")
+color = Color(0.8, 0.72, 0.62, 1)
+color_ramp = SubResource("GradientTexture1D_fade")
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_puff"]
+render_priority = -1
+shader = ExtResource("1_puff")
+shader_parameter/opacity = 0.6
+
+[sub_resource type="SphereMesh" id="SphereMesh_puff"]
+material = SubResource("ShaderMaterial_puff")
+radial_segments = 12
+rings = 6
+
+[node name="DustCloud" type="GPUParticles3D"]
+editor_description = "The dust cloud of a broken piece, or of pieces starting to fall (see ImpactEffects): large puffs that billow out, rise a little and thin away, lit in the cel bands."
+cast_shadow = 0
+emitting = false
+amount = 18
+lifetime = 3.6
+one_shot = true
+explosiveness = 1.0
+visibility_aabb = AABB(-8, -4, -8, 16, 12, 16)
+process_material = SubResource("ParticleProcessMaterial_cloud")
+draw_pass_1 = SubResource("SphereMesh_puff")

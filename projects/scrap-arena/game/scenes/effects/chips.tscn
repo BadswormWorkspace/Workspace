@@ -1,0 +1,55 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://shaders/effect_chip.gdshader" id="1_chip"]
+
+[sub_resource type="Curve" id="Curve_shrink"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.7, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="CurveTexture" id="CurveTexture_shrink"]
+curve = SubResource("Curve_shrink")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_chips"]
+lifetime_randomness = 0.25
+emission_shape = 1
+emission_sphere_radius = 0.08
+use_rotation_3d = true
+rotation_3d_min = Vector3(-180, -180, -180)
+rotation_3d_max = Vector3(180, 180, 180)
+direction = Vector3(0, 1, 0)
+spread = 50.0
+initial_velocity_min = 3.0
+initial_velocity_max = 6.0
+use_rotation_velocity_3d = true
+rotation_velocity_3d_min = Vector3(-540, -540, -540)
+rotation_velocity_3d_max = Vector3(540, 540, 540)
+gravity = Vector3(0, -9.8, 0)
+scale_min = 0.6
+scale_max = 1.3
+scale_curve = SubResource("CurveTexture_shrink")
+color = Color(0.55, 0.27, 0.18, 1)
+collision_mode = 1
+collision_friction = 0.6
+collision_bounce = 0.25
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chip"]
+render_priority = -1
+shader = ExtResource("1_chip")
+shader_parameter/shine = 0.15
+
+[sub_resource type="BoxMesh" id="BoxMesh_chip"]
+material = SubResource("ShaderMaterial_chip")
+size = Vector3(0.12, 0.08, 0.14)
+
+[node name="Chips" type="GPUParticles3D"]
+editor_description = "Chips from a shot on brick or concrete (see ImpactEffects): small solids in the colour of the surface, tumbling, landing on the ground, then shrinking away."
+cast_shadow = 0
+emitting = false
+amount = 10
+lifetime = 1.3
+one_shot = true
+explosiveness = 1.0
+collision_base_size = 0.08
+visibility_aabb = AABB(-4, -4, -4, 8, 8, 8)
+process_material = SubResource("ParticleProcessMaterial_chips")
+draw_pass_1 = SubResource("BoxMesh_chip")

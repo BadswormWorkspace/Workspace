@@ -853,7 +853,7 @@ Every suite passes with the same checks as before. Evidence:
     shake decays to 0 within 0.5 s and offsets the camera only.
     `get_aim_point` ignores it.
 
-- [ ] **Step 1: Write `tests/test_m2_stage5.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage5.gd` with these checks.**
   - **Hits:** `on_hit` on a steel piece raises `active_count()`, and the
     count is back to 0 after 2 s; a robot hit gives sparks.
   - **Breaks:** breaking a brick piece gives a `dust_cloud`.
@@ -864,19 +864,35 @@ Every suite passes with the same checks as before. Evidence:
   - **Restart mid-collapse (Review Focus 4):** start the workshop's collapse,
     then restart after 0.5 s; in the new arena, `active_count() == 0`, no
     `FallingPiece` is unsettled and `CubeFragment.count_alive() == 0`.
-- [ ] **Step 2:** run it. Expected: FAIL.
-- [ ] **Step 3:** implement the effect scenes, `ImpactEffects`, the
+- [x] **Step 2:** run it. Expected: FAIL.
+- [x] **Step 3:** implement the effect scenes, `ImpactEffects`, the
   connections, `struck`, and the shake on strikes above a damage threshold
   (the threshold is the builder's).
-- [ ] **Step 4:** run the new test (PASS) and the M1 suites (unchanged).
+- [x] **Step 4:** run the new test (PASS) and the M1 suites (unchanged).
   Bench the workshop's full collapse with every effect on, and a fight in the
   district. Expected: p95 under 16.7 ms in both.
-- [ ] **Step 5:** native captures and short clips of a wall shot through
+- [x] **Step 5:** native captures and short clips of a wall shot through
   (dust, chips), glass breaking, sparks on an enemy, and an enemy's telegraph
   seen through dust, to check it still reads. Write the evidence and commit:
   "Add Scrap Arena impact effects and camera shake (M2 stage 5)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-27; agent checks, not the owner's acceptance.
+`ImpactEffects` keeps 24 one-shot `GPUParticles3D` bursts a kind, made with the
+arena and reused oldest first, each ended by its own timer: sparks, dust,
+chips and shards from hits by the surface of the mesh under the shot, dust
+clouds from breaks and falls, drawn in the cel look by three effect shaders.
+Dust draws under telegraphs (render priority), after the first capture showed
+it hiding the siege tank's line. Every falling body reports `struck`; strikes
+from 50 damage throw dust and shake the camera, fully at 300 and within 10 m,
+none from 45 m, values taken from the strikes of two collapses. The shake
+moves the view through the camera's offsets and `get_aim_point` takes it off.
+A frame looks at 48 hits at most. Every suite passes, the new one with five
+deliberate breaks each caught. The benches' p95 stay under 16.7 ms, 12.4 ms
+at most on a busy machine, with a copy of the code before run in turns to
+compare. Open: the owner's
+look and feel, the 10 s freeze of Task 4 in some collapse runs, and
+`test_m2_stage3c`'s wait for a reloaded scene, unreliable under load before
+this stage too. Evidence: `projects/scrap-arena/evidence/m2-stage-5.md`.
 
 ### Task 6: Ramming
 

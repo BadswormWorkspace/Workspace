@@ -5,17 +5,17 @@ extends Node
 ##
 ##   --bench=<projectiles> [--bench-frames=<n>]
 ##       Keep that many projectiles in flight, then print frame-time statistics
-##       for n rendered frames (default 600) and quit. The player's robot is
-##       taken off its layer, so the dummy's shots pass through it and a loss
-##       cannot stop the bench.
+##       for n rendered frames (default 600), and the most impact effects alive
+##       at once, and quit. The player's robot is taken off its layer, so the
+##       dummy's shots pass through it and a loss cannot stop the bench.
 ##   --bench-collapse
 ##       Break every ground piece of the level's largest building after the
 ##       warm-up, so the whole building falls: the house in the M1 arena, the
 ##       workshop in the district, whose pieces break into their fragments.
 ##       Then print frame-time statistics for the rendered frames from the
 ##       break until the last piece and fragment is at rest (at most
-##       COLLAPSE_LIMIT_SECONDS), the most falling at once and when the last
-##       one settled, and quit.
+##       COLLAPSE_LIMIT_SECONDS), the most falling at once, when the last one
+##       settled and the most impact effects alive at once, and quit.
 ##   --capture=<absolute path.png> [--scenario=overview|aerial|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
@@ -75,6 +75,16 @@ extends Node
 ##       health, the wall beside them untouched. kit-catwalk: a siege tank, not
 ##       attacking, staged under the catwalk, whose legs break; the capture is
 ##       taken --capture-frames physics frames after the break.
+##   --capture=<absolute path.png> --scenario=effects-wall|effects-glass|effects-sparks|effects-telegraph-dust
+##       The impact effects in the district (see ImpactEffects). effects-wall,
+##       effects-glass and effects-sparks: the camera kept on a brick wall of
+##       the workshop's side, on the glass of a window wall of the annex's
+##       front, or on a siege tank alone that does not attack, the robot fires
+##       at it every EFFECT_SHOT_FRAMES physics frames until the capture,
+##       --capture-frames later; with --write-movie and enough frames, the wall
+##       or the window wall breaks. effects-telegraph-dust: the siege tank alone
+##       attacks, as in enemy-tank, and dust clouds rise between it and the
+##       robot as its telegraph starts; the capture is taken as its aim locks.
 ##   --enemies
 ##       Bring the enemies into a mode that runs without them: the benches, the
 ##       other captures and the autoplay sessions of the earlier stages. In a
@@ -103,7 +113,8 @@ extends Node
 ## In the district, which has no house, pillar, dummy or prototype, they print
 ## an error and quit with code 2, so name the M1 bench for them:
 ##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --capture=<path> --scenario=collapse
-## The kit scenarios need the district's kit buildings; the M1 arena has none.
+## The kit and effects scenarios need the district's kit buildings; the M1
+## arena has none.
 ##
 ## The mouse is not captured in these modes.
 
@@ -154,6 +165,25 @@ const KIT_VIEWS := {
 }
 ## How much of their health the kit-cracked scenario leaves its pieces.
 const KIT_WORN_TO := 0.2
+## The effects scenarios, which need the district.
+const EFFECT_SCENARIOS: Array[String] = ["effects-wall", "effects-glass", "effects-sparks", "effects-telegraph-dust"]
+## What the robot shoots at in the effects scenarios that shoot a piece: where
+## it stands, its heading in degrees, the building and the piece, and the
+## point shot at, as a share of the piece's size from its middle, in the
+## piece's own frame. The wall is lit by the sun; the glass is that of the
+## window, whose pane is towards the yard.
+const EFFECT_TARGETS := {
+	"effects-wall": [Vector3(-1.0, 0.05, -39.0), 90.0, "Workshop", "Bay1GroundWallRight0", Vector3(0.0, -0.1, 0.5)],
+	"effects-glass": [Vector3(13.5, 0.05, -27.0), 0.0, "Annex", "WallFront1", Vector3(0.0, 0.1, 0.5)],
+}
+## Physics frames between the shots of the effects scenarios, and how long the
+## camera aims before the first.
+const EFFECT_SHOT_FRAMES := 6
+const EFFECT_AIM_FRAMES := 30
+## Where the dust clouds of effects-telegraph-dust rise, as shares of the way
+## from the robot to the tank, and how big they are.
+const TELEGRAPH_DUST_AT: Array[float] = [0.4, 0.65]
+const TELEGRAPH_DUST_SCALE := 1.5
 
 var arena: Arena
 var bench_count := 0
@@ -174,6 +204,7 @@ var _collapse_started_usec := 0
 ## For each recorded frame of the collapse bench, when it ended after the break.
 var _frame_seconds := PackedFloat64Array()
 var _most_falling := 0
+var _most_effects := 0
 var _all_settled_ms := -1.0
 
 
@@ -228,7 +259,7 @@ static func from_command_line() -> DevRunOptions:
 func wants_enemies() -> bool:
 	return enemies_flag or autoplay_session in ENEMY_SESSIONS or (not capture_path.is_empty()
 		and (scenario.begins_with("enemy-") or scenario in ["wave", "threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat",
-			"kit-catwalk"]))
+			"kit-catwalk", "effects-sparks", "effects-telegraph-dust"]))
 
 
 func _ready() -> void:
@@ -284,7 +315,7 @@ func _unmet_need() -> String:
 		return "--bench-collapse needs a level with a building" + IN_M1
 	if arena.house == null and capturing and scenario in M1_SCENARIOS:
 		return "--scenario=%s needs the M1 arena's house and pillar" % scenario + IN_M1
-	if capturing and KIT_VIEWS.has(scenario) and arena.get_node_or_null("Annex") == null:
+	if capturing and (KIT_VIEWS.has(scenario) or scenario in EFFECT_SCENARIOS) and arena.get_node_or_null("Annex") == null:
 		return "--scenario=%s needs the district's kit buildings; run it in res://scenes/district.tscn" % scenario
 	if arena.dummy == null and not autoplay_dir.is_empty() and autoplay_session not in ENEMY_SESSIONS:
 		return "--autoplay-session=%s needs the M1 arena's dummy" % autoplay_session + IN_M1
@@ -329,6 +360,7 @@ func _process(_delta: float) -> void:
 	_frames_seen += 1
 	if _frames_seen > WARMUP_FRAMES and _last_ticks_usec > 0:
 		_frame_times_ms.append((now - _last_ticks_usec) / 1000.0)
+		_most_effects = maxi(_most_effects, arena.effects.active_count())
 		if bench_collapse:
 			_frame_seconds.append((now - _collapse_started_usec) / 1e6 if _collapse_started_usec > 0 else 0.0)
 	_last_ticks_usec = now
@@ -346,6 +378,7 @@ func _report_bench() -> void:
 	print("window: %s | vsync: disabled | physics ticks: %d/s" % [str(get_viewport().get_visible_rect().size), Engine.physics_ticks_per_second])
 	print("projectiles alive at end: %d" % arena.projectiles.count())
 	print("frame time ms (%d frames): %s" % [_frame_times_ms.size(), _stats(_frame_times_ms)])
+	print("impact effects alive at once, at most: %d of %d" % [_most_effects, ImpactEffects.MAX_PER_KIND * ImpactEffects.KINDS.size()])
 	if bench_collapse:
 		print("%s: %d pieces standing at end | most falling at once: %d | %s" % [
 			_collapsing().name.to_lower(), _collapsing().get_pieces().size(), _most_falling,
@@ -417,7 +450,8 @@ func _run_capture() -> void:
 			await _run_joint_scenario()
 		"house", "collapse":
 			await _run_house_scenario(scenario == "collapse")
-		"enemy-gunner", "enemy-gunner-one-cannon", "enemy-walker", "enemy-tank", "enemy-warlord", "enemy-leader", "threat-behind":
+		"enemy-gunner", "enemy-gunner-one-cannon", "enemy-walker", "enemy-tank", "enemy-warlord", "enemy-leader", "threat-behind", \
+				"effects-telegraph-dust":
 			await _run_enemy_scenario()
 			capture_frames = 0
 		"wave":
@@ -439,6 +473,9 @@ func _run_capture() -> void:
 			_run_look_scenario()
 		"kit-standing", "kit-fragments", "kit-cracked", "kit-catwalk":
 			await _run_kit_scenario()
+		"effects-wall", "effects-glass", "effects-sparks":
+			await _run_effects_scenario()
+			capture_frames = 0
 		"vehicle-cornering", "vehicle-drive":
 			if scenario == "vehicle-cornering":
 				await _run_vehicle_drive_scenario(CORNERING_KEYS, CORNERING_VIEW)
@@ -516,7 +553,8 @@ func _run_dummy_scenario() -> void:
 func _run_enemy_scenario() -> void:
 	_silence_dummy()
 	var leader_scenario := scenario in ["enemy-warlord", "enemy-leader"]
-	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank"}.get(scenario, &"gunner")
+	var wanted: StringName = {"enemy-walker": &"walker", "enemy-tank": &"siege_tank", "effects-telegraph-dust": &"siege_tank"}.get(
+		scenario, &"gunner")
 	if leader_scenario:
 		arena.jump_to_wave(Arena.run_waves.size())
 		# The wave before leaves its enemies in the way for a moment, so the
@@ -530,7 +568,13 @@ func _run_enemy_scenario() -> void:
 	if scenario == "enemy-gunner-one-cannon":
 		chosen.destroy_module(chosen.get_weapons()[0])
 	arena.camera_rig.pitch = deg_to_rad(-6.0)
+	var dusty := scenario == "effects-telegraph-dust"
 	for i in 600:
+		if dusty and chosen.phase == EnemyRobot.Phase.TELEGRAPH:
+			dusty = false
+			for share in TELEGRAPH_DUST_AT:
+				var at := arena.player.global_position.lerp(chosen.global_position, share) * Vector3(1.0, 0.0, 1.0)
+				arena.effects.burst(&"dust_cloud", at, Vector3.UP, TELEGRAPH_DUST_SCALE)
 		if not behind:
 			# Keep the enemy on the crosshair, right of the robot.
 			var to_enemy := chosen.get_center_global() - arena.camera_rig.camera.global_position
@@ -829,6 +873,41 @@ func _run_kit_scenario() -> void:
 			for piece in catwalk.get_pieces():
 				if piece.name.begins_with("CatwalkLeg"):
 					catwalk.break_piece(piece)
+
+
+## The robot fires at a piece, or at the siege tank alone, every
+## EFFECT_SHOT_FRAMES physics frames for capture_frames frames, the camera
+## turned each frame so the crosshair stays on it.
+func _run_effects_scenario() -> void:
+	_silence_dummy()
+	var aim: Callable
+	if scenario == "effects-sparks":
+		while arena.get_enemies().size() < arena.wave_types().size():
+			await get_tree().physics_frame
+		var tank := arena.keep_only_enemy(&"siege_tank")
+		arena.stage_enemy(tank)
+		tank.attacks_enabled = false
+		tank.target = null
+		aim = func() -> Vector3: return tank.get_center_global() if is_instance_valid(tank) else Vector3.ZERO
+	else:
+		var setup: Array = EFFECT_TARGETS[scenario]
+		arena.teleport_player(setup[0], deg_to_rad(setup[1]))
+		var piece := (arena.get_node(setup[2]) as Building).find_piece(setup[3])
+		var at: Vector3 = piece.global_transform * ((setup[4] as Vector3) * piece.type.size)
+		aim = func() -> Vector3: return at
+	for i in EFFECT_AIM_FRAMES + capture_frames:
+		_turn_camera_to(aim.call())
+		if i >= EFFECT_AIM_FRAMES and (i - EFFECT_AIM_FRAMES) % EFFECT_SHOT_FRAMES == 0:
+			arena.player.fire_once()
+		await get_tree().physics_frame
+
+
+## Turns the camera so its view ray passes through a point.
+func _turn_camera_to(point: Vector3) -> void:
+	var rig := arena.camera_rig
+	var to_point := point - rig.camera.global_position
+	rig.yaw = atan2(-to_point.x, -to_point.z)
+	rig.pitch = atan2(to_point.y, Vector2(to_point.x, to_point.z).length())
 
 
 ## Drives the robot from the spawn with the keys held in turn, the camera

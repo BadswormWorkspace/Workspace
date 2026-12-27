@@ -11,8 +11,16 @@ extends RigidBody3D
 ## through; one smaller than SMALL_DEBRIS rests on DEBRIS instead of WORLD,
 ## where only falling pieces meet it: small rubble never traps a robot, and it
 ## neither crushes robots nor stops shots.
+##
+## It reports each strike on anything, the ground and other debris too, with
+## struck, for the dust and the camera shake of a heavy fall (see
+## ImpactEffects.on_struck); only what has take_hit takes the damage.
 
 signal settled(piece: FallingPiece)
+## It struck something at a point with that much damage, as a robot or a
+## standing piece would take it: once a body struck, at the middle of the
+## contacts, as often as STRIKE_COOLDOWN lets it strike that body.
+signal struck(position: Vector3, damage: float)
 
 ## Damage per unit of mass and metre per second of speed at the impact.
 const CRUSH_PER_MASS_SPEED := 0.1
@@ -54,6 +62,8 @@ var _previous_velocity := Vector3.ZERO
 var _previous_spin := Vector3.ZERO
 var _last_strike := {}
 var _pending: Array = []
+## Strikes to report, as [point, damage].
+var _strikes: Array = []
 var _rest_time := 0.0
 var _age := 0.0
 
@@ -134,36 +144,43 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	# Contacts come from the step that just ran, so the speed of the impact is
 	# the one seen before it, at the point of contact.
 	var centre := state.transform.origin + state.center_of_mass
-	var struck := {}
+	var touched := {}
 	for i in state.get_contact_count():
 		var collider := state.get_contact_collider_object(i)
-		if collider == null or not collider.has_method(&"take_hit"):
+		if collider == null:
 			continue
 		var key := collider.get_instance_id()
 		if _age - float(_last_strike.get(key, -INF)) < STRIKE_COOLDOWN:
 			continue
 		var point := state.get_contact_collider_position(i)
 		var point_velocity := _previous_velocity + _previous_spin.cross(point - centre)
-		if not struck.has(key):
-			struck[key] = {"collider": collider, "points": [], "fastest": Vector3.ZERO}
-		struck[key]["points"].append(point)
-		if point_velocity.length() > (struck[key]["fastest"] as Vector3).length():
-			struck[key]["fastest"] = point_velocity
-	for key: int in struck:
-		var fastest: Vector3 = struck[key]["fastest"]
+		if not touched.has(key):
+			touched[key] = {"collider": collider, "points": [], "fastest": Vector3.ZERO}
+		touched[key]["points"].append(point)
+		if point_velocity.length() > (touched[key]["fastest"] as Vector3).length():
+			touched[key]["fastest"] = point_velocity
+	for key: int in touched:
+		var fastest: Vector3 = touched[key]["fastest"]
 		if fastest.length() < MIN_CRUSH_SPEED:
 			continue
 		_last_strike[key] = _age
 		var damage := minf(mass * fastest.length() * CRUSH_PER_MASS_SPEED, MAX_CRUSH)
-		var points: Array = struck[key]["points"]
+		var points: Array = touched[key]["points"]
+		var middle := Vector3.ZERO
 		for point: Vector3 in points:
-			_pending.append([struck[key]["collider"], damage / points.size(), point, fastest])
+			middle += point
+		_strikes.append([middle / points.size(), damage])
+		var collider: Object = touched[key]["collider"]
+		if not collider.has_method(&"take_hit"):
+			continue
+		for point: Vector3 in points:
+			_pending.append([collider, damage / points.size(), point, fastest])
 	_previous_velocity = state.linear_velocity
 	_previous_spin = state.angular_velocity
 
 
-# Damage is dealt here rather than during the physics step, since it can free
-# colliders.
+# Damage is dealt, and strikes reported, here rather than during the physics
+# step, since it can free colliders.
 func _physics_process(delta: float) -> void:
 	_age += delta
 	var hits := _pending
@@ -172,6 +189,10 @@ func _physics_process(delta: float) -> void:
 		if is_instance_valid(hit[0]):
 			hit[0].call(&"take_hit", hit[1], hit[2], hit[3])
 			damage_dealt += hit[1]
+	var strikes := _strikes
+	_strikes = []
+	for strike: Array in strikes:
+		struck.emit(strike[0], strike[1])
 	if is_settled:
 		return
 	if linear_velocity.length() < REST_SPEED and angular_velocity.length() < REST_SPEED:

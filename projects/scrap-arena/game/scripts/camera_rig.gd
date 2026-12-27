@@ -6,6 +6,19 @@ extends Node3D
 ##
 ## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D (shoulder offset) -> Camera3D.
 ## The spring arm casts along its local +Z axis, which points behind the robot.
+##
+## A heavy blow shakes the view (add_shake): the camera's view is offset
+## sideways and up and down, the camera node itself staying where the spring
+## arm puts it, and the aim ignores the shake, so the crosshair's point is the
+## same with it as without.
+
+## How far the view moves at the shake's strongest, in metres; it moves as the
+## square of the shake, so a light one barely shows.
+const SHAKE_OFFSET := 0.22
+## The shake dies away from 1 to 0 in this long, in seconds.
+const SHAKE_SECONDS := 0.5
+## How often the shake's direction turns, a second.
+const SHAKE_RATE := 9.0
 
 @export var mouse_sensitivity := 0.0025
 @export var min_pitch_degrees := -55.0
@@ -27,15 +40,21 @@ var pitch := deg_to_rad(-15.0)
 var capture_mouse_on_start := true
 ## Lets tests and evidence runs fire without a captured mouse.
 var force_aim := false
+## How strong the shake is now, from 0 (none) to 1; see add_shake.
+var shake := 0.0
 
 var spring_arm: SpringArm3D
 var camera: Camera3D
 var _pitch_pivot: Node3D
+## Seconds of shaking, which the wandering of its direction follows.
+var _shake_time := 0.0
+var _shake_noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
 	# The rig is moved every rendered frame, so it must not be interpolated.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	_shake_noise.frequency = 1.0
 	_pitch_pivot = Node3D.new()
 	_pitch_pivot.name = "PitchPivot"
 	add_child(_pitch_pivot)
@@ -62,8 +81,9 @@ func _ready() -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	_follow_target()
+	_shake_view(delta)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -87,16 +107,24 @@ func is_aim_active() -> bool:
 	return force_aim or Input.mouse_mode == Input.MOUSE_MODE_CAPTURED
 
 
+## Shakes the view, as strongly as strength says (1 is the strongest) on top
+## of a shake already going, up to 1; it dies away within SHAKE_SECONDS.
+func add_shake(strength: float) -> void:
+	shake = clampf(shake + strength, 0.0, 1.0)
+
+
 ## Flat forward direction of the camera (towards -Z at yaw 0).
 func get_flat_forward() -> Vector3:
 	return Basis(Vector3.UP, yaw) * Vector3.FORWARD
 
 
-## The world point under the crosshair, or a far point along the view ray.
+## The world point under the crosshair, or a far point along the view ray,
+## as without shake: the ray starts where the view would be unshaken.
 ## Call from physics processing.
 func get_aim_point(exclude: Array[RID]) -> Vector3:
 	var center := get_viewport().get_visible_rect().size * 0.5
-	var origin := camera.project_ray_origin(center)
+	var view := camera.global_transform.orthonormalized().basis
+	var origin := camera.project_ray_origin(center) - view.x * camera.h_offset - view.y * camera.v_offset
 	var far_point := origin + camera.project_ray_normal(center) * aim_distance
 	var query := PhysicsRayQueryParameters3D.create(origin, far_point, Layers.AIMABLE, exclude)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
@@ -114,3 +142,20 @@ func _follow_target() -> void:
 	rotation = Vector3(0.0, yaw, 0.0)
 	if _pitch_pivot:
 		_pitch_pivot.rotation = Vector3(pitch, 0.0, 0.0)
+
+
+## Offsets the view by the shake, which dies away meanwhile; the direction
+## wanders, so the view jolts about rather than circling.
+func _shake_view(delta: float) -> void:
+	shake = move_toward(shake, 0.0, delta / SHAKE_SECONDS)
+	if camera == null:
+		return
+	if shake <= 0.0:
+		camera.h_offset = 0.0
+		camera.v_offset = 0.0
+		return
+	_shake_time += delta
+	var turn := _shake_noise.get_noise_1d(_shake_time * SHAKE_RATE) * TAU * 2.0
+	var reach := shake * shake * SHAKE_OFFSET
+	camera.h_offset = cos(turn) * reach
+	camera.v_offset = sin(turn) * reach
