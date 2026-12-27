@@ -123,6 +123,8 @@ the task named.
 
 ### Task 2: Design stats
 
+**Result:** `RobotBody.locomotion_of` (the speeds `_update_mobility` now takes from it, with a `has_locomotion` key beyond the plan's so that a body still keeps the speeds of the last locomotion module it lost) and `DesignStats.of` are in, and `tests/test_debug_hangar_stats.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-2.md`).
+
 **Files:**
 - Modify: `scripts/robots/robot_body.gd` (extract the locomotion numbers)
 - Create: `scripts/debug_hangar/design_stats.gd`

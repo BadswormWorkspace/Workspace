@@ -33,6 +33,12 @@ const DEPTH_WEIGHT := 0.5
 const HOLE_REACH := 1.5
 ## Speed at which a destroyed cube's fragment leaves along the shot.
 const FRAGMENT_SPEED := 3.0
+## How a robot moves before it has a locomotion module, and after it loses its
+## last one: the speeds it keeps (see locomotion_of).
+const DEFAULT_TOP_SPEED := 9.0
+const DEFAULT_ACCELERATION := 40.0
+const DEFAULT_HANDLING := ModuleType.Handling.FREE
+const DEFAULT_TURN_RATE_DEGREES := 60.0
 
 @export var design: RobotDesign
 
@@ -47,10 +53,10 @@ var _module_at_cell := {}
 var _core: RobotModule
 var _mobility := 0.0
 # From the strongest locomotion module; kept when the last one is lost.
-var _top_speed := 9.0
-var _acceleration := 40.0
-var _handling := ModuleType.Handling.FREE
-var _hull_turn_rate_degrees := 60.0
+var _top_speed := DEFAULT_TOP_SPEED
+var _acceleration := DEFAULT_ACCELERATION
+var _handling := DEFAULT_HANDLING
+var _hull_turn_rate_degrees := DEFAULT_TURN_RATE_DEGREES
 # The joints that have given way, in no order. None in play.
 var _given_way: Array[RobotModule] = []
 
@@ -621,19 +627,44 @@ func _update_function() -> void:
 	_update_mobility()
 
 
-func _update_mobility() -> void:
+## How a robot with these modules moves, as a dictionary: "mobility" (0 to 1,
+## the thrust of its locomotion modules against its mass), and "top_speed",
+## "acceleration", "handling" and "turn_rate_degrees" of its strongest
+## locomotion module (the first, among equals). "has_locomotion" is whether
+## it has one; without, the speeds are the DEFAULT_ ones and the mobility is 0.
+## The robot's own numbers and the debug hangar's stats both come from here.
+static func locomotion_of(modules: Array[RobotModule]) -> Dictionary:
 	var thrust := 0.0
 	var mass := 0.0
 	var strongest: RobotModule
-	for module in _modules:
+	for module in modules:
 		mass += module.mass()
 		if module.type.is_locomotion():
 			thrust += module.type.thrust * module.function_factor() * module.level_factor()
 			if strongest == null or module.type.thrust > strongest.type.thrust:
 				strongest = module
-	_mobility = clampf(thrust / mass, 0.0, 1.0) if mass > 0.0 else 0.0
+	var result := {
+		"mobility": clampf(thrust / mass, 0.0, 1.0) if mass > 0.0 else 0.0,
+		"top_speed": DEFAULT_TOP_SPEED,
+		"acceleration": DEFAULT_ACCELERATION,
+		"handling": DEFAULT_HANDLING,
+		"turn_rate_degrees": DEFAULT_TURN_RATE_DEGREES,
+		"has_locomotion": strongest != null,
+	}
 	if strongest:
-		_top_speed = strongest.type.top_speed
-		_acceleration = strongest.type.acceleration
-		_handling = strongest.type.handling
-		_hull_turn_rate_degrees = strongest.type.turn_rate_degrees
+		result["top_speed"] = strongest.type.top_speed
+		result["acceleration"] = strongest.type.acceleration
+		result["handling"] = strongest.type.handling
+		result["turn_rate_degrees"] = strongest.type.turn_rate_degrees
+	return result
+
+
+func _update_mobility() -> void:
+	var locomotion := locomotion_of(_modules)
+	_mobility = locomotion["mobility"]
+	# The speeds of the last locomotion module stay when it is lost.
+	if locomotion["has_locomotion"]:
+		_top_speed = locomotion["top_speed"]
+		_acceleration = locomotion["acceleration"]
+		_handling = locomotion["handling"]
+		_hull_turn_rate_degrees = locomotion["turn_rate_degrees"]
