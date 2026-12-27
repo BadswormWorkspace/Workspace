@@ -44,3 +44,6 @@ Thumbs.db
 
 # Studio staff records are generated, never committed
 studio/staff/*/record.md
+
+# Night shift queue: requests, workflows and outputs of local generation jobs
+/jobs/

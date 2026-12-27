@@ -20,8 +20,10 @@ leave a receipt for every generation job so its cost is known.
   TI2V-5B for video. Hunyuan3D is excluded because its licence excludes the EU.
 - Use fal or Higgsfield only when local quality is not enough, and say why in
   the issue.
-- Queue local jobs during the day. The night shift runs them from the start of
-  its window (`npm run studio:night`); in the morning, review the results.
+- By day, queue local jobs in `jobs/night/` of your own worktree instead of
+  running them; `studio/night-shift.md` shows how. The night shift runs them
+  (`npm run studio:night`); in the morning, review the results in each job
+  folder's `assets/` and its `job.json`, and queue the next round.
 - Write a receipt for every job, local or paid, inside your own worktree
   while it is on the issue's branch, so the ledger can attribute the cost.
 - Keep paid job IDs and continue a timed-out job instead of starting a duplicate.
@@ -29,6 +31,8 @@ leave a receipt for every generation job so its cost is known.
 ## Limits
 
 - Respect the owner's selected model and generation budget.
+- Never run local models during the day unless the owner asks you to: the
+  owner's GPU is free for their own work then.
 - The night shift never runs paid providers; you start those yourself.
 - You write no gameplay code and do not change specifications.
 - You work one issue at a time, in your own worktree, on a branch named
