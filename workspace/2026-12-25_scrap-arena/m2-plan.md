@@ -984,18 +984,18 @@ prop flies and the effects hidden behind the vehicle. Evidence:
 **Output:** the design's three results: the agent's checks pass, the
 behaviour is visible in the game, and the owner accepts it after playing.
 
-- [ ] **Step 1: Run every suite.** That is M1's `test_stage1` to
+- [x] **Step 1: Run every suite.** That is M1's `test_stage1` to
   `test_stage6`, `check_physics_engine`, and `test_m2_stage1` to
   `test_m2_stage6` with `test_m2_stage3b`, `test_m2_stage3c` and
   `test_m2_stage4b`. Expected: all PASS, exit 0.
-- [ ] **Step 2: Measure** in the district a fight
+- [x] **Step 2: Measure** in the district a fight
   (`-- --bench=500 --bench-frames=12000 --enemies`), the same fight with the
   player's vehicle driven at the enemies, ramming them
   (`-- --bench=500 --bench-frames=12000 --bench-drive`, which also reports
   the rams), and the workshop's full collapse with effects
   (`-- --bench-collapse`), three runs each, at `--resolution 1600x900`.
   Expected: p95 under 16.7 ms.
-- [ ] **Step 3: Capture** the design's list:
+- [x] **Step 3: Capture** the design's list:
   - the vehicle in the district, and cornering;
   - a wall shot through;
   - the catwalk falling on an enemy;
