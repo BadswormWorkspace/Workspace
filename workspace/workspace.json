@@ -3,11 +3,11 @@
     {
       "id": "scrap-arena",
       "title": "Scrap Arena",
-      "description": "Top-down roguelike with block-built robots, bullet-hell combat and arenas where buildings and robots break apart. Working title.",
+      "description": "3D roguelike with block-built robots: isometric bullet-hell overworld, third-person arenas where buildings and robots break apart. Working title.",
       "type": "group",
       "category": "project",
       "created": "2026-12-25",
-      "updated": "2026-12-25",
+      "updated": "2026-12-27",
       "folder": "2026-12-25_scrap-arena",
       "steps": [
         {
@@ -17,17 +17,85 @@
         {
           "name": "M1 plan",
           "path": "m1-plan.md"
+        },
+        {
+          "name": "Module review",
+          "path": "module-review.card.json",
+          "viewer": "card"
+        },
+        {
+          "name": "Assembly mechanics",
+          "path": "assembly-mechanics.md"
+        },
+        {
+          "name": "Carriage bench",
+          "path": "carriage-bench/index.html"
+        },
+        {
+          "name": "Suspension bench",
+          "path": "suspension-bench/index.html"
         }
       ],
       "status": "active",
-      "pinned": true,
-      "phase": "M1",
+      "pinned": false,
+      "phase": "M1 accepted by the owner; next milestone not chosen",
       "progress": {
-        "done": 1,
-        "total": 8,
+        "done": 11,
+        "total": 11,
         "label": "M1"
       },
       "defaultStep": 0
+    },
+    {
+      "id": "ninjutsu-game-ee349b0e",
+      "title": "Tenmark",
+      "description": "Working title. Third-person combat puzzle rooms: cast skills with seals and runes in front of a webcam and shape an elemental tile grid. Personal game.",
+      "type": "standalone",
+      "category": "project",
+      "created": "2026-12-25",
+      "updated": "2026-12-27",
+      "folder": "2026-12-25_ninjutsu-game-ee349b0e",
+      "steps": [
+        {
+          "name": "Research",
+          "path": "content.card.json",
+          "viewer": "card"
+        },
+        {
+          "name": "Hand tracking",
+          "path": "hand-tracking-research.md"
+        },
+        {
+          "name": "M0 plan",
+          "path": "m0-plan.md"
+        },
+        {
+          "name": "Symbol candidates",
+          "path": "symbol-candidates.md"
+        }
+      ],
+      "defaultStep": 0,
+      "status": "active"
+    },
+    {
+      "id": "workspace-company-fbf03d21",
+      "title": "Workspace - Company",
+      "description": "",
+      "type": "standalone",
+      "category": "project",
+      "created": "2026-12-27",
+      "updated": "2026-12-27",
+      "folder": "2026-12-27_workspace-company-fbf03d21",
+      "steps": [
+        {
+          "name": "Gallery",
+          "path": "content.card.json",
+          "viewer": "card"
+        }
+      ],
+      "defaultStep": 0,
+      "status": "active",
+      "pinned": false
     }
   ]
 }
