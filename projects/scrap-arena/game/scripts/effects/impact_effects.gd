@@ -7,7 +7,8 @@ extends Node3D
 ## graybox, giving dust. Where a piece breaks, a dust cloud, and shards where
 ## it had glass; where pieces start to fall, a dust cloud at the foot of each;
 ## where a falling piece strikes heavily, dust, and a shake of the camera when
-## it is near (see on_struck and CameraRig.add_shake).
+## it is near (see on_struck and CameraRig.add_shake); where the vehicle rams
+## something, what a shot there would throw, bigger, and a shake (on_rammed).
 ##
 ## What a shot hit is the surface of the mesh under it: the shot's path is cast
 ## against the mesh (_surface_at), so a shot through a window wall's opening
@@ -81,6 +82,11 @@ const SHAKE_FROM_DAMAGE := 50.0
 const FULL_SHAKE_DAMAGE := FallingPiece.MAX_CRUSH
 const SHAKE_NEAR := 10.0
 const SHAKE_FAR := 45.0
+## A ram shakes the camera from any blow, since a ram is one from
+## RamRule.MIN_RAM_SPEED, and fully at RAM_FULL_SHAKE_DAMAGE, a little more
+## than the vehicle's blow at its top speed, with the same falloff as a
+## strike's. Its bursts are 1 plus that share as big as a shot's.
+const RAM_FULL_SHAKE_DAMAGE := 60.0
 ## A shot's path is cast against the mesh from this far before the hit to
 ## this far after it, in metres: the box a piece collides as may lie inside
 ## its model, or outside it.
@@ -162,8 +168,9 @@ func active_count_of(kind: StringName) -> int:
 
 ## A shot hit a collider at a point of a face whose normal is hit_normal,
 ## travelling at velocity: it throws what the surface there gives
-## (KINDS_BY_SURFACE). For ProjectileSystem.hit.
-func on_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, velocity: Vector3) -> void:
+## (KINDS_BY_SURFACE), as big as burst_scale says. For ProjectileSystem.hit.
+func on_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, velocity: Vector3,
+		burst_scale := 1.0) -> void:
 	_count_frame()
 	if not is_instance_valid(collider) or _hits_this_frame >= MAX_HITS_PER_FRAME:
 		return
@@ -173,7 +180,7 @@ func on_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, veloci
 	var surface: StringName = found[0]
 	var colour: Color = found[1]
 	for kind: StringName in KINDS_BY_SURFACE.get(surface, OTHER_KINDS):
-		_burst(kind, hit_position, hit_normal, 1.0, _colour_for(kind, colour))
+		_burst(kind, hit_position, hit_normal, burst_scale, _colour_for(kind, colour))
 
 
 ## A burst of a kind at a point, thrown out along normal, as big as
@@ -220,12 +227,29 @@ func on_struck(at: Vector3, damage: float) -> void:
 		return
 	var heavy := clampf(damage / FULL_SHAKE_DAMAGE, 0.0, 1.0)
 	_burst(&"dust", at, Vector3.UP, 1.0 + heavy, DUST)
+	_shake_at(at, heavy)
+
+
+## The vehicle rammed a collider at a point of a face whose normal is normal,
+## meeting it at velocity, with a blow that hard (see PlayerRobot.rammed): it
+## throws what a shot there would, bigger for a harder blow, and shakes the
+## camera, more for a harder blow and less further from the camera, not at
+## all from SHAKE_FAR.
+func on_rammed(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3, blow: float) -> void:
+	var heavy := clampf(blow / RAM_FULL_SHAKE_DAMAGE, 0.0, 1.0)
+	on_hit(collider, at, normal, velocity, 1.0 + heavy)
+	_shake_at(at, heavy)
+
+
+## Shakes the camera that much at a point, fully up to SHAKE_NEAR metres from
+## it, less further off and not at all from SHAKE_FAR.
+func _shake_at(at: Vector3, strength: float) -> void:
 	if camera_rig == null or camera_rig.camera == null:
 		return
 	var distance := camera_rig.camera.global_position.distance_to(at)
 	var near := 1.0 - clampf((distance - SHAKE_NEAR) / (SHAKE_FAR - SHAKE_NEAR), 0.0, 1.0)
 	if near > 0.0:
-		camera_rig.add_shake(heavy * near)
+		camera_rig.add_shake(strength * near)
 
 
 ## What a shot travelling along path hit at a point of a collider, as

@@ -30,6 +30,9 @@ extends Resource
 ## The piece's size in metres, on the kit's 0.5 m grid; zero means whoever
 ## builds with it gives the size, as the M1 arena's boxes do.
 @export var size := Vector3.ZERO
+## A light prop, such as a fence panel, a light pole or a barrier: a vehicle
+## ramming it knocks it over whole rather than damaging it (see RamRule).
+@export var light := false
 
 ## The model's mesh and the fragments, with their materials, made once.
 var _model_mesh: Mesh

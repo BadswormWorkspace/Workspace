@@ -10,7 +10,14 @@ extends RobotBody
 ##   the spot.
 ## - wheels: it drives like a car (see CarHandling). W speeds it up, S brakes
 ##   it, then backs it up; A and D steer the front wheels, so it turns only
-##   while it moves, and not at all once it has lost them.
+##   while it moves, and not at all once it has lost them. It rams what it
+##   drives into at speed (see RamRule).
+
+## It rammed a collider at a point of a face whose normal is normal, pointing
+## back at the robot, meeting it at velocity relative to it, with a blow that
+## hard (see RamRule). A light prop knocked over is reported as the falling
+## piece it became. The arena shows it (ImpactEffects.on_rammed).
+signal rammed(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3, blow: float)
 
 ## The design of a player robot given none: the game's first, the vehicle.
 const DESIGN_PATH := "res://data/robots/vehicle.tres"
@@ -18,8 +25,14 @@ const DESIGN_PATH := "res://data/robots/vehicle.tres"
 @export var turn_rate := 8.0
 
 var camera_rig: CameraRig
-var _car := CarHandling.new()
+## How it drives on wheels: its speed, its slide and its steering. The arena
+## and the checks set its speeds to stage it.
+var car := CarHandling.new()
 var _wheel_motion := WheelMotion.new()
+# Seconds driven on wheels, and when each collider was last rammed on that
+# clock, by instance id (see RamRule.COOLDOWN).
+var _ram_clock := 0.0
+var _rammed_at := {}
 
 
 func _ready() -> void:
@@ -85,16 +98,123 @@ func _drive_car(input: Vector2, delta: float) -> void:
 	# Without a wheel ahead of its centre of mass there is nothing to steer with.
 	var steering := WheelMotion.has_steering_wheels(self)
 	if not steering:
-		_car.steer_angle = 0.0
-	var yaw := _car.step(-input.y, -input.x if steering else 0.0, get_top_speed() * get_mobility(),
+		car.steer_angle = 0.0
+	var yaw := car.step(-input.y, -input.x if steering else 0.0, get_top_speed() * get_mobility(),
 		get_acceleration(), WheelMotion.wheelbase(self), delta)
 	rotation.y = wrapf(rotation.y + yaw, -PI, PI)
-	move_with(_car.velocity(global_basis), delta)
+	var wanted := car.velocity(global_basis)
+	move_with(wanted, delta)
+	_ram(wanted, delta)
 	# What it hit, or what pushed it, changes how it moves on.
 	var moving := global_basis.inverse() * Vector3(velocity.x, 0.0, velocity.z)
-	_car.forward_speed = -moving.z
-	_car.lateral_speed = moving.x
-	_wheel_motion.update(self, _car.steer_angle, _car.forward_speed, delta)
+	car.forward_speed = -moving.z
+	car.lateral_speed = moving.x
+	_wheel_motion.update(self, car.steer_angle, car.forward_speed, delta)
+
+
+## Rams what the last move, made at wanted, ran into at speed (see RamRule):
+## robots and standing pieces take the blow, light props are knocked over and
+## the robot drives on through them, and its own cubes where it touched take
+## their share. Floors and slopes it can drive on, loose bodies and whatever
+## it rammed within the cooldown are not rammed.
+func _ram(wanted: Vector3, delta: float) -> void:
+	_ram_clock += delta
+	# The hardest contact with each collider, as [collider, at, normal, relative velocity].
+	var strikes := {}
+	var blocked := false
+	for i in get_slide_collision_count():
+		var contact := get_slide_collision(i)
+		var collider := contact.get_collider()
+		var normal := contact.get_normal()
+		if collider == null or normal.angle_to(up_direction) <= floor_max_angle + 0.01:
+			continue
+		var relative := wanted - _horizontal_velocity_of(collider)
+		var closing := relative.dot(-normal)
+		var id := collider.get_instance_id()
+		var cooling := _ram_clock - float(_rammed_at.get(id, -INF)) < RamRule.COOLDOWN
+		if closing < RamRule.MIN_RAM_SPEED or cooling or not _can_ram(collider):
+			blocked = true
+			continue
+		if not strikes.has(id) or closing > (strikes[id][3] as Vector3).dot(-(strikes[id][2] as Vector3)):
+			strikes[id] = [collider, contact.get_position(), normal, relative]
+	if strikes.is_empty():
+		return
+	for id: int in _rammed_at.keys():
+		if _ram_clock - float(_rammed_at[id]) >= RamRule.COOLDOWN:
+			_rammed_at.erase(id)
+	var mass := 0.0
+	for module in get_modules():
+		mass += module.mass()
+	var kept := 1.0
+	var knocked := false
+	for id: int in strikes:
+		if not alive:
+			return
+		var collider: Object = strikes[id][0]
+		var at: Vector3 = strikes[id][1]
+		var normal: Vector3 = strikes[id][2]
+		var relative: Vector3 = strikes[id][3]
+		var closing := relative.dot(-normal)
+		var blow := RamRule.damage(mass, closing)
+		_rammed_at[id] = _ram_clock
+		var piece := collider as BuildingPiece
+		if piece and piece.type.light and piece.building:
+			# It gives way: thrown ahead, whole, at what is left of the speed.
+			var parent := piece.get_parent()
+			var piece_name := piece.name
+			var prop_mass := piece.mass()
+			kept *= RamRule.speed_kept(mass, prop_mass)
+			piece.building.knock_over(piece, wanted * RamRule.speed_kept(mass, prop_mass) * RamRule.KNOCK_SPEED)
+			var body := parent.get_node_or_null(NodePath(piece_name)) as FallingPiece
+			if body:
+				# It never stops the robot that knocked it over, nor crushes it.
+				add_collision_exception_with(body)
+				body.add_collision_exception_with(self)
+				collider = body
+			blow *= RamRule.LIGHT_SHARE
+			knocked = true
+		else:
+			blocked = true
+			if collider is RobotBody:
+				(collider as RobotBody).take_hit(blow, at, -normal * closing)
+			elif piece:
+				piece.take_hit(blow, at, -normal * closing)
+		rammed.emit(collider, at, normal, relative, blow)
+		var inward := global_basis.inverse() * normal
+		var struck := _module_struck(to_local(at), inward)
+		var share := RamRule.RAM_SHARE if struck and struck.type.ram else RamRule.SELF_SHARE
+		take_hit(blow * share, at, normal * closing)
+	if knocked and not blocked and alive:
+		velocity.x = wanted.x * kept
+		velocity.z = wanted.z * kept
+
+
+## Whether a collider can be rammed: anything standing, a robot or the world,
+## but not a loose body such as salvage, a crate or a piece still falling.
+func _can_ram(collider: Object) -> bool:
+	if collider == self:
+		return false
+	if collider is RigidBody3D:
+		return (collider as RigidBody3D).freeze
+	return collider is CollisionObject3D
+
+
+## How fast a collider moves over the ground: a robot as it drives, anything
+## else as standing still.
+static func _horizontal_velocity_of(collider: Object) -> Vector3:
+	var robot := collider as RobotBody
+	return Vector3(robot.velocity.x, 0.0, robot.velocity.z) if robot else Vector3.ZERO
+
+
+## The module whose cube a blow at a robot-space point, coming in along
+## inward, strikes first: the cube there, or the nearest, as take_hit finds it.
+func _module_struck(local: Vector3, inward: Vector3) -> RobotModule:
+	var entry := local + inward.normalized() * HIT_PROBE
+	var found := find_cube_at_point(entry)
+	if not found.is_empty():
+		return found[0]
+	var near := _cubes_near(entry, inward.normalized())
+	return near[0][1] if not near.is_empty() else null
 
 
 ## Fires every weapon covering the crosshair once, ignoring cooldowns.

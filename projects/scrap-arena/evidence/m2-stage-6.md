@@ -1,0 +1,404 @@
+# M2 stage 6 evidence: ramming
+
+Date: 2026-12-27. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
+NVIDIA GeForce RTX 4070. Engine: Godot 4.8.stable.official.6b1d9928d, Vulkan
+Forward+, Jolt Physics, physics interpolation on. Source revision: `1b4f92b`
+plus the changes of this stage; the commit that adds this file is the build the
+results below describe.
+
+Commands run from `projects/scrap-arena/game/` (the captures from the same
+folder, with an absolute path), with `godot` standing for
+`Godot_v4.8-stable_win64_console.exe`, `<card>` for
+`workspace/2026-12-25_scrap-arena` and `<scratch>` for a folder outside the
+repository.
+
+Every result here is an agent check or an agent's look at a capture. None is
+the owner's acceptance: the owner has not driven the vehicle into a robot, a
+wall or a fence, nor felt a ram's shake.
+
+## What the stage adds
+
+Task 6 of `<card>/m2-plan.md`: at speed, the vehicle damages the robots and
+building pieces it drives into and knocks light props over; its ram takes less
+of the blow than the rest of it, and nothing happens at low speed.
+
+- **`RamRule`** (`scripts/robots/ram_rule.gd`), pure rules:
+  - `damage(mass, closing_speed)`: 0 below `MIN_RAM_SPEED` = 4 m/s, otherwise
+    mass x closing speed x `DAMAGE_PER_MASS_SPEED` = 0.0125, the same kind of
+    rule as a falling piece's crush, without a cap.
+  - `SELF_SHARE` = 0.5, the share of a blow the vehicle's cubes where it
+    touched take; `RAM_SHARE` = 0.15 where they are a ram's.
+  - `COOLDOWN` = 0.5 s per collider struck.
+  - Beyond the brief: `LIGHT_SHARE` = 0.25, the share of a ram's blow that
+    knocking a light prop over is; `KNOCK_SPEED` = 1.5, how many times the
+    vehicle's speed after the blow a knocked prop leaves at; and
+    `speed_kept(mass, prop_mass)`, the share of its speed the vehicle keeps
+    through a prop.
+- **`PlayerRobot`** (`scripts/player_robot.gd`), in car handling only:
+  `_drive_car` calls `_ram` after `move_with`, before the car's speeds are
+  read back from the velocity. `_ram` reads `get_slide_collision`, keeps the
+  hardest contact with each collider, and for each one rammed:
+  - a robot or a standing building piece takes the blow through `take_hit`;
+  - a light prop (`PieceType.light`) is knocked over (`Building.knock_over`),
+    thrown the way the vehicle drove at `KNOCK_SPEED` times what is left of
+    its speed, and the vehicle drives on through it at `speed_kept` of its
+    speed;
+  - anything else that stands (the perimeter walls, settled debris) takes
+    nothing;
+  - the vehicle's own cubes where it touched take `SELF_SHARE` of the blow,
+    or `RAM_SHARE` where they are a ram's, through its own `take_hit`.
+
+  It gains the signal `rammed(collider, at, normal, velocity, blow)`, and the
+  car (`CarHandling`) is now the public `car`, which the arena and the tests
+  set to stage the vehicle.
+- **`Building.knock_over(piece, push)`** (`scripts/structures/building.gd`):
+  the piece falls whole as a `FallingPiece`, named as it was, at `push`, and
+  every piece that rested on it falls too, all in one `pieces_fell`. The fall
+  of one piece is now `_fall`, shared with `_collapse`, which takes the pieces
+  already falling.
+- **`PieceType.light`** (`scripts/structures/piece_type.gd`), set in
+  `data/structures/{fence_panel,light_pole,barrier}.tres`.
+- **`ImpactEffects.on_rammed`** (`scripts/effects/impact_effects.gd`), beyond
+  the brief's file list: what a shot at that point would throw, through
+  `on_hit` (which gains `burst_scale := 1.0`), 1 plus the shake's share as
+  big, and a shake (see the choices). `on_struck` and `on_rammed` share the
+  shake's falloff in `_shake_at`.
+- **`Arena`** (`scripts/arena.gd`), beyond the brief's file list: connects the
+  player's `rammed` to `on_rammed`, and `teleport_player` now also sets the
+  car's forward and lateral speeds to 0 (the minor deferred from Task 2).
+- **Dev modes** (`scripts/dev_run_options.gd`): three capture scenarios,
+  `ram`, `ram-pole` and `ram-wall`, for the district only, each printing every
+  ram with its physics frame. `_run_vehicle_drive_scenario` takes an optional
+  start, heading and camera pitch; the earlier scenarios call it as before.
+
+### Choices and additions beyond the brief
+
+- **The numbers (the builder's, a balance matter).** The vehicle weighs 320
+  (the sum of its modules' masses), so at its top speed of 14 m/s it strikes
+  for 56: about two thirds of a kit brick wall (90 health), so one ram
+  damages it and a second at full speed breaks it. At 4 m/s the blow
+  is 16. A siege tank shell does 45, so a full-speed ram is about one shell.
+  The vehicle's share of a head-on ram, 56 x 0.15 = 8.4, is a little less
+  than one ram cube (8.75 health); its side takes 28 (see the cost below).
+- **The closing speed** is the speed along the contact's normal at which the
+  two meet: the vehicle's wanted velocity this tick (`car.velocity`) less the
+  other's horizontal velocity when it is a robot, zero for anything else,
+  along the normal. Contacts whose normal is within the floor angle (45
+  degrees) of up are never rams: otherwise driving up a ramp would ram it.
+- **What is not rammed:** loose rigid bodies (salvage, crates, pieces still
+  falling): none has health to take a blow, and a loose crate costing the
+  vehicle cubes would make salvage a hazard. A frozen one, such as a settled
+  piece, counts as standing. A contact that is no ram (too slow, in the
+  cooldown, or loose) stops the vehicle as before.
+- **Light props give way.** Knocking one over is a blow of `LIGHT_SHARE` of a
+  ram's: that is what the vehicle's cubes take a share of, and what the
+  effects and shake are scaled by (14 at full speed: 2.1 to a ram, 7 to a
+  side). The prop takes no damage; it falls whole. The vehicle keeps
+  `speed_kept` = 320 / (320 + prop mass x 1.5) of its speed: 0.95 for a fence
+  panel (12) and 0.94 for a light pole (13.5). Its velocity after the move is
+  set back to that share of the wanted velocity when nothing else stopped it
+  in the same tick.
+- **A knocked prop never stops or crushes the vehicle that knocked it over:**
+  a collision exception both ways between the two, kept for the prop's life,
+  after it settles too. Without it the prop, thrown ahead from the vehicle's
+  nose, would meet the vehicle again in the next ticks and its crush rule
+  could strike it. The cost is that this vehicle passes through that prop
+  afterwards; other robots do not (see Open).
+- **Which cube a blow strikes on the vehicle**, for the ram's share: the cube
+  at the contact point moved 0.05 m inward (`RobotBody.HIT_PROBE`, as
+  `take_hit` finds it), or the nearest standing cube when the point is on an
+  edge between cells, as `take_hit` then gives the damage to the nearest.
+- **The shake (in the spirit of Task 5's ruling 1).** Every ram shakes the
+  camera, the threshold being the rule's own `MIN_RAM_SPEED`, fully at a blow
+  of `RAM_FULL_SHAKE_DAMAGE` = 60, a little above the vehicle's 56 at top
+  speed, with the same falloff as a strike's: full within 10 m of the camera,
+  none from 45 m. With strikes' scale (from 50, full at 300) a full-speed ram
+  would shake 0.19, a view moving 0.008 m, which no one would feel in the
+  vehicle that rammed. A light prop at full speed (14) shakes 0.23, a bump.
+  The bursts are 1 plus that share as big as a shot's.
+- **Only the player's robot on wheels rams.** `_ram` runs in `_drive_car`
+  only, so on tracks or legs it never runs (the tracks are checked below).
+  Enemies do not ram.
+- **`knock_over` returns nothing, as the brief gives it.** `_ram` finds the
+  falling body by the piece's name under its parent, which `FallingPiece.replace`
+  gives it.
+- **The capture scenarios live in `DevRunOptions`**, as every earlier stage's
+  do; it is not in the brief's file list.
+
+### What a typical ram costs the vehicle
+
+From the test's runs, with the bonuses off as every test has them:
+
+| Ram | Closing speed | Blow | Vehicle loses | Cubes lost |
+|---|---|---|---|---|
+| head on into a wall, ram first | 14.0 m/s | 56 | 8.4, all of it the ram's | 0 |
+| side on into a wall | 14.0 m/s | 56 | 27.7: 21.5 of a wheel, 6.3 of the chassis | 1, of the chassis |
+| head on into a siege tank | 14.0 m/s | 56 | 8.4 | 0 |
+| a light prop, head on | 14.0 m/s | 14 | 2.1 (computed, not printed by the test) | 0 |
+
+A ram cube has 8.75 health, so two full-speed rams on the same cube break it;
+the ram has 12. A wheel cube has 30, and any lost cube destroys its wheel
+(Task 3b). In the side ram above, the blow broke the chassis cube it struck
+(6.25 health) and the rest, 21.5, went to the nearest cube, a wheel's, leaving
+it 8.5 short of breaking: a second side ram there breaks the wheel. Where the
+contact falls on the side, a wheel or the chassis, changes with how the
+vehicle meets the wall.
+
+## Agent checks
+
+**RED.** `tests/test_m2_stage6.gd` written first, before any of the stage's
+code:
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage6.gd
+SCRIPT ERROR: Parse Error: Identifier "RamRule" not declared in the current scope.
+   at: GDScript::reload (res://tests/test_m2_stage6.gd:82)
+...
+ERROR: Failed to load script "res://tests/test_m2_stage6.gd" with error "Parse error".
+```
+
+Exit code 1 and 31 `SCRIPT ERROR` lines, all parse errors from the missing
+`RamRule` and the variables typed from it. Then `RamRule`, `PieceType.light`,
+the three data files, `Building.knock_over`, the public `car`, the `rammed`
+signal and the `teleport_player` fix went in, but not the ram itself
+(`_ram`); after the import registered the new class, the test ran and failed
+as expected, exit code 1:
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage6.gd
+PASS  RamRule.damage is 0 below 4.0 m/s (0.0 at 3.99 m/s, 0.0 at 2 m/s) and grows with speed and mass from there: for 320 kg 16.0 at 4.0, 32.0 at 8 and 56.0 at 14 m/s; for twice the mass 64.0 at 8
+PASS  the ram takes a smaller share of a blow than the rest of the vehicle (0.15 against 0.50), and a thing struck is rammed again after 0.5 s
+PASS  the fence panel, the light pole and the barrier are light, the walls, pillars, containers and tanks are not (wrong: none)
+PASS  driven into the siege tank at 2 m/s (2.12 at most, W held), the vehicle touches it (yes) and nothing happens: the tank's health 4605.0 to 4605.0, the vehicle's 2362.5 to 2362.5, 0 rams, 0 effects, shake 0.00
+FAIL  driven into it at full speed (14.0 m/s, 0.0 closing), the tank loses 0.0 health of 4605.0 (a blow of 0.0), sparks fly (0 bursts) and the camera shakes (0.00); the vehicle loses 0.0
+FAIL  the vehicle loses less health ramming a wall with its ram (0.0, 0 cubes, the blow struck none at 0.0 m/s) than with its side (0.0, 0 cubes, the blow struck none at 0.0 m/s)
+FAIL  driven into the wall again at full speed within 0.5 s of the ram, it is not rammed again (0); after that it is (0)
+FAIL  rammed at full speed (14.0 m/s), the fence panel becomes a falling piece, whole (no), and goes the way the vehicle drove (0.0 m in 0.5 s) while the rest of its building stands (yes); the vehicle keeps at least -0.0 m/s of its speed meanwhile
+FAIL  rammed at full speed (14.0 m/s), the light pole becomes a falling piece, whole (no), and goes the way the vehicle drove (0.0 m in 0.5 s) while the rest of its building stands (yes); the vehicle keeps at least -0.0 m/s of its speed meanwhile
+FAIL  rammed at full speed (14.0 m/s), a brick wall takes the blow, once (0), its health 90.0 to 90.0, and stands, not knocked over (yes); the vehicle, W held, is stopped (-0.00 m/s)
+PASS  the catwalk's west leg knocked over falls whole at (3.0, 0.0, 1.0) ((3.0, 0.0, 1.0)), and the 9 pieces that rested on it fall too (10 fell in all); the east leg stands (yes)
+PASS  the tank, on tracks, driven into the south wall at its full speed (7.0 m/s) touches it (yes) and does not ram it: 0 rams, health 4605.0 to 4605.0
+m2 stage 6: FAIL (6 failed)
+```
+
+The six failures are the ramming checks; the checks that passed at that point
+are those of the rule, the data, `knock_over` and what must not happen. The
+line numbers and the wording of the ram-against-side check are those of that
+draft: the check's text then named the module struck, which the final one
+replaced with the health each module type lost.
+
+**GREEN.** On the final tree, from the full run below: exit code 0, no error
+or warning.
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage6.gd
+PASS  RamRule.damage is 0 below 4.0 m/s (0.0 at 3.99 m/s, 0.0 at 2 m/s) and grows with speed and mass from there: for 320 kg 16.0 at 4.0, 32.0 at 8 and 56.0 at 14 m/s; for twice the mass 64.0 at 8
+PASS  the ram takes a smaller share of a blow than the rest of the vehicle (0.15 against 0.50), and a thing struck is rammed again after 0.5 s
+PASS  the fence panel, the light pole and the barrier are light, the walls, pillars, containers and tanks are not (wrong: none)
+PASS  driven into the siege tank at 2 m/s (2.12 at most, W held), the vehicle touches it (yes) and nothing happens: the tank's health 4605.0 to 4605.0, the vehicle's 2362.5 to 2362.5, 0 rams, 0 effects, shake 0.00
+PASS  driven into it at full speed (14.0 m/s, 14.0 closing), the tank loses 56.0 health of 4605.0 (a blow of 56.0), sparks fly (1 bursts) and the camera shakes (0.87); the vehicle loses 8.4
+PASS  the vehicle loses less health ramming a wall with its ram at 14.0 m/s (8.4: vehicle_ram 8.4; 0 cubes) than with its side at 14.0 m/s (27.7: wheel 21.5, vehicle_chassis 6.3; 1 cubes)
+PASS  driven into the wall again at full speed within 0.5 s of the ram, it is not rammed again (0); after that it is (1)
+PASS  rammed at full speed (14.0 m/s), the fence panel becomes a falling piece, whole (yes), and goes the way the vehicle drove (9.4 m in 0.5 s) while the rest of its building stands (yes); the vehicle keeps at least 13.3 m/s of its speed meanwhile
+PASS  rammed at full speed (14.0 m/s), the light pole becomes a falling piece, whole (yes), and goes the way the vehicle drove (9.1 m in 0.5 s) while the rest of its building stands (yes); the vehicle keeps at least 13.2 m/s of its speed meanwhile
+PASS  rammed at full speed (14.0 m/s), a brick wall takes the blow, once (1), its health 90.0 to 34.0, and stands, not knocked over (yes); the vehicle, W held, is stopped (-0.00 m/s)
+PASS  the catwalk's west leg knocked over falls whole at (3.0, 0.0, 1.0) ((3.0, 0.0, 1.0)), and the 9 pieces that rested on it fall too (10 fell in all); the east leg stands (yes)
+PASS  the tank, on tracks, driven into the south wall at its full speed (7.0 m/s) touches it (yes) and does not ram it: 0 rams, health 4605.0 to 4605.0
+m2 stage 6: PASS
+```
+
+The camera's shake after the tank changes a little from run to run with
+where the camera is: 0.85 to 0.87 in this stage's runs. What the checks
+cover, all in the district:
+
+- **The rule (brief: the rule):** `damage` at and below `MIN_RAM_SPEED`, at 2
+  m/s, and growing with speed and mass; `RAM_SHARE` below `SELF_SHARE`;
+  `COOLDOWN` 0.5; the kit's light props marked light and its heavy types not.
+- **Robots (brief: robots):** a siege tank staged in the yard, not attacking,
+  driven into from behind. Held at 2 m/s (the speed set each tick, W held)
+  the vehicle touches it and nothing happens: no health lost on either side,
+  no ram, no effect, no shake. At full speed the tank loses health, sparks
+  fly and the camera shakes. The closing speed comes from the `rammed` signal.
+- **The ram (brief: the ram):** the south perimeter wall, head on with the
+  ram the gap short of it, then side on, sliding sideways at the same closing
+  speed (the side speed set so that one tick's grip leaves 14 m/s). The
+  closing speeds must agree within 0.2 m/s.
+- **The cooldown:** pressed against the wall and given full speed again
+  within 0.5 s, the wall is not rammed again; after it, it is, once.
+- **Light props (brief: light props):** a panel of the west fence and the
+  yard's south west light pole, each driven into at full speed, W held: it
+  becomes a falling piece, whole, the rest of its building stands, and it
+  moves the way the vehicle drove. "Keeps more than half its speed" is
+  measured as `car.forward_speed` (`CarHandling.forward_speed`), its lowest
+  over the 0.5 s after the prop became a falling piece, against half of 14.
+- **Heavy pieces (brief: heavy pieces):** a brick wall of the workshop's
+  side, driven into at full speed, W held: it takes the blow once, stands as
+  the same `BuildingPiece`, and the vehicle is stopped.
+- **`knock_over` with something on it:** the catwalk's west leg, knocked
+  over directly: it falls whole at the velocity given, the deck and the
+  eight railings fall with it in the same `pieces_fell`, and the east leg
+  stands. No check depends on where a falling piece lands.
+- **Only wheels ram:** the tank, on tracks, driven into the south wall at
+  its top speed of 7 m/s, touches it and rams nothing.
+
+**The checks can fail.** Each of these breaks one change on purpose, runs the
+test on the final tree and puts the change back (`<scratch>/mutate.py`, the
+files' checksums the same afterwards); each exits with code 1:
+
+- **`RAM_SHARE` as large as `SELF_SHARE`:** 2 fail, `0.50 against 0.50` and
+  the head-on ram costing more than the side (`27.9` against `27.5`).
+- **No cooldown:** 1 fails, `it is not rammed again (1)`.
+- **The speed through a prop not kept:** 2 fail, `keeps at least -0.0 m/s`
+  for the fence panel and for the light pole.
+- **Light props treated as heavy pieces:** 2 fail, the panel and the pole
+  not falling whole (`whole (no)`).
+- **`knock_over` without letting fall what rested on the piece:** 1 fails,
+  `the 0 pieces that rested on it fall too`.
+
+**Other suites.** On the final tree, each run as
+`godot --headless --path . -s res://tests/<suite>.gd`, one after the other:
+
+| Suite | Checks passed |
+|---|---|
+| `test_m2_stage1` | 22 |
+| `test_m2_stage2` | 24 |
+| `test_m2_stage3` | 19 |
+| `test_m2_stage3b` | 20 |
+| `test_m2_stage3c` | 31 |
+| `test_m2_stage4` | 24 |
+| `test_m2_stage4b` | 19 |
+| `test_m2_stage5` | 18 |
+| `test_mount_bench` | 16 |
+| `test_stage1` | 10 |
+| `test_stage2` | 26 |
+| `test_stage2b` | 16 |
+| `test_stage2c` | 26 |
+| `test_stage2d` | 13 |
+| `test_stage3` | 19 |
+| `test_stage4` | 31 |
+| `test_stage5` | 47 |
+| `test_stage6` | 29 |
+
+Each exits with code 0, ends with its `PASS` line and prints no failure, error
+or warning; no test of the stages before was changed, and each passes as many
+checks as in stage 5's evidence. `check_physics_engine` exits with code 0 and
+prints only the Jolt pin-joint warning it printed before. The import,
+`godot --headless --path . --editor --quit`, exits with code 0 and prints no
+error or warning. A first full run, before the capture scenarios were added
+to `dev_run_options.gd`, passed the same way.
+
+No frame-time bench was run: the brief asks for none, and the ram reads the
+contacts of the move the vehicle already made, once a tick.
+
+## Native captures
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<card>/captures/m2-stage-6-fence.png --scenario=ram --capture-frames=152
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<card>/captures/m2-stage-6-enemy.png --scenario=ram --capture-frames=183
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<card>/captures/m2-stage-6-pole.png --scenario=ram-pole --capture-frames=150
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<card>/captures/m2-stage-6-wall.png --scenario=ram-wall --capture-frames=160
+```
+
+Made on the final tree. Each run exits with code 0 and prints, after the
+engine's banner, only its rams and its `capture ... saved` line (no shader,
+script or engine error). The rams, the same in every run: in `ram`, the
+fence's `Panel1` 143 frames in at 14.0 m/s (a blow of 14.0) and the siege tank
+179 frames in at 14.0 m/s (56.0); in `ram-pole`, the `LightPole` 130 frames in
+at 14.0 m/s (14.0), and, in a first run of 300 frames, the perimeter's
+`WallWest` 235 frames in; in `ram-wall`, the annex's `WallFront0` 123 frames
+in at 14.0 m/s (56.0). Seen in the captures, from a camera behind
+and to the left of the vehicle, looking down:
+
+- **`m2-stage-6-fence.png`** (9 frames after the fence): the vehicle's front
+  through the line of the west fence, the fence's other panels standing in
+  the foreground. The panel it struck tips ahead of it, a dark panel beside
+  the turret, with a spark streak; the siege tank stands side on beyond, by
+  the containers.
+- **`m2-stage-6-enemy.png`** (4 frames after the tank): the vehicle's front
+  against the siege tank's right side, a starburst of white sparks where they
+  meet. Behind the vehicle, a dust cloud rises where the panel stood, and the
+  next panel of the fence stands alone at the gap.
+- **`m2-stage-6-pole.png`** (20 frames after the pole): the light pole tipping
+  away over the vehicle's front, its lamp high to the left, while the vehicle
+  drives on; the cloud at the pole's foot and a few orange spark streaks
+  behind and right of the vehicle.
+- **`m2-stage-6-wall.png`** (37 frames after the wall): the vehicle stopped
+  against the brick below a window of the annex's front, seen from its left.
+  Its nose meets the wall with no gap: the ram's teeth, which reach about
+  0.35 m past its cubes, are inside the wall and do not show, so the vehicle
+  looks pressed into the brick. The dust and chips of the hit are between
+  the vehicle and the wall and do not show either.
+
+### Clips
+
+```text
+> godot --path . --resolution 1600x900 --write-movie <scratch>/ram-clip.avi --fixed-fps 30 res://scenes/district.tscn -- --capture=<scratch>/ram-clip-end.png --scenario=ram --capture-frames=240
+> godot --path . --resolution 1600x900 --write-movie <scratch>/pole-clip.avi --fixed-fps 30 res://scenes/district.tscn -- --capture=<scratch>/pole-clip-end.png --scenario=ram-pole --capture-frames=200
+> godot --path . --resolution 1600x900 --write-movie <scratch>/wall-clip.avi --fixed-fps 30 res://scenes/district.tscn -- --capture=<scratch>/wall-clip-end.png --scenario=ram-wall --capture-frames=170
+> ffmpeg -ss <start> -i <scratch>/<name>.avi -an -c:v libx264 -pix_fmt yuv420p -crf 26 -preset slow -movflags +faststart <card>/captures/m2-stage-6-<name>.mp4
+```
+
+Each Godot run exits with code 0 and no error, with the same rams as above.
+The movie writer keeps its default size, so the clips are 1152 x 648 at 30
+frames a second. Each is cut to start late in the run-up (`<start>` 1.6 s,
+1.5 s and 1.4 s), since the vehicle needs 2 s to reach its top speed.
+
+- **`m2-stage-6-ram-clip.mp4`** (2.4 s): the clip the brief asks for. The
+  vehicle drives at the west fence and through it without slowing: the panel
+  it strikes tips over and is thrown ahead, low, towards the siege tank,
+  with a few sparks; a moment later the vehicle's front strikes the tank's
+  side in a burst of sparks, the view jolts, and the vehicle stays against
+  the tank, which does not move. A dust cloud rises at the fence's gap
+  behind it.
+- **`m2-stage-6-pole-clip.mp4`** (1.9 s): the vehicle drives into the light
+  pole; the pole tips away over its front and goes on falling ahead of it
+  while the vehicle drives on beneath it, its foot passing through the
+  vehicle's nose (the collision exception), dust rising where it stood.
+- **`m2-stage-6-wall-clip.mp4`** (1.5 s): seen from the vehicle's left, it
+  drives at the annex's front and stops dead against it, the view jolting.
+
+The jolt, measured between frames of the clips by phase correlation of a band
+of the view near the top: in the ram clip the view moved 0 pixels a frame
+before the tank, then 1 to 4 pixels a frame, back and forth, for the 7 frames
+(0.23 s) after; in the wall clip it panned a steady 6 pixels a frame after
+the vehicle, then moved 1 to 2 pixels a frame, back and forth, for 6 frames.
+
+## Findings
+
+- **From behind, a ram's effects are often hidden by the vehicle itself**:
+  the contact is at its front, where the gameplay camera does not see.
+  Sparks showed in the fence and tank rams; against the annex's front, met
+  square, the dust and chips stay between the vehicle and the wall, and only
+  the stop and the shake show.
+- **A knocked prop flies.** At 1.5 times the vehicle's speed after the blow
+  it leaves at about 20 m/s: in the test's runs the fence panel moved 9.4 m
+  and the pole 9.1 m in 0.5 s. In the `ram` scenario the panel is thrown
+  towards the tank beyond, and as a falling piece its crush rule can strike
+  what it meets (12 x 20 x 0.1 = 24 for a panel at that speed).
+- **The vehicle overtakes a falling pole's foot**: the pole's top falls
+  ahead of the vehicle while its foot ends up inside the vehicle's nose,
+  which it passes through.
+- **A first test draft staged the heavy-piece check off the wall's middle**
+  (at z -41, with half the vehicle's width past the wall's end): the vehicle
+  stopped against something else there and recorded no ram of the wall. At
+  z -39 it meets that wall alone.
+
+## Open after this stage
+
+- **Not seen by the owner.** To try in the game: whether ramming feels right
+  (the blow against robots and walls, the cost to the vehicle, the speed
+  kept through props, how far a prop flies) and whether the shake of a ram
+  is too strong or too weak. The numbers are a first balance.
+- **A knocked prop and the vehicle that knocked it never collide again,**
+  even after the prop settles: that vehicle drives through it as rubble,
+  where other robots and shots meet it.
+- **A ram on a moving robot** uses the two velocities, but the checks stage
+  only a standing tank; the case of an enemy driving at the vehicle was not
+  checked.
+- **A ram hidden from the camera** shows only through the stop and the shake
+  (see Findings).
+- **Enemies do not ram,** and a robot driving into the vehicle does it no
+  harm; the brief asks only for the vehicle.
+- **`test_m2_stage3c`'s wait for a reloaded scene,** unreliable under load
+  before this stage (see stage 5's evidence); it passed in both full runs of
+  this stage.

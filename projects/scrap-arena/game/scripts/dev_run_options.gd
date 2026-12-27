@@ -85,6 +85,14 @@ extends Node
 ##       or the window wall breaks. effects-telegraph-dust: the siege tank alone
 ##       attacks, as in enemy-tank, and dust clouds rise between it and the
 ##       robot as its telegraph starts; the capture is taken as its aim locks.
+##   --capture=<absolute path.png> --scenario=ram|ram-pole|ram-wall [--capture-frames=<n>]
+##       The vehicle in the district rams (see RamRule): from standing, W held
+##       for n physics frames, followed by a camera from its rear left, more
+##       from its left in ram-wall; each ram is printed with the physics frame it
+##       came. ram: through a panel of the west fence, and on into a siege tank,
+##       not attacking, standing side on beyond it. ram-pole: into the yard's
+##       south west light pole. ram-wall: into a window wall of the annex's
+##       front, which stops it, its ram against the wall.
 ##   --enemies
 ##       Bring the enemies into a mode that runs without them: the benches, the
 ##       other captures and the autoplay sessions of the earlier stages. In a
@@ -113,8 +121,8 @@ extends Node
 ## In the district, which has no house, pillar, dummy or prototype, they print
 ## an error and quit with code 2, so name the M1 bench for them:
 ##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --capture=<path> --scenario=collapse
-## The kit and effects scenarios need the district's kit buildings; the M1
-## arena has none.
+## The kit, effects and ram scenarios need the district's kit buildings; the
+## M1 arena has none.
 ##
 ## The mouse is not captured in these modes.
 
@@ -184,6 +192,17 @@ const EFFECT_AIM_FRAMES := 30
 ## from the robot to the tank, and how big they are.
 const TELEGRAPH_DUST_AT: Array[float] = [0.4, 0.65]
 const TELEGRAPH_DUST_SCALE := 1.5
+## The ram scenarios, which need the district: where the vehicle starts, its
+## heading, the camera's turn from its heading and the camera's pitch, in
+## degrees, and where a siege tank stands side on in its way, if one does.
+## The camera looks down steeply enough to see over the vehicle what it rams.
+const RAM_DRIVES := {
+	"ram": [Vector3(-4.0, 0.05, -17.5), 90.0, -50.0, -30.0, Vector3(-37.0, 0.05, -17.5)],
+	"ram-pole": [Vector3(-6.0, 0.05, 26.0), 90.0, -50.0, -30.0, null],
+	"ram-wall": [Vector3(11.0, 0.05, -14.0), 0.0, -75.0, -15.0, null],
+}
+## How fast the camera turns after the vehicle in the ram scenarios, per second.
+const RAM_VIEW_FOLLOW := 3.0
 
 var arena: Arena
 var bench_count := 0
@@ -259,7 +278,7 @@ static func from_command_line() -> DevRunOptions:
 func wants_enemies() -> bool:
 	return enemies_flag or autoplay_session in ENEMY_SESSIONS or (not capture_path.is_empty()
 		and (scenario.begins_with("enemy-") or scenario in ["wave", "threat-behind", "salvage", "workshop", "workshop-refused", "victory", "defeat",
-			"kit-catwalk", "effects-sparks", "effects-telegraph-dust"]))
+			"kit-catwalk", "effects-sparks", "effects-telegraph-dust", "ram"]))
 
 
 func _ready() -> void:
@@ -315,7 +334,8 @@ func _unmet_need() -> String:
 		return "--bench-collapse needs a level with a building" + IN_M1
 	if arena.house == null and capturing and scenario in M1_SCENARIOS:
 		return "--scenario=%s needs the M1 arena's house and pillar" % scenario + IN_M1
-	if capturing and (KIT_VIEWS.has(scenario) or scenario in EFFECT_SCENARIOS) and arena.get_node_or_null("Annex") == null:
+	if capturing and (KIT_VIEWS.has(scenario) or scenario in EFFECT_SCENARIOS or RAM_DRIVES.has(scenario)) \
+			and arena.get_node_or_null("Annex") == null:
 		return "--scenario=%s needs the district's kit buildings; run it in res://scenes/district.tscn" % scenario
 	if arena.dummy == null and not autoplay_dir.is_empty() and autoplay_session not in ENEMY_SESSIONS:
 		return "--autoplay-session=%s needs the M1 arena's dummy" % autoplay_session + IN_M1
@@ -475,6 +495,9 @@ func _run_capture() -> void:
 			await _run_kit_scenario()
 		"effects-wall", "effects-glass", "effects-sparks":
 			await _run_effects_scenario()
+			capture_frames = 0
+		"ram", "ram-pole", "ram-wall":
+			await _run_ram_scenario()
 			capture_frames = 0
 		"vehicle-cornering", "vehicle-drive":
 			if scenario == "vehicle-cornering":
@@ -910,15 +933,39 @@ func _turn_camera_to(point: Vector3) -> void:
 	rig.pitch = atan2(to_point.y, Vector2(to_point.x, to_point.z).length())
 
 
-## Drives the robot from the spawn with the keys held in turn, the camera
-## turning after its heading as the view says: how fast, and from where. The
-## last keys are still held when it returns.
-func _run_vehicle_drive_scenario(keys: Array, view: Array) -> void:
+## The vehicle drives from where RAM_DRIVES says, W held for capture_frames
+## physics frames, into what is ahead of it; each ram is printed with the
+## physics frame it came after the start. In ram, a siege tank, not attacking,
+## stands side on beyond the fence.
+func _run_ram_scenario() -> void:
+	var drive: Array = RAM_DRIVES[scenario]
+	if drive[4] != null:
+		while arena.get_enemies().size() < arena.wave_types().size():
+			await get_tree().physics_frame
+		var tank := arena.keep_only_enemy(&"siege_tank")
+		tank.attacks_enabled = false
+		tank.target = null
+		tank.global_transform = Transform3D(Basis.IDENTITY, drive[4])
+		tank.velocity = Vector3.ZERO
+		tank.reset_physics_interpolation()
+	var start := Engine.get_physics_frames()
+	arena.player.rammed.connect(func(collider: Object, _at: Vector3, normal: Vector3, velocity: Vector3, blow: float) -> void:
+		print("ram %d frames in: %s at %.1f m/s, a blow of %.1f" % [
+			Engine.get_physics_frames() - start, (collider as Node).name, velocity.dot(-normal), blow]))
+	await _run_vehicle_drive_scenario([[[InputActions.MOVE_FORWARD], capture_frames]],
+		[RAM_VIEW_FOLLOW, deg_to_rad(drive[2]), deg_to_rad(drive[3])], drive[0], deg_to_rad(drive[1]))
+
+
+## Drives the robot from the spawn, or from a spot at a heading, with the keys
+## held in turn, the camera turning after its heading as the view says: how
+## fast, from where, and looking down how steeply, -15 degrees when it does not
+## say. The last keys are still held when it returns.
+func _run_vehicle_drive_scenario(keys: Array, view: Array, at := Vector3.INF, heading := 0.0) -> void:
 	_silence_dummy()
 	arena.camera_rig.force_aim = false
-	arena.teleport_player(arena.layout.player_spawn, 0.0)
-	arena.camera_rig.yaw = view[1]
-	arena.camera_rig.pitch = deg_to_rad(-15.0)
+	arena.teleport_player(arena.layout.player_spawn if not at.is_finite() else at, heading)
+	arena.camera_rig.yaw = heading + float(view[1])
+	arena.camera_rig.pitch = float(view[2]) if view.size() > 2 else deg_to_rad(-15.0)
 	arena.camera_rig.spring_arm.spring_length = 10.5
 	var held: Array = []
 	for step: Array in keys:

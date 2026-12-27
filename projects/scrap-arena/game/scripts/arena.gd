@@ -393,10 +393,13 @@ func jump_to_wave(wave_number: int) -> void:
 	_start_wave()
 
 
-## Moves the player without interpolating from the old position.
+## Moves the player without interpolating from the old position, standing
+## still: on wheels too, its car's speeds are 0.
 func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.global_position = to
 	player.velocity = Vector3.ZERO
+	player.car.forward_speed = 0.0
+	player.car.lateral_speed = 0.0
 	player.rotation.y = facing_yaw
 	player.reset_physics_interpolation()
 	camera_rig.yaw = facing_yaw
@@ -412,6 +415,7 @@ func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
 	player.camera_rig = camera_rig
 	player.projectiles = projectiles
 	player.destroyed.connect(_on_player_destroyed)
+	player.rammed.connect(effects.on_rammed)
 	_watch_for_salvage(player)
 	add_child(player)
 	# A taller robot needs a higher camera to see over itself.

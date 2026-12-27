@@ -17,3 +17,4 @@ material = ExtResource("2_material")
 model = ExtResource("3_model")
 fragments = ExtResource("4_fragments")
 size = Vector3(0.5, 2.0, 3.0)
+light = true

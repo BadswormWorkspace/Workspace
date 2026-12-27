@@ -930,7 +930,7 @@ less damage than the rest of the vehicle, and nothing happens at low speed.
 - The numbers are the builder's, a balance matter; the tests are
   qualitative.
 
-- [ ] **Step 1: Write `tests/test_m2_stage6.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage6.gd` with these checks.**
   - **The rule:** `RamRule.damage` is 0 below `MIN_RAM_SPEED` and grows with
     speed and mass.
   - **Robots:** driving into a staged enemy at full speed lowers its health;
@@ -941,19 +941,35 @@ less damage than the rest of the vehicle, and nothing happens at low speed.
     falling pieces, and the vehicle keeps more than half its speed.
   - **Heavy pieces:** a kit wall rammed at speed takes damage and is not
     knocked over.
-- [ ] **Step 2:** run it. Expected: FAIL.
-- [ ] **Step 3:** implement it.
+- [x] **Step 2:** run it. Expected: FAIL.
+- [x] **Step 3:** implement it.
   - Read `get_slide_collision` after `move_with` and use the closing speed
     along the contact normal.
   - Cubes at the contact point take the vehicle's share, with `RAM_SHARE` if
     the contact module has `ram`.
   - Light pieces get `knock_over`, then add bursts and shake.
-- [ ] **Step 4:** run the new test (PASS) and the M1 suites (unchanged).
-- [ ] **Step 5:** native captures and a clip of the vehicle ramming through a
+- [x] **Step 4:** run the new test (PASS) and the M1 suites (unchanged).
+- [x] **Step 5:** native captures and a clip of the vehicle ramming through a
   fence and into an enemy. Write the evidence and commit: "Let the Scrap Arena
   vehicle ram robots and props (M2 stage 6)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-27; agent checks, not the owner's acceptance.
+`RamRule`: from 4 m/s a blow of mass x closing speed x 0.0125 (56 for the
+vehicle at 14 m/s, about two thirds of a brick wall), the vehicle's cubes where
+it touched taking 0.5 of it, 0.15 where they are its ram's, once per collider
+per 0.5 s. `PlayerRobot._ram`, after `move_with` in car handling only, reads
+the slide contacts: robots and standing pieces take the blow, light props
+(`PieceType.light`: fence panels, light poles, barriers) are knocked over whole
+(`Building.knock_over`) and thrown ahead while the vehicle keeps about 0.95 of
+its speed through them, floors, loose bodies and cooling colliders are not
+rammed. `ImpactEffects.on_rammed` throws what a shot would there, bigger, and
+shakes the camera from any ram, fully at 60; `teleport_player` now stops the
+car. A full-speed ram costs the ram 8.4, the side 28 (a chassis cube and most
+of a wheel cube). Every suite passes, the new one with five deliberate breaks
+each caught; captures and a clip of the vehicle through a fence and into a
+siege tank. Open: the owner's feel and the balance, a knocked prop never
+colliding again with the vehicle that knocked it, and a ram on a moving robot
+not checked. Evidence: `projects/scrap-arena/evidence/m2-stage-6.md`.
 
 ### Task 7: Review with the owner
 

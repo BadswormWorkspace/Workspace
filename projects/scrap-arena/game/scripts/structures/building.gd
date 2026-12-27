@@ -5,9 +5,10 @@ extends Node3D
 ## own health. Each piece knows what it rests on, back to the ground (see
 ## SupportGraph). When a piece breaks, it splits into its type's fragments, or
 ## into rubble without them, and every piece that no longer stands falls as a
-## FallingPiece, crushes what is below it and settles as static debris. The
-## M1 arena's house is built of boxes (build_house); the district's buildings
-## are built from the kit's pieces (build_from).
+## FallingPiece, crushes what is below it and settles as static debris. A piece
+## can also be knocked over whole (knock_over), as a vehicle knocks over a
+## light prop. The M1 arena's house is built of boxes (build_house); the
+## district's buildings are built from the kit's pieces (build_from).
 
 signal piece_broken(piece: BuildingPiece)
 ## Emitted once per collapse, with the pieces that started to fall.
@@ -185,21 +186,41 @@ func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 	piece.collision_layer = 0
 	piece.visible = false
 	piece.queue_free()
-	_collapse()
+	_collapse([])
 
 
-func _collapse() -> void:
-	var fallen: Array[FallingPiece] = []
+## Knocks a standing piece over whole, as a vehicle ramming a light prop does
+## (see RamRule): it falls as a FallingPiece, named as it was, moving at push,
+## and whatever rested on it falls too, in the same pieces_fell.
+func knock_over(piece: BuildingPiece, push: Vector3) -> void:
+	if not _pieces.has(piece.piece_id):
+		return
+	_pieces.erase(piece.piece_id)
+	_graph.remove(piece.piece_id)
+	var body := _fall(piece)
+	body.linear_velocity = push
+	_collapse([body])
+
+
+## Lets fall every piece that no longer stands, and reports them, after the
+## pieces that started to fall already, if there are any.
+func _collapse(fallen: Array[FallingPiece]) -> void:
 	for id in _graph.settle():
 		var piece: BuildingPiece = _pieces[id]
 		_pieces.erase(id)
-		var body := FallingPiece.replace(piece)
-		body.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
-		_falling.append(body)
-		fallen.append(body)
-		piece.queue_free()
+		fallen.append(_fall(piece))
 	if not fallen.is_empty():
 		pieces_fell.emit(fallen)
+
+
+## A standing piece, already taken out of the building, falls in its place as
+## a FallingPiece, which counts among the falling until it settles.
+func _fall(piece: BuildingPiece) -> FallingPiece:
+	var body := FallingPiece.replace(piece)
+	body.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
+	_falling.append(body)
+	piece.queue_free()
+	return body
 
 
 ## The piece's fragments, one falling body each where it lay in the piece,
