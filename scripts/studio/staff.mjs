@@ -138,13 +138,27 @@ function preview(lines) {
   return shown.join('\n');
 }
 
-/** Throw unless the worktree can be removed without losing work: nothing uncommitted, and no commit that only a local branch has. */
-async function requireNothingToLose(name, worktree, git) {
-  const uncommitted = await git(['-C', worktree, 'status', '--porcelain']);
-  const unpushed = await git(['-C', worktree, 'log', '--branches', '--not', '--remotes', '--oneline']);
+/** The lines `git` printed, without blanks. */
+const linesOf = printed => printed.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
+
+/**
+ * Throw unless the worktree can be removed without losing work: nothing uncommitted, and no commit that no remote has in
+ * the current checkout (a branch or a detached HEAD) or on a local branch named for one of the employee's `issues`
+ * (`<issue-number>-<slug>`). Branches that belong to nobody here, such as the primary checkout's, are none of its business.
+ */
+async function requireNothingToLose(name, worktree, git, issues) {
   const found = [];
+  const uncommitted = await git(['-C', worktree, 'status', '--porcelain']);
   if (uncommitted.trim() !== '') found.push(`uncommitted changes:\n${preview(uncommitted)}`);
-  if (unpushed.trim() !== '') found.push(`commits that no remote has, on a local branch:\n${preview(unpushed)}`);
+  const current = await git(['-C', worktree, 'log', 'HEAD', '--not', '--remotes', '--oneline']);
+  if (current.trim() !== '') found.push(`commits that no remote has, in the current checkout:\n${preview(current)}`);
+  if (issues.length > 0) {
+    const patterns = issues.map(issue => `refs/heads/${issue.number}-*`);
+    for (const branch of linesOf(await git(['-C', worktree, 'for-each-ref', '--format=%(refname:short)', ...patterns]))) {
+      const commits = await git(['-C', worktree, 'log', branch, '--not', '--remotes', '--oneline']);
+      if (commits.trim() !== '') found.push(`commits that no remote has, on the branch ${branch}:\n${preview(commits)}`);
+    }
+  }
   if (found.length > 0) {
     throw new Error(`Cannot dismiss ${name}: the worktree ${worktree} has ${found.join('\nand ')}\nPush or commit them, or run again with --abandon to discard them.`);
   }
@@ -179,10 +193,11 @@ function dismissal({ employee, reason, day, ledger }) {
 }
 
 /**
- * Dismiss an employee and keep the evidence. Everything that can fail on the outside (the worktree checks, the ledger,
- * the open issues) is done before anything is changed. Then the desk moves unchanged to `alumni/<name>/`, with
+ * Dismiss an employee and keep the evidence. Everything that can fail on the outside (the issues, the worktree checks,
+ * the ledger, the open issues) is done before anything is changed. Then the desk moves unchanged to `alumni/<name>/`, with
  * `record.lock` (the ledger at that time) and `dismissal.md`, the roster row goes, and last the worktree is removed.
- * Unless `abandon`, uncommitted changes or unpushed commits in the worktree refuse the dismissal.
+ * Unless `abandon`, uncommitted changes or commits no remote has, in the worktree's checkout or on a branch of the
+ * employee's issues, refuse the dismissal.
  */
 export async function fire({ studioDir, root, name, reason, abandon = false }, deps = {}) {
   const { git = runGit, gh = runGhText, today = localDay, stdout = process.stdout } = deps;
@@ -203,12 +218,11 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   }
   const roster = formatRoster(employees.filter(candidate => candidate !== employee));
 
-  const present = await exists(worktree);
-  if (!present) stdout.write(`The worktree ${worktree} is already gone: skipping the checks and the removal.\n`);
-  else if (!abandon) await requireNothingToLose(name, worktree, git);
-
   const json = asJson(gh);
   const [pulls, issues, prices] = await Promise.all([fetchPulls(json), fetchIssues(name, json), loadPrices(path.join(studioDir, 'prices.json'))]);
+  const present = await exists(worktree);
+  if (!present) stdout.write(`The worktree ${worktree} is already gone: skipping the checks and the removal.\n`);
+  else if (!abandon) await requireNothingToLose(name, worktree, git, issues);
   const ledger = await ledgerOf(employee, { studioDir, root, prices, pulls, issues, readers: readersFrom(deps) });
   const open = (await gh(['issue', 'list', '--label', `staff:${name}`, '--state', 'open'])).trim();
 

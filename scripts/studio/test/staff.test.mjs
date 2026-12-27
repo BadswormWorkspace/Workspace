@@ -102,9 +102,11 @@ const usage = branch => ({
 
 /**
  * The dependencies of `hire` and `fire`, faked, with a record of every git and gh call.
- * `status` and `unpushed` are what git prints for the two safety checks; `open` is what gh prints for the open issues.
+ * `status` is what git prints for the uncommitted check, `head` the commits of the worktree's current checkout that no remote has,
+ * `branches` maps each local branch to the commits on it that no remote has (empty for a pushed one); `open` is what gh prints
+ * for the open issues.
  */
-function fakes({ status = '', unpushed = '', open = '', issues = [], pulls = [], usages = [], ghError = null } = {}) {
+function fakes({ status = '', head = '', branches = {}, open = '', issues = [], pulls = [], usages = [], ghError = null } = {}) {
   const calls = { git: [], gh: [] };
   const out = { stdout: '', stderr: '' };
   const deps = {
@@ -113,8 +115,13 @@ function fakes({ status = '', unpushed = '', open = '', issues = [], pulls = [],
     stderr: { write: chunk => void (out.stderr += chunk) },
     git: async args => {
       calls.git.push(args);
-      if (args.includes('status')) return status;
-      if (args.includes('log')) return unpushed;
+      const [, , command, first, ...rest] = args; // ['-C', <dir>, <command>, ...]
+      if (command === 'status') return status;
+      if (command === 'log') return first === 'HEAD' ? head : (branches[first] ?? '');
+      if (command === 'for-each-ref') { // like git: only the branches that match a pattern, `refs/heads/<n>-*`
+        const prefixes = rest.filter(arg => arg.startsWith('refs/heads/')).map(arg => arg.slice('refs/heads/'.length, -1));
+        return `${Object.keys(branches).filter(branch => prefixes.some(prefix => branch.startsWith(prefix))).join('\n')}\n`;
+      }
       return '';
     },
     gh: async args => {
@@ -255,9 +262,8 @@ test('fire refuses a dirty worktree unless abandon', () =>
     assert.deepEqual(await snapshot(dir), before);
     assert.deepEqual(dirty.calls.git, [
       ['-C', worktreeOf(dir, 'nora'), 'status', '--porcelain'],
-      ['-C', worktreeOf(dir, 'nora'), 'log', '--branches', '--not', '--remotes', '--oneline'],
-    ]);
-    assert.deepEqual(dirty.calls.gh, [], 'nothing is asked of GitHub before the worktree is known to be safe');
+      ['-C', worktreeOf(dir, 'nora'), 'log', 'HEAD', '--not', '--remotes', '--oneline'],
+    ], 'an employee without issues has no branch to look for');
 
     const abandoned = fakes({ status: ' M src/door.ts\n' });
     await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, abandoned.deps);
@@ -266,16 +272,69 @@ test('fire refuses a dirty worktree unless abandon', () =>
     assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'dismissal.md')), true);
   }));
 
-test('fire refuses commits on a local branch that no remote has', () =>
+const WORKED = {
+  issues: [rawIssue(7, 'M', 'nora'), rawIssue(8, 'S', 'nora', { state: 'OPEN', stateReason: '', closedAt: '' })],
+  pulls: [rawPull(7)],
+};
+
+test('fire refuses unpushed commits in the current checkout, a detached HEAD included', () =>
   withTempDir(async dir => {
     const studio = await firingStudio(dir);
     const before = await snapshot(dir);
-    const { deps, calls } = fakes({ unpushed: 'a1b2c3d Open the door\n' });
+    const { deps, calls } = fakes({ ...WORKED, head: 'f00ba12 Fix the door while detached\n' });
 
-    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), /no remote[\s\S]*a1b2c3d Open the door[\s\S]*--abandon/);
+    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), /current checkout[\s\S]*f00ba12 Fix the door while detached[\s\S]*--abandon/);
 
     assert.deepEqual(await snapshot(dir), before);
     assert.equal(calls.git.some(args => args.includes('remove')), false);
+  }));
+
+test('fire refuses an unpushed branch of the employee\'s own issue and names it', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const before = await snapshot(dir);
+    const branches = { '7-door-script': '', '8-window': 'a1b2c3d Open the window\n' };
+    const { deps, calls } = fakes({ ...WORKED, branches });
+
+    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), error => {
+      assert.match(error.message, /branch 8-window:\n\s+a1b2c3d Open the window/);
+      assert.doesNotMatch(error.message, /7-door-script/, 'a pushed branch is not named');
+      return true;
+    });
+
+    const worktree = worktreeOf(dir, 'nora');
+    assert.deepEqual(calls.git, [
+      ['-C', worktree, 'status', '--porcelain'],
+      ['-C', worktree, 'log', 'HEAD', '--not', '--remotes', '--oneline'],
+      ['-C', worktree, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/7-*', 'refs/heads/8-*'],
+      ['-C', worktree, 'log', '7-door-script', '--not', '--remotes', '--oneline'],
+      ['-C', worktree, 'log', '8-window', '--not', '--remotes', '--oneline'],
+    ]);
+    assert.deepEqual(await snapshot(dir), before);
+  }));
+
+test('an unpushed branch that belongs to nobody here does not block fire', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    // the primary checkout's own work, and another employee's issue: neither is nora's
+    const branches = { 'feature/agent-studio': 'c0ffee1 Studio work\n', '12-other-employee': 'beef123 Not nora\n', '70-seventy': 'dead456 Not issue 7\n' };
+    const { deps, calls } = fakes({ ...WORKED, branches });
+
+    await fire({ studioDir: studio, root: dir, ...FIRE }, deps);
+
+    assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'dismissal.md')), true);
+    assert.deepEqual(calls.git.filter(args => args[2] === 'log').map(args => args[3]), ['HEAD'], 'no other branch is looked at');
+    assert.deepEqual(calls.git.at(-1), ['-C', dir, 'worktree', 'remove', worktreeOf(dir, 'nora')]);
+  }));
+
+test('abandon dismisses despite unpushed commits and does not look for them', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const { deps, calls } = fakes({ ...WORKED, head: 'f00ba12 Detached\n', branches: { '8-window': 'a1b2c3d Open the window\n' } });
+
+    await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, deps);
+
+    assert.deepEqual(calls.git, [['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]]);
   }));
 
 test('fire moves the desk, writes dismissal and record.lock, removes the row', () =>
@@ -312,7 +371,13 @@ test('fire moves the desk, writes dismissal and record.lock, removes the row', (
     assert.deepEqual(parseRoster(await readFile(path.join(studio, 'roster.md'), 'utf8')), [KAI]);
     assert.equal(await exists(path.join(studio, 'staff', 'kai', 'memory.md')), true, 'other desks are not touched');
 
-    assert.deepEqual(calls.git.at(-1), ['-C', dir, 'worktree', 'remove', worktreeOf(dir, 'nora')]);
+    const worktree = worktreeOf(dir, 'nora');
+    assert.deepEqual(calls.git, [
+      ['-C', worktree, 'status', '--porcelain'],
+      ['-C', worktree, 'log', 'HEAD', '--not', '--remotes', '--oneline'],
+      ['-C', worktree, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/7-*', 'refs/heads/8-*'],
+      ['-C', dir, 'worktree', 'remove', worktree],
+    ]);
     assert.deepEqual(calls.gh.filter(args => !args.includes('--json') && args[0] === 'issue'), [['issue', 'list', '--label', 'staff:nora', '--state', 'open']]);
     assert.match(out.stdout, /Dismissed nora/);
     assert.ok(out.stdout.includes('8\tOPEN\tIssue 8'), 'the open issues are listed for the producer');
