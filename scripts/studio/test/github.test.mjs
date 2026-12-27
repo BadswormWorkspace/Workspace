@@ -6,7 +6,7 @@ import { fetchIssues, fetchPulls, issueNumber, issueOutcome, runGh } from '../gi
 import { withPatched } from './helpers.mjs';
 
 const ISSUE_FIELDS = 'number,title,labels,state,stateReason,closedAt,url';
-const PULL_FIELDS = 'number,headRefName,state,mergedAt,comments,url';
+const PULL_FIELDS = 'number,headRefName,baseRefName,state,mergedAt,comments,url';
 
 /** A label as `gh --json labels` prints it. */
 const label = name => ({ id: `LA_${name}`, name, description: '', color: 'ededed' });
@@ -26,10 +26,11 @@ const rawIssue = (overrides = {}) => ({
 /** A comment as `gh pr list --json comments` prints it. */
 const comment = (body, createdAt) => ({ id: `IC_${createdAt}`, author: { login: 'qa-bot' }, body, createdAt });
 
-/** A pull request as `gh pr list --json` prints it: an open one on the branch of issue 7 unless overridden. */
+/** A pull request as `gh pr list --json` prints it: an open one from the branch of issue 7 into `door-quest` unless overridden. */
 const rawPull = (overrides = {}) => ({
   number: 70,
   headRefName: '7-door-script',
+  baseRefName: 'door-quest',
   state: 'OPEN',
   mergedAt: null,
   comments: [],
@@ -154,6 +155,27 @@ test('an issue is accepted when the merged pull request follows a rejected attem
   assert.deepEqual(issueOutcome(issue({ state: 'CLOSED' }), pulls), { outcome: 'accepted', attempts: 2, qa: null });
 });
 
+test('a pull request merged into another issue branch is no acceptance', () => {
+  const intoIssueBranch = merged({ baseRefName: '8-boss-vfx' });
+  assert.deepEqual(issueOutcome(issue(), [intoIssueBranch]), { outcome: 'open', attempts: 1, qa: null });
+  assert.deepEqual(issueOutcome(issue({ state: 'CLOSED' }), [intoIssueBranch]), { outcome: 'rejected', attempts: 1, qa: null });
+  const bydate = rawPull({ state: 'CLOSED', mergedAt: '2026-12-21T10:00:00Z', baseRefName: '7-door-script-wip' });
+  assert.equal(issueOutcome(issue(), [bydate]).outcome, 'open', 'a merge date does not make it an acceptance either');
+});
+
+test('a merge into a parent branch accepts the issue, even after a merge into an issue branch', () => {
+  const pulls = [merged({ number: 71, baseRefName: '8-boss-vfx' }), merged({ number: 72, baseRefName: 'door-quest' })];
+  assert.equal(issueOutcome(issue(), pulls).outcome, 'accepted');
+  for (const baseRefName of ['main', 'door-quest', 'studio', 'feature/7-door-script']) {
+    assert.equal(issueOutcome(issue(), [merged({ baseRefName })]).outcome, 'accepted', baseRefName);
+  }
+});
+
+test('a pull request merged without a base name is read as merged into a parent branch', () => {
+  const { baseRefName, ...bare } = merged();
+  assert.equal(issueOutcome(issue(), [bare]).outcome, 'accepted');
+});
+
 test('a pull request counts as merged by its merge date as well as by its state', () => {
   const pull = rawPull({ state: 'CLOSED', mergedAt: '2026-12-21T10:00:00Z' });
   assert.equal(issueOutcome(issue({ state: 'CLOSED' }), [pull]).outcome, 'accepted');
@@ -246,6 +268,16 @@ test('qa ignores comments that are no verdict and the comments of other issues',
     merged({ number: 80, headRefName: '8-boss-vfx', comments: [comment('QA: approved', '2026-12-25T09:00:00Z')] }),
   ];
   assert.equal(issueOutcome(issue(), pulls).qa, null);
+});
+
+test('qa reads a verdict only as a whole word', () => {
+  const verdictOf = body => issueOutcome(issue(), [rawPull({ comments: [comment(body, '2026-12-20T09:00:00Z')] })]).qa;
+  for (const body of ['QA: approvedish', 'QA: approvedly', 'QA: approved2', 'QA: approved_by_nobody', 'QA: changes requestedly', 'QA: unapproved', 'QA: disapproved']) {
+    assert.equal(verdictOf(body), null, body);
+  }
+  for (const body of ['QA: approved', 'QA: approved.', 'QA: approved - door verified', 'QA: changes requested!']) {
+    assert.notEqual(verdictOf(body), null, body);
+  }
 });
 
 test('a pull request without a comment list has no verdict', () => {

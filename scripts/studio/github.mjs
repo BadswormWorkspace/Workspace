@@ -6,13 +6,13 @@ import { text } from './fs.mjs';
 const MAX_OUTPUT = 128 * 1024 * 1024;
 const LIMIT = '1000';
 const ISSUE_FIELDS = 'number,title,labels,state,stateReason,closedAt,url';
-const PULL_FIELDS = 'number,headRefName,state,mergedAt,comments,url';
+const PULL_FIELDS = 'number,headRefName,baseRefName,state,mergedAt,comments,url';
 
 const SIZES = new Set(['S', 'M', 'L']);
 const CLOSED = 'CLOSED';
 const MERGED = 'MERGED';
-/** A verdict QA leaves in a pull request comment, on a line of its own. */
-const QA_VERDICT = /^qa:\s*(approved|changes requested)/gim;
+/** A verdict QA leaves in a pull request comment, on a line of its own; the word must end there (`QA: approvedish` is no verdict). */
+const QA_VERDICT = /^qa:\s*(approved|changes requested)\b/gim;
 
 /**
  * What `gh <args>` prints, parsed as JSON. `gh` is run without a shell, so no argument is ever split or expanded.
@@ -87,6 +87,11 @@ export async function fetchPulls(gh = runGh) {
 }
 
 const isMerged = pull => pull.state === MERGED || text(pull.mergedAt) !== null;
+/**
+ * Whether the owner's merge decided `pull`: it was merged, and into a parent branch. A pull request merged into another
+ * issue branch (`<issue-number>-<slug>`) was merged by a session that can merge there, not by the owner, so it is no acceptance.
+ */
+const isAccepted = pull => isMerged(pull) && issueNumber(pull.baseRefName) === null;
 const isClosedUnmerged = pull => pull.state === CLOSED && !isMerged(pull);
 
 /** The verdict a comment ends with, lower-cased; `null` when it has none. */
@@ -111,15 +116,15 @@ function latestVerdict(pulls) {
 
 /**
  * What became of `issue`, judged by the pull requests whose branch starts with its number:
- * `accepted` when one was merged, else `rejected` when the issue is closed, else `rework` when
- * an attempt was closed unmerged, else `open`. `attempts` is the number of those pull requests;
+ * `accepted` when one was merged into a branch that is not an issue branch, else `rejected` when the issue
+ * is closed, else `rework` when an attempt was closed unmerged, else `open`. `attempts` is the number of those pull requests;
  * `qa` is the latest `QA: approved` or `QA: changes requested` comment on them, `null` without one.
  */
 export function issueOutcome(issue, pulls) {
   const own = pulls.filter(pull => issueNumber(pull.headRefName) === issue.number);
   const attempts = own.length;
   const qa = latestVerdict(own);
-  if (own.some(isMerged)) return { outcome: 'accepted', attempts, qa };
+  if (own.some(isAccepted)) return { outcome: 'accepted', attempts, qa };
   if (issue.state === CLOSED) return { outcome: 'rejected', attempts, qa };
   if (own.some(isClosedUnmerged)) return { outcome: 'rework', attempts, qa };
   return { outcome: 'open', attempts, qa };
