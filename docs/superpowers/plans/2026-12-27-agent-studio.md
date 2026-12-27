@@ -259,7 +259,7 @@ Rules: usage and jobs whose branch gives an issue number of one of the employee'
 - [ ] **Step 1:** Add the CI steps. Run locally: `npm run lint`, `npm test`, `npm run test:template`, `npm run test:studio` → all PASS.
 - [ ] **Step 2:** Make sure `studio/README.md` "Setup" says, in order: after this branch is merged to `main`, `git branch studio main`; `git worktree add .claude/worktrees/studio studio`; hire from that checkout; the producer opens a periodic PR `studio` → `main`; merge `main` into each game's parent branch so the start-up rule reaches game work.
 - [ ] **Step 3: Commit** `Run the studio tests in CI`.
-- [ ] **Step 4 (after Task 12):** Push `feature/agent-studio` and open a PR to `main` (parent recorded in `branch.feature/agent-studio.parent`). Do not merge: the owner merges.
+- [ ] **Step 4 (after Task 13):** Push `feature/agent-studio` and open a PR to `main` (parent recorded in `branch.feature/agent-studio.parent`). Do not merge: the owner merges.
 
 ### Task 12: Night shift queue
 
@@ -282,5 +282,27 @@ Rules: usage and jobs whose branch gives an issue number of one of the employee'
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5:** In `artist.md`: by day queue local jobs in `jobs/night/`, never run local models during the day unless the owner asks; review night results in the morning.
 - [ ] **Step 6: Commit** `Add the night shift queue for local generation`.
+
+### Task 13: Leadership board
+
+**Files:**
+- Create: `scripts/studio/board.mjs`, `scripts/studio-board.mjs`, `studio/config.json`
+- Modify: `package.json` (`"studio:board": "node scripts/studio-board.mjs"`), role templates of partner, producer, QA, playtester; `studio/night-shift.md`; `studio/README.md`
+- Test: `scripts/studio/test/board.test.mjs`
+
+**Interfaces:**
+- Consumes: `validateCard` from `desktop/service/card-schema.mjs` (pure module, read-only use), `repoRoot` (Task 2).
+- Produces:
+  - `studio/config.json` = `{ "board": { "entity": "workspace-company-fbf03d21", "archive": "board-archive.md" } }`.
+  - `boardPath(root, config): Promise<string>` — finds the entity in `<root>/workspace/workspace.json` and returns `<root>/workspace/<folder>/content.card.json`; missing entity → throws `Board card <id> not found in workspace.json`.
+  - `post({ root, studioDir, author, title, body, status = 'review', now }): Promise<{ id }>` — author must be on the roster or `owner`; entry `{ id: '<YYYYMMDD>-<author>-<n>', title: '[<author>] <title>', body, status }` appended; if the card would exceed 200 entries, move the oldest `done` entries to the archive (Markdown, newest last) first, and fail with `Board is full and has no done entries` if none; `validateCard` before writing; write via temp file + rename; set the entity's `updated` in `workspace.json` to today.
+  - `setStatus({ root, id, status })`, `list({ root, status? })`.
+  - CLI: `node scripts/studio-board.mjs post --as <name> --title "…" --body "…" [--status idea|in-progress|review|done]`, `status --id <id> --to <status>`, `list [--status …]`.
+- Night shift: the `/loop` prompt in `studio/night-shift.md` ends the window with one board post `[night-shift] Night report <date>` listing jobs run and failed (author `night-shift` is allowed in addition to the roster).
+
+- [ ] **Step 1: Write the failing tests** (temp root with a `workspace.json` and an empty Gallery card): `post appends a valid entry with author prefix and id`; `post refuses an author not on the roster`; `a full board archives the oldest done entries`; `a full board without done entries fails and leaves the card unchanged`; `post updates the entity's updated date`; `setStatus rejects an unknown status`.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
+- [ ] **Step 5:** Role templates: partner posts proposals and approved direction; producer posts status, hire proposals and the review; QA and playtester post summaries of their findings with links to issues; all of them read open board posts at start-up. README: the board's purpose and the "board for talk, issues for measured work" rule.
+- [ ] **Step 6: Commit** `Add the leadership board on the Workspace - Company card`.
 
 After merge (owner, not part of this plan): create the `studio` checkout, choose names, CLIs and models for the seven initial hires; install ComfyUI and the local models with the owner (separate task), then start the night session with the `/loop` prompt in `studio/night-shift.md`, and run `npm run studio:staff -- hire …` for each.

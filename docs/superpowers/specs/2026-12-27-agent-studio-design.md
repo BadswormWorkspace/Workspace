@@ -165,6 +165,25 @@ owner from giving it work outside an issue, but such work is not measured
 One employee, one worktree, one active issue at a time. Two employees never
 share a worktree.
 
+### Leadership board
+
+*Owner's decision, 2026-12-27:* the leads (partner, producer, and QA and
+playtester for their reports) communicate with the owner on the Workspace card
+**"Workspace - Company"** (entity `workspace-company-fbf03d21`, a Gallery card
+in the primary checkout's `workspace/`). Each post is a card entry: title
+prefixed with the author (`[partner] …`), body in Markdown, status `idea`,
+`in-progress`, `review` or `done`. Typical posts: the partner's proposals and
+approved direction, the producer's daily status and hire proposals, the night
+shift's morning report, the periodic review. The owner reads and answers in
+Workspace, editing the entry or its status.
+
+*My call:* GitHub issues remain the task tracker for measured work, because
+the ledger needs issue labels, branches and pull requests. The board is where
+the leads and the owner talk; an approved board post that needs work becomes
+issues, linked from the post. Posts are written through one script that
+validates the card format and keeps the card under its entry limit by moving
+the oldest `done` entries to `studio/board-archive.md`.
+
 ### Learning
 
 - **Personal memory** (`staff/<name>/memory.md`): short, dated lessons from
