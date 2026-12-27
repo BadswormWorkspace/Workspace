@@ -520,4 +520,28 @@ re-verified.
   level stay: L1 scrap, L2 clean industrial, L3 painted.
 - Next idea, to brainstorm: a score for the destruction a player causes, with
   bonuses for chaining destruction and damage. What the score gives the player
-  is still open.
+  is still open. *(Settled on 2026-12-27, below.)*
+
+**2026-12-27, chain reactions and materials from destruction (owner and agent)**
+
+- Owner: destroying buildings and infrastructure leaves resources that the
+  player collects and uses. The raw material repairs the machine and changes
+  its shape.
+- Owner: destruction at the level of Just Cause 3, for its chains: explosions
+  that spread and set off other buildings, and many ways and chains of events
+  to set off ("a cade su b che fa esplodere c che fa prendere fuoco D").
+  Just Cause 3 names the kind of destruction, not anything to copy.
+- The owner's choices among the agent's options:
+  - repair in the field, holding a key and standing still; the machine's shape
+    changes only in the workshop, as M1 decided;
+  - a chain multiplier on the material that drops, which answers what the
+    destruction score gives the player;
+  - chains built as reactions in data (inert, explosive, flammable) with
+    computed effects, not physics-driven explosions or a heat grid;
+  - built after M2 part 1 is closed, before the game code of
+    `m2-machines-design.md`.
+- The rest are the agent's calls, accepted with the design: the fuse, fire
+  spread and charring, reactive pieces staying live when they fall, materials
+  by surface, scrap becoming metal, one multiplier per player, and the repair
+  rules.
+- Design: `docs/scrap-arena/chains-and-materials-design.md`.

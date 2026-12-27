@@ -1,0 +1,442 @@
+# Scrap Arena: chain reactions and materials from destruction
+
+Design, 2026-12-27, from a brainstorm between the owner and the agent acting as
+the game designer. Status: approved by the owner on 2026-12-27, after a
+reviewer's questions were settled as agent's calls. Choices marked
+*(agent's call)* were made by the agent and the owner can still overturn them;
+everything else the owner decided in the conversation.
+
+It builds on the M2 documents in `workspace/2026-12-25_scrap-arena/`:
+
+- `m2-design.md`: the district, the building kit, the collapse and crush rules,
+  ramming, and the open idea of a destruction score;
+- `m2-machines-design.md` (proposed): skin, its materials and the three kinds
+  of damage. It leaves open how material is found in a run; this document
+  closes that.
+
+## Intent
+
+The owner asked for three things, in this order:
+
+- **Resources from destruction.** "Distruggendo edifici e infrastrutture si
+  formassero delle risorse, raccoglibili e usabili dal personaggio."
+- **Chains of events, at the level of Just Cause 3.** Explosions that spread
+  and set off other buildings, and "diversi modi e diverse catene di eventi da
+  poter far partire (a cade su b che fa esplodere c che fa prendere fuoco D)".
+- **What the resources are for.** "Può usare il materiale grezzo per ripararsi
+  o modificare la geometria del mezzo."
+
+Why it matters for the game:
+
+- It gives destruction a purpose inside the run, not only in the moment.
+  Tearing down the district pays for keeping the machine alive and growing.
+- It serves the first pillar, "make it work with what you found": the
+  machine is rebuilt from the district it has just wrecked.
+- It answers open questions in existing documents. `m2-design.md` asks what a
+  destruction score gives the player; `m2-machines-design.md` leaves open how
+  skin material is found in a run; the README asks how parts are found.
+
+Just Cause 3 is named for the kind of destruction (explosions that chain into
+one another), not for anything to copy: no names, markings, assets or
+recognisable elements are taken from it.
+
+## What the player gets
+
+1. **Chain reactions.** Every building piece, prop, module and skin material
+   is inert, explosive or flammable. Explosions break and push, fire burns and
+   spreads, and anything that breaks or falls can set off the next link. The
+   chains come from these rules, not from scripted sequences. This is the
+   README's existing pillar, "the arena is a weapon": a consequence of the
+   system, not a scripted event.
+2. **Materials from rubble.** A piece that breaks or falls leaves a mound of
+   raw material of its own kind where it settles. Driving close to the mound
+   collects it.
+3. **A chain multiplier** (owner's choice, option B of three). Links set off
+   within a few seconds of one another raise a multiplier on the material that
+   drops, so a prepared chain pays better than the same pieces shot down one at
+   a time.
+4. **Repair in the field** (owner's choice, option B of three). In a fight,
+   the player holds a key and stands still to spend material closing the holes
+   in modules still mounted.
+5. **Skin in the workshop.** Between fights, material is welded onto the
+   machine as skin, with the weight and toughness of its kind, as
+   `m2-machines-design.md` describes. The machine's shape changes only in the
+   workshop, never during a fight, as decided in M1.
+
+## Goals: part 1, chain reactions
+
+### Reactions are data
+
+- `PieceType` gets a reaction: inert (the default), explosive or flammable,
+  with its numbers: blast radius and damage, fuse time, burn time, burn damage
+  and spread radius. The same fields exist on `ModuleType` and on skin
+  materials, so robots follow the same rules (see "Robots" below).
+- The kit's existing types stay inert: walls, pillars, slabs, beams, stairs,
+  railings, fences, barriers, poles, containers. **The storage tank becomes
+  explosive** *(agent's call: the district already holds it, so stage 1 needs
+  no new model)*.
+
+### Explosives
+
+- An explosive starts its **fuse** when it loses all its health or catches
+  fire. When the fuse ends it explodes and is destroyed. Damage during the
+  fuse does not shorten it. Default fuse: 1 s *(agent's call)*.
+- **The fuse can be read.** The explosive hisses, flashes faster and faster,
+  and glows. A player must be able to see, before it happens, that something
+  is about to blow and roughly where. Without this, chains are unreadable, which
+  `m2-design.md` forbids.
+- **An explosion is computed,** like the crush of a falling piece and the ram
+  (`FallingPiece`, `RamRule`), not simulated:
+  - everything within the radius that has `take_hit` takes damage through it,
+    falling linearly from the full damage at the centre to nothing at the
+    radius *(agent's call: linear)*: robots' cubes, standing pieces and other
+    explosives;
+  - a standing piece whose health runs out breaks as it does today, so a
+    blast that breaks pillars brings down what they held;
+  - loose bodies within the radius (falling pieces, fragments still moving,
+    salvage) get an outward push;
+  - flammable things within the radius catch fire;
+  - **walls shield:** a target whose line to the centre crosses a standing
+    piece takes half the damage *(agent's call)*.
+- An explosion deals the "impacts" kind of damage, one of the three in
+  `m2-machines-design.md` *(agent's call)*.
+- **Explosives look like explosives.** They carry a hazard marking of the
+  game's own, drawn in the cel look, such as a yellow and black band with a
+  flame sign *(agent's call; the exact marking is left to the builder)*.
+
+### Fire
+
+- Fire is a state that only flammable things can have.
+- **Catching fire:** from an explosion within its radius, or from a burning
+  neighbour. A flammable thing within a burning thing's spread radius catches
+  fire after it has been exposed for an ignite delay, 1.5 s by default. The
+  delay is fixed, not a chance, so the same setup burns the same way every
+  time *(agent's call)*.
+- **Burning:** a burning thing takes burn damage each second for its burn
+  time. If its health runs out it breaks as any piece does, and may fall,
+  which is another link. When the burn time ends it is **charred**: it stops
+  burning and never catches fire again *(agent's call: so fire cannot cycle
+  forever)*.
+- **Heat:** a robot within 1.5 m of a burning thing takes a low burn damage on
+  its nearest cubes *(agent's call)*. A metal robot does not catch fire; only
+  flammable modules and skin do.
+- An explosive that catches fire starts its fuse.
+- Fire is updated a few times a second, not every physics step
+  *(agent's call)*.
+- **Flames and smoke stay readable.** Smoke is thin and low, so it never hides
+  an enemy's telegraph (an anti-goal of `m2-design.md`).
+
+### What falls stays reactive
+
+Today a piece that loses its support becomes a `FallingPiece` with no health,
+then freezes into inert static debris. For chains, a reactive piece keeps its
+reaction when it falls *(agent's call: otherwise a fuel drum dropped from the
+catwalk, or a burning roof that comes down, would simply go out)*:
+
+- **A whole piece that falls keeps its reaction and its state.** A fuse in
+  progress runs on, and the piece explodes where it is when the fuse ends. A
+  fire burns on, while falling and after settling, until the piece is charred.
+- **A falling explosive that strikes hard enough to crush** (the existing
+  crush rule, from `MIN_CRUSH_SPEED`) starts its own fuse: its landing hits it
+  too. This covers an explosive prop knocked over by a ram.
+- **Settled reactive pieces stay targets** for blasts and fire: they can be set
+  off and can catch fire, until they have exploded or are charred. Then they
+  are plain static debris. Only reactive pieces stay live, so settled inert
+  debris costs nothing, as today.
+- **Fragments are inert.** The fragments of a broken piece, an exploded or a
+  burnt-through one included, neither explode nor burn.
+
+### Every link knows its chain
+
+- An event (a break, a fall, a crush, an ignition, an explosion) carries the
+  chain of what caused it. A piece falling because its support broke inherits
+  the support's chain. What a falling piece crushes inherits the falling
+  piece's chain. An explosion inherits the chain that started its fuse. A fire
+  inherits the chain of what lit it.
+- **A chain starts** with an action by the player (a shot, a ram) or by an
+  enemy (its shot). The chain belongs to whoever started it.
+- **Links** are the consequences: a piece that falls or breaks other than by a
+  direct shot, an ignition, an explosion, an enemy module destroyed by any of
+  these. **Direct shots are not links**, otherwise riddling one wall would grow
+  the multiplier.
+- A link counts for its chain's owner, however long ago the chain started: a
+  fire that kept burning and then sets off a drum is still the player's link.
+- Part 1 tracks chains and their owners without rewarding them; the multiplier
+  is part 2. The tests read the chains to check the rules.
+
+### Robots
+
+- One destruction rule for robots and buildings, as the README's pillar says.
+  Robots take blast and burn damage through `take_hit`.
+- A module type or skin material can be explosive or flammable. **The skin
+  materials planks and tyres are flammable** *(agent's call)*.
+- **Wheel modules are not flammable:** the vehicle's, R03's, R07's and U24
+  *(agent's call)*. A wheel comes off at its first lost cube, so burning wheels
+  would cost the default vehicle its steering near any fire, while the enemy
+  tanks, on steel tracks, never burn. Until skin exists, then, no machine
+  catches fire; machines take blast and heat damage.
+- Which catalogue modules are
+  explosive, the battery pack (U13) being the likely one, is settled when the
+  owner approves each module batch in `m2-machines-design.md`, not here.
+- An explosive module that blows damages the machine carrying it like anything
+  else in its radius.
+- **Everyone is hurt,** the player included: a chain does not tell friend from
+  foe.
+- The enemies' behaviour does not change: they do not avoid fuses or fires
+  *(agent's call for part 1)*. Their shots can start chains, which belong to
+  them.
+
+### The district holds the ingredients
+
+- **New props,** modelled by Blender scripts in the kit's style, each cut into
+  fragments in advance like the kit's pieces:
+  - explosive: fuel drums and a rack of gas cylinders, beside the existing
+    storage tanks;
+  - flammable: pallet stacks, a wooden lean-to shed, timber scaffolding and
+    tyre stacks.
+- **Setups.** The district is rearranged, with `game-level-design`, so that
+  ingredients stand where chains can happen: a catwalk above a fuel store, gas
+  cylinders against a timber shed, scaffolding against a brick wall that holds
+  up a roof. The player discovers the chains; the level only makes them
+  possible.
+- The owner's example must exist in the district: **one action by the player
+  makes something fall onto an explosive, whose blast sets fire to something
+  that sets off a second explosive**, and each step can be seen.
+
+## Goals: part 2, materials, multiplier and repair
+
+### Kinds of material
+
+The kinds follow the skin materials of `m2-machines-design.md`, and what a
+piece gives follows its `surface` *(agent's call for the mapping)*:
+
+| Piece surface or prop | Material | Skin it pays for |
+|---|---|---|
+| steel (canopy, beams, columns, containers, tanks, drums) | metal | sheet metal, steel plate |
+| concrete, brick | concrete | concrete |
+| wood (pallets, shed, scaffolding) | wood | planks |
+| tyres | rubber | tyres |
+| glass, asphalt | nothing | |
+
+- **Robot scrap becomes metal** *(agent's call)*. The scrap that destroyed
+  modules leave today counts as metal, upgrades cost metal (12 for level 2, 24
+  for level 3, as today), and scrapping a module in the workshop gives metal.
+  One kind of currency replaces scrap instead of running next to it.
+- Whole modules shot off a robot stay salvage, as today.
+
+### Mounds
+
+- **Every piece that leaves a standing structure yields,** broken or fallen
+  whole *(agent's call: a collapse must pay, or bringing a building down
+  would earn only its broken supports)*.
+  - A broken piece leaves **one mound** where its fragments settle, not a
+    marker per fragment *(agent's call: few markers and bodies)*.
+  - A piece that falls whole becomes its own mound once it settles.
+- The amount is the piece's volume times its material's yield, times the
+  player's multiplier at the moment it broke or began to fall.
+- The mound's marker shows the kind by colour, distinct from the salvage's
+  green and the scrap's yellow diamonds.
+- **Collecting:** driving within 2.5 m collects the mound, as salvage is
+  collected today. A collected mound disappears **with that piece's settled
+  fragments, or with the whole piece**, clearing the way.
+- Mounds still on the floor when the workshop opens are lost, as salvage is
+  today.
+- The HUD's salvage line shows the material held by kind.
+
+### Chain multiplier
+
+- **There is one multiplier, the player's,** not one per chain
+  *(agent's call: two setups set off together add up, and the one counter
+  beside the crosshair means one thing)*.
+- Every link of any chain the player started raises it by 0.1, from x1 up to
+  x3 *(agent's call; numbers for the owner's play test)*.
+- **It stays up** while a new link of any of the player's chains comes within
+  3 s of the last one. After 3 s without one it drops back to x1.
+- **It applies** to every piece the player brings down while it is up: pieces
+  in the player's chains, and pieces broken by the player's direct shots, which
+  do not raise it. Pieces in an enemy's chain yield at x1.
+- While it is above x1, a plain counter beside the crosshair shows it with the
+  links since it last stood at x1, such as `CHAIN x2.4 · 14`. It fades when
+  the multiplier drops. The interface's final look stays out, as in M2.
+
+### Repair in the field
+
+- **Hold a key and stand still** (G proposed, *agent's call*). Every 0.5 s one
+  destroyed cube comes back, starting with the most damaged module still
+  mounted *(agent's call)*.
+- Each cube costs material. Any kind will do at the same cost, taken from the
+  kind held in the largest amount *(agent's call: the kinds matter for skin,
+  not for repair, so the player is never stuck holding the wrong one)*.
+- **Moving stops the repair; being hit does not.** The price is standing still
+  while the enemies aim, not a timer that resets.
+- Only modules still mounted are repaired. A lost module, a wheel or a track
+  that came off included, comes back only from the workshop.
+- A module's state follows its cubes as always, so a repaired module can
+  become intact again and get its circuit bonuses back.
+- The repair stops when nothing is left to repair or no material is left.
+
+## Part 3: skin costs material
+
+The skin of `m2-machines-design.md` (its stage 1) is paid for with material in
+the workshop: each skin piece costs material of its kind. The debug hangar
+stays free, as a development tool. This is built with that project, not this
+one.
+
+## Non-goals
+
+- The overworld and procedural worlds.
+- Fire that spreads across the ground (approach C, set aside).
+- Fracture computed at run time, Jolt vehicles: unchanged from M2.
+- Enemies that repair, enemies that avoid fuses and fires.
+- Putting fires out, for example with the water tower's water. An idea for
+  later.
+- Audio, even though explosions need it; the interface's final look.
+- Balance beyond first values. The builder sets them, and the owner tunes them
+  by playing.
+
+## Anti-goals
+
+These would make it a failure even if it works:
+
+- **A link without a visible cause:** the player cannot tell what set off
+  what.
+- **Fire or smoke that hides an enemy's telegraph.**
+- **Frame rate lost to a big chain** (see the checks).
+- **Debris or fires that keep costing after they have settled or burned out.**
+- **A chain that replaces the fight** *(agent's call)*: one action clears a
+  wave without the player fighting. Chains should help win fights, not end
+  them.
+- **Repair that makes the player invulnerable:** repairing faster than the
+  enemies can damage a machine standing still.
+- **Anything that reads as Just Cause 3:** its markings, names or look.
+- **Broken M1 or M2:** a behaviour this design keeps stops working, or a test
+  or bench checking one stops passing. Checks of rules this design replaces
+  (scrap becoming metal, the HUD's salvage line, spots moved by the district's
+  new layout) are updated to the new rule, not kept passing on the old one
+  *(agent's call)*. The M1 test arena uses the same economy as the district:
+  there is one.
+
+## Constraints
+
+- Godot 4.8, GDScript, Jolt; Blender 5.3 driven by Python scripts, editable
+  sources next to their exports. Nothing paid or generated.
+- The cel look of `m2-design.md`, with dark outlines on the new props too.
+- One destruction rule: blast and burn damage go through `take_hit`.
+- The chain rules are deterministic (no chances), so the same setup gives the
+  same chain, which keeps tests stable and keeps deterministic multiplayer
+  possible. Jolt's own motion is left as it is.
+- **Order** (owner, 2026-12-27): after M2 part 1 is closed, before the game
+  code of `m2-machines-design.md`. The Blender work on the new bases can go on
+  meanwhile; it touches other files.
+
+## Approaches
+
+Three ways to build the chain reactions were weighed:
+
+- **A. Reactions as data on the piece type, effects computed** (chosen).
+  Reactions and their numbers are data; explosions are a computed rule like
+  the crush and the ram; fire is a state that ticks and spreads to neighbours
+  within a radius; every event inherits its chain. It keeps one destruction
+  rule, costs little, is deterministic and tests like the existing rules. Fire
+  jumps from one piece to the next instead of running over surfaces.
+- **B. Godot physics and nodes.** Explosions as areas with physics impulses,
+  fire as colliding particles that ignite what they touch. More spectacular
+  for free, but many awake bodies at once is exactly the frame-time risk,
+  damage would leave the shared rule, and chains would not repeat or test
+  well. Set aside.
+- **C. A heat grid over the arena.** Fire spreads by cells, over the ground
+  too. A large extra system for a district of asphalt and concrete, where
+  little burns on the ground. Set aside.
+
+The owner chose A, handing the agent the choice of how.
+
+## Stages
+
+Each stage ends playable, with its evidence, as M1 and M2 did.
+
+Part 1, chain reactions:
+
+1. **Reactions and explosions.** Reaction data, the explosion rule, the fuse
+   and its effects, chain tracking. The storage tanks become explosive.
+2. **Fire.** Burning, spreading, charring, heat; the flame and smoke effects.
+3. **The new props and the district's setups.** The explosive and flammable
+   props, the district rearranged, robots under the rules (module and skin
+   data fields; flammable skin waits for the skin itself), and the frame-time
+   measurement.
+4. **The owner's play test of the chains.**
+
+Part 2, materials:
+
+5. **Materials and mounds.** Kinds, yields, mounds, collecting, scrap becomes
+   metal, the HUD line.
+6. **The chain multiplier** and its counter.
+7. **Repair in the field.**
+8. **The owner's play test** of collecting and repairing under fire.
+
+Part 3 is stage 1 of `m2-machines-design.md`.
+
+## Checks
+
+Part 1:
+
+- Shooting a storage tank empty starts a visible fuse; when it ends, the tank
+  explodes. A standing piece in the radius takes damage that falls with
+  distance, half behind a wall; a pillar in the radius breaks, and what it
+  held falls.
+- A flammable piece in a blast catches fire, burns, takes damage and breaks
+  when its health runs out. A flammable piece within a burning one's spread
+  radius catches fire after the ignite delay. A charred piece never catches
+  fire again.
+- An explosive that catches fire explodes after its fuse.
+- **The owner's chain**: in the district, one action by the player makes a
+  piece fall onto an explosive, its blast sets fire to something, and the fire
+  sets off a second explosive. A scripted scenario plays it and captures each
+  step.
+- Every link carries the chain of its cause; a chain started by the player
+  belongs to the player, one started by an enemy shot to the enemy; a direct
+  shot is never a link.
+- A fuel drum whose support breaks while its fuse runs explodes where it
+  lands; a burning piece that falls keeps burning until charred; a settled
+  drum still explodes when a blast or a fire reaches it; a fragment never
+  explodes or burns.
+- A robot in a blast takes damage on its cubes; a robot next to a fire takes
+  heat damage.
+- **Frame time:** setting off the district's largest setup is measured and
+  recorded with the machine and the scene, as stage 3 of M1 did. Target: p95
+  under 16.7 ms on the development machine *(agent's call: the owner's target
+  for the arena house's collapse, carried over)*.
+- Every M1 and M2 test and bench still passes, apart from the checks of
+  replaced rules, updated as the anti-goals say.
+- **Human check:** the owner plays and decides whether setting off chains is
+  fun. Passing agent checks does not settle this.
+
+Part 2:
+
+- Breaking a steel piece leaves a metal mound where its fragments settle;
+  driving within 2.5 m collects it and removes its fragments; the amount
+  follows the piece's volume. A piece that falls whole becomes a mound where it
+  settles, and collecting it removes the piece.
+- A piece brought down while the multiplier stands at x2 (ten links) gives
+  twice its base material; one in an enemy's chain gives its base. Two of the
+  player's setups set off together raise one multiplier. It drops to x1 3 s
+  after the last link.
+- Scrap from robots arrives as metal, and upgrades are paid in metal.
+- Holding the repair key while still restores one cube every 0.5 s and spends
+  material; moving stops it; a hit does not; a lost module is not restored;
+  with no material nothing happens.
+- **Human check:** the owner plays and decides whether collecting and
+  repairing under fire is fun.
+
+## Left to the builder
+
+- First values for every number not given here: blast radius and damage, burn
+  time and damage, spread radius, the yield per material, the repair cost per
+  cube. The tests are qualitative; the owner tunes by playing.
+- How explosions find their targets, how fire finds its neighbours, and how
+  chains are tracked in code.
+- The effects themselves (fuse, blast, flames, smoke), within the readability
+  rules above.
+- The hazard marking's design and the mounds' marker colours.
+- The props' exact shapes and fragments, and how many setups the district
+  holds, as long as the owner's chain is among them.
+- The test scenes and scripted scenarios.
