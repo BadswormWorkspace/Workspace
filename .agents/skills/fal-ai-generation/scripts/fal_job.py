@@ -55,8 +55,9 @@ def client(env_file=None):
 def git_branch(cwd):
     """The branch checked out in cwd, or None outside a repository, on a detached HEAD or without Git."""
     try:
+        # Git writes UTF-8; the console code page could not decode every branch name, and a failed read must not block submit.
         done = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd, capture_output=True,
-                              text=True, check=True, timeout=10)
+                              text=True, encoding="utf-8", errors="replace", check=True, timeout=10)
     except (OSError, subprocess.SubprocessError):
         return None
     branch = done.stdout.strip()

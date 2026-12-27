@@ -1,4 +1,4 @@
-import argparse,importlib.util,json,os,subprocess,tempfile,unittest
+import argparse,importlib.util,json,os,shutil,subprocess,tempfile,unittest
 from pathlib import Path
 from unittest.mock import Mock,patch
 spec=importlib.util.spec_from_file_location('fal_job',Path(__file__).with_name('fal_job.py'))
@@ -55,6 +55,13 @@ class QueueTests(unittest.TestCase):
   with patch.object(job.subprocess,'run',return_value=blank):self.assertIsNone(job.git_branch('worktree'))
   for error in (subprocess.CalledProcessError(128,['git']),subprocess.TimeoutExpired(['git'],10),FileNotFoundError('git'),NotADirectoryError('worktree')):
    with patch.object(job.subprocess,'run',side_effect=error):self.assertIsNone(job.git_branch('worktree'))
+ @unittest.skipUnless(shutil.which('git'),'Git is needed to read a real branch name')
+ def test_git_branch_reads_a_non_ascii_branch_name(self):
+  # U+0101 is bytes c4 81 in UTF-8, and 0x81 has no meaning in some Windows code pages.
+  name='12-città-ā';repo=self.base/'repo';repo.mkdir()
+  for command in (['init','-q'],['symbolic-ref','HEAD','refs/heads/'+name],['-c','user.name=test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','-q','--allow-empty','-m','first']):
+   subprocess.run(['git',*command],cwd=repo,check=True,capture_output=True)
+  self.assertEqual(job.git_branch(str(repo)),name)
  def test_processing_result_never_fetches_or_resubmits(self):
   sdk=Mock();sdk.Completed=type('Completed',(),{});sdk.InProgress=type('InProgress',(),{});sdk.Queued=type('Queued',(),{})
   sdk.status.return_value=sdk.InProgress()
