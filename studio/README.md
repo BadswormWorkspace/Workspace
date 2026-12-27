@@ -198,21 +198,36 @@ providers.
 
 ## Setting up the studio branch
 
-Run once, from the primary checkout:
+Do this once, in the primary checkout, after the branch that adds the studio is
+merged to `main`. The `studio` branch starts from `main` so it carries the
+scripts, the roles and the start-up rule in `AGENTS.md`.
 
-```
-git fetch origin
-git worktree add .claude/worktrees/studio -b studio main
-git config branch.studio.parent main
-```
+1. Create the branch from the merged `main` (update `main` first if it is
+   behind `origin/main`) and record its parent. If `studio` already exists,
+   skip this step:
 
-If the `studio` branch already exists, check it out instead of creating it:
+   ```
+   git branch studio main
+   git config branch.studio.parent main
+   ```
 
-```
-git worktree add .claude/worktrees/studio studio
-```
+2. Check it out as the studio checkout. `.claude/worktrees/` is already
+   excluded from Git:
 
-`.claude/worktrees/` is already excluded from Git. Employees' worktrees are
-created beside it at `.claude/worktrees/<name>` when each hire is confirmed.
-The start-up rule in `AGENTS.md` is merged to `main` and then into each game's
-parent branch.
+   ```
+   git worktree add .claude/worktrees/studio studio
+   ```
+
+3. Hire from that checkout, and commit the desk it creates there: the studio
+   checkout is where desks are committed. Each hire also creates the
+   employee's own worktree at `.claude/worktrees/<name>`.
+
+   ```
+   cd .claude/worktrees/studio
+   npm run studio:staff -- hire --name <name> --role <role> --cli <cli> --model <model>
+   ```
+
+4. The producer opens a periodic pull request from `studio` to `main`, so the
+   desks, the roster and the role changes reach `main`.
+5. Merge `main` into each game's parent branch, so the start-up rule in
+   `AGENTS.md` reaches the work done on that game.
