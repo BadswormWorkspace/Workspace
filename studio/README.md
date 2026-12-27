@@ -259,7 +259,7 @@ exact command, `npm run studio:staff -- hire ...` or `npm run studio:staff --
 fire ...`, on the leadership board as a proposal. It is run only after the owner
 confirms in chat, or the owner runs it. The producer never uses `--abandon`.
 
-- `hire` takes `--cli claude` or `--cli codex`, the two CLIs whose transcripts
+- `hire` takes `--cli claude` or `--cli codex`, the CLIs whose transcripts
   the ledger reads. Any other value is refused: its tokens could not be counted.
 - `fire` refuses while the worktree holds uncommitted changes, commits no remote
   has, or night-shift outputs still in `jobs/night/<id>/assets/`. Move the

@@ -30,6 +30,8 @@ generations compare, with token counts always visible.
   the two games.
 - Any CLI that Mr. Mak Chats can run can host an employee (Claude Code, Codex,
   OpenCode, Antigravity, Kimi). Each employee is pinned to a CLI and a model.
+  *Superseded in part:* `hire` accepts only `claude` and `codex`, the CLIs whose
+  tokens the ledger counts (`studio/README.md`, "Hiring and dismissing").
 - Work is tracked as GitHub issues, one branch and pull request per issue,
   merged into the parent branch.
 - Cost per issue is measured by a script from the CLIs' own transcripts and
@@ -122,14 +124,17 @@ becomes a bottleneck.
 
 1. Pick a role template and a name.
 2. Create `studio/staff/<name>/` with `role.md` (template copy), an empty
-   `memory.md` and an empty `record.md`.
+   `memory.md`. No `record.md` is created: the ledger writes it on demand.
 3. Add a row to `studio/roster.md`: name, role, CLI, model, hire date, worktree
    path, and the `predecessor` if this is a replacement.
 4. Create the GitHub label `staff:<name>`.
 5. Create the employee's worktree under `.claude/worktrees/<name>`
    (already excluded from Git).
 
-The producer may prepare a hire, but the owner confirms it.
+The producer may propose a hire, but the owner confirms it: the producer posts the
+exact `npm run studio:staff -- hire ...` command on the leadership board, and it
+is run only after the owner confirms in chat, or the owner runs it. The same holds
+for a dismissal, and the producer never uses `--abandon`.
 
 ### Starting a session (direct conversation)
 
@@ -175,7 +180,9 @@ prefixed with the author (`[partner] …`), body in Markdown, status `idea`,
 `in-progress`, `review` or `done`. Typical posts: the partner's proposals and
 approved direction, the producer's daily status and hire proposals, the night
 shift's morning report, the periodic review. The owner reads and answers in
-Workspace, editing the entry or its status.
+Workspace, editing the entry or its status. *Superseded in detail:* the authors
+are the roster names and `night-shift`; the owner never posts through the script,
+only through the app (`studio/README.md`, "Leadership board").
 
 *My call:* GitHub issues remain the task tracker for measured work, because
 the ledger needs issue labels, branches and pull requests. The board is where
@@ -215,7 +222,10 @@ shown for every employee.
 - Cost per issue = the employee's attributed tokens priced per model and token
   class, plus the paid generation jobs attributed to the issue, across every
   attempt, including rework and rejected attempts.
-- Accepted points = the issue's points if merged, otherwise 0.
+- Accepted points = the issue's points if merged, otherwise 0. *Superseded in
+  part:* merged means into a branch listed in `acceptedBases` of
+  `studio/config.json` (`["main"]` by default; the owner adds each game's parent
+  branch); a merge anywhere else earns nothing (`studio/README.md`, "Measurement").
 - Efficiency for an employee over a period = total cost on its issues plus its
   unattributed cost ÷ accepted points. Lower is better. Rejected work therefore
   costs and earns nothing.
@@ -261,6 +271,11 @@ the next queued job, writes its receipt and moves on. In the morning the
 artist reviews the results. Limits the owner accepts with `/loop`: the shift
 runs only while that session stays open and the PC is on and not asleep.
 Paid providers (fal, Higgsfield) are never run by the night shift.
+*Superseded in detail:* a run never waits for a job. It submits the next one, or
+checks the running one once, and exits; the loop posts one night report when the
+window closes or the queue is empty, waits and retries when ComfyUI is not
+running, and stops with a board note on an error. `studio/night-shift.md` holds
+the current prompt.
 
 **Generation sources.** Paid jobs (fal, Higgsfield and any provider the
 production skills use) are read from the local job receipts those skills
@@ -296,8 +311,8 @@ jobs, estimated cost, lower-bound flag, attempts, QA verdict, date.
 
 **Commands.**
 
-- `npm run studio:ledger -- --issue <n>`: recompute one issue and update the
-  owner's `record.md` row.
+- `npm run studio:ledger -- --issue <n>`: recompute the employee who has that
+  issue and rewrite that employee's `record.md`.
 - `npm run studio:ledger -- --all`: recompute every open and recently closed
   issue.
 - `npm run studio:ledger -- --review [--since <date>]`: produce the review
@@ -333,9 +348,12 @@ The card recommends nothing about firing. The owner decides.
 3. Its roster row is removed, its `staff:<name>` label stays on closed issues,
    and open issues are reassigned by the producer.
 4. Its worktree is removed after its open branches are pushed or abandoned
-   explicitly.
+   explicitly. *Added:* every `job.json` of the worktree is copied to
+   `alumni/<name>/receipts/` first, and night outputs not yet moved out of
+   `jobs/night/<id>/assets/` block the removal unless `--abandon` is given
+   (`studio/README.md`, "Hiring and dismissing").
 5. **Replacement.** The new hire gets the role template and, in `role.md`, a
-   link to the predecessor's `dismissal.md` and `record.md` as a warning. It
+   link to the predecessor's `dismissal.md` and `record.lock` as a warning. It
    does **not** inherit the predecessor's `memory.md`. Usually it runs a
    different model, CLI or role prompt; otherwise the replacement tests nothing.
 
