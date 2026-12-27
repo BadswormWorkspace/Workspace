@@ -261,4 +261,26 @@ Rules: usage and jobs whose branch gives an issue number of one of the employee'
 - [ ] **Step 3: Commit** `Run the studio tests in CI`.
 - [ ] **Step 4:** Push `feature/agent-studio` and open a PR to `main` (parent recorded in `branch.feature/agent-studio.parent`). Do not merge: the owner merges.
 
-After merge (owner, not part of this plan): create the `studio` checkout, choose names, CLIs and models for the seven initial hires; install ComfyUI and the local models with the owner (separate task), and run `npm run studio:staff -- hire …` for each.
+### Task 12: Night shift queue
+
+**Files:**
+- Create: `scripts/studio/night.mjs`, `scripts/studio-night.mjs`, `studio/night-shift.md`
+- Modify: `package.json` (`"studio:night": "node scripts/studio-night.mjs"`), `studio/roles/artist.md`
+- Test: `scripts/studio/test/night.test.mjs`
+
+**Interfaces:**
+- Consumes: local receipt format (Task 5).
+- Produces:
+  - Queue: a job is a folder `<worktree>/jobs/night/<id>/` with `request.json` = `{ "tool": "comfyui", "model": "<model>", "workflow": "workflow.json", "queued_at", "cwd", "git_branch", "employee" }` and the ComfyUI API-format `workflow.json`. `jobs/` is Git-ignored (add to `.gitignore` if not covered).
+  - `inWindow(date: Date, { start = '02:00', end = '07:00' }): boolean` (local time; `end` exclusive).
+  - `nextJob(worktrees: string[]): Promise<string|null>` — oldest `queued_at` among folders without `job.json`.
+  - `runJob(folder: string, comfy = { url: 'http://127.0.0.1:8188', fetch }): Promise<Job>` — POST `/prompt` with the workflow, poll `/history/<prompt_id>` until done or 2 h, download outputs via `/view` into `<folder>/assets/`, write `job.json` `{ provider: 'local', endpoint_id: 'comfyui/<model>', request_id: <prompt_id>, created_at, cwd, git_branch, status: 'downloaded'|'failed', outputs }`. A folder with `job.json` is never run again.
+  - CLI: `node scripts/studio-night.mjs [--studio <dir>] [--window 02:00-07:00]` — outside the window prints `outside window, next start <ISO>` and exits 0; inside, runs one job and prints its folder and status, or `queue empty`. ComfyUI not reachable → exit 1 with `ComfyUI is not running at <url>`.
+  - `studio/night-shift.md`: the `/loop` prompt for the night session, verbatim, and how to start it: open a Claude Code chat in the studio checkout and type `/loop Run npm run studio:night. If it says outside window, wait until the next start. If it ran a job, run it again. If the queue is empty, wait until the next window.`; the limits (session open, PC awake, no paid providers).
+
+- [ ] **Step 1: Write the failing tests:** `inWindow is true at 02:00 and false at 07:00 and 01:59`; `nextJob picks the oldest unrun job across worktrees`; `runJob writes a local receipt and assets` (fake fetch); `a failed prompt writes status failed and is not rerun`; `the CLI exits 0 outside the window without contacting ComfyUI`.
+- [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
+- [ ] **Step 5:** In `artist.md`: by day queue local jobs in `jobs/night/`, never run local models during the day unless the owner asks; review night results in the morning.
+- [ ] **Step 6: Commit** `Add the night shift queue for local generation`.
+
+After merge (owner, not part of this plan): create the `studio` checkout, choose names, CLIs and models for the seven initial hires; install ComfyUI and the local models with the owner (separate task), then start the night session with the `/loop` prompt in `studio/night-shift.md`, and run `npm run studio:staff -- hire …` for each.

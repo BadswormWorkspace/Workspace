@@ -232,6 +232,17 @@ receipt, with `provider: "local"`, priced 0 in the price list, so the
 artist's cost is exact rather than a lower bound. Installing the local models
 is a separate task, done with the owner.
 
+**Night shift for local generation.** *Owner's decision, 2026-12-27:* local
+generation runs only at night, from 02:00 (window end: 07:00, my call,
+adjustable), so the GPU is free during the day. During the day the artist
+queues local jobs instead of running them. A dedicated Claude Code session
+started with `/loop` runs the night shift: on each wake-up, outside the window
+it does nothing and sleeps until the window opens; inside the window it runs
+the next queued job, writes its receipt and moves on. In the morning the
+artist reviews the results. Limits the owner accepts with `/loop`: the shift
+runs only while that session stays open and the PC is on and not asleep.
+Paid providers (fal, Higgsfield) are never run by the night shift.
+
 **Generation sources.** Paid jobs (fal, Higgsfield and any provider the
 production skills use) are read from the local job receipts those skills
 already keep. A job belongs to an issue when its receipt was written from the
