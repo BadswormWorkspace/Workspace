@@ -79,6 +79,20 @@ func _physics_process(delta: float) -> void:
 		module.cooldown = maxf(module.cooldown - delta, 0.0)
 
 
+## True when it is as a new robot of its design would be: alive, every module
+## of the design there with every cube at full health, and no joint given way.
+func is_whole() -> bool:
+	if not alive or not _given_way.is_empty() or design == null or _modules.size() != design.modules.size():
+		return false
+	for module in _modules:
+		if module.state() != RobotModule.State.INTACT:
+			return false
+		for cube in module.cubes:
+			if cube.health < module.max_cube_health():
+				return false
+	return true
+
+
 ## Creates the modules of a design. A module that overlaps another, or that
 ## does not link to the core, is left out with a warning: the design is faulty.
 func build(robot_design: RobotDesign) -> void:

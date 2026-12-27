@@ -69,6 +69,35 @@ func _physics_process(delta: float) -> void:
 			fire_weapons_at(point, Layers.PLAYER_SHOTS)
 
 
+## Puts it where the transform says as it was built: at rest, its joints and
+## wheels as designed, its weapons ready and its shots not counted, nothing
+## rammed and no piece it knocked over let through any more. Its modules and
+## their damage stay as they are. The debug hangar starts its preview loop
+## again this way with a copy that is whole, instead of building it again.
+func put_back(at: Transform3D) -> void:
+	global_transform = at
+	velocity = Vector3.ZERO
+	car = CarHandling.new()
+	_wheel_motion = WheelMotion.new()
+	_ram_clock = 0.0
+	_rammed_at.clear()
+	for i in _knocked.size():
+		if is_instance_valid(_knocked[i]):
+			remove_collision_exception_with(_knocked[i])
+			_knocked[i].remove_collision_exception_with(self)
+	_knocked.clear()
+	shots_fired = 0
+	for module in get_modules():
+		module.yaw = 0.0
+		module.joint_speed = 0.0
+		module.spin = 0.0
+		module.steer = 0.0
+		module.cooldown = 0.0
+		module.view.motion = Transform3D.IDENTITY
+		module.view.place()
+	reset_physics_interpolation()
+
+
 func _drive_free(input: Vector2, view_yaw: float, delta: float) -> void:
 	var wish := Basis(Vector3.UP, view_yaw) * Vector3(input.x, 0.0, input.y)
 	drive(wish, delta)

@@ -39,8 +39,11 @@ const CHECKS: Array[StringName] = [
 	&"_check_the_stats_block",
 	&"_check_the_centre_marker",
 	&"_check_the_arc_markers",
-	&"_check_an_arc_all_round_and_none",
 	&"_check_the_workshop_between_waves",
+	# Last: these register test module types in the global catalogue, where
+	# they stay for the rest of the run; no check before them sees them.
+	&"_check_an_arc_on_a_joint",
+	&"_check_an_arc_all_round_and_none",
 ]
 
 var _failures := 0
@@ -260,7 +263,7 @@ func _check_the_stats_block() -> void:
 		var lines := _stat_lines(workshop._panel.text)
 		var plain := lines.size() == STAT_NAMES.size() and not workshop._panel.text.contains("→")
 		_expect(plain and lines[0].contains("%.1f kg" % now["mass"]) and lines[1].contains("%.1f m/s" % now["top_speed"])
-				and lines[3].contains("%.1f m" % now["com_height"]) and lines[4].contains("%.1f" % now["firepower"]),
+				and lines[3].contains("%.2f m" % now["com_height"]) and lines[4].contains("%.1f" % now["firepower"]),
 			"%s, with nothing shown, the panel has the five stats lines with the design's numbers and no arrow: %s" % [label, lines])
 
 		_expect(_hover_fitting_face(workshop), "%s, a face where the gun fits" % label)
@@ -273,7 +276,7 @@ func _check_the_stats_block() -> void:
 		_expect(arrows and with["mass"] > now["mass"] and lines[0].contains("%.1f kg → %.1f kg" % [now["mass"], with["mass"]])
 				and lines[1].contains("%.1f m/s → %.1f m/s" % [now["top_speed"], with["top_speed"]])
 				and lines[2].contains("%.1f m/s² → %.1f m/s²" % [now["acceleration"], with["acceleration"]])
-				and lines[3].contains("%.1f m → %.1f m" % [now["com_height"], with["com_height"]])
+				and lines[3].contains("%.2f m → %.2f m" % [now["com_height"], with["com_height"]])
 				and lines[4].contains("%.1f dmg/s → %.1f dmg/s" % [now["firepower"], with["firepower"]]),
 			"%s, with a gun that fits shown, each stat reads \"now → with it\": %s" % [label, lines])
 		_expect(workshop._panel.text.contains("→"), "%s, the panel text holds the arrow" % label)
@@ -309,8 +312,9 @@ func _check_the_centre_marker() -> void:
 	_end_of_check()
 
 
-## Each weapon has a flat fan of its arc, from its muzzle: as wide as the arc,
-## inside it, and rebuilt when a weapon comes or goes.
+## Each weapon has a flat fan of its arc, from its muzzle, rebuilt when a
+## weapon comes or goes. The vehicle's gun sits on its roof turret, a rotor
+## that turns all the way round, so its fan is a full circle.
 func _check_the_arc_markers() -> void:
 	var workshop := _workshop(true)
 	var guns := _weapons(workshop.design)
@@ -322,17 +326,10 @@ func _check_the_arc_markers() -> void:
 	_expect(apex.is_equal_approx(PLACE * gun.muzzle_local()),
 		"the fan starts at the gun's muzzle, %s through the place (at %s)" % [PLACE * gun.muzzle_local(), apex])
 	var flat := vertices.all(func(vertex: Vector3) -> bool: return absf(vertex.y - apex.y) < TOLERANCE)
-	var rim := vertices.slice(1)
-	var inside := true
-	var widest := 0.0
-	for i in rim.size() - 1:
-		var middle: Vector3 = (rim[i] + rim[i + 1]) * 0.5 - apex
-		inside = inside and WeaponArc.contains(gun, PLACE.basis.inverse() * middle)
-	var first: Vector3 = PLACE.basis.inverse() * (rim[0] - apex)
-	var last: Vector3 = PLACE.basis.inverse() * (rim[rim.size() - 1] - apex)
-	widest = rad_to_deg(Vector2(first.x, first.z).angle_to(Vector2(last.x, last.z)))
-	_expect(flat and inside and is_equal_approx(absf(widest), gun.type.arc_degrees),
-		"the fan is flat (%s), lies inside the gun's arc (%s) and spans its %.0f degrees (%.1f)" % [flat, inside, gun.type.arc_degrees, absf(widest)])
+	var span := _fan_span(fans[0], PLACE)
+	_expect(flat and gun.mount != null and gun.mount.type.id == &"vehicle_turret" and is_equal_approx(span, 360.0),
+		"the fan is flat (%s) and, the gun on the roof turret (%s), a full circle: it fires all round (%.1f degrees)" % [
+			flat, gun.mount.type.id if gun.mount else &"the hull", span])
 	var fan := fans[0]
 	var material := fan.material_override as StandardMaterial3D
 	_expect(fan.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF and material.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -352,6 +349,58 @@ func _check_the_arc_markers() -> void:
 	_expect(_fans(workshop.markers).size() == 1 and _weapons(workshop.design).size() == 1,
 		"and taking it off takes its fan away (%d)" % _fans(workshop.markers).size())
 	workshop.free()
+	_end_of_check()
+
+
+## A weapon on the hull keeps its own arc: its fan spans it and lies inside
+## it. On a rotor that turns 30 degrees each way the arc is 60 degrees wider;
+## on a joint that turns about a level axis, a hinge, it is the weapon's own.
+func _check_an_arc_on_a_joint() -> void:
+	var gun_type := ModuleCatalog.get_type(&"vehicle_gun")
+	var rotor := ModuleType.new()
+	rotor.id = &"test_rotor_30"
+	rotor.kind = ModuleType.Kind.JOINT
+	rotor.yaw_limit_degrees = 30.0
+	ModuleCatalog.register(rotor)
+	var hinge := ModuleType.new()
+	hinge.id = &"test_level_hinge"
+	hinge.kind = ModuleType.Kind.JOINT
+	hinge.joint_kind = ModuleType.JointKind.HINGE
+	hinge.yaw_limit_degrees = 35.0
+	hinge.joint_axis = Vector3i(1, 0, 0)
+	ModuleCatalog.register(hinge)
+	var forward := Vector3i(0, 0, -1)
+	var designs := {
+		"on the hull": [{"type": &"vehicle_gun", "cell": Vector3i(0, 0, 0), "facing": forward}],
+		"on a 30 degree rotor": [{"type": &"test_rotor_30", "cell": Vector3i(0, 0, 0), "facing": forward},
+			{"type": &"vehicle_gun", "cell": Vector3i(0, 1, 0), "facing": forward, "mount": Vector3i(0, 0, 0)}],
+		"on a hinge": [{"type": &"test_level_hinge", "cell": Vector3i(0, 0, 0), "facing": forward},
+			{"type": &"vehicle_gun", "cell": Vector3i(0, 1, 0), "facing": forward, "mount": Vector3i(0, 0, 0)}],
+	}
+	var expected := {"on the hull": gun_type.arc_degrees, "on a 30 degree rotor": gun_type.arc_degrees + 60.0,
+		"on a hinge": gun_type.arc_degrees}
+	for label: String in designs:
+		var design := RobotDesign.new()
+		for entry: Dictionary in designs[label]:
+			design.modules.append(entry)
+		var markers := EditorMarkers.new()
+		root.add_child(markers)
+		markers.show_for(design, PLACE)
+		var fans := _fans(markers)
+		var gun := _weapons(design)[0]
+		var span := _fan_span(fans[0], PLACE) if fans.size() == 1 else 0.0
+		_expect(fans.size() == 1 and is_equal_approx(span, expected[label]),
+			"a turret gun %s has a fan of %.0f degrees (%.1f)" % [label, expected[label], span])
+		if label == "on the hull":
+			var vertices := _fan_vertices(fans[0])
+			var apex: Vector3 = vertices[0]
+			var rim := vertices.slice(1)
+			var inside := true
+			for i in rim.size() - 1:
+				var middle: Vector3 = (rim[i] + rim[i + 1]) * 0.5 - apex
+				inside = inside and WeaponArc.contains(gun, PLACE.basis.inverse() * middle)
+			_expect(inside and gun.mount == null, "and its fan lies inside the gun's own arc")
+		markers.free()
 	_end_of_check()
 
 
@@ -474,15 +523,6 @@ func _hover_fitting_face(workshop: Workshop) -> bool:
 	return false
 
 
-## Mounts a module of a type and level on the first face where it fits and
-## answers the cell it went to, or the zero cell when it fits nowhere.
-func _mount_somewhere(workshop: Workshop, type_id: StringName, level: int) -> Vector3i:
-	workshop.select(type_id, level)
-	if not _hover_fitting_face(workshop) or workshop.place_selected() != DesignRules.OK:
-		return Vector3i.ZERO
-	return workshop.design.modules[-1]["cell"]
-
-
 ## A cell that a module of a type fills in a design.
 func _cell_of_type(design: RobotDesign, type_id: StringName) -> Vector3i:
 	for entry in design.modules:
@@ -499,6 +539,18 @@ func _weapons(design: RobotDesign) -> Array[RobotModule]:
 			weapons.append(module)
 	return weapons
 
+
+## How many degrees a fan turns through round its apex, rim point to rim
+## point, seen through a place.
+func _fan_span(fan: MeshInstance3D, place: Transform3D) -> float:
+	var vertices := _fan_vertices(fan)
+	var apex: Vector3 = vertices[0]
+	var span := 0.0
+	for i in range(1, vertices.size() - 1):
+		var a: Vector3 = place.basis.inverse() * (vertices[i] - apex)
+		var b: Vector3 = place.basis.inverse() * (vertices[i + 1] - apex)
+		span += absf(rad_to_deg(Vector2(a.x, a.z).angle_to(Vector2(b.x, b.z))))
+	return span
 
 
 ## The fans among the markers, the mesh instances other than the sphere.

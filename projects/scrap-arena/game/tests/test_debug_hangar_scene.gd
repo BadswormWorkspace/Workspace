@@ -118,6 +118,10 @@ func _check_the_scene() -> void:
 	# W held while editing turns the orbit camera, not the copy: the copy keeps
 	# the loop's controls, which move it as the loop's step says (the loop's
 	# own checks, tests/test_debug_hangar_loop.gd, hold A against its sprint).
+	# The half on the copy's move is weak: W is forward, and so is the sprint
+	# the loop starts with, so W reaching the copy would move it the same way.
+	# The check that tells the keys from the loop is the A one in
+	# tests/test_debug_hangar_loop.gd (_check_the_editor_keys).
 	var keys_reached := false
 	Input.action_press(InputActions.MOVE_FORWARD)
 	for i in int(SECONDS * Engine.physics_ticks_per_second):

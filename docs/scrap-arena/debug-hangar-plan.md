@@ -258,7 +258,7 @@ the task named.
 
 **Files:**
 - Create: `scripts/levels/debug_hangar_level.gd`, `scenes/debug_hangar.tscn`
-- Create: `scripts/debug_hangar/hangar.gd`
+- Create: `scripts/debug_hangar/debug_hangar.gd`
 - Modify: `scripts/arena.gd` (third level), `scripts/dev_run_options.gd`, `scripts/input_actions.gd`
 - Test: `tests/test_debug_hangar_scene.gd`
 
@@ -315,11 +315,11 @@ the task named.
 
 ### Task 6: The preview loop
 
-**Result:** `PreviewLoop` (sprint up the ramp, tight turn, brake, fire at the nearest target, 8.75 s) drives the copy while the developer edits, and `DebugHangar` starts it again at its end and on every edit with the yard cleared and the targets rebuilt (the hangar's walls too after a test), R and the design keys do nothing in the hangar, and `tests/test_debug_hangar_loop.gd` and every existing test pass, with p95 8.3 ms at 1600 x 900 while editing (evidence, with captures through the door: `projects/scrap-arena/evidence/debug-hangar-stage-6.md`).
+**Result:** `PreviewLoop` (sprint up the ramp, tight turn, brake, fire at the nearest target, 8.75 s) drives the copy while the developer edits, and `DebugHangar` starts it again at its end (putting a whole copy back at the start, building any other again) and after every edit (the copy built again in the frame after the edit's), with the yard cleared and the targets rebuilt (the hangar's walls too after a test), R and the design keys do nothing in the hangar, and `tests/test_debug_hangar_loop.gd` and every existing test pass, with p95 under 11 ms at 1600 x 900 while editing and the frames around each edit and loop end measured, after the final review fixes (evidence, with captures through the door: `projects/scrap-arena/evidence/debug-hangar-stage-6.md`).
 
 **Files:**
 - Create: `scripts/debug_hangar/preview_loop.gd`
-- Modify: `scripts/debug_hangar/hangar.gd`, `scripts/levels/debug_hangar_level.gd`
+- Modify: `scripts/debug_hangar/debug_hangar.gd`, `scripts/levels/debug_hangar_level.gd`
 - Test: `tests/test_debug_hangar_loop.gd`
 
 **Interfaces:**

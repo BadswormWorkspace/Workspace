@@ -56,14 +56,18 @@ func show_for(design: RobotDesign, place: Transform3D) -> void:
 
 ## The fan of a weapon's arc, level with its muzzle, or null when the weapon
 ## cannot fire level (WeaponArc says so). A weapon facing up or down covers
-## every direction round it. The apex is the first vertex.
+## every direction round it. One on a joint that turns about the vertical
+## covers its arc swung as far as the joint turns each way, a full circle at
+## most: the vehicle's gun, on a rotor that turns all the way round, fires all
+## round. The fan is drawn from the muzzle in the design pose. The apex is the
+## first vertex.
 func _fan(module: RobotModule, place: Transform3D) -> MeshInstance3D:
 	var facing := Vector3(module.facing)
 	var all_round := module.facing.y != 0
 	var middle := Vector3.FORWARD if all_round else facing
 	if not WeaponArc.contains(module, middle):
 		return null
-	var span := 360.0 if all_round else module.type.arc_degrees
+	var span := 360.0 if all_round else minf(module.type.arc_degrees + 2.0 * _yaw_reach_degrees(module), 360.0)
 	var steps := maxi(ceili(span / FAN_STEP_DEGREES), 1)
 	var apex := place * module.muzzle_local()
 	var vertices := PackedVector3Array([apex])
@@ -84,6 +88,18 @@ func _fan(module: RobotModule, place: Transform3D) -> MeshInstance3D:
 	instance.material_override = _fan_material
 	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return instance
+
+
+## How far the joint a module sits on turns it about the vertical each way, in
+## degrees: 0 on the hull, on a plate, or on a joint whose axis is not
+## vertical.
+static func _yaw_reach_degrees(module: RobotModule) -> float:
+	var joint := module.mount
+	if joint == null or joint.type.joint_kind == ModuleType.JointKind.PLATE:
+		return 0.0
+	if absf(joint.joint_axis().dot(Vector3.UP)) < 0.999:
+		return 0.0
+	return joint.type.yaw_limit_degrees
 
 
 static func _material(color: Color, through_the_model: bool) -> StandardMaterial3D:

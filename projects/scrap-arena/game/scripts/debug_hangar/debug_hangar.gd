@@ -10,11 +10,14 @@ extends Node
 ##
 ## While editing, the copy drives the preview loop (see PreviewLoop) by itself,
 ## through the loop's controls, not the keys (the editor's orbit camera reads
-## the same WASD keys). When the loop ends, and after each edit, the copy is
-## built again at the yard start and the loop starts again; the yard is cleared
-## of what the old copy left and its targets are built again whole; when a
-## driven test ends, the hangar's walls are too. R and the design keys do
-## nothing in the hangar, so no edit is lost to a reload.
+## the same WASD keys). When the loop ends the copy, if it is as whole as a new
+## one would be, is put back at the yard start; otherwise it is built again
+## there. After an edit it is built again with the edit, in the next frame:
+## the editor builds its own robot in the edit's frame, and two robots built
+## in one frame make a visible hitch. Either way the loop starts again, the
+## yard is cleared of what the copy left and its targets are built again
+## whole; when a driven test ends, the hangar's walls are too. R and the
+## design keys do nothing in the hangar, so no edit is lost to a reload.
 ## T starts a driven test: the copy is built again at the yard start,
 ## the player drives it with the arena's camera rig, and the editor stops and
 ## hides its panel. T again ends it: the copy is built again from the design,
@@ -44,6 +47,11 @@ var workshop: Workshop
 var testing := false
 ## What drives the copy while the developer edits.
 var loop := PreviewLoop.new()
+## How many times the loop has started again with a copy at the yard start,
+## built again or put back.
+var restarts := 0
+## The process frame of an edit whose copy is still to be built, or -1.
+var _edited_in_frame := -1
 
 
 func _init(hangar_arena: Arena) -> void:
@@ -63,17 +71,27 @@ func _ready() -> void:
 	workshop.design_changed.connect(_on_design_changed)
 	add_child(workshop)
 	Look.add_outlines(workshop.camera)
+	# The workshop moves its orbit camera in _process; left interpolated, the
+	# physics interpolation warns of it. The M1 workshop keeps its own.
+	workshop.camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	# At each physics tick, before the nodes' own physics: an edit's copy is
+	# built in the first tick of a later frame than the edit's.
+	get_tree().physics_frame.connect(_build_edited_copy)
 	arena.player.controls = loop.controls
 	_set_editing(true)
 	print("Debug hangar: editing %s from %s, saved to %s on Enter" % [design.display_name, design_source, save_path])
 
 
-## While editing, the loop drives the copy; at its end a new copy starts it again.
+## While editing, the loop drives the copy; at its end the copy, put back or
+## built again, starts it again.
 func _physics_process(delta: float) -> void:
 	if testing:
 		return
 	if loop.step(delta):
-		respawn_copy()
+		if arena.player.is_whole() and _edited_in_frame < 0:
+			put_back_copy()
+		else:
+			respawn_copy()
 		return
 	if loop.controls.aiming:
 		loop.controls.aim_point = nearest_target()
@@ -142,6 +160,24 @@ func end_test() -> void:
 ## when a test ends (end_test). The copy takes the keys during a test, and
 ## otherwise the loop's controls, the loop starting again.
 func respawn_copy() -> void:
+	_clear_yard()
+	arena.replace_player(design.duplicate(true), DebugHangarLevel.COPY_START)
+	_edited_in_frame = -1
+	_start_loop()
+
+
+## The copy put back at the yard start as it was built, the same robot, in a
+## yard cleared and with its targets whole as respawn_copy leaves it, and the
+## loop starting again. For a copy that is whole (RobotBody.is_whole): putting
+## it back costs a fraction of building it again.
+func put_back_copy() -> void:
+	arena.player.put_back(DebugHangarLevel.COPY_START)
+	_clear_yard()
+	_start_loop()
+
+
+## The yard cleared of what a copy left, and its targets built again whole.
+func _clear_yard() -> void:
 	arena.salvage.clear()
 	for child in arena.get_children():
 		if child is Debris or child is CubeFragment or child is FallingPiece or child is SalvageMarker \
@@ -152,9 +188,18 @@ func respawn_copy() -> void:
 		_watch(target)
 	arena.projectiles.clear()
 	arena.effects.clear()
-	arena.replace_player(design.duplicate(true), DebugHangarLevel.COPY_START)
+
+
+func _start_loop() -> void:
 	loop.restart()
 	arena.player.controls = null if testing else loop.controls
+	restarts += 1
+
+
+## A copy due after an edit, built once the edit's frame is over.
+func _build_edited_copy() -> void:
+	if _edited_in_frame >= 0 and not testing and Engine.get_process_frames() > _edited_in_frame:
+		respawn_copy()
 
 
 ## The hangar's walls built again whole in place of the old ones, with what
@@ -218,10 +263,10 @@ func _set_editing(editing: bool) -> void:
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
-## An edit: the copy in the yard is built again with it.
+## An edit: the copy in the yard is built again with it, in a later frame.
 func _on_design_changed(_edited: RobotDesign) -> void:
 	if not testing:
-		respawn_copy()
+		_edited_in_frame = Engine.get_process_frames()
 
 
 ## Enter in the editor: the design is saved and the district starts with it.

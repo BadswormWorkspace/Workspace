@@ -40,13 +40,15 @@ const GHOST_REFUSED := Color(1.0, 0.25, 0.2, 0.45)
 ## How many rows of the catalogue the sandbox panel shows at once.
 const CATALOGUE_ROWS := 9
 const SANDBOX_TITLE := "DEBUG HANGAR: T drives it, Enter leaves."
-## The stats the panel shows: the key of DesignStats.of, the name and the unit.
+## The stats the panel shows: the key of DesignStats.of, the name, the unit
+## and the decimals shown. The centre of mass moves by centimetres with a
+## module, so its height has two.
 const STATS: Array[Array] = [
-	["mass", "Mass", "kg"],
-	["top_speed", "Top speed", "m/s"],
-	["acceleration", "Acceleration", "m/s²"],
-	["com_height", "Centre of mass height", "m"],
-	["firepower", "Firepower", "dmg/s"],
+	["mass", "Mass", "kg", 1],
+	["top_speed", "Top speed", "m/s", 1],
+	["acceleration", "Acceleration", "m/s²", 1],
+	["com_height", "Centre of mass height", "m", 2],
+	["firepower", "Firepower", "dmg/s", 1],
 ]
 
 var design: RobotDesign
@@ -501,8 +503,9 @@ func _append_stats(lines: PackedStringArray) -> void:
 	var versus := not _stats_with.is_empty()
 	lines.append("Stats (now → with it):" if versus else "Stats (now):")
 	for stat in STATS:
-		var now := "%.1f %s" % [_stats_now[stat[0]], stat[2]]
-		lines.append("   %s: %s" % [stat[1], "%s → %.1f %s" % [now, _stats_with[stat[0]], stat[2]] if versus else now])
+		var number := "%%.%df %%s" % stat[3]
+		var now := number % [_stats_now[stat[0]], stat[2]]
+		lines.append("   %s: %s" % [stat[1], "%s → %s" % [now, number % [_stats_with[stat[0]], stat[2]]] if versus else now])
 
 
 ## The level an upgrade in sandbox mode takes a module to: the next, and the

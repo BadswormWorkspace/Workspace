@@ -3,9 +3,12 @@ extends SceneTree
 ## Debug hangar preview loop: while the developer edits, the copy of the design
 ## in the yard drives PreviewLoop by itself (sprint up the ramp, tight turn,
 ## brake, fire at the nearest target) through controls of its own, and the
-## loop starts again at its end and after every edit with a new copy, the
-## yard cleared of what the old one left and its targets whole. The editor's
-## keys stay the editor's. R and the design keys do nothing in the hangar.
+## loop starts again at its end and after every edit, the yard cleared of
+## what the old copy left and its targets whole. At the loop's end a copy as
+## whole as a new one is put back at the start, any other is built again;
+## after an edit it is built again in the next frame, not in the edit's. The
+## editor's keys stay the editor's. R and the design keys do nothing in the
+## hangar.
 ## The checks point the hangar's save at a file that does not exist, so they
 ## start from the vehicle. Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_debug_hangar_loop.gd
@@ -48,6 +51,8 @@ func _run() -> void:
 	DebugHangar.save_path = NO_SAVE
 	_check_the_loop_itself()
 	await _check_a_full_loop()
+	await _check_a_whole_copy_is_reset()
+	await _check_a_damaged_copy_is_built_again()
 	await _check_the_editor_keys()
 	await _check_an_edit_in_the_air()
 	await _check_targets_are_whole_again()
@@ -87,8 +92,7 @@ func _check_the_loop_itself() -> void:
 
 ## Review Focus: a whole loop of the vehicle. It goes more than MIN_DISTANCE
 ## from the start, higher than MIN_RAMP_HEIGHT on the ramp, and fires; the next
-## loop starts within RESTART_TOLERANCE of the end, with a new copy at the
-## start.
+## loop starts within RESTART_TOLERANCE of the end, with a copy at the start.
 func _check_a_full_loop() -> void:
 	var arena := await _hangar()
 	var hangar := arena.debug_hangar
@@ -103,9 +107,83 @@ func _check_a_full_loop() -> void:
 		"the loop starts again %.2f s after it began (loop %.2f s, within %.1f s)" % [run["seconds"], PreviewLoop.length(), RESTART_TOLERANCE])
 	_expect(run["restarted"] and _from_start(arena.player) < START_TOLERANCE
 		and arena.player.controls == hangar.loop.controls,
-		"with a new copy at the yard start, driven by the loop (%s)" % arena.player.global_position)
+		"with a copy at the yard start, driven by the loop (%s, %s)" % [arena.player.global_position,
+			"built again" if run["rebuilt"] else "put back"])
 	arena.free()
 	await _physics_frames(2)
+
+
+## At the loop's end a copy with every module and every cube whole is put back
+## at the yard start, the same robot, not built again: its turret and wheels
+## back as designed, the loop from the start, the yard cleared of what it left
+## and the targets whole.
+func _check_a_whole_copy_is_reset() -> void:
+	var arena := await _hangar()
+	var hangar := arena.debug_hangar
+	hangar.respawn_copy()
+	await _physics_frames(2)
+	var copy := arena.player
+	var whole := _targets(arena)
+	# What a loop leaves on a copy: away from the start, turned, moving, its
+	# turret turned, a target worn and a shot in flight.
+	copy.global_position += Vector3(4.0, 0.0, -12.0)
+	copy.rotation.y = 1.0
+	copy.velocity = Vector3(0.0, 0.0, -8.0)
+	copy.car.forward_speed = 8.0
+	var turret := _turret(copy)
+	turret.yaw = 1.2
+	for target in _target_buildings(arena):
+		for piece in target.get_pieces():
+			if piece.type.light:
+				piece.health *= 0.5
+				break
+	arena.projectiles.spawn(copy.global_position + Vector3.UP * 2.0, Vector3.FORWARD * 10.0, Layers.PLAYER_SHOTS, 1.0)
+	var restarts := _restarts_seen(hangar)
+	_end_the_loop(hangar)
+	await _new_loop(hangar, restarts)
+	_expect(arena.player == copy and is_instance_valid(copy) and copy.get_modules().size() == hangar.design.modules.size(),
+		"a whole copy at the loop's end is the same robot after it (%s), with all its modules (%d)" % [
+			arena.player == copy, copy.get_modules().size()])
+	_expect(_from_start(copy) < START_TOLERANCE and absf(angle_difference(copy.rotation.y, DebugHangarLevel.COPY_START.basis.get_euler().y)) < TURN_TOLERANCE
+		and copy.car.forward_speed < 1.0 and turret.yaw == 0.0,
+		"put back at the yard start (%.2f m from it), facing as it starts, at rest (%.2f m/s) and its turret as designed (%.2f rad)" % [
+			_from_start(copy), copy.car.forward_speed, turret.yaw])
+	_expect(hangar.loop.current()["name"] == &"sprint" and hangar.loop.time < RESTART_TOLERANCE and copy.controls == hangar.loop.controls
+		and arena.projectiles.count() == 0 and _targets(arena) == whole,
+		"and the loop starts again from the sprint (%.2f s), no shot left and every target whole (%s)" % [hangar.loop.time, _targets(arena)])
+	arena.free()
+	await _physics_frames(2)
+
+
+## At the loop's end a copy that lost a module, or with a cube worn, is built
+## again from the design: a new robot, whole, at the start.
+func _check_a_damaged_copy_is_built_again() -> void:
+	for damage: String in ["a module lost", "a cube worn"]:
+		var arena := await _hangar()
+		var hangar := arena.debug_hangar
+		hangar.respawn_copy()
+		await _physics_frames(2)
+		var copy := arena.player
+		var ram: RobotModule
+		for module in copy.get_modules():
+			if module.type.id == &"vehicle_ram":
+				ram = module
+		if damage == "a module lost":
+			copy.destroy_module(ram)
+		else:
+			copy.damage_cube(ram, ram.cubes[0], ram.max_cube_health() * 0.5)
+		var modules := copy.get_modules().size()
+		var restarts := _restarts_seen(hangar)
+		_end_the_loop(hangar)
+		await _new_loop(hangar, restarts)
+		var again := arena.player
+		_expect(ram != null and again != copy and again.get_modules().size() == hangar.design.modules.size()
+			and again.get_modules().all(func(module: RobotModule) -> bool: return module.state() == RobotModule.State.INTACT)
+			and _from_start(again) < START_TOLERANCE and hangar.loop.current()["name"] == &"sprint",
+			"a copy with %s at the loop's end (%d modules) is built again, whole (%d of %d) at the start" % [
+				damage, modules, again.get_modules().size(), hangar.design.modules.size()])
+		arena.free()
+		await _physics_frames(2)
 
 
 ## While the loop runs, A held in the editor turns the editor's orbit camera
@@ -160,9 +238,13 @@ func _check_an_edit_in_the_air() -> void:
 	await physics_frame
 	var left_before := _left_behind(arena)
 	var modules := hangar.design.modules.size()
+	var restarts := _restarts_seen(hangar)
+	var edit_frame := Engine.get_process_frames()
 	var mounted := _mount_somewhere(hangar.workshop, &"vehicle_gun", 1)
+	var kept := arena.player == copy
+	var waited := await _new_loop(hangar, restarts)
+	var built_frame := Engine.get_process_frames()
 	var loop_time := hangar.loop.time
-	await physics_frame
 	# The targets built again in this tick are where they stand for the
 	# physics too: the new copy meets none of them at the origin, near the start.
 	var placed := _from_start(arena.player)
@@ -170,12 +252,15 @@ func _check_an_edit_in_the_air() -> void:
 	_expect(airborne and left_before["fragments"] + left_before["debris"] > 0 and left_before["projectiles"] > 0
 		and left_before["effects"] > 0,
 		"the copy is in the air off the ramp with what it left about it (%s)" % [left_before])
+	_expect(mounted and kept and built_frame > edit_frame and waited <= 2,
+		"the copy is not built again in the edit's frame (frame %d) but in a later one, %d physics frames on (frame %d)" % [
+			edit_frame, waited, built_frame])
 	_expect(mounted and after.values().all(func(count: int) -> bool: return count == 0),
-		"one frame after a module is mounted, nothing of the old copy is left (%s)" % [after])
+		"once the copy is built again, nothing of the old copy is left (%s)" % [after])
 	var copy_now := arena.player
 	_expect(copy_now != copy and copy_now.get_modules().size() == modules + 1 and copy_now.design.modules == hangar.design.modules
 		and placed < START_TOLERANCE and loop_time == 0.0 and hangar.loop.current()["name"] == &"sprint",
-		"the new copy has the new module (%d of %d) and starts the loop from the start (%.2f m from the start a tick later, loop at %.2f s)" % [
+		"the new copy has the new module (%d of %d) and starts the loop from the start (%.2f m from the start, loop at %.2f s)" % [
 			copy_now.get_modules().size(), modules + 1, placed, loop_time])
 	arena.free()
 	await _physics_frames(2)
@@ -257,8 +342,9 @@ func _check_a_heavy_design() -> void:
 	for entry: Dictionary in hangar.design.modules:
 		if not ModuleCatalog.get_type(entry["type"]).base_part and not ModuleCatalog.get_type(entry["type"]).is_core():
 			entry["level"] = HEAVY_LEVEL
+	var restarts := _restarts_seen(hangar)
 	workshop.design_changed.emit(hangar.design)
-	await physics_frame
+	await _new_loop(hangar, restarts)
 	var levels := arena.player.get_modules().filter(func(module: RobotModule) -> bool:
 		return not module.type.base_part and not module.type.is_core()).map(func(module: RobotModule) -> int: return module.level)
 	_expect(not mounted.is_empty() and levels.all(func(level: int) -> bool: return level == HEAVY_LEVEL),
@@ -304,10 +390,11 @@ func _check_restart_keys_are_ignored() -> void:
 
 
 ## Follows the copy through the rest of the loop running, from the start when
-## restart is true, until a new copy comes: how far from the start and how
-## high on the ramp the old one went, the shots it fired, and the seconds from
-## its loop's start to the new copy. The targets as they were just before the
-## new copy came are left in _last_targets.
+## restart is true, until the loop starts again: how far from the start and
+## how high on the ramp the copy went, the shots it fired, the seconds from
+## its loop's start to the next, and whether the copy was built again or put
+## back. The targets as they were just before the loop started again are left
+## in _last_targets.
 func _follow_loop(arena: Arena, restart := true) -> Dictionary:
 	var hangar := arena.debug_hangar
 	if restart:
@@ -319,21 +406,57 @@ func _follow_loop(arena: Arena, restart := true) -> Dictionary:
 	var shots := 0
 	var ticks := 0
 	var limit := int((PreviewLoop.length() + 2.0) * Engine.physics_ticks_per_second)
+	var restarts := _restarts_seen(hangar)
 	var ramp_south := DebugHangarLevel.RAMP_FOOT.z
 	var ramp_north := ramp_south - DebugHangarLevel.RAMP_SIZE.z * cos(deg_to_rad(DebugHangarLevel.RAMP_DEGREES))
 	while ticks < limit:
 		_last_targets = _targets(arena)
 		await physics_frame
 		ticks += 1
-		if arena.player != copy:
+		if _restarts_seen(hangar) != restarts:
 			break
 		var at := copy.global_position
 		farthest = maxf(farthest, Vector2(at.x - start.x, at.z - start.z).length())
 		if at.z <= ramp_south and at.z >= ramp_north and absf(at.x) <= DebugHangarLevel.RAMP_SIZE.x * 0.5:
 			ramp_height = maxf(ramp_height, at.y)
 		shots = copy.shots_fired
-	return {"distance": farthest, "ramp_height": ramp_height, "shots": shots, "restarted": arena.player != copy,
-		"seconds": float(ticks) / Engine.physics_ticks_per_second}
+	return {"distance": farthest, "ramp_height": ramp_height, "shots": shots, "restarted": _restarts_seen(hangar) != restarts,
+		"rebuilt": arena.player != copy, "seconds": float(ticks) / Engine.physics_ticks_per_second}
+
+
+## How many times the hangar has started its loop again with a copy at the
+## start, built again or put back.
+static func _restarts_seen(hangar: DebugHangar) -> int:
+	return hangar.restarts
+
+
+## Waits until the hangar has started its loop again since it had seen
+## restarts, for a few physics frames at most; answers how many it waited.
+func _new_loop(hangar: DebugHangar, restarts: int) -> int:
+	var waited := 0
+	while _restarts_seen(hangar) == restarts and waited < 10:
+		await physics_frame
+		waited += 1
+	return waited
+
+
+## Takes the loop to just before its end: the hangar's next tick ends it.
+static func _end_the_loop(hangar: DebugHangar) -> void:
+	hangar.loop.step(PreviewLoop.length() - 0.5 / Engine.physics_ticks_per_second)
+
+
+static func _turret(robot: RobotBody) -> RobotModule:
+	for joint in robot.get_joints():
+		return joint
+	return null
+
+
+static func _target_buildings(arena: Arena) -> Array[Building]:
+	var found: Array[Building] = []
+	for child in arena.get_children():
+		if child is Building and child.is_in_group(DebugHangarLevel.TARGETS_GROUP):
+			found.append(child)
+	return found
 
 
 ## The light pieces of the yard's targets standing, and how many of them have
