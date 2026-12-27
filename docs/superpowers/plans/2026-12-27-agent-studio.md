@@ -19,7 +19,7 @@
 - Issue branch name: `<issue-number>-<slug>`; issue number = `/^(\d+)-/` on the branch.
 - Labels: `staff:<name>`, `size:S|M|L`, `game:<slug>`.
 - Employee name: `/^[a-z][a-z0-9-]{1,31}$/`. Worktree: `.claude/worktrees/<name>` (already Git-excluded).
-- Producer and QA are unranked (`ranked: false` in their role front matter); every other role is ranked.
+- Partner, producer, QA and playtester are unranked (`ranked: false` in their role front matter); every other role is ranked.
 - Efficiency = (issue costs + unattributed cost) ÷ accepted points, EUR; lower is better; `null` when accepted points are 0.
 - A model or generation endpoint missing from the price list is unpriced: its cost is never 0, the total is a lower bound (`lowerBound: true`).
 - `studio/staff/*/record.md` is Git-ignored and generated only by the ledger.
@@ -41,7 +41,7 @@
 ### Task 1: Studio desk files and start-up rule
 
 **Files:**
-- Create: `studio/README.md`, `studio/roster.md`, `studio/prices.json`, `studio/roles/{producer,game-designer,gameplay-programmer,artist,qa}.md`, `studio/staff/.gitkeep`, `studio/alumni/.gitkeep`
+- Create: `studio/README.md`, `studio/roster.md`, `studio/prices.json`, `studio/roles/{partner,producer,game-designer,gameplay-programmer,artist,qa,playtester}.md`, `studio/staff/.gitkeep`, `studio/alumni/.gitkeep`
 - Modify: `AGENTS.md` (repository map + "Studio employees" rule), `.gitignore`, `package.json` (scripts)
 - Test: `scripts/studio/test/desk.test.mjs`
 
@@ -56,7 +56,7 @@
 - npm scripts: `"test:studio": "node --test scripts/studio/test/*.test.mjs"`, `"studio:ledger": "node scripts/studio-ledger.mjs"`, `"studio:staff": "node scripts/studio-staff.mjs"`.
 
 - [ ] **Step 1: Write the failing test** `desk.test.mjs`:
-  - `every role template has front matter and the five sections` — for each of the five role files, front matter `role` equals the file stem, `ranked` is `false` exactly for `producer` and `qa`, and each `## ` section above is present.
+  - `every role template has front matter and the five sections` — for each of the seven role files, front matter `role` equals the file stem, `ranked` is `false` exactly for `partner`, `producer`, `qa` and `playtester`, and each `## ` section above is present.
   - `roster starts with the exact header and no rows`.
   - `prices.json parses with checked date, usdToEur > 0 and the models used by the CLIs` — has an entry for `claude-opus-5-5`, `claude-sonnet-5-5`, `claude-haiku-5-5`.
   - `AGENTS.md has the studio start-up rule` — matches `/You are <name>/` and mentions `studio/README.md` and `studio/staff/<name>/memory.md`.
@@ -64,9 +64,9 @@
 - [ ] **Step 2: Run** `npm run test:studio` → FAIL (files missing).
 - [ ] **Step 3: Write the files.**
   - `studio/README.md`: the spec's design condensed for employees — layout, work flow (issue → branch `<n>-<slug>` from the parent with `git config branch.<b>.parent` → PR to parent → `qa: approved` / `qa: changes requested` comment → owner decision → memory close-out), one active issue per employee, the `studio` checkout at `.claude/worktrees/studio` (desks are read and written there by path), receipts must be written inside the employee's worktree, role improvements are proposed as PRs to `studio/roles/<role>.md`, memory rules (12 KiB, consolidate older entries; studio-wide lessons → `knowledge/`; game decisions → `projects/<game>/`), employees never edit any `record.md`, and the setup steps for the `studio` branch (Task 11).
-  - Role templates: mission and limits from the spec's staff table; skills listed there; producer: sizes every issue before work, never writes game code, prepares hires for owner confirmation, runs `npm run studio:ledger -- --review` and builds the card with `workspace-authoring`; QA: verifies with `gameplay-visual-review`, posts the verdict comment on the PR.
+  - Role templates: mission and limits from the spec's staff table; skills listed there; producer: sizes every issue before work, never writes game code, prepares hires for owner confirmation, runs `npm run studio:ledger -- --review` and builds the card with `workspace-authoring`; QA: verifies with `gameplay-visual-review`, posts the verdict comment on the PR; partner: discusses with the owner what to create and a project's direction, writes proposals, records approved direction in `projects/<game>/direction.md` and `context/goals.md`, never launches other sessions, writes no code or assets; playtester: plays real builds, files fun and feel findings as issues with captures or clips, never fixes them; artist: local models first (FLUX.1 schnell / FLUX.2 klein, TripoSG, Wan 2.2 TI2V-5B via ComfyUI), fal or Higgsfield only when local quality is not enough, and every job writes a receipt.
   - `roster.md`: a one-line intro plus the header row and separator only.
-  - `prices.json`: `checked` = the date you verify prices; values from current published Anthropic and OpenAI pricing and a current USD→EUR rate; add the Codex model ids present in your local `~/.codex/sessions` `turn_context.payload.model`. `generation` may start empty.
+  - `prices.json`: `"generation"` includes `"local/*": { "perJob": 0 }`; `checked` = the date you verify prices; values from current published Anthropic and OpenAI pricing and a current USD→EUR rate; add the Codex model ids present in your local `~/.codex/sessions` `turn_context.payload.model`. `generation` may start empty.
   - `AGENTS.md`: add `studio/: agent staff, roles and the ledger.` to the map, and a "Studio employees" section: when a chat opens with "You are <name>", read `studio/README.md`, `studio/staff/<name>/role.md` and `memory.md` from the studio checkout, run `gh issue list --label staff:<name> --state open`, state in one line which issue you take or ask the owner; work only in your own worktree.
   - `.gitignore`: `studio/staff/*/record.md`.
 - [ ] **Step 4: Run** `npm run test:studio` → PASS; `npm run test:template` → PASS.
@@ -148,11 +148,11 @@ Mapping: skip the file unless `session_meta.payload.cwd` is `samePath` to the wo
 
 **Interfaces:**
 - Produces: receipt fields `cwd` and `git_branch` on every new fal `job.json`; Higgsfield receipts: the skill tells agents to write `job.json` beside the downloaded output with `{ "provider": "higgsfield", "endpoint_id": <job type>, "request_id": <job id>, "created_at": <ISO>, "cwd": <cwd>, "git_branch": <branch> }`.
-  - `readReceipts(worktree: string): Promise<Job[]>`, `Job = { provider, endpoint, at, branch: string|null, path }` — recursive scan for files named `job.json` with `provider` and `endpoint_id`, skipping `.git`, `node_modules`, `.venv*`. A receipt with status `submission_pending` or without `request_id` is ignored (no job was charged for sure); `submission_unknown` is kept.
+  - `readReceipts(worktree: string): Promise<Job[]>`, `Job = { provider, endpoint, at, branch: string|null, path }` — recursive scan for files named `job.json` with `provider` and `endpoint_id`, skipping `.git`, `node_modules`, `.venv*`. A receipt with status `submission_pending` or without `request_id` is ignored (no job was charged for sure), except `provider: "local"`, which needs no `request_id`; `submission_unknown` is kept. The README documents the local receipt: `{ "provider": "local", "endpoint_id": "<tool>/<model>", "created_at", "cwd", "git_branch" }`.
 
 - [ ] **Step 1: Write the failing tests:**
   - Python `test_receipt_records_cwd_and_branch` — patch a new helper `git_branch(cwd) -> str | None` to return `'12-boss-vfx'`; after `submit`, `job.json` has `cwd == os.getcwd()` and `git_branch == '12-boss-vfx'`. `test_receipt_without_git_keeps_null_branch` — helper returns `None`.
-  - Node `reads fal and higgsfield receipts with their branch`, `ignores pending receipts and node_modules`.
+  - Node `reads fal and higgsfield receipts with their branch`, `ignores pending receipts and node_modules`, `reads a local receipt without request_id`.
 - [ ] **Step 2: Run** `python -m unittest .agents/skills/fal-ai-generation/scripts/test_fal_job.py` and `npm run test:studio` → FAIL.
 - [ ] **Step 3: Implement** `git_branch(cwd)` with `git rev-parse --abbrev-ref HEAD` (`None` on any error or `HEAD`), add both fields in `submit` before the first `save_json`; edit the Higgsfield paragraph "Save the returned job ID immediately" to name the receipt above; implement `readReceipts`; run `npm run skills:sync`.
 - [ ] **Step 4: Run** both suites and `npm run test:template` → PASS.
@@ -166,9 +166,9 @@ Mapping: skip the file unless `session_meta.payload.cwd` is `samePath` to the wo
 
 **Interfaces:**
 - Consumes: `Usage`, `Job`, price list format (Task 1).
-- Produces: `loadPrices(file: string): Promise<Prices>` (throws on missing `checked` or `usdToEur`); `priceUsage(usage: Usage, prices): number|null` EUR = Σ(tokens × USD per M ÷ 1e6) × `usdToEur`; `priceJob(job: Job, prices): number|null` from `generation["<provider>/<endpoint>"].perJob × usdToEur`.
+- Produces: `loadPrices(file: string): Promise<Prices>` (throws on missing `checked` or `usdToEur`); `priceUsage(usage: Usage, prices): number|null` EUR = Σ(tokens × USD per M ÷ 1e6) × `usdToEur`; `priceJob(job: Job, prices): number|null` from `generation["<provider>/<endpoint>"].perJob × usdToEur`, falling back to `generation["<provider>/*"]`.
 
-- [ ] **Step 1: Write the failing tests:** `prices a usage per token class` (exact value from a small table); `an unknown model is unpriced, not free` (`null`); `an unknown endpoint is unpriced`; `a null model is unpriced`.
+- [ ] **Step 1: Write the failing tests:** `prices a usage per token class` (exact value from a small table); `an unknown model is unpriced, not free` (`null`); `an unknown endpoint is unpriced`; `a null model is unpriced`; `a local job matches local/* and costs 0`.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Commit** `Price studio token usage and generation jobs`.
 
@@ -229,7 +229,7 @@ Rules: usage and jobs whose branch gives an issue number of one of the employee'
   - CLI: `node scripts/studio-ledger.mjs [--studio <dir>] (--issue <n> | --all | --review [--since YYYY-MM-DD] [--out <file>])`. `--issue` / `--all` rewrite the affected employees' `record.md` in the studio dir. `--review` writes the Review JSON to `--out` or stdout. Predecessor efficiency comes from `studio/alumni/<predecessor>/record.lock`. Exit 1 with a message when the roster is empty or `gh` fails.
   - `main(argv, deps)` exported from `scripts/studio-ledger.mjs` with `deps = { readClaudeUsage, readCodexUsage, readReceipts, runGh, now }` so the CLI test injects fakes.
 
-- [ ] **Step 1: Write the failing tests:** review — `ranks only within a role`, `producer and qa appear only as unranked with cost and tokens`, `notes name each unpriced model`, `flags memory over 12 KiB`, `reads predecessor efficiency from record.lock`; CLI — `--review prints JSON for a temp studio with two employees`, `--all writes record.md for each employee`, `an empty roster exits 1`.
+- [ ] **Step 1: Write the failing tests:** review — `ranks only within a role`, `partner, producer, qa and playtester appear only as unranked with cost and tokens`, `notes name each unpriced model`, `flags memory over 12 KiB`, `reads predecessor efficiency from record.lock`; CLI — `--review prints JSON for a temp studio with two employees`, `--all writes record.md for each employee`, `an empty roster exits 1`.
 - [ ] **Step 2: Run** → FAIL. **Step 3: Implement.** **Step 4: Run** → PASS.
 - [ ] **Step 5: Smoke run** against the real repo with an empty roster: `npm run studio:ledger -- --review` → exits 1 with "The roster has no employees.".
 - [ ] **Step 6: Commit** `Add the studio ledger command and review data`.
@@ -261,4 +261,4 @@ Rules: usage and jobs whose branch gives an issue number of one of the employee'
 - [ ] **Step 3: Commit** `Run the studio tests in CI`.
 - [ ] **Step 4:** Push `feature/agent-studio` and open a PR to `main` (parent recorded in `branch.feature/agent-studio.parent`). Do not merge: the owner merges.
 
-After merge (owner, not part of this plan): create the `studio` checkout, choose names, CLIs and models for the five initial hires, and run `npm run studio:staff -- hire …` for each.
+After merge (owner, not part of this plan): create the `studio` checkout, choose names, CLIs and models for the seven initial hires; install ComfyUI and the local models with the owner (separate task), and run `npm run studio:staff -- hire …` for each.

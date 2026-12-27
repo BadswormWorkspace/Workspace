@@ -47,7 +47,8 @@ generations compare, with token counts always visible.
 - No automatic firing. The script measures; the owner decides.
 - No token estimation for CLIs without usage telemetry (Kimi, shell): their
   cost stays `unknown`.
-- No ranking of the producer or QA (owner's decision).
+- No ranking of the partner, producer, QA or playtester (owner's decision).
+- The partner does not launch or direct other sessions; it proposes, the owner decides.
 
 ## Anti-goals
 
@@ -106,11 +107,13 @@ The first hires, one per role. The owner may rename them at hire time.
 
 | Role | Responsibility | Main skills |
 |---|---|---|
+| Partner | The owner's counterpart at the head of the studio. With the owner, decides what to create next and, for a project in progress, which direction it takes: vision, priorities, what to cut. Writes proposals; the owner approves. Approved direction goes to `projects/<game>/direction.md` and `context/goals.md`; the producer turns it into issues. Remembers the owner's taste and past decisions. Writes no code or assets. | `plan`, `workspace-authoring` |
 | Producer | Keeps the issue board ordered, assigns sizes and owners, writes handoffs between employees, runs the periodic review. Does not write game code. | `plan`, `feature-handoff`, `workspace-authoring` |
 | Game designer | Owns `projects/<game>/README.md` specs, mechanics, balance and milestone definitions. | `game-level-design`, `plan` |
 | Gameplay programmer | Godot 4.8 / GDScript implementation and tests. | `game-animation-integration`, engine work |
 | Artist / tech artist | Concepts, images, materials, VFX, UI assets. | `image-reference-workflow`, `materials-to-game`, `game-vfx-workflow`, `game-ui-workflow`, `3d-production-routing` |
 | QA | Verifies work in the real game before the owner sees it; approves or sends back. | `gameplay-visual-review` |
+| Playtester | Plays real builds and judges whether the game is fun: pacing, readability, difficulty, controls feel, boring stretches. Files each finding as an issue with evidence (captures, clips, timestamps); the producer sizes and routes it. Learns the owner's taste in its memory. Does not fix what it reports. | `gameplay-visual-review`, `video-watch` |
 
 New roles are added by writing a template in `studio/roles/` when a role
 becomes a bottleneck.
@@ -198,8 +201,8 @@ shown for every employee.
   unattributed cost ÷ accepted points. Lower is better. Rejected work therefore
   costs and earns nothing.
 
-**Ranked and unranked roles.** *Owner's decision:* the **producer and QA are
-not ranked** and get no efficiency figure. Their sessions are measured the
+**Ranked and unranked roles.** *Owner's decision:* the **partner, producer,
+QA and playtester are not ranked** and get no efficiency figure. Their sessions are measured the
 same way, and the review card shows their tokens (by class) and estimated cost
 for the period, so the owner knows what they cost. QA's tokens stay with QA,
 even when it checks out another employee's issue branch: attribution follows
@@ -219,6 +222,15 @@ each usage record:
 - OpenCode, Antigravity: their stored usage where available.
 - Kimi, shell: `unknown`. An issue with any unknown session shows its cost as
   a lower bound, marked as such.
+
+**Local generation first.** *Owner's request, 2026-12-27:* the artist prefers
+free local models on the owner's GPU (RTX 4070, 12 GB): FLUX.1 schnell or
+FLUX.2 klein for images, TripoSG for image-to-3D shape (Hunyuan3D's licence
+excludes the EU), Wan 2.2 TI2V-5B for video, run through ComfyUI. fal and
+Higgsfield are used when local quality is not enough. Local jobs also write a
+receipt, with `provider: "local"`, priced 0 in the price list, so the
+artist's cost is exact rather than a lower bound. Installing the local models
+is a separate task, done with the owner.
 
 **Generation sources.** Paid jobs (fal, Higgsfield and any provider the
 production skills use) are read from the local job receipts those skills
@@ -274,7 +286,7 @@ command and builds a Workspace card (`workspace-authoring` skill) with:
 - comparison within the role only: against the role's median and against the
   employee's predecessor, if any;
 - the worst issues by cost per point, with links;
-- for the producer and QA: tokens by class and estimated cost for the period,
+- for the unranked roles (partner, producer, QA, playtester): tokens by class and estimated cost for the period,
   no ranking;
 - the sizes the producer set in the period;
 - data quality notes: unknown CLIs, unpriced models or jobs, lower bounds, the
