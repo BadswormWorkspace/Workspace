@@ -877,9 +877,21 @@ seat probe: largest 0.312 m proud of a seat
 
 ## Step 3: the Godot import
 
+The import ran twice, from `projects/scrap-arena/game`, and both logs follow
+whole, each ending with an empty line. Each is Godot's console output with
+only its colour codes and carriage returns taken out; the editor's progress
+lines are in Italian. "Fix round 1" at the end shows how that was checked,
+and that the glbs each import read are the committed ones.
+
+**The first import** ran after the first full build of the final legs, and
+imported all seven glbs. The six leg glbs it read are byte-identical to the
+committed ones. The torso's glb changed after it, with the back pack, and
+the second import read that one.
+
 ```text
 > godot --headless --path . --editor --quit
 Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
 [   0% ] first_scan_filesystem | Started Inizializzazione del progetto (5 steps)
 [   0% ] first_scan_filesystem | Scansione della struttura dei file...
 [  16% ] first_scan_filesystem | Caricamento dei nomi delle classi globali…
@@ -888,6 +900,13 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 [  66% ] first_scan_filesystem | Inizializzazione delle estensioni...
 [  83% ] first_scan_filesystem | Avvio della scansione dei file...
 [ DONE ] first_scan_filesystem
+
+[   0% ] update_scripts_classes | Started Registrazione delle classi globali… (3 steps)
+[   0% ] update_scripts_classes | EnemyRobot
+[  25% ] update_scripts_classes | Building
+[  50% ] update_scripts_classes | FallingPiece
+[ DONE ] update_scripts_classes
+
 [   0% ] _update_scan_actions | Started Scansione delle azioni... (7 steps)
 [   0% ] _update_scan_actions | m04_foot_l.glb
 [  12% ] _update_scan_actions | m04_foot_r.glb
@@ -897,42 +916,100 @@ Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
 [  62% ] _update_scan_actions | m04_thigh_r.glb
 [  75% ] _update_scan_actions | m04_torso.glb
 [ DONE ] _update_scan_actions
-[   0% ] reimport | Started Reimportando i contenuti (1 steps)
+
+[   0% ] reimport | Started Reimportando i contenuti (7 steps)
 [   0% ] reimport | Preparazione dei file da reimportare...
+[  12% ] reimport | Preparazione dei file da reimportare...
+[  25% ] reimport | Preparazione dei file da reimportare...
+[  37% ] reimport | Preparazione dei file da reimportare...
+[  50% ] reimport | Preparazione dei file da reimportare...
+[  62% ] reimport | Preparazione dei file da reimportare...
+[  75% ] reimport | Preparazione dei file da reimportare...
 [   0% ] reimport | Esecuzione delle operazioni di pre-reimportazione...
-[   0% ] preload_reimporting_scene | Started Preparando le scene da ricaricare (1 steps)
-[   0% ] preload_reimporting_scene | Analisi della scena [vuoto]
-[  50% ] preload_reimporting_scene | Preparazione completata.
-[ DONE ] preload_reimporting_scene
-[   0% ] reimport | m04_torso.glb
+[   0% ] reimport | m04_foot_l.glb
 [   0% ] import | Started Importazione della scena (104 steps)
 [   0% ] import | Importazione della scena...
 [   1% ] import | Eseguendo lo script personalizzato...
 [  99% ] import | Salvataggio...
 [ DONE ] import
-[  50% ] reimport | Finalizzazione dell'importazione delle risorse...
+
+[  12% ] reimport | m04_foot_r.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  25% ] reimport | m04_shin_l.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  37% ] reimport | m04_shin_r.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  50% ] reimport | m04_thigh_l.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  62% ] reimport | m04_thigh_r.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  75% ] reimport | m04_torso.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  87% ] reimport | Finalizzazione dell'importazione delle risorse...
 [ DONE ] reimport
-[   0% ] reimport | Started Reimportando i contenuti (1 steps)
+
+[   0% ] reimport | Started Reimportando i contenuti (7 steps)
 [   0% ] reimport | Esecuzione delle operazioni di post-reimportazione...
 [ DONE ] reimport
+
 [   0% ] loading_editor_layout | Started Caricamento dell'editor (5 steps)
 [   0% ] loading_editor_layout | Caricamento della disposizione dell'editor...
 [  16% ] loading_editor_layout | Caricamento dei pannelli…
 [ DONE ] loading_editor_layout
+
 ```
 
-Exit code 0. The log has 48 lines (the editor's progress in Italian, colour
-codes stripped). No line has `error` or `warning` in any case:
-`grep -c -i "error\|warning"` gives 0.
+Exit code 0. The log has 97 lines. No line has `error` or `warning` in any
+case: `grep -c -i "error\|warning"` gives 0.
 
-This import ran after the last change, to the back pack, and re-imported the
-torso's glb, the only one that changed. The six leg glbs are byte-identical
-to the ones the first import read. That first import ran after the first
-full build of the final legs and imported all seven glbs, with exit code 0;
-its log, 97 lines, also has no line with `error` or `warning`. Its lines for
-each glb:
+**The second import** ran after the last change, to the back pack. It
+re-imported the torso's glb, the only one that changed. All seven glbs it
+found are the committed ones.
 
 ```text
+> godot --headless --path . --editor --quit
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
+[   0% ] first_scan_filesystem | Started Inizializzazione del progetto (5 steps)
+[   0% ] first_scan_filesystem | Scansione della struttura dei file...
+[  16% ] first_scan_filesystem | Caricamento dei nomi delle classi globali…
+[  33% ] first_scan_filesystem | Verifica dei GDExtension...
+[  50% ] first_scan_filesystem | Creazione degli script autoload...
+[  66% ] first_scan_filesystem | Inizializzazione delle estensioni...
+[  83% ] first_scan_filesystem | Avvio della scansione dei file...
+[ DONE ] first_scan_filesystem
+
+[   0% ] _update_scan_actions | Started Scansione delle azioni... (7 steps)
 [   0% ] _update_scan_actions | m04_foot_l.glb
 [  12% ] _update_scan_actions | m04_foot_r.glb
 [  25% ] _update_scan_actions | m04_shin_l.glb
@@ -940,14 +1017,39 @@ each glb:
 [  50% ] _update_scan_actions | m04_thigh_l.glb
 [  62% ] _update_scan_actions | m04_thigh_r.glb
 [  75% ] _update_scan_actions | m04_torso.glb
-[   0% ] reimport | m04_foot_l.glb
-[  12% ] reimport | m04_foot_r.glb
-[  25% ] reimport | m04_shin_l.glb
-[  37% ] reimport | m04_shin_r.glb
-[  50% ] reimport | m04_thigh_l.glb
-[  62% ] reimport | m04_thigh_r.glb
-[  75% ] reimport | m04_torso.glb
+[ DONE ] _update_scan_actions
+
+[   0% ] reimport | Started Reimportando i contenuti (1 steps)
+[   0% ] reimport | Preparazione dei file da reimportare...
+[   0% ] reimport | Esecuzione delle operazioni di pre-reimportazione...
+[   0% ] preload_reimporting_scene | Started Preparando le scene da ricaricare (1 steps)
+[   0% ] preload_reimporting_scene | Analisi della scena [vuoto]
+[  50% ] preload_reimporting_scene | Preparazione completata.
+[ DONE ] preload_reimporting_scene
+
+[   0% ] reimport | m04_torso.glb
+[   0% ] import | Started Importazione della scena (104 steps)
+[   0% ] import | Importazione della scena...
+[   1% ] import | Eseguendo lo script personalizzato...
+[  99% ] import | Salvataggio...
+[ DONE ] import
+
+[  50% ] reimport | Finalizzazione dell'importazione delle risorse...
+[ DONE ] reimport
+
+[   0% ] reimport | Started Reimportando i contenuti (1 steps)
+[   0% ] reimport | Esecuzione delle operazioni di post-reimportazione...
+[ DONE ] reimport
+
+[   0% ] loading_editor_layout | Started Caricamento dell'editor (5 steps)
+[   0% ] loading_editor_layout | Caricamento della disposizione dell'editor...
+[  16% ] loading_editor_layout | Caricamento dei pannelli…
+[ DONE ] loading_editor_layout
+
 ```
+
+Exit code 0. The log has 48 lines. No line has `error` or `warning` in any
+case: `grep -c -i "error\|warning"` gives 0.
 
 The import wrote the seven `.import` files. The `[params]` section of each is
 identical to that of `data/models/vehicle/vehicle_cabin.glb.import`, so they
@@ -1215,3 +1317,116 @@ rendered <scratch>\m04\r07-preview\r07-front.png
   differ by a few per piece.
 - **The look** is the agent's reading of the brief and the reference. The
   owner has not seen M04.
+
+## Fix round 1
+
+The review found two gaps in this record.
+- **The import log:** decision 9 asks for a raw Godot import log for every
+  glb. Step 3 showed the second import's log, which covers only the torso,
+  and 14 lines of the first import's 97, which covers the six leg glbs.
+- **The .blend:** `m04.blend` is zstd-compressed, so a grep of the file itself
+  cannot show that it holds no personal data.
+
+What changed:
+- Step 3 now holds both import logs whole. No Godot or Blender process ran in
+  this round, and no model file changed.
+- This section shows that the logs are the raw console output, that the glbs
+  each import read are the committed ones, and the .blend's scan.
+
+### The import logs
+
+Commands run from `projects/scrap-arena/game`. `import1.log` and
+`import2.log` are the console output as written: colour codes and CRLF line
+ends.
+- `import1.clean.log` and `import2.clean.log` are the copies Step 3 shows.
+- `glbs-imported.sha1` holds the glbs' hashes, taken just before the first
+  import ran. `glbs-imported2.sha1` holds them taken just after the second.
+  No build ran between either hash and its import.
+
+```text
+> sed 's/\x1b\[[0-9;]*m//g; s/\r$//' <scratch>/m04/import1.log | diff - <scratch>/m04/import1.clean.log && echo same
+same
+> sed 's/\x1b\[[0-9;]*m//g; s/\r$//' <scratch>/m04/import2.log | diff - <scratch>/m04/import2.clean.log && echo same
+same
+> grep -c -i "error\|warning" <scratch>/m04/import1.log
+0
+> grep -c -i "error\|warning" <scratch>/m04/import2.log
+0
+> sha1sum -c <scratch>/m04/glbs-imported.sha1
+data/models/m04/m04_foot_l.glb: OK
+data/models/m04/m04_foot_r.glb: OK
+data/models/m04/m04_shin_l.glb: OK
+data/models/m04/m04_shin_r.glb: OK
+data/models/m04/m04_thigh_l.glb: OK
+data/models/m04/m04_thigh_r.glb: OK
+data/models/m04/m04_torso.glb: FAILED
+sha1sum: WARNING: 1 computed checksum did NOT match
+> cd .. && sha1sum -c <scratch>/m04/glbs-imported2.sha1
+game/data/models/m04/m04_foot_l.glb: OK
+game/data/models/m04/m04_foot_r.glb: OK
+game/data/models/m04/m04_shin_l.glb: OK
+game/data/models/m04/m04_shin_r.glb: OK
+game/data/models/m04/m04_thigh_l.glb: OK
+game/data/models/m04/m04_thigh_r.glb: OK
+game/data/models/m04/m04_torso.glb: OK
+> git -C .. diff --quiet HEAD -- game/data/models/m04 && echo "models/m04 is the committed folder"
+models/m04 is the committed folder
+```
+
+- Both pasted logs are the raw output with only colour codes and carriage
+  returns removed.
+- Neither raw log has a line with `error` or `warning`.
+- The six leg glbs the first import read are the committed ones. The torso's
+  differs, because it changed with the back pack after that import.
+- All seven glbs the second import found are the committed ones.
+
+So each committed glb has a clean import whose whole log is in Step 3: the
+legs in the first and the torso in the second.
+
+### The .blend's contents
+
+Commands run from `projects/scrap-arena`, with Blender's bundled Python,
+which has `zstandard`. `<scratch>/m04/unzstd_blend.py` reads the file,
+decompresses it and writes the result.
+
+The search covers four strings and email addresses:
+- the account folder's name, `U[t]ente`;
+- `A[p]pData`;
+- `C:` followed by `/Users`, and `C:` followed by `\Users`.
+
+Each string is written with one character in brackets, so the pattern matches
+the string, but this record does not contain it, and the same search over
+the record finds nothing. The `printf` line checks that the two path
+patterns match both slashes. The last command is a positive control: the
+same grep does see names inside the decompressed file.
+
+```text
+> git diff --quiet HEAD -- art/m04/m04.blend && echo "m04.blend is the committed file"
+m04.blend is the committed file
+> python -I <scratch>/m04/unzstd_blend.py art/m04/m04.blend <scratch>/m04/m04.blend.raw
+art/m04/m04.blend: 189726 bytes, starts 28b52ffd
+decompressed: 1748322 bytes, starts b'BLENDER17-01'
+> LC_ALL=C grep -a -c -E 'U[t]ente' <scratch>/m04/m04.blend.raw
+0
+> LC_ALL=C grep -a -c -E 'A[p]pData' <scratch>/m04/m04.blend.raw
+0
+> LC_ALL=C grep -a -c -E 'C:[/]Users' <scratch>/m04/m04.blend.raw
+0
+> LC_ALL=C grep -a -c -E 'C:[\]Users' <scratch>/m04/m04.blend.raw
+0
+> LC_ALL=C grep -a -c -E '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' <scratch>/m04/m04.blend.raw
+0
+> LC_ALL=C grep -a -c -i -E 'u[t]ente|a[p]pdata|users[/\]' <scratch>/m04/m04.blend.raw
+0
+> printf 'C:%sUsers\n' / '\' | LC_ALL=C grep -c -E 'C:[/]Users|C:[\]Users'
+2
+> LC_ALL=C grep -a -o -E 'm04_torso|hip_plates' <scratch>/m04/m04.blend.raw | sort | uniq -c
+      2 hip_plates
+    211 m04_torso
+```
+
+- The file starts with zstd's magic, `28b52ffd`. The decompressed file starts
+  with Blender's header, `BLENDER17-01`.
+- No pattern is found, case-sensitive or case-blind, and no email address.
+- Nothing needed fixing.
+
