@@ -395,7 +395,7 @@ test('setStatus changes the status of one entry and the date of the card', () =>
   withTempDir(async dir => {
     const board = await makeBoard(dir, { items: [entry(1, 'review'), entry(2, 'review')] });
 
-    assert.deepEqual(await setStatus({ root: board.root, studioDir: board.studioDir, id: '20261201-nora-2', status: 'done', now: NOW }), { id: '20261201-nora-2', status: 'done' });
+    assert.deepEqual(await setStatus({ root: board.root, studioDir: board.studioDir, author: 'nora', id: '20261201-nora-2', status: 'done', now: NOW }), { id: '20261201-nora-2', status: 'done' });
 
     assert.deepEqual((await readCard(board)).items.map(item => item.status), ['review', 'done']);
     assert.equal(JSON.parse(await readFile(board.registryFile, 'utf8')).entities[1].updated, TODAY);
@@ -406,7 +406,7 @@ test('setStatus rejects an unknown status', () =>
     const board = await makeBoard(dir, { items: [entry(1)] });
     const before = await readFile(board.cardFile, 'utf8');
 
-    await assert.rejects(setStatus({ root: board.root, studioDir: board.studioDir, id: '20261201-nora-1', status: 'blocked' }), /Unknown status/);
+    await assert.rejects(setStatus({ root: board.root, studioDir: board.studioDir, author: 'nora', id: '20261201-nora-1', status: 'blocked' }), /Unknown status/);
     await assert.rejects(setStatus({ root: board.root, id: '20261201-nora-1', status: undefined }), /Unknown status/);
 
     assert.equal(await readFile(board.cardFile, 'utf8'), before);
@@ -417,9 +417,48 @@ test('setStatus rejects an entry that is not on the card', () =>
     const board = await makeBoard(dir, { items: [entry(1)] });
     const registryBefore = await readFile(board.registryFile, 'utf8');
 
-    await assert.rejects(setStatus({ root: board.root, studioDir: board.studioDir, id: '20261201-nora-9', status: 'done' }), /No board entry 20261201-nora-9/);
+    await assert.rejects(setStatus({ root: board.root, studioDir: board.studioDir, author: 'nora', id: '20261201-nora-9', status: 'done' }), /No board entry 20261201-nora-9/);
 
     assert.equal(await readFile(board.registryFile, 'utf8'), registryBefore);
+  }));
+
+test('setStatus refuses anyone but the author of the post, and the owner\'s entries', () =>
+  withTempDir(async dir => {
+    const items = [
+      entry(1), // [nora], 20261201-nora-1
+      { ...entry(2), title: '[marco] Post 2' }, // an ID that is nora's with another author's title
+      { ...entry(3), id: '20261201-marco-3' }, // nora's title with another author's ID
+      { id: 'owner-note', title: 'Owner note', body: 'Approved.', status: 'review' }, // made in the app
+      { ...entry(5), id: '20261201-nora-5-x', title: '[nora] Post 5' }, // not `<date>-<author>-<n>`
+      { ...entry(6), id: 'nora-6' },
+      { id: '20261201-night-shift-1', title: '[night-shift] Night report', body: 'x', status: 'review' },
+    ];
+    const board = await makeBoard(dir, { items, employees: ['nora', 'marco'] });
+    const before = await readFile(board.cardFile, 'utf8');
+    const registryBefore = await readFile(board.registryFile, 'utf8');
+    const as = (author, id) => setStatus({ root: board.root, studioDir: board.studioDir, author, id, status: 'done', now: NOW });
+
+    await assert.rejects(as('marco', '20261201-nora-1'), /only of your own posts/, 'another employee');
+    await assert.rejects(as('night-shift', '20261201-nora-1'), /only of your own posts/, 'the night shift');
+    await assert.rejects(as('nora', '20261201-nora-2'), /only of your own posts/, 'the ID is hers, the title is not');
+    await assert.rejects(as('marco', '20261201-nora-2'), /only of your own posts/, 'the title is his, the ID is not');
+    await assert.rejects(as('nora', '20261201-marco-3'), /only of your own posts/, 'the title is hers, the ID is not');
+    await assert.rejects(as('marco', '20261201-marco-3'), /only of your own posts/, 'the ID is his, the title is not');
+    await assert.rejects(as('nora', 'owner-note'), /only of your own posts/, 'an entry the owner made');
+    await assert.rejects(as('nora', '20261201-nora-5-x'), /only of your own posts/);
+    await assert.rejects(as('nora', 'nora-6'), /only of your own posts/);
+    await assert.rejects(as('nora', '20261201-night-shift-1'), /only of your own posts/);
+    for (const author of ['owner', 'mallory', undefined]) {
+      await assert.rejects(as(author, 'owner-note'), /not on the roster/, String(author));
+    }
+    await assert.rejects(setStatus({ root: board.root, author: 'nora', id: '20261201-nora-1', status: 'done' }), /setStatus needs studioDir/);
+
+    assert.equal(await readFile(board.cardFile, 'utf8'), before);
+    assert.equal(await readFile(board.registryFile, 'utf8'), registryBefore);
+
+    await as('nora', '20261201-nora-1');
+    assert.equal((await readCard(board)).items[0].status, 'done');
+    assert.equal((await as('night-shift', '20261201-night-shift-1')).status, 'done');
   }));
 
 test('list returns the entries, all or of one status', () =>
@@ -492,7 +531,7 @@ test('the commands refuse a mistake in the command line and print the usage', ()
   withTempDir(async dir => {
     const board = await makeBoard(dir);
 
-    for (const argv of [[], ['wave'], ['post', '--as', 'nora', '--title', 'x'], ['post', '--title', 'x', '--body', 'y'], ['post', '--as', 'nora', '--title', 'x', '--body', 'y', '--to', 'done'], ['status', '--id', 'a'], ['status', '--to', 'done'], ['list', 'extra'], ['list', '--id', 'a'], ['post', '--as', 'nora', '--title', '-x', '--body', 'y']]) {
+    for (const argv of [[], ['wave'], ['post', '--as', 'nora', '--title', 'x'], ['post', '--title', 'x', '--body', 'y'], ['post', '--as', 'nora', '--title', 'x', '--body', 'y', '--to', 'done'], ['status', '--id', 'a', '--to', 'done'], ['status', '--as', 'nora', '--id', 'a'], ['status', '--as', 'nora', '--to', 'done'], ['list', 'extra'], ['list', '--id', 'a'], ['post', '--as', 'nora', '--title', '-x', '--body', 'y']]) {
       const result = await cli(board, argv);
       assert.equal(result.code, 1, JSON.stringify(argv));
       assert.equal(result.stdout, '');
@@ -658,30 +697,53 @@ test('with the studio in its own worktree, only that worktree is the night shift
     assert.equal((await as('nora', path.join(dir, '.claude', 'worktrees', 'nora'))).code, 0);
   }));
 
-test('only post checks who is posting: status and list work from anywhere', () =>
+test('list does not check where it runs', () =>
   withTempDir(async dir => {
     const board = await makeBoard(dir, { items: [entry(1)] });
 
-    const moved = await cli(board, ['status', '--id', '20261201-nora-1', '--to', 'done'], { cwd: path.dirname(dir) });
-    const listed = await cli(board, ['list', '--status', 'done'], { cwd: path.dirname(dir) });
+    const listed = await cli(board, ['list'], { cwd: path.dirname(dir) });
 
-    assert.equal(moved.code, 0, moved.stderr);
     assert.equal(listed.code, 0, listed.stderr);
+    assert.match(listed.stdout, /20261201-nora-1/);
   }));
 
-test('the status command moves an entry and says so', () =>
+test('the status command moves the author\'s own post and says so', () =>
   withTempDir(async dir => {
     const board = await makeBoard(dir, { items: [entry(1)] });
 
-    const result = await cli(board, ['status', '--id', '20261201-nora-1', '--to', 'in-progress']);
+    const result = await cli(board, ['status', '--as', 'nora', '--id', '20261201-nora-1', '--to', 'in-progress']);
 
     assert.equal(result.code, 0, result.stderr);
     assert.equal(result.stdout, '20261201-nora-1 is now in-progress\n');
     assert.equal((await readCard(board)).items[0].status, 'in-progress');
 
-    const refused = await cli(board, ['status', '--id', '20261201-nora-1', '--to', 'blocked']);
+    const refused = await cli(board, ['status', '--as', 'nora', '--id', '20261201-nora-1', '--to', 'blocked']);
     assert.equal(refused.code, 1);
     assert.match(refused.stderr, /Unknown status/);
+  }));
+
+test('the status command refuses another author, the owner and a session outside the author\'s worktree', () =>
+  withTempDir(async dir => {
+    const board = await makeBoard(dir, { items: [entry(1), { id: 'owner-note', title: 'Owner note', status: 'review' }], employees: ['nora', 'marco'] });
+    const before = await readFile(board.cardFile, 'utf8');
+    const status = (as, id, cwd) => cli(board, ['status', '--as', as, '--id', id, '--to', 'done'], { cwd });
+
+    const other = await status('marco', '20261201-nora-1');
+    assert.equal(other.code, 1);
+    assert.equal(other.stderr, 'You can change the status only of your own posts.\n');
+    assert.match((await status('marco', 'owner-note')).stderr, /only of your own posts/);
+
+    const owner = await status('owner', 'owner-note', dir);
+    assert.equal(owner.code, 1);
+    assert.match(owner.stderr, /not on the roster/);
+
+    const elsewhere = await status('nora', '20261201-nora-1', path.join(dir, '.claude', 'worktrees', 'marco'));
+    assert.equal(elsewhere.code, 1);
+    assert.equal(elsewhere.stderr, 'You can post only as yourself.\n');
+    assert.equal((await status('nora', '20261201-nora-1', path.dirname(dir))).code, 1);
+
+    assert.equal(await readFile(board.cardFile, 'utf8'), before);
+    assert.equal((await status('nora', '20261201-nora-1', path.join(dir, '.claude', 'worktrees', 'nora', 'jobs'))).code, 0);
   }));
 
 test('the list command shows the open posts in full and hides the done ones', () =>

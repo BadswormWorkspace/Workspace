@@ -230,6 +230,12 @@ function checkText({ author, title, body }) {
   return { title: `${prefix}${oneLine}`, body: text };
 }
 
+/** Whether `entry` is a post of `author`: its ID is `<YYYYMMDD>-<author>-<n>` and its title starts with `[<author>] `. */
+function isAuthorsEntry(entry, author) {
+  return typeof entry.id === 'string' && new RegExp(`^\\d{8}-${author}-\\d+$`).test(entry.id)
+    && typeof entry.title === 'string' && entry.title.startsWith(`[${author}] `);
+}
+
 /** The number for the next ID of `author` on `stamp`: one more than the highest one used, in `ids` (card and archive). */
 function nextNumber(ids, stamp, author) {
   const prefix = `${stamp}-${author}-`;
@@ -333,15 +339,24 @@ export async function post({ root, studioDir, config, author, title, body, statu
   return { id };
 }
 
-/** Give the entry `id` a new `status`, and return `{ id, status }`. Fails, writing nothing, for an unknown status or entry. */
-export async function setStatus({ root, studioDir, config, id, status, now = new Date() }) {
+/**
+ * Give the entry `id` a new `status`, and return `{ id, status }`. Only the author of a post may do it: `author` must be on
+ * the roster or `night-shift`, and the entry's ID (`<YYYYMMDD>-<author>-<n>`) and its title prefix (`[<author>] `) must
+ * both be that author's. The owner's entries, made in the app, carry neither, and the owner changes their status in the
+ * app. Fails, writing nothing, for an unknown status, an entry that is not there and an entry that is not the author's.
+ * Like `post`, the CLI also checks where the command runs (`checkPostingAs`).
+ */
+export async function setStatus({ root, studioDir, config, author, id, status, now = new Date() }) {
   checkStatus(status);
+  if (studioDir === undefined) throw new Error('setStatus needs studioDir, the studio folder that holds the roster.');
   const settings = await settingsFor({ config, studioDir });
+  await checkAuthor(studioDir, author);
   const file = await boardPath(root, settings);
   await rewrite(file, source => {
     const document = parseCard(source, file);
     const entry = Array.isArray(document.items) ? document.items.find(item => item?.id === id) : undefined;
     if (!entry) throw new Error(`No board entry ${id}`);
+    if (!isAuthorsEntry(entry, author)) throw new Error('You can change the status only of your own posts.');
     entry.status = status;
     return serialize(source, validateCard(document));
   });

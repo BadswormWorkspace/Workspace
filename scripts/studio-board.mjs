@@ -6,21 +6,22 @@ import { checkPostingAs, list, post, setStatus } from './studio/board.mjs';
 import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
 
 /**
- * The leadership board commands: `post` adds an entry to the Gallery card "Workspace - Company", `status` moves an entry
- * to another status and `list` prints entries. The leads and the owner talk through the board; measured work stays in
- * GitHub issues. The card lives in the primary checkout's `workspace/`, whichever worktree the command runs in.
+ * The leadership board commands: `post` adds an entry to the Gallery card "Workspace - Company", `status` moves one of the
+ * author's own entries to another status and `list` prints entries. The leads and the owner talk through the board;
+ * measured work stays in GitHub issues. The card lives in the primary checkout's `workspace/`, whichever worktree the
+ * command runs in.
  */
 
 const USAGE = [
   'Usage: node scripts/studio-board.mjs [--studio <dir>] post --as <name> --title "<title>" --body "<Markdown>" [--status idea|in-progress|review|done]',
-  '       node scripts/studio-board.mjs [--studio <dir>] status --id <id> --to idea|in-progress|review|done',
+  '       node scripts/studio-board.mjs [--studio <dir>] status --as <name> --id <id> --to idea|in-progress|review|done',
   '       node scripts/studio-board.mjs [--studio <dir>] list [--status idea|in-progress|review|done]',
   'A value that starts with "-", such as a Markdown list, is written with an equals sign: --body="- first".',
   'list without --status prints the posts that are not done.',
 ].join('\n');
 const OPTIONS = {
   post: { required: ['as', 'title', 'body'], optional: ['status'] },
-  status: { required: ['id', 'to'], optional: [] },
+  status: { required: ['as', 'id', 'to'], optional: [] },
   list: { required: [], optional: ['status'] },
 };
 
@@ -85,7 +86,8 @@ async function run({ studio, command, values }, deps) {
     stdout.write(`posted ${id}\n`);
     if (warning) stderr.write(`${warning}\n`);
   } else if (command === 'status') {
-    const { id, status } = await setStatus({ root, studioDir, id: values.id, status: values.to, now });
+    await checkPostingAs({ root, studioDir, author: values.as, cwd });
+    const { id, status } = await setStatus({ root, studioDir, author: values.as, id: values.id, status: values.to, now });
     stdout.write(`${id} is now ${status}\n`);
   } else {
     const entries = (await list({ root, studioDir, status: values.status })).filter(entry => values.status !== undefined || entry.status !== 'done');
@@ -95,8 +97,9 @@ async function run({ studio, command, values }, deps) {
 
 /**
  * Run the command in `argv` and return the exit code: 0 on success, 1 with the reason on stderr otherwise.
- * `post` refuses `--as <name>` unless the command runs from that employee's own worktree (for `night-shift`: from the
- * studio checkout, outside every employee's worktree), see `checkPostingAs`.
+ * `post` and `status` refuse `--as <name>` unless the command runs from that employee's own worktree (for `night-shift`:
+ * from the studio checkout, outside every employee's worktree), see `checkPostingAs`; `status` also refuses a post that
+ * is not that author's (the owner changes statuses in the app).
  * `deps` replaces what touches the outside world: `now()`, the primary checkout's `root`, the working directory `cwd`
  * and the `stdout` and `stderr` to write to.
  */
