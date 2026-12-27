@@ -18,6 +18,12 @@ fires) store their chain and run under it.
 **Tech Stack:** Godot 4.8 (GDScript, Jolt Physics), Blender 5.3 driven by
 Python scripts.
 
+**Execution:** subagent-driven, chosen by the owner on 2026-12-27. It starts
+only once M2 part 1 is closed (`workspace/2026-12-25_scrap-arena/m2-plan.md`,
+Task 7), from `concept/scrap-arena` as it then stands: the owner chose to
+wait rather than run in parallel with the stage 7 fixes to `building.gd` and
+`falling_piece.gd`.
+
 **Spec:** `docs/scrap-arena/chains-and-materials-design.md`. This plan covers
 its part 1, stages 1 to 4. Part 2 (materials, the multiplier, repair) gets its
 own plan after the owner's play test of the chains (Task 8), because its
