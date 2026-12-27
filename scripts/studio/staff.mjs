@@ -1,11 +1,11 @@
 import { execFile } from 'node:child_process';
-import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { ledgerOf, readersFrom } from '../studio-ledger.mjs';
 import { fetchIssues, fetchPulls } from './github.mjs';
 import { lockRecord, summaryLine } from './ledger.mjs';
-import { samePath } from './paths.mjs';
+import { isInside, samePath } from './paths.mjs';
 import { loadPrices } from './prices.mjs';
 import { EMPLOYEE_NAME, formatRoster, parseRoster, readRole } from './roster.mjs';
 
@@ -69,6 +69,9 @@ function requireName(name) {
   }
 }
 
+/** A name the studio keeps for itself: `.claude/worktrees/studio` is the studio checkout, which no employee may own. */
+const RESERVED_NAMES = new Set(['studio']);
+
 /** The worktree of an employee as the roster stores it: relative to the repository root, with forward slashes. */
 const worktreeOf = name => `.claude/worktrees/${name}`;
 
@@ -97,6 +100,7 @@ not repeat what led to it. Its \`memory.md\` was not passed on.
 export async function hire({ studioDir, root, name, role, cli, model, base, predecessor = null }, deps = {}) {
   const { git = runGit, gh = runGhText, today = localDay, stdout = process.stdout } = deps;
   requireName(name);
+  if (RESERVED_NAMES.has(name)) throw new Error(`${name} is a reserved name: ${worktreeOf(name)} is the studio checkout.`);
   if (predecessor !== null) requireName(predecessor);
   if (typeof base !== 'string' || base.trim() === '' || base.startsWith('-')) throw new Error(`The base must be a branch or commit to start the worktree from, got: ${JSON.stringify(base)}`);
 
@@ -111,6 +115,7 @@ export async function hire({ studioDir, root, name, role, cli, model, base, pred
 
   const desk = path.join(studioDir, 'staff', name);
   const worktree = path.resolve(root, row.worktree);
+  if (await exists(worktree)) throw new Error(`${worktree} already exists: remove or rename that folder, or choose another name.`);
   await gh(['label', 'create', `staff:${name}`, '--force']);
   await git(['-C', root, 'worktree', 'add', '--detach', row.worktree, base]);
   try {
@@ -138,6 +143,25 @@ function preview(lines) {
   return shown.join('\n');
 }
 
+/**
+ * Whether `worktree` is a git worktree of its own: git, asked from inside it, names it as the top of its working tree.
+ * A folder with no `.git` of its own is answered by the repository above it, and `git worktree remove` or a status
+ * run there would concern that repository, not this folder.
+ */
+async function isWorktree(worktree, git) {
+  let top;
+  try {
+    top = (await git(['-C', worktree, 'rev-parse', '--show-toplevel'])).trim();
+  } catch {
+    return false;
+  }
+  if (top === '') return false;
+  if (samePath(top, worktree)) return true;
+  const real = file => realpath(file).catch(() => null); // a link or a short Windows name may spell the same folder differently
+  const [there, here] = await Promise.all([real(top), real(worktree)]);
+  return there !== null && here !== null && samePath(there, here);
+}
+
 /** The lines `git` printed, without blanks. */
 const linesOf = printed => printed.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
 
@@ -154,9 +178,10 @@ async function requireNothingToLose(name, worktree, git, issues) {
   if (current.trim() !== '') found.push(`commits that no remote has, in the current checkout:\n${preview(current)}`);
   if (issues.length > 0) {
     const patterns = issues.map(issue => `refs/heads/${issue.number}-*`);
-    for (const branch of linesOf(await git(['-C', worktree, 'for-each-ref', '--format=%(refname:short)', ...patterns]))) {
-      const commits = await git(['-C', worktree, 'log', branch, '--not', '--remotes', '--oneline']);
-      if (commits.trim() !== '') found.push(`commits that no remote has, on the branch ${branch}:\n${preview(commits)}`);
+    // the full ref names the branch for certain: a file called like it would make `log <branch>` ambiguous
+    for (const ref of linesOf(await git(['-C', worktree, 'for-each-ref', '--format=%(refname)', ...patterns]))) {
+      const commits = await git(['-C', worktree, 'log', ref, '--not', '--remotes', '--oneline']);
+      if (commits.trim() !== '') found.push(`commits that no remote has, on the branch ${ref.replace(/^refs\/heads\//, '')}:\n${preview(commits)}`);
     }
   }
   if (found.length > 0) {
@@ -197,7 +222,8 @@ function dismissal({ employee, reason, day, ledger }) {
  * the ledger, the open issues) is done before anything is changed. Then the desk moves unchanged to `alumni/<name>/`, with
  * `record.lock` (the ledger at that time) and `dismissal.md`, the roster row goes, and last the worktree is removed.
  * Unless `abandon`, uncommitted changes or commits no remote has, in the worktree's checkout or on a branch of the
- * employee's issues, refuse the dismissal.
+ * employee's issues, refuse the dismissal. Nothing lets it remove the studio checkout: it refuses when the studio folder
+ * lies inside the worktree, and it removes a folder only when git itself says that folder is a worktree.
  */
 export async function fire({ studioDir, root, name, reason, abandon = false }, deps = {}) {
   const { git = runGit, gh = runGhText, today = localDay, stdout = process.stdout } = deps;
@@ -216,13 +242,25 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   if (!samePath(worktree, path.resolve(root, worktreeOf(name)))) {
     throw new Error(`The roster gives ${name} the worktree ${employee.worktree}; only ${worktreeOf(name)} is removed with an employee.`);
   }
+  if (isInside(path.resolve(studioDir), worktree)) {
+    throw new Error(`The studio folder ${studioDir} lies inside the worktree ${worktree} of ${name}: dismissing ${name} would remove the studio checkout.`);
+  }
   const roster = formatRoster(employees.filter(candidate => candidate !== employee));
 
   const json = asJson(gh);
   const [pulls, issues, prices] = await Promise.all([fetchPulls(json), fetchIssues(name, json), loadPrices(path.join(studioDir, 'prices.json'))]);
   const present = await exists(worktree);
-  if (!present) stdout.write(`The worktree ${worktree} is already gone: skipping the checks and the removal.\n`);
-  else if (!abandon) await requireNothingToLose(name, worktree, git, issues);
+  let removable = false; // there is a worktree, and git agrees that it is one
+  if (!present) {
+    stdout.write(`The worktree ${worktree} is already gone: skipping the checks and the removal.\n`);
+  } else if (await isWorktree(worktree, git)) {
+    removable = true;
+    if (!abandon) await requireNothingToLose(name, worktree, git, issues);
+  } else if (abandon) {
+    stdout.write(`${worktree} is not a git worktree: skipping the checks and the removal. Remove the folder by hand if it should go.\n`);
+  } else {
+    throw new Error(`Cannot dismiss ${name}: ${worktree} is not a git worktree, so nothing there can be checked or removed.\nLook at the folder, or run again with --abandon to dismiss ${name} and leave it where it is.`);
+  }
   const ledger = await ledgerOf(employee, { studioDir, root, prices, pulls, issues, readers: readersFrom(deps) });
   const open = (await gh(['issue', 'list', '--label', `staff:${name}`, '--state', 'open'])).trim();
 
@@ -233,7 +271,7 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   await writeFile(path.join(alumnus, 'dismissal.md'), dismissal({ employee, reason: why, day: today(), ledger }));
   await writeFile(path.join(studioDir, 'roster.md'), roster);
 
-  if (present) {
+  if (removable) {
     const removal = ['-C', root, 'worktree', 'remove', ...(abandon ? ['--force'] : []), worktree];
     try {
       await git(removal);

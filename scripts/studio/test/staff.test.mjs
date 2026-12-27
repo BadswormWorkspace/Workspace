@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 
@@ -102,11 +102,12 @@ const usage = branch => ({
 
 /**
  * The dependencies of `hire` and `fire`, faked, with a record of every git and gh call.
+ * `toplevel` is what git names as the top of the worktree (an Error: git fails; by default the worktree itself),
  * `status` is what git prints for the uncommitted check, `head` the commits of the worktree's current checkout that no remote has,
  * `branches` maps each local branch to the commits on it that no remote has (empty for a pushed one); `open` is what gh prints
  * for the open issues.
  */
-function fakes({ status = '', head = '', branches = {}, open = '', issues = [], pulls = [], usages = [], ghError = null } = {}) {
+function fakes({ toplevel, status = '', head = '', branches = {}, open = '', issues = [], pulls = [], usages = [], ghError = null } = {}) {
   const calls = { git: [], gh: [] };
   const out = { stdout: '', stderr: '' };
   const deps = {
@@ -116,11 +117,18 @@ function fakes({ status = '', head = '', branches = {}, open = '', issues = [], 
     git: async args => {
       calls.git.push(args);
       const [, , command, first, ...rest] = args; // ['-C', <dir>, <command>, ...]
+      if (command === 'rev-parse') {
+        if (toplevel instanceof Error) throw toplevel;
+        return `${toplevel ?? args[1].replaceAll('\\', '/')}\n`; // git prints forward slashes, also on Windows
+      }
       if (command === 'status') return status;
-      if (command === 'log') return first === 'HEAD' ? head : (branches[first] ?? '');
-      if (command === 'for-each-ref') { // like git: only the branches that match a pattern, `refs/heads/<n>-*`
+      if (command === 'log') {
+        assert.ok(first === 'HEAD' || first.startsWith('refs/heads/'), `a branch is logged by its full ref, not ${first}`);
+        return first === 'HEAD' ? head : (branches[first.slice('refs/heads/'.length)] ?? '');
+      }
+      if (command === 'for-each-ref') { // like git: the full ref of only the branches that match a pattern, `refs/heads/<n>-*`
         const prefixes = rest.filter(arg => arg.startsWith('refs/heads/')).map(arg => arg.slice('refs/heads/'.length, -1));
-        return `${Object.keys(branches).filter(branch => prefixes.some(prefix => branch.startsWith(prefix))).join('\n')}\n`;
+        return `${Object.keys(branches).filter(branch => prefixes.some(prefix => branch.startsWith(prefix))).map(branch => `refs/heads/${branch}`).join('\n')}\n`;
       }
       return '';
     },
@@ -185,6 +193,7 @@ test('hire refuses what cannot be hired and changes nothing', () =>
 
     await assert.rejects(attempt({ name: 'nora' }), /nora.*current employee/i);
     await assert.rejects(attempt({ name: 'stray' }), /stray.*desk/i);
+    await assert.rejects(attempt({ name: 'studio' }), /studio.*reserved/i);
     await assert.rejects(attempt({ name: 'Marco' }), /not a valid employee name/);
     await assert.rejects(attempt({ name: '../marco' }), /not a valid employee name/);
     await assert.rejects(attempt({ role: 'wizard' }), /Unknown role: wizard/);
@@ -196,6 +205,19 @@ test('hire refuses what cannot be hired and changes nothing', () =>
 
     assert.deepEqual(await snapshot(dir), before);
     assert.deepEqual([calls.git, calls.gh], [[], []], 'nothing is created before every check has passed');
+  }));
+
+test('hire refuses a worktree folder that already exists before it creates the label', () =>
+  withTempDir(async dir => {
+    const studio = await makeStudio(dir, { employees: [NORA] });
+    await mkdir(path.join(dir, '.claude', 'worktrees', 'marco'), { recursive: true }); // left behind by something else
+    const { deps, calls } = fakes();
+    const before = await snapshot(dir);
+
+    await assert.rejects(hire({ studioDir: studio, root: dir, ...HIRE }, deps), /already exists/);
+
+    assert.deepEqual([calls.git, calls.gh], [[], []], 'no stray label is left behind');
+    assert.deepEqual(await snapshot(dir), before);
   }));
 
 test('a replacement links the predecessor and gets no memory', () =>
@@ -249,6 +271,8 @@ test('hire removes the worktree again when the desk cannot be written', () =>
 /** A studio with nora (programmer) and kai (artist), with a worktree folder for each. */
 const firingStudio = dir => makeStudio(dir, { employees: [NORA, KAI] });
 const worktreeOf = (dir, name) => path.join(dir, '.claude', 'worktrees', name);
+/** The first thing `fire` asks git of a worktree: whether it is one. */
+const askToplevel = worktree => ['-C', worktree, 'rev-parse', '--show-toplevel'];
 const FIRE = { name: 'nora', reason: 'Broke the door script twice' };
 
 test('fire refuses a dirty worktree unless abandon', () =>
@@ -261,6 +285,7 @@ test('fire refuses a dirty worktree unless abandon', () =>
 
     assert.deepEqual(await snapshot(dir), before);
     assert.deepEqual(dirty.calls.git, [
+      askToplevel(worktreeOf(dir, 'nora')),
       ['-C', worktreeOf(dir, 'nora'), 'status', '--porcelain'],
       ['-C', worktreeOf(dir, 'nora'), 'log', 'HEAD', '--not', '--remotes', '--oneline'],
     ], 'an employee without issues has no branch to look for');
@@ -268,7 +293,7 @@ test('fire refuses a dirty worktree unless abandon', () =>
     const abandoned = fakes({ status: ' M src/door.ts\n' });
     await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, abandoned.deps);
 
-    assert.deepEqual(abandoned.calls.git, [['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]], 'abandon skips the checks and forces the removal');
+    assert.deepEqual(abandoned.calls.git, [askToplevel(worktreeOf(dir, 'nora')), ['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]], 'abandon skips the checks and forces the removal');
     assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'dismissal.md')), true);
   }));
 
@@ -304,11 +329,12 @@ test('fire refuses an unpushed branch of the employee\'s own issue and names it'
 
     const worktree = worktreeOf(dir, 'nora');
     assert.deepEqual(calls.git, [
+      askToplevel(worktree),
       ['-C', worktree, 'status', '--porcelain'],
       ['-C', worktree, 'log', 'HEAD', '--not', '--remotes', '--oneline'],
-      ['-C', worktree, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/7-*', 'refs/heads/8-*'],
-      ['-C', worktree, 'log', '7-door-script', '--not', '--remotes', '--oneline'],
-      ['-C', worktree, 'log', '8-window', '--not', '--remotes', '--oneline'],
+      ['-C', worktree, 'for-each-ref', '--format=%(refname)', 'refs/heads/7-*', 'refs/heads/8-*'],
+      ['-C', worktree, 'log', 'refs/heads/7-door-script', '--not', '--remotes', '--oneline'],
+      ['-C', worktree, 'log', 'refs/heads/8-window', '--not', '--remotes', '--oneline'],
     ]);
     assert.deepEqual(await snapshot(dir), before);
   }));
@@ -334,7 +360,7 @@ test('abandon dismisses despite unpushed commits and does not look for them', ()
 
     await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, deps);
 
-    assert.deepEqual(calls.git, [['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]]);
+    assert.deepEqual(calls.git, [askToplevel(worktreeOf(dir, 'nora')), ['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]]);
   }));
 
 test('fire moves the desk, writes dismissal and record.lock, removes the row', () =>
@@ -373,9 +399,10 @@ test('fire moves the desk, writes dismissal and record.lock, removes the row', (
 
     const worktree = worktreeOf(dir, 'nora');
     assert.deepEqual(calls.git, [
+      askToplevel(worktree),
       ['-C', worktree, 'status', '--porcelain'],
       ['-C', worktree, 'log', 'HEAD', '--not', '--remotes', '--oneline'],
-      ['-C', worktree, 'for-each-ref', '--format=%(refname:short)', 'refs/heads/7-*', 'refs/heads/8-*'],
+      ['-C', worktree, 'for-each-ref', '--format=%(refname)', 'refs/heads/7-*', 'refs/heads/8-*'],
       ['-C', dir, 'worktree', 'remove', worktree],
     ]);
     assert.deepEqual(calls.gh.filter(args => !args.includes('--json') && args[0] === 'issue'), [['issue', 'list', '--label', 'staff:nora', '--state', 'open']]);
@@ -449,6 +476,58 @@ test('fire refuses what is not on the roster, or has a worktree it would not own
     assert.deepEqual([calls.git, calls.gh], [[], []]);
   }));
 
+test('fire never removes the studio checkout, not even with abandon', () =>
+  withTempDir(async dir => {
+    // the studio folder lies inside nora's worktree, as it would for an employee that owned `.claude/worktrees/studio`
+    const studio = await makeStudio(worktreeOf(dir, 'nora'), { employees: [NORA] });
+    const before = await snapshot(dir);
+
+    for (const abandon of [false, true]) {
+      const { deps, calls } = fakes();
+      await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE, abandon }, deps), /studio folder[\s\S]*lies inside the worktree[\s\S]*studio checkout/);
+      assert.deepEqual([calls.git, calls.gh], [[], []]);
+    }
+    assert.deepEqual(await snapshot(dir), before);
+  }));
+
+test('fire refuses a folder that git does not call a worktree, and with abandon leaves it alone', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const before = await snapshot(dir);
+    // a folder without a .git of its own is answered by the repository above it
+    for (const toplevel of [dir.replaceAll('\\', '/'), new Error('git rev-parse failed: not a git repository'), '']) {
+      const { deps, calls } = fakes({ toplevel, status: ' M x\n' });
+
+      await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), /not a git worktree[\s\S]*--abandon/);
+
+      assert.deepEqual(calls.git, [askToplevel(worktreeOf(dir, 'nora'))], 'nothing else is asked of a folder that is not a worktree');
+      assert.deepEqual(await snapshot(dir), before);
+    }
+
+    const { deps, calls, out } = fakes({ toplevel: dir });
+    await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, deps);
+
+    assert.deepEqual(calls.git, [askToplevel(worktreeOf(dir, 'nora'))], 'no checks and no removal');
+    assert.match(out.stdout, /is not a git worktree: skipping the checks and the removal/);
+    assert.equal(await exists(worktreeOf(dir, 'nora')), true, 'the folder is left where it is');
+    assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'dismissal.md')), true);
+    assert.deepEqual(parseRoster(await readFile(path.join(studio, 'roster.md'), 'utf8')), [KAI]);
+  }));
+
+test('fire accepts a worktree that git names by its real path', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const real = path.join(dir, 'elsewhere', 'nora');
+    await mkdir(real, { recursive: true });
+    await rm(worktreeOf(dir, 'nora'), { recursive: true });
+    await symlink(real, worktreeOf(dir, 'nora'), 'junction'); // the roster's path is a link, git reports the folder it leads to
+    const { deps, calls } = fakes({ toplevel: real.replaceAll('\\', '/') });
+
+    await fire({ studioDir: studio, root: dir, ...FIRE }, deps);
+
+    assert.deepEqual(calls.git.at(-1), ['-C', dir, 'worktree', 'remove', worktreeOf(dir, 'nora')]);
+  }));
+
 /** The command line `main` is given, run against fakes; returns the exit code and what was written. */
 async function cli(dir, studio, args, options) {
   const { deps, calls, out } = fakes(options);
@@ -475,7 +554,7 @@ test('the fire command reads its flags', () =>
     const result = await cli(dir, studio, ['fire', '--name', 'nora', '--reason', 'Too slow', '--abandon'], { status: ' M x\n' });
 
     assert.equal(result.code, 0, result.stderr);
-    assert.deepEqual(result.calls.git, [['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]]);
+    assert.deepEqual(result.calls.git, [askToplevel(worktreeOf(dir, 'nora')), ['-C', dir, 'worktree', 'remove', '--force', worktreeOf(dir, 'nora')]]);
     assert.match(await readFile(path.join(studio, 'alumni', 'nora', 'dismissal.md'), 'utf8'), /Too slow/);
   }));
 
