@@ -259,7 +259,7 @@ Rules: usage and jobs whose branch gives an issue number of one of the employee'
 - [ ] **Step 1:** Add the CI steps. Run locally: `npm run lint`, `npm test`, `npm run test:template`, `npm run test:studio` → all PASS.
 - [ ] **Step 2:** Make sure `studio/README.md` "Setup" says, in order: after this branch is merged to `main`, `git branch studio main`; `git worktree add .claude/worktrees/studio studio`; hire from that checkout; the producer opens a periodic PR `studio` → `main`; merge `main` into each game's parent branch so the start-up rule reaches game work.
 - [ ] **Step 3: Commit** `Run the studio tests in CI`.
-- [ ] **Step 4:** Push `feature/agent-studio` and open a PR to `main` (parent recorded in `branch.feature/agent-studio.parent`). Do not merge: the owner merges.
+- [ ] **Step 4 (after Task 12):** Push `feature/agent-studio` and open a PR to `main` (parent recorded in `branch.feature/agent-studio.parent`). Do not merge: the owner merges.
 
 ### Task 12: Night shift queue
 
