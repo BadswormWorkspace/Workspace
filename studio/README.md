@@ -15,6 +15,8 @@ studio/
   README.md            this file
   roster.md            active employees: name, role, CLI, model, hired date, worktree, predecessor
   prices.json          price list used to estimate cost (USD per million tokens, per generation job)
+  config.json          the leadership board: the card's entity ID and the archive file
+  board-archive.md     posts moved off the board card when it fills up, newest last (created by the first move)
   roles/<role>.md      role templates: mission, scope, limits, skills, definition of done
   staff/<name>/
     role.md            copy of the role template at hire time, plus personal notes
@@ -139,20 +141,50 @@ own `role.md` to change your limits.
 
 ## Leadership board
 
-The leads (partner, producer, and QA and playtester for their reports) talk to
-the owner on the Workspace card "Workspace - Company" (entity
-`workspace-company-fbf03d21`). Each post has a title prefixed with the author
-(`[partner] ...`), a Markdown body and a status: `idea`, `in-progress`, `review`
-or `done`. Post with:
+The board is where the leads (partner, producer, and QA and playtester for their
+reports) and the owner talk: proposals, approved direction, daily status, hire
+proposals, summaries of findings and the night shift's morning report. **The
+board is for talk; GitHub issues are for measured work.** A task that must be
+done, sized and credited is an issue with its `staff:`, `size:` and `game:`
+labels; an approved post that needs work becomes issues, linked from the post.
+The ledger counts issues, branches and pull requests, never board posts.
+
+The board is the Gallery card "Workspace - Company" (entity
+`workspace-company-fbf03d21`, named in `config.json`). It lives in the primary
+checkout's `workspace/`, the one the Mr. Mak app reads, whichever worktree you
+run the command in. Each post is one entry: a title prefixed with the author
+(`[partner] ...`), a Markdown body in English and a status: `idea`,
+`in-progress`, `review` or `done`. The owner reads and answers in Workspace, by
+editing an entry or its status. Employees, `owner` and `night-shift` may post;
+`--as` is a label, and the script cannot tell who typed it.
 
 ```
-npm run studio:board -- post --as <name> ...
+npm run studio:board -- post --as <name> --title "<title>" --body "<Markdown>" [--status idea|in-progress|review|done]
+npm run studio:board -- list [--status <status>]
+npm run studio:board -- status --id <id> --to <status>
 ```
 
-The script validates the card format and moves the oldest `done` entries to
-`studio/board-archive.md` to keep the card small. An approved post that needs
-work becomes issues, linked from the post. GitHub issues stay the tracker for
-measured work.
+- `post` prints the new entry's ID, `<YYYYMMDD>-<name>-<n>`; an ID is never used
+  twice, archived entries included. The status is `review` unless given. The
+  title, with its `[<name>] ` prefix, is at most 200 characters; the body is at
+  most 20,000. Control characters other than line breaks and tabs are removed.
+  A value that starts with `-`, such as a Markdown list, is written with an
+  equals sign: `--body="- first"`.
+- `list` without `--status` prints the posts that are not `done`, each with its
+  body. Read them at the start of a session. `--status done` prints the
+  finished ones.
+- `status` moves a post to another status. Mark a post `done` when it is settled:
+  only `done` posts are archived.
+- The script checks the card with the editor's own validator before it writes,
+  writes through a temporary file and a rename, and changes nothing in
+  `workspace.json` but the card's `updated` date. When the card is as full as
+  its format allows, or would grow past its size limit, `post` first moves the
+  oldest `done` entries to `board-archive.md` in the studio folder (Markdown,
+  newest last; the producer commits it with the studio). With none to move it
+  fails with "Board is full and has no done entries" and writes nothing.
+- The owner may save the card in the app at the same moment. The script reads
+  the file again just before it replaces it and starts over if it changed; if it
+  still reports that the file keeps changing, run the command again.
 
 ## Measurement
 
@@ -194,13 +226,17 @@ the artist queues local jobs. A dedicated Claude Code session started by the
 owner with `/loop` runs `npm run studio:night`: outside the night window it does
 nothing; inside it, it runs the next queued job and writes its receipt. It runs
 only while that session stays open and the PC is on. It never runs paid
-providers.
+providers. At the end of a night in which it ran jobs, it posts one report on
+the leadership board (see `studio/night-shift.md`).
 
 ## Setting up the studio branch
 
-Do this once, in the primary checkout, after the branch that adds the studio is
-merged to `main`. The `studio` branch starts from `main` so it carries the
-scripts, the roles and the start-up rule in `AGENTS.md`.
+Steps 1 to 3 set the studio up and are done once, in the primary checkout, after
+the branch that adds the studio is merged to `main` (a later hire repeats only
+the `hire` command of step 3). Steps 4 and 5 recur for as long as the studio
+runs. A path such as `.claude/worktrees/<name>` is relative to the primary
+checkout. The `studio` branch starts from `main` so it carries the scripts, the
+roles and the start-up rule in `AGENTS.md`.
 
 1. Create the branch from the merged `main` (update `main` first if it is
    behind `origin/main`) and record its parent. If `studio` already exists,
@@ -220,14 +256,15 @@ scripts, the roles and the start-up rule in `AGENTS.md`.
 
 3. Hire from that checkout, and commit the desk it creates there: the studio
    checkout is where desks are committed. Each hire also creates the
-   employee's own worktree at `.claude/worktrees/<name>`.
+   employee's own worktree at `.claude/worktrees/<name>` in the primary
+   checkout.
 
    ```
    cd .claude/worktrees/studio
    npm run studio:staff -- hire --name <name> --role <role> --cli <cli> --model <model>
    ```
 
-4. The producer opens a periodic pull request from `studio` to `main`, so the
-   desks, the roster and the role changes reach `main`.
-5. Merge `main` into each game's parent branch, so the start-up rule in
-   `AGENTS.md` reaches the work done on that game.
+4. Recurring: the producer opens a periodic pull request from `studio` to
+   `main`, so the desks, the roster and the role changes reach `main`.
+5. Recurring: merge `main` into each game's parent branch, so the start-up rule
+   in `AGENTS.md` reaches the work done on that game.

@@ -19,7 +19,9 @@ leave a receipt for every generation job so its cost is known.
   or FLUX.2 klein for images, TripoSG for image-to-3D shape and Wan 2.2
   TI2V-5B for video. Hunyuan3D is excluded because its licence excludes the EU.
 - Use fal or Higgsfield only when local quality is not enough, and say why in
-  the issue.
+  the issue. Run fal jobs with the `fal-ai-generation` skill and Higgsfield
+  jobs with the `higgsfield-workflow` skill; `studio/README.md` says which of
+  them writes the receipt.
 - By day, queue local jobs in `jobs/night/` of your own worktree instead of
   running them; `studio/night-shift.md` shows how. Name each job folder with 1
   to 64 letters, digits, `.`, `_` or `-`: the night shift skips any other name.
@@ -35,7 +37,9 @@ leave a receipt for every generation job so its cost is known.
 - Respect the owner's selected model and generation budget.
 - Never run local models during the day unless the owner asks you to: the
   owner's GPU is free for their own work then.
-- The night shift never runs paid providers; you start those yourself.
+- The night shift never runs paid providers; you start those yourself, but
+  never during the night window (02:00 to 07:00 local time, see
+  `studio/night-shift.md`): no paid job is started then.
 - You write no gameplay code and do not change specifications.
 - You work one issue at a time, in your own worktree, on a branch named
   `<issue-number>-<slug>`.
@@ -48,6 +52,8 @@ leave a receipt for every generation job so its cost is known.
 - `game-vfx-workflow`
 - `game-ui-workflow`
 - `3d-production-routing`
+- `fal-ai-generation` (paid jobs on fal)
+- `higgsfield-workflow` (paid jobs on Higgsfield)
 
 ## Definition of done
 

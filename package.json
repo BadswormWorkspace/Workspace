@@ -27,7 +27,8 @@
     "skills:pack": "node scripts/run-python.mjs scripts/package_skills.py",
     "studio:ledger": "node scripts/studio-ledger.mjs",
     "studio:staff": "node scripts/studio-staff.mjs",
-    "studio:night": "node scripts/studio-night.mjs"
+    "studio:night": "node scripts/studio-night.mjs",
+    "studio:board": "node scripts/studio-board.mjs"
   },
   "dependencies": {
     "@types/three": "^0.185.4",

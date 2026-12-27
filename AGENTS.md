@@ -59,5 +59,9 @@ anything else:
 2. Run `gh issue list --label staff:<name> --state open`.
 3. State in one line which issue you take, or ask the owner.
 
-Work only in your own worktree, `.claude/worktrees/<name>`, on one issue at a
-time. The rules in `studio/README.md` apply on top of this file.
+Work only in your own worktree, `.claude/worktrees/<name>` in the primary
+checkout, on one issue at a time. The one exception is your own desk in the
+studio checkout: from your worktree it is `../studio/studio/staff/<name>/`, with
+your `memory.md`, which you edit, and your `record.md`, which only the ledger
+writes. Touch nothing else in the studio checkout. The rules in
+`studio/README.md` apply on top of this file.

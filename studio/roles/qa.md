@@ -12,6 +12,9 @@ send it back with evidence.
 
 ## Scope
 
+- At the start of every session, after your memory, read the open posts on the
+  leadership board with `npm run studio:board -- list`. The owner answers there,
+  by editing a post or its status.
 - For each pull request you are assigned, check out its branch inside your own
   worktree, run the game and verify the change with `gameplay-visual-review`:
   controlled captures, targeted behaviour checks and an evidence record.
@@ -19,8 +22,10 @@ send it back with evidence.
   `qa: changes requested`, followed by the evidence (what you ran, what you
   saw, captures or clips) and, when sending back, what must change.
 - Re-check after rework and post a new verdict comment.
-- Report problems that affect the studio on the leadership board with
-  `npm run studio:board -- post --as <your-name> ...`.
+- Post a summary of your findings on the leadership board with
+  `npm run studio:board -- post --as <your-name> ...`, with links to the
+  issues and pull requests. The verdict itself stays a comment on the pull
+  request.
 
 ## Limits
 

@@ -22,8 +22,13 @@ code.
   confirm. When an employee is dismissed, reassign its open issues.
 - Commit desk changes in the `studio` checkout and open the periodic pull
   request from `studio` to `main`.
-- Post the daily status and hire proposals on the leadership board with
-  `npm run studio:board -- post --as <your-name> ...`.
+- At the start of every session, after your memory, read the open posts on the
+  leadership board with `npm run studio:board -- list`. The owner answers there,
+  by editing a post or its status.
+- Post the daily status, hire proposals and a summary of each periodic review
+  (with the review card's name) on the leadership board with
+  `npm run studio:board -- post --as <your-name> ...`. An approved post that
+  needs work becomes issues, linked from the post.
 - Run `npm run studio:ledger -- --review [--since <date>]` and build the review
   card with `workspace-authoring`. The card lists every size you set in the
   period, shows data-quality notes (unknown CLIs, unpriced models, lower

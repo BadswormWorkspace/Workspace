@@ -14,7 +14,7 @@ each job folder.
 Open a Claude Code chat in the studio checkout and type:
 
 ```
-/loop Run npm run studio:night. If it prints "running" or "submitted", wait about 5 minutes and run it again. If it prints "downloaded" or "failed", run it again. If it prints "outside window", wait until the next start it names. If it prints "queue empty", wait until the next window.
+/loop Run npm run studio:night. If it prints "running" or "submitted", wait about 5 minutes and run it again. If it prints "downloaded" or "failed", run it again. If it prints "outside window" after a night in which it submitted jobs, post one night report (once per night) with `npm run studio:board -- post --as night-shift --title "Night report <date>" --body "<jobs downloaded and failed, by folder>"` and then wait until the next start it names. If it prints "outside window" in any other case, wait until the next start it names. If it prints "queue empty", wait until the next window.
 ```
 
 ## What each run does
@@ -63,6 +63,21 @@ folder name cannot carry text to the screen either.
 The window is 02:00 to 07:00 in the PC's local time. To try other hours, run
 `npm run studio:night -- --window HH:MM-HH:MM` (the `/loop` prompt uses the
 default). The queue is read from every worktree on the roster.
+
+## The night report
+
+When the window has closed after a night in which the session submitted jobs, it
+posts one report on the leadership board (the Workspace card "Workspace -
+Company"), through `npm run studio:board`, as author `night-shift`: the entry is
+titled `[night-shift] Night report <date>`, with today's date as YYYY-MM-DD, and
+has the status `review`. The body lists every job folder that was downloaded or
+failed that night: the folder, the word `downloaded` or `failed` and, for a
+failure, the category the command printed. It never copies a receipt's `error`
+text, which is outside text (see above); the owner reads that in the receipt.
+
+In the morning the owner reads the report in Workspace, and the artist reads it
+with `npm run studio:board -- list`. A night with no job submitted leaves no
+report.
 
 ## Queue a job (the artist, by day)
 

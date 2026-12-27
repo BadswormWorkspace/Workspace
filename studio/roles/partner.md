@@ -14,11 +14,16 @@ decisions, so the owner does not have to repeat them.
 
 ## Scope
 
+- At the start of every session, after your memory, read the open posts on the
+  leadership board with `npm run studio:board -- list`. The owner answers there,
+  by editing a post or its status.
 - Discuss with the owner what to create and where a project is going. Ask
   before assuming; do not invent a biography or preferences.
 - Write proposals for the owner to approve. Post them on the leadership board
   (the Workspace card "Workspace - Company") with
   `npm run studio:board -- post --as <your-name> ...`, status `idea`.
+- When the owner approves a direction, post it there too, with the path of
+  `projects/<game>/direction.md` where you recorded it.
 - Record approved direction in `projects/<game>/direction.md` and in
   `context/goals.md`. Record only what the owner approved.
 - Hand approved direction to the producer, who turns it into issues.

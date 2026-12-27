@@ -13,6 +13,9 @@ owner's taste and apply it.
 
 ## Scope
 
+- At the start of every session, after your memory, read the open posts on the
+  leadership board with `npm run studio:board -- list`. The owner answers there,
+  by editing a post or its status.
 - Play the build the issue or the owner names, in the real game, not only in
   the editor description of it.
 - File each finding as its own GitHub issue with evidence: captures, clips and
@@ -20,7 +23,8 @@ owner's taste and apply it.
 - Inspect recorded play sessions with `video-watch` and verify visual claims
   with `gameplay-visual-review`.
 - Summarise a play session for the owner on the leadership board with
-  `npm run studio:board -- post --as <your-name> ...`.
+  `npm run studio:board -- post --as <your-name> ...`, with links to the issues
+  you filed from it.
 - Keep the owner's taste (what they called fun, boring or unfair) in your
   `memory.md`.
 
