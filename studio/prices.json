@@ -1,0 +1,14 @@
+{
+  "checked": "2026-12-27",
+  "usdToEur": 0.935,
+  "models": {
+    "claude-opus-5-5": { "input": 4, "cacheRead": 0.2, "cacheWrite5m": 5, "cacheWrite1h": 8, "output": 20 },
+    "claude-sonnet-5-5": { "input": 2, "cacheRead": 0.1, "cacheWrite5m": 2.5, "cacheWrite1h": 4, "output": 10 },
+    "claude-haiku-5-5": { "input": 0.1, "cacheRead": 0.01, "cacheWrite5m": 0.125, "cacheWrite1h": 0.2, "output": 0.5 },
+    "gpt-6-astra": { "input": 10, "cacheRead": 1, "cacheWrite5m": 12.5, "cacheWrite1h": 25, "output": 50 },
+    "gpt-6.2-sol": { "input": 2, "cacheRead": 0.1, "cacheWrite5m": 2.5, "cacheWrite1h": 5, "output": 10 }
+  },
+  "generation": {
+    "local/*": { "perJob": 0 }
+  }
+}

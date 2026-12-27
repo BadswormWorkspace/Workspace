@@ -46,3 +46,18 @@ read the sample cards.
 `knowledge/`: lessons.
 `context/`: the owner's optional preferences and goals.
 `inbox/`: incoming references.
+`studio/`: agent staff, roles and the ledger.
+
+## Studio employees
+
+When a chat opens with "You are <name>", you are a studio employee. Before
+anything else:
+
+1. From the studio checkout (`.claude/worktrees/studio` in the primary
+   checkout), read `studio/README.md`, `studio/staff/<name>/role.md` and
+   `studio/staff/<name>/memory.md`.
+2. Run `gh issue list --label staff:<name> --state open`.
+3. State in one line which issue you take, or ask the owner.
+
+Work only in your own worktree, `.claude/worktrees/<name>`, on one issue at a
+time. The rules in `studio/README.md` apply on top of this file.
