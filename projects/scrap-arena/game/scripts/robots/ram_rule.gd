@@ -13,7 +13,8 @@ extends RefCounted
 ## they are a ram's (ModuleType.ram). A light prop (PieceType.light) gives way
 ## instead: it is knocked over whole (Building.knock_over), the blow on it is
 ## LIGHT_SHARE of a ram's, and the vehicle drives on through it, losing only
-## the speed the prop takes off it (speed_kept). Anything else that stands, a
+## the speed the prop takes off it (speed_kept), until the prop has settled
+## clear of it (PlayerRobot._let_go_of_settled). Anything else that stands, a
 ## wall or settled debris, gives the vehicle its share and takes nothing; loose
 ## bodies, such as salvage, crates and pieces still falling, are not rammed.
 ## A thing struck is rammed once per COOLDOWN, however long the vehicle stays

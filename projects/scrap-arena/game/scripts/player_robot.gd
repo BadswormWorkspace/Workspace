@@ -33,6 +33,8 @@ var _wheel_motion := WheelMotion.new()
 # clock, by instance id (see RamRule.COOLDOWN).
 var _ram_clock := 0.0
 var _rammed_at := {}
+# The pieces it knocked over that still let it through (see _let_go_of_settled).
+var _knocked: Array[FallingPiece] = []
 
 
 func _ready() -> void:
@@ -45,6 +47,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
+	_let_go_of_settled()
 	var input := Input.get_vector(InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT,
 		InputActions.MOVE_FORWARD, InputActions.MOVE_BACK)
 	var view_yaw := camera_rig.yaw if camera_rig else rotation.y
@@ -167,9 +170,11 @@ func _ram(wanted: Vector3, delta: float) -> void:
 			piece.building.knock_over(piece, wanted * RamRule.speed_kept(mass, prop_mass) * RamRule.KNOCK_SPEED)
 			var body := parent.get_node_or_null(NodePath(piece_name)) as FallingPiece
 			if body:
-				# It never stops the robot that knocked it over, nor crushes it.
+				# While it falls it neither stops the robot that knocked it
+				# over nor crushes it; at rest, clear of it, they collide again.
 				add_collision_exception_with(body)
 				body.add_collision_exception_with(self)
+				_knocked.append(body)
 				collider = body
 			blow *= RamRule.LIGHT_SHARE
 			knocked = true
@@ -187,6 +192,41 @@ func _ram(wanted: Vector3, delta: float) -> void:
 	if knocked and not blocked and alive:
 		velocity.x = wanted.x * kept
 		velocity.z = wanted.z * kept
+
+
+## Ends the collision exception with each piece it knocked over that has
+## settled clear of it: from then on it meets that piece as it meets any
+## settled debris. One that settled with the robot inside it keeps letting it
+## through until the robot has driven out of it, checked each tick, so the
+## robot is never trapped inside a piece; one that settled as small debris, on
+## a layer the robot never meets, is let go at once. A piece gone is forgotten.
+func _let_go_of_settled() -> void:
+	for i in range(_knocked.size() - 1, -1, -1):
+		if not is_instance_valid(_knocked[i]):
+			_knocked.remove_at(i)
+			continue
+		var body := _knocked[i]
+		if body.is_settled and ((body.collision_layer & collision_mask) == 0 or not _overlaps(body)):
+			remove_collision_exception_with(body)
+			body.remove_collision_exception_with(self)
+			_knocked.remove_at(i)
+
+
+## Whether a body's colliders meet the robot's where they are.
+func _overlaps(body: CollisionObject3D) -> bool:
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = collision_layer
+	for child in body.get_children():
+		var collider := child as CollisionShape3D
+		if collider == null or collider.disabled:
+			continue
+		query.shape = collider.shape
+		query.transform = collider.global_transform
+		for hit in space.intersect_shape(query):
+			if hit["collider"] == self:
+				return true
+	return false
 
 
 ## Whether a collider can be rammed: anything standing, a robot or the world,

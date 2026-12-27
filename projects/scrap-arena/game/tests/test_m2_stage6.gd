@@ -4,12 +4,15 @@ extends SceneTree
 ## damages a robot or a building piece it drives into, and its own cubes where
 ## it touched take a share of the blow, a smaller one where they are its ram's;
 ## it knocks a light prop (a fence panel, a light pole, a barrier) over whole
-## and drives on through it; below RamRule.MIN_RAM_SPEED nothing happens. Each
+## and drives on through it, until the prop has settled clear of it, when they
+## collide again; below RamRule.MIN_RAM_SPEED nothing happens. A robot driving
+## towards the vehicle meets it faster, and takes a harder blow. Each
 ## thing struck is rammed once per RamRule.COOLDOWN. Only a robot on wheels
 ## rams. The checks stage the vehicle by teleport and set its speed, and none
 ## of them depends on how a collapse falls: they look at what was struck, what
-## started to fall and the speeds, not where the pieces land. Run headless from
-## the game folder:
+## started to fall and the speeds, not where the pieces land; the one that
+## drives into a settled fence panel turns the vehicle towards wherever it
+## came to rest. Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_m2_stage6.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -47,6 +50,17 @@ const GAP := 0.05
 ## once a light prop went down, in seconds.
 const CONTACT_SECONDS := 2.0
 const KEEP_SECONDS := 0.5
+## The second fence the checks knock panels of, the east one, and where the
+## vehicle starts for them, heading east: at x, and at the z of the panel, by
+## its number.
+const EAST_FENCE := "FenceE0"
+const EAST_FENCE_X := 12.0
+const EAST_PANEL_Z := [-20.5, -17.5, -14.5]
+## How far the vehicle may press into what it is driven against, in metres:
+## deeper, it is inside it.
+const OVERLAP_TOLERANCE := 0.02
+## How long the vehicle is driven, W held, into a settled piece or out of one.
+const DRIVE_SECONDS := 4.0
 
 var _failures := 0
 
@@ -66,6 +80,7 @@ func _run() -> void:
 	await _check_robots()
 	await _check_the_ram_takes_less()
 	await _check_light_props()
+	await _check_knocked_props_settle()
 	await _check_heavy_pieces()
 	await _check_knock_over()
 	await _check_only_wheels_ram()
@@ -165,8 +180,49 @@ func _check_robots() -> void:
 		"driven into it at full speed (%.1f m/s, %.1f closing), the tank loses %.1f health of %.1f (a blow of %.1f), sparks fly (%d bursts) and the camera shakes (%.2f); the vehicle loses %.1f" % [
 			top, ram.get("closing", 0.0), enemy_before - enemy_after, enemy_before, ram.get("blow", 0.0), sparks, shake,
 			vehicle_before - vehicle_after])
+	await _check_robot_coming(arena, enemy, rams, ram, enemy_before - enemy_after)
 	arena.free()
 	await _physics_frames(2)
+
+
+## The same speed into the siege tank driving towards the vehicle, nose to
+## nose: they close at both speeds together, so the blow is harder and the
+## tank loses more than it did standing. A Driver moves the tank, its own
+## processing off, at its full speed: added last, it moves the tank after the
+## vehicle in each tick, as the tank's own processing would, since the arena
+## adds the player before the enemies.
+func _check_robot_coming(arena: Arena, enemy: EnemyRobot, rams: Array[Dictionary], standing: Dictionary,
+		standing_loss: float) -> void:
+	var vehicle := arena.player
+	var top := vehicle.get_top_speed() * vehicle.get_mobility()
+	var coming := enemy.get_top_speed() * enemy.get_mobility() * enemy.enemy_type.speed_scale
+	# Past the cooldown of the ram before.
+	await _physics_frames(ceili(RamRule.COOLDOWN * Engine.physics_ticks_per_second) + 1)
+	enemy.set_physics_process(false)
+	enemy.global_transform = Transform3D(Basis.IDENTITY, TANK_SPOT)
+	enemy.reset_physics_interpolation()
+	var driver := Driver.new()
+	driver.robot = enemy
+	driver.horizontal = Vector3.FORWARD * coming
+	enemy.velocity = driver.horizontal
+	arena.add_child(driver)
+	var nose := TANK_SPOT.z + enemy.get_bounds().position.z
+	var front := -vehicle.get_bounds().position.z
+	_stage(arena, Vector3(TANK_SPOT.x, 0.05, nose - 6.0 - front), 180.0, top)
+	var before := _total_health(enemy)
+	var count := rams.size()
+	Input.action_press(InputActions.MOVE_FORWARD)
+	var ram := await _wait_for_ram(rams, enemy, count)
+	await _physics_frames(10)
+	Input.action_release(InputActions.MOVE_FORWARD)
+	driver.queue_free()
+	var loss := before - _total_health(enemy)
+	var closing: float = ram.get("closing", 0.0)
+	var blow: float = ram.get("blow", 0.0)
+	_expect(not standing.is_empty() and not ram.is_empty() and closing > float(standing["closing"]) + coming * 0.5
+		and blow > float(standing["blow"]) and loss > standing_loss,
+		"driven at the same speed (%.1f m/s) into the tank coming at %.1f m/s, the vehicle closes at %.1f m/s (%.1f into it standing), strikes a blow of %.1f (%.1f) and the tank loses %.1f health (%.1f)" % [
+			top, coming, closing, standing.get("closing", 0.0), blow, standing.get("blow", 0.0), loss, standing_loss])
 
 
 ## The ram: head on into the district's south wall, then side on, each at full
@@ -270,6 +326,86 @@ func _check_light_props() -> void:
 	await _physics_frames(2)
 
 
+## A light prop the vehicle knocked over lets it through only until it has
+## settled clear of it. The west fence's panel, rammed and left to land where
+## it falls, lets the vehicle through while it falls and collides with it
+## again once at rest: driven into, W held, it meets the vehicle, which never
+## goes into it. Staged to settle through the vehicle, a panel of the east
+## fence lets the vehicle drive out of it, then collides once the vehicle is
+## clear; staged to settle as small debris, on DEBRIS, which the vehicle never
+## meets, another is let go at once.
+func _check_knocked_props_settle() -> void:
+	var arena := await _district(VEHICLE_DESIGN)
+	var vehicle := arena.player
+	var ticks := Engine.physics_ticks_per_second
+	var body := await _knock(arena, FENCE[0], FENCE[1], FENCE[2], FENCE[3])
+	var waited := 0
+	var falling_through := body != null
+	while body and not body.is_settled and waited < int((FallingPiece.MAX_FALL_SECONDS + 1.0) * ticks):
+		falling_through = falling_through and _passes(vehicle, body)
+		await physics_frame
+		waited += 1
+	await _physics_frames(2)
+	var settled := body != null and body.is_settled
+	var gap := _overlap_depth(vehicle, body) if body else 0.0
+	var lifted := body != null and not _passes(vehicle, body)
+	var met := {}
+	if body:
+		met = await _drive_into(arena, body, DRIVE_SECONDS)
+	_expect(falling_through and settled and is_zero_approx(gap) and lifted and met.get("touched", false)
+		and float(met.get("deepest", INF)) <= OVERLAP_TOLERANCE,
+		"the fence panel knocked over lets the vehicle through while it falls (%s), settles (%s, %.1f s after the ram) clear of the vehicle (%.2f m inside it) and no longer lets it through (%s); driven into, W held, it meets the vehicle (%s), which goes %.3f m into it at most and ends at %.1f m/s" % [
+			"yes" if falling_through else "no", "yes" if settled else "no", waited / float(ticks), gap, "yes" if lifted else "no",
+			"yes" if met.get("touched", false) else "no", met.get("deepest", INF), met.get("speed", 0.0)])
+
+	var over := await _knock(arena, EAST_FENCE, "Panel1", Vector3(EAST_FENCE_X, 0.05, EAST_PANEL_Z[1]), -90.0)
+	var inside := 0.0
+	var kept := false
+	if over:
+		_settle_through(vehicle, over)
+		await _physics_frames(2)
+		inside = _overlap_depth(vehicle, over)
+		kept = _passes(vehicle, over)
+	var start := vehicle.global_position
+	var deepest_free := 0.0
+	var cleared := -1
+	Input.action_press(InputActions.MOVE_FORWARD)
+	for i in int(DRIVE_SECONDS * ticks):
+		await physics_frame
+		if over and not _passes(vehicle, over):
+			cleared = i if cleared < 0 else cleared
+			deepest_free = maxf(deepest_free, _overlap_depth(vehicle, over))
+			if i > cleared + 5:
+				break
+	Input.action_release(InputActions.MOVE_FORWARD)
+	var out := (vehicle.global_position - start).length()
+	var back := {}
+	if over:
+		back = await _drive_into(arena, over, DRIVE_SECONDS)
+	_expect(over != null and kept and inside > OVERLAP_TOLERANCE and cleared >= 0 and out > 2.0
+		and deepest_free <= OVERLAP_TOLERANCE and back.get("touched", false)
+		and float(back.get("deepest", INF)) <= OVERLAP_TOLERANCE,
+		"a panel settled through the vehicle (%.2f m inside it) still lets it through (%s), and it drives out, W held (%.1f m), until clear after %.2f s, when they collide again: it never goes more than %.3f m into the panel then, and driven back into it, it meets it (%s), %.3f m in at most" % [
+			inside, "yes" if kept else "no", out, cleared / float(ticks), deepest_free,
+			"yes" if back.get("touched", false) else "no", back.get("deepest", INF)])
+
+	var small := await _knock(arena, EAST_FENCE, "Panel2", Vector3(EAST_FENCE_X, 0.05, EAST_PANEL_Z[2]), -90.0)
+	var small_inside := 0.0
+	var small_lifted := false
+	if small:
+		small.extent = FallingPiece.SMALL_DEBRIS * 0.5
+		_settle_through(vehicle, small)
+		await _physics_frames(2)
+		small_inside = _overlap_depth(vehicle, small)
+		small_lifted = not _passes(vehicle, small)
+	_expect(small != null and small.collision_layer == Layers.DEBRIS and small_inside > OVERLAP_TOLERANCE and small_lifted,
+		"one settled through the vehicle as small debris (its extent set to %.1f m) rests on DEBRIS (%s), which the vehicle never meets, and is let go at once (%s) though the vehicle is %.2f m inside it" % [
+			FallingPiece.SMALL_DEBRIS * 0.5, "yes" if small and small.collision_layer == Layers.DEBRIS else "no",
+			"yes" if small_lifted else "no", small_inside])
+	arena.free()
+	await _physics_frames(2)
+
+
 ## Heavy pieces: a brick wall of the workshop driven into at full speed, W
 ## held, takes the blow and stands, and stops the vehicle.
 func _check_heavy_pieces() -> void:
@@ -366,14 +502,88 @@ func _record_rams(robot: PlayerRobot) -> Array[Dictionary]:
 
 
 ## The first ram of a collider once it comes, within CONTACT_SECONDS, or an
-## empty dictionary.
-func _wait_for_ram(rams: Array[Dictionary], collider: Object) -> Dictionary:
+## empty dictionary; only the rams from the index from on count.
+func _wait_for_ram(rams: Array[Dictionary], collider: Object, from := 0) -> Dictionary:
 	for i in int(CONTACT_SECONDS * Engine.physics_ticks_per_second):
-		for entry in rams:
+		for entry in rams.slice(from):
 			if entry["collider"] == collider:
 				return entry
 		await physics_frame
 	return {}
+
+
+## Rams a building's light prop at full speed from a spot, heading a number of
+## degrees, and stops the vehicle once the prop is knocked over: the falling
+## piece it became, or null.
+func _knock(arena: Arena, building_name: String, piece_name: String, at: Vector3, heading_degrees: float) -> FallingPiece:
+	var vehicle := arena.player
+	var building := arena.get_node(building_name) as Building
+	_stage(arena, at, heading_degrees, vehicle.get_top_speed() * vehicle.get_mobility())
+	Input.action_press(InputActions.MOVE_FORWARD)
+	var body: FallingPiece
+	for i in int(CONTACT_SECONDS * Engine.physics_ticks_per_second):
+		await physics_frame
+		body = building.get_node_or_null(NodePath(piece_name)) as FallingPiece
+		if body:
+			break
+	Input.action_release(InputActions.MOVE_FORWARD)
+	vehicle.car.forward_speed = 0.0
+	vehicle.car.lateral_speed = 0.0
+	return body
+
+
+## Stands a falling fence panel through the vehicle, across its middle, and
+## settles it there: its length, along its z, along the vehicle's x.
+static func _settle_through(vehicle: PlayerRobot, body: FallingPiece) -> void:
+	body.linear_velocity = Vector3.ZERO
+	body.angular_velocity = Vector3.ZERO
+	body.global_transform = Transform3D(Basis(Vector3.UP, vehicle.rotation.y + PI * 0.5), vehicle.get_center_global())
+	body.reset_physics_interpolation()
+	body.settle()
+
+
+## Turns the vehicle where it stands towards a body and drives it there, W
+## held for that long: whether it touched the body, how deep it went into it
+## at most while it did not pass through, and its speed at the end.
+func _drive_into(arena: Arena, body: PhysicsBody3D, seconds: float) -> Dictionary:
+	var vehicle := arena.player
+	var aim := body.global_position - vehicle.global_position
+	_stage(arena, Vector3(vehicle.global_position.x, 0.05, vehicle.global_position.z), rad_to_deg(atan2(-aim.x, -aim.z)), 0.0)
+	Input.action_press(InputActions.MOVE_FORWARD)
+	var touched := false
+	var deepest := 0.0
+	for i in int(seconds * Engine.physics_ticks_per_second):
+		await physics_frame
+		touched = touched or _touched(vehicle, body)
+		if not _passes(vehicle, body):
+			deepest = maxf(deepest, _overlap_depth(vehicle, body))
+	Input.action_release(InputActions.MOVE_FORWARD)
+	return {"touched": touched, "deepest": deepest, "speed": vehicle.car.forward_speed}
+
+
+## Whether a body lets the robot through: a collision exception between them,
+## either way.
+static func _passes(robot: RobotBody, body: PhysicsBody3D) -> bool:
+	return robot.get_collision_exceptions().has(body) or body.get_collision_exceptions().has(robot)
+
+
+## How deep the robot is inside a body, in metres: the deepest contact of the
+## body's colliders with the robot's, 0 when they do not meet.
+static func _overlap_depth(robot: RobotBody, body: CollisionObject3D) -> float:
+	var space := robot.get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = robot.collision_layer
+	var deepest := 0.0
+	for child in body.get_children():
+		var collider := child as CollisionShape3D
+		if collider == null or collider.disabled:
+			continue
+		query.shape = collider.shape
+		query.transform = collider.global_transform
+		var points := space.collide_shape(query, 32)
+		for i in range(0, points.size() - 1, 2):
+			deepest = maxf(deepest, points[i].distance_to(points[i + 1]))
+	return deepest
 
 
 ## Whether the robot's last move ran into a collider.
@@ -437,3 +647,14 @@ func _expect(condition: bool, description: String) -> void:
 func _physics_frames(count: int) -> void:
 	for i in count:
 		await physics_frame
+
+
+## Moves a robot at a horizontal velocity each physics tick, in its own place
+## in the tree: added last, it moves the robot after the others have moved.
+class Driver extends Node:
+	var robot: RobotBody
+	var horizontal := Vector3.ZERO
+
+	func _physics_process(delta: float) -> void:
+		if is_instance_valid(robot):
+			robot.move_with(horizontal, delta)

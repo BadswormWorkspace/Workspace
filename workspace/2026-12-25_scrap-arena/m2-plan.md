@@ -965,11 +965,17 @@ its speed through them, floors, loose bodies and cooling colliders are not
 rammed. `ImpactEffects.on_rammed` throws what a shot would there, bigger, and
 shakes the camera from any ram, fully at 60; `teleport_player` now stops the
 car. A full-speed ram costs the ram 8.4, the side 28 (a chassis cube and most
-of a wheel cube). Every suite passes, the new one with five deliberate breaks
-each caught; captures and a clip of the vehicle through a fence and into a
-siege tank. Open: the owner's feel and the balance, a knocked prop never
-colliding again with the vehicle that knocked it, and a ram on a moving robot
-not checked. Evidence: `projects/scrap-arena/evidence/m2-stage-6.md`.
+of a wheel cube). After the controller's rulings, a knocked prop lets the
+vehicle through only until it has settled clear of it (kept while the vehicle
+is inside, ended at once on DEBRIS), and a check shows a tank driving at the
+vehicle closing at 19.6 m/s against 14 standing, a blow of 78.4 against 56.
+Every suite passes, the new one with each deliberate break caught; captures
+and a clip of the vehicle through a fence and into a siege tank. Open: the
+owner's feel and the balance, settled rubble stopping the vehicle dead, a ram
+into a robot driving at the vehicle weaker or missing from some starts (a
+first contact from below), and, for Task 7, how fast a knocked prop flies and
+the effects hidden behind the vehicle. Evidence:
+`projects/scrap-arena/evidence/m2-stage-6.md`.
 
 ### Task 7: Review with the owner
 
