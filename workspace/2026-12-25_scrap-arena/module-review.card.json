@@ -1,0 +1,97 @@
+{
+  "format": "mrmak-card",
+  "version": 1,
+  "template": "gallery",
+  "title": "Module connections and 50 assemblies",
+  "summary": "Reviewed 105 module designs across 21 appearance sheets. Revised concepts for 14 modules and the A00 common coupling are shown below in three tiers. The 50 Normal-tier assemblies explore payload mounting and motion. These are visually reviewed concepts; hidden geometry, retention, full travel, strength and collision behavior still require 3D verification.\n\n**2026-12-27 follow-up:** C01, C04, C09, C46 and C50 now have proposed body ownership, parametric port frames, motion ranges and clearance checks in the **Assembly mechanics** tab. A00 and the proposed ranges await owner evaluation; geometry and physics validation remain open.\n\n**3D follow-up:** C04 and C09 now have editable blockouts in **Carriage bench**, with numeric port frames, conservative rigid-clearance checks and verified neutral GLB exports. The two preview images below are geometric studies; full mechanical validation remains open.",
+  "items": [
+    {
+      "id": "corrections-scrap",
+      "title": "Mount corrections · scrap",
+      "body": "Revised A00 coupling and J05, J08, J09, J11, J16, J18, J20, J22, J23, U08, U09, U10, U11 and U24. These cells supersede the corresponding original catalog drawings.",
+      "image": "media/module-review/corrections-scrap.png",
+      "alt": "Corrected module interfaces in scrap finish",
+      "status": "review"
+    },
+    {
+      "id": "corrections-normal",
+      "title": "Mount corrections · normal",
+      "body": "Revised A00 coupling and J05, J08, J09, J11, J16, J18, J20, J22, J23, U08, U09, U10, U11 and U24. These cells supersede the corresponding original catalog drawings.",
+      "image": "media/module-review/corrections-normal.png",
+      "alt": "Corrected module interfaces in normal finish",
+      "status": "review"
+    },
+    {
+      "id": "corrections-industrial",
+      "title": "Mount corrections · industrial",
+      "body": "Revised A00 coupling and J05, J08, J09, J11, J16, J18, J20, J22, J23, U08, U09, U10, U11 and U24. These cells supersede the corresponding original catalog drawings.",
+      "image": "media/module-review/corrections-industrial.png",
+      "alt": "Corrected module interfaces in industrial finish",
+      "status": "review"
+    },
+    {
+      "id": "assemblies-01",
+      "title": "C01–C10",
+      "body": "**C01 Rivet turret** — J08 → J16 → W01\n\nVertical yaw rotor, horizontal elevation elbow, rivet pod on elbow output. Clear front arc.\n\n**C02 Scatter swivel** — J10 → W02\n\nHorizontal-axis side rotor carries the complete pod. Leave its lid clear.\n\n**C03 Pulse pedestal** — J09 → J16 → W03\n\nPedestal yaw and elbow pitch. Support the weapon at its rear frame.\n\n**C04 Disc traverse** — J22 → J03 → W04\n\nDisc launcher on moving carriage through a right-angle bracket. Exit faces away from rails.\n\n**C05 Elevating mortar** — J08 → J16 → W05\n\nMortar carried by elevation elbow on yaw table. Keep upper path clear.\n\n**C06 Offset arc head** — U11 → J16 → W06\n\nRigid side outrigger supports elbow and arc emitter beyond the hull edge.\n\n**C07 Thermal sweep** — J09 → W07\n\nProjector carried by the pedestal rotating output. Reserve a service loop at axis.\n\n**C08 Slag cradle** — J16 → W08\n\nLobber frame carried by elbow; payload envelope clear of supporting base.\n\n**C09 Recoil platform** — J23 → J03 → W09\n\nImpact cannon bracket on moving recoil carriage, recoil along weapon direction.\n\n**C10 Dart fork** — J05 → W10 + W10\n\nTwo pods on separate rigid fork outputs, facing the same direction with lids free.\n\n**Mechanical follow-up:** C01 assigns the weapon to the elbow’s moving side output. C04 translates across the vehicle. C09 must recoil along the weapon axis; its selected rail appears transverse and its external spring anchors remain unclear. See Assembly mechanics for the proposed body and port definitions.",
+      "image": "media/module-review/combinations-01.png",
+      "alt": "Ten modular assemblies C01 through C10",
+      "status": "review"
+    },
+    {
+      "id": "assemblies-02",
+      "title": "C11–C20",
+      "body": "**C11 Extending jaw** — J21 → W11\n\nJaw carried at telescopic output; opening envelope clear of housing.\n\n**C12 Cutter gantry** — J08 → U10 → W12\n\nYaw table carries a rigid gantry and outboard cutter. Disk rotation is internal to W12.\n\n**C13 Hammer elbow** — J16 → W13\n\nHammer module on motorized elbow output with clear strike sector.\n\n**C14 Raising ram plate** — J16 → W14\n\nRam plate carried by horizontal-axis elbow for lifting. Use lowered pose for impact.\n\n**C15 Reach claw** — J20 → J03 → W15\n\nClaw on moving slide carriage through elbow bracket, gripping space ahead of rail.\n\n**C16 Rear spreader** — U11 → W16\n\nSpreader on rigid rear-facing outrigger with discharge projecting beyond support.\n\n**C17 Rocket bearing** — J09 → W17\n\nPod on pedestal rotating output; rear and front envelope kept clear.\n\n**C18 Twin cutter traverse** — J08 → W18\n\nTwin cutter housing carried on vertical-axis yaw table; disks work beyond support footprint.\n\n**C19 Fan traverse** — J22 → J03 → W19\n\nFan projector rides carriage on transverse guide; face clear of rail structure.\n\n**C20 Fixed shock fork** — J01 → W20\n\nRigidly mounted shock prongs project forward. This candidate uses the fixed attachment.",
+      "image": "media/module-review/combinations-02.png",
+      "alt": "Ten modular assemblies C11 through C20",
+      "status": "review"
+    },
+    {
+      "id": "assemblies-03",
+      "title": "C21–C30",
+      "body": "**C21 Debris lobber** — J08 → J16 → W21\n\nLobber on yaw and elevation joints with clear overhead envelope.\n\n**C22 Lance carriage** — J20 → J03 → W22\n\nLance on moving carriage, long axis parallel to slide travel.\n\n**C23 Puck turret** — J08 → W23\n\nPuck launcher rear frame above rotating table, exit overhangs table edge.\n\n**C24 Outboard stamp** — U11 → J21 → W24\n\nOutrigger supports vertically oriented telescopic joint and downward stamp beyond hull.\n\n**C25 Beam gimbal** — J29 → W25\n\nLight fictional beam head on inner gimbal output. Check both axis sweeps.\n\n**C26 Wrecking boom** — J09 → U07 → W26\n\nYaw pedestal carries a horizontal lattice boom and hanging wrecking module; chain clear of base.\n\n**C27 Scraper lift** — J16 → W27\n\nScraper carried on lifting elbow, lower edge beyond base footprint.\n\n**C28 Bell suspension** — U10 → J17 → W28\n\nBell frame carried below gantry through passive hinge, pendulum swing stays inside opening.\n\n**C29 Foam mount** — J08 → W29\n\nFoam unit on yaw output with projector facing away from support.\n\n**C30 Deflector wrist** — J16 → W30\n\nRepulsion plate carried by elbow; broad forward face clear.",
+      "image": "media/module-review/combinations-03.png",
+      "alt": "Ten modular assemblies C21 through C30",
+      "status": "review"
+    },
+    {
+      "id": "assemblies-04",
+      "title": "C31–C40",
+      "body": "**C31 Signpost joust** — U06 → J01 → W31\n\nLance projects forward from short rigid beam, rigid connection with clear rear socket.\n\n**C32 Shovel axe swing** — J16 → W32\n\nAxe module on motorized elbow, cutting plane aligned with swing plane.\n\n**C33 Farm halberd** — J08 → U06 → W33\n\nYaw rotor carries short rigid beam and halberd for a horizontal sweep.\n\n**C34 Gear mace** — J16 → W34\n\nGear mace on motorized elbow with large unobstructed swing sector.\n\n**C35 Engine flail** — U11 → J16 → W35\n\nOutrigger places motorized swing pivot outside hull; suspended engine clears structure.\n\n**C36 Sliding timber ram** — J21 → W36\n\nTimber ram on telescopic output, ram axis aligned with slide.\n\n**C37 Door shield** — J15 → W37\n\nDoor shield rear frame on moving hinge leaf; fixed leaf mounts to chassis.\n\n**C38 Dish buckler** — J16 → W38\n\nBuckler attached through reinforced rear hub to elbow output, dish face free.\n\n**C39 Reaper sweep** — J08 → U06 → W39\n\nYaw rotor carries short beam and sickle for an outboard horizontal sweep.\n\n**C40 Concrete club** — J16 → W40\n\nHeavy club on elbow, short reach; load class requires balance review.",
+      "image": "media/module-review/combinations-04.png",
+      "alt": "Ten modular assemblies C31 through C40",
+      "status": "review"
+    },
+    {
+      "id": "assemblies-05",
+      "title": "C41–C50",
+      "body": "**C41 Fork spear** — J21 → W41\n\nFork tines on telescopic output with clear parallel forward travel.\n\n**C42 Anchor swing** — U11 → J16 → W42\n\nAnchor catcher on elbow at outer outrigger, hook arc clear of frame.\n\n**C43 Grader cleaver** — J16 → W43\n\nWide grader blade on elbow output, cutting edge forward of support.\n\n**C44 Bucket grab** — J21 → W44\n\nBucket jaw module mounted to telescopic output; both jaw halves clear.\n\n**C45 Basket flail** — U11 → J16 → W45\n\nBasket module on outboard swing elbow, free chain and hanging basket clear of body.\n\n**C46 Suspended wheel** — J25 → U24\n\nTrailing-arm wheel on stationary carrier; rim rotates independently from mount.\n\n**C47 Tracked articulation** — J16 → U25\n\nReverse-installed motorized elbow anchors its arm end to the chassis stand and carries the track from its housing. Mirror the motor/limit convention and keep tread clear.\n\n**C48 Walker ankle** — J28 → U26\n\nLockable ball joint above a foot with two spread contact pads. Match its sole geometry and ankle limits in the 3D asset.\n\n**C49 Salvage reach** — J09 → J16 → J21 → U19\n\nYaw pedestal, elbow and extension carry magnet with downward working face.\n\n**C50 Sensor perch** — U10 → J29 → U30\n\nCamera on inner gimbal at gantry top, viewing cone clear of frame.\n\n**Mechanical follow-up:** C46 needs a continuous fixed bracket from the arm pivot to the spring’s upper anchor; the wheel carrier follows the arm without spinning with the tire. C50 mounts the camera on the inner cradle, with yaw and pitch assigned to separate bodies. See Assembly mechanics for the proposed definitions.",
+      "image": "media/module-review/combinations-05.png",
+      "alt": "Ten modular assemblies C41 through C50",
+      "status": "review"
+    },
+    {
+      "id": "blockout-c04",
+      "title": "C04 · Transverse carriage blockout",
+      "body": "J22 → J03 → W04. The complete bracket and launcher move along X from -0.25 to +0.25 m. All 618 rigid sweep comparisons clear a 10 mm required margin; the minimum separating margin is 25 mm. Two coaxial bearing/rail interfaces are checked separately. Explore the Carriage bench tab and download the editable Blender source. Dimensions and A00 remain proposals.",
+      "image": "media/module-review/blockout-c04.png",
+      "alt": "C04 geometric study with launcher and bracket on the transverse moving carriage",
+      "status": "review"
+    },
+    {
+      "id": "blockout-c09",
+      "title": "C09 · Longitudinal recoil blockout",
+      "body": "J23 → J03 → W09. The complete bracket and weapon move 0.15 m backward along Z. The visible external spring compresses from 0.27 to 0.12 m, with its rear anchor fixed. All 702 rigid sweep comparisons clear a 10 mm required margin; the minimum separating margin is 25 mm. Bearings are checked separately; the deforming spring is outside the rigid sweep. Explore Carriage bench. This is prescribed motion, not a force simulation.",
+      "image": "media/module-review/blockout-c09.png",
+      "alt": "Rear view of C09 showing longitudinal rails and the external return spring between fixed guide and moving carriage",
+      "status": "review"
+    },
+    {
+      "id": "blockout-c46",
+      "title": "C46 · Trailing-arm suspension blockout",
+      "body": "J25 → U24. The fixed bracket connects the pivot to the upper spring anchor. Arm travel is -15° to +15°; wheel spin is independent of the non-spinning carrier. Source anchors were checked over 121 frames and neutral/extreme GLB poses were verified after reimport. Collision sweeps, forces and retention remain open. Explore Suspension bench for separate controls and editable Blender downloads.",
+      "image": "media/module-review/blockout-c46.png",
+      "alt": "C46 rear view showing the fixed spring-support bracket, orange trailing arm and independent wheel carrier",
+      "status": "review"
+    }
+  ]
+}
