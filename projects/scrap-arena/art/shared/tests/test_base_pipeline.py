@@ -24,6 +24,10 @@ The fixture, in design space (x right, y up, -z forward, cells of 0.5 m):
   - peg: a block on cell (-2, 0, 0) with a plate in front of box's left face,
     placed a second time turned around on cell (5, 0, 1), where the copy's
     plate stands in front of box's right face.
+
+Before that build, the models folder gets a glb no type writes and a file that
+is no glb, and the fixture is built once with an export that fails: the
+folder must stay as it was. After the real build, only that glb is gone.
 """
 
 import copy
@@ -65,6 +69,11 @@ LAMP_CORNER = ((0, 1, 1), frozenset({(-1, 0, 0), (0, 1, 0), (0, 0, 1)}))
 # left out because a piece there would be in a moving part's way.
 KEEP_CLEAR_FACE = ((1, 1, 1), (0, 0, 1))
 VIEWS = ("front", "side", "top", "three_quarter", "overlay")
+# What finish leaves in the models folder: the types' glbs and the file that is
+# no glb; the planted glb of a type that no longer exists is removed.
+STALE_GLB = "gone.glb"
+OTHER_FILE = "notes.txt"
+MODELS_AFTER = ["box.glb", "lump.glb", OTHER_FILE, "peg.glb"]
 
 
 class Checks:
@@ -125,6 +134,45 @@ def build_fixture(scratch):
     build.place("peg", PEG_CELL, FORWARD)
     build.place("peg", PEG_COPY_CELL, BACKWARD)
     return build.finish(["box", "lump", "peg"], ["box"], sorted(CORE_CELLS), {})
+
+
+class ExportFailed(Exception):
+    pass
+
+
+def check_failed_export(checks, scratch):
+    """Plants a stale glb and a file that is no glb in the models folder,
+    then builds the fixture with an export that fails: finish must raise and
+    leave the folder as it was."""
+    import base_pipeline
+
+    models = scratch / "models"
+    models.mkdir(parents=True, exist_ok=True)
+    (models / STALE_GLB).write_bytes(b"glTF of a type that is gone")
+    (models / OTHER_FILE).write_text("not a glb\n", encoding="utf-8", newline="\n")
+    before = sorted(path.name for path in models.iterdir())
+
+    def failing_export(path, objects):
+        raise ExportFailed(path.name)
+
+    export = base_pipeline.export_pieces
+    base_pipeline.export_pieces = failing_export
+    try:
+        build_fixture(scratch)
+        raised = False
+    except ExportFailed:
+        raised = True
+    finally:
+        base_pipeline.export_pieces = export
+    after = sorted(path.name for path in models.iterdir())
+    checks.check("a failed export raises and removes no glb from the models folder",
+                 raised and after == before and STALE_GLB in after, f"raised {raised}, {before} -> {after}")
+
+
+def check_stale_glbs(checks, scratch):
+    names = sorted(path.name for path in (scratch / "models").iterdir())
+    checks.check("finish removes the glbs it did not write and keeps its own and the other files",
+                 names == MODELS_AFTER, f"{names}")
 
 
 def design_cells(entry):
@@ -457,7 +505,9 @@ def main():
     scratch.mkdir(parents=True, exist_ok=True)
     sys.path.insert(0, str(SHARED))
     checks = Checks()
+    check_failed_export(checks, scratch)
     report = build_fixture(scratch)
+    check_stale_glbs(checks, scratch)
     layout = json.loads((scratch / "fixture_layout.json").read_text(encoding="utf-8"))
     check_layout(checks, layout, report)
     check_verify(checks, layout, scratch)

@@ -21,6 +21,12 @@ inverted shell, a warm sky and dust haze. Each material slot of the vehicle
 gets a wasteland colour here; the game's own shader draws the slots in play.
 A .blend without the pipeline's build data (the vehicle's, the tank's) renders
 too, as it was modelled, without copies or overlay.
+
+  render_preview(design, folder, prefix, wheel_type, wheel_cell, target, eyes) -> [paths]
+
+is the base scripts' quick look while modelling (their --preview option): it
+renders the uncut model a base script holds in the scene before
+BaseBuild.finish, plainly, with Eevee.
 """
 
 import math
@@ -32,8 +38,8 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from base_pipeline import copy_matrix, place_point, read_build, split_placements  # noqa: E402
-from modelling import bm_box, bm_tube, linear  # noqa: E402
+from base_pipeline import FORWARD, copy_matrix, place_point, read_build, split_placements  # noqa: E402
+from modelling import b, bm_box, bm_tube, linear, make_material  # noqa: E402
 
 WIDTH, HEIGHT = 1600, 900
 SAMPLES = 8
@@ -461,6 +467,56 @@ def render_views(blend, out_dir, prefix, overlay=False):
         overlay_objects(scene, build)
         frame(cam, "three_quarter", lo, hi)
         paths.append(render(scene, out_dir / f"{prefix}-overlay.png"))
+    return paths
+
+
+def render_preview(design, folder, prefix, wheel_type, wheel_cell, target, eyes):
+    """Renders the uncut model a base script holds in the scene, before
+    BaseBuild.finish, with Eevee under a plain sky and sun on a grey floor, for
+    review while modelling: <folder>/<prefix>-<name>.png for each (name, eye)
+    in eyes, looking from eye at target (Godot points). The wheel type is
+    modelled once, at wheel_cell facing -z; its other placements in design are
+    drawn as copies. The folder is made absolute first: Blender reads a
+    relative output path its own way. Returns the paths of the PNGs."""
+    folder = Path(folder).resolve()
+    folder.mkdir(parents=True, exist_ok=True)
+    scene = bpy.context.scene
+    scene.render.engine = "BLENDER_EEVEE"
+    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
+    world = bpy.data.worlds.new("preview")
+    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.45, 0.5, 0.58, 1.0)
+    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9
+    scene.world = world
+    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
+    sun.data.energy = 3.5
+    sun.rotation_euler = (math.radians(50), 0.0, math.radians(35))
+    scene.collection.objects.link(sun)
+    floor_bm = bm_box((-20, -0.02, -20), (20, 0.0, 20))
+    floor = bpy.data.objects.new("floor", bpy.data.meshes.new("floor"))
+    floor_bm.to_mesh(floor.data)
+    floor_bm.free()
+    floor.data.materials.append(make_material("floor", (0.36, 0.37, 0.38), 0.0, 0.8))
+    scene.collection.objects.link(floor)
+    wheel_cell = tuple(wheel_cell)
+    for placement in design:
+        if placement["type"] != wheel_type or (tuple(placement["cell"]) == wheel_cell
+                                               and tuple(placement["facing"]) == FORWARD):
+            continue
+        matrix = copy_matrix(wheel_cell, placement)
+        for obj in list(bpy.data.collections[wheel_type].objects):
+            copy = obj.copy()
+            copy.matrix_world = matrix @ obj.matrix_world
+            scene.collection.objects.link(copy)
+    cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
+    cam.data.lens = 50
+    scene.collection.objects.link(cam)
+    scene.camera = cam
+    aim = b(*target)
+    paths = []
+    for name, eye in eyes:
+        cam.location = b(*eye)
+        cam.rotation_euler = (aim - cam.location).to_track_quat("-Z", "Y").to_euler()
+        paths.append(render(scene, folder / f"{prefix}-{name}.png"))
     return paths
 
 

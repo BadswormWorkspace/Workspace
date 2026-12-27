@@ -21,7 +21,10 @@ and placements, then calls finish(), which:
      with the type's cubes (see cutting_box), so a surface lying on the grid
      there is cut once, into the cube's piece, and not again as a sliver;
   4. exports each type's pieces, each centred on its cube and named
-     cell_x_y_z after the cube's cell in module space, to <models_dir>/<type>.glb;
+     cell_x_y_z after the cube's cell in module space, to <models_dir>/<type>.glb,
+     then, once every export has succeeded, removes the other glbs in
+     <models_dir>: those of an earlier run, of a type that is gone or that now
+     has no pieces (a failed export leaves the folder as it was);
   5. writes the layout JSON and saves the editable scene to the .blend.
 
 The core is the game's own module type (game/data/modules/core.tres, 2 x 2 x
@@ -653,7 +656,7 @@ class BaseBuild:
         # 3 and 4. Cut each type into pieces and export them.
         slots = [self.materials[slot] for slot in SLOTS] + [make_material("cut", *CUT_MATERIAL)]
         cutter = Cutter(slots)
-        report, entries = {}, {}
+        report, entries, written = {}, {}, set()
         for type_id in build_order:
             origin = origins[type_id]
             pieces, dropped = cut_type(islands_of(type_id), cubes[type_id], occupied - owned[type_id], cutter)
@@ -663,6 +666,7 @@ class BaseBuild:
                        for cell in cubes[type_id] if pieces[cell]]
             if objects:
                 export_pieces(self.models_dir / f"{type_id}.glb", objects)
+                written.add(f"{type_id}.glb")
             triangles = sum(triangle_count(obj.data) for obj in objects)
             # Free the names for the next type's pieces.
             for obj in objects:
@@ -676,6 +680,10 @@ class BaseBuild:
                   f"{dropped} triangles dropped")
             entries[type_id] = self._layout_entry(type_id, cubes[type_id], origin, anchors[type_id])
         cutter.remove()
+        for stale in sorted(self.models_dir.glob("*.glb")):
+            if stale.name not in written:
+                stale.unlink()
+                print(f"removed {stale.name}, which this build did not write")
 
         # 5. The layout and the .blend.
         layout = {"name": self.name, "cell_size": CELL, "types": entries, "design": self.design}

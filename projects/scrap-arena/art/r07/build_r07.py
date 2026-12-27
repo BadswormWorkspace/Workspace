@@ -46,15 +46,17 @@ import sys
 from pathlib import Path
 
 import bmesh
-import bpy
 from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild, copy_matrix  # noqa: E402
+from base_pipeline import BaseBuild  # noqa: E402
+from cel_preview import render_preview  # noqa: E402
 from modelling import (b, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box, bm_pipe,  # noqa: E402
-                       bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, make_material, number)
+                       bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, number)
+from wheel_linkage import (CARRIER_FACE, LINK_END, LINK_SPREAD, REAR_LINK_SPREAD, TIE_ROD_DZ,  # noqa: E402
+                           carrier_face, carrier_profile, link)
 
 MODELS = PROJECT / "game" / "data" / "models" / "r07"
 MODELS_RES = "res://data/models/r07"
@@ -87,15 +89,9 @@ TYRE_HALF = 0.23
 STEER_PIVOT_X = 0.75
 TRAVEL = 0.15
 # As on R03: the game moves each wheel's whole model, so the linkage (front
-# wishbones and tie rods, the tandem's links and drive shafts) ends at |x|
-# LINK_END, in the chassis's cubes, on the inner face of a round carrier on the
-# wheel's hub axis, which starts at |x| CARRIER_FACE in the wheel's cubes.
-LINK_END = 0.495
-CARRIER_FACE = 0.502
-CARRIER_RADIUS = 0.25
-LINK_SPREAD = 0.07
-REAR_LINK_SPREAD = 0.08
-TIE_ROD_DZ = -0.09
+# wishbones and tie rods, the tandem's links and drive shafts) and the wheels
+# meet on the grid seam at |x| 0.5 as art/shared/wheel_linkage.py sets out
+# (LINK_END and the carrier).
 # The cells of the left wheels' origins: front, middle and rear axle.
 FRONT_LEFT_CELL = (-2, 0, -6)
 MIDDLE_LEFT_CELL = (-2, 0, 0)
@@ -127,16 +123,6 @@ RAIL_FACE = 1.254
 
 
 # --- Helpers ---------------------------------------------------------------------
-
-def link(bm, start, side, y, z, radius, housing=None):
-    """A suspension link from `start` to a ball joint on the wheel's carrier,
-    as on R03: the tube stops inside the joint's housing, whose outer face is at
-    |x| LINK_END."""
-    bm_tube(bm, start, (side * (LINK_END - 0.025), y, z), radius)
-    if housing:
-        bm_cylinder((side * (LINK_END - 0.0275), y, z), "x", housing, 0.055, segments=12, bm=bm)
-    return bm
-
 
 def slab(bm, points, out, depth):
     """A flat plate from a convex polygon of Godot points, raised by depth along out."""
@@ -244,12 +230,8 @@ def build_wheel(s):
     drum = [(0.06, -0.3), (0.24, -0.3), (0.26, -0.28), (0.26, -0.21), (0.245, -0.2), (0.245, -0.17), (0.26, -0.16),
             (0.26, -0.07), (0.22, -0.05), (0.06, -0.05)]
     s.part(WHEEL, "brake_drum", bm_lathe(bmesh.new(), HUB, drum, 24, out, smooth=False), "steel")
-    face = -(abs(cx) - CARRIER_FACE)
-    r = CARRIER_RADIUS
-    carrier = [(0.03, face), (r - 0.03, face), (r, face + 0.028), (r, face + 0.06), (r - 0.018, face + 0.064),
-               (r - 0.018, face + 0.072), (r, face + 0.076), (r, face + 0.084), (r - 0.06, face + 0.098),
-               (0.03, face + 0.098)]
-    s.part(WHEEL, "carrier", bm_lathe(bmesh.new(), HUB, carrier, 32, out, smooth=False), "track")
+    face = carrier_face(cx)
+    s.part(WHEEL, "carrier", bm_lathe(bmesh.new(), HUB, carrier_profile(cx), 32, out, smooth=False), "track")
     spindle_end = face + 0.004
     s.part(WHEEL, "spindle", bm_cylinder(at((spindle_end - 0.05) / 2, 0, 0), "x", 0.06, abs(spindle_end) - 0.05,
                                          segments=12), "steel")
@@ -763,50 +745,10 @@ def place_modules(s):
 
 # --- Preview ---------------------------------------------------------------------
 
-def render_previews(s, folder):
-    """Renders the uncut model from four sides with Eevee, for review, with the
-    other five wheels where the design places them. The folder is made
-    absolute first: Blender reads a relative output path its own way."""
-    folder = Path(folder).resolve()
-    folder.mkdir(parents=True, exist_ok=True)
-    scene = bpy.context.scene
-    scene.render.engine = "BLENDER_EEVEE"
-    scene.render.resolution_x, scene.render.resolution_y = 1280, 720
-    world = bpy.data.worlds.new("preview")
-    world.node_tree.nodes["Background"].inputs["Color"].default_value = (0.45, 0.5, 0.58, 1.0)
-    world.node_tree.nodes["Background"].inputs["Strength"].default_value = 0.9
-    scene.world = world
-    sun = bpy.data.objects.new("sun", bpy.data.lights.new("sun", "SUN"))
-    sun.data.energy = 3.5
-    sun.rotation_euler = (math.radians(50), 0.0, math.radians(35))
-    scene.collection.objects.link(sun)
-    floor_bm = bm_box((-20, -0.02, -20), (20, 0.0, 20))
-    floor = bpy.data.objects.new("floor", bpy.data.meshes.new("floor"))
-    floor_bm.to_mesh(floor.data)
-    floor_bm.free()
-    floor.data.materials.append(make_material("floor", (0.36, 0.37, 0.38), 0.0, 0.8))
-    scene.collection.objects.link(floor)
-    for placement in s.design:
-        if placement["type"] != WHEEL or (tuple(placement["cell"]) == FRONT_LEFT_CELL
-                                          and tuple(placement["facing"]) == FORWARD):
-            continue
-        matrix = copy_matrix(FRONT_LEFT_CELL, placement)
-        for obj in list(bpy.data.collections[WHEEL].objects):
-            copy = obj.copy()
-            copy.matrix_world = matrix @ obj.matrix_world
-            scene.collection.objects.link(copy)
-    camera = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
-    camera.data.lens = 50
-    scene.collection.objects.link(camera)
-    scene.camera = camera
-    target = b(0.0, 1.35, 0.0)
-    for name, eye in (("front_left", (-7.6, 4.2, -8.4)), ("rear_right", (7.6, 4.6, 8.4)),
-                      ("side", (-12.5, 1.9, 0.0)), ("front", (0.8, 2.3, -11.5))):
-        camera.location = b(*eye)
-        camera.rotation_euler = (target - camera.location).to_track_quat("-Z", "Y").to_euler()
-        scene.render.filepath = str(folder / f"r07-{name}.png")
-        bpy.ops.render.render(write_still=True)
-        print(f"rendered {scene.render.filepath}")
+# Where --preview looks from, at PREVIEW_TARGET: (name, eye) in Godot's axes.
+PREVIEW_TARGET = (0.0, 1.35, 0.0)
+PREVIEW_EYES = (("front_left", (-7.6, 4.2, -8.4)), ("rear_right", (7.6, 4.6, 8.4)),
+                ("side", (-12.5, 1.9, 0.0)), ("front", (0.8, 2.3, -11.5)))
 
 
 # --- Main ------------------------------------------------------------------------
@@ -822,14 +764,8 @@ def main():
     declare_attachments(s)
     place_modules(s)
     if preview:
-        render_previews(s, preview)
+        render_preview(s.design, preview, "r07", WHEEL, FRONT_LEFT_CELL, PREVIEW_TARGET, PREVIEW_EYES)
         return
-    # The pipeline skips a type with no pieces, so a glb of an earlier run
-    # could stay; each run writes them afresh.
-    MODELS.mkdir(parents=True, exist_ok=True)
-    for stale in sorted(MODELS.glob("*.glb")):
-        stale.unlink()
-        print(f"removed {stale.name} of an earlier run")
     report = s.finish(BUILD_ORDER, BODY_TYPES, CORE_CELLS, THRESHOLDS)
     for type_id, entry in report.items():
         print(f"{type_id}: {entry}")

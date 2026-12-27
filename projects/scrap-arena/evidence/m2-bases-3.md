@@ -840,3 +840,326 @@ step under the doors.
   to it. Left for a change that may touch R03.
 - **The look** is the agent's reading of the brief and of the anti-goals.
   The owner has not seen R07.
+
+## Fix round 1: one preview renderer, glb clean-up and wheel linkage
+
+The review found that `build_r07.py` copied code from `build_r03.py`: the
+preview renderer, the loop in `main` that deletes the glbs of an earlier run,
+and the whole wheel-joint convention (`link`, the joint constants and the
+carrier's profile). The joint convention is tied to the grid seam at |x| 0.5
+that the cut and the motion checks rely on, so two copies could drift apart.
+This round puts each in one place; R03 and R07 both use it. Source revision:
+`5228535` plus this round's changes. It closes the open item "`link` is in
+both scripts" above.
+
+- **`art/shared/wheel_linkage.py`** (new) holds the joint constants
+  (`LINK_END`, `CARRIER_FACE`, `CARRIER_RADIUS`, `LINK_SPREAD`,
+  `REAR_LINK_SPREAD`, `TIE_ROD_DZ`), `link(bm, start, side, y, z, radius,
+  housing=None, end=LINK_END)` with the joint's outer face passed as data,
+  `carrier_face(hub_x)` and `carrier_profile(hub_x)`, and its docstring
+  states the convention. It is a module of its own, not part of
+  `modelling.py`: `modelling.py` holds shape helpers with no game rule in
+  them, while this is a rule of the game's wheel motion (`WheelMotion`) and of
+  the cube grid, shared by the wheeled bases only. It depends on
+  `modelling.py`, not the other way round. The arithmetic is the scripts'
+  own, in the same order, so the geometry stays byte for byte the same.
+- **`art/shared/cel_preview.py`** gains `render_preview(design, folder,
+  prefix, wheel_type, wheel_cell, target, eyes)`, next to `render_views`. It
+  is the scripts' former `render_previews`: R03 and R07 pass their prefix,
+  wheel type, front left wheel cell and their own `PREVIEW_TARGET` and
+  `PREVIEW_EYES`.
+- **`BaseBuild.finish`** (`art/shared/base_pipeline.py`) now removes the
+  glbs in the models folder that the build did not write, once every export
+  has succeeded. The scripts' loops are gone. They deleted the glbs first and
+  then exported, so a failed export left `.import` files with no glbs; now a
+  failed export raises before anything is removed.
+- **`art/shared/tests/test_base_pipeline.py`** covers it with two checks. It
+  plants `gone.glb` and `notes.txt` in the fixture's models folder and builds
+  the fixture once with an export that fails: `finish` must raise and leave
+  the folder as it was. After the real build, only `gone.glb` must be gone.
+
+Every Blender run below came after the process check as a command of its own
+(`. <scratch>/r07/gate.sh && gate`, which waits for no Godot or Blender
+process with `--bench` or `--editor`). Each check printed
+`gate: clear after 1 checks`.
+
+### The same glbs and layouts
+
+Hashes of the committed files (`5228535`), recorded before any change, then
+of the files after R03's and R07's builds on the new code, from
+`projects/scrap-arena/`:
+
+```text
+> blender -b --factory-startup -P ../art/r03/build_r03.py
+r03_wheel: 4 cubes, placements: 4
+r03_cage: 20 cubes, placements: 1
+r03_engine: 20 cubes, placements: 1
+r03_chassis: 28 cubes, placements: 1
+r03_wheel: 4 pieces for 4 cubes, 8282 triangles, 0 triangles dropped
+r03_cage: 20 pieces for 20 cubes, 6990 triangles, 0 triangles dropped
+r03_engine: 20 pieces for 20 cubes, 21902 triangles, 0 triangles dropped
+r03_chassis: 28 pieces for 28 cubes, 18950 triangles, 0 triangles dropped
+wrote ...\projects\scrap-arena\art\r03\r03_layout.json
+saved ...\projects\scrap-arena\art\r03\r03.blend
+r03_wheel: {'cubes': 4, 'pieces': 4, 'triangles': 8282, 'dropped_triangles': 0}
+r03_cage: {'cubes': 20, 'pieces': 20, 'triangles': 6990, 'dropped_triangles': 0}
+r03_engine: {'cubes': 20, 'pieces': 20, 'triangles': 21902, 'dropped_triangles': 0}
+r03_chassis: {'cubes': 28, 'pieces': 28, 'triangles': 18950, 'dropped_triangles': 0}
+> blender -b --factory-startup -P ../art/r07/build_r07.py
+r07_wheel: 5 cubes, placements: 6
+r07_cab: 60 cubes, placements: 1
+r07_bed: 54 cubes, placements: 1
+r07_chassis: 88 cubes, placements: 1
+r07_wheel: 5 pieces for 5 cubes, 9324 triangles, 0 triangles dropped
+r07_cab: 60 pieces for 60 cubes, 9778 triangles, 0 triangles dropped
+r07_bed: 54 pieces for 54 cubes, 14746 triangles, 0 triangles dropped
+r07_chassis: 88 pieces for 88 cubes, 24376 triangles, 0 triangles dropped
+wrote ...\projects\scrap-arena\art\r07\r07_layout.json
+saved ...\projects\scrap-arena\art\r07\r07.blend
+r07_wheel: {'cubes': 5, 'pieces': 5, 'triangles': 9324, 'dropped_triangles': 0}
+r07_cab: {'cubes': 60, 'pieces': 60, 'triangles': 9778, 'dropped_triangles': 0}
+r07_bed: {'cubes': 54, 'pieces': 54, 'triangles': 14746, 'dropped_triangles': 0}
+r07_chassis: {'cubes': 88, 'pieces': 88, 'triangles': 24376, 'dropped_triangles': 0}
+> sha1sum (before the change, then after it)
+7a7bbe03bad5edf2a5d5a675d4cd311037b92684  7a7bbe03bad5edf2a5d5a675d4cd311037b92684  game/data/models/r03/r03_cage.glb  same
+5a521b3bd694383cbddbbc931610dc525cb7e78d  5a521b3bd694383cbddbbc931610dc525cb7e78d  game/data/models/r03/r03_chassis.glb  same
+eba0b3d46b5375bc89111ac802c8f53edb2dc51d  eba0b3d46b5375bc89111ac802c8f53edb2dc51d  game/data/models/r03/r03_engine.glb  same
+bb98d5bf9f535a3a0dbe112474f9f47fc5529172  bb98d5bf9f535a3a0dbe112474f9f47fc5529172  game/data/models/r03/r03_wheel.glb  same
+e26de9541cadf41c2b31b94bff066c1b44ca6e1c  e26de9541cadf41c2b31b94bff066c1b44ca6e1c  art/r03/r03_layout.json  same
+16e394030b2e190c94ae3b95299b8e8362a2dc58  16e394030b2e190c94ae3b95299b8e8362a2dc58  game/data/models/r07/r07_bed.glb  same
+03202ff8554b962b9d07e16af3ee74cd2fee17f5  03202ff8554b962b9d07e16af3ee74cd2fee17f5  game/data/models/r07/r07_cab.glb  same
+749875d1999d92f07ca09605f94611537c92729b  749875d1999d92f07ca09605f94611537c92729b  game/data/models/r07/r07_chassis.glb  same
+13c182b0ee7ccb33f7640e759ef4f04704ded110  13c182b0ee7ccb33f7640e759ef4f04704ded110  game/data/models/r07/r07_wheel.glb  same
+c0e966f1cf7415e2477e73ee3eb81f9013b2e5a1  c0e966f1cf7415e2477e73ee3eb81f9013b2e5a1  art/r07/r07_layout.json  same
+```
+
+No build printed a `removed` line, because every glb in the two models
+folders is one the build writes.
+
+Both rebuilt `.blend` files differ from the committed ones in bytes only. The
+content digest (`<scratch>/r07/fix1/blend_digests.py`, the same digest as
+`<scratch>/r07/blend_digest.py` over several files) gives the same value for
+each pair:
+
+```text
+> blender -b --factory-startup -P <scratch>/r07/fix1/blend_digests.py -- <scratch>/r07/fix1/r03-committed.blend ../art/r03/r03.blend <scratch>/r07/fix1/r07-committed.blend ../art/r07/r07.blend
+r03-committed.blend objects 147 digest f7e6648005637c96f143226ce252c677fcdf6361
+r03.blend objects 147 digest f7e6648005637c96f143226ce252c677fcdf6361
+r07-committed.blend objects 204 digest f96cd142eee8c8d323ec739252a8d3f0afa16388
+r07.blend objects 204 digest f96cd142eee8c8d323ec739252a8d3f0afa16388
+```
+
+I put the committed `r03.blend` and `r07.blend` back. `sha1sum -c` on the
+recorded hashes then printed `OK` for all four glbs of each base, both layouts
+and both `.blend` files, so this round changes no R03 or R07 output.
+
+### verify_base
+
+```text
+> blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend
+Warning: Library file, loading empty scene
+PASS r03_wheel: r03_wheel.glb has one piece per cube (cubes: 4)
+PASS r03_cage: r03_cage.glb has one piece per cube (cubes: 20)
+PASS r03_engine: r03_engine.glb has one piece per cube (cubes: 20)
+PASS r03_chassis: r03_chassis.glb has one piece per cube (cubes: 28)
+PASS cubes: no cube belongs to two types (cubes placed: 84)
+PASS cubes: the core cells are free (core cells: 8)
+PASS core: placed at (-1, 1, -1) facing (0, 0, -1), on the core cells
+PASS r03_wheel: 0 of the 8282 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_cage: 0 of the 6990 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_engine: 0 of the 21902 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_chassis: 0 of the 18950 triangles cut are dropped (0.00%, limit 1%)
+PASS port r03_cage/top: 0.000 m from a solid surface of r03_cage (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r03_engine/rear: 0.000 m from a solid surface of r03_engine (limit 0.02), n (0, 0, 1) on an axis, u (0, 1, 0) perpendicular
+PASS port r03_chassis/front: 0.000 m from a solid surface of r03_chassis (limit 0.02), n (0, 0, -1) on an axis, u (0, 1, 0) perpendicular
+PASS port r03_chassis/left: 0.000 m from a solid surface of r03_chassis (limit 0.02), n (-1, 0, 0) on an axis, u (0, 1, 0) perpendicular
+PASS port r03_chassis/right: 0.000 m from a solid surface of r03_chassis (limit 0.02), n (1, 0, 0) on an axis, u (0, 1, 0) perpendicular
+PASS r03_wheel: no anchors to measure
+PASS r03_cage: no anchors to measure
+PASS r03_engine: 8 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS r03_chassis: 10 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 6)
+PASS triangles: the base is drawn with 80970 triangles (budget 120000)
+verify r03: PASS
+> blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r07/r07_layout.json ../art/r07/r07.blend
+Warning: Library file, loading empty scene
+PASS r07_wheel: r07_wheel.glb has one piece per cube (cubes: 5)
+PASS r07_cab: r07_cab.glb has one piece per cube (cubes: 60)
+PASS r07_bed: r07_bed.glb has one piece per cube (cubes: 54)
+PASS r07_chassis: r07_chassis.glb has one piece per cube (cubes: 88)
+PASS cubes: no cube belongs to two types (cubes placed: 232)
+PASS cubes: the core cells are free (core cells: 8)
+PASS core: placed at (-1, 1, -3) facing (0, 0, -1), on the core cells
+PASS r07_wheel: 0 of the 9324 triangles cut are dropped (0.00%, limit 1%)
+PASS r07_cab: 0 of the 9778 triangles cut are dropped (0.00%, limit 1%)
+PASS r07_bed: 0 of the 14746 triangles cut are dropped (0.00%, limit 1%)
+PASS r07_chassis: 0 of the 24376 triangles cut are dropped (0.00%, limit 1%)
+PASS port r07_cab/roof: 0.000 m from a solid surface of r07_cab (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_left_1: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_left_2: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_left_3: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_left_4: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_centre_1: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_centre_2: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_centre_3: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_centre_4: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_right_1: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_right_2: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_right_3: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_bed/deck_right_4: 0.000 m from a solid surface of r07_bed (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r07_chassis/front: 0.000 m from a solid surface of r07_chassis (limit 0.02), n (0, 0, -1) on an axis, u (0, 1, 0) perpendicular
+PASS port r07_chassis/left: 0.000 m from a solid surface of r07_chassis (limit 0.02), n (-1, 0, 0) on an axis, u (0, 1, 0) perpendicular
+PASS port r07_chassis/right: 0.000 m from a solid surface of r07_chassis (limit 0.02), n (1, 0, 0) on an axis, u (0, 1, 0) perpendicular
+PASS port r07_chassis/rear: 0.000 m from a solid surface of r07_chassis (limit 0.02), n (0, 0, 1) on an axis, u (0, 1, 0) perpendicular
+PASS r07_wheel: no anchors to measure
+PASS r07_cab: 26 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS r07_bed: 40 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS r07_chassis: 8 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 8)
+PASS triangles: the base is drawn with 104844 triangles (budget 120000)
+verify r07: PASS
+```
+
+Exit code 0 for each.
+
+### The pipeline test
+
+```text
+> blender -b --factory-startup -P ../art/shared/tests/test_base_pipeline.py -- <scratch>/r07/fix1/pipeline-test
+box: 16 cubes, placements: 1
+lump: 1 cubes, placements: 1
+peg: 1 cubes, placements: 2
+box: anchors left out in keep-clear volumes: face_1_1_1_+z
+PASS a failed export raises and removes no glb from the models folder
+box: 16 cubes, placements: 1
+lump: 1 cubes, placements: 1
+peg: 1 cubes, placements: 2
+box: anchors left out in keep-clear volumes: face_1_1_1_+z
+box: 16 pieces for 16 cubes, 1838 triangles, 0 triangles dropped
+lump: 1 pieces for 1 cubes, 28 triangles, 12 triangles dropped
+peg: 1 pieces for 1 cubes, 24 triangles, 0 triangles dropped
+removed gone.glb, which this build did not write
+wrote <scratch>\r07\fix1\pipeline-test\fixture_layout.json
+saved <scratch>\r07\fix1\pipeline-test\fixture.blend
+PASS finish removes the glbs it did not write and keeps its own and the other files
+PASS box claims its 16 cells
+PASS lump keeps its own cell
+PASS the cells both proxies fill go to box, first in the build order
+PASS the core cells stay free
+PASS the design places the core once, on its lowest cell, facing -z
+PASS peg is modelled once and placed twice, the copy turned around
+PASS the inset face's anchors have offset -0.10 +- 0.01
+PASS the face behind the tube has no anchor
+PASS the face behind the turned copy's plate has no anchor
+PASS box has face anchors on its open faces but those behind the tube, the plates, the port's marker and the off-centre tube, and the one in the keep-clear box
+PASS the tube across a back face off its centre takes that face's anchor and leaves its neighbours'
+PASS the face whose centre lies in box's keep-clear box has no anchor
+PASS no anchors on lump and peg, which are no body types
+PASS the lamp on box's corner takes that corner's anchor and leaves its faces' and edges'
+PASS the tube along box's lower back edge takes the edge anchors along it and leaves the faces and the corner beside them
+PASS every convex edge of box between two anchored faces has an edge anchor with two faces, but those under the tube
+PASS every corner of box with three anchored faces has a corner anchor, but the one under the lamp
+PASS edge and corner anchors sit on the grid edge or corner, n the normalised sum of their faces, offset their outermost face's
+PASS every anchor's n and u are perpendicular unit vectors
+PASS the hanger is a hanger anchor on box's surface
+PASS each type's report has pieces == cubes
+PASS dropped_triangles counts lump's foot inside box, and nothing of box or peg
+PASS the layout JSON has every key of the interfaces
+Warning: Library file, loading empty scene
+  verify on the fixture:
+    PASS box: box.glb has one piece per cube (cubes: 16)
+    PASS lump: lump.glb has one piece per cube (cubes: 1)
+    PASS peg: peg.glb has one piece per cube (cubes: 1)
+    PASS cubes: no cube belongs to two types (cubes placed: 19)
+    PASS cubes: the core cells are free (core cells: 8)
+    PASS core: placed at (2, 2, 1) facing (0, 0, -1), on the core cells
+    PASS box: 0 of the 1838 triangles cut are dropped (0.00%, limit 1%)
+    FAIL lump: 12 of the 40 triangles cut are dropped (30.00%, limit 1%)
+    PASS peg: 0 of the 24 triangles cut are dropped (0.00%, limit 1%)
+    PASS port box/top: 0.000 m from a solid surface of box (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+    PASS box: 52 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+    PASS lump: no anchors to measure
+    PASS peg: no anchors to measure
+    PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 3)
+    PASS triangles: the base is drawn with 1914 triangles (budget 120000)
+PASS verify passes a port placed on the surface
+PASS verify passes every other check on the fixture and fails only lump's dropped triangles
+Warning: Library file, loading empty scene
+    FAIL port box/top: 0.100 m from a solid surface of box (limit 0.02)
+PASS verify fails a port 0.10 m off the surface
+Warning: Library file, loading empty scene
+    FAIL port box/top: n (0.7, 0, 0.7) is not a unit axis (+-x, +-y or +-z); u (0, 0, -1) is not a unit vector perpendicular to n
+PASS verify fails a port with normal (0.7, 0, 0.7)
+Warning: Library file, loading empty scene
+    FAIL box: anchors off: face face_1_0_0_-z offset 0.1 measured -0.1000
+PASS verify fails an inset anchor whose offset has the wrong sign
+PASS verify passes the core placed on the core cells
+Warning: Library file, loading empty scene
+    FAIL core: placed at (2, 2, 0) facing (0, 0, -1), it covers [(2, 2, 0), (2, 3, 0), (3, 2, 0), (3, 3, 0)] off the core cells and leaves [(2, 2, 2), (2, 3, 2), (3, 2, 2), (3, 3, 2)] of them
+PASS verify fails a core placed off the core cells
+Warning: Library file, loading empty scene
+    FAIL box: anchors off: corner corner_0_1_1_-x+y+z ray first meets box.corner_lamp, no solid part of a body type
+PASS verify fails a corner anchor whose ray first meets the lamp
+Warning: Library file, loading empty scene
+    FAIL box: anchors off: face face_2_1_1_+z ray at (1.4, 0.75, 1) first meets box.face_pipe, no solid part of a body type
+PASS verify fails a face anchor one of whose rays first meets the off-centre tube
+Warning: Library file, loading empty scene
+    FAIL keep-clear: face box/face_3_1_1_+x in box/wheel; hanger box/skirt in box/wheel
+PASS verify fails a hanger inside a keep_clear_cylinder
+Warning: Library file, loading empty scene
+    FAIL keep-clear: port box/top in lump/reach
+PASS verify fails a port inside another type's keep_clear_box
+Warning: Library file, loading empty scene
+rendered <scratch>\r07\fix1\pipeline-test\renders\fixture-front.png
+rendered <scratch>\r07\fix1\pipeline-test\renders\fixture-side.png
+rendered <scratch>\r07\fix1\pipeline-test\renders\fixture-top.png
+rendered <scratch>\r07\fix1\pipeline-test\renders\fixture-three_quarter.png
+rendered <scratch>\r07\fix1\pipeline-test\renders\fixture-overlay.png
+PASS render_views renders the five views as non-empty 1600x900 PNGs
+base pipeline: PASS
+```
+
+Exit code 0. `lump`'s 12 dropped triangles and the `FAIL` lines indented under
+the `verify` checks are the fixture's intended failures, which the test
+expects.
+
+The same test run against the committed `base_pipeline.py` shows that the new
+check catches a missing clean-up. The run used a scratch copy of
+`art/shared` whose `base_pipeline.py` is `git show
+HEAD:projects/scrap-arena/art/shared/base_pipeline.py`, with `core.tres`
+beside it:
+
+```text
+> blender -b --factory-startup -P <scratch>/r07/fix1/red/art/shared/tests/test_base_pipeline.py -- <scratch>/r07/fix1/red-test
+PASS a failed export raises and removes no glb from the models folder
+FAIL finish removes the glbs it did not write and keeps its own and the other files (['box.glb', 'gone.glb', 'lump.glb', 'notes.txt', 'peg.glb'])
+base pipeline: FAIL
+```
+
+Exit code 1. The failed-export check passes there too, because the old
+`finish` removed nothing; the scripts did the removing.
+
+### The previews
+
+```text
+> blender -b --factory-startup -P ../art/r03/build_r03.py -- --preview=<scratch>/r07/fix1/preview
+rendered <scratch>\r07\fix1\preview\r03-front_left.png
+rendered <scratch>\r07\fix1\preview\r03-rear_right.png
+rendered <scratch>\r07\fix1\preview\r03-side.png
+rendered <scratch>\r07\fix1\preview\r03-front.png
+> blender -b --factory-startup -P ../art/r07/build_r07.py -- --preview=<scratch>/r07/fix1/preview
+rendered <scratch>\r07\fix1\preview\r07-front_left.png
+rendered <scratch>\r07\fix1\preview\r07-rear_right.png
+rendered <scratch>\r07\fix1\preview\r07-side.png
+rendered <scratch>\r07\fix1\preview\r07-front.png
+```
+
+Exit code 0 for each. I looked at `r03-front_left.png`, `r07-front_left.png`
+and `r07-rear_right.png` (Blender renders, not the game). Each shows the
+uncut model on the grey floor under the plain sky, with the wheel copies where
+the design places them: R03's four wheels in its front left view, R07's left
+three in its front left view and its right three, turned with their hubs
+facing out, in its rear right view. The previews stay in `<scratch>`; none is
+in the repository.
+
+These are agent checks, not the owner's acceptance.
