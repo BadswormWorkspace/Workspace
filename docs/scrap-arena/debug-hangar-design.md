@@ -1,7 +1,7 @@
 # Scrap Arena: the debug hangar
 
 Design, 2026-12-27, from a brainstorm between the owner and the agent. Status:
-proposed, awaiting the owner's approval. Marked *(agent's call)* are choices
+built and accepted by the owner on 2026-12-27. Marked *(agent's call)* are choices
 the agent made and the owner can still overturn; everything else the owner
 decided in the conversation.
 
@@ -177,3 +177,10 @@ played.
   click mount, right click take off, U upgrade) where they fit.
 - Where the stats and the catalogue sit on screen.
 - Checks and captures, following the project's stage evidence.
+
+## Owner's review, 2026-12-27
+
+The owner played the debug hangar and accepted it as built: the hitch of
+45 to 145 ms on an edit frame, the turret gun's arc drawn as a full disc,
+and Enter leading to the district with its waves as the test match. No
+agent's call was overturned (`projects/scrap-arena/evidence/debug-hangar-stage-7.md`).

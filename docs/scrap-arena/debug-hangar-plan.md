@@ -371,3 +371,8 @@ the task named.
   agent checks does not settle this.
 - [ ] **Step 3:** Merge `feature/scrap-arena-debug-hangar` into `concept/scrap-arena`,
   delete the branch, commit the Result line.
+
+**Result:** merged into `concept/scrap-arena` (`ea1f342`) and the branch
+deleted; the owner played the debug hangar and accepted it as built, with
+the edit hitch, the turret's full-circle arc disc and Enter leading to the
+district (`evidence/debug-hangar-stage-7.md`).
