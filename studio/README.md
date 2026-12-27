@@ -80,6 +80,35 @@ receipts) is written inside your own worktree while it is on the issue's
 branch: that is how the ledger attributes tokens and generation jobs to the
 issue.
 
+## Generation receipts
+
+Every paid or local generation job leaves a `job.json` receipt beside its
+output, inside your own worktree. The ledger scans the worktree for files named
+`job.json` (skipping `.git`, `node_modules` and `.venv*` folders) and counts
+each one against the branch it records. Every receipt has `provider`,
+`endpoint_id`, `created_at`, `cwd` and `git_branch`; `git_branch` is `null`
+outside a repository or on a detached `HEAD`.
+
+- **fal.ai.** `fal_job.py submit` (the `fal-ai-generation` skill) writes the
+  receipt, `cwd` and `git_branch` included, and adds `request_id` once fal
+  accepts the job.
+- **Higgsfield.** The `higgsfield-workflow` skill tells you to write the
+  receipt yourself as soon as the job is created, with the job type as
+  `endpoint_id` and the job ID as `request_id`.
+- **Local tools** (ComfyUI and others). Whoever runs the job writes the
+  receipt: the night-shift runner for a queued job, you for a job run by hand.
+  It has no `request_id`:
+
+  ```json
+  { "provider": "local", "endpoint_id": "<tool>/<model>", "created_at": "<ISO time>", "cwd": "<working directory>", "git_branch": "<branch>" }
+  ```
+
+A receipt without a `request_id` is ignored, because no paid job was charged for
+sure; a local receipt is the exception. A receipt still `submission_pending` is
+ignored too, while `submission_unknown` counts, since that job may have been
+charged. A job with no receipt, or whose receipt is outside your worktree, is
+not counted.
+
 ## Memory
 
 `memory.md` holds short, dated lessons from your own issues, above all the
