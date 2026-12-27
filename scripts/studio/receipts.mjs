@@ -27,6 +27,11 @@ async function collectReceipts(dir, found) {
   return found;
 }
 
+/** Every `job.json` below `worktree`, in path order, found the way the ledger finds them. */
+export async function receiptFiles(worktree) {
+  return (await collectReceipts(worktree, [])).sort();
+}
+
 /** The receipt in `file`; `null` when it is gone, still being written, or not valid JSON. */
 async function readReceipt(file) {
   let content;
@@ -69,7 +74,7 @@ function toJob(receipt, file) {
  */
 export async function readReceipts(worktree) {
   const jobs = [];
-  for (const file of (await collectReceipts(worktree, [])).sort()) {
+  for (const file of await receiptFiles(worktree)) {
     const job = toJob(await readReceipt(file), file);
     if (job !== null) jobs.push(job);
   }

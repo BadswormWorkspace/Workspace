@@ -1,13 +1,15 @@
 import { execFile } from 'node:child_process';
-import { mkdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { constants } from 'node:fs';
+import { copyFile, mkdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { ledgerOf, readersFrom } from '../studio-ledger.mjs';
-import { exists } from './fs.mjs';
+import { exists, listDir } from './fs.mjs';
 import { fetchIssues, fetchPulls } from './github.mjs';
-import { lockRecord, summaryLine } from './ledger.mjs';
+import { COUNTED_CLIS, lockRecord, summaryLine } from './ledger.mjs';
 import { isInside, samePath } from './paths.mjs';
 import { loadPrices } from './prices.mjs';
+import { receiptFiles } from './receipts.mjs';
 import { EMPLOYEE_NAME, formatRoster, readRole, readRoster } from './roster.mjs';
 
 /**
@@ -93,6 +95,9 @@ not repeat what led to it. Its \`memory.md\` was not passed on.
 export async function hire({ studioDir, root, name, role, cli, model, base, predecessor = null }, deps = {}) {
   const { git = runGit, gh = runGhText, today = localDay, stdout = process.stdout } = deps;
   requireName(name);
+  if (!COUNTED_CLIS.has(cli)) {
+    throw new Error(`${JSON.stringify(cli)} is not a CLI the ledger counts: use ${[...COUNTED_CLIS].join(' or ')}. The tokens of any other CLI cannot be read.`);
+  }
   if (RESERVED_NAMES.has(name)) throw new Error(`${name} is a reserved name: ${RESERVED_NAMES.get(name)}`);
   if (predecessor !== null) requireName(predecessor);
   if (typeof base !== 'string' || base.trim() === '' || base.startsWith('-')) throw new Error(`The base must be a branch or commit to start the worktree from, got: ${JSON.stringify(base)}`);
@@ -158,12 +163,40 @@ async function isWorktree(worktree, git) {
 /** The lines `git` printed, without blanks. */
 const linesOf = printed => printed.split(/\r?\n/).map(line => line.trim()).filter(line => line !== '');
 
+/** Where a night job keeps its downloaded outputs, below `jobs/night/<id>/`. */
+const NIGHT_ASSETS = 'assets';
+
+/** Every file below `dir`, as a path relative to `base`; a folder that is not there has none, and a link is not followed. */
+async function filesBelow(dir, base) {
+  const found = [];
+  for (const entry of await listDir(dir)) {
+    const file = path.join(dir, entry.name);
+    if (entry.isDirectory()) found.push(...(await filesBelow(file, base)));
+    else if (entry.isFile()) found.push(path.relative(base, file).replaceAll('\\', '/'));
+  }
+  return found;
+}
+
+/**
+ * The files in the `jobs/night/<id>/assets/` folders of the worktree, relative to it and sorted: what the night shift
+ * downloaded and nobody has moved out. They are Git-ignored, so removing the worktree would delete them.
+ */
+async function nightOutputs(worktree) {
+  const queue = path.join(worktree, 'jobs', 'night');
+  const found = [];
+  for (const job of await listDir(queue)) {
+    if (job.isDirectory()) found.push(...(await filesBelow(path.join(queue, job.name, NIGHT_ASSETS), worktree)));
+  }
+  return found.sort();
+}
+
 /**
  * Throw unless the worktree can be removed without losing work: nothing uncommitted, and no commit that no remote has in
  * the current checkout (a branch or a detached HEAD) or on a local branch named for one of the employee's `issues`
- * (`<issue-number>-<slug>`). Branches that belong to nobody here, such as the primary checkout's, are none of its business.
+ * (`<issue-number>-<slug>`), and no night-shift output in `outputs`: a download still in an `assets` folder of the night queue
+ * counts as not reviewed until it is moved out. Branches that belong to nobody here, such as the primary checkout's, are none of its business.
  */
-async function requireNothingToLose(name, worktree, git, issues) {
+async function requireNothingToLose(name, worktree, git, issues, outputs) {
   const found = [];
   const uncommitted = await git(['-C', worktree, 'status', '--porcelain']);
   if (uncommitted.trim() !== '') found.push(`uncommitted changes:\n${preview(uncommitted)}`);
@@ -177,8 +210,25 @@ async function requireNothingToLose(name, worktree, git, issues) {
       if (commits.trim() !== '') found.push(`commits that no remote has, on the branch ${ref.replace(/^refs\/heads\//, '')}:\n${preview(commits)}`);
     }
   }
+  const work = found.length;
+  if (outputs.length > 0) found.push(`night-shift outputs that have not been reviewed (Git-ignored, so removing the worktree would delete them):\n${preview(outputs.join('\n'))}`);
   if (found.length > 0) {
-    throw new Error(`Cannot dismiss ${name}: the worktree ${worktree} has ${found.join('\nand ')}\nPush or commit them, or run again with --abandon to discard them.`);
+    const todo = [];
+    if (work > 0) todo.push('Push or commit the work');
+    if (outputs.length > 0) todo.push(`${todo.length === 0 ? 'Move' : 'move'} the outputs you keep out of jobs/night/<id>/assets/`);
+    throw new Error(`Cannot dismiss ${name}: the worktree ${worktree} has ${found.join('\nand ')}\n${todo.join(' and ')}, or run again with --abandon to discard them.`);
+  }
+}
+
+/**
+ * Copy each receipt of `worktree` into `kept`, under the same relative path, so the job ids a paid provider charged for outlive the
+ * worktree. A receipt is never overwritten: `kept` is the folder of a dismissal, so nothing is there yet.
+ */
+async function keepReceipts(worktree, files, kept) {
+  for (const file of files) {
+    const target = path.join(kept, path.relative(worktree, file));
+    await mkdir(path.dirname(target), { recursive: true });
+    await copyFile(file, target, constants.COPYFILE_EXCL);
   }
 }
 
@@ -214,8 +264,10 @@ function dismissal({ employee, reason, day, ledger }) {
  * Dismiss an employee and keep the evidence. Everything that can fail on the outside (the issues, the worktree checks,
  * the ledger, the open issues) is done before anything is changed. Then the desk moves unchanged to `alumni/<name>/`, with
  * `record.lock` (the ledger at that time) and `dismissal.md`, the roster row goes, and last the worktree is removed.
- * Unless `abandon`, uncommitted changes or commits no remote has, in the worktree's checkout or on a branch of the
- * employee's issues, refuse the dismissal. Nothing lets it remove the studio checkout: it refuses when the studio folder
+ * Unless `abandon`, uncommitted changes, commits no remote has (in the worktree's checkout or on a branch of the
+ * employee's issues) and night-shift outputs not yet moved out of `jobs/night/<id>/assets/` refuse the dismissal.
+ * Every `job.json` of the worktree is copied to `alumni/<name>/receipts/`, `abandon` or not, before the worktree is removed.
+ * Nothing lets it remove the studio checkout: it refuses when the studio folder
  * lies inside the worktree, and it removes a folder only when git itself says that folder is a worktree.
  */
 export async function fire({ studioDir, root, name, reason, abandon = false }, deps = {}) {
@@ -244,11 +296,13 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   const [pulls, issues, prices] = await Promise.all([fetchPulls(json), fetchIssues(name, json), loadPrices(path.join(studioDir, 'prices.json'))]);
   const present = await exists(worktree);
   let removable = false; // there is a worktree, and git agrees that it is one
+  let receipts = []; // the job.json files of that worktree: kept whatever else is discarded, because a paid job id is evidence
   if (!present) {
     stdout.write(`The worktree ${worktree} is already gone: skipping the checks and the removal.\n`);
   } else if (await isWorktree(worktree, git)) {
     removable = true;
-    if (!abandon) await requireNothingToLose(name, worktree, git, issues);
+    if (!abandon) await requireNothingToLose(name, worktree, git, issues, await nightOutputs(worktree));
+    receipts = await receiptFiles(worktree);
   } else if (abandon) {
     stdout.write(`${worktree} is not a git worktree: skipping the checks and the removal. Remove the folder by hand if it should go.\n`);
   } else {
@@ -264,8 +318,17 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   await writeFile(path.join(alumnus, 'dismissal.md'), dismissal({ employee, reason: why, day: today(), ledger }));
   await writeFile(path.join(studioDir, 'roster.md'), roster);
 
+  // the receipts come before the removal: a paid job id exists nowhere else once the worktree is gone
+  const kept = path.join(alumnus, 'receipts');
+  const removal = ['-C', root, 'worktree', 'remove', ...(abandon ? ['--force'] : []), worktree];
+  if (receipts.length > 0) {
+    try {
+      await keepReceipts(worktree, receipts, kept);
+    } catch (error) {
+      throw new Error(`${name} is dismissed (desk moved, roster row removed) but the receipts in ${worktree} were not all copied to ${kept}, so the worktree was not removed: ${error.message}\nCopy every job.json there, keeping its folders, and remove the worktree with: git ${removal.join(' ')}\nThen commit the change in the studio checkout: ${studioDir}`, { cause: error });
+    }
+  }
   if (removable) {
-    const removal = ['-C', root, 'worktree', 'remove', ...(abandon ? ['--force'] : []), worktree];
     try {
       await git(removal);
     } catch (error) {
@@ -274,6 +337,7 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   }
 
   stdout.write(`Dismissed ${name}. The desk is now ${alumnus}.\n`);
+  if (receipts.length > 0) stdout.write(`The generation receipts (job.json) of the worktree are kept in ${kept}; Git ignores them.\n`);
   stdout.write(open === '' ? `No open issues are labelled staff:${name}.\n` : `Open issues labelled staff:${name}, to reassign:\n${open}\n`);
   stdout.write(`Commit the change in the studio checkout: ${studioDir}\n`);
 }

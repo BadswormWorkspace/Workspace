@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
+import { COUNTED_CLIS } from './studio/ledger.mjs';
 import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
 import { fire, hire } from './studio/staff.mjs';
 
@@ -12,7 +13,7 @@ import { fire, hire } from './studio/staff.mjs';
  */
 
 const USAGE = [
-  'Usage: node scripts/studio-staff.mjs [--studio <dir>] hire --name <name> --role <role> --cli <cli> --model <model> [--base <ref>] [--predecessor <name>]',
+  `Usage: node scripts/studio-staff.mjs [--studio <dir>] hire --name <name> --role <role> --cli <${[...COUNTED_CLIS].join('|')}> --model <model> [--base <ref>] [--predecessor <name>]`,
   '       node scripts/studio-staff.mjs [--studio <dir>] fire --name <name> --reason "<why>" [--abandon]',
 ].join('\n');
 /** What a worktree starts from when `--base` is not given: the commit the primary checkout is on. */
@@ -56,6 +57,9 @@ function parseCommand(argv) {
   const { required, optional } = OPTIONS[command];
   for (const flag of required) {
     if (values[flag] === undefined) throw new UsageError(`${command} needs --${flag}.`);
+  }
+  if (command === 'hire' && !COUNTED_CLIS.has(values.cli)) {
+    throw new UsageError(`--cli must be one of ${[...COUNTED_CLIS].join(', ')}, the CLIs whose tokens the ledger counts; got: ${values.cli}`);
   }
   const allowed = new Set(['studio', ...required, ...optional]);
   for (const flag of Object.keys(values)) {

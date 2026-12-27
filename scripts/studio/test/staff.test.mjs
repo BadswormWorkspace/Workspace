@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { access, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
+import fsPromises, { access, mkdir, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 
 import { main } from '../../studio-staff.mjs';
 import { fire, hire } from '../staff.mjs';
+import { COUNTED_CLIS } from '../ledger.mjs';
 import { formatRoster, parseRoster } from '../roster.mjs';
-import { withTempDir } from './helpers.mjs';
+import { withPatched, withTempDir } from './helpers.mjs';
 
 const MILLION = 1_000_000;
 const RATES = { input: 4, cacheRead: 0.5, cacheWrite5m: 5, cacheWrite1h: 8, output: 20 };
@@ -200,13 +201,26 @@ test('hire refuses what cannot be hired and changes nothing', () =>
     await assert.rejects(attempt({ name: '../marco' }), /not a valid employee name/);
     await assert.rejects(attempt({ role: 'wizard' }), /Unknown role: wizard/);
     await assert.rejects(attempt({ role: '../roster' }), /Unknown role/);
-    await assert.rejects(attempt({ cli: '' }), /cli is required/);
+    await assert.rejects(attempt({ cli: '' }), /not a CLI the ledger counts/);
+    await assert.rejects(attempt({ cli: 'opencode' }), /"opencode" is not a CLI the ledger counts: use claude or codex/);
+    await assert.rejects(attempt({ cli: 'Claude' }), /not a CLI the ledger counts/);
+    await assert.rejects(attempt({ cli: undefined }), /not a CLI the ledger counts/);
     await assert.rejects(attempt({ model: 'gpt|5' }), /cannot contain/);
     await assert.rejects(attempt({ base: '' }), /base/);
     await assert.rejects(attempt({ base: '--orphan' }), /base/);
 
     assert.deepEqual(await snapshot(dir), before);
     assert.deepEqual([calls.git, calls.gh], [[], []], 'nothing is created before every check has passed');
+  }));
+
+test('hire accepts each CLI the ledger counts', () =>
+  withTempDir(async dir => {
+    for (const cli of COUNTED_CLIS) {
+      const studio = await makeStudio(path.join(dir, cli), { employees: [] });
+      const { deps } = fakes();
+      await hire({ studioDir: studio, root: path.join(dir, cli), ...HIRE, cli }, deps);
+      assert.equal(parseRoster(await readFile(path.join(studio, 'roster.md'), 'utf8'))[0].cli, cli);
+    }
   }));
 
 test('hire refuses a worktree folder that already exists before it creates the label', () =>
@@ -530,6 +544,168 @@ test('fire accepts a worktree that git names by its real path', () =>
     assert.deepEqual(calls.git.at(-1), ['-C', dir, 'worktree', 'remove', worktreeOf(dir, 'nora')]);
   }));
 
+/** Write `content` to `file`, making its folders. */
+async function put(file, content = '') {
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, content);
+}
+
+/** Nora's worktree with three receipts (a paid job, a local one, another paid one), a file in `node_modules` the ledger ignores, and queue files. */
+async function worktreeWithReceipts(dir) {
+  const worktree = worktreeOf(dir, 'nora');
+  await put(path.join(worktree, 'jobs', 'fal', 'abc123', 'job.json'), '{"provider":"fal","request_id":"abc123"}\n');
+  await put(path.join(worktree, 'jobs', 'fal', 'abc123', 'image.png'), 'png');
+  await put(path.join(worktree, 'jobs', 'night', 'boss', 'job.json'), '{"provider":"local","status":"downloaded"}\n');
+  await put(path.join(worktree, 'jobs', 'night', 'boss', 'request.json'), '{}\n');
+  await put(path.join(worktree, 'art', 'hero', 'job.json'), '{"provider":"higgsfield","request_id":"h-9"}\n');
+  await put(path.join(worktree, 'node_modules', 'pkg', 'job.json'), '{"not":"a receipt"}\n');
+  return worktree;
+}
+
+const keptReceipts = (studio, ...parts) => path.join(studio, 'alumni', 'nora', 'receipts', ...parts);
+
+test('fire keeps every job.json of the worktree in the alumni folder before it removes the worktree', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const worktree = await worktreeWithReceipts(dir);
+    const { deps, calls, out } = fakes();
+    const kept = [];
+    const git = deps.git;
+    deps.git = async args => {
+      if (args.includes('remove')) kept.push(await exists(keptReceipts(studio, 'jobs', 'fal', 'abc123', 'job.json'))); // the receipts are there when the worktree goes
+      return git(args);
+    };
+
+    await fire({ studioDir: studio, root: dir, ...FIRE }, deps);
+
+    assert.deepEqual(kept, [true], 'copied before the removal');
+    assert.equal(await readFile(keptReceipts(studio, 'jobs', 'fal', 'abc123', 'job.json'), 'utf8'), '{"provider":"fal","request_id":"abc123"}\n');
+    assert.equal(await readFile(keptReceipts(studio, 'jobs', 'night', 'boss', 'job.json'), 'utf8'), '{"provider":"local","status":"downloaded"}\n');
+    assert.equal(await readFile(keptReceipts(studio, 'art', 'hero', 'job.json'), 'utf8'), '{"provider":"higgsfield","request_id":"h-9"}\n');
+    assert.deepEqual(
+      Object.keys(await snapshot(path.join(studio, 'alumni', 'nora', 'receipts'))).sort(),
+      ['art/hero/job.json', 'jobs/fal/abc123/job.json', 'jobs/night/boss/job.json'],
+      'only job.json files are kept, none from node_modules, and no output or request',
+    );
+    assert.deepEqual(calls.git.at(-1), ['-C', dir, 'worktree', 'remove', worktree]);
+    assert.match(out.stdout, /generation receipts \(job\.json\) of the worktree are kept in .*receipts; Git ignores them/);
+  }));
+
+test('fire with abandon discards the outputs but still keeps the receipts', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const worktree = await worktreeWithReceipts(dir);
+    await put(path.join(worktree, 'jobs', 'night', 'boss', 'assets', 'boss_0001.png'), 'png');
+    const { deps, calls } = fakes({ status: ' M src/door.ts\n' });
+
+    await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, deps);
+
+    assert.equal(await readFile(keptReceipts(studio, 'jobs', 'fal', 'abc123', 'job.json'), 'utf8'), '{"provider":"fal","request_id":"abc123"}\n');
+    assert.equal(await exists(keptReceipts(studio, 'jobs', 'night', 'boss', 'assets')), false, 'the outputs are discarded, not kept');
+    assert.deepEqual(calls.git, [askToplevel(worktree), ['-C', dir, 'worktree', 'remove', '--force', worktree]]);
+  }));
+
+test('fire without a receipt creates no receipts folder', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const { deps, out } = fakes();
+
+    await fire({ studioDir: studio, root: dir, ...FIRE }, deps);
+
+    assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'receipts')), false);
+    assert.doesNotMatch(out.stdout, /receipts/);
+  }));
+
+test('fire refuses night outputs that were not moved out, names them, and changes nothing', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const worktree = await worktreeWithReceipts(dir);
+    await put(path.join(worktree, 'jobs', 'night', 'boss', 'assets', 'boss_0001.png'), 'png');
+    await put(path.join(worktree, 'jobs', 'night', 'wall', 'assets', 'nested', 'wall_0002.png'), 'png');
+    await mkdir(path.join(worktree, 'jobs', 'night', 'empty', 'assets'), { recursive: true }); // nothing in it, nothing to lose
+    const before = await snapshot(dir);
+    const { deps, calls } = fakes();
+
+    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), error => {
+      assert.match(error.message, /Cannot dismiss nora/);
+      assert.match(error.message, /night-shift outputs that have not been reviewed/);
+      assert.ok(error.message.includes('jobs/night/boss/assets/boss_0001.png'), error.message);
+      assert.ok(error.message.includes('jobs/night/wall/assets/nested/wall_0002.png'), error.message);
+      assert.ok(!error.message.includes('jobs/night/empty'), 'an empty assets folder is not an output');
+      assert.match(error.message, /Move the outputs you keep out of jobs\/night\/<id>\/assets\/, or run again with --abandon/);
+      assert.doesNotMatch(error.message, /push or commit/i, 'nothing in Git is at risk');
+      return true;
+    });
+
+    assert.deepEqual(await snapshot(dir), before, 'no desk moved, no receipt copied');
+    assert.equal(calls.git.some(args => args.includes('remove')), false);
+  }));
+
+test('fire names the unpushed work and the night outputs together, so one run shows everything', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const worktree = worktreeOf(dir, 'nora');
+    await put(path.join(worktree, 'jobs', 'night', 'boss', 'assets', 'boss_0001.png'), 'png');
+    const { deps } = fakes({ status: ' M src/door.ts\n' });
+
+    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), /uncommitted[\s\S]*M src\/door\.ts[\s\S]*night-shift outputs[\s\S]*boss_0001\.png[\s\S]*Push or commit the work and move the outputs you keep[\s\S]*--abandon/);
+  }));
+
+test('fire shows only the first night outputs and says there are more', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    for (let at = 0; at < 15; at += 1) await put(path.join(worktreeOf(dir, 'nora'), 'jobs', 'night', 'many', 'assets', `out_${String(at).padStart(2, '0')}.png`));
+    const { deps } = fakes();
+
+    await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), error => {
+      assert.ok(error.message.includes('out_00.png') && error.message.includes('out_09.png'));
+      assert.ok(!error.message.includes('out_14.png'));
+      assert.match(error.message, /\n {2}…\n/);
+      return true;
+    });
+  }));
+
+test('receipts and queue files outside the night assets do not block fire', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    await worktreeWithReceipts(dir); // receipts and queue files, but no night output
+    const { deps } = fakes();
+
+    await fire({ studioDir: studio, root: dir, ...FIRE }, deps);
+
+    assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'dismissal.md')), true);
+  }));
+
+test('fire does not remove the worktree when a receipt cannot be copied, and says what to do', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    const worktree = await worktreeWithReceipts(dir);
+    const { deps, calls } = fakes();
+
+    await withPatched(fsPromises, 'copyFile', () => async () => { throw new Error('disk full'); }, async () => {
+      await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE }, deps), error => {
+        assert.match(error.message, /nora is dismissed[\s\S]*receipts in .* were not all copied to [\s\S]*disk full/);
+        assert.match(error.message, /Copy every job\.json there[\s\S]*git -C .* worktree remove/);
+        return true;
+      });
+    });
+
+    assert.equal(calls.git.some(args => args.includes('remove')), false, 'the worktree, and its receipts, stay');
+    assert.equal(await exists(path.join(worktree, 'jobs', 'fal', 'abc123', 'job.json')), true);
+  }));
+
+test('fire leaves a folder that git does not call a worktree alone, receipts and all', () =>
+  withTempDir(async dir => {
+    const studio = await firingStudio(dir);
+    await worktreeWithReceipts(dir);
+    const { deps } = fakes({ toplevel: dir });
+
+    await fire({ studioDir: studio, root: dir, ...FIRE, abandon: true }, deps);
+
+    assert.equal(await exists(path.join(studio, 'alumni', 'nora', 'receipts')), false, 'the folder stays, so its receipts stay where they are');
+    assert.equal(await exists(path.join(worktreeOf(dir, 'nora'), 'jobs', 'fal', 'abc123', 'job.json')), true);
+  }));
+
 /** The command line `main` is given, run against fakes; returns the exit code and what was written. */
 async function cli(dir, studio, args, options) {
   const { deps, calls, out } = fakes(options);
@@ -568,6 +744,7 @@ test('a mistake in the command line is reported with the usage and changes nothi
       [[], /Choose hire or fire/],
       [['promote', '--name', 'nora'], /Unknown command: promote/],
       [['hire', '--name', 'marco', '--role', 'artist', '--cli', 'codex'], /hire needs --model/],
+      [['hire', '--name', 'marco', '--role', 'artist', '--cli', 'opencode', '--model', 'm'], /--cli must be one of claude, codex[\s\S]*got: opencode/],
       [['hire', '--name', 'marco', '--role', 'artist', '--cli', 'codex', '--model', 'm', '--abandon'], /--abandon/],
       [['hire', '--name', 'marco', '--role', 'artist', '--cli', 'codex', '--model', 'm', '--reason', 'x'], /--reason/],
       [['fire', '--name', 'nora'], /fire needs --reason/],
@@ -581,6 +758,7 @@ test('a mistake in the command line is reported with the usage and changes nothi
       assert.equal(result.code, 1, args.join(' '));
       assert.match(result.stderr, message);
       assert.match(result.stderr, /Usage: node scripts\/studio-staff\.mjs/);
+      assert.match(result.stderr, /--cli <claude\|codex>/, 'the usage names the CLIs a hire accepts');
       assert.deepEqual([result.calls.git, result.calls.gh], [[], []]);
     }
     assert.deepEqual(await snapshot(dir), before);
