@@ -117,5 +117,5 @@ export async function readClaudeUsage({ home = process.env.CLAUDE_CONFIG_DIR || 
   for (const file of await transcriptFiles(claudeProjectDir(home, worktree))) {
     for (const record of await readAssistantRecords(file)) records.push(record);
   }
-  return claudeUsage(records, worktree);
+  return claudeUsage(records);
 }

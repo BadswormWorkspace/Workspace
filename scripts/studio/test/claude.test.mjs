@@ -194,29 +194,55 @@ test('readClaudeUsage attributes the whole project folder, wherever each record 
   });
 });
 
+/** Run `fn` with `fs/promises.readFile` replaced by `replacement(original)`; the ESM named import sees it too. */
+async function withReadFile(replacement, fn) {
+  const original = fsPromises.readFile;
+  fsPromises.readFile = replacement(original);
+  syncBuiltinESMExports();
+  try {
+    return await fn();
+  } finally {
+    fsPromises.readFile = original;
+    syncBuiltinESMExports();
+  }
+}
+
+/** A project folder with two transcripts, so a failing read of s1.jsonl leaves s2.jsonl to count. */
+async function projectWithTwoTranscripts(home) {
+  const project = claudeProjectDir(home, WORKTREE);
+  await mkdir(project, { recursive: true });
+  const first = join(project, 's1.jsonl');
+  await writeFile(first, jsonl([assistant({ id: 'msg_first', usage: { output_tokens: 50 } })]));
+  await writeFile(join(project, 's2.jsonl'), jsonl([assistant({ id: 'msg_second', usage: { output_tokens: 5 } })]));
+  return first;
+}
+
 test('readClaudeUsage skips a transcript that disappears while it is being read', async () => {
   await withTempDir(async home => {
-    const project = claudeProjectDir(home, WORKTREE);
-    await mkdir(project, { recursive: true });
-    const vanishing = join(project, 's1.jsonl');
-    await writeFile(vanishing, jsonl([assistant({ id: 'msg_gone', usage: { output_tokens: 50 } })]));
-    await writeFile(join(project, 's2.jsonl'), jsonl([assistant({ id: 'msg_kept', usage: { output_tokens: 5 } })]));
-
+    const vanishing = await projectWithTwoTranscripts(home);
     // The folder listing has already named s1.jsonl when it is deleted: remove it right before the read.
-    const readFile = fsPromises.readFile;
-    fsPromises.readFile = async (file, ...rest) => {
+    await withReadFile(readFile => async (file, ...rest) => {
       if (file === vanishing) await rm(file);
       return readFile(file, ...rest);
-    };
-    syncBuiltinESMExports();
-    try {
+    }, async () => {
       const usages = await readClaudeUsage({ home, worktree: WORKTREE });
       assert.deepEqual(usages.map(usage => usage.tokens.output), [5]);
-    } finally {
-      fsPromises.readFile = readFile;
-      syncBuiltinESMExports();
-    }
+    });
   });
+});
+
+test('readClaudeUsage still fails when a transcript cannot be read for any other reason', async () => {
+  for (const code of ['EACCES', 'EISDIR']) {
+    await withTempDir(async home => {
+      const unreadable = await projectWithTwoTranscripts(home);
+      await withReadFile(readFile => async (file, ...rest) => {
+        if (file === unreadable) throw Object.assign(new Error(`${code}: cannot read ${file}`), { code });
+        return readFile(file, ...rest);
+      }, async () => {
+        await assert.rejects(readClaudeUsage({ home, worktree: WORKTREE }), { code });
+      });
+    });
+  }
 });
 
 test('readClaudeUsage defaults to CLAUDE_CONFIG_DIR', async () => {
