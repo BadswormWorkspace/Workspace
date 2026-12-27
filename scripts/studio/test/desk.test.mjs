@@ -37,12 +37,11 @@ test('every role template has front matter and the five sections', async () => {
   }
 });
 
-test('roster starts with the exact header and no rows', async () => {
+test('roster starts with the exact header followed by the separator row', async () => {
   const lines = (await read('studio/roster.md')).split(/\r?\n/);
   const table = lines.filter(line => line.startsWith('|'));
   assert.equal(table[0], ROSTER_HEADER);
   assert.match(table[1], /^\|(?:\s*:?-+:?\s*\|){7}$/, 'the header must be followed by the separator row');
-  assert.equal(table.length, 2, 'a fresh roster has no employee rows');
 });
 
 test('prices.json parses with checked date, usdToEur > 0 and the models used by the CLIs', async () => {

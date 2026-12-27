@@ -85,12 +85,18 @@ test('parseRoster reads rows and maps "-" to null', () => {
   assert.deepEqual(parseRoster(markdown), [NORA, MARCO]);
 });
 
-test('parseRoster accepts CRLF line endings and the real empty roster', async () => {
+test('parseRoster accepts CRLF line endings', () => {
   const crlf = [HEADER, SEPARATOR, '| nora | gameplay-programmer | claude | claude-sonnet-5-5 | 2026-12-27 | .claude/worktrees/nora | - |'].join('\r\n');
   assert.deepEqual(parseRoster(crlf), [NORA]);
-  const real = await readFile(join(repo, 'studio', 'roster.md'), 'utf8');
-  assert.deepEqual(parseRoster(real), []);
-  assert.equal(formatRoster([]), real.replace(/\r\n/g, '\n'), 'formatRoster must write the file the studio ships');
+});
+
+test('the shipped roster starts with the intro, header and separator, and may hold employees', async () => {
+  const real = (await readFile(join(repo, 'studio', 'roster.md'), 'utf8')).replace(/\r\n/g, '\n');
+  const employees = parseRoster(real);
+  assert.ok(Array.isArray(employees));
+  assert.deepEqual(parseRoster(formatRoster(employees)), employees, 'the shipped rows must survive a format round trip');
+  const start = `${real.split('\n').slice(0, 4).join('\n')}\n`;
+  assert.equal(formatRoster([]), start, 'formatRoster must write the intro, header and separator the studio ships');
 });
 
 test('formatRoster round-trips', () => {
@@ -105,6 +111,21 @@ test('formatRoster round-trips', () => {
 test('formatRoster refuses a value that would break the table', () => {
   assert.throws(() => formatRoster([{ ...NORA, model: 'a|b' }]), /model/);
   assert.throws(() => formatRoster([{ ...NORA, name: 'no\nra' }]), /name/);
+});
+
+test('formatRoster refuses an incomplete employee', () => {
+  for (const column of ['name', 'role', 'cli', 'model', 'hired', 'worktree']) {
+    for (const missing of [undefined, null, '', '  ']) {
+      assert.throws(
+        () => formatRoster([{ ...NORA, [column]: missing }]),
+        new RegExp(`Roster ${column} is required`),
+        `${column}: ${JSON.stringify(missing)}`,
+      );
+    }
+    const { [column]: _omitted, ...without } = NORA;
+    assert.throws(() => formatRoster([without]), new RegExp(`Roster ${column} is required`));
+  }
+  assert.equal(parseRoster(formatRoster([{ ...NORA, predecessor: undefined }]))[0].predecessor, null);
 });
 
 test('parseRoster rejects a wrong header', () => {

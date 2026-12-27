@@ -33,7 +33,14 @@ export function parseRoster(markdown) {
 /** Write the roster file; parseRoster(formatRoster(x)) gives x back. */
 export function formatRoster(employees) {
   const rows = employees.map(employee => {
-    const values = COLUMNS.map(column => (column === 'predecessor' ? employee.predecessor ?? '-' : String(employee[column])));
+    const values = COLUMNS.map(column => {
+      if (column === 'predecessor') return employee.predecessor ?? '-';
+      const value = employee[column];
+      if (value === undefined || value === null || String(value).trim() === '') {
+        throw new Error(`Roster ${column} is required for every employee: ${JSON.stringify(employee)}`);
+      }
+      return String(value);
+    });
     values.forEach((value, at) => {
       if (/[|\r\n]/.test(value)) throw new Error(`Roster ${COLUMNS[at]} cannot contain "|" or a line break: ${value}`);
     });
