@@ -310,26 +310,35 @@ compact dune buggy with exposed roll cage"), modelled in detail by script.
   - **Keep-clear:** one per wheel, covering its spin, ±0.15 m of suspension
     travel and, for the front wheels, ±34° of steering.
 
-- [ ] **Step 1:** write `build_r03.py` with a `--preview=<folder>` option
+- [x] **Step 1:** write `build_r03.py` with a `--preview=<folder>` option
   that renders the uncut model and stops, as `build_vehicle.py` does.
-- [ ] **Step 2:** from `game/`, run the full build, then
+- [x] **Step 2:** from `game/`, run the full build, then
   `"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend`.
   Expected: `verify r03: PASS`, exit 0.
-- [ ] **Step 3:** from `game/`, run the import:
+- [x] **Step 3:** from `game/`, run the import:
   `"$LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe" --headless --path . --editor --quit`.
   If another plan's agent is running Godot in the same project, wait for it
   to finish first: two imports at once can corrupt the import cache.
   Expected: exit 0, with no error or warning about `data/models/r03`. Each
   `.import` file uses the same settings as
   `data/models/vehicle/*.glb.import`.
-- [ ] **Step 4:** render `render_views(..., overlay=True)` into
+- [x] **Step 4:** render `render_views(..., overlay=True)` into
   `workspace/2026-12-25_scrap-arena/captures/m2-bases-2-*.png`. Look at each
   render, and note in the evidence anything that floats, reads as a box, or
   clutters.
-- [ ] **Step 5:** write `evidence/m2-bases-2.md` and commit: "Model the
+- [x] **Step 5:** write `evidence/m2-bases-2.md` and commit: "Model the
   Scrap Arena R03 dune buggy base with its attachments (M2 bases 2)".
 
-**Result:** _pending._
+**Result:** done. R03 is a narrow-nosed dune buggy, 4.17 m long and 2.28 m
+wide on 0.50 m wheels: arched fenders, side pods, an open beige tube cage
+with a roof plate and a raised mount box for the top port, and a flat-four
+engine under a rack deck level with the cage top. `verify r03: PASS`; the
+agent's own checks pass for port normals, port and hanger cells, links to the
+core and the models folder; the Godot import is clean. The roof anchors come
+from the engine's solid deck, not the cage, which is not a body type; the
+turret sweep is a 3.0 m cylinder over the whole base, so skin on the roof
+anchors must stay under 0.33 m. The owner has not seen R03.
+Evidence: `projects/scrap-arena/evidence/m2-bases-2.md`.
 
 ### Task 3: R07, the six-wheeled flatbed truck
 
