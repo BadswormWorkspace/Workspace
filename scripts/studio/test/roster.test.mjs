@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import test from 'node:test';
 
 import { claudeProjectDir, isInside, repoRoot, resolveStudioDir, samePath } from '../paths.mjs';
-import { formatRoster, parseRoster, readRole } from '../roster.mjs';
+import { formatRoster, parseRoster, readRole, readRoster } from '../roster.mjs';
 import { withTempDir } from './helpers.mjs';
 
 const run = promisify(execFile);
@@ -150,6 +150,26 @@ test('parseRoster rejects a wrong header', () => {
 test('parseRoster rejects a row with the wrong number of cells', () => {
   const markdown = [HEADER, SEPARATOR, '| nora | gameplay-programmer |'].join('\n');
   assert.throws(() => parseRoster(markdown), /Roster row/);
+});
+
+test('readRoster reads the roster of a studio folder, an empty one included', async () => {
+  await withTempDir(async studio => {
+    await writeFile(join(studio, 'roster.md'), formatRoster([NORA, MARCO]));
+    assert.deepEqual(await readRoster(studio), [NORA, MARCO]);
+    await writeFile(join(studio, 'roster.md'), formatRoster([]));
+    assert.deepEqual(await readRoster(studio), []);
+  });
+});
+
+test('readRoster names the file it did not find, and passes other errors on', async () => {
+  await withTempDir(async studio => {
+    await assert.rejects(readRoster(studio), error => error.message === `No roster at ${join(studio, 'roster.md')}.`);
+    await mkdir(join(studio, 'roster.md'));
+    await assert.rejects(readRoster(studio), error => error.code === 'EISDIR');
+    await rm(join(studio, 'roster.md'), { recursive: true });
+    await writeFile(join(studio, 'roster.md'), '| name | role |\n');
+    await assert.rejects(readRoster(studio), /Roster header must be/);
+  });
 });
 
 test('readRole reads ranked from front matter', async () => {

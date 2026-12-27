@@ -1,13 +1,14 @@
 import { execFile } from 'node:child_process';
-import { access, mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { ledgerOf, readersFrom } from '../studio-ledger.mjs';
+import { exists } from './fs.mjs';
 import { fetchIssues, fetchPulls } from './github.mjs';
 import { lockRecord, summaryLine } from './ledger.mjs';
 import { isInside, samePath } from './paths.mjs';
 import { loadPrices } from './prices.mjs';
-import { EMPLOYEE_NAME, formatRoster, parseRoster, readRole } from './roster.mjs';
+import { EMPLOYEE_NAME, formatRoster, readRole, readRoster } from './roster.mjs';
 
 /**
  * Hiring and firing: the commands that create an employee's desk, roster row, GitHub label and worktree,
@@ -46,21 +47,6 @@ function localDay() {
   const now = new Date();
   const two = value => String(value).padStart(2, '0');
   return `${now.getFullYear()}-${two(now.getMonth() + 1)}-${two(now.getDate())}`;
-}
-
-const exists = file => access(file).then(() => true, () => false);
-
-/** The employees of `<studio>/roster.md`; an empty roster is fine, a missing one is not. */
-async function readRoster(studioDir) {
-  const file = path.join(studioDir, 'roster.md');
-  let markdown;
-  try {
-    markdown = await readFile(file, 'utf8');
-  } catch (error) {
-    if (error.code === 'ENOENT') throw new Error(`No roster at ${file}.`);
-    throw error;
-  }
-  return parseRoster(markdown);
 }
 
 function requireName(name) {

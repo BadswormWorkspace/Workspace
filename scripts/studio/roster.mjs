@@ -32,6 +32,19 @@ export function parseRoster(markdown) {
   return employees;
 }
 
+/** The employees of `<studio>/roster.md`; a missing file is an error, an empty roster is not. */
+export async function readRoster(studioDir) {
+  const file = path.join(studioDir, 'roster.md');
+  let markdown;
+  try {
+    markdown = await readFile(file, 'utf8');
+  } catch (error) {
+    if (error.code === 'ENOENT') throw new Error(`No roster at ${file}.`);
+    throw error;
+  }
+  return parseRoster(markdown);
+}
+
 /** Write the roster file; parseRoster(formatRoster(x)) gives x back. */
 export function formatRoster(employees) {
   const rows = employees.map(employee => {

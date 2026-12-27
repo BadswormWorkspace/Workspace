@@ -11,7 +11,7 @@ import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
 import { loadPrices } from './studio/prices.mjs';
 import { readReceipts } from './studio/receipts.mjs';
 import { buildReview } from './studio/review.mjs';
-import { EMPLOYEE_NAME, parseRoster, readRole } from './studio/roster.mjs';
+import { EMPLOYEE_NAME, readRole, readRoster } from './studio/roster.mjs';
 
 /**
  * The studio ledger: reads what each employee used and what became of their issues, then either rewrites
@@ -61,16 +61,8 @@ function parseCommand(argv) {
 }
 
 /** The employees of `<studio>/roster.md`; an empty roster, or a name that could point outside the studio folder, is an error. */
-async function readRoster(studioDir) {
-  const file = path.join(studioDir, 'roster.md');
-  let markdown;
-  try {
-    markdown = await readFile(file, 'utf8');
-  } catch (error) {
-    if (error.code === 'ENOENT') throw new Error(`No roster at ${file}.`);
-    throw error;
-  }
-  const employees = parseRoster(markdown);
+async function readEmployees(studioDir) {
+  const employees = await readRoster(studioDir);
   if (employees.length === 0) throw new Error('The roster has no employees.');
   for (const { name, predecessor } of employees) {
     for (const value of [name, predecessor]) {
@@ -155,7 +147,7 @@ async function run(command, deps, stdout) {
   const root = deps.root ?? await repoRoot(process.cwd());
   const studioDir = await resolveStudioDir({ studio: command.studio === undefined ? undefined : path.resolve(command.studio), root });
 
-  const employees = await readRoster(studioDir);
+  const employees = await readEmployees(studioDir);
   const prices = await loadPrices(path.join(studioDir, 'prices.json'));
   const [pulls, ...issueLists] = await Promise.all([fetchPulls(gh), ...employees.map(employee => fetchIssues(employee.name, gh))]);
   const issuesOf = new Map(employees.map((employee, at) => [employee.name, issueLists[at]]));

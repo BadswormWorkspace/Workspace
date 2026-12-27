@@ -1,33 +1,46 @@
 import { randomUUID } from 'node:crypto';
-import { access, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { listDir, text } from './fs.mjs';
+import { exists, listDir, text } from './fs.mjs';
 
 /**
- * The night shift: local generation jobs the artist queued by day, run one by one through ComfyUI while the GPU is free.
+ * The night shift: local generation jobs the artist queued by day, run one at a time through ComfyUI while the GPU is free.
  * A job is a folder `<worktree>/jobs/night/<id>/` holding `request.json` and the ComfyUI API-format `workflow.json`.
- * Running it leaves `job.json` (a local receipt the ledger reads) and the outputs in `assets/`.
+ * Each call does one short step and returns, so a session that wakes up every few minutes never waits on a job:
+ * `submitJob` sends the workflow and leaves `prompt.json` (the job is now running); `checkJob` asks ComfyUI once and,
+ * when the run is over, downloads the outputs into `assets/` and leaves `job.json`, a local receipt the ledger reads.
  * This module only talks to a ComfyUI on this machine and never to a paid provider.
+ *
+ * Text that ComfyUI or `request.json` supplies is untrusted: it is stored in `job.json` (control characters collapsed,
+ * capped) and never put in an error message that a caller prints. A failed job carries one fixed category (`comfyui-error`,
+ * `timeout`, `invalid-request` or `download-failed`); the reason itself stays in `job.json`.
  */
 
 export const DEFAULT_WINDOW = { start: '02:00', end: '07:00' };
 export const DEFAULT_COMFY_URL = 'http://127.0.0.1:8188';
 
-const POLL_MS = 5000;
+/** How long a submitted job may run before it is cancelled. */
 const TIMEOUT_MS = 2 * 60 * 60 * 1000;
-const HOUR_MS = 60 * 60 * 1000;
+/** How long ComfyUI may take to answer one request (a download of an output has no limit). */
+const REQUEST_TIMEOUT_MS = 30_000;
+/** The most characters of a reason that `job.json` keeps. */
+const REASON_LIMIT = 2000;
 const QUEUE = path.join('jobs', 'night');
 const REQUEST = 'request.json';
+const MARKER = 'prompt.json';
 const RECEIPT = 'job.json';
 const ASSETS = 'assets';
 /** What a Windows file system treats as a device whatever its extension. */
 const DEVICE_NAME = /^(con|prn|aux|nul|com\d|lpt\d)(\..*)?$/i;
 
-const exists = file => access(file).then(() => true, () => false);
 const isRecord = value => typeof value === 'object' && value !== null && !Array.isArray(value);
+const JSON_HEADERS = { 'content-type': 'application/json' };
 
-/** ComfyUI did not answer: nothing was sent, or it went away. A job it never took stays queued. */
+/** Text from outside on one line: control and invisible characters and line breaks become a space, and it is cut at the limit. */
+const clean = value => String(value).replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}\s]+/gu, ' ').trim().slice(0, REASON_LIMIT);
+
+/** ComfyUI did not answer: nothing was sent, or it went away. A job it never took stays queued; one it took stays running. */
 export class ComfyUnreachableError extends Error {
   constructor(url, cause) {
     super(`ComfyUI is not running at ${url}`, { cause });
@@ -36,12 +49,30 @@ export class ComfyUnreachableError extends Error {
   }
 }
 
+/** Whatever answers at the ComfyUI address sent the runner somewhere else; the night shift follows no redirect. */
+export class ComfyRedirectError extends Error {
+  constructor(url, cause) {
+    super(`The server at ${url} answered with a redirect, which the night shift never follows`, { cause });
+    this.name = 'ComfyRedirectError';
+    this.url = url;
+  }
+}
+
+/** A job that cannot go on: recorded in its `job.json` under `category`, never rerun. Its message is kept, not printed. */
+class JobFailure extends Error {
+  constructor(category, message, { cancelled = false } = {}) {
+    super(message);
+    this.category = category;
+    this.cancelled = cancelled;
+  }
+}
+
 // --- The window ---
 
 /** Minutes after midnight for `HH:MM` (24-hour). */
 function minutesOf(time) {
   const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(time);
-  if (match === null) throw new Error(`A time of day must be HH:MM (24-hour), got: ${time}`);
+  if (match === null) throw new Error(`A time of day must be HH:MM (24-hour), got: ${clean(time)}`);
   return Number(match[1]) * 60 + Number(match[2]);
 }
 
@@ -56,7 +87,7 @@ function resolveWindow({ start = DEFAULT_WINDOW.start, end = DEFAULT_WINDOW.end 
 /** `{ start, end }` from `HH:MM-HH:MM`. */
 export function parseWindow(value) {
   const parts = value.split('-');
-  if (parts.length !== 2) throw new Error(`The window must be HH:MM-HH:MM, got: ${value}`);
+  if (parts.length !== 2) throw new Error(`The window must be HH:MM-HH:MM, got: ${clean(value)}`);
   const [start, end] = parts;
   resolveWindow({ start, end });
   return { start, end };
@@ -79,42 +110,84 @@ export function nextWindowStart(date, window = {}) {
 
 // --- The queue ---
 
-/** When the job in `folder` was queued; `null` when it has no `request.json` yet, `Infinity` when its queue time is unreadable. */
-async function queuedAt(folder) {
-  let content;
+/** Every folder under the worktrees' `jobs/night/`. */
+async function* jobFolders(worktrees) {
+  for (const worktree of worktrees) {
+    const queueDir = path.join(worktree, QUEUE);
+    for (const entry of await listDir(queueDir)) {
+      if (entry.isDirectory()) yield path.join(queueDir, entry.name);
+    }
+  }
+}
+
+/** The text of `file` in `folder`; `null` when it is not there. */
+async function readOptional(folder, name) {
   try {
-    content = await readFile(path.join(folder, REQUEST), 'utf8');
+    return await readFile(path.join(folder, name), 'utf8');
   } catch (error) {
     if (error.code === 'ENOENT' || error.code === 'ENOTDIR') return null;
     throw error;
   }
+}
+
+/** When the job in `folder` was queued; `null` when it has no `request.json` yet, `Infinity` when its queue time is unreadable. */
+async function queuedAt(folder) {
+  const content = await readOptional(folder, REQUEST);
+  if (content === null) return null;
   let time;
   try {
     time = Date.parse(text(JSON.parse(content)?.queued_at) ?? '');
   } catch {
     time = Number.NaN;
   }
-  return Number.isNaN(time) ? Infinity : time; // runJob fails such a job, where the morning review can see it
+  return Number.isNaN(time) ? Infinity : time; // submitJob fails such a job, where the morning review can see it
+}
+
+/** The oldest of `{ time, folder }` entries, ties broken by path; `null` for none. */
+const oldest = entries => entries.reduce((best, entry) => (best === null || entry.time < best.time || (entry.time === best.time && entry.folder < best.folder) ? entry : best), null);
+
+/**
+ * The folder of the oldest job that was never submitted, across the worktrees' `jobs/night/` folders; `null` when none.
+ * A folder with a `prompt.json` is running and one with a `job.json` is done. A folder without `request.json`
+ * is a job still being prepared and is left alone.
+ */
+export async function nextJob(worktrees) {
+  const waiting = [];
+  for await (const folder of jobFolders(worktrees)) {
+    if (await exists(path.join(folder, RECEIPT)) || await exists(path.join(folder, MARKER))) continue;
+    const time = await queuedAt(folder);
+    if (time !== null) waiting.push({ time, folder });
+  }
+  return oldest(waiting)?.folder ?? null;
+}
+
+/** The submitted job: `{ promptId, submittedAt }` from `prompt.json`; `promptId` is `null` when the file cannot be read; `null` when there is none. */
+async function readMarker(folder) {
+  const content = await readOptional(folder, MARKER);
+  if (content === null) return null;
+  try {
+    const marker = JSON.parse(content);
+    const promptId = text(marker?.prompt_id);
+    const submittedAt = Date.parse(text(marker?.submitted_at) ?? '');
+    if (promptId && !Number.isNaN(submittedAt)) return { promptId, submittedAt };
+  } catch {
+    // reported below with the rest
+  }
+  return { promptId: null, submittedAt: Number.NaN };
 }
 
 /**
- * The folder of the oldest job that has no `job.json` yet, across the worktrees' `jobs/night/` folders; `null` when none.
- * A folder without `request.json` is a job still being prepared and is left alone.
+ * The folder of the job that is running (it has a `prompt.json` and no `job.json`), the longest-running first; `null` when none.
+ * A `prompt.json` that cannot be read counts as the longest running, so `checkJob` can close it.
  */
-export async function nextJob(worktrees) {
-  let oldest = null;
-  for (const worktree of worktrees) {
-    const queueDir = path.join(worktree, QUEUE);
-    for (const entry of await listDir(queueDir)) {
-      if (!entry.isDirectory()) continue;
-      const folder = path.join(queueDir, entry.name);
-      if (await exists(path.join(folder, RECEIPT))) continue;
-      const time = await queuedAt(folder);
-      if (time === null) continue;
-      if (oldest === null || time < oldest.time || (time === oldest.time && folder < oldest.folder)) oldest = { time, folder };
-    }
+export async function runningJob(worktrees) {
+  const running = [];
+  for await (const folder of jobFolders(worktrees)) {
+    if (await exists(path.join(folder, RECEIPT))) continue;
+    const marker = await readMarker(folder);
+    if (marker !== null) running.push({ time: Number.isNaN(marker.submittedAt) ? -Infinity : marker.submittedAt, folder });
   }
-  return oldest?.folder ?? null;
+  return oldest(running)?.folder ?? null;
 }
 
 // --- Talking to ComfyUI ---
@@ -130,37 +203,68 @@ function loopbackBase(url) {
   const local = parsed !== null
     && (parsed.protocol === 'http:' || parsed.protocol === 'https:')
     && (parsed.hostname === 'localhost' || parsed.hostname === '[::1]' || /^127(\.\d{1,3}){3}$/.test(parsed.hostname));
-  if (!local) throw new Error(`Refusing the ComfyUI address ${url}: the night shift only talks to a loopback address (localhost, 127.x.x.x, [::1]).`);
+  if (!local) throw new Error(`Refusing the ComfyUI address ${clean(url)}: the night shift only talks to a loopback address (localhost, 127.x.x.x, [::1]).`);
   return `${parsed.origin}${parsed.pathname.replace(/\/+$/, '')}`;
 }
 
-/** A request to ComfyUI that never follows a redirect off the local server; a failure to connect is a ComfyUnreachableError. */
+/**
+ * A request to ComfyUI. It never follows a redirect off the local server, and every request but a download
+ * gives up after 30 s. A failure is a `ComfyRedirectError` when a redirect was refused, else a `ComfyUnreachableError`.
+ */
 function connection(base, doFetch) {
   return async (route, init = {}) => {
+    const limit = route.startsWith('/view?') ? {} : { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) };
     try {
-      return await doFetch(`${base}${route}`, { redirect: 'error', ...init });
+      return await doFetch(`${base}${route}`, { redirect: 'error', ...limit, ...init });
     } catch (cause) {
+      if (/redirect/i.test(String(cause?.cause?.message ?? ''))) throw new ComfyRedirectError(base, cause);
       throw new ComfyUnreachableError(base, cause);
     }
   };
 }
 
+/** The address, the connection and the settings of one call; `comfy` is what a caller passes in. */
+function configure(comfy) {
+  const { url = DEFAULT_COMFY_URL, fetch: doFetch = globalThis.fetch, now = Date.now, clientId = randomUUID() } = comfy;
+  const base = loopbackBase(url);
+  return { call: connection(base, doFetch), now, clientId };
+}
+
+/** The JSON body of a response; `null` when it is not JSON. */
+async function bodyOf(response) {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
+}
+
+/** The first message ComfyUI gives for a node of the workflow, from the `node_errors` of a refusal. */
+function nodeErrorOf(body) {
+  for (const node of Object.values(isRecord(body?.node_errors) ? body.node_errors : {})) {
+    const error = (Array.isArray(node?.errors) ? node.errors : []).find(item => isRecord(item) && text(item.message));
+    if (error === undefined) continue;
+    return `${text(node.class_type) ? `${node.class_type}: ` : ''}${error.message}${text(error.details) ? ` (${error.details})` : ''}`;
+  }
+  return null;
+}
+
 /** What a refused request said, in one line. */
 async function refusalOf(response, what) {
-  let detail = '';
+  let raw = '';
   try {
-    const raw = await response.text();
-    try {
-      const body = JSON.parse(raw);
-      detail = text(body?.error?.message) ?? text(body?.error) ?? raw;
-    } catch {
-      detail = raw;
-    }
+    raw = await response.text();
   } catch {
     // the status alone has to do
   }
-  detail = detail.trim().replace(/\s+/g, ' ').slice(0, 300);
-  return `${what} (HTTP ${response.status})${detail === '' ? '' : `: ${detail}`}`;
+  let body = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    // not JSON: the text itself is the detail
+  }
+  const parts = [body === null ? raw.slice(0, REASON_LIMIT) : (text(body?.error?.message) ?? text(body?.error)), nodeErrorOf(body)].filter(Boolean);
+  return `${what} (HTTP ${response.status})${parts.length === 0 ? '' : `: ${parts.join('; ')}`}`;
 }
 
 /** The reason ComfyUI gave for a failed run, from its `execution_error` message. */
@@ -176,33 +280,38 @@ function executionError(status) {
 
 /** The prompt ID ComfyUI gave the workflow. */
 async function submit(call, workflow, clientId) {
-  const response = await call('/prompt', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ prompt: workflow, client_id: clientId }),
-  });
-  if (!response.ok) throw new Error(await refusalOf(response, 'ComfyUI refused the workflow'));
-  const promptId = text((await response.json())?.prompt_id);
-  if (!promptId) throw new Error('ComfyUI took the workflow but gave no prompt ID');
+  const response = await call('/prompt', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ prompt: workflow, client_id: clientId }) });
+  if (!response.ok) throw new JobFailure('comfyui-error', await refusalOf(response, 'ComfyUI refused the workflow'));
+  const promptId = text((await bodyOf(response))?.prompt_id);
+  if (!promptId) throw new JobFailure('comfyui-error', 'ComfyUI took the workflow but gave no prompt ID');
   return promptId;
 }
 
-/** The finished history entry of the prompt: `/history` stays empty until the run is over. */
-async function waitForEntry(call, promptId, { pollMs, timeoutMs, sleep, now }) {
-  const deadline = now() + timeoutMs;
-  for (;;) {
-    const response = await call(`/history/${encodeURIComponent(promptId)}`);
-    if (!response.ok) throw new Error(await refusalOf(response, 'ComfyUI could not report on the job'));
-    const entry = (await response.json())?.[promptId];
-    if (isRecord(entry)) {
-      if (entry.status?.status_str === 'error') throw new Error(executionError(entry.status));
-      return entry;
+/** The history entry of the prompt, which ComfyUI adds only when the run is over; `null` until then. */
+async function readHistory(call, promptId) {
+  const response = await call(`/history/${encodeURIComponent(promptId)}`);
+  // fixed words only: what ComfyUI says here would reach the screen of whoever runs the command
+  if (!response.ok) throw new Error(`ComfyUI answered HTTP ${response.status} when asked about the job`);
+  const body = await bodyOf(response);
+  if (!isRecord(body)) throw new Error('ComfyUI sent an answer about the job that cannot be read');
+  const entry = Object.hasOwn(body, promptId) ? body[promptId] : undefined;
+  return isRecord(entry) ? entry : null;
+}
+
+/** Stop the prompt, and only that prompt: interrupt it if it is running, take it off the queue if it is waiting. Best effort. */
+async function cancel(call, promptId) {
+  try {
+    const response = await call('/queue');
+    if (!response.ok) return;
+    const queue = await bodyOf(response);
+    const holds = list => Array.isArray(list) && list.some(item => Array.isArray(item) && item[1] === promptId);
+    if (holds(queue?.queue_running)) {
+      await call('/interrupt', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ prompt_id: promptId }) });
+    } else if (holds(queue?.queue_pending)) {
+      await call('/queue', { method: 'POST', headers: JSON_HEADERS, body: JSON.stringify({ delete: [promptId] }) });
     }
-    if (now() >= deadline) {
-      const limit = timeoutMs % HOUR_MS === 0 ? `${timeoutMs / HOUR_MS} h` : `${Math.round(timeoutMs / 60000)} min`;
-      throw new Error(`The job timed out after ${limit} and was given up`);
-    }
-    await sleep(pollMs);
+  } catch {
+    // the job is given up whether or not ComfyUI heard it
   }
 }
 
@@ -236,12 +345,12 @@ function safeName(filename, taken) {
   return candidate;
 }
 
-/** Download each saved file into `<folder>/assets/`, adding it to `outputs` once it is written. */
+/** Download each saved file into `<folder>/assets/`, adding it to `outputs` once it is written. A file written before is written again. */
 async function downloadAll(call, folder, files, outputs) {
   const taken = new Set();
   for (const { filename, subfolder } of files) {
     const response = await call(`/view?${new URLSearchParams({ filename, subfolder, type: 'output' })}`);
-    if (!response.ok) throw new Error(`ComfyUI could not serve ${filename} (HTTP ${response.status})`);
+    if (!response.ok) throw new JobFailure('download-failed', `ComfyUI could not serve ${filename} (HTTP ${response.status})`);
     const bytes = Buffer.from(await response.arrayBuffer());
     const name = safeName(filename, taken);
     await mkdir(path.join(folder, ASSETS), { recursive: true });
@@ -252,86 +361,126 @@ async function downloadAll(call, folder, files, outputs) {
 
 // --- The job ---
 
-async function readJson(file, label) {
-  let content;
-  try {
-    content = await readFile(file, 'utf8');
-  } catch (error) {
-    if (error.code === 'ENOENT') throw new Error(`${label} is missing`);
-    throw error;
-  }
+async function readJson(folder, name) {
+  const content = await readOptional(folder, name);
+  if (content === null) throw new JobFailure('invalid-request', `${name} is missing`);
   try {
     return JSON.parse(content);
   } catch {
-    throw new Error(`${label} is not valid JSON`);
+    throw new JobFailure('invalid-request', `${name} is not valid JSON`);
   }
+}
+
+/** `request.json`, checked: a ComfyUI job that names its model and its workflow file. */
+async function readRequest(folder) {
+  const request = await readJson(folder, REQUEST);
+  if (!isRecord(request)) throw new JobFailure('invalid-request', `${REQUEST} must be a JSON object`);
+  if (request.tool !== 'comfyui') throw new JobFailure('invalid-request', `The night shift runs only ComfyUI jobs, got tool: ${JSON.stringify(request.tool)}`);
+  if (!text(request.model)) throw new JobFailure('invalid-request', `${REQUEST} must name the model the workflow uses`);
+  return request;
 }
 
 /** The workflow the request names, which must be a file of the job folder in ComfyUI's API format. */
 async function readWorkflow(folder, request) {
   const name = text(request.workflow);
-  if (!name || /[\\/]/.test(name) || !name.endsWith('.json')) throw new Error(`request.json must name its workflow as a .json file in the job folder, got: ${JSON.stringify(request.workflow)}`);
-  const workflow = await readJson(path.join(folder, name), name);
-  if (!isRecord(workflow) || Array.isArray(workflow.nodes)) throw new Error(`${name} is not in ComfyUI's API format: export it with "Save (API Format)"`);
+  if (!name || /[\\/]/.test(name) || !name.endsWith('.json')) {
+    throw new JobFailure('invalid-request', `${REQUEST} must name its workflow as a .json file in the job folder, got: ${JSON.stringify(request.workflow)}`);
+  }
+  const workflow = await readJson(folder, name);
+  if (!isRecord(workflow) || Array.isArray(workflow.nodes)) throw new JobFailure('invalid-request', `${name} is not in ComfyUI's API format: export it with "Save (API Format)"`);
   return workflow;
 }
 
-/**
- * Run the job in `folder` through ComfyUI and write its `job.json`: submit the workflow, poll until the run is over
- * (or `timeoutMs`, 2 h), download the saved outputs into `assets/`. A job that fails is recorded as `failed` and is
- * never run again, whatever the reason; only a ComfyUI that is not running at all leaves the job queued, by throwing
- * a `ComfyUnreachableError`. A folder that already has a `job.json` is refused.
- * `comfy`: `url` (a loopback address), `fetch`, `pollMs`, `timeoutMs`, `sleep(ms)`, `now()` and `clientId`; the last
- * four exist for tests.
- */
-export async function runJob(folder, comfy = {}) {
-  const {
-    url = DEFAULT_COMFY_URL,
-    fetch: doFetch = globalThis.fetch,
-    pollMs = POLL_MS,
-    timeoutMs = TIMEOUT_MS,
-    sleep = ms => new Promise(resolve => setTimeout(resolve, ms)),
-    now = Date.now,
-    clientId = randomUUID(),
-  } = comfy;
-  const base = loopbackBase(url);
-  const receiptFile = path.join(folder, RECEIPT);
-  if (await exists(receiptFile)) throw new Error(`${folder} already has a job.json; a job is never run twice.`);
+/** The fields of `request.json` a receipt keeps. A receipt is written whatever became of the request, so a request that cannot be read gives none. */
+async function describe(folder) {
+  try {
+    const request = JSON.parse(await readOptional(folder, REQUEST));
+    if (isRecord(request)) return { cwd: text(request.cwd) && clean(request.cwd), branch: text(request.git_branch) && clean(request.git_branch), model: text(request.model) && clean(request.model) };
+  } catch {
+    // an unreadable request has nothing to keep
+  }
+  return { cwd: null, branch: null, model: null };
+}
 
+/**
+ * Write `job.json`: the receipt of a job that is over. `failure` is the `JobFailure` that ended it, `null` when it was downloaded.
+ * `cwd` and `git_branch` are those the job was queued from, not where the night shift runs, so the ledger attributes it to the right issue.
+ */
+async function writeReceipt(folder, { described, promptId, createdAt, outputs, failure }) {
   const job = {
     provider: 'local',
-    endpoint_id: 'comfyui/unknown',
-    request_id: null,
-    created_at: new Date(now()).toISOString(),
-    cwd: null,
-    git_branch: null,
-    status: 'failed',
-    outputs: [],
+    endpoint_id: `comfyui/${described.model || 'unknown'}`,
+    request_id: promptId,
+    created_at: new Date(createdAt).toISOString(),
+    cwd: described.cwd || null,
+    git_branch: described.branch || null,
+    status: failure === null ? 'downloaded' : 'failed',
+    outputs,
   };
-  try {
-    const request = await readJson(path.join(folder, REQUEST), REQUEST);
-    if (!isRecord(request)) throw new Error(`${REQUEST} must be a JSON object`);
-    // the receipt belongs to the worktree and branch the job was queued from, not to wherever the night shift runs
-    job.cwd = text(request.cwd);
-    job.git_branch = text(request.git_branch) || null;
-    const model = text(request.model);
-    if (model) job.endpoint_id = `comfyui/${model}`;
-    if (request.tool !== 'comfyui') throw new Error(`The night shift runs only ComfyUI jobs, got tool: ${JSON.stringify(request.tool)}`);
-    if (!model) throw new Error(`${REQUEST} must name the model the workflow uses`);
-    const workflow = await readWorkflow(folder, request);
-
-    const call = connection(base, doFetch);
-    job.request_id = await submit(call, workflow, clientId);
-    const entry = await waitForEntry(call, job.request_id, { pollMs, timeoutMs, sleep, now });
-    const files = savedFiles(entry.outputs);
-    if (files.length === 0) throw new Error('ComfyUI finished with no saved output (only Save nodes count; previews are skipped)');
-    await downloadAll(call, folder, files, job.outputs);
-    job.status = 'downloaded';
-  } catch (error) {
-    if (error instanceof ComfyUnreachableError && job.request_id === null) throw error; // it never took the job: try again later
-    job.status = 'failed';
-    job.error = error instanceof ComfyUnreachableError ? `ComfyUI stopped answering at ${base}` : (error?.message ?? String(error));
+  if (failure !== null) {
+    job.error = clean(failure.message);
+    job.category = failure.category;
+    if (failure.cancelled) job.cancelled = true;
   }
-  await writeFile(receiptFile, `${JSON.stringify(job, null, 2)}\n`, { flag: 'wx' });
+  await writeFile(path.join(folder, RECEIPT), `${JSON.stringify(job, null, 2)}\n`, { flag: 'wx' });
   return job;
+}
+
+/**
+ * Send the job in `folder` to ComfyUI and leave `prompt.json` (`{ prompt_id, submitted_at, client_id }`): from then on the job is running.
+ * Returns `{ state: 'submitted', folder }`. A job that cannot be sent (its request is unusable, or ComfyUI refuses the workflow)
+ * is recorded as failed and never rerun: `{ state: 'failed', folder, job }`. A ComfyUI that is not running throws a
+ * `ComfyUnreachableError` and leaves the job queued. A folder that was already submitted is refused.
+ * `comfy`: `url` (a loopback address), `fetch`, `now()` and `clientId`; the last two exist for tests.
+ */
+export async function submitJob(folder, comfy = {}) {
+  const { call, now, clientId } = configure(comfy);
+  if (await exists(path.join(folder, RECEIPT)) || await exists(path.join(folder, MARKER))) throw new Error(`${folder} was already submitted; a job is never submitted twice.`);
+  const described = await describe(folder);
+  const at = now();
+  try {
+    const workflow = await readWorkflow(folder, await readRequest(folder));
+    const promptId = await submit(call, workflow, clientId);
+    const marker = { prompt_id: promptId, submitted_at: new Date(at).toISOString(), client_id: clientId };
+    await writeFile(path.join(folder, MARKER), `${JSON.stringify(marker, null, 2)}\n`, { flag: 'wx' });
+    return { state: 'submitted', folder };
+  } catch (error) {
+    if (!(error instanceof JobFailure)) throw error;
+    return { state: 'failed', folder, job: await writeReceipt(folder, { described, promptId: null, createdAt: at, outputs: [], failure: error }) };
+  }
+}
+
+/**
+ * Ask ComfyUI once about the job in `folder`, which has a `prompt.json` and no `job.json`.
+ * - still running: `{ state: 'running', folder }`;
+ * - over: its outputs are downloaded into `assets/`, `job.json` is written, `{ state: 'downloaded'|'failed', folder, job }`;
+ * - not over `timeoutMs` (2 h) after it was submitted: it is cancelled by prompt ID, and recorded as failed with `cancelled: true`.
+ * A ComfyUI that is not running (or that answers with an error) throws and leaves the job running, so the next call tries again.
+ * `comfy`: as for `submitJob`.
+ */
+export async function checkJob(folder, comfy = {}) {
+  const { call, now } = configure(comfy);
+  if (await exists(path.join(folder, RECEIPT))) throw new Error(`${folder} already has a job.json; there is nothing left to check.`);
+  const marker = await readMarker(folder);
+  if (marker === null) throw new Error(`${folder} has no prompt.json: it was never submitted.`);
+  const described = await describe(folder);
+  const outputs = [];
+  const createdAt = Number.isNaN(marker.submittedAt) ? now() : marker.submittedAt;
+  try {
+    if (marker.promptId === null) throw new JobFailure('comfyui-error', 'prompt.json cannot be read, so the run cannot be followed');
+    const entry = await readHistory(call, marker.promptId);
+    if (entry === null) {
+      if (now() - marker.submittedAt <= TIMEOUT_MS) return { state: 'running', folder };
+      await cancel(call, marker.promptId);
+      throw new JobFailure('timeout', 'The job was not done 2 h after it was submitted and was cancelled', { cancelled: true });
+    }
+    if (entry.status?.status_str === 'error') throw new JobFailure('comfyui-error', executionError(entry.status));
+    const files = savedFiles(entry.outputs);
+    if (files.length === 0) throw new JobFailure('comfyui-error', 'ComfyUI finished with no saved output (only Save nodes count; previews are skipped)');
+    await downloadAll(call, folder, files, outputs);
+    return { state: 'downloaded', folder, job: await writeReceipt(folder, { described, promptId: marker.promptId, createdAt, outputs, failure: null }) };
+  } catch (error) {
+    if (!(error instanceof JobFailure)) throw error;
+    return { state: 'failed', folder, job: await writeReceipt(folder, { described, promptId: marker.promptId, createdAt, outputs, failure: error }) };
+  }
 }

@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { access, readdir } from 'node:fs/promises';
 
 /** Helpers the transcript readers share: tolerant reads of folders and of fields the CLIs write. */
 
@@ -17,3 +17,6 @@ export async function listDir(dir) {
     throw error;
   }
 }
+
+/** Whether `file` can be reached: false for a path that is not there. */
+export const exists = file => access(file).then(() => true, () => false);
