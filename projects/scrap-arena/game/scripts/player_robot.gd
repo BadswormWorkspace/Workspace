@@ -52,7 +52,8 @@ func _ready() -> void:
 func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	_let_go_of_settled()
-	var input := controls.move if controls else Input.get_vector(InputActions.MOVE_LEFT,
+	# Keys give at most length 1 (get_vector); scripted controls may not give more.
+	var input := controls.move.limit_length(1.0) if controls else Input.get_vector(InputActions.MOVE_LEFT,
 		InputActions.MOVE_RIGHT, InputActions.MOVE_FORWARD, InputActions.MOVE_BACK)
 	var view_yaw := camera_rig.yaw if camera_rig and controls == null else rotation.y
 	if get_handling() == ModuleType.Handling.TRACKS:

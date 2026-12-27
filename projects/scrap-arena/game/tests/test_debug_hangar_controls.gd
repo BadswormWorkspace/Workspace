@@ -50,7 +50,9 @@ func _run() -> void:
 	await _check_keys_move_it_without_controls()
 	await _check_keys_are_ignored()
 	await _check_the_view_is_its_heading()
+	await _check_a_diagonal_is_no_faster_than_keys()
 	await _check_controls_aim_and_fire()
+	await _check_fire_without_aiming()
 	await _check_keys_and_camera_aim_without_controls()
 	_release_keys()
 	Arena.player_design_path = STARTER_DESIGN
@@ -149,10 +151,11 @@ func _check_the_view_is_its_heading() -> void:
 	var walker := arena.player
 	var controls := RobotControls.new()
 	walker.controls = controls
-	arena.camera_rig.yaw = walker.rotation.y + PI * 0.5
+	var start_yaw := walker.rotation.y
+	arena.camera_rig.yaw = start_yaw + PI * 0.5
 	controls.move = Vector2(0.0, -1.0)
 	var went := await _drive(walker, SECONDS)
-	var turned := absf(angle_difference(0.0, walker.rotation.y))
+	var turned := absf(angle_difference(start_yaw, walker.rotation.y))
 	_expect(went["ahead"] > MIN_DISTANCE * 0.5 and absf(went["aside"]) < went["ahead"] * 0.1 and turned < 0.05,
 		"with the camera a quarter turn off and move (0, -1) for %.0f s, a controlled walker goes %.2f m along its heading and %.2f m aside, and turns %.3f rad" % [
 			SECONDS, went["ahead"], went["aside"], turned])
@@ -168,6 +171,37 @@ func _check_the_view_is_its_heading() -> void:
 	_expect(absf(went["aside"]) > went["ahead"] * 2.0 and absf(went["aside"]) > MIN_DISTANCE * 0.5,
 		"without controls the same walker, W held, goes the camera's way: %.2f m aside and %.2f m along its start heading" % [
 			went["aside"], went["ahead"]])
+	arena.free()
+	await _physics_frames(2)
+
+
+## The preview is the game: scripted input gives no more than keys can. A
+## diagonal (1, -1), longer than 1, takes a controlled walker no further in a
+## second than W and D held together take the same walker, whose keys give a
+## vector of length 1. (Under controls a walker on legs faces where it goes and
+## its view is its heading, so a strafe curves; the distance is the path it
+## walks, not where it ends up.)
+func _check_a_diagonal_is_no_faster_than_keys() -> void:
+	var arena := await _district(STRIDER_DESIGN)
+	var walker := arena.player
+	var controls := RobotControls.new()
+	walker.controls = controls
+	controls.move = Vector2(1.0, -1.0)
+	var start_yaw := walker.rotation.y
+	var scripted := await _path_length(walker, SECONDS)
+	var curved := absf(angle_difference(start_yaw, walker.rotation.y))
+	arena.free()
+	await _physics_frames(2)
+
+	arena = await _district(STRIDER_DESIGN)
+	walker = arena.player
+	Input.action_press(InputActions.MOVE_FORWARD)
+	Input.action_press(InputActions.MOVE_RIGHT)
+	var keyed := await _path_length(walker, SECONDS)
+	_release_keys()
+	_expect(keyed > MIN_DISTANCE and scripted <= keyed * 1.02,
+		"the diagonal (1, -1) under controls takes the walker %.2f m in %.0f s (it turned %.2f rad as it went), no further than W and D held, %.2f m" % [
+			scripted, SECONDS, curved, keyed])
 	arena.free()
 	await _physics_frames(2)
 
@@ -220,6 +254,31 @@ func _check_controls_aim_and_fire() -> void:
 	await _physics_frames(2)
 
 
+## Fire counts only while aiming, as the key counts only while the mouse is
+## captured: with fire true and aiming false the vehicle fires nothing, aim
+## point ahead and the camera's aim on and looking ahead; with aiming true as
+## well, it fires.
+func _check_fire_without_aiming() -> void:
+	var arena := await _district(VEHICLE_DESIGN)
+	var vehicle := arena.player
+	var controls := RobotControls.new()
+	vehicle.controls = controls
+	arena.camera_rig.force_aim = true
+	controls.aim_point = vehicle.get_center_global() - vehicle.global_basis.z * AIM_DISTANCE
+	controls.fire = true
+	var shots := vehicle.shots_fired
+	await _physics_frames(int(SECONDS * Engine.physics_ticks_per_second))
+	var without := vehicle.shots_fired - shots
+	controls.aiming = true
+	await _physics_frames(int(SECONDS * Engine.physics_ticks_per_second))
+	var with := vehicle.shots_fired - shots - without
+	_expect(without == 0 and with > 0,
+		"with fire true and aiming false the vehicle fires %d shots in %.0f s; once aiming is true as well it fires %d in %.0f s" % [
+			without, SECONDS, with, SECONDS])
+	arena.free()
+	await _physics_frames(2)
+
+
 ## Without controls the player's keys and camera still aim and fire: with the
 ## camera's aim on and FIRE held the vehicle fires; with the camera's aim off
 ## it does not.
@@ -253,9 +312,22 @@ func _drive(robot: PlayerRobot, seconds: float) -> Dictionary:
 	return {"ahead": moved.dot(forward), "aside": moved.dot(right)}
 
 
+## Lets the robot run for seconds and answers the length of the path it walked
+## over the ground, in metres.
+func _path_length(robot: PlayerRobot, seconds: float) -> float:
+	var length := 0.0
+	var last := Vector2(robot.global_position.x, robot.global_position.z)
+	for i in int(seconds * Engine.physics_ticks_per_second):
+		await physics_frame
+		var now := Vector2(robot.global_position.x, robot.global_position.z)
+		length += last.distance_to(now)
+		last = now
+	return length
+
+
 ## Lets go of every key the checks press, so that no check leaks into the next.
 func _release_keys() -> void:
-	for action: StringName in [InputActions.MOVE_FORWARD, InputActions.MOVE_LEFT, InputActions.FIRE]:
+	for action: StringName in [InputActions.MOVE_FORWARD, InputActions.MOVE_LEFT, InputActions.MOVE_RIGHT, InputActions.FIRE]:
 		Input.action_release(action)
 
 

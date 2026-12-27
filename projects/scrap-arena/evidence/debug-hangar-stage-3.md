@@ -19,7 +19,8 @@ Task 3 of `docs/scrap-arena/debug-hangar-plan.md`:
   convention, `(0, -1)` forward), `fire`, `aim_point` and `aiming`.
 - `PlayerRobot.controls` (`scripts/player_robot.gd`), `null` by default. In
   `_physics_process`, when it is set:
-  - the move vector is `controls.move`, not `Input.get_vector`;
+  - the move vector is `controls.move`, its length limited to 1
+    (`limit_length(1.0)`) as keys give at most, not `Input.get_vector`;
   - the view yaw is the robot's own `rotation.y`, not `camera_rig.yaw` (that
     reaches `_drive_free`, the only drive that uses a view yaw: wheels and
     tracks move along the hull);
@@ -37,7 +38,7 @@ and, for the base classes, `grep -rn "Input\|InputActions\|camera" scripts/robot
 
 | Where | Reads | Now |
 |---|---|---|
-| `_physics_process` | `Input.get_vector` (move) | `controls.move` when set |
+| `_physics_process` | `Input.get_vector` (move) | `controls.move`, length at most 1, when set |
 | `_physics_process` | `camera_rig.yaw` (view yaw) | own `rotation.y` when set |
 | `_physics_process` | `camera_rig.is_aim_active()` | `controls.aiming` when set |
 | `_physics_process` | `Input.is_action_pressed(FIRE)` | `controls.fire` when set |
@@ -126,9 +127,11 @@ PASS  with W and A held for 1 s a tank with controls (move zero) stays put (0.00
 PASS  with W and A held for 1 s a strider with controls (move zero) stays put (0.000 m, 0.00000 rad turned) where without them it goes 6.85 m and turns 0.785 rad
 PASS  with the camera a quarter turn off and move (0, -1) for 1 s, a controlled walker goes 8.06 m along its heading and 0.00 m aside, and turns 0.000 rad
 PASS  without controls the same walker, W held, goes the camera's way: -8.06 m aside and 0.00 m along its start heading
+PASS  the diagonal (1, -1) under controls takes the walker 6.72 m in 1 s (it turned 0.40 rad as it went), no further than W and D held, 6.85 m
 PASS  with FIRE held, the camera's aim on and looking back, and the controls not aiming, the vehicle fires 0 shots and its turret stays at 0.0000 rad
 PASS  aiming at a point 30 m to its right with FIRE held but fire false, the vehicle's turret turns to it (-1.56 rad) and fires 0 shots
 PASS  aiming 30 m ahead with fire true, FIRE released and the camera looking back, shots_fired grows by 5 in 1 s and the turret faces ahead (0.000 rad)
+PASS  with fire true and aiming false the vehicle fires 0 shots in 1 s; once aiming is true as well it fires 5 in 1 s
 PASS  with controls null and FIRE held, the vehicle fires 0 shots while the camera's aim is off and 5 in 1 s once it is on
 debug hangar controls: PASS
 ```
@@ -206,3 +209,42 @@ test_stage6 exit=0 | stage 6: PASS
 No `FAIL` line in any output. The only `ERROR` lines are the two
 `Unknown module type 'no_such_module'` that `test_debug_hangar_rules.gd` provokes on
 purpose (it checks that an unknown module is refused).
+
+## Follow-up after the review
+
+The review asked for four changes, made in a second commit. The controls test
+was run again (exit code 0, closing line `debug hangar controls: PASS`, output
+in Step 4 above); the other tests were not rerun for it, since with `controls`
+null the changed lines compute what they computed before.
+
+- **Scripted input gives no more than keys.** `PlayerRobot` reads
+  `controls.move.limit_length(1.0)`, and `RobotControls.move` says so: a
+  diagonal `(1, -1)`, of length 1.41, would otherwise ask `drive` for 1.41
+  times the speed W and D together ask, whose `Input.get_vector` has length 1. New check:
+  with `move = (1, -1)` under controls the walker walks 6.72 m in one second
+  (the path over the ground, since a controlled walker curves, 0.40 rad in that
+  second), no further than W and D held on the same walker, 6.85 m.
+- **The walker's turn is measured against its start yaw**, not against 0
+  (`_check_the_view_is_its_heading`).
+- **Fire without aiming fires nothing.** New check: `fire = true`, `aiming =
+  false`, the aim point ahead, the camera's aim on and looking ahead, FIRE not
+  held: 0 shots in one second; with `aiming = true` as well, 5 in one second.
+- **What controls mean for a robot on free (legged) handling**, read from
+  `_drive_free` and seen in the diagonal check. Under controls the view is the
+  robot's own heading, so the move vector is relative to where it faces:
+  without a joint it never turns (its heading is its view); with a rotating
+  joint (the strider's waist) it turns to face where it walks, and since the
+  walk direction is relative to that heading a strafe curves into a spiral.
+  Wheels and tracks are unaffected: they steer and turn on `move.x` as they
+  do on A and D. Only the car base, the vehicle, is used by the debug hangar
+  for now.
+
+Checks that catch them, each change made to `scripts/player_robot.gd` for one
+run and then undone (the file diffed against its copy, and shown restored):
+
+- `controls.move` not limited: 1 check fails, the diagonal's:
+  `... takes the walker 7.15 m in 1 s ..., no further than W and D held, 6.85 m`
+  (the check allows 2% over the keys' path; the unlimited walker is 4% over
+  it in the one second the check watches).
+- `_is_aiming` answering `controls.aiming or controls.fire`: 1 check fails:
+  `with fire true and aiming false the vehicle fires 5 shots in 1 s`.

@@ -8,7 +8,9 @@ extends RefCounted
 
 ## Where it is told to go, in the Input.get_vector(MOVE_LEFT, MOVE_RIGHT,
 ## MOVE_FORWARD, MOVE_BACK) convention: x is right, y is back, so (0, -1) is
-## forward. It is relative to the robot's own heading.
+## forward. It is relative to the robot's own heading. The robot reads it with
+## its length limited to 1, as keys give at most: a diagonal (1, -1) goes no
+## faster than W and D together.
 var move := Vector2.ZERO
 ## Whether it fires: its weapons whose arc covers aim_point shoot, but only
 ## while it is aiming.
