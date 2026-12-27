@@ -271,11 +271,12 @@ function dismissal({ employee, reason, day, ledger }) {
  * Nothing lets it remove the studio checkout: it refuses when the studio folder
  * lies inside the worktree, and it removes a folder only when git itself says that folder is a worktree.
  */
-export async function fire({ studioDir, root, name, reason, abandon = false }, deps = {}) {
+export async function fire({ studioDir, root, name, reason, abandon = false, canonicalStudioDir = studioDir }, deps = {}) {
   const { git = runGit, gh = runGhText, today = localDay, stdout = process.stdout } = deps;
   const why = typeof reason === 'string' ? reason.trim() : '';
   if (why === '') throw new Error('A dismissal needs a reason: say why the employee is dismissed.');
   requireName(name);
+  if (RESERVED_NAMES.has(name)) throw new Error(`${name} is a reserved name and never an employee: ${RESERVED_NAMES.get(name)}`);
 
   const employees = await readRoster(studioDir);
   const employee = employees.find(candidate => candidate.name === name);
@@ -288,8 +289,10 @@ export async function fire({ studioDir, root, name, reason, abandon = false }, d
   if (!samePath(worktree, path.resolve(root, worktreeOf(name)))) {
     throw new Error(`The roster gives ${name} the worktree ${employee.worktree}; only ${worktreeOf(name)} is removed with an employee.`);
   }
-  if (isInside(path.resolve(studioDir), worktree)) {
-    throw new Error(`The studio folder ${studioDir} lies inside the worktree ${worktree} of ${name}: dismissing ${name} would remove the studio checkout.`);
+  for (const studio of new Set([path.resolve(studioDir), path.resolve(canonicalStudioDir)])) {
+    if (isInside(studio, worktree)) {
+      throw new Error(`The studio folder ${studio} lies inside the worktree ${worktree} of ${name}: dismissing ${name} would remove the studio checkout.`);
+    }
   }
   const roster = formatRoster(employees.filter(candidate => candidate !== employee));
 

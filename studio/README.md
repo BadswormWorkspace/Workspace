@@ -233,6 +233,11 @@ You are measured, and you cannot change your own score.
   unknown. A `config.json` that cannot be read, or an `acceptedBases` that is not
   a non-empty list of branch names, stops the ledger and `fire` instead of being
   read as `main`.
+- The `QA` column shows the latest `QA: approved` or `QA: changes requested`
+  comment on an issue's pull requests. It is advisory and unauthenticated: every
+  session posts with the owner's GitHub account, so the ledger cannot tell who
+  wrote it, and it never changes the outcome, the points or the cost. The owner
+  judges QA from the comment itself.
 - Unattributed cost (your worktree, but no issue branch) counts against you.
   Rejected work costs and earns nothing.
 - Ranked roles get an efficiency figure. Unranked roles show tokens and

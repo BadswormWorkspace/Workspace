@@ -523,6 +523,32 @@ test('fire refuses what is not on the roster, or has a worktree it would not own
     assert.deepEqual([calls.git, calls.gh], [[], []]);
   }));
 
+test('fire refuses a reserved name, even one written into the roster by hand', () =>
+  withTempDir(async dir => {
+    const studio = await makeStudio(dir, { employees: [NORA, employee('studio', 'artist', { worktree: '.claude/worktrees/studio' })] });
+    const before = await snapshot(dir);
+    const { deps, calls } = fakes();
+
+    await assert.rejects(fire({ studioDir: studio, root: dir, name: 'studio', reason: 'Hand-edited row', abandon: true }, deps), /reserved name/);
+
+    assert.deepEqual(await snapshot(dir), before);
+    assert.deepEqual([calls.git, calls.gh], [[], []]);
+  }));
+
+test('fire protects the canonical studio checkout when another studio folder is given', () =>
+  withTempDir(async dir => {
+    const studio = await makeStudio(dir, { employees: [NORA] });
+    const before = await snapshot(dir);
+    const canonicalStudioDir = path.join(worktreeOf(dir, 'nora'), 'studio');
+
+    for (const abandon of [false, true]) {
+      const { deps, calls } = fakes();
+      await assert.rejects(fire({ studioDir: studio, root: dir, ...FIRE, abandon, canonicalStudioDir }, deps), /lies inside the worktree[\s\S]*studio checkout/);
+      assert.deepEqual([calls.git, calls.gh], [[], []]);
+    }
+    assert.deepEqual(await snapshot(dir), before);
+  }));
+
 test('fire never removes the studio checkout, not even with abandon', () =>
   withTempDir(async dir => {
     // the studio folder lies inside nora's worktree, as it would for an employee that owned `.claude/worktrees/studio`

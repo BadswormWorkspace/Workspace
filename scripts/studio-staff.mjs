@@ -75,7 +75,8 @@ async function run({ studio, command, values }, deps) {
   if (command === 'hire') {
     await hire({ studioDir, root, ...values, base: values.base ?? DEFAULT_BASE }, deps);
   } else {
-    await fire({ studioDir, root, ...values, abandon: values.abandon === true }, deps);
+    const canonicalStudioDir = deps.canonicalStudioDir ?? await resolveStudioDir({ root });
+    await fire({ studioDir, root, ...values, abandon: values.abandon === true, canonicalStudioDir }, deps);
   }
 }
 
