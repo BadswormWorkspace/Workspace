@@ -562,3 +562,83 @@ The earlier stages left these for the owner to look at in the same session
   settled when the tank under it dies, and pins a tank under it in place;
   some fragments come to rest partly inside other pieces, hidden there in
   the views taken.
+
+## Owner ruling: gun cube health 60
+
+Date: 2026-12-27. The owner found the guns too fragile ("il
+cannone e' troppo fragile, si distrugge subito"). Source revision: this
+change on top of `5530a88`. It changes two data files and no script and no
+test.
+
+**The cause.** A gun's health is its cube count times `cube_health`, and a
+siege tank's shell deals 45 (`damage` of `heavy_cannon`). In
+`robot_body.gd`, `take_hit` damages the cube the shell enters and spreads
+what is left to the cubes within `HOLE_REACH` (1.5 m). Both guns were
+thinner than one shell:
+
+| Module | Cubes | `cube_health` before | Gun health before | `cube_health` after | Gun health after |
+|---|---|---|---|---|---|
+| `vehicle_gun` | 12 | 3.125 | 12 x 3.125 = 37.5 | 60.0 | 12 x 60 = 720 |
+| `heavy_cannon` | 12 | 3.75 | 12 x 3.75 = 45 | 60.0 | 12 x 60 = 720 |
+
+A shell of 45 equals the whole health of `heavy_cannon` and exceeds that of
+`vehicle_gun`, so one shell that reached its cubes could take both guns. A
+cube now holds 60, more than one shell, so a shell damages one cube and has
+nothing left to spread; taking every cube of a gun needs at least 720 / 45 =
+16 shells' worth of damage. Nothing else in `vehicle_gun.tres` or
+`heavy_cannon.tres` changed (`git diff` shows the one `cube_health` line in
+each), and the owner knows that the enemy siege tanks, which mount
+`heavy_cannon`, get tougher guns as well. A probe outside the repository
+(`godot --headless --path . -s <scratch>/probe_health.gd`) loaded both
+resources and printed `vehicle_gun: 12 cubes x 60.0 = 720.0` and
+`heavy_cannon: 12 cubes x 60.0 = 720.0`.
+
+**The suites.** The same suites as Step 1 above, in its order, one process at
+a time, each run once, on the changed data. The import was not run: a `.tres`
+change needs none. No benchmark was run and no capture retaken, so Steps 2
+and 3 above still describe the game before this change.
+
+```text
+> godot --headless --path . -s res://tests/<suite>.gd
+```
+
+| Suite | Exit | Final line of the log | PASS lines | FAIL lines |
+|---|---|---|---|---|
+| `test_stage1` | 0 | `stage 1: PASS` | 10 | 0 |
+| `test_stage2` | 0 | `stage 2: PASS` | 26 | 0 |
+| `test_stage2b` | 0 | `stage 2b: PASS` | 16 | 0 |
+| `test_stage2c` | 0 | `stage 2c: PASS` | 26 | 0 |
+| `test_stage2d` | 0 | `stage 2d: PASS` | 13 | 0 |
+| `test_stage3` | 0 | `stage 3: PASS` | 19 | 0 |
+| `test_stage4` | 0 | `stage 4: PASS` | 31 | 0 |
+| `test_stage5` | 0 | `stage 5: PASS` | 47 | 0 |
+| `test_stage6` | 0 | `stage 6: PASS` | 29 | 0 |
+| `check_physics_engine` | 0 | `physics_engine setting: Jolt Physics`, then the known warning (below) | - | - |
+| `test_m2_stage1` | 0 | `m2 stage 1: PASS` | 22 | 0 |
+| `test_m2_stage2` | 0 | `m2 stage 2: PASS` | 24 | 0 |
+| `test_m2_stage3` | 0 | `m2 stage 3: PASS` | 19 | 0 |
+| `test_m2_stage3b` | 0 | `m2 stage 3b: PASS` | 20 | 0 |
+| `test_m2_stage3c` | 0 | `m2 stage 3c: PASS` | 34 | 0 |
+| `test_m2_stage4` | 0 | `m2 stage 4: PASS` | 28 | 0 |
+| `test_m2_stage4b` | 0 | `m2 stage 4b: PASS` | 19 | 0 |
+| `test_m2_stage5` | 0 | `m2 stage 5: PASS` | 18 | 0 |
+| `test_m2_stage6` | 0 | `m2 stage 6: PASS` | 19 | 0 |
+| `test_mount_bench` | 0 | `mount bench: PASS` | 16 | 0 |
+
+`PASS lines` counts the lines that begin with `PASS ` (the checks), and
+`FAIL lines` those that begin with `FAIL`. Each suite's counts equal its
+counts in Step 1's table. No log has an `ERROR` line, and none has a warning
+but the one known since M1, in `check_physics_engine`, whose log ends:
+
+```text
+physics_engine setting: Jolt Physics
+joint created with non-default bias
+WARNING: Pin joint bias is not supported when using Jolt Physics. Any such value will be ignored. ...
+   at: set_param (modules/jolt_physics/joints/jolt_pin_joint_3d.cpp:103)
+```
+
+**Test expectations changed: none.** No suite failed, so no expectation was
+touched. The six suites that name a gun (`test_m2_stage2`, `test_m2_stage3`,
+`test_m2_stage3c`, `test_stage2c`, `test_stage2d` and `test_stage4`) and the
+fixture `tests/fixtures/prototypes/robots/warlord.tres`, which mounts
+`heavy_cannon`, passed unchanged.
