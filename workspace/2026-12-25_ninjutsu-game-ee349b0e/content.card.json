@@ -1,0 +1,27 @@
+{
+  "format": "mrmak-card",
+  "version": 1,
+  "template": "research",
+  "title": "Tenmark",
+  "summary": "Working title (\"ten fingers, one mark\"). A third-person game of hand-crafted combat rooms: move with the keyboard, cast skills with your real hands in front of a webcam by composing seals and runes drawn in the air, and shape an elemental tile grid that enemies react to. A personal game for the owner. Concept approved on 2026-12-25 after a brainstorm.\n\nGame sheet: `projects/tenmark/README.md`. Hand-tracking research with sources: the **Hand tracking** tab.",
+  "items": [
+    {
+      "id": "concept",
+      "title": "Concept",
+      "body": "Each room is built around one trick. Read the enemies, the tile states and the casts available, choose the right skills and execute them cleanly. The intended solution costs the fewest casts; consistent rules also reward other solutions.\n\nThe game should give three feelings:\n\n- **Choosing the right skill** for the enemy's traits, the situation and the strategy.\n- **Satisfaction** at a sequence executed correctly.\n- **The bait and the reserved finisher:** a countered cast that sets up the final skill.",
+      "status": "done"
+    },
+    {
+      "id": "decisions",
+      "title": "Decisions",
+      "body": "Decided by the owner:\n\n- Godot 4.8 on desktop (Windows). A separate Python process reads the webcam, because Godot has no Windows camera feed.\n- Played seated; the hands rest out of view and are raised to gesture.\n- The webcam sits on top of the monitor. The mouse hand gestures (the right by default), with a left-handed option.\n- Symbols are seals and runes. Fingers never interlock.\n- Combat puzzle rooms combined with elemental shaping of the terrain. The survivor mode was dropped.\n- Claude only during development; the game runs offline with no per-use cost.\n- Original names, techniques and symbol sequences.\n\nThe agent's proposals that the owner accepted, and the open questions, are in the game sheet.",
+      "status": "done"
+    },
+    {
+      "id": "next-step",
+      "title": "Next step: M0 recognition prototype",
+      "body": "A Python program with a video window that recognizes candidate seals, runes, one two-hand seal and the deflect gesture. It records and replays landmark sessions, and reports per-symbol accuracy and delay on the owner's PC. Only symbols that pass the tracking test enter the game. Plan and pass rules: the **M0 plan** tab.\n\n**Stage 0, environment:** done and accepted by the owner on 2026-12-26. MediaPipe is pinned to 0.10.21, because newer Windows releases send usage data to Google. The webcam delivers about 14 frames per second in room light and up to about 29 with daylight.\n\n**Now:** stage 1, live view, recorder and replayer: built, overlay checked by the owner, raise delay measured in daylight (91 ms median). Replay checked by the owner. In a later session, with a lamp on and side daylight, the hand was often not found. The owner asked for light profiles (day, night, lamps) with a settings screen and an automatic calibration; the design is approved and being built. Stage 1 is accepted when a daylight profile and an evening room-light profile pass their verification. Then stage 2: recording the candidate symbols, which the owner approved on 2026-12-26 (the **Symbol candidates** tab). M1 follows M0: three rooms in Godot.",
+      "status": "in-progress"
+    }
+  ]
+}

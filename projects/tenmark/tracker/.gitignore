@@ -1,0 +1,11 @@
+# The model is downloaded and verified by fetch_model.py.
+models/*.task
+models/*.part
+
+# Recordings stay local, except the small fixture set used by tests.
+recordings/*
+!recordings/fixtures/
+
+# Light profiles are personal to this PC and camera.
+camera_profiles.json
+camera_profiles.json.tmp
