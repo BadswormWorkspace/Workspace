@@ -9,10 +9,15 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = relative => readFile(path.join(root, relative), 'utf8');
 const { entities } = JSON.parse(await read('workspace/workspace.json'));
 const samples = entities.filter(e => e.sample === true);
-assert.equal(samples.length, 4, 'The template must retain exactly four sample cards.');
-assert.deepEqual(samples.filter(e => e.pinned).map(e => e.title), ['My Dream Game']);
-assert.ok(samples.every(e => e.status === 'active'));
-assert.deepEqual(samples.map(e => e.category).sort(), ['dev', 'image-gen', 'project', 'research']);
+// The starter-distribution invariants describe the template's own sample cards.
+// A personal Workspace that removed them keeps every other check in this file.
+const starter = samples.length > 0;
+if (starter) {
+  assert.equal(samples.length, 4, 'The template must retain exactly four sample cards.');
+  assert.deepEqual(samples.filter(e => e.pinned).map(e => e.title), ['My Dream Game']);
+  assert.ok(samples.every(e => e.status === 'active'));
+  assert.deepEqual(samples.map(e => e.category).sort(), ['dev', 'image-gen', 'project', 'research']);
+}
 const images = new Set(), videos = new Set(), arachneImages = new Set();
 for (const entity of entities) {
   if (entity.defaultStep !== undefined) assert.ok(Number.isInteger(entity.defaultStep) && entity.defaultStep >= 0 && entity.defaultStep < entity.steps.length);
@@ -49,8 +54,10 @@ for (const entity of entities) {
     }
   }
 }
-assert.equal(arachneImages.size, 158, 'All Arachne images must be reachable from the tabs.');
-assert.equal(videos.size, 8, 'Keep all eight motion studies.');
+if (starter) {
+  assert.equal(arachneImages.size, 158, 'All Arachne images must be reachable from the tabs.');
+  assert.equal(videos.size, 8, 'Keep all eight motion studies.');
+}
 const skillNames = (await readdir(path.join(root, '.agents/skills'), { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name);
 assert.equal(skillNames.length, 20);
 for (const name of ['game-vfx-workflow', 'game-ui-workflow', 'game-animation-integration', 'game-level-design', 'game-audio-workflow', 'gameplay-visual-review']) {
@@ -72,4 +79,4 @@ assert.match(await read('desktop/service/sessions.mjs'), /pinned = false, bypass
 const readme = await read('README.md');
 assert.match(readme, /Mr\. Mak is small\.\s+<img src="docs\/assets\/mr-mak\.png"[^>]+>\s*$/);
 await stat(path.join(root, 'docs/assets/mr-mak.png'));
-console.log(`Template passed: four cards, one pin, ${images.size} images, ${videos.size} videos, ${skillNames.length} shared skills, empty connections and account placeholders.`);
+console.log(`Template passed: ${starter ? 'four sample cards, one pin' : `${entities.length} personal cards, no samples`}, ${images.size} images, ${videos.size} videos, ${skillNames.length} shared skills, empty connections and account placeholders.`);

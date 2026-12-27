@@ -6,12 +6,30 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from '../desktop/service/test/browser.mjs';
+import { localDay } from '../desktop/service/workspace.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Setup.ps1 -Mode Preview runs npm run dev, which creates this public junction.
 // Omitting it hides CSS module failures caused by Vite's public-file middleware.
 await import('./ensure-workspace-link.mjs');
-const { entities } = JSON.parse(await readFile(path.join(root, 'workspace/workspace.json')));
+const { entities: owned } = JSON.parse(await readFile(path.join(root, 'workspace/workspace.json')));
+// The owner's Workspace may hold any cards, or none. One fixture card, served
+// only to this browser, keeps the report, Markdown, theme and recovery checks
+// independent of the cards the owner keeps. Nothing is written to workspace/.
+const fixture = { id: 'preview-fixture', title: 'Preview fixture', type: 'group', category: 'dev', status: 'active', created: localDay(), folder: '_preview-fixture', defaultStep: 0, steps: [{ name: 'Fixture report', path: 'report.html' }, { name: 'Fixture notes', path: 'notes.md' }] };
+const entities = [...owned, fixture];
+const fixtureFiles = {
+  'report.html': ['text/html', '<!doctype html>\n<html lang="en" data-mak-report="document"><head><meta charset="utf-8"><title>Preview fixture</title><link rel="stylesheet" href="../_shared/report.css"><script defer src="../_shared/report.js"></script></head><body><main class="container"><h1>Preview fixture</h1><p>Served only to the preview check.</p></main></body></html>'],
+  'notes.md': ['text/plain', '# Preview fixture notes\n\nServed only to the preview check.'],
+};
+async function serveFixture(target) {
+  await target.route('**/workspace/workspace.json', route => route.fulfill({ contentType: 'application/json', body: JSON.stringify({ entities }) }));
+  await target.route(`**/workspace/${fixture.folder}/*`, route => {
+    const file = fixtureFiles[new URL(route.request().url()).pathname.split('/').pop()];
+    return file ? route.fulfill({ contentType: file[0], body: file[1] }) : route.fallback();
+  });
+}
+const fixtureCard = target => target.locator(`.entity-card[data-entity="${fixture.id}"]`);
 const server = await createServer({ root, server: { host: '127.0.0.1', port: 0, open: false, watch: null, hmr: false } });
 let browser;
 try {
@@ -23,6 +41,7 @@ try {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+  await serveFixture(page);
   await page.goto(url);
   let steps = 0;
   for (const entity of entities) {
@@ -95,7 +114,7 @@ try {
   await dialog.waitFor();
   assert.equal(await dialog.evaluate(node => getComputedStyle(node).backgroundColor), 'rgb(232, 235, 241)');
   await dialog.getByRole('button', { name: 'Close', exact: true }).click();
-  await page.goto(`${url}#/creative-mcp/0`);
+  await page.goto(`${url}#/${fixture.id}/0`);
   await page.locator('.report-document[aria-busy=false]').waitFor();
   const report = page.frameLocator('iframe.report-frame');
   assert.equal(await report.locator('html').getAttribute('data-mrmak-theme'), 'light');
@@ -109,20 +128,21 @@ try {
   // show the actual error, and let a reload recover once the block is gone.
   const failed = await browser.newPage();
   failed.setDefaultTimeout(15000);
+  await serveFixture(failed);
   await failed.route('**/src/components/ReportViewer.tsx*', route => route.abort('failed'));
   await failed.goto(url);
-  await failed.locator('.entity-card').first().click();
+  await fixtureCard(failed).click();
   await failed.getByRole('alert').waitFor();
   assert.equal(await failed.getByRole('button', { name: 'Workspace', exact: true }).count(), 1);
   await failed.getByRole('button', { name: 'Back to Workspace', exact: true }).click();
-  await failed.locator('.entity-card').first().waitFor();
-  await failed.locator('.entity-card').first().click();
+  await fixtureCard(failed).waitFor();
+  await fixtureCard(failed).click();
   await failed.getByRole('alert').waitFor();
   await failed.unroute('**/src/components/ReportViewer.tsx*');
   await failed.getByRole('button', { name: 'Reload page', exact: true }).click();
   await failed.locator('.report-document[aria-busy=false]').waitFor();
   assert.equal(await failed.getByRole('alert').count(), 0);
-  console.log(`Browser preview passed: ${entities.length} cards, ${steps} steps, game sections and failed-module recovery.`);
+  console.log(`Browser preview passed: ${owned.length} Workspace cards plus one fixture, ${steps} steps and failed-module recovery.`);
 } finally {
   await browser?.close();
   await server.close();
