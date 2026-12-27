@@ -181,6 +181,45 @@ test('unpriced usage makes a lower bound', () => {
   assert.equal(ledger.unattributed.lowerBound, false);
 });
 
+test('the ledger names the models and endpoints it could not price', () => {
+  const ledger = ledgerFor({
+    issues: [closedIssue(7, 'M')],
+    pulls: [pull(7, 'MERGED')],
+    usage: [
+      usage('7-door-script', { input: MILLION }), // priced
+      usage('7-door-script', { input: 1 }, { model: 'model-z' }),
+      usage('main', { input: 1 }, { model: 'model-z' }), // unattributed work is named too, once
+      usage('main', { input: 1 }, { model: 'model-b' }),
+      usage('main', { input: 1 }, { model: null }),
+      usage('main', { input: 1 }, { model: '' }),
+    ],
+    jobs: [
+      job('7-door-script'), // priced
+      job('7-door-script', { provider: 'fal', endpoint: 'zeta' }),
+      job('main', { provider: 'fal', endpoint: 'zeta' }),
+      job('main', { provider: 'higgsfield', endpoint: 'alpha' }),
+    ],
+  });
+  assert.deepEqual(ledger.unpriced, { models: ['model-b', 'model-z'], endpoints: ['fal/zeta', 'higgsfield/alpha'], unnamed: 2 });
+});
+
+test('nothing unpriced is listed for fully priced work, and a period lists only its own work', () => {
+  assert.deepEqual(
+    ledgerFor({ issues: [issue(7, 'M')], usage: [usage('7-door-script', { input: MILLION })], jobs: [job('7-door-script')] }).unpriced,
+    { models: [], endpoints: [], unnamed: 0 },
+  );
+  const period = ledgerFor({
+    since: '2026-12-10T00:00:00Z',
+    issues: [issue(7, 'M')],
+    usage: [
+      usage('7-door-script', {}, { model: 'before-the-period', at: '2026-12-01T00:00:00Z' }),
+      usage('7-door-script', {}, { model: 'in-the-period', at: '2026-12-11T00:00:00Z' }),
+    ],
+    jobs: [job('7-door-script', { endpoint: 'old', at: '2026-12-01T00:00:00Z' })],
+  });
+  assert.deepEqual(period.unpriced, { models: ['in-the-period'], endpoints: [], unnamed: 0 });
+});
+
 test('fully priced work is not a lower bound', () => {
   const ledger = ledgerFor({
     issues: [closedIssue(7, 'M')],
