@@ -194,6 +194,8 @@ test('hire refuses what cannot be hired and changes nothing', () =>
     await assert.rejects(attempt({ name: 'nora' }), /nora.*current employee/i);
     await assert.rejects(attempt({ name: 'stray' }), /stray.*desk/i);
     await assert.rejects(attempt({ name: 'studio' }), /studio.*reserved/i);
+    await assert.rejects(attempt({ name: 'owner' }), /owner is a reserved name/);
+    await assert.rejects(attempt({ name: 'night-shift' }), /night-shift is a reserved name/);
     await assert.rejects(attempt({ name: 'Marco' }), /not a valid employee name/);
     await assert.rejects(attempt({ name: '../marco' }), /not a valid employee name/);
     await assert.rejects(attempt({ role: 'wizard' }), /Unknown role: wizard/);

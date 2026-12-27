@@ -13,9 +13,10 @@ import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
  */
 
 const USAGE = [
-  'Usage: node scripts/studio-board.mjs [--studio <dir>] post --as <name> --title "<title>" --body "<Markdown>" [--status idea|in-progress|review|done]',
-  '       node scripts/studio-board.mjs [--studio <dir>] status --as <name> --id <id> --to idea|in-progress|review|done',
+  'Usage: node scripts/studio-board.mjs post --as <name> --title "<title>" --body "<Markdown>" [--status idea|in-progress|review|done]',
+  '       node scripts/studio-board.mjs status --as <name> --id <id> --to idea|in-progress|review|done',
   '       node scripts/studio-board.mjs [--studio <dir>] list [--status idea|in-progress|review|done]',
+  'post and status read the roster only from the studio folder of the primary checkout: --studio is refused for them unless it names that folder.',
   'A value that starts with "-", such as a Markdown list, is written with an equals sign: --body="- first".',
   'list without --status prints the posts that are not done.',
 ].join('\n');
@@ -78,7 +79,14 @@ async function run({ studio, command, values }, deps) {
   const { stdout = process.stdout, stderr = process.stderr } = deps;
   const cwd = deps.cwd ?? process.cwd();
   const root = deps.root ?? await repoRoot(cwd);
-  const studioDir = await resolveStudioDir({ studio: studio === undefined ? undefined : path.resolve(studio), root });
+  const canonical = deps.studioDir ?? await resolveStudioDir({ root });
+  let studioDir = canonical;
+  if (command === 'list') {
+    if (studio !== undefined) studioDir = path.resolve(studio);
+  } else if (studio !== undefined && !samePath(path.resolve(studio), canonical)) {
+    // The roster decides who may post and where each employee works, so it comes only from the canonical studio folder.
+    throw new Error(`${command} reads the roster only from ${canonical}, so --studio ${path.resolve(studio)} is refused.`);
+  }
   const now = (deps.now ?? (() => new Date()))();
   if (command === 'post') {
     await checkPostingAs({ root, studioDir, author: values.as, cwd });
@@ -100,8 +108,11 @@ async function run({ studio, command, values }, deps) {
  * `post` and `status` refuse `--as <name>` unless the command runs from that employee's own worktree (for `night-shift`:
  * from the studio checkout, outside every employee's worktree), see `checkPostingAs`; `status` also refuses a post that
  * is not that author's (the owner changes statuses in the app).
- * `deps` replaces what touches the outside world: `now()`, the primary checkout's `root`, the working directory `cwd`
- * and the `stdout` and `stderr` to write to.
+ * `post` and `status` read the roster and the place of the studio checkout only from the canonical studio folder
+ * (`resolveStudioDir`); `--studio` is refused for them unless it names that folder, so a session cannot bring a roster of
+ * its own. `list` takes any `--studio`.
+ * `deps` replaces what touches the outside world: `now()`, the primary checkout's `root`, the canonical studio folder
+ * `studioDir`, the working directory `cwd` and the `stdout` and `stderr` to write to.
  */
 export async function main(argv, deps = {}) {
   const { stderr = process.stderr } = deps;

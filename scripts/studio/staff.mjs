@@ -55,8 +55,15 @@ function requireName(name) {
   }
 }
 
-/** A name the studio keeps for itself: `.claude/worktrees/studio` is the studio checkout, which no employee may own. */
-const RESERVED_NAMES = new Set(['studio']);
+/**
+ * The names the studio keeps for itself, each with the reason: no employee may have one. `.claude/worktrees/studio` is the
+ * studio checkout, and the leadership board knows `owner` and `night-shift` as post authors that are not employees.
+ */
+const RESERVED_NAMES = new Map([
+  ['studio', '.claude/worktrees/studio is the studio checkout.'],
+  ['owner', 'the leadership board never takes the owner as an author.'],
+  ['night-shift', "the leadership board posts the night shift's report under that name."],
+]);
 
 /** The worktree of an employee as the roster stores it: relative to the repository root, with forward slashes. */
 const worktreeOf = name => `.claude/worktrees/${name}`;
@@ -86,7 +93,7 @@ not repeat what led to it. Its \`memory.md\` was not passed on.
 export async function hire({ studioDir, root, name, role, cli, model, base, predecessor = null }, deps = {}) {
   const { git = runGit, gh = runGhText, today = localDay, stdout = process.stdout } = deps;
   requireName(name);
-  if (RESERVED_NAMES.has(name)) throw new Error(`${name} is a reserved name: ${worktreeOf(name)} is the studio checkout.`);
+  if (RESERVED_NAMES.has(name)) throw new Error(`${name} is a reserved name: ${RESERVED_NAMES.get(name)}`);
   if (predecessor !== null) requireName(predecessor);
   if (typeof base !== 'string' || base.trim() === '' || base.startsWith('-')) throw new Error(`The base must be a branch or commit to start the worktree from, got: ${JSON.stringify(base)}`);
 

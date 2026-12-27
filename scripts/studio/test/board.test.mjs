@@ -94,11 +94,19 @@ test('post refuses the owner as an author, so that nobody can fake an approval',
     const board = await makeBoard(dir, { items: [entry(1)] });
     const before = await readFile(board.cardFile, 'utf8');
 
-    for (const author of ['owner', 'Owner']) {
-      await assert.rejects(post(args(board, { author, title: 'Approved', body: 'The owner approved this.' })), /not on the roster/, author);
-    }
+    await assert.rejects(post(args(board, { author: 'owner', title: 'Approved', body: 'The owner approved this.' })), /owner is never an author/i);
+    await assert.rejects(post(args(board, { author: 'Owner', title: 'Approved', body: 'The owner approved this.' })), /not on the roster/);
 
     assert.equal(await readFile(board.cardFile, 'utf8'), before);
+  }));
+
+test('post refuses the owner even when the roster has an employee of that name', () =>
+  withTempDir(async dir => {
+    const board = await makeBoard(dir, { employees: ['nora', 'owner'] });
+
+    await assert.rejects(post(args(board, { author: 'owner' })), /owner is never an author/i);
+
+    assert.deepEqual((await readCard(board)).items, []);
   }));
 
 test('post without the studio folder fails with a named error', () =>
@@ -114,7 +122,7 @@ test('post refuses an author not on the roster', () =>
     const cardBefore = await readFile(board.cardFile, 'utf8');
     const registryBefore = await readFile(board.registryFile, 'utf8');
 
-    for (const author of ['mallory', 'Nora', 'nora ', '', '../nora', 'nora\n[owner]', 'owner']) {
+    for (const author of ['mallory', 'Nora', 'nora ', '', '../nora', 'nora\n[owner]']) {
       await assert.rejects(post(args(board, { author })), /not on the roster|Unknown author/, JSON.stringify(author));
     }
 
@@ -448,9 +456,10 @@ test('setStatus refuses anyone but the author of the post, and the owner\'s entr
     await assert.rejects(as('nora', '20261201-nora-5-x'), /only of your own posts/);
     await assert.rejects(as('nora', 'nora-6'), /only of your own posts/);
     await assert.rejects(as('nora', '20261201-night-shift-1'), /only of your own posts/);
-    for (const author of ['owner', 'mallory', undefined]) {
+    for (const author of ['mallory', undefined]) {
       await assert.rejects(as(author, 'owner-note'), /not on the roster/, String(author));
     }
+    await assert.rejects(as('owner', 'owner-note'), /owner is never an author/i);
     await assert.rejects(setStatus({ root: board.root, author: 'nora', id: '20261201-nora-1', status: 'done' }), /setStatus needs studioDir/);
 
     assert.equal(await readFile(board.cardFile, 'utf8'), before);
@@ -478,13 +487,15 @@ const homeOf = (board, author) => (author === 'night-shift' ? path.dirname(board
 
 /**
  * Run the command line against a board, with the clock fixed and the working directory at the home of the author named
- * by `--as` (nora's worktree unless the command has none), unless `cwd` says otherwise.
+ * by `--as` (nora's worktree unless the command has none), unless `cwd` says otherwise. `studio` is the `--studio`
+ * flag, which `post` and `status` refuse unless it names the canonical studio folder, `studioDir`.
  */
-async function cli(board, argv, { now = NOW, cwd } = {}) {
+async function cli(board, argv, { now = NOW, cwd, studio, studioDir = board.studioDir } = {}) {
   const out = { stdout: '', stderr: '' };
   const author = argv.includes('--as') ? argv[argv.indexOf('--as') + 1] : 'nora';
-  const code = await main(['--studio', board.studioDir, ...argv], {
+  const code = await main([...(studio === undefined ? [] : ['--studio', studio]), ...argv], {
     root: board.root,
+    studioDir, // what resolveStudioDir finds in a real checkout: the one canonical studio folder
     cwd: cwd ?? homeOf(board, author),
     now: () => now,
     stdout: { write: chunk => void (out.stdout += chunk) },
@@ -577,10 +588,11 @@ test('an archive with Windows line endings, or with odd line breaks inside quote
     const archive = [
       '# Board archive', '', `## ${STAMP}-nora-5`, '', '**[nora] Old** (status: done, archived 2026-12-01)', '',
       `> a\r## ${STAMP}-nora-900`, `> b\u2028## ${STAMP}-nora-901\u2029## ${STAMP}-nora-902`, '', `## ${STAMP}-nora-7`, '',
+      `## ${STAMP}-nora-8 (revision 2)`, '', '> c', `> ## ${STAMP}-nora-903 (revision 2)`, '',
     ].join('\r\n');
     const board = await makeBoard(dir, { archive });
 
-    assert.deepEqual(await post(args(board)), { id: `${STAMP}-nora-8` });
+    assert.deepEqual(await post(args(board)), { id: `${STAMP}-nora-9` }, 'a revision heading counts, a quoted one does not');
   }));
 
 test('an entry is archived before it leaves the card, so a failed card write loses nothing and adds nothing twice', () =>
@@ -624,6 +636,60 @@ test('an entry is not taken off the card when the archive cannot be shown to hol
     assert.equal(await readFile(board.cardFile, 'utf8'), before);
   }));
 
+test('an entry the owner restored from the archive and edited is archived again as a new revision, and the edit is not lost', () =>
+  withTempDir(async dir => {
+    const board = await makeBoard(dir, { items: fullItems([1]) });
+    const original = entry(1, 'done');
+    /** The owner puts an entry back on the full card, in place of another one, in the app. */
+    const restore = async restored => {
+      const card = await readCard(board);
+      card.items.splice(100, 1);
+      card.items.push(restored);
+      await writeFile(board.cardFile, text(card));
+    };
+    const headings = async () => (await readFile(board.archiveFile, 'utf8')).split('\n').filter(line => /^## /.test(line));
+
+    await post(args(board));
+    assert.deepEqual(await headings(), ['## 20261201-nora-1']);
+
+    await restore({ ...original, body: 'Edited by the owner.' });
+    await post(args(board));
+
+    assert.ok(!(await readCard(board)).items.some(item => item.id === original.id), 'it left the card again');
+    assert.deepEqual(await headings(), ['## 20261201-nora-1', '## 20261201-nora-1 (revision 2)']);
+    let archive = await readFile(board.archiveFile, 'utf8');
+    assert.ok(archive.indexOf('> Body 1') < archive.indexOf('(revision 2)') && archive.indexOf('(revision 2)') < archive.indexOf('> Edited by the owner.'), 'the old version stays, the edit follows it');
+
+    await restore({ ...original, body: 'Edited by the owner.' });
+    await post(args(board));
+    assert.equal((await headings()).length, 2, 'the same content is not archived twice');
+
+    await restore({ ...original, body: 'Edited again.', status: 'done' });
+    await post(args(board));
+    assert.deepEqual(await headings(), ['## 20261201-nora-1', '## 20261201-nora-1 (revision 2)', '## 20261201-nora-1 (revision 3)']);
+    archive = await readFile(board.archiveFile, 'utf8');
+    assert.match(archive, /^> Edited by the owner\.$/m);
+    assert.match(archive, /^> Edited again\.$/m);
+  }));
+
+test('the read-back wants the exact section of the entry, not only its heading', () =>
+  withTempDir(async dir => {
+    const board = await makeBoard(dir, { items: fullItems([1]) });
+    const before = await readFile(board.cardFile, 'utf8');
+    let reads = 0;
+
+    await assert.rejects(
+      withReadFile(original => async (file, ...rest) => {
+        // The fourth read of the archive is the read-back (the first three find no file): it shows the heading with another text under it.
+        if (path.resolve(String(file)) === board.archiveFile && ++reads === 4) return (await original(file, ...rest)).replace('> Body 1', '> Something else');
+        return original(file, ...rest);
+      }, () => post(args(board))),
+      /archive does not hold 20261201-nora-1/,
+    );
+
+    assert.equal(await readFile(board.cardFile, 'utf8'), before);
+  }));
+
 test('the post command refuses the owner as an author', () =>
   withTempDir(async dir => {
     const board = await makeBoard(dir);
@@ -631,7 +697,7 @@ test('the post command refuses the owner as an author', () =>
     const result = await cli(board, ['post', '--as', 'owner', '--title', 'Approved', '--body', 'Go ahead.'], { cwd: board.root });
 
     assert.equal(result.code, 1);
-    assert.match(result.stderr, /not on the roster/);
+    assert.match(result.stderr, /owner is never an author/i);
     assert.deepEqual((await readCard(board)).items, []);
   }));
 
@@ -697,6 +763,51 @@ test('with the studio in its own worktree, only that worktree is the night shift
     assert.equal((await as('nora', path.join(dir, '.claude', 'worktrees', 'nora'))).code, 0);
   }));
 
+test('post and status read the roster only from the canonical studio folder, so --studio cannot bring a roster of its own', () =>
+  withTempDir(async dir => {
+    const board = await makeBoard(dir, { items: [entry(1)] });
+    // A roster of the session's own making: its night shift and its employee work wherever the session happens to be.
+    const forged = path.join(dir, '.claude', 'worktrees', 'nora', 'studio');
+    await mkdir(forged, { recursive: true });
+    await writeFile(path.join(forged, 'roster.md'), formatRoster([employee('nora'), employee('mallory')]));
+    await writeFile(path.join(forged, 'config.json'), text({ board: { entity: ENTITY, archive: 'board-archive.md' } }));
+    const home = path.join(dir, '.claude', 'worktrees', 'nora');
+    const before = await readFile(board.cardFile, 'utf8');
+
+    const night = await cli(board, ['post', '--as', 'night-shift', '--title', 'Night report', '--body', 'x'], { studio: forged, cwd: home });
+    const mallory = await cli(board, ['post', '--as', 'mallory', '--title', 'Hi', '--body', 'x'], { studio: forged, cwd: forged });
+    const status = await cli(board, ['status', '--as', 'nora', '--id', '20261201-nora-1', '--to', 'done'], { studio: forged, cwd: home });
+
+    for (const result of [night, mallory, status]) {
+      assert.equal(result.code, 1);
+      assert.match(result.stderr, /reads the roster only from .*so --studio .* is refused/);
+      assert.equal(result.stdout, '');
+    }
+    assert.equal(await readFile(board.cardFile, 'utf8'), before);
+
+    const named = await cli(board, ['post', '--as', 'nora', '--title', 'Hi', '--body', 'x'], { studio: `${board.studioDir}${path.sep}`, cwd: home });
+    assert.equal(named.code, 0, named.stderr);
+    const listed = await cli(board, ['list'], { studio: forged, cwd: home });
+    assert.equal(listed.code, 0, 'list only reads, so it may name another studio');
+  }));
+
+test('without a studio injected, post uses the studio folder of the checkout', () =>
+  withTempDir(async dir => {
+    const board = await makeBoard(dir);
+    const out = { stdout: '', stderr: '' };
+
+    const code = await main(['post', '--as', 'nora', '--title', 'Hi', '--body', 'x'], {
+      root: dir,
+      cwd: path.join(dir, '.claude', 'worktrees', 'nora'),
+      now: () => NOW,
+      stdout: { write: chunk => void (out.stdout += chunk) },
+      stderr: { write: chunk => void (out.stderr += chunk) },
+    });
+
+    assert.equal(code, 0, out.stderr);
+    assert.equal((await readCard(board)).items.length, 1);
+  }));
+
 test('list does not check where it runs', () =>
   withTempDir(async dir => {
     const board = await makeBoard(dir, { items: [entry(1)] });
@@ -735,7 +846,7 @@ test('the status command refuses another author, the owner and a session outside
 
     const owner = await status('owner', 'owner-note', dir);
     assert.equal(owner.code, 1);
-    assert.match(owner.stderr, /not on the roster/);
+    assert.match(owner.stderr, /owner is never an author/i);
 
     const elsewhere = await status('nora', '20261201-nora-1', path.join(dir, '.claude', 'worktrees', 'marco'));
     assert.equal(elsewhere.code, 1);

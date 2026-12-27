@@ -188,8 +188,12 @@ function checkStatus(status) {
   if (!cardStatuses.includes(status)) throw new Error(`Unknown status: ${JSON.stringify(status)}. Use ${cardStatuses.join(', ')}.`);
 }
 
-/** An author is a name on the roster or `night-shift`; never `owner`. */
+/**
+ * An author is a name on the roster or `night-shift`; never `owner`, whatever the roster says: the owner answers by editing
+ * the card in the app, and a post or a status change under the owner's name would be a forgery.
+ */
 async function checkAuthor(studioDir, author) {
+  if (author === 'owner') throw new Error('The owner is never an author of a board post: the owner answers by editing the card in the app.');
   const known = typeof author === 'string' && EMPLOYEE_NAME.test(author)
     && (author === NIGHT_SHIFT || (await readRoster(studioDir)).some(employee => employee.name === author));
   if (!known) throw new Error(`Author ${JSON.stringify(author)} is not on the roster. Use a name from studio/roster.md or night-shift.`);
@@ -247,42 +251,67 @@ function nextNumber(ids, stamp, author) {
   return highest + 1;
 }
 
-/** A heading of the archive: an entry's ID (the card format's own ID pattern) after `## `, alone on its line. */
-const HEADING = /^## ([A-Za-z0-9][A-Za-z0-9_-]{0,79})$/;
+/**
+ * A heading of the archive, alone on its line: an entry's ID (the card format's own ID pattern) after `## `, and
+ * ` (revision <k>)` after it for a later version of the same entry. The first version has no revision.
+ */
+const HEADING = /^## ([A-Za-z0-9][A-Za-z0-9_-]{0,79})(?: \(revision ([2-9]|[1-9]\d{1,3})\))?$/;
 
 /**
- * The IDs in an archive: its headings. The archive is split on `\n` only, and each line is tested whole, so a line break
- * of another kind inside a quoted body can neither start a heading nor hide one. A `\r` before the `\n` (a file
- * saved with Windows line endings) is not part of the line.
+ * The sections of an archive, as `{ id, revision, body }`: a heading and the text under it, up to the next heading, with
+ * the blank lines around it dropped. The archive is split on `\n` only, and each line is tested whole, so a line break
+ * of another kind inside a quoted body can neither start a heading nor hide one. A `\r` before the `\n` (a file saved
+ * with Windows line endings) is not part of the line.
  */
-const archivedIds = archive => archive.split('\n').map(line => HEADING.exec(line.replace(/\r$/, ''))?.[1]).filter(Boolean);
+function archiveSections(archive) {
+  const sections = [];
+  for (const raw of archive.split('\n')) {
+    const line = raw.replace(/\r$/, '');
+    const heading = HEADING.exec(line);
+    if (heading) sections.push({ id: heading[1], revision: Number(heading[2] ?? 1), lines: [] });
+    else sections.at(-1)?.lines.push(line);
+  }
+  return sections.map(({ id, revision, lines }) => ({ id, revision, body: lines.join('\n').trim() }));
+}
 
-/** One archived entry. The body is quoted line by line, so nothing in it can pass for a heading. */
-function archiveSection(entry, day) {
+/** The IDs in an archive, one for each of its sections. */
+const archivedIds = archive => archiveSections(archive).map(section => section.id);
+
+/** What an archive holds under the heading of `entry`: its title and status, then its body quoted line by line, so that nothing in it can pass for a heading. */
+function archiveBody(entry) {
   const quote = text => lineFeeds(text).split('\n').map(line => (line === '' ? '>' : `> ${line}`));
   const other = Object.fromEntries(KEPT_FIELDS.filter(field => entry[field] !== undefined).map(field => [field, entry[field]]));
   const lines = quote(entry.body ?? '');
   if (Object.keys(other).length > 0) lines.push('>', ...quote(`Other fields: ${JSON.stringify(other)}`));
-  return `\n## ${entry.id}\n\n**${entry.title.replace(/\s+/g, ' ')}** (status: ${entry.status}, archived ${day})\n\n${lines.join('\n')}\n`;
+  return `**${entry.title.replace(/\s+/g, ' ')}** (status: ${entry.status})\n\n${lines.join('\n')}`.trim();
 }
 
 /**
- * Add `entries` to the archive at `file`, after the ones it holds (an entry that is already there is not added twice),
- * then read the file back and check that it holds a heading for every one of them. It throws if one is missing, so
- * that the caller never takes an entry off the card without the archive holding it.
+ * Add `entries` to the archive at `file`, after the ones it holds, then read the file back and check that it holds the
+ * exact section of every one of them. An entry whose section is already there is not added again. An entry whose ID is
+ * there with other content (the owner restored it to the card, edited it, and it is archived again) is added as a new
+ * version under `## <id> (revision <k>)`, with `k` one more than the highest revision of that ID, so that the edit is not
+ * lost and a number is never reused. It throws if a section is missing afterwards, so that the caller never takes an
+ * entry off the card without the archive holding it.
  */
-async function appendToArchive(file, entries, day) {
+async function appendToArchive(file, entries) {
   await mkdir(path.dirname(file), { recursive: true });
   await rewrite(file, existing => {
-    const held = new Set(archivedIds(existing));
-    const fresh = entries.filter(entry => !held.has(entry.id));
+    const sections = archiveSections(existing);
+    const fresh = [];
+    for (const entry of entries) {
+      const body = archiveBody(entry);
+      const versions = sections.filter(section => section.id === entry.id);
+      if (versions.some(section => section.body === body)) continue;
+      const revision = Math.max(0, ...versions.map(section => section.revision)) + 1;
+      fresh.push(`\n## ${entry.id}${revision > 1 ? ` (revision ${revision})` : ''}\n\n${body}\n`);
+    }
     if (fresh.length === 0) return null;
-    const head = existing === '' ? ARCHIVE_HEADER : existing.replace(/\n*$/, '\n');
-    return head + fresh.map(entry => archiveSection(entry, day)).join('');
+    return (existing === '' ? ARCHIVE_HEADER : existing.replace(/\n*$/, '\n')) + fresh.join('');
   }, { missingOk: true });
-  const held = new Set(archivedIds(await readIfThere(file) ?? ''));
-  const missing = entries.find(entry => !held.has(entry.id));
-  if (missing) throw new Error(`The archive does not hold ${missing.id}, so the card was left as it was.`);
+  const sections = archiveSections(await readIfThere(file) ?? '');
+  const missing = entries.find(entry => !sections.some(section => section.id === entry.id && section.body === archiveBody(entry)));
+  if (missing) throw new Error(`The archive does not hold ${missing.id} as it is on the card, so the card was left as it was.`);
 }
 
 /**
@@ -327,7 +356,7 @@ export async function post({ root, studioDir, config, author, title, body, statu
       moved.push(...kept.splice(at, 1));
     }
     const next = validateCard(candidate());
-    if (moved.length > 0) await appendToArchive(archive, moved, day); // before the card is replaced, never after
+    if (moved.length > 0) await appendToArchive(archive, moved); // before the card is replaced, never after
     return serialize(source, next);
   });
 
