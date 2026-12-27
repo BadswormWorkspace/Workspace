@@ -13,16 +13,20 @@ along the face's two axes. The face is anchored only when the first thing
 each ray meets is a solid part of a body type, whose surface there faces
 within MAX_TILT of n; a tube, lamp, hoop or port marker in the way of any of
 them, or another module, leaves it bare, since a piece resting there would
-float. The anchor keeps the grid position (occupancy stays on the grid) and
-the offset of the real surface along n at the centre: RAY_START less the
-centre ray's hit distance, positive when the surface stands outside the grid
-face. The spike on the vehicle measured offsets from -0.37 to +0.16 m.
+float. The centre ray is the anchor's seat and must meet a part of the
+anchor's own type, since a piece seated on another module would lose its rest
+when that module comes off. The anchor keeps the grid position (occupancy
+stays on the grid) and the offset of the real surface along n at the centre:
+RAY_START less the centre ray's hit distance, positive when the surface stands
+outside the grid face. The spike on the vehicle measured offsets from -0.37 to
++0.16 m.
 
 Edge and corner anchors span two or three anchored faces of the same cube,
 and each casts a ray of its own, from its grid edge or corner plus n *
 RAY_START towards -n, with no limit of length or tilt so that bevels pass. It
-is kept only when that ray first meets a solid part of a body type, so a lamp
-on a corner or a tube along an edge leaves that corner or edge bare.
+is kept only when that ray, its seat, first meets a solid part of its own
+type, so a lamp on a corner or a tube along an edge leaves that corner or edge
+bare.
 
 Everything here is in the base's design space: Godot's axes, x right, y up,
 -z forward, in metres, cell (x, y, z) spanning [x, x + 1] * CELL on each axis.
@@ -143,30 +147,37 @@ def face_points(cell, n):
     return [centre] + [centre + axis * side * FACE_SPREAD for axis in axes for side in (1, -1)]
 
 
-def face_offset(caster, cell, n, body_types):
+def seat_types(own_type, body_types):
+    """The types an anchor of own_type may seat on: its own, if a body type."""
+    return {own_type} & set(body_types)
+
+
+def face_offset(caster, cell, n, body_types, own_type):
     """A face's offset, from its centre ray, or None when any of its rays
     first meets something other than a solid part of a body type facing
-    within MAX_TILT of n."""
+    within MAX_TILT of n, or when the centre ray, the seat, meets one of
+    another type than own_type."""
     points = face_points(cell, n)
-    offset = measure_offset(caster, points[0], n, body_types)
+    offset = measure_offset(caster, points[0], n, seat_types(own_type, body_types))
     if offset is None or any(solid_hit(caster, point, n, body_types) is None for point in points[1:]):
         return None
     return offset
 
 
-def generate_face_anchors(cubes, occupied, caster, body_types):
+def generate_face_anchors(cubes, occupied, caster, body_types, own_type):
     """The face and roof anchors of a body type's cubes.
 
     `cubes` are the type's cells, `occupied` every cell of the base (all
     placements of all types, and the core's), `caster` a SurfaceCaster over the
-    whole base as drawn, `body_types` the types skin may rest on."""
+    whole base as drawn, `body_types` the types skin may rest on, `own_type`
+    the type whose cubes they are, the only one its anchors may seat on."""
     anchors = []
     for cell in sorted(cubes):
         for n in DIRECTIONS:
             if tuple(c + d for c, d in zip(cell, n)) in occupied:
                 continue
             p = face_center(cell, n)
-            offset = face_offset(caster, cell, n, body_types)
+            offset = face_offset(caster, cell, n, body_types, own_type)
             if offset is None:
                 continue
             anchors.append({"kind": "roof" if n == UP else "face", "cell": tuple(cell), "faces": [n],
@@ -185,10 +196,10 @@ def _spanning(kind, cell, faces, offsets):
             "p": cell_center(cell) + total * (CELL / 2), "n": n, "u": reference(n)}
 
 
-def generate_edge_anchors(face_anchors, caster, body_types):
+def generate_edge_anchors(face_anchors, caster, body_types, own_type):
     """Edge anchors for each pair of anchored faces of a cube that meet at an
     edge, and corner anchors for each three that meet at a corner, each kept
-    only when its own ray first meets a solid part of a body type.
+    only when its own ray first meets a solid part of own_type, a body type.
 
     An edge or corner anchor sits on the grid edge or corner, with n the
     normalised sum of its faces' normals and the offset of its outermost face,
@@ -207,4 +218,5 @@ def generate_edge_anchors(face_anchors, caster, body_types):
             if len({axis_of(f) for f in triple}) == 3:
                 candidates.append(_spanning("corner", cell, triple, offsets))
     return [anchor for anchor in candidates
-            if solid_hit(caster, anchor["p"], anchor["n"], body_types, reach=None, max_tilt=None) is not None]
+            if solid_hit(caster, anchor["p"], anchor["n"], seat_types(own_type, body_types), reach=None,
+                         max_tilt=None) is not None]

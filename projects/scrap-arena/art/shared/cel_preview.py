@@ -11,7 +11,8 @@ scene Blender holds), draws every placement of every type, the copies too,
 and renders <out_dir>/<prefix>-front.png, -side.png, -top.png and
 -three_quarter.png at 1600x900 with Eevee. With overlay, a fifth view,
 <prefix>-overlay.png, shows the ports (orange), the skin anchors (cyan, at the
-surface they seat on) and the keep-clear volumes (red wire). A pose moves
+surface they seat on), the keep-clear volumes (red wire) and the occupancy
+hulls (green wire), at every placement of their type. A pose moves
 types' parts before anything is drawn, as their joints would turn them (a
 legged base's legs at the ends of their ranges); views picks which of the four
 views to render.
@@ -42,7 +43,8 @@ import bpy
 from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from base_pipeline import FORWARD, copy_matrix, place_point, read_build, split_placements  # noqa: E402
+from base_pipeline import (FORWARD, convex_hull, copy_matrix, place_hull, place_point, read_build,  # noqa: E402
+                           split_placements)
 from modelling import b, bm_box, bm_tube, linear, make_material  # noqa: E402
 
 WIDTH, HEIGHT = 1600, 900
@@ -65,7 +67,8 @@ WEAR = {"paint": (0.45, 0.5), "panel": (0.35, 0.6), "steel": (0.25, 0.2), "track
         "accent": (0.2, 0.5), "marking": (0.2, 0.4)}
 METAL = {"steel": 0.5, "glass": 0.8, "lamp": 0.0, "rubber": 0.0}
 LIT = {"lamp"}
-OVERLAY = {"port": (1.0, 0.42, 0.02), "anchor": (0.05, 0.85, 1.0), "keep_clear": (1.0, 0.06, 0.04)}
+OVERLAY = {"port": (1.0, 0.42, 0.02), "anchor": (0.05, 0.85, 1.0), "keep_clear": (1.0, 0.06, 0.04),
+           "occupancy": (0.1, 0.9, 0.2)}
 
 
 # --- Materials, from art/studies/cel_study.py ----------------------------------------
@@ -383,12 +386,13 @@ def frame(cam, view, lo, hi):
 
 
 def overlay_objects(scene, build):
-    """Ports, anchors and keep-clear volumes as coloured shapes, at every
-    placement of their type."""
+    """Ports, anchors, keep-clear volumes and occupancy hulls as coloured
+    shapes, at every placement of their type."""
     port_m = flat("overlay_port", OVERLAY["port"])
     anchor_m = flat("overlay_anchor", OVERLAY["anchor"])
     clear_m = flat("overlay_keep_clear", OVERLAY["keep_clear"])
-    ports, anchors, volumes = bmesh.new(), bmesh.new(), bmesh.new()
+    occupancy_m = flat("overlay_occupancy", OVERLAY["occupancy"])
+    ports, anchors, volumes, hulls = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     layout = build["layout"]
     for type_id, entry in layout["types"].items():
         for placement in (p for p in layout["design"] if p["type"] == type_id):
@@ -424,12 +428,16 @@ def overlay_objects(scene, build):
                     axis = towards(volume["axis"])
                     half = axis * volume["half_length"]
                     bm_tube(volumes, tuple(centre - half), tuple(centre + half), volume["radius"], segments=24)
+            for shape in entry.get("occupancy") or []:
+                convex_hull([b(*p) for p in place_hull(placement, shape["points"])], bm=hulls, merge_flat=True)
     shapes = [add_object(scene, "overlay_ports", ports, port_m),
               add_object(scene, "overlay_anchors", anchors, anchor_m)]
-    wire = add_object(scene, "overlay_keep_clear", volumes, clear_m)
-    mod = wire.modifiers.new("wire", "WIREFRAME")
-    mod.thickness = 0.015
-    return shapes + [wire]
+    wires = [add_object(scene, "overlay_keep_clear", volumes, clear_m),
+             add_object(scene, "overlay_occupancy", hulls, occupancy_m)]
+    for wire, thickness in zip(wires, (0.015, 0.01)):
+        mod = wire.modifiers.new("wire", "WIREFRAME")
+        mod.thickness = thickness
+    return shapes + wires
 
 
 def render(scene, path):

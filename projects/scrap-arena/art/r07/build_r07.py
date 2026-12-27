@@ -35,6 +35,13 @@ travel (on r07_wheel, so every placement has it) and each front wheel's
 steering sweep (on r07_chassis, so the tandem's wheels have none: the game
 steers only the wheels ahead of the centre of mass).
 
+Each type's occupancy (m2-occupancy-design.md, goal 1) is a few convex shapes
+authored round its whole model, since parts reach out of its cubes: the outer
+half of the wheel; the cab's sides, flares, doors, mirrors, roof cap, roof
+port marker, exhaust stack and air intake; the bed's headboard; the chassis'
+core ring, skid plate, bumpers, tool boxes and mud flaps. The proxies only
+claim the cubes.
+
 Coordinates are Godot's: x right, y up, -z forward, in metres, cell (x, y, z)
 spanning [x, x + 1] * 0.5 on each axis. Each type's parts stay in its own cubes
 or in cells no type claims: the cut drops geometry in another type's cubes or
@@ -51,7 +58,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild  # noqa: E402
+from base_pipeline import BaseBuild, bm_points, bm_round, box_corners  # noqa: E402
 from cel_preview import render_preview  # noqa: E402
 from modelling import (b, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box, bm_pipe,  # noqa: E402
                        bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, number)
@@ -83,6 +90,8 @@ CELL = 0.5
 # game's ground probe lets the wheel down onto it.
 WHEEL_RADIUS = 0.7
 HUB = (-0.94, 0.75, -2.25)
+# How far out from the hub's centre the bead ring's bolt heads stand.
+WHEEL_OUTER = 0.24
 MIDDLE_Z = 0.75
 REAR_Z = 2.25
 TYRE_HALF = 0.23
@@ -236,6 +245,10 @@ def build_wheel(s):
     s.part(WHEEL, "spindle", bm_cylinder(at((spindle_end - 0.05) / 2, 0, 0), "x", 0.06, abs(spindle_end) - 0.05,
                                          segments=12), "steel")
     s.proxy(WHEEL, bm_cylinder((-0.75, cy, cz), "x", WHEEL_RADIUS, CELL, segments=48))
+    # Its occupancy: a round prism about the axle, from the bead ring's bolts
+    # on the outer face to the cubes' inner edge, where the carrier ends.
+    outer = cx + out * WHEEL_OUTER
+    s.occupancy(WHEEL, bm_round(((outer - 0.5) / 2, cy, cz), "x", WHEEL_RADIUS, abs(outer + 0.5)), "wheel")
 
 
 # --- The chassis -----------------------------------------------------------------
@@ -483,6 +496,22 @@ def proxy_chassis(s):
         x = sorted((side * 0.5, side * 1.5))
         for z0, z1 in ((-3.5, -3.0), (-1.5, 0.0), (3.0, 3.5)):
             s.proxy(CHASSIS, bm_box((x[0], 0.5, z0), (x[1], 1.5, z1)))
+    occupy_chassis(s)
+
+
+def occupy_chassis(s):
+    """The chassis' occupancy: the frame from port marker to port marker, with
+    the core bay's ring and skid plate; the front bumper with its lamps under
+    the grille; the tool boxes across the bay with the side port markers; the
+    rear bumper with its lamps and the mud flaps on their bar."""
+    s.occupancy(CHASSIS, bm_box((-0.535, 0.455, -3.51), (0.535, RAIL_Y[1] + 0.003, 3.41)), "frame")
+    front = box_corners((-1.205, 0.525, -3.5), (1.205, 1.005, BUMPER_FRONT + 0.305))
+    front += box_corners((-0.955, 1.0, -3.22), (0.955, RAIL_Y[1] + 0.003, -3.165))
+    s.occupancy(CHASSIS, bm_points(front), "front_bumper")
+    s.occupancy(CHASSIS, bm_box((-1.29, 0.575, -1.355), (1.29, 1.43, -0.045)), "tool_boxes")
+    rear = box_corners((-1.205, 0.615, BUMPER_BACK - 0.175), (1.205, 1.005, BUMPER_BACK + 0.05))
+    rear += box_corners((-1.185, 0.295, 3.055), (1.185, 1.405, 3.105))
+    s.occupancy(CHASSIS, bm_points(rear), "rear_end")
 
 
 # --- The cab ---------------------------------------------------------------------
@@ -571,6 +600,26 @@ def build_cab(s):
     build_cab_fenders(s)
     build_cab_fittings(s)
     s.proxy(CAB, bm_box((-1.0, 1.5, -3.5), (1.0, 3.0, -1.0)))
+    occupy_cab(s)
+
+
+def occupy_cab(s):
+    """The cab's occupancy: the cab with its raked windscreen, door handles,
+    grab handles, roof cap and the roof port's marker; on each side the fender
+    flare and the mirror; the exhaust stack and the air intake behind it, with
+    their brackets."""
+    half = 1.18
+    body = [(CAB_FRONT - 0.02, 1.5), (CAB_BACK + 0.005, 1.5), (CAB_BACK + 0.005, ROOF_TOP + 0.04),
+            (-3.13, ROOF_TOP + 0.04), (CAB_FRONT - 0.02, 2.15)]
+    s.occupancy(CAB, bm_prism(body, "x", -half, half), "cab")
+    for side, name in ((-1, "left"), (1, "right")):
+        x = sorted((side * 1.095, side * (FLARE_OUT + 0.02)))
+        s.occupancy(CAB, bm_box((x[0], 1.515, -3.105), (x[1], CAB_FLOOR + 0.135, -1.395)), f"flare_{name}")
+        head = box_corners((side * 1.275, 2.245, -3.105), (side * 1.335, 2.705, -3.035))
+        arm = box_corners((side * 1.17, 2.582, -3.04), (side * 1.28, 2.618, -2.982))
+        s.occupancy(CAB, bm_points(head + arm), f"mirror_{name}")
+    s.occupancy(CAB, bm_box((0.975, 1.695, CAB_BACK - 0.005), (1.125, 3.31, -1.035)), "exhaust")
+    s.occupancy(CAB, bm_box((-1.155, 1.695, CAB_BACK - 0.005), (-0.945, 3.26, -1.045)), "intake")
 
 
 def flare_bottom(z):
@@ -685,6 +734,10 @@ def build_bed(s):
         box(lamps, (side * 1.05, 1.8, BED_BACK + 0.008), (side * 1.17, 1.9, BED_BACK + 0.02))
     s.part(BED, "clearance_lamps", lamps, "lamp", solid=False)
     s.proxy(BED, bm_box((-1.5, 1.5, -1.0), (1.5, 2.0, 3.5)))
+    # Its occupancy: the bed with its stake pockets, deck port markers and
+    # clearance lamps, and the headboard above it.
+    s.occupancy(BED, bm_box((-1.295, 1.5, BED_FRONT - 0.005), (1.295, 1.995, BED_BACK + 0.025)), "bed")
+    s.occupancy(BED, bm_box((-1.205, DECK_TOP - 0.01, BED_FRONT - 0.005), (1.205, 2.625, -0.915)), "headboard")
 
 
 # --- Ports, skin anchors and keep-clear volumes ----------------------------------

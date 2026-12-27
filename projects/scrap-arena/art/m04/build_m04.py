@@ -57,6 +57,14 @@ The keep-clear volumes stand for the base's own locomotion only
 the torso, holding the thigh and the shin at every hip and knee angle of
 their ranges. A part mounted on a joint reserves no space here.
 
+Each type's occupancy (m2-occupancy-design.md, goal 1) is a few convex shapes
+authored round its whole model, in the neutral pose, since parts reach out of
+its cubes: the torso's visor and brow, chest plate, lamps, shoulder blocks,
+hip plates, side panels, vents, back pack with its exhausts, rim bolts and
+port markers; the joints' pins, nuts and fork tines outside each leg's
+column; the foot's outer half and its toes. Each leg segment's shapes are
+the left one's, mirrored for the right. The proxies only claim the cubes.
+
 Coordinates are Godot's: x right, y up, -z forward, in metres, cell (x, y, z)
 spanning [x, x + 1] * 0.5 on each axis. Each type's parts stay in its own
 cubes or in cells no type claims: the cut drops geometry in another type's
@@ -77,7 +85,7 @@ from mathutils.kdtree import KDTree
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild, inside  # noqa: E402
+from base_pipeline import BaseBuild, bm_points, bm_round, box_corners, inside  # noqa: E402
 from cel_preview import render_preview, render_views  # noqa: E402
 from modelling import b, bm_box, bm_cylinder, bm_pipe, bm_prism, bolt_heads, box, godot, number  # noqa: E402
 
@@ -135,7 +143,9 @@ RIM = 0.12
 # shoulder blocks above them carry the arm ports.
 HIP_PLATE = (1.003, 1.075)
 HIP_PLATE_TOP = 3.55
+HIP_PLATE_R = 0.25
 SHOULDER = (1.0, 1.12)
+SHOULDER_FRONT = -0.5
 # The back pack stays within the two centre cell columns, leaving the outer
 # columns' back faces clear for skin, and stands out of the tub's back by less
 # than the 0.30 m from which art/shared/attachments.py casts its anchor rays:
@@ -241,6 +251,28 @@ def build_torso(s):
     build_top(s)
     s.proxy(TORSO, bm_box((-BODY_HALF, BODY_BOTTOM, BODY_FRONT), (BODY_HALF, 4.5, BODY_BACK)))
     s.proxy(TORSO, bm_box((-0.5, 2.5, -0.5), (0.5, BODY_BOTTOM, 0.5)))
+    occupy_torso(s)
+
+
+def occupy_torso(s):
+    """The torso's occupancy: the tub with the chest plate, lamps, side panels,
+    vents, rim bolts and the chest port's marker; the visor's brow; the pelvis
+    with the hips' bearings; on each side the shoulder block and the hip plate
+    with their port markers; and the back pack with its exhausts and the back
+    port's marker."""
+    s.occupancy(TORSO, bm_box((-1.035, BODY_BOTTOM, BODY_FRONT - 0.07), (1.035, RIM_TOP + 0.015, BODY_BACK)), "tub")
+    s.occupancy(TORSO, bm_box((-0.905, 4.175, BODY_FRONT - 0.105), (0.905, 4.265, BODY_FRONT)), "brow")
+    s.occupancy(TORSO, bm_box((-0.5, 2.5, -0.485), (0.5, BODY_BOTTOM, 0.5)), "pelvis")
+    for side in SIDES:
+        name, x = SIDE_NAMES[side], sorted((side * SHOULDER[0], side * (SHOULDER[1] + 0.04)))
+        s.occupancy(TORSO, bm_box((x[0], 3.695, SHOULDER_FRONT - 0.005), (x[1], 4.405, 0.255)), f"shoulder_{name}")
+        s.occupancy(TORSO, bm_prism(hip_plate_outline(), "x", side * BODY_HALF, side * (HIP_PLATE[1] + 0.04)),
+                    f"hip_plate_{name}")
+    back = box_corners((-PACK_HALF - 0.005, 3.145, BODY_BACK - 0.005), (PACK_HALF + 0.005, 4.0, PACK_BACK + 0.005))
+    back += box_corners((-0.175, 3.425, PACK_BACK), (0.175, 3.775, PACK_BACK + 0.04))
+    back += box_corners((-0.39, 3.805, 1.255), (0.39, 4.61, 1.49))
+    back += box_corners((-0.36, 4.175, BODY_BACK - 0.005), (0.36, 4.245, 1.385))
+    s.occupancy(TORSO, bm_points(back), "back")
 
 
 def build_body(s):
@@ -304,18 +336,16 @@ def build_sides(s):
     the thigh's pin and carries the hip port above it; the shoulder block over
     it with the arm port; a red panel with the number and a warning sign in
     front; and a vent grille behind."""
-    hz, hy = HIP
-    r = 0.27
-    outline = [(hz + r * math.cos(a), hy + r * math.sin(a)) for a in (math.pi + math.pi * k / 10 for k in range(11))]
-    outline += [(hz + r, HIP_PLATE_TOP), (hz - r, HIP_PLATE_TOP)]
+    hz = HIP[0]
     plates, shoulders, panels, numbers, signs, marks, vents, slats = (bmesh.new() for _ in range(8))
     plate_heads, shoulder_heads = bmesh.new(), bmesh.new()
     for side in SIDES:
-        bm_prism(outline, "x", side * HIP_PLATE[0], side * HIP_PLATE[1], bm=plates)
-        bolt_heads(plate_heads, [(side * (HIP_PLATE[1] + 0.004), y, z) for y in (2.98, 3.5) for z in (0.02, 0.48)], "x")
-        box(shoulders, (side * SHOULDER[0], 3.7, -0.55), (side * SHOULDER[1], 4.4, 0.25))
-        bolt_heads(shoulder_heads, [(side * (SHOULDER[1] + 0.004), y, z) for y in (3.76, 4.34) for z in (-0.49, 0.19)],
-                   "x")
+        bm_prism(hip_plate_outline(), "x", side * HIP_PLATE[0], side * HIP_PLATE[1], bm=plates)
+        bolt_heads(plate_heads, [(side * (HIP_PLATE[1] + 0.004), y, z) for y in (2.98, 3.5)
+                                 for z in (hz - HIP_PLATE_R + 0.04, hz + HIP_PLATE_R - 0.04)], "x")
+        box(shoulders, (side * SHOULDER[0], 3.7, SHOULDER_FRONT), (side * SHOULDER[1], 4.4, 0.25))
+        bolt_heads(shoulder_heads, [(side * (SHOULDER[1] + 0.004), y, z) for y in (3.76, 4.34)
+                                    for z in (SHOULDER_FRONT + 0.06, 0.19)], "x")
         face = side * BODY_HALF
         box(panels, (face, 3.12, -0.92), (side * (BODY_HALF + 0.012), 3.62, -0.08))
         # Read from outside, the left side runs to +z and the right to -z.
@@ -341,6 +371,14 @@ def build_sides(s):
     s.part(TORSO, "warning_marks", marks, "track")
     s.part(TORSO, "vents", vents, "track")
     s.part(TORSO, "vent_slats", slats, "steel")
+
+
+def hip_plate_outline():
+    """A hip plate's (z, y) outline: half a disc under the hip, its sides up to
+    the plate's top."""
+    hz, hy, r = HIP[0], HIP[1], HIP_PLATE_R
+    outline = [(hz + r * math.cos(a), hy + r * math.sin(a)) for a in (math.pi + math.pi * k / 10 for k in range(11))]
+    return outline + [(hz + r, HIP_PLATE_TOP), (hz - r, HIP_PLATE_TOP)]
 
 
 def build_back(s):
@@ -394,6 +432,59 @@ def build_legs(s):
             x = LEG_COLUMN["left"]
             leg_proxy(s, segment, bm_box((x * CELL, y * CELL, z * CELL), ((x + 1) * CELL, (y + 1) * CELL,
                                                                           (z + 1) * CELL)))
+    occupy_legs(s)
+
+
+def leg_occupancy(s, segment, bm, name):
+    """Adds an occupancy shape of the left leg's segment, and its mirror image
+    to the right leg's segment."""
+    right = mirrored(bm)
+    s.occupancy(LEG_TYPES["left"][segment], bm, name)
+    s.occupancy(LEG_TYPES["right"][segment], right, name)
+
+
+def across_leg(profile, x0, x1):
+    """The points of a (z, y) profile at two x, for a prism's hull."""
+    return [(x, y, z) for z, y in profile for x in (x0, x1)]
+
+
+def ring(joint, radius, steps=16):
+    """(z, y) points of a polygon round a joint whose sides all lie outside a
+    circle of radius."""
+    z, y = joint
+    r = radius / math.cos(math.pi / steps)
+    return [(z + r * math.cos(2 * math.pi * k / steps), y + r * math.sin(2 * math.pi * k / steps))
+            for k in range(steps)]
+
+
+def occupy_legs(s):
+    """Each segment's occupancy in the neutral pose: a prism across the leg's
+    column and its fork tines round the segment's lug, beam, armour and
+    fork; a round prism along the pin it turns on, out to the nuts; and for
+    the foot, its lug and block apart from the sole with the toes and the
+    heel spur, which stand outboard."""
+    upper, lower = length(HIP, KNEE), length(KNEE, ANKLE)
+    across = (lx(TINES[1][1]), lx(TINES[0][0]))
+    thigh = ring(HIP, HIP_LUG_R)
+    thigh += seg_points(HIP, KNEE, [(0.08, 0.2), (0.62, 0.22), (0.74, 0.12), (0.74, -0.18), (0.1, -0.2)])
+    thigh += seg_points(HIP, KNEE, [(0.05, -0.13), (0.05, 0.13), (upper - 0.45, 0.13), (upper - 0.45, -0.13)])
+    thigh += seg_points(KNEE, HIP, tine_outline(0.2, 0.58))
+    leg_occupancy(s, "thigh", bm_points(across_leg(thigh, *across)), "thigh")
+    leg_occupancy(s, "thigh", bm_round((lx(0.86), HIP[1], HIP[0]), "x", 0.1, 0.52), "hip_pin")
+    shin = ring(KNEE, KNEE_LUG_R)
+    shin += seg_points(KNEE, ANKLE, [(0.1, -0.12), (0.1, 0.12), (lower - 0.33, 0.12), (lower - 0.33, -0.12)])
+    shin += seg_points(KNEE, ANKLE, [(0.22, 0.1), (0.3, 0.19), (0.98, 0.19), (1.06, 0.1)])
+    shin += seg_points(KNEE, ANKLE, [(t + dt, w) for t in (0.45, 0.8) for dt in (0.0, 0.05) for w in (-0.14, 0.21)])
+    shin += seg_points(ANKLE, KNEE, tine_outline(0.17, 0.42))
+    leg_occupancy(s, "shin", bm_points(across_leg(shin, *across)), "shin")
+    leg_occupancy(s, "shin", bm_round((lx(LEG_MID), KNEE[1], KNEE[0]), "x", 0.095, 0.68), "knee_pin")
+    az, ay = ANKLE
+    ankle = ring(ANKLE, ANKLE_LUG_R) + [(az + dz, y) for dz in (-0.13, 0.13) for y in (0.09, ay)]
+    leg_occupancy(s, "foot", bm_points(across_leg(ankle, lx(LUG[1]), lx(LUG[0]))), "ankle")
+    leg_occupancy(s, "foot", bm_round((lx(LEG_MID), ay, az), "x", 0.085, 0.68), "ankle_pin")
+    sole = [(-0.765, 0.0), (0.725, 0.0), (0.725, 0.05), (0.46, 0.16), (-0.045, 0.265), (-0.47, 0.265),
+            (-0.765, 0.035)]
+    leg_occupancy(s, "foot", bm_prism(sole, "x", lx(1.165), lx(0.595)), "sole")
 
 
 def build_thigh(s):

@@ -33,6 +33,13 @@ travel (on r03_wheel, so every placement has it) and each front wheel's
 steering sweep (on r03_chassis, so the rear wheels have none). A weapon on the
 top port reserves no space here: its arc is reduced when it is mounted.
 
+Each type's occupancy (m2-occupancy-design.md, goal 1) is a few convex shapes
+authored round its whole model, since parts reach out of its cubes: the outer
+half of the wheel's tyre and its outer face, the cage's mount box over its
+cells, the fenders, pods, nerf bars, side port markers and front suspension
+towers of the chassis, the rear frame below y = 0.5 and the rear fenders of
+the engine. The proxies only claim the cubes.
+
 Coordinates are Godot's: x right, y up, -z forward, in metres, cell (x, y, z)
 spanning [x, x + 1] * 0.5 on each axis. Each type's parts stay in its own cubes
 or in cells no type claims: the cut drops geometry in another type's cubes or
@@ -49,7 +56,7 @@ from mathutils import Matrix, Vector
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild  # noqa: E402
+from base_pipeline import BaseBuild, bm_points, bm_round, box_corners  # noqa: E402
 from cel_preview import render_preview  # noqa: E402
 from modelling import (b, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box, bm_pipe,  # noqa: E402
                        bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, number)
@@ -77,6 +84,12 @@ CELL = 0.5
 # game steers about (WheelMotion, CarHandling.MAX_STEER).
 WHEEL_RADIUS = 0.5
 HUB = (-0.85, 0.5, -1.5)
+# The hub's flange and the brake disc, as (distance out from the hub's centre,
+# radius, thickness); the flange covers the dish's hole (radius 0.12), and a
+# barrel joins it to the disc. The beadlock bolts' heads stand farthest out.
+HUB_FLANGE = (0.16, 0.135, 0.06)
+BRAKE_DISC = (-0.1, 0.2, 0.018)
+WHEEL_OUTER = 0.26
 WHEELBASE = 2.5
 TYRE_HALF = 0.242
 STEER_PIVOT_X = 0.75
@@ -188,8 +201,14 @@ def build_wheel(s):
     for k in range(10):
         bm_cylinder(at(0.247, 0.30, 2 * math.pi * (k + 0.5) / 10), "x", 0.013, 0.014, segments=6, bm=heads)
     s.part(WHEEL, "beadlock_bolts", heads, "steel")
-    # The hub, its nuts, a dark cap and the valve.
-    s.part(WHEEL, "hub", bm_cylinder(at(0.165, 0, 0), "x", 0.085, 0.05, segments=16), "steel", bevel=0.006)
+    # The hub: a flange over the dish's inner edge, on a barrel from the brake
+    # disc's outer face, its nuts, a dark cap and the valve.
+    s.part(WHEEL, "hub", bm_cylinder(at(HUB_FLANGE[0], 0, 0), "x", HUB_FLANGE[1], HUB_FLANGE[2], segments=16),
+           "steel", bevel=0.006)
+    barrel_from = BRAKE_DISC[0] + BRAKE_DISC[2] / 2
+    barrel_to = HUB_FLANGE[0] - HUB_FLANGE[2] / 2
+    s.part(WHEEL, "hub_barrel", bm_cylinder(at((barrel_from + barrel_to) / 2, 0, 0), "x", 0.075,
+                                            barrel_to - barrel_from, segments=16), "steel")
     nuts = bmesh.new()
     for k in range(5):
         bm_cylinder(at(0.197, 0.055, 2 * math.pi * k / 5), "x", 0.014, 0.016, segments=6, bm=nuts)
@@ -200,13 +219,18 @@ def build_wheel(s):
     # The inner side: a brake disc, the spindle, and the carrier: a drum from
     # the wheel's cubes' inner edge to just inside the tyre, chamfered at its
     # face, with a groove round it. The spindle closes the drum's centre.
-    s.part(WHEEL, "brake_disc", bm_cylinder(at(-0.1, 0, 0), "x", 0.2, 0.018, segments=20), "steel")
+    s.part(WHEEL, "brake_disc", bm_cylinder(at(BRAKE_DISC[0], 0, 0), "x", BRAKE_DISC[1], BRAKE_DISC[2], segments=20),
+           "steel")
     face = carrier_face(cx)
     s.part(WHEEL, "carrier", bm_lathe(bmesh.new(), HUB, carrier_profile(cx), 32, out, smooth=False), "track")
     spindle_end = face + 0.004
     s.part(WHEEL, "spindle", bm_cylinder(at((spindle_end - 0.07) / 2, 0, 0), "x", 0.045, abs(spindle_end) - 0.07,
                                          segments=12), "steel")
     s.proxy(WHEEL, bm_cylinder((-0.75, cy, cz), "x", WHEEL_RADIUS, CELL, segments=48))
+    # Its occupancy: a round prism about the axle, from the beadlock bolts' heads
+    # on the outer face to the cubes' inner edge, where the carrier ends.
+    outer = cx + out * WHEEL_OUTER
+    s.occupancy(WHEEL, bm_round(((outer - 0.5) / 2, cy, cz), "x", WHEEL_RADIUS, abs(outer + 0.5)), "wheel")
 
 
 # --- The chassis -----------------------------------------------------------------
@@ -432,6 +456,30 @@ def proxy_chassis(s):
         x = sorted((side * 0.5, side * 1.0))
         s.proxy(CHASSIS, bm_box((x[0], 0.5, COWL_Z), (x[1], 1.0, 0.5)))
         s.proxy(CHASSIS, bm_box((x[0], 1.0, -2.0), (x[1], 1.5, COWL_Z)))
+    occupy_chassis(s)
+
+
+def occupy_chassis(s):
+    """The chassis' occupancy: the spine from the front port's marker to the
+    floor's back, under the hood's top; and on each side the front
+    suspension's tower above it, the front fender with its valance and lip,
+    sampled along its arch, and the pod with its nerf bar and side port
+    marker."""
+    s.occupancy(CHASSIS, bm_box((-0.5, 0.305, -2.23), (0.5, 1.0, 0.5)), "spine")
+    zs = [HUB[2] - 0.48 + 0.16 * k for k in range(7)]
+    for side, name in ((-1, "left"), (1, "right")):
+        x = sorted((side * 0.215, side * 0.415))
+        s.occupancy(CHASSIS, bm_box((x[0], 0.9, HUB[2] - 0.065), (x[1], 1.135, HUB[2] + 0.065)), f"tower_{name}")
+        points = []
+        for z in zs:
+            top, edge, out = front_fender_top(z), hood_y(z) - 0.04, front_fender_out(z)
+            points += [(side * x, y, z) for x, y in ((0.225, edge - 0.025), (0.225, edge + 0.005), (0.495, top + 0.02),
+                                                     (out + 0.025, top + 0.02), (out + 0.025, top - 0.085))]
+        s.occupancy(CHASSIS, bm_points(points), f"front_fender_{name}")
+        x = sorted((side * 0.5, side * 1.035))
+        pod = [(x[0], 0.415, POD_FRONT - 0.005), (x[1], 1.0, POD_BACK + 0.005)]
+        bar = [(side * 0.94, 0.45, -0.725), (side * 1.07, 0.51, 0.305)]
+        s.occupancy(CHASSIS, bm_points(box_corners(*pod) + box_corners(*bar)), f"pod_{name}")
 
 
 # --- The cage --------------------------------------------------------------------
@@ -537,6 +585,14 @@ def build_cage(s):
     s.part(CAGE, "deck_tabs", tabs, "steel")
     # The cage's cubes: the cockpit's sides and everything over the core.
     s.proxy(CAGE, bm_box((-1.0, 1.0, COWL_Z), (1.0, 2.0, 0.5)))
+    # Its occupancy: the hoops, from their feet, drawn in to their tops and the
+    # light bar; and the mount box from the roof plate to the port's marker.
+    hoops = [(sx * 0.95, 1.0, z) for sx in SIDES for z in (-0.845, 0.5)]
+    hoops += [(sx * 0.86, ROOF_TOP + 0.017, z) for sx in SIDES for z in (-0.62, 0.5)]
+    s.occupancy(CAGE, bm_points(hoops), "hoops")
+    mount = [(px + sx * 0.335, ROOF_TOP - 0.008, pz + sz * 0.335) for sx in SIDES for sz in SIDES]
+    mount += [(px + sx * 0.245, py + 0.042, pz + sz * 0.245) for sx in SIDES for sz in SIDES]
+    s.occupancy(CAGE, bm_points(mount), "mount")
 
 
 # --- The engine ------------------------------------------------------------------
@@ -789,6 +845,23 @@ def proxy_engine(s):
     for side in SIDES:
         x = sorted((side * 0.5, side * 1.0))
         s.proxy(ENGINE, bm_box((x[0], 1.0, 0.5), (x[1], 1.5, 1.5)))
+    occupy_engine(s)
+
+
+def occupy_engine(s):
+    """The engine's occupancy: the bay from the firewall to the rear port's
+    marker, from the lower rails up to the motor's top, rising to the deck's
+    rail over the deck; and on each side the rear fender with its lip, wall
+    and stay, sampled along its arch."""
+    bay = [(0.5, 0.335), (2.0, 0.335), (2.0, 1.315), (1.48, DECK_TOP + 0.065), (0.5, DECK_TOP + 0.065)]
+    s.occupancy(ENGINE, bm_prism(bay, "x", -0.5, 0.5), "bay")
+    zs = [0.52 + 0.12 * k for k in range(8)] + [1.48, 1.56, 1.64, 1.71, 1.78]
+    for side, name in ((-1, "left"), (1, "right")):
+        points = [(side * x, y, z) for z in zs for x in (0.415, 1.145)
+                  for y in (rear_fender_top(z) + 0.02, min(rear_fender_top(z) - 0.085, 0.995))]
+        points += [(side * x, 0.995, z) for x in (0.415, 1.145) for z in (0.515, 1.705)]
+        points += [(side * 0.415, 1.19, 1.68), (side * 0.64, rear_fender_top(1.5) + 0.02, 1.48)]
+        s.occupancy(ENGINE, bm_points(points), f"rear_fender_{name}")
 
 
 # --- Ports, skin anchors and keep-clear volumes ----------------------------------

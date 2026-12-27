@@ -23,10 +23,22 @@ one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
     axes, from RAY_START out, at most RAY_REACH long) first meets a solid part
     of a body type facing within MAX_TILT_DEGREES of n, and an edge or corner
     anchor's own ray, with no limit of length or tilt, first meets one;
+  - anchor seats on own type: at every placement of its type, each anchor's
+    seat probe (a face's or roof's centre ray, an edge's or corner's own ray,
+    a hanger's ray) first meets a part of the anchor's own type, so no piece
+    rests on another module, which may come off without it;
   - no port or anchor lies inside a keep-clear volume: neither its p nor the
     point it seats a piece at, p moved out by its offset along its faces;
+  - occupancy present: every type has at least one occupancy shape, each of 4
+    to OCCUPANCY_POINTS points;
+  - occupancy contains: every vertex of every part of a type, solid or not,
+    with its modifiers, lies inside at least one of the type's occupancy hulls
+    within OCCUPANCY_TOLERANCE; a failure names the farthest vertex outside,
+    its part and its distance;
   - the whole base, drawn, has at most TRIANGLE_BUDGET triangles, the vehicle's
     budget in evidence/m2-stage-2.md.
+
+Overlaps between a base's own types' occupancy shapes are not checked.
 
 run_checks() does the work and returns the lines, for the pipeline's test.
 """
@@ -38,13 +50,17 @@ import sys
 from pathlib import Path
 
 import bpy
+import numpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attachments  # noqa: E402
 from attachments import CELL, SurfaceCaster  # noqa: E402
-from base_pipeline import (SLOTS, Cutter, core_cubes, cut_type, drawn_parts, islands_of, part_objects,  # noqa: E402
-                           place_cell, place_point, read_build, unplace_point)
+from base_pipeline import (OCCUPANCY_POINTS, SLOTS, Cutter, convex_hull, core_cubes, cut_type,  # noqa: E402
+                           drawn_parts, facing_matrix, hull_planes, islands_of, part_objects, place_cell,
+                           place_point, read_build, unplace_point)
+from modelling import godot  # noqa: E402
 
 PORT_REACH = 0.02
 OFFSET_TOLERANCE = 0.01
@@ -57,6 +73,8 @@ RAY_START = 0.30
 RAY_REACH = 0.75
 MAX_TILT_DEGREES = 30.0
 FACE_SPREAD = 0.15
+# How far a part's vertex may lie outside its type's occupancy hulls.
+OCCUPANCY_TOLERANCE = 0.02
 
 
 def read_glb(path):
@@ -297,6 +315,49 @@ def check_anchors(types, design, body_types):
     return results
 
 
+def seat_probe(anchor):
+    """The ray an anchor's seat is found by, in module space: (point, n,
+    reach). It starts at point + n * RAY_START and runs towards -n."""
+    reach = sys.float_info.max if anchor["kind"] in ("edge", "corner") else RAY_REACH
+    return Vector(anchor["p"]), Vector(anchor["n"]).normalized(), reach
+
+
+def counted(n, noun):
+    """n and the noun, plural unless n is 1."""
+    return f"{n} {noun}" if n == 1 else f"{n} {noun}s"
+
+
+def check_anchor_seats(types, design):
+    """At every placement of a type, each anchor's seat probe must first meet
+    a part of the anchor's own type."""
+    origins = {type_id: tuple(entry["origin"]) for type_id, entry in types.items()}
+    caster = SurfaceCaster(drawn_parts(list(types), origins, design))
+    results = []
+    for type_id, entry in types.items():
+        if not entry["anchors"]:
+            continue
+        placements = [p for p in design if p["type"] == type_id]
+        problems = []
+        for placement in placements:
+            turn = facing_matrix(placement["facing"])
+            where = f" at the placement on {fmt(placement['cell'])}" if len(placements) > 1 else ""
+            for anchor in entry["anchors"]:
+                point, n, reach = seat_probe(anchor)
+                point, n = place_point(placement, point), turn @ n
+                hit = caster.cast(point + n * RAY_START, -n, reach)
+                landed = None if hit is None else hit[2]
+                if landed is None or landed.get("module") != type_id:
+                    on = "nothing" if landed is None else f"{landed.get('module', '?')} ({landed.name})"
+                    problems.append(f"{anchor['kind']} {anchor['id']} seats on {on}{where}")
+        if problems:
+            results.append((False, f"anchor seats on own type: {type_id}: " + "; ".join(problems)))
+        else:
+            at = "at its placement" if len(placements) == 1 else f"at each of its {len(placements)} placements"
+            results.append((True, f"anchor seats on own type: {type_id}: the seat probes of its "
+                                  f"{counted(len(entry['anchors']), 'anchor')} first meet its own parts, {at}"))
+    return results
+
+
 def inside_volume(volume, point):
     """True when a module-space point lies in a keep-clear volume."""
     d = Vector(point) - Vector(volume["center"])
@@ -331,6 +392,91 @@ def check_keep_clear(types, design):
     return [(True, f"keep-clear: no port or anchor inside a keep-clear volume (volumes placed: {len(volumes)})")]
 
 
+def check_occupancy_present(types):
+    results = []
+    for type_id, entry in types.items():
+        shapes = entry.get("occupancy") or []
+        sizes = [len(shape.get("points") or []) for shape in shapes]
+        bad = [f"{shape.get('id')} has {size} points" for shape, size in zip(shapes, sizes)
+               if not 4 <= size <= OCCUPANCY_POINTS]
+        if not shapes:
+            results.append((False, f"occupancy present: {type_id}: no occupancy shape"))
+        elif bad:
+            results.append((False, f"occupancy present: {type_id}: shapes of 4 to {OCCUPANCY_POINTS} points only: "
+                                   + "; ".join(bad)))
+        else:
+            listed = ", ".join(f"{shape['id']} {size} points" for shape, size in zip(shapes, sizes))
+            results.append((True, f"occupancy present: {type_id}: {counted(len(shapes), 'shape')} ({listed})"))
+    return results
+
+
+def part_vertices(type_id, origin):
+    """[(part name, module-space vertices)] of every part of a type, solid or
+    not, with its modifiers."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    shift = Vector(origin) * CELL
+    found = []
+    for obj in part_objects(type_id):
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        found.append((obj.name, [godot(obj.matrix_world @ v.co) - shift for v in mesh.vertices]))
+        evaluated.to_mesh_clear()
+    return found
+
+
+def outside_distances(vertices, hulls):
+    """How far each vertex lies outside the nearest of the hulls (0 inside
+    one), each hull given as the corners of a convex shape."""
+    points = numpy.array([tuple(v) for v in vertices], dtype=float).reshape(-1, 3)
+    distances = numpy.full(len(points), numpy.inf)
+    for corners in hulls:
+        planes = hull_planes(corners)
+        normals = numpy.array([tuple(n) for n, _d in planes], dtype=float).reshape(-1, 3)
+        offsets = numpy.array([d for _n, d in planes], dtype=float)
+        # The farthest plane's distance: at most the true distance, and 0 or
+        # less inside.
+        bound = (points @ normals.T - offsets).max(axis=1)
+        exact = numpy.where(bound <= 0.0, 0.0, numpy.inf)
+        candidates = numpy.nonzero((bound > 0.0) & (bound < distances))[0]
+        if len(candidates):
+            bm = convex_hull(corners)
+            tree = BVHTree.FromBMesh(bm)
+            bm.free()
+            for i in candidates:
+                exact[i] = tree.find_nearest(Vector(points[i]))[3]
+        distances = numpy.minimum(distances, exact)
+    return distances
+
+
+def check_occupancy_contains(types):
+    results = []
+    for type_id, entry in types.items():
+        hulls = [shape["points"] for shape in entry.get("occupancy") or [] if len(shape.get("points") or []) >= 4]
+        parts = part_vertices(type_id, entry["origin"])
+        if not hulls:
+            results.append((False, f"occupancy contains: {type_id}: no occupancy hull holds its "
+                                   f"{counted(len(parts), 'part')}"))
+            continue
+        vertices = [(name, v) for name, found in parts for v in found]
+        distances = outside_distances([v for _name, v in vertices], hulls)
+        far = int(numpy.argmax(distances)) if len(distances) else None
+        if far is None or distances[far] <= 0.0:
+            farthest = "none lies outside them"
+        else:
+            farthest = (f"the farthest, {fmt(round(c, 3) for c in vertices[far][1])} of {vertices[far][0]}, "
+                        f"is {distances[far]:.3f} m out")
+        out = int(numpy.count_nonzero(distances > OCCUPANCY_TOLERANCE))
+        if out:
+            results.append((False, f"occupancy contains: {type_id}: {out} of its {len(vertices)} vertices lie more "
+                                   f"than {OCCUPANCY_TOLERANCE:g} m outside its {counted(len(hulls), 'hull')}; "
+                                   f"{farthest}"))
+        else:
+            results.append((True, f"occupancy contains: {type_id}: the {len(vertices)} vertices of its "
+                                  f"{counted(len(parts), 'part')} lie inside its {counted(len(hulls), 'hull')} "
+                                  f"within {OCCUPANCY_TOLERANCE:g} m; {farthest}"))
+    return results
+
+
 def check_triangles(types, design, glbs):
     total = sum(sum(sum(found) for found in glbs.get(p["type"], {}).values()) for p in design if p["type"] in types)
     return [(total <= TRIANGLE_BUDGET, f"triangles: the base is drawn with {total} triangles "
@@ -357,7 +503,10 @@ def run_checks(layout_path, blend_path):
     results += check_dropped(types, design, build["core_cells"], glbs)
     results += check_ports(types)
     results += check_anchors(types, design, build["body_types"])
+    results += check_anchor_seats(types, design)
     results += check_keep_clear(types, design)
+    results += check_occupancy_present(types)
+    results += check_occupancy_contains(types)
     results += check_triangles(types, design, glbs)
     return results
 

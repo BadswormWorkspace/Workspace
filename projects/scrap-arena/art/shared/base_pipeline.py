@@ -25,7 +25,21 @@ and placements, then calls finish(), which:
      then, once every export has succeeded, removes the other glbs in
      <models_dir>: those of an earlier run, of a type that is gone or that now
      has no pieces (a failed export leaves the folder as it was);
-  5. writes the layout JSON and saves the editable scene to the .blend.
+  5. writes the layout JSON, each type's occupancy shapes in it, and saves the
+     editable scene to the .blend.
+
+Each type's occupancy (m2-occupancy-design.md, goal 1) is a few convex shapes
+that hold its whole model, for the game to refuse overlapping mounts and to
+reduce joint arcs. A type with shapes authored by BaseBuild.occupancy takes
+those, and its proxies only claim its cubes; a type with none takes each of
+its proxies as a shape. The layout keeps each shape as the corners of its
+convex hull, at most OCCUPANCY_POINTS of them, in the type's module space.
+verify_base.py checks that they hold every vertex of the type's parts.
+
+A skin anchor seats only on its own type: the surface its probe lands on (the
+centre ray of a face, its own ray for an edge or a corner, a hanger's ray)
+must be a part of the anchor's type, so a piece on it never rests on another
+module, which may come off without it.
 
 The core is the game's own module type (game/data/modules/core.tres, 2 x 2 x
 2 cubes). The core cells given to finish must be its cubes where it is placed:
@@ -66,7 +80,7 @@ from mathutils.bvhtree import BVHTree
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attachments  # noqa: E402
 from attachments import CELL, SurfaceCaster  # noqa: E402
-from modelling import Builder, b, bm_box, bm_cylinder, bm_oriented_box, make_material  # noqa: E402
+from modelling import Builder, b, bm_box, bm_cylinder, bm_oriented_box, godot, make_material  # noqa: E402
 
 FORWARD = (0, 0, -1)
 # Proxy samples per cell along each axis.
@@ -99,6 +113,10 @@ TO_BLENDER = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))
 DECIMALS = 6
 # The game's core module type, whose cubes the core cells must be.
 CORE_TYPE = Path(__file__).resolve().parents[2] / "game" / "data" / "modules" / "core.tres"
+# The most corners an occupancy shape's hull may keep in the layout.
+OCCUPANCY_POINTS = 64
+# A point this close to the convex hull of the others is no corner of a hull.
+HULL_TOLERANCE = 1e-6
 
 
 # --- Placements ----------------------------------------------------------------
@@ -154,6 +172,13 @@ def copy_matrix(origin, placement):
     matrix = (TO_BLENDER @ turn @ TO_BLENDER.transposed()).to_4x4()
     matrix.translation = TO_BLENDER @ shift
     return matrix
+
+
+def place_hull(placement, points):
+    """The design-space corners of a type's occupancy hull where a placement
+    puts the type: a copy reads its type's hulls through its facing, as ports
+    do."""
+    return [place_point(placement, point) for point in points]
 
 
 def drawn_parts(types, origins, design):
@@ -484,6 +509,104 @@ def inside_keep_clear(volume, point):
     return abs(along) <= volume["half_length"] and (d - axis * along).length <= volume["radius"]
 
 
+def box_corners(lo, hi):
+    """The eight corners of the box from lo to hi, for bm_points."""
+    return [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]
+
+
+def bm_points(points):
+    """Bare vertices at design-space points, for BaseBuild.occupancy, which
+    takes their convex hull."""
+    bm = bmesh.new()
+    for point in points:
+        bm.verts.new(b(*point))
+    return bm
+
+
+def bm_round(center, axis, radius, length, segments=16):
+    """A prism of `segments` flat sides that all touch a circle of radius about
+    the axis, for BaseBuild.occupancy: it holds a round part of that radius,
+    which a cylinder through the circle would cut across between its corners."""
+    return bm_cylinder(center, axis, radius / math.cos(math.pi / segments), length, segments=segments)
+
+
+def add_hull(bm, points):
+    """Adds the convex hull of points to bm as bmesh.ops.convex_hull makes it,
+    which keeps a point on an edge or a side of the hull as a vertex; returns
+    the hull's faces."""
+    verts = [bm.verts.new(Vector(point)) for point in points]
+    result = bmesh.ops.convex_hull(bm, input=verts)
+    loose = {v for v in result["geom_interior"] + result["geom_unused"] if isinstance(v, bmesh.types.BMVert)}
+    bmesh.ops.delete(bm, geom=list(loose), context="VERTS")
+    return [f for f in result["geom"] if isinstance(f, bmesh.types.BMFace) and f.is_valid]
+
+
+def within_hull(points, point, tolerance=HULL_TOLERANCE):
+    """True when point lies inside the convex hull of points, or less than the
+    tolerance outside it; False when the points are flat."""
+    bm = bmesh.new()
+    faces = add_hull(bm, points)
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    bm.normal_update()
+    planes = [(f.normal.copy(), f.normal.dot(f.verts[0].co)) for f in bm.faces if f.normal.length > 0.5]
+    bm.free()
+    return len(planes) >= 4 and all(n.dot(point) - d <= tolerance for n, d in planes)
+
+
+def hull_corners(points):
+    """The corners of the convex hull of points: its vertices, without those on
+    an edge or a side of the hull of the others."""
+    bm = bmesh.new()
+    add_hull(bm, points)
+    corners = [v.co.copy() for v in bm.verts]
+    bm.free()
+    i = 0
+    while i < len(corners):
+        rest = corners[:i] + corners[i + 1:]
+        if within_hull(rest, corners[i]):
+            corners = rest
+        else:
+            i += 1
+    return corners
+
+
+def convex_hull(points, bm=None, merge_flat=False):
+    """The convex hull of points, added to bm (a new bmesh by default) in the
+    points' own coordinates: its vertices are the hull's corners and its faces
+    face out. merge_flat joins the triangles of each flat side into one face,
+    so a wireframe of it draws the hull's edges only."""
+    bm = bm if bm is not None else bmesh.new()
+    faces = add_hull(bm, hull_corners(points))
+    if merge_flat:
+        edges = list({e for f in faces for e in f.edges})
+        faces = bmesh.ops.dissolve_limit(bm, angle_limit=math.radians(0.1), edges=edges)["region"]
+    bmesh.ops.recalc_face_normals(bm, faces=[f for f in faces if f.is_valid])
+    bm.normal_update()
+    return bm
+
+
+def hull_points(points):
+    """The corners of the convex hull of points, sorted."""
+    bm = convex_hull(points)
+    corners = sorted(tuple(v.co) for v in bm.verts)
+    bm.free()
+    return [Vector(c) for c in corners]
+
+
+def hull_planes(points):
+    """The planes of the convex hull of points, as (outward unit normal, d)
+    pairs: a point x lies inside when n.dot(x) - d <= 0 for every pair."""
+    bm = convex_hull(points)
+    planes = [(f.normal.copy(), f.normal.dot(f.verts[0].co)) for f in bm.faces if f.normal.length > 0.5]
+    bm.free()
+    return planes
+
+
+def numbered(objects):
+    """Objects named <module>.<kind>.<index>, in the order of their index."""
+    return sorted(objects, key=lambda obj: int(obj.name.rsplit(".", 1)[1]))
+
+
 def read_build(blend_text=BUILD_TEXT):
     """The build data a saved .blend holds, or None."""
     text = bpy.data.texts.get(blend_text)
@@ -505,6 +628,7 @@ class BaseBuild:
         self.materials = {slot: make_material(slot, *SLOT_MATERIALS[slot]) for slot in SLOTS}
         self._builder = Builder(self.materials)
         self._proxy_count = {}
+        self._occupancy_count = {}
         self.ports, self.hangers, self.keep_clear, self.design = [], [], [], []
         self.pivots = {}
 
@@ -532,6 +656,22 @@ class BaseBuild:
         bm.free()
         obj = bpy.data.objects.new(f"{module}.proxy.{index}", mesh)
         self._builder.collection(f"{module}_proxy").objects.link(obj)
+        obj.hide_render = True
+        obj.display_type = "WIRE"
+
+    def occupancy(self, module, bm, name=None):
+        """Adds an authored convex shape to a module type's occupancy, named
+        `name` in the layout (occupancy_<index> by default). A type with any
+        authored shapes takes them for its occupancy, and its proxies still
+        claim its cubes; a type with none takes each of its proxies."""
+        index = self._occupancy_count.get(module, 0)
+        self._occupancy_count[module] = index + 1
+        mesh = bpy.data.meshes.new(f"{module}.occupancy.{index}")
+        bm.to_mesh(mesh)
+        bm.free()
+        obj = bpy.data.objects.new(f"{module}.occupancy.{index}", mesh)
+        obj["occupancy_id"] = name or f"occupancy_{index}"
+        self._builder.collection(f"{module}_occupancy").objects.link(obj)
         obj.hide_render = True
         obj.display_type = "WIRE"
 
@@ -629,6 +769,9 @@ class BaseBuild:
                 claimed.setdefault(cell, type_id)
             cubes[type_id], origins[type_id] = found, origin
             print(f"{type_id}: {len(found)} cubes, placements: {len(copies) + 1}")
+        # Each type's occupancy, before anything is written.
+        occupancy = {type_id: self._occupancy_shapes(type_id, Vector(origins[type_id]) * CELL)
+                     for type_id in build_order}
 
         # 2. Skin anchors, cast against the whole base as drawn.
         caster = SurfaceCaster(drawn_parts(build_order, origins, self.design))
@@ -637,8 +780,8 @@ class BaseBuild:
         anchors = {type_id: [] for type_id in build_order}
         volumes = self._placed_volumes(origins)
         for type_id in body_types:
-            faces = attachments.generate_face_anchors(cubes[type_id], occupied, caster, body)
-            generated = faces + attachments.generate_edge_anchors(faces, caster, body)
+            faces = attachments.generate_face_anchors(cubes[type_id], occupied, caster, body, type_id)
+            generated = faces + attachments.generate_edge_anchors(faces, caster, body, type_id)
             blocked = [self._in_keep_clear(type_id, a, origins[type_id], volumes) for a in generated]
             left_out = [anchor_id({**a, "cell": [a["cell"][i] - origins[type_id][i] for i in range(3)]})
                         for a, inside in zip(generated, blocked) if inside]
@@ -646,9 +789,10 @@ class BaseBuild:
                 print(f"{type_id}: anchors left out in keep-clear volumes: {', '.join(left_out)}")
             anchors[type_id] = [a for a, inside in zip(generated, blocked) if not inside]
         for hanger in self.hangers:
-            offset = attachments.measure_offset(caster, hanger["p"], hanger["n"], body)
+            offset = attachments.measure_offset(caster, hanger["p"], hanger["n"],
+                                                attachments.seat_types(hanger["module"], body))
             if offset is None:
-                print(f"{hanger['module']}: hanger {hanger['id']} rests on no solid surface of a body type")
+                print(f"{hanger['module']}: hanger {hanger['id']} rests on no solid surface of its own body type")
             anchors[hanger["module"]].append({"kind": "hanger", "id": hanger["id"], "cell": hanger["cell"],
                                               "faces": [tuple(hanger["n"])], "offset": offset, "p": hanger["p"],
                                               "n": hanger["n"], "u": hanger["u"]})
@@ -678,7 +822,8 @@ class BaseBuild:
                                "dropped_triangles": dropped}
             print(f"{type_id}: {len(objects)} pieces for {len(cubes[type_id])} cubes, {triangles} triangles, "
                   f"{dropped} triangles dropped")
-            entries[type_id] = self._layout_entry(type_id, cubes[type_id], origin, anchors[type_id])
+            entries[type_id] = self._layout_entry(type_id, cubes[type_id], origin, anchors[type_id],
+                                                  occupancy[type_id])
         cutter.remove()
         for stale in sorted(self.models_dir.glob("*.glb")):
             if stale.name not in written:
@@ -740,11 +885,11 @@ class BaseBuild:
                 raise ValueError(f"{type_id} has no parts")
         modules = {obj["module"] for obj in bpy.data.objects if "module" in obj}
         declared = ({e["module"] for e in self.ports + self.hangers + self.keep_clear} | set(self.pivots)
-                    | set(body_types) | modules)
+                    | set(body_types) | modules | set(self._occupancy_count))
         if declared - known:
             raise ValueError(f"types missing from the build order: {sorted(declared - known)}")
 
-    def _layout_entry(self, type_id, cubes, origin, anchors):
+    def _layout_entry(self, type_id, cubes, origin, anchors, occupancy):
         shift = Vector(origin) * CELL
 
         def local_cell(cell):
@@ -774,7 +919,26 @@ class BaseBuild:
             pivot = self.pivots[type_id]
             entry["pivot"] = {"p": vec(pivot["p"] - shift), "axis": vec(pivot["axis"]),
                               "min_deg": num(pivot["min_deg"]), "max_deg": num(pivot["max_deg"])}
+        entry["occupancy"] = occupancy
         return entry
+
+    def _occupancy_shapes(self, type_id, shift):
+        """A type's occupancy: the hulls of its authored shapes, or of each of
+        its proxies when it has none, as module-space corners."""
+        authored = bpy.data.collections.get(f"{type_id}_occupancy")
+        if authored is not None and authored.objects:
+            sources = [(obj["occupancy_id"], obj) for obj in numbered(authored.objects)]
+        else:
+            proxies = numbered(bpy.data.collections[f"{type_id}_proxy"].objects)
+            sources = [(f"proxy_{obj.name.rsplit('.', 1)[1]}", obj) for obj in proxies]
+        shapes = []
+        for shape_id, obj in sources:
+            corners = hull_points(godot(obj.matrix_world @ v.co) - shift for v in obj.data.vertices)
+            if not 4 <= len(corners) <= OCCUPANCY_POINTS:
+                raise ValueError(f"{type_id}: occupancy shape {shape_id} ({obj.name}) has a hull of {len(corners)} "
+                                 f"corners; a shape needs 4 to {OCCUPANCY_POINTS}")
+            shapes.append({"id": shape_id, "points": [vec(c) for c in corners]})
+        return shapes
 
     def _save_blend(self, layout, body_types, core):
         """Saves the scene and the build's data, without the window manager,

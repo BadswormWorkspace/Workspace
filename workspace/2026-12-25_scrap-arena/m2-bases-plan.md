@@ -527,7 +527,7 @@ game will later refuse overlapping mounts and reduce joint arcs.
   - **What is not checked:** overlaps between a base's own types. Base parts
     touch by design (`m2-occupancy-design.md` goal 5).
 
-- [ ] **Step 1: Extend `art/shared/tests/test_base_pipeline.py`.**
+- [x] **Step 1: Extend `art/shared/tests/test_base_pipeline.py`.**
   - **Fixture:** the fixture's `box` keeps its proxies as occupancy; the
     fixture's `lump` gets an authored `occupancy` box.
   - **Assert:**
@@ -542,30 +542,47 @@ game will later refuse overlapping mounts and reduce joint arcs.
     - It fails `occupancy contains` when a `solid=False` tube lies outside the
       hulls. Tubes occupy space, even though nothing rests on them.
     - The overlay render still writes its five PNGs.
-- [ ] **Step 2:** run the test from `game/`. Expected: the new checks fail
+- [x] **Step 2:** run the test from `game/`. Expected: the new checks fail
   and the old ones pass.
-- [ ] **Step 3:** implement the method, the layout key, the two checks and the
+- [x] **Step 3:** implement the method, the layout key, the two checks and the
   overlay wireframes.
-- [ ] **Step 4:** run the test. Expected: `base pipeline: PASS`, exit 0. Then
+- [x] **Step 4:** run the test. Expected: `base pipeline: PASS`, exit 0. Then
   break the containment check, and separately the copy-placement transform,
   and confirm the test fails each time.
-- [ ] **Step 5:** re-run each base's build and `verify_base`.
+- [x] **Step 5:** re-run each base's build and `verify_base`.
   - Wherever `occupancy contains` fails, author `occupancy` shapes in that
     base's script until it passes. Do not grow proxies, which would change
     the cubes.
   - Expected: `verify r03: PASS`, `verify r07: PASS` and `verify m04: PASS`.
   - Record each type's shape count, and which types needed authored shapes
     and why.
-- [ ] **Step 6:** re-render each base's overlay view into
+- [x] **Step 6:** re-render each base's overlay view into
   `captures/m2-bases-4b-<base>-overlay.png`. Look at each one: the green hulls
   must wrap the model closely, without large empty volumes. Name any hull
   much bigger than its part, since an oversized hull shrinks arcs for
   nothing.
-- [ ] **Step 7:** run the Godot import. Expected: clean.
-- [ ] **Step 8:** write `evidence/m2-bases-4b.md` and commit: "Give the
+- [x] **Step 7:** run the Godot import. Expected: clean.
+- [x] **Step 8:** write `evidence/m2-bases-4b.md` and commit: "Give the
   Scrap Arena R03, R07 and M04 module types occupancy volumes (M2 bases 4b)".
 
-**Result:** _pending._
+**Result:** done. Every module type of R03, R07 and M04 carries occupancy
+in its layout: convex shapes of at most 64 corners in its module space,
+which a copy reads through its facing. Every type had parts outside its
+cubes, so every type has authored shapes; the evidence lists them and why
+each was needed. `verify_base` gained `occupancy present`,
+`occupancy contains` (within 0.02 m) and `anchor seats on own type`, and
+`verify r03`, `verify r07` and `verify m04` pass. The pipeline test passes,
+and fails when the containment check or a copy's facing is broken. R07's
+four rear face anchors of the cab, which seated on the bed's headboard, are
+no longer generated. R03's hub has a flange over the dish's hole on a barrel
+to the brake disc, so the wheel is one connected piece; contact and the
+linkage motion check pass. M04's shoulder blocks and hip plates are trimmed
+with the look kept, and its leg checks and contact pass. Only
+`r03_wheel.glb` and `m04_torso.glb` changed, for those two fixes. The
+overlays draw the hulls as green wireframes; the hulls bigger than their
+parts are named in the evidence. The Godot import is clean. The owner has
+not seen the overlays.
+Evidence: `projects/scrap-arena/evidence/m2-bases-4b.md`.
 
 ### Task 5: The owner's review of the three bases
 

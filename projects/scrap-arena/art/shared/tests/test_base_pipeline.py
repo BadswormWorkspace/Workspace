@@ -5,9 +5,10 @@ Run headless from projects/scrap-arena/game:
 
 It builds the fixture with art/shared/base_pipeline.py into a scratch folder
 outside the repository (by default scrap-arena-base-pipeline in the system's
-temporary folder), checks the layout, the build report and verify_base on it,
-renders it with cel_preview, prints one PASS or FAIL line per check, then
-`base pipeline: PASS` and exits 0, or `base pipeline: FAIL` and exits 1.
+temporary folder), checks the layout (its occupancy shapes too), the build
+report and verify_base on it, renders it with cel_preview, prints one PASS or
+FAIL line per check, then `base pipeline: PASS` and exits 0, or
+`base pipeline: FAIL` and exits 1.
 
 The fixture, in design space (x right, y up, -z forward, cells of 0.5 m):
   - box, the body type: a 2 x 1 x 1 m block on cells (0..3, 0..1, 0..1). Its
@@ -16,14 +17,22 @@ The fixture, in design space (x right, y up, -z forward, cells of 0.5 m):
     lower front cell, a lamp on its upper back left corner, a tube along its
     lower back edge and a tube across one back face, off the face's centre. It
     has a port on its top, a hanger on its right face, a wheel's keep-clear
-    cylinder and a keep-clear box over one back face's centre.
+    cylinder and a keep-clear box over one back face's centre. Its occupancy
+    is its two proxies: one over the block, grown just over the lamp, the
+    tubes at its back and bottom and the port's marker, and one over the tube
+    before its right face; neither fills a cell beyond its 16 cubes by the
+    claiming threshold.
   - lump: a block on cell (1, 2, 1) whose foot reaches down into box's cube
     (1, 1, 1), with a lamp on top. Its proxy also covers (2, 1, 1), which box
-    claims first, and the core's lowest cell (2, 2, 1). The core, the game's
+    claims first, and the core's lowest cell (2, 2, 1). Its occupancy is an
+    authored box round the block and the lamp, given as its corners and points
+    on its edges and a side, which the layout leaves out. The core, the game's
     2 x 2 x 2 module, sits on cells (2..3, 2..3, 1..2), on box's top.
   - peg: a block on cell (-2, 0, 0) with a plate in front of box's left face,
     placed a second time turned around on cell (5, 0, 1), where the copy's
-    plate stands in front of box's right face.
+    plate stands in front of box's right face. Its occupancy is two authored
+    boxes, one round the block and one round the plate, which lies outside
+    its cube.
 
 Before that build, the models folder gets a glb no type writes and a file that
 is no glb, and the fixture is built once with an export that fails: the
@@ -33,6 +42,7 @@ folder must stay as it was. After the real build, only that glb is gone.
 import copy
 import json
 import math
+import re
 import struct
 import sys
 import tempfile
@@ -74,6 +84,25 @@ VIEWS = ("front", "side", "top", "three_quarter", "overlay")
 STALE_GLB = "gone.glb"
 OTHER_FILE = "notes.txt"
 MODELS_AFTER = ["box.glb", "lump.glb", OTHER_FILE, "peg.glb"]
+# The occupancy shapes, as (low, high) corners of boxes in design space: box's
+# proxies, lump's authored box and peg's two authored boxes.
+BOX_PROXIES = [((-0.05, -0.04, 0.0), (2.0, 1.05, 1.09)), ((2.0, 0.0, 0.18), (2.18, 0.5, 0.32))]
+LUMP_SHAPE = ((0.55, 0.80, 0.55), (0.95, 1.49, 0.95))
+LUMP_PROXY = ((0.5, 0.5, 0.5), (1.5, 1.5, 1.0))
+PEG_SHAPES = [((-0.95, 0.05, 0.05), (-0.55, 0.45, 0.45)), ((-0.20, 0.10, 0.10), (-0.12, 0.40, 0.40))]
+# The anchor a variant adds on box's left face, whose probe lands on peg's plate.
+SEAT_ON_PEG = {"id": "face_0_0_0_-x", "kind": "face", "cell": [0, 0, 0], "faces": [[-1, 0, 0]], "offset": 0.2,
+               "p": [0.0, 0.25, 0.25], "n": [-1, 0, 0], "u": [0, 1, 0]}
+MAX_HULL_POINTS = 64
+# Points on the edges and a side of lump's authored box, given with its
+# corners: none is a corner of its hull, so the layout keeps none.
+LUMP_NON_CORNERS = [(0.75, 0.80, 0.55), (0.55, 1.145, 0.95), (0.75, 1.49, 0.75)]
+# A ramp: three cross-sections of a triangular prism along z whose edges
+# slope, as a fender's points sampled along it do. The middle section's
+# points lie on the prism's edges, and bmesh's convex hull keeps one of them
+# as a vertex of zero-area faces; the hull's corners are the end sections'.
+RAMP = [(x, 0.9 - 0.13 * z + dy, z) for z in (-0.48, -0.32, -0.16) for x, dy in ((0.0, 0.0), (0.0, 0.03), (0.3, 0.4))]
+RAMP_CORNERS = [p for p in RAMP if p[2] != -0.32]
 
 
 class Checks:
@@ -94,7 +123,7 @@ def add(a, b):
 def build_fixture(scratch):
     """Builds the fixture and returns finish()'s report."""
     import bmesh
-    from base_pipeline import BaseBuild
+    from base_pipeline import BaseBuild, bm_points
     from modelling import bm_box, bm_tube
 
     build = BaseBuild("fixture", scratch / "models", "res://data/models/fixture", scratch / "fixture_layout.json",
@@ -114,7 +143,8 @@ def build_fixture(scratch):
                solid=False)
     build.part("box", "face_pipe", bm_tube(bmesh.new(), (1.40, 0.55, 1.05), (1.40, 0.95, 1.05), 0.03), "steel",
                solid=False)
-    build.proxy("box", bm_box((0.0, 0.0, 0.0), (2.0, 1.0, 1.0)))
+    for lo, hi in BOX_PROXIES:
+        build.proxy("box", bm_box(lo, hi))
     build.port("box", "top", PORT["cell"], PORT["p"], PORT["n"], PORT["u"])
     build.hanger("box", "skirt", HANGER["cell"], HANGER["p"], HANGER["n"], HANGER["u"])
     build.keep_clear_cylinder("box", "wheel", (2.6, 0.4, 0.5), (1, 0, 0), 0.35, 0.15)
@@ -122,13 +152,16 @@ def build_fixture(scratch):
     # lump: a block on box, its foot inside box's cube (1, 1, 1).
     build.part("lump", "block", bm_box((0.55, 0.80, 0.55), (0.95, 1.45, 0.95)), "accent")
     build.part("lump", "lamp", bm_box((0.70, 1.45, 0.70), (0.80, 1.49, 0.80)), "lamp", solid=False)
-    build.proxy("lump", bm_box((0.5, 0.5, 0.5), (1.5, 1.5, 1.0)))
+    build.proxy("lump", bm_box(*LUMP_PROXY))
+    build.occupancy("lump", bm_points(sorted(box_corners(*LUMP_SHAPE)) + LUMP_NON_CORNERS))
     build.keep_clear_box("lump", "swing", (0.75, 1.75, 0.75), (0.3, 0.2, 0.3))
     build.pivot("lump", (0.75, 1.0, 0.75), (1, 0, 0), -30.0, 30.0)
     # peg: a block left of box with a plate in front of box's left face.
     build.part("peg", "block", bm_box((-0.95, 0.05, 0.05), (-0.55, 0.45, 0.45)), "track")
     build.part("peg", "plate", bm_box((-0.20, 0.10, 0.10), (-0.12, 0.40, 0.40)), "panel")
     build.proxy("peg", bm_box((-1.0, 0.0, 0.0), (-0.5, 0.5, 0.5)))
+    for lo, hi in PEG_SHAPES:
+        build.occupancy("peg", bm_box(lo, hi))
     build.place("box", (0, 0, 0), FORWARD)
     build.place("lump", LUMP_CELL, FORWARD, mount=(1, 1, 1))
     build.place("peg", PEG_CELL, FORWARD)
@@ -323,7 +356,9 @@ def keys_ok(layout):
     if not {"name", "cell_size", "types", "design"} <= set(layout):
         return False
     for type_id, entry in layout["types"].items():
-        if not {"model", "cubes", "origin", "ports", "anchors", "keep_clear"} <= set(entry):
+        if not {"model", "cubes", "origin", "ports", "anchors", "keep_clear", "occupancy"} <= set(entry):
+            return False
+        if any(set(shape) != {"id", "points"} for shape in entry["occupancy"]):
             return False
         if ("pivot" in entry) != (type_id == "lump"):
             return False
@@ -342,6 +377,90 @@ def keys_ok(layout):
     if any(not {"type", "cell", "facing"} <= set(e) for e in layout["design"]):
         return False
     return [e.get("mount") for e in layout["design"] if e["type"] == "lump"] == [[1, 1, 1]]
+
+
+def box_corners(lo, hi, shift=(0.0, 0.0, 0.0)):
+    """The eight corners of a box, less a shift, rounded as the layout keeps them."""
+    return {tuple(round(c[i] - shift[i], 6) for i in range(3))
+            for c in [(x, y, z) for x in (lo[0], hi[0]) for y in (lo[1], hi[1]) for z in (lo[2], hi[2])]}
+
+
+def point_set(points):
+    return {tuple(round(float(v), 6) for v in p) for p in points}
+
+
+def same_points(found, expected, tolerance=1e-5):
+    """True when every point of each list lies within tolerance of one of the other's."""
+    def near(p, others):
+        return any(max(abs(p[i] - q[i]) for i in range(3)) <= tolerance for q in others)
+    return all(near(p, expected) for p in found) and all(near(q, found) for q in expected)
+
+
+def check_hull_corners(checks):
+    """A hull keeps its corners only, not a point on one of its edges or
+    sides; merged into flat sides, its faces have no corner of 0 or 180
+    degrees, where the overlay's wireframe would draw a spike."""
+    from base_pipeline import convex_hull, hull_points
+
+    corners = hull_points(RAMP)
+    checks.check("a hull's corners leave out the points on its edges",
+                 len(corners) == len(RAMP_CORNERS) and same_points(corners, RAMP_CORNERS),
+                 f"{sorted(point_set(corners))}")
+    bm = convex_hull(RAMP, merge_flat=True)
+    angles = sorted(math.degrees(loop.calc_angle()) for face in bm.faces for loop in face.loops)
+    sides = len(bm.faces)
+    bm.free()
+    checks.check("a hull merged into flat sides has the ramp's five sides, no face corner near 0 or 180 degrees",
+                 sides == 5 and 1.0 < angles[0] and angles[-1] < 179.0, f"{sides} faces, angles {angles}")
+
+
+def check_occupancy(checks, layout, scratch):
+    """The layout's occupancy: box's proxies, lump's authored box only, peg's
+    two authored boxes, every hull small enough and in module space, and peg's
+    turned copy's hulls, placed as the game places a copy, on the copy drawn."""
+    from base_pipeline import copy_matrix, part_objects, place_hull
+    from modelling import godot
+
+    types = layout["types"]
+    shapes = {type_id: entry.get("occupancy") or [] for type_id, entry in types.items()}
+    checks.check("the layout has occupancy shapes for every type", all(shapes.values()),
+                 f"{ {t: len(s) for t, s in shapes.items()} }")
+    box_ok = sorted(map(sorted, map(point_set, (s["points"] for s in shapes["box"])))) == sorted(
+        sorted(box_corners(lo, hi)) for lo, hi in BOX_PROXIES)
+    checks.check("box, with no authored shape, has one shape per proxy, each its proxy's hull",
+                 len(shapes["box"]) == len(BOX_PROXIES) and box_ok, f"{shapes['box']}")
+    lump_shift = [c * 0.5 for c in LUMP_CELL]
+    lump_points = [point_set(s["points"]) for s in shapes["lump"]]
+    checks.check("lump has its authored shape only, in its module space, not its proxy, and its corners only, "
+                 "not the points given on its edges and side",
+                 lump_points == [box_corners(*LUMP_SHAPE, lump_shift)]
+                 and box_corners(*LUMP_PROXY, lump_shift) not in lump_points, f"{shapes['lump']}")
+    peg_shift = [c * 0.5 for c in PEG_CELL]
+    checks.check("peg has its two authored shapes, in its module space",
+                 sorted(map(sorted, (point_set(s["points"]) for s in shapes["peg"])))
+                 == sorted(sorted(box_corners(lo, hi, peg_shift)) for lo, hi in PEG_SHAPES), f"{shapes['peg']}")
+    counts = [len(s["points"]) for found in shapes.values() for s in found]
+    checks.check(f"every hull has 4 to {MAX_HULL_POINTS} points", counts and all(4 <= n <= MAX_HULL_POINTS
+                                                                                 for n in counts), f"{counts}")
+
+    # peg's turned copy, as cel_preview and the anchors' rays draw it, from
+    # the saved .blend: its occupancy shapes and its parts.
+    bpy.ops.wm.open_mainfile(filepath=str(scratch / "fixture.blend"))
+    copy = next(e for e in layout["design"] if e["type"] == "peg" and tuple(e["cell"]) == PEG_COPY_CELL)
+    matrix = copy_matrix(types["peg"]["origin"], copy)
+    authored = bpy.data.collections.get("peg_occupancy")
+    drawn = [[godot(matrix @ obj.matrix_world @ v.co) for v in obj.data.vertices]
+             for obj in (authored.objects if authored else [])]
+    placed = [place_hull(copy, s["points"]) for s in shapes["peg"]]
+    matched = len(placed) == len(drawn) and all(any(same_points(p, d) for d in drawn) for p in placed)
+    parts = [godot(matrix @ obj.matrix_world @ v.co) for obj in part_objects("peg") for v in obj.data.vertices]
+    boxes = [(tuple(min(p[i] for p in hull) for i in range(3)), tuple(max(p[i] for p in hull) for i in range(3)))
+             for hull in placed]
+    held = all(any(all(lo[i] - 1e-5 <= v[i] <= hi[i] + 1e-5 for i in range(3)) for lo, hi in boxes) for v in parts)
+    checks.check("peg's turned copy: its hulls, placed through the copy's facing, lie on its drawn occupancy shapes "
+                 "and hold its drawn parts", matched and held and parts,
+                 f"placed {[sorted(point_set(p)) for p in placed]}, drawn {[sorted(point_set(d)) for d in drawn]}, "
+                 f"parts held {held}")
 
 
 def run_verify(layout, layout_path, blend_path):
@@ -468,6 +587,56 @@ def check_verify(checks, layout, scratch):
                  len(new) == 1 and new[0].startswith("FAIL keep-clear:") and "port box/top in lump/reach" in new[0],
                  f"{new}")
 
+    checks.check("verify passes occupancy present and occupancy contains for every type of the fixture",
+                 all(any(line.startswith(f"PASS occupancy {check}: {type_id}:") for line in base)
+                     for check in ("present", "contains") for type_id in ("box", "lump", "peg")),
+                 f"{[line for line in base if 'occupancy' in line]}")
+
+    def lower_lump_top(changed):
+        for shape in (changed["types"]["lump"].get("occupancy") or [])[:1]:
+            top = max(p[1] for p in shape["points"])
+            for p in shape["points"]:
+                if abs(p[1] - top) < 1e-9:
+                    p[1] -= 0.10
+
+    new = variant("occupancy_short", lower_lump_top)
+    found = re.search(r"is (\d+\.\d+) m out", new[0]) if len(new) == 1 else None
+    checks.check("verify fails occupancy contains when a part reaches 0.10 m outside every hull, naming the type "
+                 "and a distance of 0.10 +- 0.01",
+                 found is not None and new[0].startswith("FAIL occupancy contains: lump:")
+                 and abs(float(found.group(1)) - 0.10) <= 0.01, f"{new}")
+
+    def drop_peg_shapes(changed):
+        changed["types"]["peg"]["occupancy"] = []
+
+    new = variant("occupancy_none", drop_peg_shapes)
+    checks.check("verify fails occupancy present for a type with no shape",
+                 any(line.startswith("FAIL occupancy present: peg:") for line in new)
+                 and all(line.startswith(("FAIL occupancy present: peg:", "FAIL occupancy contains: peg:"))
+                         for line in new), f"{new}")
+
+    def drop_pipe_shape(changed):
+        shapes = changed["types"]["box"].get("occupancy") or []
+        changed["types"]["box"]["occupancy"] = [s for s in shapes if min(p[0] for p in s["points"]) < 1.99]
+
+    new = variant("occupancy_tube_out", drop_pipe_shape)
+    found = re.search(r"is (\d+\.\d+) m out", new[0]) if len(new) == 1 else None
+    checks.check("verify fails occupancy contains when a solid=False tube lies outside the hulls",
+                 found is not None and new[0].startswith("FAIL occupancy contains: box:") and "box.pipe" in new[0]
+                 and abs(float(found.group(1)) - 0.17) <= 0.01, f"{new}")
+
+    checks.check("verify passes anchor seats on own type on the fixture",
+                 any(line.startswith("PASS anchor seats on own type: box:") for line in base),
+                 f"{[line for line in base if 'seats' in line]}")
+
+    def anchor_on_peg(changed):
+        changed["types"]["box"]["anchors"].append(copy.deepcopy(SEAT_ON_PEG))
+
+    new = variant("anchor_on_peg", anchor_on_peg)
+    seat = [line for line in new if line.startswith("FAIL anchor seats on own type: box:")]
+    checks.check("verify fails an anchor whose probe lands on another type's part, naming the anchor and that type",
+                 len(seat) == 1 and f"face {SEAT_ON_PEG['id']} seats on peg" in seat[0], f"{new}")
+
 
 def png_size(path):
     data = path.read_bytes()[:24]
@@ -497,6 +666,28 @@ def check_renders(checks, scratch):
     checks.check("render_views renders the five views as non-empty 1600x900 PNGs",
                  [Path(p) for p in paths] == expected and all(s == (1600, 900) for s in sizes.values()) and varied,
                  f"{sizes}, varied {varied}")
+    check_overlay_hulls(checks, scratch)
+
+
+def check_overlay_hulls(checks, scratch):
+    """The overlay view draws every type's occupancy hulls at every placement,
+    the copy's through its facing, as a green wireframe."""
+    from base_pipeline import place_hull
+    from cel_preview import OVERLAY
+    from modelling import godot
+
+    layout = json.loads((scratch / "fixture_layout.json").read_text(encoding="utf-8"))
+    expected = [p for placement in layout["design"] if placement["type"] in layout["types"]
+                for shape in layout["types"][placement["type"]].get("occupancy") or []
+                for p in place_hull(placement, shape["points"])]
+    wire = bpy.data.objects.get("overlay_occupancy")
+    drawn = [godot(wire.matrix_world @ v.co) for v in wire.data.vertices] if wire else []
+    green = wire is not None and "occupancy" in OVERLAY and wire.data.materials and \
+        wire.data.materials[0].name.startswith("overlay_occupancy")
+    wired = wire is not None and any(m.type == "WIREFRAME" for m in wire.modifiers)
+    checks.check("the overlay draws each placement's occupancy hulls, the turned copy's too, as a green wireframe",
+                 bool(expected) and same_points(drawn, expected) and green and wired,
+                 f"expected {len(expected)} points, drawn {len(drawn)}, green {green}, wireframe {wired}")
 
 
 def main():
@@ -510,6 +701,8 @@ def main():
     check_stale_glbs(checks, scratch)
     layout = json.loads((scratch / "fixture_layout.json").read_text(encoding="utf-8"))
     check_layout(checks, layout, report)
+    check_occupancy(checks, layout, scratch)
+    check_hull_corners(checks)
     check_verify(checks, layout, scratch)
     check_renders(checks, scratch)
     return checks.failed
