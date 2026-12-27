@@ -149,67 +149,102 @@ load cleanly, whichever comes first (`M1Level`, `DistrictLevel`, `PieceType`,
   so it covers the same types as before the move (the waist, a joint, among
   them).
 
-## The M1 tests: the owner's decision
+## The M1 tests: ruling 4, and three extensions past it
 
-Recorded as the plan records it (Global Constraints, the owner's decision for
-Task 4b): an M1 test may change its paths to the prototype machines, now test
-fixtures, and where it reads a constant from. What it checks stays the same.
+**The letter of ruling 4.** The owner's decision for Task 4b, in the plan's
+Global Constraints and given to this task as the controller's ruling 4: an M1
+test may change only its paths to the prototype machines, now test fixtures,
+and where it reads a constant from. Its intent, in the plan's words: "What
+they check stays the same."
 
-Within that, the M1 tests changed in the three ways below, and two tests
-needed one more change each, described after them:
+**Within the letter**, the M1 tests changed in two ways:
 
 - **Paths.** Each constant that named a moved file now names its fixture
   path, and `test_stage4` loads the gunner type from the fixtures.
 - **Where a constant is read from.** `Arena.WAVE_1`, `Arena.FINAL_WAVE` and
   `Arena.PLAYER_DESIGNS` are now `M1Level.WAVE_1`, `M1Level.FINAL_WAVE` and
   `M1Level.PLAYER_DESIGNS`.
-- **Registering the fixtures.** A test that builds a prototype robot or
-  module outside the M1 bench first calls `M1Level.register_prototypes()`, as
-  the README says, since module types are found by id and the catalog loads
-  only `data/modules/`. Without it those checks failed with `Unknown module
-  type` errors: in a run before the lines were added, `test_m2_stage2` failed
-  a check that mounts a cannon in the district's workshop, with 116 of them.
 
-The two further changes:
+**Beyond the letter**, three kinds of change, each forced by the move. None
+changes what a check checks, its expected values or its message:
 
-- **`test_stage2b`**: its status check makes a `PlayerRobot` with no design,
-  which took the starter from `PlayerRobot.DESIGN_PATH`. That constant can no
-  longer name a fixture, so the check now sets
-  `player.design = load(PLAYER_DESIGN)`, the test's own starter path, and
-  checks the same seven modules. This is where the design is read from.
-- **`test_stage6`**: its final-wave check sorted the enemies' type ids, which
-  are `StringName`s, and compared them with `[&"gunner", &"warlord"]`. Godot
-  4.8 does not order `StringName`s alphabetically, as `test_stage2` already
-  notes ("Sorted as String: StringName ordering is not alphabetical."). A probe
-  that makes "gunner" before "warlord" sorts `[&"warlord", &"gunner"]`, so the
-  check passed only while the names happened to sort that way. Loading the
-  fixtures' module types first changed it, and the check failed with the right
-  enemies:
+1. **The registration call.** `M1Level.register_prototypes()`, with a
+   two-line comment, at the top of `_run` in the M1 tests that build a
+   prototype robot or module outside the M1 bench: `test_stage2.gd:25`,
+   `test_stage2b.gd:29`, `test_stage2c.gd:46`, `test_stage2d.gd:27`,
+   `test_stage5.gd:25` and `test_stage6.gd:24`. `test_stage1`, `test_stage3`
+   and `test_stage4` build prototypes only on the bench, which registers
+   them itself, so they have no call.
+   - *Reason:* the prototypes' module types are no longer in the game's
+     catalog, which loads only `data/modules/`, and a design finds its module
+     types there by id.
+   - *Without it,* a run of `test_stage6` with the call taken out (put back
+     straight after) failed four checks with 29 `ERROR: Unknown module type`
+     lines (`armor`, `cannon`, `frame`, `head`, `heavy_core`, `leg`,
+     `strider_leg`, `torso`, `waist`):
 
-  ```text
-  FAIL  Enter starts the final wave: the Warlord and a gunner, after the player ([&"warlord", &"gunner"])
-  ```
+     ```text
+     FAIL  the Warlord builds all 15 modules around a heavy core
+     FAIL  it is larger than every enemy of wave 1, with more modules and a core more than twice as strong: 0 m3, 0 modules, core 0 (Gunner 1 m3, 1 modules, core 80, Walker 1 m3, 1 modules, core 80, Siege tank 90 m3, 9 modules, core 80)
+     FAIL  it carries three weapons: []
+     FAIL  the fight's HUD is hidden behind it
+     stage 6: FAIL (4 failed)
+     ```
 
-  The check now sorts them as `String`, with `test_stage2`'s comment: the same
-  two enemies, the same expected list and message. This goes past the
-  decision's letter, a change of how the test compares rather than of a path
-  or a constant, and is the agent's call; nothing it checks changed. At
-  `5deaf1d` the same suite passed in the copy above.
+2. **The explicit design in `test_stage2b`.** `test_stage2b.gd:208` sets
+   `player.design = load(PLAYER_DESIGN)`, the test's own starter path
+   (`test_stage2b.gd:9`), before the status check adds its `PlayerRobot`.
+   - *Reason:* that robot had no design and took the starter from
+     `PlayerRobot.DESIGN_PATH`. The default can no longer name a fixture,
+     and is now the vehicle.
+   - The check still expects the starter's seven modules.
 
-| Test | Paths | Constants now read from `M1Level` | Registers the fixtures |
+3. **The `String` sort in `test_stage6`.** `test_stage6.gd:136-137` sorts the
+   final wave's type ids as `String`, with `test_stage2`'s comment ("Sorted
+   as String: StringName ordering is not alphabetical."), where it called
+   `types.sort()`.
+   - *Reason:* Godot 4.8 orders `StringName`s by pointer, so the order
+     depends on what was loaded before. A probe that makes "gunner" before
+     "warlord" sorts `[&"warlord", &"gunner"]`. The check passed only while
+     the two names happened to sort that way. Loading the fixtures' module
+     types first changed the order, and the check failed with the right
+     enemies:
+
+     ```text
+     FAIL  Enter starts the final wave: the Warlord and a gunner, after the player ([&"warlord", &"gunner"])
+     ```
+
+   - The expected list `[&"gunner", &"warlord"]` and the message are
+     unchanged. At `5deaf1d` the suite passed, in the copy described above.
+
+**Ratified, not the owner's decision.** The controller ratified all three in
+fix round 1 of this task, under the owner's intent ("what they check stays
+the same"):
+
+- the module types are no longer in the game's catalog;
+- the design is no longer a default;
+- the `StringName` sort order depends on pointers and load order.
+
+The owner will be told of the three at Task 7.
+
+The M1 tests, by kind of change ("within" is ruling 4's letter, "beyond" the
+ratified extensions):
+
+| Test | Paths (within) | Constants now read from `M1Level` (within) | Beyond |
 |---|---|---|---|
-| `test_stage1` | none | none | no (unchanged) |
-| `test_stage2` | `DUMMY_DESIGN`, `PLAYER_DESIGN` | none | yes |
-| `test_stage2b` | `DUMMY_DESIGN`, `PLAYER_DESIGN` | none (and the design set, above) | yes |
-| `test_stage2c` | `STARTER_DESIGN`, `STRIDER_DESIGN`, `DUMMY_DESIGN` | `PLAYER_DESIGNS` | yes |
-| `test_stage2d` | `STARTER_DESIGN`, `STRIDER_DESIGN`, `DUMMY_DESIGN` | none | yes |
-| `test_stage3` | `STARTER_DESIGN` | none | no: only the bench builds it |
-| `test_stage4` | `STARTER_DESIGN`, `DUMMY_DESIGN`, the gunner type | none | no: only the bench builds them |
-| `test_stage5` | `STARTER_DESIGN`, `STRIDER_DESIGN` | `WAVE_1` | yes |
-| `test_stage6` | `STARTER_DESIGN`, `WARLORD_DESIGN`, `WARLORD_TYPE` | `WAVE_1`, `FINAL_WAVE` (and the sort, above) | yes |
-| `check_physics_engine` | none | none | no (unchanged) |
+| `test_stage1` | none | none | none (unchanged) |
+| `test_stage2` | `DUMMY_DESIGN`, `PLAYER_DESIGN` | none | registration (:25) |
+| `test_stage2b` | `DUMMY_DESIGN`, `PLAYER_DESIGN` | none | registration (:29), explicit design (:208) |
+| `test_stage2c` | `STARTER_DESIGN`, `STRIDER_DESIGN`, `DUMMY_DESIGN` | `PLAYER_DESIGNS` | registration (:46) |
+| `test_stage2d` | `STARTER_DESIGN`, `STRIDER_DESIGN`, `DUMMY_DESIGN` | none | registration (:27) |
+| `test_stage3` | `STARTER_DESIGN` | none | none |
+| `test_stage4` | `STARTER_DESIGN`, `DUMMY_DESIGN`, the gunner type | none | none |
+| `test_stage5` | `STARTER_DESIGN`, `STRIDER_DESIGN` | `WAVE_1` | registration (:25) |
+| `test_stage6` | `STARTER_DESIGN`, `WARLORD_DESIGN`, `WARLORD_TYPE` | `WAVE_1`, `FINAL_WAVE` | registration (:24), `String` sort (:136-137) |
+| `check_physics_engine` | none | none | none (unchanged) |
 
-The M2 tests whose paths changed, with the same kinds of change:
+Ruling 4 governs the M1 tests. The M2 tests, this milestone's own, changed in
+the same ways:
 
 | Test | Paths | Constants now read from `M1Level` | Registers the fixtures |
 |---|---|---|---|
@@ -357,8 +392,85 @@ Rendered at 1600 x 900, exit code 0 and no error or warning each:
   `defeat`, `wave`, `dummy`, `pillar`, `joint`, `house`, `collapse`,
   `overview`, `aerial`, and a capture with `--design=3`.
 
-Not run: the autoplay sessions on the M1 bench (long capture sessions; they
-build nothing the scenarios above do not).
+### The autoplay sessions on the M1 bench (fix round 1)
+
+Added in the task's first fix round, since the review found they had not run;
+`autoplay_waves.gd:167` picks `&"cannon"`, now a fixture type, first. Each
+command is rendered at 1600 x 900, with `<scratch>/<folder>` made before the
+run (the sessions save captures there and do not make the folder):
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --autoplay=<scratch>/modules
+> godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --autoplay=<scratch>/vehicles --autoplay-session=vehicles --design=3
+> godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --autoplay=<scratch>/waves --autoplay-session=waves
+```
+
+Each run exits with code 0, prints no error or warning, and saves its
+captures (9, 9 and 10). The key lines of the log, as printed:
+
+```text
+modules (second run on this build):
+[  1.97 s] approach done at 10.9 m from the dummy
+[  2.64 s] shooting armor at (0, 4, 0) until working: done after 0.3 s and 4 player shots, 31 of 32 cubes left
+[  5.54 s] shooting frame at (-2, 2, 0) until destroyed: done after 2.5 s and 24 player shots, 0 of 24 cubes left
+[  7.19 s] shooting cannon at (0, 2, -2) until destroyed: done after 1.0 s and 10 player shots, 0 of 16 cubes left
+[ 16.56 s] 5 s circling to its side: 10 dummy shots, player at -165 degrees from its front
+[ 19.61 s] dummy destroyed
+[ 22.84 s] new dummy: true | dummy 10 modules, 4 weapons
+[ 23.74 s] after standing in its fire: 0 of 7 modules left | Core destroyed - press R to restart
+[  0.45 s] after restart: player complete, dummy present | Starter | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 7 intact, 0 working, 0 damaged | dummy 10 modules, 4 weapons
+[  0.63 s] autoplay finished
+vehicles:
+[  2.91 s] 1.5 s of W with the camera turned away: moved 8.5 m, 100% of it along the hull, at 7.0 m/s
+[  7.59 s] dummy destroyed
+[ 11.03 s] 8 s of fire at the dummy: 5 heavy shells | dummy 10 modules, 4 weapons
+[  2.50 s] 2 s walking right, aiming at the dummy: legs -93 degrees from the view, torso +88 from the legs
+[  0.46 s] after pressing 1: Starter | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 7 intact, 0 working, 0 damaged
+[  0.60 s] autoplay finished
+waves:
+[ 58.97 s] wave 1 cleared after 58 s: Starter | Core 80/80 | Weapons 2 | Mobility 100% | Modules: 6 intact, 1 working, 0 damaged | enemies: none
+[ 59.14 s] salvage on the floor: 7 pieces | 2 cannon, 2 frame, 1 head, 2 strider_leg, 1 torso, 1 waist | scrap 0
+[ 85.97 s] workshop: 7 modules on the robot | 1 armor, 2 cannon, 1 engine_deck, 3 frame, 1 glacis, 1 head, 1 heavy_cannon, 1 hull, 2 leg, 2 strider_leg, 1 torso, 2 track, 1 turret, 1 turret_ring, 1 waist | scrap 5
+[ 86.87 s] left click: Mounted Cannon L1
+[ 87.67 s] the cannon collected in wave 1 fired in wave 2
+[102.25 s] wave 2 won after 15 s: Starter | Core 80/80 | Weapons 3 | Mobility 100% | Modules: 5 intact, 2 working, 1 damaged | enemies: Gunner 5 modules at 18 m
+[102.26 s] autoplay finished
+```
+
+- **The cannon at `autoplay_waves.gd:167`** is found on the bench: the
+  bench registered the fixture types, the gunners' salvage brought cannons,
+  and the session mounted one that fired in wave 2. The capture
+  `08-workshop-mounted.png` shows the starter with a third cannon and an
+  inventory of the fixture and siege tank types. Nothing in the session
+  needed a change.
+- **The modules session against `5deaf1d`.** It ran twice on a copy of
+  `5deaf1d` and twice on this build, in turn:
+
+  | Run | Dummy destroyed | Shots at its core | New dummy | Starter destroyed |
+  |---|---|---|---|---|
+  | `5deaf1d`, 1 | 20.54 s | 38 | true | 28.96 s, standing in its fire |
+  | `5deaf1d`, 2 | 22.34 s | 54 | true | 30.77 s, standing in its fire |
+  | this build, 1 | 20.70 s | 38 | true | 29.10 s, standing in its fire |
+  | this build, 2 | 19.61 s | 28 | true | 23.73 s, standing in its fire |
+
+  The steps before match to the shot (4, 24 and 10 player shots), and the
+  vehicles session matches its stage 3 lines (8.5 m at 7.0 m/s, 5 heavy
+  shells).
+- **A first attempt** of the three sessions ran without the capture folders:
+  every capture failed (`ERROR: Can't save PNG at path ...`, `capture ...:
+  error 7`), and the modules session went another way from 19 s, the
+  starter's core destroyed before the dummy's (`shooting core at (0, 2, 0)
+  until destroyed: NOT REACHED after 15.0 s and 28 player shots`, `new
+  dummy: false`). The vehicles and waves sessions finished; the waves
+  session cleared wave 1 after 23 s and again mounted a collected cannon
+  that fired in wave 2. With the folders made, both modules runs on this
+  build went as at `5deaf1d`. A capture
+  that fails returns at once, which shifts the session's timing; the
+  sessions also read the real mouse (`evidence/stage-7.md`).
+- **The waves session in the district** (`--autoplay-session=waves`, no
+  scene named) ran in that first attempt: exit 0, the vehicle lost wave 1
+  after 19 s to three siege tanks (`wave 1 lost after 19 s`), before any
+  workshop; no error but the failed captures.
 
 Seen in three of those captures (in `<scratch>`, not kept):
 
