@@ -3,9 +3,11 @@
 Date: 2026-12-27. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
 NVIDIA GeForce RTX 4070. Blender 5.3.1 (hash 6dba84d904e6), Eevee for the
 renders; Godot 4.8 stable for the import. Source revision: `450a421` plus the
-changes of this task, then `976c51f` plus the pre-review correction (its own
-section, below); the commit that makes the correction is the code the results
-below describe.
+changes of this task, then the pre-review correction (`057a65b`) and fix round
+1, each in its own section below. The commit that makes fix round 1 is the
+code the results below describe. Step 2's outputs and Step 4's renders are
+from that round's run. Step 3 shows the first import; the round's own import
+is in its section.
 
 Commands run from `projects/scrap-arena/game/`, with `blender` standing for
 Blender 5.3's `blender.exe`, `godot` for
@@ -147,7 +149,7 @@ lost. The cage's roof plate carries the top weapon port instead.
 
 | type | id | centre | axis | radius | half length | covers |
 |---|---|---|---|---|---|---|
-| `r03_wheel` | `spin_travel` | (-0.85, 0.5, -1.5) | x | 0.66 | 0.272 | the tyre's spin and ±0.15 m of travel, copied to all four placements |
+| `r03_wheel` | `spin_travel` | (-0.8095, 0.5, -1.5) | x | 0.66 | 0.3125 | the tyre's spin and ±0.15 m of travel, and the carrier on the wheel's inner side: x -1.122..-0.497, copied to all four placements |
 | `r03_chassis` | `steer_front_left` | (-0.75, 0.5, -1.5) | y | 0.621 | 0.67 | the front left tyre's farthest corner from the steering axis at any angle, over y -0.17..1.17 |
 | `r03_chassis` | `steer_front_right` | (0.75, 0.5, -1.5) | y | 0.621 | 0.67 | the same on the right |
 
@@ -162,7 +164,9 @@ enter them.
   0.015 m. It is on `r03_chassis`, so the rear wheels have none, and each
   front wheel has two volumes (ruling R3). The nose stays within |x| 0.3 and
   the pods start at z -0.84, clear of the tyre at full lock (it reaches x
-  -0.354 at hub height and z -0.895 behind the hub).
+  -0.354 at hub height and z -0.895 behind the hub). The wheel's carrier
+  swings in with it; fix round 1's check finds every vertex of the moving
+  wheel inside these volumes at every pose.
 - **No volume for a weapon on the top port.** Besides the mount, nothing of
   the base rises above 1.87 m (the deck's rail tops out at 1.861, the roof
   plate's ribs at 1.852, measured on the parts), so a barrel over the mount
@@ -196,16 +200,16 @@ r03_wheel: 4 cubes, placements: 4
 r03_cage: 20 cubes, placements: 1
 r03_engine: 20 cubes, placements: 1
 r03_chassis: 28 cubes, placements: 1
-r03_wheel: 4 pieces for 4 cubes, 8032 triangles, 0 triangles dropped
+r03_wheel: 4 pieces for 4 cubes, 8282 triangles, 0 triangles dropped
 r03_cage: 20 pieces for 20 cubes, 6990 triangles, 0 triangles dropped
-r03_engine: 20 pieces for 20 cubes, 21520 triangles, 0 triangles dropped
-r03_chassis: 28 pieces for 28 cubes, 16776 triangles, 0 triangles dropped
+r03_engine: 20 pieces for 20 cubes, 21902 triangles, 0 triangles dropped
+r03_chassis: 28 pieces for 28 cubes, 18950 triangles, 0 triangles dropped
 wrote ...\projects\scrap-arena\art\r03\r03_layout.json
 saved ...\projects\scrap-arena\art\r03\r03.blend
-r03_wheel: {'cubes': 4, 'pieces': 4, 'triangles': 8032, 'dropped_triangles': 0}
+r03_wheel: {'cubes': 4, 'pieces': 4, 'triangles': 8282, 'dropped_triangles': 0}
 r03_cage: {'cubes': 20, 'pieces': 20, 'triangles': 6990, 'dropped_triangles': 0}
-r03_engine: {'cubes': 20, 'pieces': 20, 'triangles': 21520, 'dropped_triangles': 0}
-r03_chassis: {'cubes': 28, 'pieces': 28, 'triangles': 16776, 'dropped_triangles': 0}
+r03_engine: {'cubes': 20, 'pieces': 20, 'triangles': 21902, 'dropped_triangles': 0}
+r03_chassis: {'cubes': 28, 'pieces': 28, 'triangles': 18950, 'dropped_triangles': 0}
 ```
 
 Exit code 0 (Blender's glTF `INFO` lines left out). No anchor was left out
@@ -225,10 +229,10 @@ PASS r03_chassis: r03_chassis.glb has one piece per cube (cubes: 28)
 PASS cubes: no cube belongs to two types (cubes placed: 84)
 PASS cubes: the core cells are free (core cells: 8)
 PASS core: placed at (-1, 1, -1) facing (0, 0, -1), on the core cells
-PASS r03_wheel: 0 of the 8032 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_wheel: 0 of the 8282 triangles cut are dropped (0.00%, limit 1%)
 PASS r03_cage: 0 of the 6990 triangles cut are dropped (0.00%, limit 1%)
-PASS r03_engine: 0 of the 21520 triangles cut are dropped (0.00%, limit 1%)
-PASS r03_chassis: 0 of the 16776 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_engine: 0 of the 21902 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_chassis: 0 of the 18950 triangles cut are dropped (0.00%, limit 1%)
 PASS port r03_cage/top: 0.000 m from a solid surface of r03_cage (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
 PASS port r03_engine/rear: 0.000 m from a solid surface of r03_engine (limit 0.02), n (0, 0, 1) on an axis, u (0, 1, 0) perpendicular
 PASS port r03_chassis/front: 0.000 m from a solid surface of r03_chassis (limit 0.02), n (0, 0, -1) on an axis, u (0, 1, 0) perpendicular
@@ -239,7 +243,7 @@ PASS r03_cage: no anchors to measure
 PASS r03_engine: 8 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
 PASS r03_chassis: 10 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
 PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 6)
-PASS triangles: the base is drawn with 77414 triangles (budget 120000)
+PASS triangles: the base is drawn with 80970 triangles (budget 120000)
 verify r03: PASS
 ```
 
@@ -302,11 +306,14 @@ over the tyre at full bump over the hub, and the rear fender's inner wall
 
 ## Step 3: the Godot import
 
-Another agent was running a Godot script in the same project (a headless
-`-s` probe, started again every couple of minutes), so I waited for a moment
-with no Godot process on this project and ran the import then; a Godot run in
-a separate worktree (`.claude/worktrees/scrap-arena-debug-hangar`) has its own
-import cache and was left running.
+The first import ran while another agent was running a Godot script in the
+same project (a headless `-s` probe, started again every couple of minutes).
+I waited for a moment with no Godot process on this project and ran the
+import then. A Godot run in a separate worktree
+(`.claude/worktrees/scrap-arena-debug-hangar`) has its own import cache and
+was left running. The output below is from that first import. Fix round 1's
+import (its section, below) re-imported the three changed glbs and was as
+clean.
 
 ```text
 > godot --headless --path . --editor --quit
@@ -494,6 +501,171 @@ seat. The results of the run after the change:
   then stripped the text chunks. The front, side, top and three-quarter views
   are byte-identical to the committed ones. The overlay changed: the wide red
   ring over the cage and the deck is gone (Step 4 describes the new one).
+
+## Fix round 1: the suspension under the game's wheel motion
+
+The task review found that the suspension came apart when the game moved the
+wheels. `WheelMotion` (`game/scripts/robots/wheel_motion.gd`) moves each
+wheel's whole model: it rolls it about the hub axis, steers it (front wheels)
+about the vertical axis through its footprint centre, x ±0.75, and lifts or
+drops it by up to 0.15 m. The wishbones, tie rods, rear links and drive
+shafts stay on the chassis and the engine. With the old narrow upright the
+review measured gaps up to 0.211 m. The left tie rod entered the tyre at full
+lock, and the right front tie rod ended in empty air even at rest: the right
+wheels are turned copies, so their steering arm landed behind the hub. The
+rear wheels carried steering arms with no tie rod, and the rear drive shafts
+ended 0.042 m short.
+
+**The change** (`build_r03.py`), after the vehicle's carrier disc:
+
+- **The wheel:** the upright, its ball joints, the steering arm and the
+  caliper are gone. All of them stood off the hub axis, so the game would
+  have spun them with the wheel. The wheel now carries a round carrier, a
+  drum turned about the hub axis from x -0.502 (just inside the wheel's
+  cubes) to -0.60, with radius 0.25, a face chamfered to 0.22 and a groove.
+  The spindle closes its centre. Nothing on the wheel suggests steering, so
+  the turned right wheels and the rear wheels look right.
+- **The linkage:** every link ends at |x| 0.495 in a ball joint's housing, a
+  short cylinder along x (`link()`). The tube stops inside the housing, so
+  no part crosses into the wheel's cubes. The wishbones' joints sit 0.07 m
+  above and below the hub's height on its line. The rear links' sit 0.08 m
+  above and below, round the drive shaft's boot. The tie rods' joints sit at
+  hub height, 0.09 m ahead. The drive shafts end at 0.495 on the hub axis.
+  The constants are `LINK_END`, `CARRIER_FACE`, `CARRIER_RADIUS`,
+  `LINK_SPREAD`, `REAR_LINK_SPREAD` and `TIE_ROD_DZ`.
+- **The front coil-overs:** with the old foot, at x 0.44, the carrier's sweep
+  at full lock cut the spring even with the wheel level. Each coil-over now
+  stands on a cross bar of the lower arm at x 0.36, on the hub's line. It
+  passes between the upper arm's tubes to the tower, which moved to the same
+  line. The rear coil-overs stand on the new lower links.
+- **The keep-clear volume:** the wheel's `spin_travel` now reaches in to the
+  carrier's face (x -0.497), so it covers the rear carriers too. The front
+  ones are inside the steering volumes. The volume changed in the layout and
+  nothing else did: ports, anchors and hangers are the same (a layout diff
+  against `057a65b`).
+
+**The check**, `<scratch>/linkage_motion.py`, reads the saved .blend and
+layout and moves the wheel's parts as `WheelMotion` does. It takes each of
+the four placements, the right ones turned copies, through steer {-34°, 0,
++34°} (front only; the rear wheels do not steer) and rise {-0.15, 0, +0.15}
+m. For each pose it measures four things:
+
+- **Linkage ends:** the gap from each fixed linkage end to the moving wheel's
+  parts. An end is the centre of the outermost cap of each linkage island
+  near a wheel. It counts as 0 inside a closed moving part, and otherwise as
+  the distance to the nearest one. A tube end hidden inside its own housing
+  is left out.
+- **The tyre:** whether a fixed linkage part enters the moving tyre and
+  tread (surface overlap or vertices inside), and their least distance.
+- **Crossings:** every fixed chassis or engine part whose surface crosses a
+  moving wheel part's surface.
+- **Coverage:** every moving wheel vertex outside the base's keep-clear
+  volumes.
+
+The check approximates the centre of mass, which decides which wheels steer,
+with equal cube masses: R03 has no `.tres` yet. Its front wheels steer either
+way.
+
+On the model of `057a65b` the check failed, as the review found:
+
+```text
+linkage ends checked: 18; worst gap 0.158 m at ('front right', 0.0, 0.0, 'tie_rods', (0.498, 0.525, -1.7)) (limit 0.03)
+fixed linkage entering the tyre: [('front left', -34.0, -0.15, 'tie_rods'), ('front left', -34.0, 0.0, 'tie_rods'), ('front left', -34.0, 0.15, 'tie_rods'), ('front right', 34.0, -0.15, 'tie_rods'), ('front right', 34.0, 0.0, 'tie_rods'), ('front right', 34.0, 0.15, 'tie_rods')]
+least distance between fixed linkage and the tyre: 0.005 m at ('front left', -34.0, 0.0, 'tie_rods')
+fixed parts crossing moving wheel parts (fixed part x wheel part: poses):
+  front_arms x ball_joints: 2 poses, e.g. ['front left -34/+0.15', 'front right -34/+0.15']
+  front_dampers x ball_joints: 1 poses, e.g. ['front right -34/-0.15']
+  front_dampers x steering_arm: 1 poses, e.g. ['front right -34/-0.15']
+  front_springs x ball_joints: 1 poses, e.g. ['front right -34/+0.15']
+  front_springs x steering_arm: 1 poses, e.g. ['front right -34/+0.00']
+  tie_rods x tyre: 6 poses, e.g. ['front left -34/-0.15', 'front left -34/+0.00', 'front left -34/+0.15']
+linkage motion: FAIL
+```
+
+(That run had no coverage test yet. I added it after the first fix and tested
+it on a copy of the layout with the old hub-centred `spin_travel`, half
+length 0.272. It failed with 1224 vertices outside, all on the rear
+carriers, e.g. `('rear left', 0.0, -0.15, 'carrier', (-0.502, 0.38, 1.0))`.)
+
+On the fixed model, the raw output (each end listed as `part@(y, dz from the
+hub)` and its gap in metres):
+
+```text
+> blender -b --factory-startup -P <scratch>/linkage_motion.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend
+00:00.813  blend            | Read blend: "D:\Repositories\badsworm-workspace\projects\scrap-arena\art\r03\r03.blend"
+end gaps (m), per wheel and pose:
+  front left steer -34 rise -0.15: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,+0.00) 0.012 tie_rods@(0.50,-0.09) 0.015
+  front left steer -34 rise +0.00: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,+0.00) 0.000 tie_rods@(0.50,-0.09) 0.000
+  front left steer -34 rise +0.15: front_arms@(0.43,+0.00) 0.012 front_arms@(0.57,+0.00) 0.000 tie_rods@(0.50,-0.09) 0.015
+  front left steer +0 rise -0.15: front_arms@(0.43,+0.00) 0.007 front_arms@(0.57,+0.00) 0.007 tie_rods@(0.50,-0.09) 0.007
+  front left steer +0 rise +0.00: front_arms@(0.43,+0.00) 0.007 front_arms@(0.57,+0.00) 0.007 tie_rods@(0.50,-0.09) 0.007
+  front left steer +0 rise +0.15: front_arms@(0.43,+0.00) 0.007 front_arms@(0.57,+0.00) 0.007 tie_rods@(0.50,-0.09) 0.007
+  front left steer +34 rise -0.15: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,+0.00) 0.012 tie_rods@(0.50,-0.09) 0.014
+  front left steer +34 rise +0.00: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,+0.00) 0.000 tie_rods@(0.50,-0.09) 0.014
+  front left steer +34 rise +0.15: front_arms@(0.43,+0.00) 0.012 front_arms@(0.57,+0.00) 0.000 tie_rods@(0.50,-0.09) 0.014
+  rear left steer +0 rise -0.15: drive_shafts@(0.50,+0.00) 0.007 shaft_boots@(0.50,+0.00) 0.007 rear_links@(0.42,+0.00) 0.007 rear_links@(0.58,+0.00) 0.012
+  rear left steer +0 rise +0.00: drive_shafts@(0.50,+0.00) 0.011 shaft_boots@(0.50,+0.00) 0.011 rear_links@(0.42,+0.00) 0.007 rear_links@(0.58,+0.00) 0.007
+  rear left steer +0 rise +0.15: drive_shafts@(0.50,+0.00) 0.007 shaft_boots@(0.50,+0.00) 0.007 rear_links@(0.42,+0.00) 0.012 rear_links@(0.58,+0.00) 0.007
+  front right steer -34 rise -0.15: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,-0.00) 0.012 tie_rods@(0.50,-0.09) 0.014
+  front right steer -34 rise +0.00: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,-0.00) 0.000 tie_rods@(0.50,-0.09) 0.014
+  front right steer -34 rise +0.15: front_arms@(0.43,+0.00) 0.012 front_arms@(0.57,-0.00) 0.000 tie_rods@(0.50,-0.09) 0.014
+  front right steer +0 rise -0.15: front_arms@(0.43,+0.00) 0.007 front_arms@(0.57,-0.00) 0.007 tie_rods@(0.50,-0.09) 0.007
+  front right steer +0 rise +0.00: front_arms@(0.43,+0.00) 0.007 front_arms@(0.57,-0.00) 0.007 tie_rods@(0.50,-0.09) 0.007
+  front right steer +0 rise +0.15: front_arms@(0.43,+0.00) 0.007 front_arms@(0.57,-0.00) 0.007 tie_rods@(0.50,-0.09) 0.007
+  front right steer +34 rise -0.15: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,-0.00) 0.012 tie_rods@(0.50,-0.09) 0.015
+  front right steer +34 rise +0.00: front_arms@(0.43,+0.00) 0.000 front_arms@(0.57,-0.00) 0.000 tie_rods@(0.50,-0.09) 0.000
+  front right steer +34 rise +0.15: front_arms@(0.43,+0.00) 0.012 front_arms@(0.57,-0.00) 0.000 tie_rods@(0.50,-0.09) 0.015
+  rear right steer +0 rise -0.15: drive_shafts@(0.50,+0.00) 0.007 shaft_boots@(0.50,+0.00) 0.007 rear_links@(0.58,-0.00) 0.012 rear_links@(0.42,+0.00) 0.007
+  rear right steer +0 rise +0.00: drive_shafts@(0.50,+0.00) 0.011 shaft_boots@(0.50,+0.00) 0.011 rear_links@(0.58,-0.00) 0.007 rear_links@(0.42,+0.00) 0.007
+  rear right steer +0 rise +0.15: drive_shafts@(0.50,+0.00) 0.007 shaft_boots@(0.50,+0.00) 0.007 rear_links@(0.58,-0.00) 0.007 rear_links@(0.42,+0.00) 0.012
+linkage ends checked: 14 (tube ends hidden in a housing, left out: 14); worst gap 0.015 m at ('front left', -34.0, -0.15, 'tie_rods', (-0.495, 0.5, -1.59)) (limit 0.03)
+fixed linkage entering the tyre: none
+least distance between fixed linkage and the tyre: 0.040 m at ('front left', -34.0, -0.15, 'tie_rods')
+fixed parts crossing moving wheel parts (fixed part x wheel part: poses):
+  front_arms x carrier: 12 poses, e.g. ['front left -34/-0.15', 'front left -34/+0.00', 'front left -34/+0.15']
+  tie_rods x carrier: 6 poses, e.g. ['front left -34/-0.15', 'front left -34/+0.00', 'front left -34/+0.15']
+moving wheel vertices outside the keep-clear volumes: 0
+linkage motion: PASS
+```
+
+Exit code 0. The results:
+
+- **Linkage ends:** the worst gap is 0.015 m, under the 0.03 m limit. It is
+  at a tie rod's joint at full lock with the wheel fully up or down: the
+  front left at -34°, the front right at +34°. At rest every end is 0.007 m
+  from the carrier's face. The rear shaft and boot are 0.011 m from it.
+- **The tyre:** no fixed linkage part enters it. The least clearance is
+  0.040 m, at the front left tie rod at -34° and -0.15 m.
+- **Crossings:** only the front arms' joints and the tie rods' joints enter
+  the carrier, when the wheel is steered. That is the joint meeting it. No
+  damper, spring, bracket or body part crosses a moving part.
+- **Coverage:** no moving wheel vertex is outside the keep-clear volumes.
+
+The covering checks, run on this round's build:
+
+- **Build:** exit 0, with the output in Step 2. No triangle is dropped, and
+  each type has one piece per cube. A first try dropped 280 chassis and 104
+  engine triangles: the slanted tubes' end caps crossed |x| 0.5 into the
+  wheels' cubes. The housings fixed that.
+- **`verify_base`:** `verify r03: PASS`, with the output in Step 2 and 6
+  volumes placed.
+- **`<scratch>/check_r03.py`:** exit 0, 18 `PASS` lines and no `FAIL`. They
+  are identical to the run above, and the size and anchors are unchanged.
+- **Fender:** `<scratch>/tyre_clearance.py` still gives 0.06 m. The fenders
+  did not change.
+- **Godot import:** no Godot or Blender process was running. Exit 0, with a
+  61-line log and no line with `error` or `warning`. It re-imported
+  `r03_chassis.glb`, `r03_engine.glb` and `r03_wheel.glb`. The `.import`
+  files did not change, and their `[params]` still match
+  `vehicle_cabin.glb.import`.
+- **Renders:** I rendered the five again with the absolute path and stripped
+  the text chunks. The suspension sits behind the wheels and the nose, so
+  the views look as before. The overlay's wheel cylinders reach a little
+  further in.
+- **Close-ups:** uncut, in Blender, of the front left suspension, level and
+  at full lock (in `<scratch>`, not committed). The arms run into their
+  joints on the carrier's face, and the coil-over passes between the upper
+  arm's tubes.
 
 ## Open after this task
 

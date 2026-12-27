@@ -80,6 +80,24 @@ TYRE_HALF = 0.242
 STEER_PIVOT_X = 0.75
 MAX_STEER = 34.0
 TRAVEL = 0.15
+# The game moves each wheel's whole model (WheelMotion): it spins it about the
+# hub axis, steers it about the vertical axis through the footprint centre and
+# lifts or drops it by TRAVEL, while the suspension stays on the chassis and the
+# engine. So everything on the wheel is round about the hub axis: the linkage
+# (wishbones, tie rods, rear links, drive shafts) ends at |x| LINK_END, in the
+# body's cubes, on the inner face of a round carrier on the wheel, which starts
+# at |x| CARRIER_FACE, in the wheel's cubes (they start at |x| 0.5). The
+# wishbones' ends sit LINK_SPREAD above and below the hub's height (the rear
+# links' REAR_LINK_SPREAD, round the drive shaft's boot) and the tie rods'
+# TIE_ROD_DZ ahead of it, so they stay in the carrier, or within 0.03 m of it,
+# at any steer and travel. The carrier is small enough for its sweep at full
+# lock to miss the front coil-overs.
+LINK_END = 0.495
+CARRIER_FACE = 0.502
+CARRIER_RADIUS = 0.25
+LINK_SPREAD = 0.07
+REAR_LINK_SPREAD = 0.08
+TIE_ROD_DZ = -0.09
 # The cells of the front left wheel's origin, and of the rear left one's.
 FRONT_LEFT_CELL = (-2, 0, -4)
 REAR_LEFT_CELL = (-2, 0, 1)
@@ -225,6 +243,18 @@ def number(bm, text, origin, along, up, out, width, height, depth=0.005, gap=0.0
     return bm
 
 
+def link(bm, start, side, y, z, radius, housing=None):
+    """A suspension link from `start` to a ball joint on the wheel's carrier:
+    the tube stops inside the joint's housing, a short cylinder along x whose
+    outer face is at |x| LINK_END, so no part of it crosses into the wheel's
+    cubes. The housing is drawn when its radius is given; an A-arm's two tubes
+    share one."""
+    bm_tube(bm, start, (side * (LINK_END - 0.025), y, z), radius)
+    if housing:
+        bm_cylinder((side * (LINK_END - 0.0275), y, z), "x", housing, 0.055, segments=12, bm=bm)
+    return bm
+
+
 def bolt_heads(bm, points, axis, radius=0.014, length=0.014):
     for p in points:
         bm_cylinder(p, axis, radius, length, segments=6, bm=bm)
@@ -236,8 +266,9 @@ def bolt_heads(bm, points, axis, radius=0.014, length=0.014):
 def build_wheel(s):
     """The front left wheel: a balloon tyre with big blocks, a dished rim with a
     beadlock ring, a hub with a dark cap, and on its inner side a brake disc, a
-    spindle and the upright the suspension arms reach. The arms end at x = -0.5,
-    the edge of the wheel's cubes, where the upright's ball joints meet them."""
+    spindle and the round carrier the suspension's linkage ends on (see
+    LINK_END). Nothing on it steers or stands off the hub axis, as the game
+    spins the whole wheel."""
     cx, cy, cz = HUB
     out = -1.0  # The left wheel's outer face looks towards -x.
 
@@ -298,20 +329,19 @@ def build_wheel(s):
     s.part(WHEEL, "cap", bm_cylinder(at(0.2, 0, 0), "x", 0.04, 0.03, segments=12), "track")
     s.part(WHEEL, "cap_nut", bm_cylinder(at(0.218, 0, 0), "x", 0.02, 0.012, segments=6), "steel")
     s.part(WHEEL, "valve", bm_cylinder(at(0.205, 0.255, math.radians(100)), "x", 0.009, 0.025, segments=6), "steel")
-    # The inner side: a brake disc and its caliper, the spindle, the upright
-    # with its ball joints and its steering arm.
+    # The inner side: a brake disc, the spindle, and the carrier: a drum from
+    # the wheel's cubes' inner edge to just inside the tyre, chamfered at its
+    # face, with a groove round it. The spindle closes the drum's centre.
     s.part(WHEEL, "brake_disc", bm_cylinder(at(-0.1, 0, 0), "x", 0.2, 0.018, segments=20), "steel")
-    s.part(WHEEL, "caliper", box(bmesh.new(), (cx + 0.06, cy - 0.07, cz + 0.16), (cx + 0.14, cy + 0.07, cz + 0.23)),
-           "track", bevel=0.01)
-    s.part(WHEEL, "spindle", bm_cylinder(at(-0.17, 0, 0), "x", 0.045, 0.2, segments=12), "steel")
-    s.part(WHEEL, "upright", box(bmesh.new(), (-0.598, 0.27, cz - 0.048), (-0.532, 0.75, cz + 0.048)), "track",
-           bevel=0.01)
-    joints = bmesh.new()
-    for y in (0.30, 0.72):
-        bm_cylinder((-0.527, y, cz), "y", 0.024, 0.06, segments=10, bm=joints)
-    bm_cylinder((-0.522, 0.525, cz - 0.2), "y", 0.018, 0.05, segments=10, bm=joints)
-    s.part(WHEEL, "ball_joints", joints, "steel")
-    s.part(WHEEL, "steering_arm", box(bmesh.new(), (-0.57, 0.5, cz - 0.22), (-0.535, 0.55, cz - 0.04)), "track")
+    face = -(abs(cx) - CARRIER_FACE)
+    r = CARRIER_RADIUS
+    drum = [(0.03, face), (r - 0.03, face), (r, face + 0.028), (r, face + 0.06), (r - 0.018, face + 0.064),
+            (r - 0.018, face + 0.072), (r, face + 0.076), (r, face + 0.084), (r - 0.06, face + 0.098),
+            (0.03, face + 0.098)]
+    s.part(WHEEL, "carrier", bm_lathe(bmesh.new(), HUB, drum, 32, out, smooth=False), "track")
+    spindle_end = face + 0.004
+    s.part(WHEEL, "spindle", bm_cylinder(at((spindle_end - 0.07) / 2, 0, 0), "x", 0.045, abs(spindle_end) - 0.07,
+                                         segments=12), "steel")
     s.proxy(WHEEL, bm_cylinder((-0.75, cy, cz), "x", WHEEL_RADIUS, CELL, segments=48))
 
 
@@ -399,24 +429,31 @@ def build_front_bumper(s):
 
 def build_front_suspension(s):
     """Double wishbones and an orange coil-over for each front wheel, from the
-    nose to the wheel's upright, a shock tower on the hood's edge, and the tie
-    rods to the steering arms."""
+    nose to the wheel's carrier, a shock tower on the hood's edge, and the tie
+    rods from the rack in the nose to the carrier, ahead of the hub."""
     arms, brackets, rods = bmesh.new(), bmesh.new(), bmesh.new()
     damper_parts = (bmesh.new(), bmesh.new(), bmesh.new())
     z = HUB[2]
     for side in SIDES:
         def p(x, y, dz=0.0):
             return (side * x, y, z + dz)
-        # The arms' ends stop short of x = 0.5, where the wheel's cubes start.
+        # The arms meet in ball joints on the carrier's face, on the hub's line.
+        lower_y, upper_y = HUB[1] - LINK_SPREAD, HUB[1] + LINK_SPREAD
         for dz in (-0.2, 0.2):
-            bm_tube(arms, p(0.27, 0.38, dz), p(0.485, 0.30), 0.02)
-            bm_tube(arms, p(0.29, 0.70, dz * 0.8), p(0.485, 0.72), 0.018)
+            link(arms, p(0.27, 0.38, dz), side, lower_y, z, 0.02, 0.028 if dz < 0 else None)
+            link(arms, p(0.29, 0.70, dz * 0.8), side, upper_y, z, 0.018, 0.026 if dz < 0 else None)
             box(brackets, p(0.23, 0.34, dz - 0.035), p(0.29, 0.42, dz + 0.035))
             box(brackets, p(0.27, 0.66, dz * 0.8 - 0.03), p(0.31, 0.74, dz * 0.8 + 0.03))
-        coil_over(damper_parts, p(0.44, 0.35, 0.08), p(0.33, 1.1, 0.08))
-        box(brackets, p(0.22, 0.86, 0.02), p(0.36, 1.13, 0.14))
-        bm_tube(rods, p(0.27, 0.525, -0.2), p(0.498, 0.525, -0.2), 0.014)
-        bm_cylinder(p(0.29, 0.525, -0.2), "x", 0.03, 0.05, segments=10, bm=rods)
+        # The coil-over stands on a cross bar of the lower arm, on the hub's
+        # line, and passes between the upper arm's tubes to the tower: there it
+        # stays out of the carrier's sweep at full lock.
+        t = (0.36 - 0.27) / (LINK_END - 0.025 - 0.27)
+        bar_y = 0.38 + (lower_y - 0.38) * t
+        bm_tube(arms, p(0.36, bar_y, -0.2 * (1 - t)), p(0.36, bar_y, 0.2 * (1 - t)), 0.016)
+        coil_over(damper_parts, p(0.36, bar_y + 0.016, 0.0), p(0.33, 1.1, 0.0), spring_radius=0.04)
+        box(brackets, p(0.22, 0.86, -0.06), p(0.36, 1.13, 0.06))
+        link(rods, p(0.27, HUB[1], -0.2), side, HUB[1], z + TIE_ROD_DZ, 0.014, 0.02)
+        bm_cylinder(p(0.29, HUB[1], -0.2), "x", 0.03, 0.05, segments=10, bm=rods)
     s.part(CHASSIS, "front_arms", arms, "steel", solid=False)
     s.part(CHASSIS, "front_suspension_brackets", brackets, "steel")
     s.part(CHASSIS, "tie_rods", rods, "steel", solid=False)
@@ -696,7 +733,7 @@ def build_rear_frame(s):
 
 def build_drivetrain(s):
     """The transaxle on the rear axle's line, its bell housing, and drive
-    shafts with rubber boots out to the wheels' uprights."""
+    shafts with rubber boots out to the wheels' carriers."""
     housing = bmesh.new()
     bm_cylinder((0.0, 0.55, 1.0), "x", 0.13, 0.4, segments=16, bm=housing)
     bm_cylinder((0.0, 0.55, 0.72), "z", 0.07, 0.3, segments=14, bm=housing, radius_end=0.11)
@@ -708,13 +745,14 @@ def build_drivetrain(s):
     s.part(ENGINE, "transaxle_mounts", mounts, "track")
     shafts, boots = bmesh.new(), bmesh.new()
     for side in SIDES:
-        bm_tube(shafts, (side * 0.2, 0.55, 1.0), (side * 0.49, 0.5, 1.0), 0.022)
+        bm_tube(shafts, (side * 0.2, 0.55, 1.0), (side * LINK_END, HUB[1], 1.0), 0.022)
         inner = sorted((side * 0.2, side * 0.27))
-        outer = sorted((side * 0.43, side * 0.495))
+        outer = sorted((side * 0.43, side * LINK_END))
         bm_cylinder(((inner[0] + inner[1]) / 2, 0.548, 1.0), "x", 0.045 if side > 0 else 0.03, 0.07, segments=12,
                     bm=boots, radius_end=0.03 if side > 0 else 0.045)
-        bm_cylinder(((outer[0] + outer[1]) / 2, 0.505, 1.0), "x", 0.03 if side > 0 else 0.045, 0.065, segments=12,
-                    bm=boots, radius_end=0.045 if side > 0 else 0.03)
+        # The outer boot fits between the rear links' ball joints.
+        bm_cylinder(((outer[0] + outer[1]) / 2, 0.503, 1.0), "x", 0.028 if side > 0 else 0.035, 0.065, segments=12,
+                    bm=boots, radius_end=0.035 if side > 0 else 0.028)
     s.part(ENGINE, "drive_shafts", shafts, "steel", solid=False)
     s.part(ENGINE, "shaft_boots", boots, "rubber", solid=False)
 
@@ -789,14 +827,15 @@ def build_exhaust(s):
 
 def build_rear_suspension(s):
     """A lower and an upper link for each rear wheel from the frame to the
-    wheel's upright, and a coil-over to a tab on the front post."""
+    wheel's carrier, and a coil-over from the lower link to a tab on the front
+    post."""
     links, tabs = bmesh.new(), bmesh.new()
     damper_parts = (bmesh.new(), bmesh.new(), bmesh.new())
     z = HUB[2] + WHEELBASE
     for side in SIDES:
-        bm_tube(links, (side * 0.4, 0.42, 0.62), (side * 0.475, 0.3, z), 0.024)
-        bm_tube(links, (side * 0.42, 0.75, 0.62), (side * 0.475, 0.72, z), 0.02)
-        coil_over(damper_parts, (side * 0.445, 0.34, 0.93), (side * 0.37, 1.36, 0.7), spring_radius=0.042)
+        link(links, (side * 0.4, 0.42, 0.62), side, HUB[1] - REAR_LINK_SPREAD, z, 0.024, 0.028)
+        link(links, (side * 0.42, 0.75, 0.62), side, HUB[1] + REAR_LINK_SPREAD, z, 0.02, 0.026)
+        coil_over(damper_parts, (side * 0.445, 0.44, 0.88), (side * 0.37, 1.36, 0.7), spring_radius=0.042)
         box(tabs, (side * 0.35, 1.33, 0.6), (side * 0.43, 1.4, 0.72))
         box(tabs, (side * 0.37, 0.39, 0.58), (side * 0.43, 0.47, 0.66))
         box(tabs, (side * 0.39, 0.71, 0.58), (side * 0.45, 0.79, 0.66))
@@ -907,8 +946,11 @@ def declare_attachments(s):
                  (0, 1, 0))
         s.hanger(ENGINE, f"rear_{name}", (1 if side > 0 else -2, 2, 2),
                  (side * 1.14, rear_fender_top(rear_z) - 0.04, rear_z), (side, 0, 0), (0, 1, 0))
-    # Each wheel's spin and suspension travel, at every placement.
-    s.keep_clear_cylinder(WHEEL, "spin_travel", HUB, (1, 0, 0), WHEEL_RADIUS + TRAVEL + 0.01, TYRE_HALF + 0.03)
+    # Each wheel's spin and suspension travel, at every placement, from the
+    # tyre's outer face to the carrier's inner face.
+    outer, inner = HUB[0] - (TYRE_HALF + 0.03), -(CARRIER_FACE - 0.005)
+    s.keep_clear_cylinder(WHEEL, "spin_travel", ((outer + inner) / 2, HUB[1], HUB[2]), (1, 0, 0),
+                          WHEEL_RADIUS + TRAVEL + 0.01, (inner - outer) / 2)
     # Each front wheel's steering sweep, about the game's steering axis through
     # the wheel's footprint centre: the farthest corner of the tyre from it,
     # over the tyre's height and travel.

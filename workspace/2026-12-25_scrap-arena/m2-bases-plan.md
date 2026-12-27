@@ -339,7 +339,11 @@ from the engine's solid deck, not the cage, which is not a body type. The
 keep-clear volumes are the wheels' spin and travel and the front wheels'
 steering. In a pre-review correction the turret sweep over the top port was
 removed, per `m2-occupancy-design.md`. No anchor came back, and the glbs did
-not change. The owner has not seen R03.
+not change. In fix round 1 the suspension was made to hold together under
+the game's wheel motion. The wheel now carries a round carrier, with no
+upright or steering arm. Every link ends in a ball joint on it, within
+0.015 m of it at any steer and travel, and nothing enters the tyre (least
+clearance 0.040 m). The owner has not seen R03.
 Evidence: `projects/scrap-arena/evidence/m2-bases-2.md`.
 
 ### Task 3: R07, the six-wheeled flatbed truck
