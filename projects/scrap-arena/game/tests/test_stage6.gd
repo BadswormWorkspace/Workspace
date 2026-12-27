@@ -7,9 +7,9 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage6.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
-const WARLORD_DESIGN := "res://data/robots/warlord.tres"
-const WARLORD_TYPE := "res://data/enemies/warlord.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const WARLORD_DESIGN := "res://tests/fixtures/prototypes/robots/warlord.tres"
+const WARLORD_TYPE := "res://tests/fixtures/prototypes/enemies/warlord.tres"
 
 var _failures := 0
 
@@ -19,6 +19,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	Arena.enemies_enabled = true
 	BonusRules.enabled = true
 	_check_the_warlord_design()
@@ -41,7 +44,7 @@ func _check_the_warlord_design() -> void:
 	var size := warlord.get_bounds().size
 	var larger := true
 	var others := PackedStringArray()
-	for path: String in Arena.WAVE_1:
+	for path: String in M1Level.WAVE_1:
 		var type: EnemyType = load(path)
 		var other := _robot(type.design, Vector3(30.0, 40.0, 60.0))
 		var other_size := other.get_bounds().size
@@ -69,10 +72,10 @@ func _check_the_warlord_design() -> void:
 func _check_the_run_waves() -> void:
 	var leaders := func(wave: Array) -> int:
 		return wave.filter(func(path: String) -> bool: return (load(path) as EnemyType).leader).size()
-	_expect(Arena.run_waves == [Arena.WAVE_1, Arena.FINAL_WAVE], "a run is wave 1, then the final wave")
-	_expect(leaders.call(Arena.WAVE_1) == 0 and leaders.call(Arena.FINAL_WAVE) == 1
-		and Arena.FINAL_WAVE.has(WARLORD_TYPE),
-		"only the final wave has a leader, the Warlord: %s" % [Arena.FINAL_WAVE])
+	_expect(Arena.run_waves == [M1Level.WAVE_1, M1Level.FINAL_WAVE], "a run is wave 1, then the final wave")
+	_expect(leaders.call(M1Level.WAVE_1) == 0 and leaders.call(M1Level.FINAL_WAVE) == 1
+		and M1Level.FINAL_WAVE.has(WARLORD_TYPE),
+		"only the final wave has a leader, the Warlord: %s" % [M1Level.FINAL_WAVE])
 
 
 ## Before, a robot that appeared where the player had just been teleported
@@ -114,7 +117,7 @@ func _check_the_warlord_fires_all_its_weapons_at_its_range() -> void:
 func _check_a_won_run() -> void:
 	var arena := await _arena()
 	current_scene = arena
-	_expect(arena.wave == 1 and arena.wave_types() == Arena.WAVE_1 and arena.leader == null and not arena._leader_label.visible
+	_expect(arena.wave == 1 and arena.wave_types() == M1Level.WAVE_1 and arena.leader == null and not arena._leader_label.visible
 		and arena._message.text == "Wave 1",
 		"the run starts with wave 1, with no leader: %s" % arena._message.text)
 	for enemy in arena.get_enemies():
@@ -130,7 +133,8 @@ func _check_a_won_run() -> void:
 	_press(InputActions.CONTINUE)
 	await _physics_frames(10)
 	var types := arena.get_enemies().map(func(enemy: EnemyRobot) -> StringName: return enemy.enemy_type.id)
-	types.sort()
+	# Sorted as String: StringName ordering is not alphabetical.
+	types.sort_custom(func(a: StringName, b: StringName) -> bool: return String(a) < String(b))
 	var leader := arena.leader
 	_expect(arena.phase == Arena.Phase.FIGHT and arena.wave == 2 and arena.is_final_wave() and types == [&"gunner", &"warlord"]
 		and leader != null and leader.enemy_type.id == &"warlord" and leader.target == arena.player,
@@ -235,7 +239,7 @@ func _jump_to_final_wave(arena: Arena) -> void:
 	arena.jump_to_wave(Arena.run_waves.size())
 	for i in 180:
 		await _physics_frames(1)
-		if arena.leader and arena.get_enemies().size() == Arena.FINAL_WAVE.size():
+		if arena.leader and arena.get_enemies().size() == M1Level.FINAL_WAVE.size():
 			break
 	for enemy in arena.get_enemies():
 		enemy.attacks_enabled = false

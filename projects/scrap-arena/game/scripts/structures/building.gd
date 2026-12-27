@@ -14,9 +14,14 @@ signal piece_broken(piece: BuildingPiece)
 signal pieces_fell(pieces: Array[FallingPiece])
 signal piece_settled(piece: FallingPiece)
 
-const PILLAR := preload("res://data/structures/pillar.tres")
-const FLOOR := preload("res://data/structures/floor.tres")
-const WALL := preload("res://data/structures/wall.tres")
+## The graybox piece types of the arena house, by path. They load when a house
+## is built, not with this script: PieceType's script reaches this one through
+## FallingPiece and BuildingPiece, so a preload here would load a piece type
+## while PieceType itself is still loading, whenever a script that reaches
+## PieceType first (DistrictLevel, M1Level) is the first to load.
+const PILLAR_PATH := "res://data/structures/pillar.tres"
+const FLOOR_PATH := "res://data/structures/floor.tres"
+const WALL_PATH := "res://data/structures/wall.tres"
 
 ## The arena house: bays of BAY metres between pillar centres.
 const BAY := 10.0
@@ -54,11 +59,15 @@ var _next_id := 0
 ## and +z. Pieces are named after their bay, storey and place, such as
 ## Bay0GroundPillarFrontLeft, Bay0Floor, Bay1UpperWallRight. The piece types
 ## are the graybox ones unless given, as the district gives its surfaced ones.
-func build_house(origin: Vector3, pillar_type: PieceType = PILLAR, floor_type: PieceType = FLOOR,
-		wall_type: PieceType = WALL) -> void:
+func build_house(origin: Vector3, pillar_type: PieceType = null, floor_type: PieceType = null,
+		wall_type: PieceType = null) -> void:
 	var half := PILLAR_WIDTH * 0.5
 	var shared := origin.x + BAY
-	var types: Array[PieceType] = [pillar_type, floor_type, wall_type]
+	var types: Array[PieceType] = [
+		pillar_type if pillar_type else load(PILLAR_PATH) as PieceType,
+		floor_type if floor_type else load(FLOOR_PATH) as PieceType,
+		wall_type if wall_type else load(WALL_PATH) as PieceType,
+	]
 	_add_bay(0, origin, Vector2(origin.x - half, origin.x + half), Vector2(shared - half, shared), false, types)
 	_add_bay(1, origin, Vector2(shared, shared + half), Vector2(shared + BAY - half, shared + BAY + half), true, types)
 

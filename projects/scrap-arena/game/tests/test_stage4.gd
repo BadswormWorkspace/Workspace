@@ -7,8 +7,8 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage4.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
-const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
 const TYPES: Array[StringName] = [&"gunner", &"walker", &"siege_tank"]
 ## Longest wait for an enemy's attack, in seconds.
 const ATTACK_LIMIT := 8.0
@@ -184,7 +184,7 @@ func _check_a_lost_weapon_leaves_its_arc() -> void:
 	for enemy in arena.enemies:
 		enemy.free()
 	arena.enemies.clear()
-	var type: EnemyType = load("res://data/enemies/gunner.tres").duplicate()
+	var type: EnemyType = load("res://tests/fixtures/prototypes/enemies/gunner.tres").duplicate()
 	type.design = load(DUMMY_DESIGN)
 	type.strafe_seconds = 0.0
 	var turret := EnemyRobot.new()

@@ -8,14 +8,14 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_m2_stage3c.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
-const STRIDER_DESIGN := "res://data/robots/strider.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const STRIDER_DESIGN := "res://tests/fixtures/prototypes/robots/strider.tres"
 const TANK_DESIGN := "res://data/robots/tank.tres"
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const LEADER_DESIGN := "res://data/robots/tank_leader.tres"
 const SIEGE_TANK := "res://data/enemies/siege_tank.tres"
 const LEADER_TYPE := "res://data/enemies/tank_leader.tres"
-const WARLORD_TYPE := "res://data/enemies/warlord.tres"
+const WARLORD_TYPE := "res://tests/fixtures/prototypes/enemies/warlord.tres"
 const M1_SCENE := "res://scenes/arena.tscn"
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## The fields a leader changes from the siege tank; every other one is the same.
@@ -33,6 +33,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	_check_the_leader_is_the_tank_at_level_3()
@@ -178,9 +181,9 @@ func _check_the_district_waves() -> void:
 ## What the M1 checks rely on: a check that sets run_waves has its waves, in any
 ## arena; an empty one goes back to the level's.
 func _check_the_waves_a_check_sets_are_used_as_they_are() -> void:
-	Arena.run_waves = [Arena.WAVE_1]
+	Arena.run_waves = [M1Level.WAVE_1]
 	var district := await _arena(DISTRICT_SCENE)
-	_expect(Arena.run_waves == [Arena.WAVE_1] and district.wave_types() == Arena.WAVE_1,
+	_expect(Arena.run_waves == [M1Level.WAVE_1] and district.wave_types() == M1Level.WAVE_1,
 		"waves a check sets are the run's, in the district too (%s)" % [district.wave_types()])
 	district.free()
 	Arena.run_waves = []
@@ -243,16 +246,16 @@ func _check_the_m1_arena_is_as_it_was() -> void:
 	var layout := arena.layout
 	_expect(arena.level == "m1" and arena.player.design.resource_path == STARTER_DESIGN,
 		"scenes/arena.tscn starts the starter by default (%s)" % arena.player.design.resource_path)
-	_expect(layout.player_designs == Arena.PLAYER_DESIGNS and Arena.PLAYER_DESIGNS == [STARTER_DESIGN, STRIDER_DESIGN, TANK_DESIGN, VEHICLE_DESIGN],
+	_expect(layout.player_designs == M1Level.PLAYER_DESIGNS and M1Level.PLAYER_DESIGNS == [STARTER_DESIGN, STRIDER_DESIGN, TANK_DESIGN, VEHICLE_DESIGN],
 		"it keeps its four designs, the starter, the strider, the tank and the vehicle")
-	_expect(layout.waves == [Arena.WAVE_1, Arena.FINAL_WAVE] and Arena.run_waves == [Arena.WAVE_1, Arena.FINAL_WAVE] and arena.wave_types() == Arena.WAVE_1,
+	_expect(layout.waves == [M1Level.WAVE_1, M1Level.FINAL_WAVE] and Arena.run_waves == [M1Level.WAVE_1, M1Level.FINAL_WAVE] and arena.wave_types() == M1Level.WAVE_1,
 		"its run is wave 1 and the final wave as ever, after the district's (%s)" % [Arena.run_waves])
 	_expect(layout.has_dummy and arena.dummy != null and arena.dummy.alive and arena.get_node_or_null("Dummy") != null,
 		"it spawns its dummy")
 	_expect(arena._hint.text == M1_HINT, "its hint is as it was (%s)" % arena._hint.text)
 	current_scene = arena
 	var keys := PackedStringArray()
-	var designs: Array[String] = Arena.PLAYER_DESIGNS
+	var designs: Array[String] = M1Level.PLAYER_DESIGNS
 	var current := arena
 	for number in range(1, designs.size() + 1):
 		current = await _press_key(number)

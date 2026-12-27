@@ -5,8 +5,8 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage2b.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
-const PLAYER_DESIGN := "res://data/robots/player_starter.tres"
+const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
+const PLAYER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
 const INTACT := RobotModule.State.INTACT
 const WORKING := RobotModule.State.WORKING
 const DAMAGED := RobotModule.State.DAMAGED
@@ -24,6 +24,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	# The bonuses of stage 5 are not part of these checks.
 	BonusRules.enabled = false
 	_build_world()
@@ -202,6 +205,7 @@ func _check_damaged_legs_walk_more_slowly() -> void:
 func _check_status_and_look_show_the_states() -> void:
 	InputActions.ensure() # the player robot reads the movement actions
 	var player := PlayerRobot.new()
+	player.design = load(PLAYER_DESIGN)
 	_world.add_child(player)
 	await _physics_frames(1)
 	var start_text := player.get_status_text()

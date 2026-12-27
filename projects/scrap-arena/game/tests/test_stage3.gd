@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage3.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
 ## The two pillars at the front of the house's left bay, over the dummy.
 const FRONT_LEFT_PILLARS: Array[String] = ["Bay0GroundPillarFrontLeft", "Bay0GroundPillarFrontRight"]
 ## How long a collapse may take, from the break to the last piece at rest.

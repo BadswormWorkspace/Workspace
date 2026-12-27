@@ -4,9 +4,9 @@ extends RefCounted
 ## What a level of the arena sets, as it built it: the spots the arena puts the
 ## player, the dummy and the enemies at, the two spots that checks and captures
 ## stage an enemy from, the area a robot can drive in, the designs the player
-## can choose, the waves of a run, whether a dummy stands there and its largest
-## building. Each level of the arena returns one (see M1Level and
-## DistrictLevel).
+## can choose and what the hint calls them, the waves of a run, whether a dummy
+## stands there and its design, and its largest building. Each level of the
+## arena returns one (see M1Level and DistrictLevel).
 
 ## Where the player's robot starts, facing -Z.
 var player_spawn := Vector3.ZERO
@@ -24,11 +24,14 @@ var bounds := AABB()
 ## The designs keys 1, 2... choose, as paths. The first is the one the player
 ## starts with when none is chosen.
 var player_designs: Array[String] = []
+## What the hint on the screen calls each of those designs, by path.
+var design_labels := {}
 ## The waves of a run, in order: each an Array[String] of enemy-type paths, one
 ## enemy of each entry. The last is the final wave, which brings the leader.
 var waves: Array = []
-## Whether a target dummy stands in the level.
+## Whether a target dummy stands in the level, and its design, as a path.
 var has_dummy := true
+var dummy_design := ""
 ## The level's largest building, which the collapse bench brings down (see
 ## DevRunOptions): the M1 house, the district's workshop.
 var largest_building: Building

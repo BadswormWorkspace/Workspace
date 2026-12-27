@@ -3,7 +3,9 @@ extends Node3D
 
 ## One bay of the mount bench (see MountBench): a fixed base standing for the
 ## core, the game's core module; a mount on it; a support arm on the 0.5 m grid
-## that the mount carries; and the game's cannon on the arm, at its real mass.
+## that the mount carries; and the M1 cannon on the arm, at its real mass. The
+## cannon is a prototype module type, kept with the prototype machines as a
+## test fixture (see res://tests/fixtures/prototypes/README.md).
 ## The bay is a RobotBody, so a mount that gives way drops its load as robots
 ## drop theirs, as Debris. The rigid plate and the rotor (vertical axis, a
 ## turret) carry the arm on top, reaching forward, and the cannon on top of the
@@ -21,9 +23,10 @@ extends Node3D
 
 enum Mount { PLATE, ROTOR, HINGE }
 
-## The bench's module types. They are not in the game's data folder, so play
-## never meets them (see register_types).
+## The bench's module types and the cannon it carries. They are not in the
+## game's data folder, so play never meets them (see register_types).
 const TYPES_DIR := "res://data/mount_bench"
+const CANNON_TYPE := "res://tests/fixtures/prototypes/modules/cannon.tres"
 const JOINT_TYPES := {Mount.PLATE: &"bench_plate", Mount.ROTOR: &"bench_rotor", Mount.HINGE: &"bench_hinge"}
 const TITLES := {Mount.PLATE: "Rigid plate", Mount.ROTOR: "Rotor", Mount.HINGE: "Hinge"}
 const VIEWS := {
@@ -87,12 +90,11 @@ static func create(bay_mount: Mount, payload_distance := 0.5, with_brace := fals
 	return bay
 
 
-## Adds the bench's module types to the catalog, for this run only.
+## Adds the bench's module types and the cannon to the catalog, for this run
+## only.
 static func register_types() -> void:
-	for file in DirAccess.get_files_at(TYPES_DIR):
-		var file_name := file.trim_suffix(".remap")
-		if file_name.ends_with(".tres"):
-			ModuleCatalog.register(load(TYPES_DIR.path_join(file_name)) as ModuleType)
+	ModuleCatalog.register_folder(TYPES_DIR)
+	ModuleCatalog.register(load(CANNON_TYPE) as ModuleType)
 
 
 ## A bay as a robot design, on the 0.5 m grid with every module facing forward.

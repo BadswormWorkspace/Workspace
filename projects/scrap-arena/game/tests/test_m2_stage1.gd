@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_m2_stage1.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
 const M1_SCENE := "res://scenes/arena.tscn"
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## The room a dummy needs, which the arena asks of every spot a robot starts at.
@@ -26,6 +26,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	_check_the_main_scene()

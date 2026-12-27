@@ -4,8 +4,8 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage2.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
-const PLAYER_DESIGN := "res://data/robots/player_starter.tres"
+const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
+const PLAYER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
 const FORWARD := Vector3i(0, 0, -1)
 ## Cells are named on the 1 m grid these checks were written for.
 const M := preload("res://tests/metre_grid.gd")
@@ -20,6 +20,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	# The enemies of stage 4 are not part of these checks.
 	Arena.enemies_enabled = false
 	# The bonuses of stage 5 are not part of these checks.

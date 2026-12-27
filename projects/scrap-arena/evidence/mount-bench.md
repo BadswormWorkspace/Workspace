@@ -15,6 +15,16 @@ Every result here is an agent check or an agent's look at a capture. None is
 the owner's acceptance: the owner has not used the bench yet. The breaking
 threshold above all is the agent's provisional value, not a settled one.
 
+**Since M2 stage 4b** (`evidence/m2-stage-4b.md`) the cannon is no longer in
+the game's data: it is a prototype module, kept with the prototype machines
+as a test fixture at `tests/fixtures/prototypes/modules/cannon.tres`. The
+bench loads that same file, the same type at the same 10 kg, in
+`MountBay.register_types`, so the numbers below and the checks of
+`tests/test_mount_bench.gd` are unchanged. Where this file says "the game's
+cannon" or `data/modules/cannon.tres`, it describes the bench as it was
+built. The mount bench is one of the files of the game folder allowed to name
+a file under `tests/`.
+
 ## What the bench is
 
 A behaviour test, in Godot, of the approved modular mount rules that the
@@ -362,7 +372,10 @@ at every capture, and at frames sampled from the clip. Seen in them:
   axis, a pull along it, or a bending moment on a plate does not count, and a
   free mount does not yield along its axis.
 - **No gravity on the hinge.** The cannon's weight does not pull the hinge
-  down or load it; the motor holds any angle for free.
+  down or load it; the motor holds any angle for free. With gravity, the arm
+  and the cannon would load the hinge with about 167 N·m with the cannon at
+  1.5 m and about 69 N·m at 0.5 m, against the motor's 100 N·m: more than the
+  motor at 1.5 m.
 - **The brace cannot break, and fits only at 0°.**
 - **The game does not use any of it.** `aim_joints_at` still turns rotors at
   a constant rate with no inertia, and does not honour a brace lock; no

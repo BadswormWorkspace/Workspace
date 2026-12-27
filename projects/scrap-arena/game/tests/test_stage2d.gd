@@ -6,9 +6,9 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage2d.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
-const STRIDER_DESIGN := "res://data/robots/strider.tres"
-const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const STRIDER_DESIGN := "res://tests/fixtures/prototypes/robots/strider.tres"
+const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
 const TANK_DESIGN := "res://data/robots/tank.tres"
 const TANK_TYPES: Array[StringName] = [&"track", &"hull", &"glacis", &"engine_deck", &"turret_ring", &"turret", &"heavy_cannon"]
 
@@ -22,6 +22,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	# The bonuses of stage 5 are not part of these checks.
 	BonusRules.enabled = false
 	_build_world()

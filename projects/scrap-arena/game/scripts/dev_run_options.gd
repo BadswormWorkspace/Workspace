@@ -83,7 +83,7 @@ extends Node
 ##       attack, and the bench projectiles still hit them.
 ##   --design=<1|2|3|4>
 ##       Start with the design that key N chooses in the arena, as pressing it
-##       does: in the M1 arena 1 starter, 2 strider, 3 tank, 4 vehicle; in the
+##       does: on the M1 bench 1 starter, 2 strider, 3 tank, 4 vehicle; in the
 ##       district 1 vehicle, 2 tank. A number the arena has no key for is
 ##       ignored, and without one the arena's first design starts.
 ##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves|run|run-loss]
@@ -95,12 +95,13 @@ extends Node
 ##
 ## The pillar, dummy, joint, house and collapse scenarios need the M1 arena's
 ## house or pillar; the modules and vehicles autoplay sessions need its dummy;
-## and the scenarios that stage a gunner, a walker or the Warlord
-## (enemy-gunner, enemy-gunner-one-cannon, enemy-walker, enemy-warlord,
-## threat-behind, salvage, victory) need those enemies. In the district, which
-## has no house, pillar or dummy and brings only siege tanks and its leader
-## tank, they print an error and quit with code 2, so name the M1 scene for
-## them:
+## the scenarios that stage a gunner, a walker or the Warlord (enemy-gunner,
+## enemy-gunner-one-cannon, enemy-walker, enemy-warlord, threat-behind,
+## salvage, victory) need those enemies; and the workshop scenarios need the
+## cannon and the armour plate. Those are prototype machines and modules, test
+## fixtures that only the M1 bench, scenes/arena.tscn, brings (see M1Level).
+## In the district, which has no house, pillar, dummy or prototype, they print
+## an error and quit with code 2, so name the M1 bench for them:
 ##   godot --path . --resolution 1600x900 res://scenes/arena.tscn -- --capture=<path> --scenario=collapse
 ## The kit scenarios need the district's kit buildings; the M1 arena has none.
 ##
@@ -118,6 +119,11 @@ const ENEMY_SESSIONS: Array[String] = ["enemies", "waves", "run", "run-loss"]
 const SCENARIO_ENEMIES := {
 	"enemy-gunner": &"gunner", "enemy-gunner-one-cannon": &"gunner", "threat-behind": &"gunner", "salvage": &"gunner",
 	"enemy-walker": &"walker", "enemy-warlord": &"warlord", "victory": &"warlord",
+}
+## The module types each scenario that puts some in the inventory needs the
+## catalog to have: prototypes, which only the M1 bench adds.
+const SCENARIO_MODULES := {
+	"workshop": [&"cannon", &"armor"], "workshop-refused": [&"cannon", &"armor"],
 }
 ## How far apart the enemies of the wave scenario stand, in metres.
 const WAVE_SPACING := 9.0
@@ -175,7 +181,7 @@ var _all_settled_ms := -1.0
 static func chosen_design() -> int:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--design="):
-			return clampi(argument.trim_prefix("--design=").to_int(), 0, Arena.PLAYER_DESIGNS.size())
+			return clampi(argument.trim_prefix("--design=").to_int(), 0, M1Level.PLAYER_DESIGNS.size())
 	return 0
 
 
@@ -284,6 +290,9 @@ func _unmet_need() -> String:
 		return "--autoplay-session=%s needs the M1 arena's dummy" % autoplay_session + IN_M1
 	if capturing and SCENARIO_ENEMIES.has(scenario) and not _level_brings(SCENARIO_ENEMIES[scenario]):
 		return "--scenario=%s needs the %s, which the arena's waves do not bring" % [scenario, SCENARIO_ENEMIES[scenario]] + IN_M1
+	if capturing and SCENARIO_MODULES.has(scenario) and not (SCENARIO_MODULES[scenario] as Array).all(
+			func(id: StringName) -> bool: return ModuleCatalog.has_type(id)):
+		return "--scenario=%s needs the prototype modules %s, which only the M1 bench has" % [scenario, SCENARIO_MODULES[scenario]] + IN_M1
 	return ""
 
 

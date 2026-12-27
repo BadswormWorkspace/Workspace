@@ -44,6 +44,11 @@ const PLAYER_DESIGNS: Array[String] = [
 	"res://data/robots/vehicle.tres",
 	"res://data/robots/tank.tres",
 ]
+## What the hint on the screen calls each of those designs.
+const DESIGN_LABELS := {
+	"res://data/robots/vehicle.tres": "vehicle",
+	"res://data/robots/tank.tres": "tank",
+}
 ## The waves of a run: three siege tanks, then the leader, the tank at level 3,
 ## with a siege tank.
 const SIEGE_TANK := "res://data/enemies/siege_tank.tres"
@@ -101,6 +106,7 @@ static func build(arena: Arena) -> ArenaLayout:
 	layout.enemy_behind_view_spot = ENEMY_BEHIND_VIEW_SPOT
 	layout.bounds = AABB(Vector3(-SIZE.x * 0.5, 0.0, -SIZE.y * 0.5), Vector3(SIZE.x, Arena.WALL_HEIGHT, SIZE.y))
 	layout.player_designs = PLAYER_DESIGNS.duplicate()
+	layout.design_labels = DESIGN_LABELS.duplicate()
 	layout.waves = [WAVE_1, FINAL_WAVE]
 	layout.has_dummy = false
 	layout.largest_building = workshop

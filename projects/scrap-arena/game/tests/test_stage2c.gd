@@ -5,10 +5,10 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage2c.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
-const STRIDER_DESIGN := "res://data/robots/strider.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const STRIDER_DESIGN := "res://tests/fixtures/prototypes/robots/strider.tres"
 const TANK_DESIGN := "res://data/robots/tank.tres"
-const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
+const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
 const TICK := 1.0 / 60.0
 ## Open floor in the arena's south half, with room to move a few metres.
 const CLEAR_SPOT := Vector3(0.0, 0.05, 15.0)
@@ -41,6 +41,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	# The enemies of stage 4 are not part of these checks.
 	Arena.enemies_enabled = false
 	# The bonuses of stage 5 are not part of these checks.
@@ -314,7 +317,7 @@ func _check_keys_choose_the_design() -> void:
 		fresh.free()
 	await _physics_frames(1)
 	var heights := {}
-	for path in Arena.PLAYER_DESIGNS:
+	for path in M1Level.PLAYER_DESIGNS:
 		var one := await _arena_with(path)
 		heights[one.player.design.display_name] = one.camera_rig.pivot_height
 		one.free()

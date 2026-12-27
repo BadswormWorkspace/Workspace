@@ -774,7 +774,7 @@ evidence names, and no M1 test changed. The workshop's collapse bench has p95
 - **M1 tests.** Owner's decision, recorded in the evidence: an M1 test may
   change its paths, and where it reads a constant from, but nothing it checks.
 
-- [ ] **Step 1: Write `tests/test_m2_stage4b.gd` with these checks.**
+- [x] **Step 1: Write `tests/test_m2_stage4b.gd` with these checks.**
   - **Game data:** `data/robots/` and `data/enemies/` hold exactly the files
     named above. Every `data/modules/` type is used by a game design, and
     every one except `core` has a model.
@@ -784,15 +784,28 @@ evidence names, and no M1 test changed. The workshop's collapse bench has p95
     design lies outside `data/robots/`.
   - **The bench:** the M1 bench still starts the starter with its four keys
     and its dummy.
-- [ ] **Step 2:** run it. Expected: FAIL.
-- [ ] **Step 3:** move the files and update the references.
-- [ ] **Step 4:** run the new test, every M2 suite and the M1 suites, and the
+- [x] **Step 2:** run it. Expected: FAIL.
+- [x] **Step 3:** move the files and update the references.
+- [x] **Step 4:** run the new test, every M2 suite and the M1 suites, and the
   import. Expected: PASS. Also run the M1 benches on the M1 bench, as in M1.
-- [ ] **Step 5:** write the evidence, listing every test whose paths changed,
+- [x] **Step 5:** write the evidence, listing every test whose paths changed,
   then commit: "Move the Scrap Arena prototype machines out of the game into
   test fixtures (M2 stage 4b)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-27; agent checks, not the owner's acceptance.
+The starter, strider, dummy and Warlord designs, the gunner, walker and Warlord
+enemy types and the module types only they use moved with `git mv` to
+`tests/fixtures/prototypes/`, with a README. `data/` now holds only the
+vehicle, the tank and the leader tank, and their types. The M1 arena stays in
+`scenes/arena.tscn`, marked as the M1 test bench; `M1Level` holds its fixture
+paths and registers their module types (`ModuleCatalog.register_folder`). A
+run of the main scene meets no fixture, and only the two benches and
+DevRunOptions may name `tests/`. The workshop scenarios now quit with code 2
+outside the bench. Two faults surfaced and were fixed: a load-order cycle in
+the kit (`Building`'s preloads, there since Task 4), and `test_stage6`'s
+final-wave check, which sorted `StringName`s, not alphabetical in Godot 4.8.
+Every suite passes with the same checks as before. Evidence:
+`projects/scrap-arena/evidence/m2-stage-4b.md`.
 
 ### Task 5: Effects and camera shake
 

@@ -9,7 +9,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_m2_stage3b.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
 const TANK_DESIGN := "res://data/robots/tank.tres"
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const DISTRICT_SCENE := "res://scenes/district.tscn"
@@ -28,6 +28,9 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	InputActions.ensure()

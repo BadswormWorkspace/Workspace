@@ -3,4 +3,5 @@
 [ext_resource type="Script" path="res://scripts/arena.gd" id="1_arena"]
 
 [node name="Arena" type="Node3D"]
+editor_description = "The M1 test bench, not part of the game: the M1 arena with the prototype machines, test fixtures outside the game's data (see M1Level). The M1 checks, benches and captures run here; the game opens scenes/district.tscn."
 script = ExtResource("1_arena")

@@ -12,7 +12,8 @@ extends RobotBody
 ##   it, then backs it up; A and D steer the front wheels, so it turns only
 ##   while it moves, and not at all once it has lost them.
 
-const DESIGN_PATH := "res://data/robots/player_starter.tres"
+## The design of a player robot given none: the game's first, the vehicle.
+const DESIGN_PATH := "res://data/robots/vehicle.tres"
 
 @export var turn_rate := 8.0
 

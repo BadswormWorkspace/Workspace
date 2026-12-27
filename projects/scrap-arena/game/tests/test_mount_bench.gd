@@ -60,16 +60,18 @@ func _run() -> void:
 
 ## The game's designs keep today's rotor and graph rule because no module type
 ## of the game turns on them: every one is a rotor about the vertical with no
-## motor, and none is a brace.
+## motor, and none is a brace. The same holds for the prototype machines'
+## types, test fixtures since M2 stage 4b, on which the M1 checks run.
 func _check_game_types_keep_todays_rules() -> void:
 	var odd: Array[StringName] = []
-	for file in DirAccess.get_files_at("res://data/modules"):
-		if not file.trim_suffix(".remap").ends_with(".tres"):
-			continue
-		var type := load("res://data/modules".path_join(file.trim_suffix(".remap"))) as ModuleType
-		if type.joint_kind != ModuleType.JointKind.ROTOR or type.joint_axis != Vector3i.ZERO \
-				or type.motor_torque != 0.0 or type.braces:
-			odd.append(type.id)
+	for folder: String in ["res://data/modules", "res://tests/fixtures/prototypes/modules"]:
+		for file in DirAccess.get_files_at(folder):
+			if not file.trim_suffix(".remap").ends_with(".tres"):
+				continue
+			var type := load(folder.path_join(file.trim_suffix(".remap"))) as ModuleType
+			if type.joint_kind != ModuleType.JointKind.ROTOR or type.joint_axis != Vector3i.ZERO \
+					or type.motor_torque != 0.0 or type.braces:
+				odd.append(type.id)
 	_expect(odd.is_empty(),
 		"every game module type is a rotor about the vertical with no motor and none is a brace, so the new rules are off in play (odd: %s)" % [odd])
 

@@ -6,8 +6,8 @@ extends SceneTree
 ##   godot --headless --path . -s res://tests/test_stage5.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
-const STARTER_DESIGN := "res://data/robots/player_starter.tres"
-const STRIDER_DESIGN := "res://data/robots/strider.tres"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+const STRIDER_DESIGN := "res://tests/fixtures/prototypes/robots/strider.tres"
 ## The top of the starter's armour, and the cell a cannon mounted there starts at.
 const ARMOR_TOP := Vector3i(-1, 5, -1)
 const CANNON_ON_ARMOR := Vector3i(-1, 6, 0)
@@ -20,10 +20,13 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	# The prototype machines are test fixtures: their module types join the
+	# catalog for this run (see tests/fixtures/prototypes/README.md).
+	M1Level.register_prototypes()
 	Arena.enemies_enabled = true
 	BonusRules.enabled = true
 	# The final wave of stage 6 is not part of these checks: wave 1 comes again.
-	Arena.run_waves = [Arena.WAVE_1]
+	Arena.run_waves = [M1Level.WAVE_1]
 	_check_neighbour_bonuses()
 	_check_the_fire_control_circuit()
 	_check_upgrade_levels()

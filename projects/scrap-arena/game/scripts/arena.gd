@@ -3,12 +3,14 @@ extends Node3D
 
 ## Graybox arena: a level built in code, plus the player robot, a target dummy
 ## robot, the enemies, the third-person camera and the HUD. The level is one of
-## two (see `level`): the M1 arena, with its floor, walls, cover, a tall pillar
-## for camera-collision checks, loose crates to shoot at and a two-storey house
-## that collapses over the dummy; or the industrial district, the game's main
-## scene. Each builds itself and returns an ArenaLayout, which says where the
-## player, the dummy and the enemies start, which designs the player can choose,
-## which waves a run has and whether there is a dummy: the district has none.
+## two (see `level`): the industrial district, the game's main scene; or the
+## M1 test bench (see M1Level), with its floor, walls, cover, a tall pillar for
+## camera-collision checks, loose crates to shoot at and a two-storey house that
+## collapses over the dummy, where the M1 checks run on the prototype machines,
+## test fixtures outside the game's data. Each builds itself and returns an
+## ArenaLayout, which says where the player, the dummy and the enemies start,
+## which designs the player can choose, which waves a run has and whether there
+## is a dummy: the district has none.
 ##
 ## With enemies the arena runs a run of waves. A wave brings one enemy for each
 ## entry it lists and ends when all are destroyed; then the player collects what
@@ -31,19 +33,6 @@ const DUMMY_SPAWN := Vector3(12.0, 0.05, -20.0)
 ## The floor point under the house's back left pillar. The house's left bay is
 ## centred on DUMMY_SPAWN, so the dummy stands under its floor.
 const HOUSE_ORIGIN := Vector3(7.0, 0.0, -25.0)
-const DUMMY_DESIGN := "res://data/robots/target_dummy.tres"
-## The waves of a run in the M1 level, as the enemy types each brings, one enemy
-## of each. The final wave brings the leader, the Warlord, with a gunner. The
-## district's waves are in DistrictLevel.
-const WAVE_1: Array[String] = [
-	"res://data/enemies/gunner.tres",
-	"res://data/enemies/walker.tres",
-	"res://data/enemies/siege_tank.tres",
-]
-const FINAL_WAVE: Array[String] = [
-	"res://data/enemies/warlord.tres",
-	"res://data/enemies/gunner.tres",
-]
 ## Where the enemy in each place of a wave first appears. In wave 1 the walker
 ## and the siege tank start behind the player, who faces -Z. These are the M1
 ## level's places; a level's own are in its ArenaLayout.
@@ -71,21 +60,6 @@ const PICKUP_HEIGHT := 3.0
 const SPOT_RETRY_SECONDS := 1.0
 ## How long a message about salvage or a new wave stays on screen.
 const MESSAGE_SECONDS := 3.0
-## The designs keys 1, 2, 3 and 4 choose in the M1 level; a level's own are in
-## its ArenaLayout.
-const PLAYER_DESIGNS: Array[String] = [
-	"res://data/robots/player_starter.tres",
-	"res://data/robots/strider.tres",
-	"res://data/robots/tank.tres",
-	"res://data/robots/vehicle.tres",
-]
-## What the hint on the screen calls each of those designs.
-const DESIGN_LABELS := {
-	"res://data/robots/player_starter.tres": "starter",
-	"res://data/robots/strider.tres": "robot",
-	"res://data/robots/tank.tres": "tank",
-	"res://data/robots/vehicle.tres": "vehicle",
-}
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
 ## stops.
@@ -102,8 +76,8 @@ const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
 	Vector3(0, 0, 14), Vector3(-14, 0, 0), Vector3(-14, 0, 14),
 ]
 
-## Which level the arena builds: "m1", the arena of the M1 checks, benches and
-## captures, or "district", the industrial district.
+## Which level the arena builds: "m1", the M1 test bench of the M1 checks,
+## benches and captures, or "district", the industrial district.
 @export_enum("m1", "district") var level := "m1"
 ## Where things start in the level, once it is built.
 var layout: ArenaLayout
@@ -128,9 +102,9 @@ var enemy_projectiles_by_type := {}
 enum Phase { FIGHT, CLEARED, WORKSHOP, OVER }
 var phase := Phase.FIGHT
 var wave := 1
-## The waves of the latest level built (the M1 level's until one is), and the
+## The waves of the latest level built (the M1 bench's until one is), and the
 ## waves a check set.
-static var _level_waves: Array = [WAVE_1, FINAL_WAVE]
+static var _level_waves: Array = [M1Level.WAVE_1, M1Level.FINAL_WAVE]
 static var _set_waves: Array = []
 ## The waves of the run, in order; the last is brought again once reached. They
 ## are the level's own unless a check sets others, as those of stage 5 do to run
@@ -689,7 +663,7 @@ static func _room_for(design: RobotDesign) -> Vector3:
 func _spawn_dummy(at: Vector3) -> void:
 	dummy = DummyRobot.new()
 	dummy.name = "Dummy"
-	dummy.design = load(DUMMY_DESIGN)
+	dummy.design = load(layout.dummy_design)
 	dummy.projectiles = enemy_projectiles
 	dummy.target = player
 	dummy.fire_enabled = not enemies_on
@@ -760,7 +734,7 @@ func _build_hud() -> void:
 	_hint = Label.new()
 	var keys := PackedStringArray()
 	for i in layout.player_designs.size():
-		keys.append("%d %s" % [i + 1, DESIGN_LABELS[layout.player_designs[i]]])
+		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
 	_hint.text = "WASD move | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % ", ".join(keys)
 	_hint.position = Vector2(16.0, 12.0)
 	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
