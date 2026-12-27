@@ -52,11 +52,19 @@ test('prices.json parses with checked date, usdToEur > 0 and the models used by 
   for (const model of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
     assert.ok(prices.models[model], `missing price for ${model}`);
   }
-  for (const [model, entry] of Object.entries(prices.models)) {
-    assert.deepEqual(Object.keys(entry).sort(), ['cacheRead', 'cacheWrite1h', 'cacheWrite5m', 'input', 'output'], `${model}: wrong price keys`);
-    for (const [kind, value] of Object.entries(entry)) {
-      assert.ok(typeof value === 'number' && value > 0, `${model}.${kind} must be a positive USD per million tokens`);
+  const rateKeys = ['cacheRead', 'cacheWrite1h', 'cacheWrite5m', 'input', 'output'];
+  const checkRates = (label, rates) => {
+    assert.deepEqual(Object.keys(rates).sort(), rateKeys, `${label}: wrong price keys`);
+    for (const [kind, value] of Object.entries(rates)) {
+      assert.ok(typeof value === 'number' && value > 0, `${label}.${kind} must be a positive USD per million tokens`);
     }
+  };
+  for (const [model, { longContext, ...rates }] of Object.entries(prices.models)) {
+    checkRates(model, rates);
+    if (longContext === undefined) continue;
+    const { aboveTokens, ...longRates } = longContext;
+    assert.ok(Number.isInteger(aboveTokens) && aboveTokens > 0, `${model}.longContext.aboveTokens must be a positive number of prompt tokens`);
+    checkRates(`${model}.longContext`, longRates);
   }
   assert.deepEqual(prices.generation['local/*'], { perJob: 0 });
 });

@@ -165,8 +165,20 @@ You are measured, and you cannot change your own score.
   Rejected work costs and earns nothing.
 - Ranked roles get an efficiency figure. Unranked roles show tokens and
   estimated cost only.
-- The price list is checked against provider pricing. Haiku 5.5 is priced by
-  prompt length; the list holds the rate for prompts up to 100,000 tokens.
+- The price list is checked against provider pricing; its `checked` field is
+  the date. A model's rates are USD per million tokens for each token class
+  (`input`, `cacheRead`, `cacheWrite5m`, `cacheWrite1h`, `output`).
+- **Haiku 5.5 is priced by prompt length.** Its top-level rates are for prompts
+  up to 100,000 tokens; its `longContext` entry holds the rates for longer
+  ones. The ledger prices each Claude message (one request) at the
+  `longContext` rates, for all five token classes, when its `input`,
+  `cacheRead`, `cacheWrite5m` and `cacheWrite1h` tokens add up to more than
+  `aboveTokens`. Output tokens do not count towards the prompt's length.
+- **Codex models.** For OpenAI models the `cacheWrite5m` slot holds the rate
+  that Codex's `cache_write_input_tokens` are priced at, and `cacheWrite1h` is
+  never used, because Codex reports no 1-hour cache writes. OpenAI's
+  long-context rates are not stored, so a Codex request that a long-context
+  tier would bill higher is estimated at the normal rates.
 
 `npm run studio:staff` hires and dismisses employees. The producer prepares a
 change and the owner confirms it.
