@@ -3,7 +3,8 @@
 Date: 2026-12-27. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
 NVIDIA GeForce RTX 4070. Blender 5.3.1 (hash 6dba84d904e6), Eevee for the
 renders; Godot 4.8 stable for the import. Source revision: `450a421` plus the
-changes of this task; the commit that adds this file is the code the results
+changes of this task, then `976c51f` plus the pre-review correction (its own
+section, below); the commit that makes the correction is the code the results
 below describe.
 
 Commands run from `projects/scrap-arena/game/`, with `blender` standing for
@@ -80,8 +81,10 @@ rest.
 
 The top port can carry a weapon: its seat is the mount box's top plate, a flat
 solid 0.48 m square (the mount marker's plate is 0.34 m), 0.28 m above the
-cage's roof plate, and the turret sweep over it (below) holds nothing of the
-base.
+cage's roof plate. A weapon there reserves no space on the base: as
+`<card>/m2-occupancy-design.md` (goal 3) has it, its arc is reduced to the free
+part when it is mounted. Over the bare base the arc stays whole, because
+nothing of it but the mount rises above 1.87 m (below).
 
 ### Skin
 
@@ -147,7 +150,10 @@ lost. The cage's roof plate carries the top weapon port instead.
 | `r03_wheel` | `spin_travel` | (-0.85, 0.5, -1.5) | x | 0.66 | 0.272 | the tyre's spin and ±0.15 m of travel, copied to all four placements |
 | `r03_chassis` | `steer_front_left` | (-0.75, 0.5, -1.5) | y | 0.621 | 0.67 | the front left tyre's farthest corner from the steering axis at any angle, over y -0.17..1.17 |
 | `r03_chassis` | `steer_front_right` | (0.75, 0.5, -1.5) | y | 0.621 | 0.67 | the same on the right |
-| `r03_cage` | `turret_sweep` | (0, 2.538, 0.02) | y | 3.0 | 0.4 | a weapon on the top port turning round the port's axis, y 2.138..2.938 |
+
+The volumes stand only for R03's own locomotion, the wheels' spin, travel and
+steering (`<card>/m2-occupancy-design.md`, goals 5 and 6). Add-ons may not
+enter them.
 
 - **Steering.** The game steers a front wheel by up to 34° round the vertical
   axis through its footprint centre, the centre of the wheel's 2 x 2 cubes:
@@ -157,18 +163,13 @@ lost. The cage's roof plate carries the top weapon port instead.
   front wheel has two volumes (ruling R3). The nose stays within |x| 0.3 and
   the pods start at z -0.84, clear of the tyre at full lock (it reaches x
   -0.354 at hub height and z -0.895 behind the hub).
-- **Turret sweep, my choice.** A 3.0 m radius, the length of the vehicle's
-  gun (6 cubes), round the port's axis, from y 2.138 (0.02 m over the mount
-  plate) up 0.8 m for a turret and its elevation. It covers the whole base in
-  plan: the farthest point from the axis, a front fender's front corner, is
-  2.26 m away. Besides the mount, nothing of the base rises above 1.87 m (the
-  deck's rail tops out at 1.861, the roof plate's ribs at 1.852, measured on
-  the parts), so a barrel up to 3 m long clears the base at any bearing. The
-  mount's bolts top out at 2.131, under the sweep; the top port's own marker
-  reaches 2.154, into its lowest 0.016 m, where the weapon it marks will sit. The deck's roof anchors (p 2.0, seats
-  1.80) lie under it. The limit this leaves: a skin piece on any roof anchor
-  taller than 0.33 m reaches the barrel's band, so the skin pass must cap
-  pieces there, or the weapon's elevation shrinks over them.
+- **No volume for a weapon on the top port.** Besides the mount, nothing of
+  the base rises above 1.87 m (the deck's rail tops out at 1.861, the roof
+  plate's ribs at 1.852, measured on the parts), so a barrel over the mount
+  plate (2.118) clears the bare base at any bearing. The mount's bolts top out
+  at 2.131 and the top port's own marker at 2.154. Skin on the deck's roof
+  anchors (p 2.0, seats 1.80) and add-ons near the port take part of the
+  weapon's arc when it is mounted, and nothing on the base caps them.
 
 ## Step 1: the preview
 
@@ -237,7 +238,7 @@ PASS r03_wheel: no anchors to measure
 PASS r03_cage: no anchors to measure
 PASS r03_engine: 8 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
 PASS r03_chassis: 10 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
-PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 7)
+PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 6)
 PASS triangles: the base is drawn with 77414 triangles (budget 120000)
 verify r03: PASS
 ```
@@ -394,9 +395,8 @@ the rear plate at the tail.
 three-quarter view with the overlay: orange port glyphs on the mount box (up),
 the push plate (forward) and the left pod (left); cyan anchors on the deck and
 behind the rear hub, and the hangers' cubes on the fenders' lips; red
-wireframes for the turret sweep (the wide ring over the whole base, from just
-above the mount box), the front wheels' spin and steering cylinders, and the
-rear wheels' spin cylinders.
+wireframes for the front wheels' spin and steering cylinders and the rear
+wheels' spin cylinders. Nothing is drawn over the cage and the deck.
 
 ### What floats, reads as a box, or clutters
 
@@ -457,20 +457,54 @@ front fenders' plan.
   arches only one per rear fender survives, the others failing the 30° tilt.
   The deck's four are what the roof skin needs.
 
+## Pre-review correction
+
+Before the review, the controller had the turret sweep removed. With the
+owner's approval of `<card>/m2-occupancy-design.md` (commit `84b943f`, goals
+3, 5 and 6), a joint mounted on a base keeps only the free part of its arc,
+computed at mount time, so an add-on turret no longer reserves space on the
+base. The base's keep-clear volumes stand only for its own locomotion.
+
+The change: `build_r03.py` lost the `turret_sweep` cylinder on `r03_cage` and
+its two constants, and its docstring now says the volumes are locomotion only.
+The wheels' `spin_travel` and the chassis's `steer_front_left` and
+`steer_front_right` stay as they were. So do the top port and its 0.118 m
+seat. The results of the run after the change:
+
+- **Build:** exit 0, with the same output as in Step 2. The four glbs are
+  byte-identical to the committed ones (`sha1sum -c` against the hashes taken
+  before: `OK` each).
+- **`verify_base`:** `verify r03: PASS`, with the output of Step 2 and
+  `volumes placed: 6`.
+- **`<scratch>/check_r03.py`:** exit 0, 18 `PASS` lines and no `FAIL`. The
+  output is the same as above.
+- **Anchors:** none came back. Comparing the layout JSON before and after,
+  the only difference is `types/r03_cage/keep_clear`, which went from one
+  entry to none. The anchors are unchanged in kind, cell and `p`: on
+  `r03_engine`, roof 6 and hanger 2; on `r03_chassis`, face 8 and hanger 2.
+  The sweep had left none out. The pipeline printed no anchor dropped for a
+  keep-clear volume. The deck's roof anchors had `p` at y 2.0, under the
+  sweep's floor at 2.138. The cage, the only type that reached into the sweep,
+  carries no anchors.
+- **Godot import:** no Godot or Blender process was running. Exit 0, with a
+  23-line log and no line with `error` or `warning`. It re-imported nothing,
+  because the glbs had not changed. `git status` of `game/` is the same before
+  and after.
+- **Renders:** I rendered again into the same files with the absolute path,
+  then stripped the text chunks. The front, side, top and three-quarter views
+  are byte-identical to the committed ones. The overlay changed: the wide red
+  ring over the cage and the deck is gone (Step 4 describes the new one).
+
 ## Open after this task
 
 - **The game does not read R03 yet.** No module types (`.tres`) exist for
   the R03 types, and the game ignores the layout's ports, anchors and
   keep-clear volumes. The import only made Godot's resources for the glbs.
-- **The roof skin's height cap.** Pieces on the deck's roof anchors taller
-  than 0.33 m (0.89 m on the two behind the rear hubs) reach the turret
-  sweep's band. The skin pass has to cap them, or the weapon's elevation has
-  to shrink over them.
 - **The top port's offset.** `p` stands 0.118 m above its cube's face, inside
   the free cell (0, 4, 0) where a weapon's cubes start; the weapon is drawn at
   `p`, so its model starts above its first cell's floor. A riser 0.16 m tall
-  would put `p` on the grid face, with the barrel's band 0.12 m lower over the
-  deck.
+  would put `p` on the grid face. Before the review, the controller kept the
+  seat as it is.
 - **The proxies are boxes and a cylinder.** They claim the cubes. Task 4b
   turns proxies into occupancy shapes unless a type has authored ones. From
   the proxies' extents and the parts' coordinates (not measured), these reach

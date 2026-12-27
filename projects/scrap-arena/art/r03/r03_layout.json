@@ -187,24 +187,7 @@
     }
    ],
    "anchors": [],
-   "keep_clear": [
-    {
-     "id": "turret_sweep",
-     "shape": "cylinder",
-     "center": [
-      1.0,
-      1.538,
-      1.02
-     ],
-     "axis": [
-      0.0,
-      1.0,
-      0.0
-     ],
-     "radius": 3.0,
-     "half_length": 0.4
-    }
-   ]
+   "keep_clear": []
   },
   "r03_engine": {
    "model": "res://data/models/r03/r03_engine.glb",

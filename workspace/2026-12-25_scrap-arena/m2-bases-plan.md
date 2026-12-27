@@ -335,9 +335,11 @@ with a roof plate and a raised mount box for the top port, and a flat-four
 engine under a rack deck level with the cage top. `verify r03: PASS`; the
 agent's own checks pass for port normals, port and hanger cells, links to the
 core and the models folder; the Godot import is clean. The roof anchors come
-from the engine's solid deck, not the cage, which is not a body type; the
-turret sweep is a 3.0 m cylinder over the whole base, so skin on the roof
-anchors must stay under 0.33 m. The owner has not seen R03.
+from the engine's solid deck, not the cage, which is not a body type. The
+keep-clear volumes are the wheels' spin and travel and the front wheels'
+steering. In a pre-review correction the turret sweep over the top port was
+removed, per `m2-occupancy-design.md`. No anchor came back, and the glbs did
+not change. The owner has not seen R03.
 Evidence: `projects/scrap-arena/evidence/m2-bases-2.md`.
 
 ### Task 3: R07, the six-wheeled flatbed truck

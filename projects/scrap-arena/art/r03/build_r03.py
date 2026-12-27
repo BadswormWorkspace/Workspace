@@ -27,10 +27,11 @@ Its module types:
   - r03_wheel: the front left wheel. The other three are its placements, the
     right ones turned around, as with the vehicle.
 
-The keep-clear volumes: each wheel's spin and suspension travel (on
-r03_wheel, so every placement has it), each front wheel's steering sweep (on
-r03_chassis, so the rear wheels have none) and the sweep of a weapon on the top
-port (on r03_cage).
+The keep-clear volumes stand for the base's own locomotion only
+(m2-occupancy-design.md, goals 5 and 6): each wheel's spin and suspension
+travel (on r03_wheel, so every placement has it) and each front wheel's
+steering sweep (on r03_chassis, so the rear wheels have none). A weapon on the
+top port reserves no space here: its arc is reduced when it is mounted.
 
 Coordinates are Godot's: x right, y up, -z forward, in metres, cell (x, y, z)
 spanning [x, x + 1] * 0.5 on each axis. Each type's parts stay in its own cubes
@@ -104,11 +105,6 @@ TOP_PORT = (0.0, ROOF_TOP + 0.28, 0.02)
 # the frame's rails under it.
 DECK_TOP = 1.8
 DECK_RAIL_Y = DECK_TOP - 0.055
-# The weapon's sweep over the top port: round its axis, from just above the
-# port, as far as the vehicle's gun reaches (6 cubes, 3 m), which covers the
-# whole base in plan.
-TURRET_SWEEP_RADIUS = 3.0
-TURRET_SWEEP_HEIGHT = 0.8
 
 
 # --- Helpers ---------------------------------------------------------------------
@@ -895,9 +891,9 @@ def proxy_engine(s):
 # --- Ports, skin anchors and keep-clear volumes ----------------------------------
 
 def declare_attachments(s):
-    """The ports, the hangers over the wheels and the keep-clear volumes. Each
-    port's and hanger's p lies on its type's solid surface, n pointing out of
-    it, in or next to the cube `cell`."""
+    """The ports, the hangers over the wheels and the locomotion's keep-clear
+    volumes. Each port's and hanger's p lies on its type's solid surface, n
+    pointing out of it, in or next to the cube `cell`."""
     s.port(CAGE, "top", (0, 3, 0), TOP_PORT, (0, 1, 0), (0, 0, -1))
     s.port(CHASSIS, "front", (0, 1, -5), (0.0, 0.62, -2.19), (0, 0, -1), (0, 1, 0))
     s.port(CHASSIS, "left", (-2, 1, -1), (-0.997, 0.72, -0.2), (-1, 0, 0), (0, 1, 0))
@@ -920,11 +916,6 @@ def declare_attachments(s):
     for side, name in ((-1, "left"), (1, "right")):
         s.keep_clear_cylinder(CHASSIS, f"steer_front_{name}", (side * STEER_PIVOT_X, HUB[1], HUB[2]), (0, 1, 0),
                               reach, WHEEL_RADIUS + TRAVEL + 0.02)
-    # A weapon on the top port: its turret and barrel turning round the port's
-    # axis, from just above the mount plate.
-    px, py, pz = TOP_PORT
-    s.keep_clear_cylinder(CAGE, "turret_sweep", (px, py + 0.02 + TURRET_SWEEP_HEIGHT / 2, pz), (0, 1, 0),
-                          TURRET_SWEEP_RADIUS, TURRET_SWEEP_HEIGHT / 2)
 
 
 def turned(cell):
