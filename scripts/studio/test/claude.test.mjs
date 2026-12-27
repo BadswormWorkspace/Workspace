@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import fsPromises, { mkdir, mkdtemp, realpath, rm, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -57,7 +58,7 @@ test('claudeUsage maps a record to a usage', () => {
         cache_creation: { ephemeral_5m_input_tokens: 5, ephemeral_1h_input_tokens: 0 },
       },
     }),
-  ], WORKTREE);
+  ]);
   assert.equal(rest.length, 0);
   assert.deepEqual(usage, {
     at: '2026-12-20T09:30:00.000Z',
@@ -69,18 +70,18 @@ test('claudeUsage maps a record to a usage', () => {
 
 test('claudeUsage dedupes repeated message ids', () => {
   const blocks = [10, 10, 40].map(output => assistant({ id: 'msg_dup', usage: { output_tokens: output } }));
-  const usages = claudeUsage([...blocks, assistant({ id: 'msg_other', usage: { output_tokens: 3 } })], WORKTREE);
+  const usages = claudeUsage([...blocks, assistant({ id: 'msg_other', usage: { output_tokens: 3 } })]);
   assert.deepEqual(usages.map(usage => usage.tokens.output), [40, 3]);
 });
 
 test('claudeUsage keeps the largest block wherever it appears', () => {
   const blocks = [40, 10, 10].map(output => assistant({ id: 'msg_dup', usage: { output_tokens: output } }));
-  assert.deepEqual(claudeUsage(blocks, WORKTREE).map(usage => usage.tokens.output), [40]);
+  assert.deepEqual(claudeUsage(blocks).map(usage => usage.tokens.output), [40]);
 });
 
 test('claudeUsage counts every record that has no message id', () => {
   const records = [4, 6].map(output => assistant({ id: null, usage: { output_tokens: output } }));
-  assert.deepEqual(claudeUsage(records, WORKTREE).map(usage => usage.tokens.output), [4, 6]);
+  assert.deepEqual(claudeUsage(records).map(usage => usage.tokens.output), [4, 6]);
 });
 
 test('claudeUsage splits cache writes by ttl', () => {
@@ -91,51 +92,56 @@ test('claudeUsage splits cache writes by ttl', () => {
         cache_creation: { ephemeral_5m_input_tokens: 3, ephemeral_1h_input_tokens: 7 },
       },
     }),
-  ], WORKTREE);
+  ]);
   assert.equal(usage.tokens.cacheWrite5m, 3);
   assert.equal(usage.tokens.cacheWrite1h, 7);
 });
 
 test('claudeUsage puts all cache writes in the 5 minute bucket when the ttl split is missing', () => {
-  const [usage] = claudeUsage([assistant({ usage: { cache_creation_input_tokens: 12 } })], WORKTREE);
+  const [usage] = claudeUsage([assistant({ usage: { cache_creation_input_tokens: 12 } })]);
   assert.equal(usage.tokens.cacheWrite5m, 12);
   assert.equal(usage.tokens.cacheWrite1h, 0);
 });
 
-test('claudeUsage ignores other worktrees and synthetic messages', () => {
+test('claudeUsage counts records whose cwd moved inside or outside the worktree', () => {
   const records = [
-    assistant({ id: 'msg_mine' }),
-    assistant({ id: 'msg_other_worktree', cwd: '/studio/marco' }),
+    assistant({ id: 'msg_root' }),
+    assistant({ id: 'msg_inside', cwd: '/studio/nora/src/game' }),
+    assistant({ id: 'msg_outside', cwd: '/studio/marco' }),
     assistant({ id: 'msg_parent', cwd: '/studio' }),
+    assistant({ id: 'msg_no_cwd', cwd: null }),
+  ];
+  assert.deepEqual(claudeUsage(records).map(usage => usage.tokens.output), [1, 1, 1, 1, 1]);
+});
+
+test('claudeUsage ignores synthetic messages, other record types and records without usage', () => {
+  const records = [
+    assistant({ id: 'msg_real' }),
     assistant({ id: 'msg_synthetic', model: '<synthetic>' }),
     { ...assistant({ id: 'msg_user' }), type: 'user' },
     { type: 'assistant', cwd: WORKTREE, message: { id: 'msg_no_usage', model: 'claude-sonnet-5-5' } },
+    { type: 'assistant', cwd: WORKTREE, message: { id: 'msg_null_usage', model: 'claude-sonnet-5-5', usage: null } },
     null,
   ];
-  assert.equal(claudeUsage(records, WORKTREE).length, 1);
+  assert.deepEqual(claudeUsage(records).map(usage => usage.model), ['claude-sonnet-5-5']);
 });
 
-test('claudeUsage does not read a missing or empty cwd as the current folder', () => {
-  const records = [assistant({ id: 'msg_empty', cwd: '' }), assistant({ id: 'msg_missing', cwd: null })];
-  assert.deepEqual(claudeUsage(records, process.cwd()), []);
-});
-
-test('claudeUsage compares the worktree as a path, not as a string', () => {
-  const records = [assistant({ id: 'msg_a', cwd: '/studio/nora/' })];
-  assert.equal(claudeUsage(records, '/studio/nora').length, 1);
-  assert.equal(claudeUsage(records, '/studio/nora/../nora').length, 1);
+test('claudeUsage keeps a record without a timestamp, with an empty time', () => {
+  const record = assistant({ usage: { output_tokens: 7 } });
+  delete record.timestamp;
+  assert.deepEqual(claudeUsage([record]).map(usage => [usage.at, usage.tokens.output]), [['', 7]]);
 });
 
 test('claudeUsage counts sidechain records', () => {
   const records = [assistant({ id: 'msg_side', isSidechain: true, usage: { output_tokens: 9 } })];
-  assert.deepEqual(claudeUsage(records, WORKTREE).map(usage => usage.tokens.output), [9]);
+  assert.deepEqual(claudeUsage(records).map(usage => usage.tokens.output), [9]);
 });
 
 test('claudeUsage keeps unknown model, branch and counts as null and zero', () => {
   const record = assistant({ usage: { input_tokens: -5, output_tokens: 'many' } });
   delete record.gitBranch;
   delete record.message.model;
-  const [usage] = claudeUsage([record], WORKTREE);
+  const [usage] = claudeUsage([record]);
   assert.equal(usage.model, null);
   assert.equal(usage.branch, null);
   assert.equal(usage.tokens.input, 0);
@@ -172,6 +178,44 @@ test('readClaudeUsage counts a message once when a resumed session copies it', a
     await writeFile(join(project, 's2', 'subagents', 'agent-x.jsonl'), jsonl([original]));
     const usages = await readClaudeUsage({ home, worktree: WORKTREE });
     assert.deepEqual(usages.map(usage => usage.tokens.output), [20, 2]);
+  });
+});
+
+test('readClaudeUsage attributes the whole project folder, wherever each record says it ran', async () => {
+  await withTempDir(async home => {
+    const project = claudeProjectDir(home, WORKTREE);
+    await mkdir(project, { recursive: true });
+    await writeFile(join(project, 's1.jsonl'), jsonl([
+      assistant({ id: 'msg_root' }),
+      assistant({ id: 'msg_inside', cwd: '/studio/nora/src' }),
+      assistant({ id: 'msg_outside', cwd: '/studio/marco' }),
+    ]));
+    assert.equal((await readClaudeUsage({ home, worktree: WORKTREE })).length, 3);
+  });
+});
+
+test('readClaudeUsage skips a transcript that disappears while it is being read', async () => {
+  await withTempDir(async home => {
+    const project = claudeProjectDir(home, WORKTREE);
+    await mkdir(project, { recursive: true });
+    const vanishing = join(project, 's1.jsonl');
+    await writeFile(vanishing, jsonl([assistant({ id: 'msg_gone', usage: { output_tokens: 50 } })]));
+    await writeFile(join(project, 's2.jsonl'), jsonl([assistant({ id: 'msg_kept', usage: { output_tokens: 5 } })]));
+
+    // The folder listing has already named s1.jsonl when it is deleted: remove it right before the read.
+    const readFile = fsPromises.readFile;
+    fsPromises.readFile = async (file, ...rest) => {
+      if (file === vanishing) await rm(file);
+      return readFile(file, ...rest);
+    };
+    syncBuiltinESMExports();
+    try {
+      const usages = await readClaudeUsage({ home, worktree: WORKTREE });
+      assert.deepEqual(usages.map(usage => usage.tokens.output), [5]);
+    } finally {
+      fsPromises.readFile = readFile;
+      syncBuiltinESMExports();
+    }
   });
 });
 
