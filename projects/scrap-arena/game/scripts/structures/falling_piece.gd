@@ -34,9 +34,19 @@ const STRIKE_COOLDOWN := 0.5
 ## fragment is at rest too once it has moved and turned less than
 ## REST_SPEED * REST_SECONDS, in metres and radians, in REST_SECONDS: one
 ## that only trembles where it lies, on the rounded edge of another, is going
-## nowhere.
+## nowhere. So is one that has stayed in place for STILL_WINDOWS such windows
+## in a row, whatever its pose turned: in each it moved less than that, its
+## spin averaged under JAMMED_SPIN radians per second, and it was slower than
+## REST_SPEED at the end, so it was not passing back through where it was.
+## That is a fragment jammed in debris, which the solver flips between two
+## poses every tick while it corrects the overlap: its pose turns far more
+## than its spin, which stays about REST_SPEED, above it on one tick and
+## below it on another. A fragment at the foot of a wall still toppling over
+## moves as little, but spins about twice as fast.
 const REST_SPEED := 0.2
 const REST_SECONDS := 0.5
+const STILL_WINDOWS := 2
+const JAMMED_SPIN := 0.25
 ## A piece still moving after this long freezes where it is.
 const MAX_FALL_SECONDS := 10.0
 ## A body whose largest extent, in metres, is under this is small debris.
@@ -58,6 +68,10 @@ var is_fragment := false
 ## Where a fragment was when its latest REST_SECONDS began, and how long ago.
 var _window_start := Transform3D.IDENTITY
 var _window_time := 0.0
+## How far its spin has turned it since its latest REST_SECONDS began, in
+## radians, and how many windows in a row, up to the latest, it stayed in place.
+var _window_spin := 0.0
+var _windows_in_place := 0
 var _previous_velocity := Vector3.ZERO
 var _previous_spin := Vector3.ZERO
 var _last_strike := {}
@@ -203,20 +217,26 @@ func _physics_process(delta: float) -> void:
 		settle()
 
 
-## Whether a fragment has just spent REST_SECONDS hardly moving or turning.
+## Whether a fragment has just spent REST_SECONDS hardly moving or turning,
+## or STILL_WINDOWS of them in a row in place (see REST_SPEED).
 func _trembles_in_place(delta: float) -> bool:
 	if not is_fragment:
 		return false
 	_window_time += delta
+	_window_spin += angular_velocity.length() * delta
 	if _window_time < REST_SECONDS:
 		return false
 	var limit := REST_SPEED * REST_SECONDS
 	var moved := global_position.distance_to(_window_start.origin)
 	var turned := (global_basis.get_rotation_quaternion() * _window_start.basis.get_rotation_quaternion().inverse()).get_angle()
 	var still := moved < limit and turned < limit and _age > REST_SECONDS
+	var in_place := moved < limit and _window_spin < JAMMED_SPIN * REST_SECONDS and linear_velocity.length() < REST_SPEED \
+		and _age > REST_SECONDS
+	_windows_in_place = _windows_in_place + 1 if in_place else 0
 	_window_start = global_transform
 	_window_time = 0.0
-	return still
+	_window_spin = 0.0
+	return still or _windows_in_place >= STILL_WINDOWS
 
 
 func settle() -> void:
