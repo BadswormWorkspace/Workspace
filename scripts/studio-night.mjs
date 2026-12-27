@@ -2,7 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 
-import { DEFAULT_COMFY_URL, DEFAULT_WINDOW, checkJob, inWindow, nextJob, nextWindowStart, parseWindow, runningJob, submitJob } from './studio/night.mjs';
+import { DEFAULT_COMFY_URL, DEFAULT_WINDOW, NightShiftError, checkJob, inWindow, nextJob, nextWindowStart, parseWindow, runningJob, submitJob } from './studio/night.mjs';
 import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
 import { readRoster } from './studio/roster.mjs';
 
@@ -13,19 +13,23 @@ import { readRoster } from './studio/roster.mjs';
  * 2. else, outside the window, nothing is submitted;
  * 3. else the oldest queued job is submitted.
  * What it prints is a fixed word, a job folder and, for a failure, a fixed category and the receipt's path. What ComfyUI
- * or a request said stays in the job's `job.json` and is never printed.
+ * or a request said stays in the job's `job.json` and is never printed. An error it did not expect is reported in fixed
+ * words too, since its message may hold outside text; `--debug` prints the message.
  */
 
-const USAGE = 'Usage: node scripts/studio-night.mjs [--studio <dir>] [--window HH:MM-HH:MM]';
+const USAGE = 'Usage: node scripts/studio-night.mjs [--studio <dir>] [--window HH:MM-HH:MM] [--debug]';
 
 /** A mistake in the command line: reported with the usage. */
 class UsageError extends Error {}
 
-/** The command in `argv`: `{ studio, window }`; the window is `02:00-07:00` unless given. */
+/** The roster could not be read: its message names a file and what is wrong with it, and is the owner's own text. */
+class RosterError extends Error {}
+
+/** The command in `argv`: `{ studio, window, debug }`; the window is `02:00-07:00` unless given. */
 function parseCommand(argv) {
   let parsed;
   try {
-    parsed = parseArgs({ args: argv, allowPositionals: true, options: { studio: { type: 'string' }, window: { type: 'string' } } });
+    parsed = parseArgs({ args: argv, allowPositionals: true, options: { studio: { type: 'string' }, window: { type: 'string' }, debug: { type: 'boolean' } } });
   } catch (error) {
     throw new UsageError(error.message);
   }
@@ -39,7 +43,7 @@ function parseCommand(argv) {
       throw new UsageError(error.message);
     }
   }
-  return { studio: values.studio, window };
+  return { studio: values.studio, window, debug: values.debug === true };
 }
 
 /** Print what a step did: `<state> <folder>`, and for a failed job its category and the receipt that holds the reason. */
@@ -48,16 +52,27 @@ function report({ state, folder, job }, stdout) {
   if (state === 'failed') stdout.write(`category: ${job.category}\nreceipt: ${path.join(folder, 'job.json')}\n`);
 }
 
-async function run({ studio, window }, deps, stdout) {
+/** The employees of the roster; a roster that cannot be read is a `RosterError`. */
+async function employeesOf(studioDir) {
+  try {
+    return await readRoster(studioDir);
+  } catch (error) {
+    throw new RosterError(error?.message ?? String(error), { cause: error });
+  }
+}
+
+/** `progress.folder` is the job folder a step is working on, for the report of an error nobody expected. */
+async function run({ studio, window }, deps, stdout, progress) {
   const clock = deps.now ?? (() => new Date());
   const at = clock();
   const root = deps.root ?? await repoRoot(process.cwd());
   const studioDir = await resolveStudioDir({ studio: studio === undefined ? undefined : path.resolve(studio), root });
-  const worktrees = (await readRoster(studioDir)).map(employee => path.resolve(root, employee.worktree));
+  const worktrees = (await employeesOf(studioDir)).map(employee => path.resolve(root, employee.worktree));
   const comfy = { url: DEFAULT_COMFY_URL, now: () => clock().getTime(), ...deps.comfy };
 
   const running = await runningJob(worktrees);
   if (running !== null) {
+    progress.folder = running;
     report(await checkJob(running, comfy), stdout);
     return;
   }
@@ -70,7 +85,20 @@ async function run({ studio, window }, deps, stdout) {
     stdout.write('queue empty\n');
     return;
   }
+  progress.folder = folder;
   report(await submitJob(folder, comfy), stdout);
+}
+
+/**
+ * What goes to stderr for `error`. A mistake in the command line gets the usage, and an error the night shift worded
+ * itself (ComfyUI not running, a refused address, a missing roster) its message. Any other error may carry text from
+ * ComfyUI, a request or the file system, so it gets fixed words, unless `debug` asks for the message.
+ */
+function describeError(error, { debug, folder }) {
+  const message = error?.message ?? String(error);
+  if (error instanceof UsageError) return `${message}\n${USAGE}\n`;
+  if (error instanceof NightShiftError || error instanceof RosterError || debug) return `${message}\n`;
+  return folder === null ? 'night shift error: rerun with --debug\n' : `night shift error: see ${path.join(folder, 'job.json')} or rerun with --debug\n`;
 }
 
 /**
@@ -82,12 +110,15 @@ async function run({ studio, window }, deps, stdout) {
  */
 export async function main(argv, deps = {}) {
   const { stdout = process.stdout, stderr = process.stderr } = deps;
+  const progress = { folder: null };
+  let debug = false;
   try {
-    await run(parseCommand(argv), deps, stdout);
+    const command = parseCommand(argv);
+    debug = command.debug;
+    await run(command, deps, stdout, progress);
     return 0;
   } catch (error) {
-    const message = error?.message ?? String(error);
-    stderr.write(error instanceof UsageError ? `${message}\n${USAGE}\n` : `${message}\n`);
+    stderr.write(describeError(error, { debug, folder: progress.folder }));
     return 1;
   }
 }
