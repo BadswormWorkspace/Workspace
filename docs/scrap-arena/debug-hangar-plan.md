@@ -81,6 +81,8 @@ the task named.
 
 ### Task 1: Hangar rules: the base lock and the sandbox catalogue
 
+**Result:** `ModuleType.base_part`, the `lock_base` parameter of `DesignRules.check_place` and `check_remove`, and `DebugHangarCatalog.entries()` are in, and `tests/test_debug_hangar_rules.gd` and every existing test pass (evidence: `projects/scrap-arena/evidence/debug-hangar-stage-1.md`).
+
 **Files:**
 - Modify: `scripts/robots/module_type.gd` (new export)
 - Modify: `data/modules/{core,wheel,vehicle_chassis,vehicle_cabin,hull,track,engine_deck}.tres` (`base_part = true`)

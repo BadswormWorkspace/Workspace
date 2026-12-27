@@ -13,6 +13,7 @@ cube_health = 30.0
 cube_mass = 0.875
 color = Color(0.2, 0.2, 0.21, 1)
 model = ExtResource("1_u5v7a")
+base_part = true
 thrust = 300.0
 handling = 1
 top_speed = 7.0
