@@ -206,6 +206,8 @@ the task named.
 
 ### Task 4: The sandbox editor, with stats and markers
 
+**Result:** `Workshop.sandbox` (the debug hangar's catalogue, nothing used up, levels cycled for free, the base locked), `Workshop.design_changed`, the panel's stats block (`now → with it` while a module that fits is shown) and `EditorMarkers` (a sphere at the centre of mass, a fan for each weapon's arc) are in, and `tests/test_debug_hangar_editor.gd` and every existing test pass (evidence, with captures of the panel and markers: `projects/scrap-arena/evidence/debug-hangar-stage-4.md`).
+
 **Files:**
 - Modify: `scripts/workshop/workshop.gd`
 - Create: `scripts/debug_hangar/editor_markers.gd`
