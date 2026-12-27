@@ -11,7 +11,7 @@ import { repoRoot, resolveStudioDir, samePath } from './studio/paths.mjs';
 import { loadPrices } from './studio/prices.mjs';
 import { readReceipts } from './studio/receipts.mjs';
 import { buildReview } from './studio/review.mjs';
-import { parseRoster, readRole } from './studio/roster.mjs';
+import { EMPLOYEE_NAME, parseRoster, readRole } from './studio/roster.mjs';
 
 /**
  * The studio ledger: reads what each employee used and what became of their issues, then either rewrites
@@ -20,7 +20,6 @@ import { parseRoster, readRole } from './studio/roster.mjs';
  */
 
 const USAGE = 'Usage: node scripts/studio-ledger.mjs [--studio <dir>] (--issue <n> | --all | --review [--since YYYY-MM-DD] [--out <file>])';
-const NAME = /^[a-z][a-z0-9-]{1,31}$/;
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A mistake in the command line: reported with the usage. */
@@ -75,10 +74,15 @@ async function readRoster(studioDir) {
   if (employees.length === 0) throw new Error('The roster has no employees.');
   for (const { name, predecessor } of employees) {
     for (const value of [name, predecessor]) {
-      if (value !== null && !NAME.test(value)) throw new Error(`Roster name is not a valid employee name: ${value}`);
+      if (value !== null && !EMPLOYEE_NAME.test(value)) throw new Error(`Roster name is not a valid employee name: ${value}`);
     }
   }
   return employees;
+}
+
+/** The readers of transcripts and receipts: those in `deps` (`readClaudeUsage`, `readCodexUsage`, `readReceipts`), else the real ones. */
+export function readersFrom(deps) {
+  return { claude: deps.readClaudeUsage ?? readClaudeUsage, codex: deps.readCodexUsage ?? readCodexUsage, receipts: deps.readReceipts ?? readReceipts };
 }
 
 /** Token usage from the transcripts of the employee's own CLI; the sessions of any other CLI cannot be read. */
@@ -89,7 +93,7 @@ async function readUsage(employee, worktree, { claude, codex }) {
 }
 
 /** The ledger of one employee; usage and receipts come from its own worktree, never from the repository root. */
-async function ledgerOf(employee, { studioDir, root, prices, pulls, issues, readers, since }) {
+export async function ledgerOf(employee, { studioDir, root, prices, pulls, issues, readers, since }) {
   const worktree = path.resolve(root, employee.worktree);
   const { ranked } = await readRole(studioDir, employee.role);
   return buildLedger({
@@ -147,7 +151,7 @@ async function writeReview(review, out, stdout) {
 
 async function run(command, deps, stdout) {
   const gh = deps.runGh ?? runGh;
-  const readers = { claude: deps.readClaudeUsage ?? readClaudeUsage, codex: deps.readCodexUsage ?? readCodexUsage, receipts: deps.readReceipts ?? readReceipts };
+  const readers = readersFrom(deps);
   const root = deps.root ?? await repoRoot(process.cwd());
   const studioDir = await resolveStudioDir({ studio: command.studio === undefined ? undefined : path.resolve(command.studio), root });
 

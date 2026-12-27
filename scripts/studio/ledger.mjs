@@ -210,6 +210,12 @@ function efficiencyText(ledger) {
   return `${ledger.summary.cost.lowerBound ? LOWER_BOUND : ''}${money(efficiency)} per accepted point`;
 }
 
+/** The summary of a ledger on one line, as the dismissal of an employee quotes it. */
+export function summaryLine(ledger) {
+  const { summary } = ledger;
+  return `Accepted points: ${summary.acceptedPoints}. Rejected points: ${summary.rejectedPoints}. Estimated cost: ${costText(summary.cost)}. Efficiency: ${efficiencyText(ledger)}.`;
+}
+
 function leftOutText({ usage, jobs }) {
   const parts = [];
   if (usage > 0) parts.push(plural(usage, 'usage record'));

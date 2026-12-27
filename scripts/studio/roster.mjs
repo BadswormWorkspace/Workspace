@@ -4,6 +4,8 @@ import path from 'node:path';
 const COLUMNS = ['name', 'role', 'cli', 'model', 'hired', 'worktree', 'predecessor'];
 const INTRO = 'Active employees. The producer prepares each change; the owner confirms it.';
 const ROLE_NAME = /^[a-z][a-z0-9-]*$/;
+/** What an employee may be called: it names a folder, a label and a worktree. */
+export const EMPLOYEE_NAME = /^[a-z][a-z0-9-]{1,31}$/;
 
 function cells(line) {
   return line.trim().replace(/^\|/, '').replace(/\|$/, '').split('|').map(cell => cell.trim());

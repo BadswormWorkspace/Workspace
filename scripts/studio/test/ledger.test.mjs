@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { buildLedger, formatRecord, lockRecord } from '../ledger.mjs';
+import { buildLedger, formatRecord, lockRecord, summaryLine } from '../ledger.mjs';
 
 const RATES = { input: 4, cacheRead: 0.5, cacheWrite5m: 5, cacheWrite1h: 8, output: 20 };
 const LONG_RATES = { input: 8, cacheRead: 1, cacheWrite5m: 10, cacheWrite1h: 16, output: 40 };
@@ -466,6 +466,16 @@ test('formatRecord marks a lower bound, an unranked employee and left-out work',
   const unranked = formatRecord(ledgerFor({ employee: employee({ role: 'qa' }), ranked: false }));
   assert.match(unranked, /Efficiency: not ranked/);
   assert.doesNotMatch(unranked, /Left out/);
+});
+
+test('summaryLine states points, cost and efficiency on one line, marking a lower bound or an unranked employee', () => {
+  const ranked = ledgerFor({ issues: [closedIssue(7, 'M')], pulls: [pull(7, 'MERGED')], usage: [usage('7-door-script', { input: MILLION })] });
+  assert.equal(summaryLine(ranked), 'Accepted points: 2. Rejected points: 0. Estimated cost: €2.00. Efficiency: €1.00 per accepted point.');
+
+  const unpriced = ledgerFor({ issues: [issue(7, 'M')], usage: [usage('7-door-script', { input: MILLION }, { model: 'model-unlisted' })] });
+  assert.equal(summaryLine(unpriced), 'Accepted points: 0. Rejected points: 0. Estimated cost: ≥ €0.00. Efficiency: none (no accepted points).');
+
+  assert.match(summaryLine(ledgerFor({ employee: employee({ role: 'qa' }), ranked: false })), /Efficiency: not ranked\.$/);
 });
 
 test('formatRecord handles an employee with no issues', () => {
