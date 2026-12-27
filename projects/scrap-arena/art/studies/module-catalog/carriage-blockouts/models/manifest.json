@@ -1,0 +1,482 @@
+[
+  {
+    "id": "C04",
+    "status": "experimental-blockout",
+    "units": "meters",
+    "coordinates": {
+      "right": "+X",
+      "up": "+Y",
+      "forward": "-Z"
+    },
+    "moving_body": "moving_carriage",
+    "fixed_body": "fixed_guide",
+    "axis": [
+      1,
+      0,
+      0
+    ],
+    "limits_m": [
+      -0.25,
+      0.25
+    ],
+    "ports": [
+      {
+        "id": "guide_input",
+        "owner": "fixed_guide",
+        "position": [
+          -0.7400000095367432,
+          0.25999999046325684,
+          0.0
+        ],
+        "normal": [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "fixture_output",
+        "owner": "chassis_fixture",
+        "position": [
+          -0.7799999713897705,
+          0.25999999046325684,
+          0.0
+        ],
+        "normal": [
+          1.0,
+          0.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "carriage_output",
+        "owner": "moving_carriage",
+        "position": [
+          0.0,
+          0.5600000023841858,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "J03_input",
+        "owner": "J03_bracket",
+        "position": [
+          0.0,
+          0.6000000238418579,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "J03_output",
+        "owner": "J03_bracket",
+        "position": [
+          0.0,
+          0.9399999976158142,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "payload_input",
+        "owner": "W04_frame",
+        "position": [
+          0.0,
+          0.9399999976158142,
+          -0.03999999910593033
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      }
+    ],
+    "couplings": [
+      {
+        "id": "A00_fixture_guide",
+        "host": "fixture_output",
+        "guest": "guide_input",
+        "gap_m": 0.04,
+        "engagement_each_end_m": 0.07,
+        "retention": "unmodeled; proposal only"
+      },
+      {
+        "id": "A00_carriage_bracket",
+        "host": "carriage_output",
+        "guest": "J03_input",
+        "gap_m": 0.04,
+        "engagement_each_end_m": 0.07,
+        "retention": "unmodeled; proposal only"
+      },
+      {
+        "id": "A00_bracket_payload",
+        "host": "J03_output",
+        "guest": "payload_input",
+        "gap_m": 0.04,
+        "engagement_each_end_m": 0.07,
+        "retention": "unmodeled; proposal only"
+      }
+    ],
+    "spring": null,
+    "timeline": {
+      "fps": 30,
+      "first": 1,
+      "last": 121,
+      "duration_s": 4,
+      "loop": true,
+      "model": "keyframed kinematics, not force simulation"
+    },
+    "export": "neutral GLB; viewer drives named carriage and spring morph",
+    "omitted": [
+      "retention pins",
+      "manufacturing tolerances",
+      "loads and fatigue",
+      "service routing",
+      "weapon internals",
+      "dynamic physics",
+      "game integration"
+    ],
+    "checks": {
+      "method": "continuous translation swept AABBs of each rigid part; 10 mm required separation",
+      "rigid_pairs": 618,
+      "minimum_separation_m": 0.025000005960464478,
+      "failures": [],
+      "bearing_rail_exemptions": [
+        [
+          "carriage_bearing",
+          "guide_rail"
+        ],
+        [
+          "carriage_bearing.001",
+          "guide_rail.001"
+        ]
+      ],
+      "bearings": [
+        {
+          "bearing": "carriage_bearing",
+          "rail": "guide_rail",
+          "radial_gap_m": 0.005999999999999998,
+          "minimum_end_margin_m": 0.18999998271465302
+        },
+        {
+          "bearing": "carriage_bearing.001",
+          "rail": "guide_rail.001",
+          "radial_gap_m": 0.005999999999999998,
+          "minimum_end_margin_m": 0.18999998271465302
+        }
+      ],
+      "bearing_radial_gap_m": 0.006,
+      "bearing_overlap_at_limits": "full bearing length stays within both rail endpoints",
+      "spring_check": null,
+      "port_pairs": 3,
+      "result": "pass"
+    }
+  },
+  {
+    "id": "C09",
+    "status": "experimental-blockout",
+    "units": "meters",
+    "coordinates": {
+      "right": "+X",
+      "up": "+Y",
+      "forward": "-Z"
+    },
+    "moving_body": "moving_carriage",
+    "fixed_body": "fixed_guide",
+    "axis": [
+      0,
+      0,
+      1
+    ],
+    "limits_m": [
+      0,
+      0.15
+    ],
+    "ports": [
+      {
+        "id": "guide_input",
+        "owner": "fixed_guide",
+        "position": [
+          0.0,
+          0.25999999046325684,
+          0.699999988079071
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "fixture_output",
+        "owner": "chassis_fixture",
+        "position": [
+          0.0,
+          0.25999999046325684,
+          0.7400000095367432
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "carriage_output",
+        "owner": "moving_carriage",
+        "position": [
+          0.0,
+          0.5600000023841858,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "J03_input",
+        "owner": "J03_bracket",
+        "position": [
+          0.0,
+          0.6000000238418579,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          -1.0,
+          0.0
+        ],
+        "up": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "J03_output",
+        "owner": "J03_bracket",
+        "position": [
+          0.0,
+          0.9399999976158142,
+          0.0
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          -1.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      },
+      {
+        "id": "payload_input",
+        "owner": "W09_frame",
+        "position": [
+          0.0,
+          0.9399999976158142,
+          -0.03999999910593033
+        ],
+        "normal": [
+          0.0,
+          0.0,
+          1.0
+        ],
+        "up": [
+          0.0,
+          1.0,
+          0.0
+        ],
+        "bore_m": 0.104,
+        "depth_m": 0.08
+      }
+    ],
+    "couplings": [
+      {
+        "id": "A00_fixture_guide",
+        "host": "fixture_output",
+        "guest": "guide_input",
+        "gap_m": 0.04,
+        "engagement_each_end_m": 0.07,
+        "retention": "unmodeled; proposal only"
+      },
+      {
+        "id": "A00_carriage_bracket",
+        "host": "carriage_output",
+        "guest": "J03_input",
+        "gap_m": 0.04,
+        "engagement_each_end_m": 0.07,
+        "retention": "unmodeled; proposal only"
+      },
+      {
+        "id": "A00_bracket_payload",
+        "host": "J03_output",
+        "guest": "payload_input",
+        "gap_m": 0.04,
+        "engagement_each_end_m": 0.07,
+        "retention": "unmodeled; proposal only"
+      }
+    ],
+    "spring": {
+      "object": "J23_return_spring",
+      "morph": "Compressed",
+      "rest_length_m": 0.27,
+      "compressed_length_m": 0.12,
+      "wire_diameter_m": 0.016,
+      "turns": 6,
+      "fixed_anchor": [
+        0,
+        0.32,
+        0.49
+      ],
+      "moving_anchor": [
+        0,
+        0.32,
+        0.22
+      ]
+    },
+    "timeline": {
+      "fps": 30,
+      "first": 1,
+      "last": 121,
+      "duration_s": 4,
+      "loop": true,
+      "model": "keyframed kinematics, not force simulation"
+    },
+    "export": "neutral GLB; viewer drives named carriage and spring morph",
+    "omitted": [
+      "retention pins",
+      "manufacturing tolerances",
+      "loads and fatigue",
+      "service routing",
+      "weapon internals",
+      "dynamic physics",
+      "game integration"
+    ],
+    "checks": {
+      "method": "continuous translation swept AABBs of each rigid part; 10 mm required separation",
+      "rigid_pairs": 702,
+      "minimum_separation_m": 0.024999991059303284,
+      "failures": [],
+      "bearing_rail_exemptions": [
+        [
+          "carriage_bearing",
+          "guide_rail"
+        ],
+        [
+          "carriage_bearing.001",
+          "guide_rail.001"
+        ]
+      ],
+      "bearings": [
+        {
+          "bearing": "carriage_bearing",
+          "rail": "guide_rail",
+          "radial_gap_m": 0.005999999999999998,
+          "minimum_end_margin_m": 0.1899999976158142
+        },
+        {
+          "bearing": "carriage_bearing.001",
+          "rail": "guide_rail.001",
+          "radial_gap_m": 0.005999999999999998,
+          "minimum_end_margin_m": 0.1899999976158142
+        }
+      ],
+      "bearing_radial_gap_m": 0.006,
+      "bearing_overlap_at_limits": "full bearing length stays within both rail endpoints",
+      "spring_check": {
+        "minimum_length_m": 0.12,
+        "turns_times_wire_diameter_m": 0.096,
+        "axial_allowance_m": 0.024,
+        "scope": "coil pitch estimate; ends and loads unvalidated"
+      },
+      "port_pairs": 3,
+      "result": "pass"
+    }
+  }
+]

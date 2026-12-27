@@ -1,0 +1,352 @@
+[
+  {
+    "id": "C01",
+    "name": "Rivet turret",
+    "modules": "J08 > J16 > W01",
+    "assembly": "Vertical yaw rotor, horizontal elevation elbow, rivet pod on elbow output. Clear front arc.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C02",
+    "name": "Scatter swivel",
+    "modules": "J10 > W02",
+    "assembly": "Horizontal-axis side rotor carries the complete pod. Leave its lid clear.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C03",
+    "name": "Pulse pedestal",
+    "modules": "J09 > J16 > W03",
+    "assembly": "Pedestal yaw and elbow pitch. Support the weapon at its rear frame.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C04",
+    "name": "Disc traverse",
+    "modules": "J22 > J03 > W04",
+    "assembly": "Disc launcher on moving carriage through a right-angle bracket. Exit faces away from rails.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C05",
+    "name": "Elevating mortar",
+    "modules": "J08 > J16 > W05",
+    "assembly": "Mortar carried by elevation elbow on yaw table. Keep upper path clear.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C06",
+    "name": "Offset arc head",
+    "modules": "U11 > J16 > W06",
+    "assembly": "Rigid side outrigger supports elbow and arc emitter beyond the hull edge.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C07",
+    "name": "Thermal sweep",
+    "modules": "J09 > W07",
+    "assembly": "Projector carried by the pedestal rotating output. Reserve a service loop at axis.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C08",
+    "name": "Slag cradle",
+    "modules": "J16 > W08",
+    "assembly": "Lobber frame carried by elbow; payload envelope clear of supporting base.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C09",
+    "name": "Recoil platform",
+    "modules": "J23 > J03 > W09",
+    "assembly": "Impact cannon bracket on moving recoil carriage, recoil along weapon direction.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C10",
+    "name": "Dart fork",
+    "modules": "J05 > W10 + W10",
+    "assembly": "Two pods on separate rigid fork outputs, facing the same direction with lids free.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C11",
+    "name": "Extending jaw",
+    "modules": "J21 > W11",
+    "assembly": "Jaw carried at telescopic output; opening envelope clear of housing.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C12",
+    "name": "Cutter gantry",
+    "modules": "J08 > U10 > W12",
+    "assembly": "Yaw table carries a rigid gantry and outboard cutter. Disk rotation is internal to W12.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C13",
+    "name": "Hammer elbow",
+    "modules": "J16 > W13",
+    "assembly": "Hammer module on motorized elbow output with clear strike sector.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C14",
+    "name": "Raising ram plate",
+    "modules": "J16 > W14",
+    "assembly": "Ram plate carried by horizontal-axis elbow for lifting. Use lowered pose for impact.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C15",
+    "name": "Reach claw",
+    "modules": "J20 > J03 > W15",
+    "assembly": "Claw on moving slide carriage through elbow bracket, gripping space ahead of rail.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C16",
+    "name": "Rear spreader",
+    "modules": "U11 > W16",
+    "assembly": "Spreader on rigid rear-facing outrigger with discharge projecting beyond support.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C17",
+    "name": "Rocket bearing",
+    "modules": "J09 > W17",
+    "assembly": "Pod on pedestal rotating output; rear and front envelope kept clear.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C18",
+    "name": "Twin cutter traverse",
+    "modules": "J08 > W18",
+    "assembly": "Twin cutter housing carried on vertical-axis yaw table; disks work beyond support footprint.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C19",
+    "name": "Fan traverse",
+    "modules": "J22 > J03 > W19",
+    "assembly": "Fan projector rides carriage on transverse guide; face clear of rail structure.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C20",
+    "name": "Fixed shock fork",
+    "modules": "J01 > W20",
+    "assembly": "Rigidly mounted shock prongs project forward. This candidate uses the fixed attachment.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C21",
+    "name": "Debris lobber",
+    "modules": "J08 > J16 > W21",
+    "assembly": "Lobber on yaw and elevation joints with clear overhead envelope.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C22",
+    "name": "Lance carriage",
+    "modules": "J20 > J03 > W22",
+    "assembly": "Lance on moving carriage, long axis parallel to slide travel.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C23",
+    "name": "Puck turret",
+    "modules": "J08 > W23",
+    "assembly": "Puck launcher rear frame above rotating table, exit overhangs table edge.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C24",
+    "name": "Outboard stamp",
+    "modules": "U11 > J21 > W24",
+    "assembly": "Outrigger supports vertically oriented telescopic joint and downward stamp beyond hull.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C25",
+    "name": "Beam gimbal",
+    "modules": "J29 > W25",
+    "assembly": "Light fictional beam head on inner gimbal output. Check both axis sweeps.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C26",
+    "name": "Wrecking boom",
+    "modules": "J09 > U07 > W26",
+    "assembly": "Yaw pedestal carries a horizontal lattice boom and hanging wrecking module; chain clear of base.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C27",
+    "name": "Scraper lift",
+    "modules": "J16 > W27",
+    "assembly": "Scraper carried on lifting elbow, lower edge beyond base footprint.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C28",
+    "name": "Bell suspension",
+    "modules": "U10 > J17 > W28",
+    "assembly": "Bell frame carried below gantry through passive hinge, pendulum swing stays inside opening.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C29",
+    "name": "Foam mount",
+    "modules": "J08 > W29",
+    "assembly": "Foam unit on yaw output with projector facing away from support.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C30",
+    "name": "Deflector wrist",
+    "modules": "J16 > W30",
+    "assembly": "Repulsion plate carried by elbow; broad forward face clear.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C31",
+    "name": "Signpost joust",
+    "modules": "U06 > J01 > W31",
+    "assembly": "Lance projects forward from short rigid beam, rigid connection with clear rear socket.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C32",
+    "name": "Shovel axe swing",
+    "modules": "J16 > W32",
+    "assembly": "Axe module on motorized elbow, cutting plane aligned with swing plane.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C33",
+    "name": "Farm halberd",
+    "modules": "J08 > U06 > W33",
+    "assembly": "Yaw rotor carries short rigid beam and halberd for a horizontal sweep.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C34",
+    "name": "Gear mace",
+    "modules": "J16 > W34",
+    "assembly": "Gear mace on motorized elbow with large unobstructed swing sector.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C35",
+    "name": "Engine flail",
+    "modules": "U11 > J16 > W35",
+    "assembly": "Outrigger places motorized swing pivot outside hull; suspended engine clears structure.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C36",
+    "name": "Sliding timber ram",
+    "modules": "J21 > W36",
+    "assembly": "Timber ram on telescopic output, ram axis aligned with slide.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C37",
+    "name": "Door shield",
+    "modules": "J15 > W37",
+    "assembly": "Door shield rear frame on moving hinge leaf; fixed leaf mounts to chassis.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C38",
+    "name": "Dish buckler",
+    "modules": "J16 > W38",
+    "assembly": "Buckler attached through reinforced rear hub to elbow output, dish face free.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C39",
+    "name": "Reaper sweep",
+    "modules": "J08 > U06 > W39",
+    "assembly": "Yaw rotor carries short beam and sickle for an outboard horizontal sweep.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C40",
+    "name": "Concrete club",
+    "modules": "J16 > W40",
+    "assembly": "Heavy club on elbow, short reach; load class requires balance review.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C41",
+    "name": "Fork spear",
+    "modules": "J21 > W41",
+    "assembly": "Fork tines on telescopic output with clear parallel forward travel.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C42",
+    "name": "Anchor swing",
+    "modules": "U11 > J16 > W42",
+    "assembly": "Anchor catcher on elbow at outer outrigger, hook arc clear of frame.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C43",
+    "name": "Grader cleaver",
+    "modules": "J16 > W43",
+    "assembly": "Wide grader blade on elbow output, cutting edge forward of support.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C44",
+    "name": "Bucket grab",
+    "modules": "J21 > W44",
+    "assembly": "Bucket jaw module mounted to telescopic output; both jaw halves clear.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C45",
+    "name": "Basket flail",
+    "modules": "U11 > J16 > W45",
+    "assembly": "Basket module on outboard swing elbow, free chain and hanging basket clear of body.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C46",
+    "name": "Suspended wheel",
+    "modules": "J25 > U24",
+    "assembly": "Trailing-arm wheel on stationary carrier; rim rotates independently from mount.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C47",
+    "name": "Tracked articulation",
+    "modules": "J16 > U25",
+    "assembly": "Reverse-installed motorized elbow anchors its arm end to the chassis stand and carries the track from its housing. Mirror the motor/limit convention and keep tread clear.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C48",
+    "name": "Walker ankle",
+    "modules": "J28 > U26",
+    "assembly": "Lockable ball joint above a foot with two spread contact pads. Match its sole geometry and ankle limits in the 3D asset.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C49",
+    "name": "Salvage reach",
+    "modules": "J09 > J16 > J21 > U19",
+    "assembly": "Yaw pedestal, elbow and extension carry magnet with downward working face.",
+    "status": "concept-review"
+  },
+  {
+    "id": "C50",
+    "name": "Sensor perch",
+    "modules": "U10 > J29 > U30",
+    "assembly": "Camera on inner gimbal at gantry top, viewing cone clear of frame.",
+    "status": "concept-review"
+  }
+]

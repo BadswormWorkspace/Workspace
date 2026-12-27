@@ -1,0 +1,11 @@
+{
+  "result": "pass",
+  "source_frames": 121,
+  "copied_GLB_poses": 3,
+  "max_vertex_error_m": 7.450580596923828e-09,
+  "tolerance_m": 1e-05,
+  "spring_anchors": "fixed upper and exact rotating lower at all evaluated frames",
+  "wheel": "independent rotation; carrier local transform unchanged",
+  "collision_validation": "not performed",
+  "physics": "not simulated"
+}

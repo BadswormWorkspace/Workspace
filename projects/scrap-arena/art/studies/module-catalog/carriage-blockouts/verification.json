@@ -1,0 +1,39 @@
+[
+  {
+    "id": "C04",
+    "result": "pass",
+    "source_frames_checked": 121,
+    "ports_checked_per_frame": 6,
+    "duration_s": 4,
+    "neutral_and_endpoint_export_poses": 3,
+    "meshes": 51,
+    "max_world_vertex_error_m": 0,
+    "tolerance_m": 1e-05,
+    "spring_endpoints": [],
+    "scope": "source timeline evaluation and copied GLB reimport; no dynamic simulation"
+  },
+  {
+    "id": "C09",
+    "result": "pass",
+    "source_frames_checked": 121,
+    "ports_checked_per_frame": 6,
+    "duration_s": 4,
+    "neutral_and_endpoint_export_poses": 2,
+    "meshes": 55,
+    "max_world_vertex_error_m": 0,
+    "tolerance_m": 1e-05,
+    "spring_endpoints": [
+      {
+        "q_m": 0,
+        "moving_end_z": 0.2199999988079071,
+        "fixed_end_z": 0.49000000953674316
+      },
+      {
+        "q_m": 0.15,
+        "moving_end_z": 0.3700000047683716,
+        "fixed_end_z": 0.49000000953674316
+      }
+    ],
+    "scope": "source timeline evaluation and copied GLB reimport; no dynamic simulation"
+  }
+]

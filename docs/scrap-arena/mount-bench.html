@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrap Arena Mount Bench</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0 auto; max-width: 1050px; padding: 2rem 1rem; background: #191c1e; color: #f0e9dd; font: 16px system-ui, sans-serif }
+h1 { margin-top: 0 }
+p { color: #d3ccc2 }
+.controls, main { display: flex; flex-wrap: wrap; gap: 1rem }
+.controls { align-items: center; margin: 1.5rem 0 }
+button, select { font: inherit; padding: .5rem; border: 1px solid #c99462; background: #282c30; color: inherit; border-radius: .3rem }
+article { flex: 1 1 260px; background: #282c30; padding: 1rem; border-radius: .5rem }
+h2 { font-size: 1.2rem; margin: 0 }
+small, output { display: block; margin-top: .5rem }
+svg { width: 100%; aspect-ratio: 4/3 }
+</style>
+<h1>Scrap Arena Mount Bench</h1>
+<p>Three mounts carry the same cannon on a common 0.5 m grid. Command the same angle and compare the response.</p>
+<div class="controls">
+<label>Target angle <input id="target" type="range" min="-90" max="90" value="65"> <span id="degrees"></span></label>
+<label>Payload distance <select id="distance"><option value="0.5">0.5 m</option><option value="1.5">1.5 m</option></select></label>
+<button id="reverse">Reverse target</button>
+<button id="reset">Reset bench</button>
+</div>
+<main id="bench"></main>
+<p>Moving mounts use a simplified motor model. Payload inertia increases with the square of its distance from the axis. Breaking a joint removes the cannon and its support together.</p>
+<script>
+const bench = document.querySelector('#bench');
+const target = document.querySelector('#target');
+const distance = document.querySelector('#distance');
+const degrees = document.querySelector('#degrees');
+const grid = 26;
+const mounts = [
+  { title: 'Rigid plate', view: 'Top view · fixed at 0°', limit: 0, color: '#b7bdc3' },
+  { title: 'Rotor', view: 'Top view · vertical axis', limit: 180, color: '#e39352' },
+  { title: 'Hinge', view: 'Side view · horizontal axis · ±35°', limit: 35, color: '#7fc9be' },
+];
+
+for (const mount of mounts) {
+  const panel = document.createElement('article');
+  panel.innerHTML = `
+    <h2>${mount.title}</h2><small>${mount.view}</small>
+    <svg viewBox="0 0 280 210" aria-hidden="true">
+      <defs><pattern id="grid-${mount.limit}" width="${grid}" height="${grid}" patternUnits="userSpaceOnUse"><path d="M 26 0 H 0 V 26" fill="none" stroke="#42474b"/></pattern></defs>
+      <rect width="280" height="210" fill="url(#grid-${mount.limit})"/>
+      <rect x="90" y="130" width="100" height="42" rx="6" fill="#525c64"/>
+      <path d="M140 130 V23" stroke="#ddd3c4" stroke-dasharray="4 5" data-guide/>
+      <g data-arm><rect data-link x="134" width="12" fill="${mount.color}"/>
+        <g data-cannon><rect x="126" y="-13" width="28" height="26" rx="3" fill="#dfb17d"/>
+          <rect x="136" y="-26" width="8" height="15" fill="#dfb17d"/></g>
+      </g>
+      <rect x="129" y="119" width="22" height="22" rx="3" fill="${mount.color}" data-socket/>
+    </svg>
+    <button>Break mount</button><output></output>`;
+  bench.append(panel);
+  mount.angle = 0;
+  mount.speed = 0;
+  mount.brokenAt = null;
+  mount.arm = panel.querySelector('[data-arm]');
+  mount.guide = panel.querySelector('[data-guide]');
+  mount.link = panel.querySelector('[data-link]');
+  mount.cannon = panel.querySelector('[data-cannon]');
+  mount.socket = panel.querySelector('[data-socket]');
+  mount.output = panel.querySelector('output');
+  mount.button = panel.querySelector('button');
+  mount.button.onclick = () => {
+    mount.brokenAt = performance.now();
+    mount.button.disabled = true;
+  };
+}
+
+document.querySelector('#reverse').onclick = () => { target.value = -Number(target.value); };
+document.querySelector('#reset').onclick = () => {
+  target.value = 65;
+  distance.value = '0.5';
+  for (const mount of mounts) {
+    mount.angle = 0;
+    mount.speed = 0;
+    mount.brokenAt = null;
+    mount.button.disabled = false;
+  }
+};
+
+let previous = performance.now();
+function frame(now) {
+  const dt = Math.min((now - previous) / 1000, 0.033);
+  previous = now;
+  const command = Number(target.value);
+  const reach = Number(distance.value);
+  const inertia = 1 + 4 * reach ** 2;
+  degrees.textContent = command + '°';
+  for (const mount of mounts) {
+    const stop = Math.max(-mount.limit, Math.min(mount.limit, command));
+    if (mount.brokenAt === null && mount.limit > 0) {
+      const error = stop - mount.angle;
+      mount.speed += (35 * error / inertia - 7 * mount.speed) * dt;
+      const next = mount.angle + mount.speed * dt;
+      mount.angle = Math.max(-mount.limit, Math.min(mount.limit, next));
+      if (mount.angle !== next) mount.speed = 0;
+    }
+    const length = grid * reach / 0.5;
+    const fall = mount.brokenAt === null ? 0 : 175 * ((now - mount.brokenAt) / 1000) ** 2;
+    mount.guide.setAttribute('transform', `rotate(${command} 140 130)`);
+    mount.link.setAttribute('y', 130 - length);
+    mount.link.setAttribute('height', length);
+    mount.cannon.setAttribute('transform', `translate(0 ${130 - length})`);
+    mount.arm.setAttribute('transform', `translate(0 ${fall}) rotate(${mount.angle} 140 130)`);
+    mount.socket.setAttribute('opacity', mount.brokenAt === null ? '1' : '.25');
+    const status = mount.brokenAt === null ? `Actual ${mount.angle.toFixed(1)}° · stop ${stop}°` : 'Support and cannon detached';
+    if (mount.output.textContent !== status) mount.output.textContent = status;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+</script>
+</html>
