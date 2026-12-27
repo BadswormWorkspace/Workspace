@@ -417,8 +417,13 @@ func _check_a_framed_wall_falls_out() -> void:
 	await _physics_frames(2)
 
 
-## Review Focus 2: after the workshop's full collapse, new enemies still find
-## a clear spot (the district has no dummy).
+## Review Focus 2: after the workshop's full collapse a new enemy never
+## appears inside debris (the district has no dummy). The collapse's debris
+## lies short of the enemy spawns, so a fragment of a workshop floor slab, 1 m
+## or more across and so settled on WORLD, is dropped flat on the first spawn:
+## that spot is refused, and every spot the arena gives wave 1 is clear of the
+## box of every settled fragment on WORLD, measured from the fragments
+## themselves rather than by the arena's own room check.
 func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var workshop := arena.get_node("Workshop") as Building
@@ -429,16 +434,49 @@ func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 	var seconds := await _wait_for_rest([workshop])
 	_expect(workshop.get_pieces().is_empty() and not ground.is_empty() and workshop.get_falling().is_empty(),
 		"breaking the workshop's %d ground pieces brings all %d down, at rest %.1f s later" % [ground.size(), total, seconds])
+	# The largest fragment of a floor slab, dropped flat and still onto the
+	# first enemy spawn, its box centred on it.
+	var spawn: Vector3 = arena.layout.enemy_spawns[0]
+	var largest: Array = []
+	for part: Array in _kit_type(&"floor_slab").fragment_parts():
+		if largest.is_empty() or (part[0] as Mesh).get_aabb().get_volume() > (largest[0] as Mesh).get_aabb().get_volume():
+			largest = part
+	var mesh: Mesh = largest[0]
+	var mesh_box := mesh.get_aabb()
+	var place := Vector3(spawn.x - mesh_box.get_center().x, 0.05 - mesh_box.position.y, spawn.z - mesh_box.get_center().z)
+	var debris := FallingPiece.spawn_fragment(arena, mesh, Transform3D(Basis.IDENTITY, place), 500.0, Vector3.ZERO, &"floor_slab")
+	var ticks := 0
+	while not debris.is_settled and ticks < int(SETTLE_SECONDS * Engine.physics_ticks_per_second):
+		await physics_frame
+		ticks += 1
+	var boxes: Array[AABB] = []
+	for body: FallingPiece in arena.find_children("*", "FallingPiece", true, false):
+		if body.is_fragment and body.is_settled and body.collision_layer == Layers.WORLD:
+			boxes.append(body.global_transform * body.view.mesh.get_aabb())
+	var first_type: EnemyType = load(arena.wave_types()[0])
+	var debris_box := debris.global_transform * mesh_box
+	var on_spawn := debris.is_settled and debris.collision_layer == Layers.WORLD and debris.extent >= SMALL \
+		and debris_box.intersects(_room_box(spawn, Arena._room_for(first_type.design)))
+	_expect(on_spawn,
+		"a floor slab's fragment, %.1f m across, settles on WORLD on the first enemy spawn %s, inside the room a siege tank needs there" % [
+			debris.extent, spawn])
+	var first: Variant = arena._free_enemy_spot(0)
+	_expect(first != null and not (first as Vector3).is_equal_approx(spawn),
+		"the arena refuses that spawn for the first enemy of wave 1 and gives %s instead" % [first])
 	var problems := PackedStringArray()
 	for i in arena.wave_types().size():
 		var type: EnemyType = load(arena.wave_types()[i])
 		var spot: Variant = arena._free_enemy_spot(i)
 		if spot == null:
 			problems.append("%d: no spot" % i)
-		elif not arena._has_room(spot, Arena._room_for(type.design)):
-			problems.append("%d: %s has no room" % [i, spot])
-	_expect(problems.is_empty(), "after the workshop's full collapse every enemy of wave 1 finds a spot with room (problems: %s)" % [
-		", ".join(problems) if not problems.is_empty() else "none"])
+			continue
+		var room := _room_box(spot, Arena._room_for(type.design))
+		var hits := boxes.filter(func(box: AABB) -> bool: return box.intersects(room)).size()
+		if hits > 0:
+			problems.append("%d: %s overlaps %d" % [i, spot, hits])
+	_expect(boxes.size() > 1 and problems.is_empty(),
+		"every spot the arena gives wave 1 after the collapse is clear of the boxes of all %d settled fragments on WORLD (problems: %s)" % [
+			boxes.size(), ", ".join(problems) if not problems.is_empty() else "none"])
 	arena.free()
 	await _physics_frames(2)
 
@@ -549,6 +587,12 @@ func _wait_for_rest(buildings: Array) -> float:
 
 ## A new arena of a scene, with the starter as its fixture unless a design is
 ## set, after it has run a few physics frames.
+## The box the arena asks to be empty when a robot needing room appears at a
+## spot (see Arena._has_room): standing on the floor, from 0.1 m up.
+static func _room_box(spot: Vector3, room: Vector3) -> AABB:
+	return AABB(spot + Vector3(-room.x * 0.5, 0.1, -room.z * 0.5), room)
+
+
 func _arena(scene: String) -> Arena:
 	Arena.player_design_path = STARTER_DESIGN
 	var arena: Arena = load(scene).instantiate()

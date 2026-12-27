@@ -201,7 +201,8 @@ SCRIPT ERROR: Parse Error: Cannot find member "DEBRIS" in base "Layers".
 ERROR: Failed to load script "res://tests/test_m2_stage4.gd" with error "Parse error".
 ```
 
-**GREEN.** Exit code 0, no error or warning, on the final tree:
+**GREEN.** Exit code 0, no error or warning, on the final tree (after fix
+round 1, which strengthened the spawn check; see below):
 
 ```text
 > godot --headless --path . -s res://tests/test_m2_stage4.gd
@@ -225,8 +226,10 @@ PASS  the vehicle driven forward through a pile of 60 small fragments, all at re
 PASS  the starter on legs driven forward through a pile of 60 small fragments, all at rest on DEBRIS, gets 17.1 m in 2 s
 PASS  the annex's front window wall, framed by a pillar, a wall and the roof, broken by a shot from the yard, falls out: its 2 fragments from above its middle all come down below it (still up: 0)
 PASS  the catwalk, its legs broken, falls on a siege tank staged beneath it: health 4605 to 4504, the deck dealt 101
-PASS  breaking the workshop's 16 ground pieces brings all 46 down, at rest 4.7 s later
-PASS  after the workshop's full collapse every enemy of wave 1 finds a spot with room (problems: none)
+PASS  breaking the workshop's 16 ground pieces brings all 46 down, at rest 7.8 s later
+PASS  a floor slab's fragment, 5.0 m across, settles on WORLD on the first enemy spawn (-16.0, 0.05, -24.0), inside the room a siege tank needs there
+PASS  the arena refuses that spawn for the first enemy of wave 1 and gives (16.0, 0.05, -24.0) instead
+PASS  every spot the arena gives wave 1 after the collapse is clear of the boxes of all 37 settled fragments on WORLD (problems: none)
 PASS  the M1 house has no kit pieces, and a broken pillar still leaves 6 chunks of rubble and no fragments (6, 0)
 m2 stage 4: PASS
 ```
@@ -259,9 +262,20 @@ What the checks do, where it is not in their names:
 - **The catwalk:** a siege tank of wave 1, its attacks off and without a
   target, is placed under the deck's middle; its health is the sum of its
   modules' cubes, the core's included.
-- **Spawns:** the workshop's ground pieces are broken, everything settles,
-  then the arena's `_free_enemy_spot` is asked for a spot for each enemy of
-  wave 1 and `_has_room` is checked at each.
+- **Spawns (Review Focus 2):** the workshop's ground pieces are broken and
+  everything settles. Its debris lies short of the enemy spawns, so the check
+  then drops the largest fragment of a floor slab (5.0 m across, so it settles
+  on `WORLD`) flat on the first spawn, its box centred there, and checks that
+  it lies inside the room a siege tank needs at that spot. The arena's
+  `_free_enemy_spot` must refuse that spawn for the first enemy of wave 1, and
+  the room box at every spot it gives wave 1 must be clear of the box of every
+  settled fragment on `WORLD`, the collapse's and the dropped one, measured
+  from the fragments' own meshes and transforms rather than by the arena's
+  `_has_room`. In every run the arena refused all five spots around the first
+  spawn and gave the second spawn, `(16.0, 0.05, -24.0)`. Until fix round 1
+  the check asked only `_free_enemy_spot` and then `_has_room` again, which
+  repeats the test `_free_enemy_spot` already makes, and no debris reached a
+  spawn: it could not fail.
 
 **The checks can fail.** Each of these breaks one change on purpose, runs the
 final test and puts the change back:
@@ -274,13 +288,25 @@ final test and puts the change back:
 - **No wear pinned on fragments:** 1 fails, `unpinned: brick_wall, ...`.
 - **Whole falling pieces meeting falling fragments:** 1 fails, the catwalk:
   `health 4605 to 4605, the deck dealt 46`.
+- **No room check in `Arena._free_enemy_spot`** (it returns the first spawn
+  with no offset; fix round 1): 2 fail, exit code 1:
+
+  ```text
+  FAIL  the arena refuses that spawn for the first enemy of wave 1 and gives (-16.0, 0.05, -24.0) instead
+  FAIL  every spot the arena gives wave 1 after the collapse is clear of the boxes of all 37 settled fragments on WORLD (problems: 0: (-16.0, 0.05, -24.0) overlaps 1)
+  m2 stage 4: FAIL (2 failed)
+  ```
 
 **Repeated runs.** After the catwalk fix the test ran five times in a row
 before the framed-wall check was added, three times after it, and once more in
 the suite run below: exit code 0 and no error or warning each time. Every run
 measured the same catwalk result (4605 to 4504, the deck dealt 101) and the
 fragments at rest after 4.7 s; the workshop's collapse came to rest 4.7 to
-5.6 s after the break.
+5.6 s after the break. After fix round 1 it ran five more times in a row, exit
+code 0 and no error or warning each time, 24 checks passing; the workshop came
+to rest 5.0 to 8.6 s after the break, and the import (`godot --headless --path
+. --editor --quit`) again printed no error or warning. Game code did not
+change in fix round 1, so the other suites below were not run again.
 
 **Every other suite, exit code 0 each, no `SCRIPT ERROR`, error or warning in
 any output but the one named, run on the final tree** (the import first:
