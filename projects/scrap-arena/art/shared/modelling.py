@@ -1,7 +1,8 @@
 """Shapes, materials and scene helpers shared by the Scrap Arena Blender scripts.
 
-The building kit (art/kit/build_kit.py) and the base pipeline
-(art/shared/base_pipeline.py) import them. The tank and the vehicle scripts
+The building kit (art/kit/build_kit.py), the base pipeline
+(art/shared/base_pipeline.py) and the base scripts (art/r03/build_r03.py,
+art/r07/build_r07.py) import them. The tank and the vehicle scripts
 (art/tank/build_tank.py, art/vehicle/build_vehicle.py) still carry their own
 copies of the same helpers, which this module was taken from; they can import
 it the next time they change.
@@ -185,6 +186,119 @@ def bolts(bm, points, axis, radius=0.022, length=0.03, segments=6):
     """Hexagonal bolt heads at Godot points, along an axis."""
     for p in points:
         bm_cylinder(p, axis, radius, length, segments=segments, bm=bm)
+    return bm
+
+
+# --- Tubes, springs, numbers and bolt heads of the M2 bases ----------------------
+# Taken unchanged from art/r03/build_r03.py, which R07 shares them with; only
+# the digits table gained the digits R03 did not need.
+
+def box(bm, a, c):
+    """A box between two corners given in any order."""
+    return bm_box(tuple(min(p, q) for p, q in zip(a, c)), tuple(max(p, q) for p, q in zip(a, c)), bm)
+
+
+def rounded_path(points, bend, steps=4):
+    """A polyline with each inner corner replaced by a curve of `bend` metres."""
+    points = [Vector(p) for p in points]
+    path = [points[0]]
+    for i in range(1, len(points) - 1):
+        before, corner, after = points[i - 1], points[i], points[i + 1]
+        a = corner + (before - corner).normalized() * min(bend, (before - corner).length / 2)
+        c = corner + (after - corner).normalized() * min(bend, (after - corner).length / 2)
+        for k in range(steps + 1):
+            t = k / steps
+            path.append(a * (1 - t) ** 2 + corner * 2 * (1 - t) * t + c * t ** 2)
+    path.append(points[-1])
+    kept = [path[0]]
+    for p in path[1:]:
+        if (p - kept[-1]).length > 1e-4:
+            kept.append(p)
+    return kept
+
+
+def bm_pipe(bm, points, radius, segments=10, bend=0.12):
+    """A round tube along a polyline with rounded bends, like a bent roll cage
+    tube, its sides smooth."""
+    path = rounded_path(points, bend)
+    first = (path[1] - path[0]).normalized()
+    ref = Vector((0.0, 1.0, 0.0)) if abs(first.y) < 0.9 else Vector((1.0, 0.0, 0.0))
+    normal = (ref - first * ref.dot(first)).normalized()
+    stations = []
+    for i, p in enumerate(path):
+        if i == 0:
+            tangent = first
+        elif i == len(path) - 1:
+            tangent = (path[-1] - path[-2]).normalized()
+        else:
+            tangent = ((path[i + 1] - p).normalized() + (p - path[i - 1]).normalized()).normalized()
+        normal = (normal - tangent * normal.dot(tangent)).normalized()
+        binormal = tangent.cross(normal)
+        stations.append([tuple(p + (normal * math.cos(a) + binormal * math.sin(a)) * radius)
+                         for a in (2 * math.pi * k / segments for k in range(segments))])
+    start = len(bm.faces)
+    bm_sweep(bm, stations)
+    bm.faces.ensure_lookup_table()
+    for face in bm.faces[start:]:
+        face.smooth = len(face.verts) == 4
+    return bm
+
+
+def coil(bm, low, high, radius, wire, turns=5, per_turn=8):
+    """A coil spring from one Godot point to another."""
+    low, high = Vector(low), Vector(high)
+    axis = (high - low).normalized()
+    u = axis.cross(Vector((0.0, 0.0, 1.0)))
+    if u.length < 1e-6:
+        u = axis.cross(Vector((1.0, 0.0, 0.0)))
+    u.normalize()
+    v = axis.cross(u).normalized()
+    stations = []
+    for i in range(turns * per_turn + 1):
+        t = i / (turns * per_turn)
+        a = 2 * math.pi * turns * t
+        radial = u * math.cos(a) + v * math.sin(a)
+        centre = low.lerp(high, 0.1 + 0.8 * t) + radial * radius
+        stations.append([tuple(centre + (radial * math.cos(2 * math.pi * j / 4) + axis * math.sin(2 * math.pi * j / 4))
+                               * wire) for j in range(4)])
+    return bm_sweep(bm, stations)
+
+
+def coil_over(parts, low, high, spring_radius=0.05):
+    """A damper with a coil spring round it, as (damper, shaft, spring) bmeshes."""
+    damper, shaft, spring = parts
+    low, high = Vector(low), Vector(high)
+    bm_tube(damper, tuple(low), tuple(low.lerp(high, 0.55)), 0.028, segments=12)
+    bm_tube(shaft, tuple(low.lerp(high, 0.45)), tuple(high), 0.014, segments=8)
+    coil(spring, tuple(low), tuple(high), spring_radius, 0.011)
+
+
+# Seven-segment digits for the racing numbers: the segments of each digit, and
+# each segment's box in a unit digit, as (u0, v0, u1, v1).
+DIGITS = {"0": "abcdef", "1": "bc", "2": "abdeg", "3": "abcdg", "4": "bcfg", "5": "acdfg", "6": "acdefg",
+          "7": "abc", "8": "abcdefg", "9": "abcdfg"}
+SEGMENTS = {"a": (0.0, 0.86, 1.0, 1.0), "b": (0.74, 0.5, 1.0, 1.0), "c": (0.74, 0.0, 1.0, 0.5),
+            "d": (0.0, 0.0, 1.0, 0.14), "e": (0.0, 0.0, 0.26, 0.5), "f": (0.0, 0.5, 0.26, 1.0),
+            "g": (0.0, 0.43, 1.0, 0.57)}
+
+
+def number(bm, text, origin, along, up, out, width, height, depth=0.005, gap=0.05):
+    """A number in raised bars on a flat face, read from outside: `along` runs
+    to the reader's right, `out` away from the face."""
+    origin, along, up, out = (Vector(v) for v in (origin, along, up, out))
+    for k, digit in enumerate(text):
+        start = origin + along * (k * (width + gap))
+        for segment in DIGITS[digit]:
+            u0, v0, u1, v1 = SEGMENTS[segment]
+            centre = start + along * ((u0 + u1) / 2 * width) + up * ((v0 + v1) / 2 * height) + out * (depth / 2)
+            bm_oriented_box(bm, centre, (along * ((u1 - u0) / 2 * width), up * ((v1 - v0) / 2 * height),
+                                         out * (depth / 2)))
+    return bm
+
+
+def bolt_heads(bm, points, axis, radius=0.014, length=0.014):
+    for p in points:
+        bm_cylinder(p, axis, radius, length, segments=6, bm=bm)
     return bm
 
 
