@@ -3,14 +3,15 @@ extends Node3D
 
 ## Graybox arena: a level built in code, plus the player robot, a target dummy
 ## robot, the enemies, the third-person camera and the HUD. The level is one of
-## two (see `level`): the industrial district, the game's main scene; or the
-## M1 test bench (see M1Level), with its floor, walls, cover, a tall pillar for
-## camera-collision checks, loose crates to shoot at and a two-storey house that
-## collapses over the dummy, where the M1 checks run on the prototype machines,
-## test fixtures outside the game's data. Each builds itself and returns an
-## ArenaLayout, which says where the player, the dummy and the enemies start,
-## which designs the player can choose, which waves a run has and whether there
-## is a dummy: the district has none.
+## three (see `level`): the industrial district, the game's main scene; the
+## debug hangar, a development tool with no waves (see DebugHangarLevel and
+## DebugHangar); or the M1 test bench (see M1Level), with its floor, walls,
+## cover, a tall pillar for camera-collision checks, loose crates to shoot at
+## and a two-storey house that collapses over the dummy, where the M1 checks
+## run on the prototype machines, test fixtures outside the game's data. Each
+## builds itself and returns an ArenaLayout, which says where the player, the
+## dummy and the enemies start, which designs the player can choose, which
+## waves a run has and whether there is a dummy: the district has none.
 ##
 ## With enemies the arena runs a run of waves. A wave brings one enemy for each
 ## entry it lists and ends when all are destroyed; then the player collects what
@@ -77,8 +78,9 @@ const DUMMY_SPOT_OFFSETS: Array[Vector3] = [
 ]
 
 ## Which level the arena builds: "m1", the M1 test bench of the M1 checks,
-## benches and captures, or "district", the industrial district.
-@export_enum("m1", "district") var level := "m1"
+## benches and captures, "district", the industrial district, or
+## "debug_hangar", the debug hangar.
+@export_enum("m1", "district", "debug_hangar") var level := "m1"
 ## Where things start in the level, once it is built.
 var layout: ArenaLayout
 var player: PlayerRobot
@@ -148,6 +150,9 @@ var pillar: StaticBody3D
 var crates: Array[RigidBody3D] = []
 var house: Building
 var dev_options: DevRunOptions
+## The editor and the driven test, in the debug hangar level only; null
+## elsewhere. There the player is the copy of the design in the yard.
+var debug_hangar: DebugHangar
 ## True once the player's core is destroyed.
 var lost := false
 ## True once the leader is destroyed.
@@ -174,6 +179,12 @@ class RestartKeys extends Node:
 
 func _ready() -> void:
 	InputActions.ensure()
+	# -- --debug-hangar: this arena is not built, the hangar comes instead.
+	if level != "debug_hangar" and DevRunOptions.open_debug_hangar(get_tree()):
+		set_process(false)
+		set_physics_process(false)
+		set_process_unhandled_input(false)
+		return
 	dev_options = DevRunOptions.from_command_line()
 	_build_level()
 	_level_waves = layout.waves
@@ -207,11 +218,15 @@ func _ready() -> void:
 			building.piece_broken.connect(effects.on_piece_broken)
 			building.pieces_fell.connect(effects.on_pieces_fell)
 
-	var design_path := player_design_path if not player_design_path.is_empty() else layout.player_designs[0]
-	_spawn_player(load(design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
+	if level == "debug_hangar":
+		debug_hangar = DebugHangar.new(self)
+		_spawn_player(debug_hangar.design.duplicate(true), Transform3D(Basis.IDENTITY, layout.player_spawn))
+	else:
+		var design_path := player_design_path if not player_design_path.is_empty() else layout.player_designs[0]
+		_spawn_player(load(design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
 	add_child(camera_rig)
 
-	enemies_on = enemies_enabled and (dev_options == null or dev_options.wants_enemies())
+	enemies_on = enemies_enabled and not layout.waves.is_empty() and (dev_options == null or dev_options.wants_enemies())
 	if layout.has_dummy:
 		_spawn_dummy(layout.dummy_spawn)
 	_build_hud()
@@ -226,6 +241,8 @@ func _ready() -> void:
 	if dev_options:
 		dev_options.arena = self
 		add_child(dev_options)
+	if debug_hangar:
+		add_child(debug_hangar)
 
 
 func _process(delta: float) -> void:
@@ -301,7 +318,8 @@ func is_over() -> bool:
 
 ## The player's core is gone: the run is lost, unless it was already won.
 func _on_player_destroyed() -> void:
-	if won:
+	# In the debug hangar a copy destroyed in a test ends nothing: T brings a new one.
+	if won or debug_hangar:
 		return
 	lost = true
 	_end_run()
@@ -403,6 +421,15 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.rotation.y = facing_yaw
 	player.reset_physics_interpolation()
 	camera_rig.yaw = facing_yaw
+
+
+## The player robot gone at once, and a new one of a design where the
+## transform says. The debug hangar builds its copy again this way.
+func replace_player(robot_design: RobotDesign, at: Transform3D) -> void:
+	if player:
+		player.free()
+		player = null
+	_spawn_player(robot_design, at)
 
 
 ## A new player robot of a design, standing where the transform says, watched
@@ -740,6 +767,9 @@ func _build_level() -> void:
 	if level == "district":
 		DistrictLevel.build_environment(self)
 		layout = DistrictLevel.build(self)
+	elif level == "debug_hangar":
+		DebugHangarLevel.build_environment(self)
+		layout = DebugHangarLevel.build(self)
 	else:
 		M1Level.build_environment(self)
 		layout = M1Level.build(self)

@@ -110,6 +110,11 @@ extends Node
 ##       printing a log and saving captures in the folder, then quit. run plays
 ##       a whole run; run-loss stops fighting back in the final wave. The
 ##       sessions play the arena's first design, unless --design names another.
+##   --debug-hangar
+##       Start in the debug hangar (scenes/debug_hangar.tscn, see DebugHangar),
+##       a development tool nothing in normal play leads to, in place of the
+##       scene the game starts with. Only the first arena of the run goes
+##       there: leaving the hangar with Enter starts the district.
 ##
 ## The pillar, dummy, joint, house and collapse scenarios need the M1 arena's
 ## house or pillar; the modules and vehicles autoplay sessions need its dummy;
@@ -127,6 +132,7 @@ extends Node
 ## The mouse is not captured in these modes.
 
 const WARMUP_FRAMES := 120
+const DEBUG_HANGAR_SCENE := "res://scenes/debug_hangar.tscn"
 const BENCH_SPEED := 40.0
 ## The collapse bench stops this long after the break if pieces are still falling.
 const COLLAPSE_LIMIT_SECONDS := 20.0
@@ -225,6 +231,21 @@ var _frame_seconds := PackedFloat64Array()
 var _most_falling := 0
 var _most_effects := 0
 var _all_settled_ms := -1.0
+
+
+## Whether --debug-hangar has sent the game to the hangar yet in this run.
+static var _debug_hangar_opened := false
+
+
+## With --debug-hangar, the first time an arena asks: changes the scene to the
+## debug hangar and answers true, so that arena stops building. Otherwise
+## answers false.
+static func open_debug_hangar(tree: SceneTree) -> bool:
+	if _debug_hangar_opened or not "--debug-hangar" in OS.get_cmdline_user_args():
+		return false
+	_debug_hangar_opened = true
+	tree.change_scene_to_file.call_deferred(DEBUG_HANGAR_SCENE)
+	return true
 
 
 ## The design index given with --design (1 to 4), or 0 when there is none.

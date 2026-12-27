@@ -254,6 +254,8 @@ the task named.
 
 ### Task 5: The hangar and the driven test
 
+**Result:** `scenes/debug_hangar.tscn` (an `Arena` in the new `debug_hangar` level built by `DebugHangarLevel`), `DebugHangar` (the sandbox workshop on the platform, the copy in the yard, `start_test`/`end_test` on T, the save with its fallback to the vehicle, Enter saving and starting the district), `InputActions.TEST_DRIVE` and `-- --debug-hangar` are in, and `tests/test_debug_hangar_scene.gd` and every existing test pass (evidence, with captures of the editor, the door view and the test drive: `projects/scrap-arena/evidence/debug-hangar-stage-5.md`).
+
 **Files:**
 - Create: `scripts/levels/debug_hangar_level.gd`, `scenes/debug_hangar.tscn`
 - Create: `scripts/debug_hangar/hangar.gd`
