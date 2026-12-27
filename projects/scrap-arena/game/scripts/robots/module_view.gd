@@ -192,8 +192,9 @@ func _build_mesh() -> ArrayMesh:
 		if has_piece(cube):
 			var piece: Mesh = _pieces[cube.offset]
 			var place_piece := Transform3D(RobotModule.facing_basis(_module.facing), RobotModule.cell_center(cube.cell))
-			for surface in piece.get_surface_count():
-				_append(groups, piece.surface_get_material(surface), piece.surface_get_arrays(surface), place_piece, cube.index)
+			var surfaces := _surfaces_of(piece)
+			for surface in surfaces.size():
+				_append(groups, piece.surface_get_material(surface), surfaces[surface], place_piece, cube.index)
 			continue
 		if not _pieces.is_empty():
 			# A model with no piece here: the cube is felt, not seen.
@@ -282,6 +283,22 @@ func _fit_box(cube: RobotModule.Cube) -> void:
 			low[axis] = half
 	cube.box_size = low + high
 	cube.box_offset = (high - low) * 0.5
+
+
+## The arrays of each surface of each model piece, by mesh, read once: with a
+## renderer, reading a mesh's arrays fetches them back from it, and a model's
+## pieces are read again for every robot built, as the debug hangar builds one
+## at every edit and every start of its preview loop.
+static var _surfaces_by_mesh := {}
+
+
+static func _surfaces_of(piece: Mesh) -> Array:
+	if not _surfaces_by_mesh.has(piece):
+		var surfaces := []
+		for surface in piece.get_surface_count():
+			surfaces.append(piece.surface_get_arrays(surface))
+		_surfaces_by_mesh[piece] = surfaces
+	return _surfaces_by_mesh[piece]
 
 
 static var _unit_box_arrays: Array = []

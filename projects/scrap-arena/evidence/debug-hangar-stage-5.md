@@ -82,10 +82,22 @@ exit 1
 
 ## Step 4: the new test passes
 
+The output as printed, with nothing left out. Two kinds of line besides the
+checks are expected: each hangar the checks start prints its start line
+(`Debug hangar: editing …`), and the two checks of a save that does not build
+(a module type the catalogue lacks, an empty file) each print the hangar's
+warning `The debug hangar's save … does not build; starting from
+res://data/robots/vehicle.tres`, with Godot's backtrace of it. Both are what
+those checks look for, not faults. (This block was first given with those
+lines left out; it was rerun at `e65c0bb` in Task 6 to give it whole.)
+
 ```
 godot --headless --path . -s res://tests/test_debug_hangar_scene.gd
+Godot Engine v4.8.stable.official.6b1d9928d - https://godotengine.org
+
 PASS  the test_drive action is bound to T (keys: ["T"])
 PASS  the hangar's save is user://debug_hangar_design.tres (user://debug_hangar_design.tres)
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  scenes/debug_hangar.tscn is an arena in the debug_hangar level with a DebugHangar (DebugHangar:<Node#108934467622>)
 PASS  the hangar has a sandbox workshop whose camera is current, not testing
 PASS  with no save the copy and the workshop have the vehicle's design, each its own (10 modules)
@@ -95,18 +107,44 @@ PASS  the platform is inside the hangar and the yard start outside it
 PASS  no waves, no enemies, no dummy, no wave banner and no end screen
 PASS  the yard has its ramp and breakable light props (17 light pieces)
 PASS  while editing, W held for 1 s leaves the copy where it is (moved 0.000 m)
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  start_test: testing, the arena's camera is current and follows the copy, which has no controls
 PASS  start_test: the workshop stops processing and hides its HUD
 PASS  in the test W held for 1 s drives the copy 3.56 m ahead (more than 2.0)
 PASS  end_test: the workshop's camera is current again, it processes and shows its HUD
 PASS  end_test: a new copy stands at the yard start with idle controls ((0.0, 0.041833, 3.0))
 PASS  T starts the test and T again ends it
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  in the test the copy loses its gun (1 modules gone)
 PASS  after end_test the workshop's design and the robot it shows have every module (10 of 10)
 PASS  and so does the new copy (10 of 10)
+Debug hangar: editing Vehicle from user://test_debug_hangar_scene_design.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  with a save that builds, the workshop and the copy start from it (9 modules)
+WARNING: The debug hangar's save user://test_debug_hangar_scene_design.tres does not build; starting from res://data/robots/vehicle.tres
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] load_design (res://scripts/debug_hangar/debug_hangar.gd:82)
+       [1] _init (res://scripts/debug_hangar/debug_hangar.gd:46)
+       [2] _ready (res://scripts/arena.gd:222)
+       [3] _hangar (res://tests/test_debug_hangar_scene.gd:345)
+       [4] _check_a_broken_save (res://tests/test_debug_hangar_scene.gd:220)
+       [5] _run (res://tests/test_debug_hangar_scene.gd:53)
+       [6] _check_the_save_is_used (res://tests/test_debug_hangar_scene.gd:210)
+       [7] _physics_frames (res://tests/test_debug_hangar_scene.gd:379)
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  with a save naming an unknown module type, the hangar starts from the vehicle
+WARNING: The debug hangar's save user://test_debug_hangar_scene_design.tres does not build; starting from res://data/robots/vehicle.tres
+   at: push_warning (core/variant/variant_utility.cpp:1034)
+   GDScript backtrace (most recent call first):
+       [0] load_design (res://scripts/debug_hangar/debug_hangar.gd:82)
+       [1] _init (res://scripts/debug_hangar/debug_hangar.gd:46)
+       [2] _ready (res://scripts/arena.gd:222)
+       [3] _hangar (res://tests/test_debug_hangar_scene.gd:345)
+       [4] _check_a_broken_save (res://tests/test_debug_hangar_scene.gd:226)
+       [5] _physics_frames (res://tests/test_debug_hangar_scene.gd:379)
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  with an empty save file, the hangar starts from the vehicle
+Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://test_debug_hangar_scene_design.tres on Enter
 PASS  the gun comes off in the editor () and the copy in the yard is built again without it
 PASS  Enter writes the edited design to the save (9 modules)
 PASS  and starts the district with the save as the player's design (user://test_debug_hangar_scene_design.tres)
@@ -114,7 +152,7 @@ PASS  the district's player has the saved design's modules (9)
 PASS  res://scenes/district.tscn builds no DebugHangar
 PASS  pressing every action in the district, T's included, brings no DebugHangar and leaves the district running (move_forward, move_back, move_left, move_right, fire, release_mouse, restart, choose_design_1, choose_design_2, choose_design_3, choose_design_4, continue, previous_part, next_part, turn_part, upgrade, scrap, test_drive)
 PASS  res://scenes/arena.tscn builds no DebugHangar
-PASS  the game started with -- --debug-hangar starts the debug hangar (Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://debug_hangar_design.tres on Enter)
+PASS  the game started with -- --debug-hangar starts the debug hangar (Debug hangar: editing Vehicle from res://data/robots/vehicle.tres, saved to user://debug_hangar_design.tres on Enter)
 PASS  the game started without it does not
 debug hangar scene: PASS
 exit 0

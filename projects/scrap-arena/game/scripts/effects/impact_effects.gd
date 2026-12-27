@@ -149,6 +149,15 @@ func _physics_process(delta: float) -> void:
 				slot.node.visible = false
 
 
+## Ends every burst at once.
+func clear() -> void:
+	for kind: StringName in _slots:
+		for slot: Slot in _slots[kind]:
+			slot.node.emitting = false
+			slot.node.visible = false
+			slot.ends = -INF
+
+
 ## The bursts alive, of every kind.
 func active_count() -> int:
 	var count := 0

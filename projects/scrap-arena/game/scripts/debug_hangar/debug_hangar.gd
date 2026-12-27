@@ -8,9 +8,14 @@ extends Node
 ## hangar's platform, and the copy of the design in the yard, which is the
 ## arena's player.
 ##
-## While editing, the copy stands at the yard start held by idle controls (the
-## editor's orbit camera reads the same WASD keys) and is built again after
-## each edit. T starts a driven test: the copy is built again at the yard start,
+## While editing, the copy drives the preview loop (see PreviewLoop) by itself,
+## through the loop's controls, not the keys (the editor's orbit camera reads
+## the same WASD keys). When the loop ends, and after each edit, the copy is
+## built again at the yard start and the loop starts again; the yard is cleared
+## of what the old copy left and its targets are built again whole; when a
+## driven test ends, the hangar's walls are too. R and the design keys do
+## nothing in the hangar, so no edit is lost to a reload.
+## T starts a driven test: the copy is built again at the yard start,
 ## the player drives it with the arena's camera rig, and the editor stops and
 ## hides its panel. T again ends it: the copy is built again from the design,
 ## so whatever it lost in the test is back, and the editor comes back as it
@@ -37,6 +42,8 @@ var design_source := ""
 var workshop: Workshop
 ## True during a driven test.
 var testing := false
+## What drives the copy while the developer edits.
+var loop := PreviewLoop.new()
 
 
 func _init(hangar_arena: Arena) -> void:
@@ -56,9 +63,20 @@ func _ready() -> void:
 	workshop.design_changed.connect(_on_design_changed)
 	add_child(workshop)
 	Look.add_outlines(workshop.camera)
-	arena.player.controls = RobotControls.new()
+	arena.player.controls = loop.controls
 	_set_editing(true)
 	print("Debug hangar: editing %s from %s, saved to %s on Enter" % [design.display_name, design_source, save_path])
+
+
+## While editing, the loop drives the copy; at its end a new copy starts it again.
+func _physics_process(delta: float) -> void:
+	if testing:
+		return
+	if loop.step(delta):
+		respawn_copy()
+		return
+	if loop.controls.aiming:
+		loop.controls.aim_point = nearest_target()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -105,25 +123,80 @@ func start_test() -> void:
 	_set_editing(false)
 
 
-## Brings the player back to the editor, as it was left, and a new copy whole.
+## Brings the player back to the editor, as it was left, and a new copy whole,
+## in a yard whose breakable structures, the hangar's walls among them, are
+## built again whole: R does nothing here, so nothing else would mend them.
 func end_test() -> void:
 	if not testing:
 		return
 	testing = false
+	_rebuild_hangar()
 	respawn_copy()
 	_set_editing(true)
 
 
-## A new copy of the design at the yard start, in place of the old one, which
-## goes with the salvage it dropped. It takes the keys during a test and idle
-## controls otherwise.
+## A new copy of the design at the yard start, in place of the old one, in a
+## yard cleared of what the old one left: its debris, the fragments and fallen
+## pieces flying about, its shots in flight and the impact effects still
+## showing. The yard's targets are built again whole; the hangar's walls only
+## when a test ends (end_test). The copy takes the keys during a test, and
+## otherwise the loop's controls, the loop starting again.
 func respawn_copy() -> void:
-	for debris in arena.salvage:
-		if is_instance_valid(debris):
-			debris.queue_free()
 	arena.salvage.clear()
+	for child in arena.get_children():
+		if child is Debris or child is CubeFragment or child is FallingPiece or child is SalvageMarker \
+				or child.is_in_group(DebugHangarLevel.TARGETS_GROUP):
+			arena.remove_child(child)
+			child.free()
+	for target in DebugHangarLevel.build_targets(arena):
+		_watch(target)
+	arena.projectiles.clear()
+	arena.effects.clear()
 	arena.replace_player(design.duplicate(true), DebugHangarLevel.COPY_START)
-	arena.player.controls = null if testing else RobotControls.new()
+	loop.restart()
+	arena.player.controls = null if testing else loop.controls
+
+
+## The hangar's walls built again whole in place of the old ones, with what
+## fell of them.
+func _rebuild_hangar() -> void:
+	var old := arena.get_node_or_null("Hangar")
+	if old:
+		arena.remove_child(old)
+		old.free()
+	var hangar := DebugHangarLevel.build_hangar(arena)
+	_watch(hangar)
+	arena.layout.largest_building = hangar
+
+
+## A building made again during play: its pieces' places reach the physics
+## server at once, not at the next flush of moved nodes, so a copy spawned in
+## the same tick does not meet them at the origin, where they were made; and
+## the arena's effects show its breaks, as for the level's own buildings.
+func _watch(building: Building) -> void:
+	for piece in building.get_pieces():
+		piece.force_update_transform()
+	building.piece_broken.connect(arena.effects.on_piece_broken)
+	building.pieces_fell.connect(arena.effects.on_pieces_fell)
+
+
+## The middle of the standing target piece nearest the copy across the floor,
+## or a point ahead of it when none stands.
+func nearest_target() -> Vector3:
+	var from := arena.player.global_position
+	var best := from - arena.player.global_basis.z * 20.0
+	var best_distance := INF
+	for child in arena.get_children():
+		var target := child as Building
+		if target == null or not target.is_in_group(DebugHangarLevel.TARGETS_GROUP):
+			continue
+		for piece in target.get_pieces():
+			var offset := piece.global_position - from
+			var distance := Vector2(offset.x, offset.z).length_squared()
+			if distance < best_distance:
+				best_distance = distance
+				best = piece.global_position
+	return best
 
 
 ## The editor, its camera, panel and the visible mouse; or the arena's camera

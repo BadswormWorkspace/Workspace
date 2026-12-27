@@ -315,6 +315,8 @@ the task named.
 
 ### Task 6: The preview loop
 
+**Result:** `PreviewLoop` (sprint up the ramp, tight turn, brake, fire at the nearest target, 8.75 s) drives the copy while the developer edits, and `DebugHangar` starts it again at its end and on every edit with the yard cleared and the targets rebuilt (the hangar's walls too after a test), R and the design keys do nothing in the hangar, and `tests/test_debug_hangar_loop.gd` and every existing test pass, with p95 8.3 ms at 1600 x 900 while editing (evidence, with captures through the door: `projects/scrap-arena/evidence/debug-hangar-stage-6.md`).
+
 **Files:**
 - Create: `scripts/debug_hangar/preview_loop.gd`
 - Modify: `scripts/debug_hangar/hangar.gd`, `scripts/levels/debug_hangar_level.gd`

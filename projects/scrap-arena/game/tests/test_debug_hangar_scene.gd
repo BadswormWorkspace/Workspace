@@ -26,8 +26,6 @@ const TEST_SAVE := "user://test_debug_hangar_scene_design.tres"
 ## in that time, at least.
 const SECONDS := 1.0
 const MIN_DISTANCE := 2.0
-## How far the copy may move while the editor has the keys, in metres.
-const STAY_TOLERANCE := 0.05
 ## What the line a hangar prints when it starts begins with.
 const START_LINE := "Debug hangar: editing"
 
@@ -81,8 +79,8 @@ func _check_the_action() -> void:
 ## The scene is an arena in the hangar level: a DebugHangar with a sandbox
 ## workshop whose camera is current, on the platform inside the hangar, and the
 ## copy in the yard outside its door, built from its own copy of the same
-## design and held still by idle controls. No wave, enemy, dummy or end screen;
-## the yard has its ramp and its light props.
+## design and driven by the preview loop's controls. No wave, enemy, dummy or
+## end screen; the yard has its ramp and its light props.
 func _check_the_scene() -> void:
 	_delete_save()
 	var arena := await _hangar()
@@ -99,9 +97,9 @@ func _check_the_scene() -> void:
 	_expect(copy != null and copy.design != workshop.design and copy.design.modules == workshop.design.modules
 		and workshop.design.modules == (load(VEHICLE_DESIGN) as RobotDesign).modules,
 		"with no save the copy and the workshop have the vehicle's design, each its own (%d modules)" % workshop.design.modules.size())
-	_expect(copy.controls != null and copy.controls.move == Vector2.ZERO and not copy.controls.aiming
+	_expect(copy.controls != null and copy.controls == hangar.loop.controls
 		and arena.camera_rig.process_mode == Node.PROCESS_MODE_DISABLED and not arena.camera_rig.camera.current,
-		"while editing the copy has idle controls and the arena's camera rig is off and not current")
+		"while editing the copy has the preview loop's controls and the arena's camera rig is off and not current")
 	_expect(workshop.place.is_equal_approx(DebugHangarLevel.PLATFORM) and copy.global_position.distance_to(DebugHangarLevel.COPY_START.origin) < 0.2,
 		"the workshop stands on the platform (%s) and the copy at the yard start (%s)" % [workshop.place.origin, copy.global_position])
 	_expect(DebugHangarLevel.HANGAR.has_point(workshop.place.origin + Vector3.UP) and not DebugHangarLevel.HANGAR.has_point(copy.global_position + Vector3.UP),
@@ -117,13 +115,17 @@ func _check_the_scene() -> void:
 				if piece.type.light:
 					light += 1
 	_expect(arena.has_node("Ramp") and light > 0, "the yard has its ramp and breakable light props (%d light pieces)" % light)
-	# W held while editing turns the orbit camera, not the copy.
-	var start := copy.global_position
+	# W held while editing turns the orbit camera, not the copy: the copy keeps
+	# the loop's controls, which move it as the loop's step says (the loop's
+	# own checks, tests/test_debug_hangar_loop.gd, hold A against its sprint).
+	var keys_reached := false
 	Input.action_press(InputActions.MOVE_FORWARD)
-	await _physics_frames(int(SECONDS * Engine.physics_ticks_per_second))
+	for i in int(SECONDS * Engine.physics_ticks_per_second):
+		await physics_frame
+		keys_reached = keys_reached or copy.controls != hangar.loop.controls \
+			or copy.controls.move != hangar.loop.current()["move"]
 	_release_keys()
-	_expect(copy.global_position.distance_to(start) < STAY_TOLERANCE,
-		"while editing, W held for %.0f s leaves the copy where it is (moved %.3f m)" % [SECONDS, copy.global_position.distance_to(start)])
+	_expect(not keys_reached, "while editing, W held for %.0f s leaves the copy to the loop's controls" % SECONDS)
 	arena.free()
 	await _physics_frames(2)
 
@@ -157,8 +159,8 @@ func _check_the_driven_test() -> void:
 	_expect(not hangar.testing and workshop.camera.current and not arena.camera_rig.camera.current
 		and workshop.process_mode != Node.PROCESS_MODE_DISABLED and (workshop.get_node("WorkshopHUD") as CanvasLayer).visible,
 		"end_test: the workshop's camera is current again, it processes and shows its HUD")
-	_expect(again != copy and again.controls != null and again.global_position.distance_to(DebugHangarLevel.COPY_START.origin) < 0.2,
-		"end_test: a new copy stands at the yard start with idle controls (%s)" % again.global_position)
+	_expect(again != copy and again.controls == hangar.loop.controls and again.global_position.distance_to(DebugHangarLevel.COPY_START.origin) < 0.2,
+		"end_test: a new copy stands at the yard start with the loop's controls (%s)" % again.global_position)
 	# T toggles the two.
 	await _press_key(KEY_T)
 	var by_key := hangar.testing

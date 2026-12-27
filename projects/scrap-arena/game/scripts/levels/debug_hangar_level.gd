@@ -43,6 +43,9 @@ const RAMP_SIZE := Vector3(6.0, 0.5, 8.0)
 const RAMP_DEGREES := 12.0
 const RAMP_FOOT := Vector3(0.0, 0.0, -10.0)
 
+## The group of the yard's targets, the buildings build_targets makes.
+const TARGETS_GROUP := &"debug_hangar_targets"
+
 const CONCRETE_WALL := preload("res://data/structures/concrete_wall.tres")
 const CONCRETE_PILLAR := preload("res://data/structures/concrete_pillar.tres")
 
@@ -59,11 +62,11 @@ static func build_environment(arena: Arena) -> void:
 static func build(arena: Arena) -> ArenaLayout:
 	_build_ground(arena)
 	_build_perimeter(arena)
-	var hangar := DistrictLevel._building(arena, "Hangar", _hangar_walls())
+	var hangar := build_hangar(arena)
 	arena.add_child(DistrictLevel._static_box("Platform", PLATFORM_SIZE,
 		Vector3(PLATFORM.origin.x, PLATFORM_SIZE.y * 0.5, PLATFORM.origin.z), Look.material(&"concrete")))
 	arena.add_child(_ramp())
-	_build_targets(arena)
+	build_targets(arena)
 
 	var layout := ArenaLayout.new()
 	layout.player_spawn = COPY_START.origin
@@ -112,6 +115,12 @@ static func _build_perimeter(arena: Arena) -> void:
 	arena.add_child(DistrictLevel._static_box("WallEast", Vector3(thickness, Arena.WALL_HEIGHT, depth), Vector3(FLOOR_HALF_WIDTH + thickness * 0.5, y, middle_z), concrete))
 
 
+## Builds the hangar's walls whole, as the Building named Hangar, and returns
+## it. The debug hangar builds them again when a driven test ends.
+static func build_hangar(arena: Arena) -> Building:
+	return DistrictLevel._building(arena, "Hangar", _hangar_walls())
+
+
 ## The hangar's walls, kit concrete walls just outside HANGAR: five along the
 ## back and each side, one each side of the door at the front, the door's jambs
 ## and the corners concrete pillars. Named Back0..4, West0..4 and East0..4
@@ -155,18 +164,30 @@ static func _ramp() -> StaticBody3D:
 	return ramp
 
 
-## The light props the copy can shoot and ram: two barriers either side of the
-## straight past the ramp, a fence line each side of the yard and one across
-## its north end, and a light pole at each corner of the yard.
-static func _build_targets(arena: Arena) -> void:
+## Builds the light props the copy can shoot and ram, whole, and returns
+## them, each in TARGETS_GROUP: two barriers either side of the straight past
+## the ramp, a fence line each side of the yard and one across its north end,
+## and a light pole at each corner of the yard. The debug hangar builds them
+## again each time the preview loop starts.
+static func build_targets(arena: Arena) -> Array[Building]:
+	var names: Array[String] = []
 	var barriers: Array[Vector3] = [Vector3(-6.0, 0.0, -28.0), Vector3(6.0, 0.0, -28.0)]
 	for i in barriers.size():
-		DistrictLevel._building(arena, "Barrier%d" % i, [DistrictLevel._standing(DistrictLevel.BARRIER, "Barrier", barriers[i], 1)])
+		names.append("Barrier%d" % i)
+		DistrictLevel._building(arena, names[-1], [DistrictLevel._standing(DistrictLevel.BARRIER, "Barrier", barriers[i], 1)])
 	DistrictLevel._fence(arena, "FenceWest", Vector3(-14.0, 0.0, -26.0), 4, false)
 	DistrictLevel._fence(arena, "FenceEast", Vector3(14.0, 0.0, -26.0), 4, false)
 	DistrictLevel._fence(arena, "FenceNorth", Vector3(0.0, 0.0, -44.0), 3, true)
+	names.append_array(["FenceWest", "FenceEast", "FenceNorth"])
 	var spots: Array[Vector2] = [Vector2(-20.0, -6.0), Vector2(20.0, -6.0), Vector2(-20.0, -44.0), Vector2(20.0, -44.0)]
 	for i in spots.size():
+		names.append("LightPole%d" % i)
 		# The model's lamp reaches towards +x; half a turn sends it towards -x.
-		DistrictLevel._building(arena, "LightPole%d" % i, [DistrictLevel._standing(DistrictLevel.LIGHT_POLE, "LightPole",
+		DistrictLevel._building(arena, names[-1], [DistrictLevel._standing(DistrictLevel.LIGHT_POLE, "LightPole",
 			Vector3(spots[i].x, 0.0, spots[i].y), 0 if spots[i].x < 0.0 else 2)])
+	var built: Array[Building] = []
+	for target_name in names:
+		var target := arena.get_node(target_name) as Building
+		target.add_to_group(TARGETS_GROUP)
+		built.append(target)
+	return built

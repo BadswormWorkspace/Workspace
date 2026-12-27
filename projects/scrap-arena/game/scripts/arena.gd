@@ -163,11 +163,14 @@ var _leader_label: Label
 
 
 ## R and the design keys, and Enter once the run is over, which also work
-## while the game is stopped at the end.
+## while the game is stopped at the end. The debug hangar has none of them: a
+## reload would lose the developer's edits.
 class RestartKeys extends Node:
 	var arena: Arena
 
 	func _unhandled_input(event: InputEvent) -> void:
+		if arena.debug_hangar:
+			return
 		if event.is_action_pressed(InputActions.RESTART) or (arena.is_over() and event.is_action_pressed(InputActions.CONTINUE)):
 			get_viewport().set_input_as_handled()
 			arena.restart()
@@ -255,6 +258,8 @@ func _process(delta: float) -> void:
 		_status.text = ""
 		return
 	var text := player.get_status_text()
+	if debug_hangar and not player.alive:
+		text = "Core destroyed - press T for the editor"
 	if layout.has_dummy:
 		if dummy and dummy.alive:
 			text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
@@ -790,6 +795,8 @@ func _build_hud() -> void:
 	for i in layout.player_designs.size():
 		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
 	_hint.text = "WASD move | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % ", ".join(keys)
+	if debug_hangar:
+		_hint.text = "WASD drive | Mouse aim | Left click fire | T back to the editor | Esc release mouse"
 	_hint.position = Vector2(16.0, 12.0)
 	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(_hint)
