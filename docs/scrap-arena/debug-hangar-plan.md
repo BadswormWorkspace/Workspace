@@ -1,14 +1,14 @@
-# Scrap Arena hangar editor: implementation plan
+# Scrap Arena debug hangar: implementation plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** a hangar where the player edits the four-wheeled vehicle in 3D,
+**Goal:** a debug hangar, not reachable in normal play, where the player edits the four-wheeled vehicle in 3D,
 sees each edit as before/after stats and markers on the model, watches a copy
 drive a loop in the yard outside, and can drive that copy themselves.
 
 **Architecture:**
-- The hangar is a third level of `Arena` (`level = "hangar"`), built by a new
-  `HangarLevel`, so projectiles, effects, the structure kit and the camera rig
+- The hangar is a third level of `Arena` (`level = "debug_hangar"`), built by a new
+  `DebugHangarLevel`, so projectiles, effects, the structure kit and the camera rig
   come as they are. It has no waves and no enemies.
 - The arena's player robot is the **copy** in the yard. A new `RobotControls`
   object lets it be driven by a script (the preview loop) instead of global
@@ -19,7 +19,7 @@ drive a loop in the yard outside, and can drive that copy themselves.
 
 **Tech stack:** Godot 4.8 (GDScript, Jolt).
 
-**Spec:** `docs/scrap-arena/hangar-editor-design.md` (approved by the owner
+**Spec:** `docs/scrap-arena/debug-hangar-design.md` (approved by the owner
 2026-12-27).
 
 Commands run from `projects/scrap-arena/game/`; `godot` stands for
@@ -41,17 +41,17 @@ pass, run with `godot --headless --path . -s res://tests/<file>.gd`.
 - **The cel-shaded look** applies to the hangar and the yard (`Look`, as the
   district uses it).
 - **Repository content in English. No volatile totals in prose.**
-- **Branch.** Work on `feature/scrap-arena-hangar`, created from
+- **Branch.** Work on `feature/scrap-arena-debug-hangar`, created from
   `concept/scrap-arena`, and merge back into `concept/scrap-arena`.
 - **Commits.** `git add -- projects/scrap-arena docs/scrap-arena workspace/2026-12-25_scrap-arena`,
   then `git commit -- <same paths>`. The owner keeps unrelated entries
   staged: a plain `git commit` is never used. `workspace/workspace.json` and
   the owner's edits to `THIRD_PARTY_NOTICES.md` are never committed.
 - **Every task closes the same way:** evidence in
-  `projects/scrap-arena/evidence/hangar-stage-<n>.md` (commands, raw
+  `projects/scrap-arena/evidence/debug-hangar-stage-<n>.md` (commands, raw
   results; for tasks with something to see, native captures made with the
   `gameplay-visual-review` skill in
-  `workspace/2026-12-25_scrap-arena/captures/hangar-stage-<n>-*.png`), a
+  `workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-<n>-*.png`), a
   **Result** line under the task in this plan, a commit.
 
 ## Review Focus
@@ -85,8 +85,8 @@ the task named.
 - Modify: `scripts/robots/module_type.gd` (new export)
 - Modify: `data/modules/{core,wheel,vehicle_chassis,vehicle_cabin,hull,track,engine_deck}.tres` (`base_part = true`)
 - Modify: `scripts/workshop/design_rules.gd`
-- Create: `scripts/hangar/hangar_catalog.gd`
-- Test: `tests/test_hangar_rules.gd`
+- Create: `scripts/debug_hangar/debug_hangar_catalog.gd`
+- Test: `tests/test_debug_hangar_rules.gd`
 
 **Interfaces:**
 - Produces:
@@ -96,24 +96,24 @@ the task named.
     and `DesignRules.check_remove(design: RobotDesign, index: int, lock_base := false) -> String`:
     with `lock_base`, a `base_part` type is refused with
     `"it is part of the base"`. Without it, behaviour is unchanged.
-  - `HangarCatalog.entries() -> Array[Dictionary]`: one
+  - `DebugHangarCatalog.entries() -> Array[Dictionary]`: one
     `{"type": StringName, "level": int, "count": 1}` per non-base, non-core
     type of `ModuleCatalog.all_types()` and per level 1 to
     `RobotModule.MAX_LEVEL`, sorted by display name then level (the same
     keys as `Inventory.entries()`).
 
-- [ ] **Step 1: Write the failing tests** in `tests/test_hangar_rules.gd`:
+- [ ] **Step 1: Write the failing tests** in `tests/test_debug_hangar_rules.gd`:
   - `vehicle_gun` mounts where it fits with `lock_base = true`;
   - a `wheel` and a `vehicle_chassis` placed where they would fit return
     `"it is part of the base"` with `lock_base = true` and `OK` without;
   - removing each base module of `vehicle.tres` with `lock_base = true`
     returns `"it is part of the base"`; removing `vehicle_gun` returns `OK`;
-  - `HangarCatalog.entries()` holds no `base_part` type and no core, holds
+  - `DebugHangarCatalog.entries()` holds no `base_part` type and no core, holds
     `vehicle_gun` at levels 1, 2 and 3, and has unique type/level pairs.
 - [ ] **Step 2: Run it, expect FAIL** (`base_part` unknown).
 - [ ] **Step 3: Implement** the export, the flags in the `.tres` files, the
   `lock_base` parameter (checked first, after the unknown-type check) and
-  `HangarCatalog`.
+  `DebugHangarCatalog`.
 - [ ] **Step 4: Run the new test and every existing test in `tests/`, expect PASS.**
 - [ ] **Step 5: Evidence, Result line, commit.**
 
@@ -123,8 +123,8 @@ the task named.
 
 **Files:**
 - Modify: `scripts/robots/robot_body.gd` (extract the locomotion numbers)
-- Create: `scripts/hangar/design_stats.gd`
-- Test: `tests/test_hangar_stats.gd`
+- Create: `scripts/debug_hangar/design_stats.gd`
+- Test: `tests/test_debug_hangar_stats.gd`
 
 **Interfaces:**
 - Produces:
@@ -163,7 +163,7 @@ the task named.
 **Files:**
 - Create: `scripts/robots/robot_controls.gd`
 - Modify: `scripts/player_robot.gd` (`_physics_process`)
-- Test: `tests/test_hangar_controls.gd`
+- Test: `tests/test_debug_hangar_controls.gd`
 
 **Interfaces:**
 - Produces:
@@ -197,18 +197,18 @@ the task named.
 
 **Files:**
 - Modify: `scripts/workshop/workshop.gd`
-- Create: `scripts/hangar/editor_markers.gd`
-- Test: `tests/test_hangar_editor.gd`
+- Create: `scripts/debug_hangar/editor_markers.gd`
+- Test: `tests/test_debug_hangar_editor.gd`
 
 **Interfaces:**
-- Consumes: Task 1 (`lock_base`, `HangarCatalog`), Task 2 (`DesignStats`).
+- Consumes: Task 1 (`lock_base`, `DebugHangarCatalog`), Task 2 (`DesignStats`).
 - Produces:
   - `Workshop.sandbox: bool` (default `false`), set before `_ready`. In
-    sandbox: the entries are `HangarCatalog.entries()`; mounting takes
+    sandbox: the entries are `DebugHangarCatalog.entries()`; mounting takes
     nothing and removing adds nothing to the inventory; `U` cycles the
     pointed module's level 1 → 2 → 3 → 1 for free; `X` does nothing;
     `DesignRules` calls pass `lock_base = true`; the panel's first line
-    reads `HANGAR: T drives it, Enter leaves.`
+    reads `DEBUG HANGAR: T drives it, Enter leaves.`
   - `signal Workshop.design_changed(design: RobotDesign)`, emitted after
     every mount, removal and level change, in both modes.
   - The panel, in both modes, gains a stats block: mass, top speed,
@@ -223,7 +223,7 @@ the task named.
 - [ ] **Step 1: Write the failing tests** (a `Workshop` in sandbox mode on
   `vehicle.tres`, driven through `select`, `hover_face`, `place_selected`,
   `remove_hovered`, `upgrade_hovered`, as the stage 5 tests drive it):
-  - every `HangarCatalog` entry is selectable; mounting a `vehicle_gun`
+  - every `DebugHangarCatalog` entry is selectable; mounting a `vehicle_gun`
     succeeds twice in a row (nothing is used up);
   - taking off a wheel returns `"it is part of the base"`;
   - `upgrade_hovered` on a level 3 module sets level 1, at no cost;
@@ -242,32 +242,34 @@ the task named.
 ### Task 5: The hangar and the driven test
 
 **Files:**
-- Create: `scripts/levels/hangar_level.gd`, `scenes/hangar.tscn`
-- Create: `scripts/hangar/hangar.gd`
-- Modify: `scripts/arena.gd` (third level, key H), `scripts/input_actions.gd`
-- Test: `tests/test_hangar_scene.gd`
+- Create: `scripts/levels/debug_hangar_level.gd`, `scenes/debug_hangar.tscn`
+- Create: `scripts/debug_hangar/hangar.gd`
+- Modify: `scripts/arena.gd` (third level), `scripts/dev_run_options.gd`, `scripts/input_actions.gd`
+- Test: `tests/test_debug_hangar_scene.gd`
 
 **Interfaces:**
 - Consumes: Tasks 3 and 4.
 - Produces:
-  - `Arena.level` accepts `"hangar"`. `HangarLevel.build(arena: Arena) -> ArenaLayout`
+  - `Arena.level` accepts `"debug_hangar"`. `DebugHangarLevel.build(arena: Arena) -> ArenaLayout`
     builds, with the structure kit and `Look`: the hangar (a platform, an
     open door facing the yard), the yard with a ramp on the loop's straight
     and breakable light props as targets, and the copy's start transform. No
     waves, no enemies, no dummy. Layout sizes are the builder's.
-  - `scenes/hangar.tscn`: an `Arena` with `level = "hangar"`.
-  - `class_name Hangar extends Node`, added by the arena in the hangar level:
+  - `scenes/debug_hangar.tscn`: an `Arena` with `level = "debug_hangar"`.
+  - `class_name DebugHangar extends Node`, added by the arena in the hangar level:
     owns the sandbox `Workshop` (at the platform) and the copy (the arena's
     player). `func start_test() -> void`, `func end_test() -> void`,
     `var testing: bool`.
-  - `InputActions.TEST_DRIVE = &"test_drive"` (key T) and
-    `InputActions.HANGAR = &"hangar"` (key H).
-  - **Save slot:** `Hangar.SAVE_PATH = "user://hangar_design.tres"`. The
+  - `InputActions.TEST_DRIVE = &"test_drive"` (key T).
+  - **Access, for development only:** run `scenes/debug_hangar.tscn`
+    directly, or start the game with `-- --debug-hangar` (a new
+    `DevRunOptions` flag, documented in its header like the others). Nothing
+    in normal play leads to it: no key, no menu entry.
+  - **Save slot:** `DebugHangar.SAVE_PATH = "user://debug_hangar_design.tres"`. The
     hangar starts from it, or from `res://data/robots/vehicle.tres` when it
     is missing or does not build (Review Focus 4). Enter saves the design
     there and starts the district with `Arena.player_design_path = SAVE_PATH`
-    (the test match). H in the district, outside the workshop, opens the
-    hangar.
+    (the test match).
   - **Driven test:** T calls `start_test()`: the copy is respawned at the
     yard start from `design.duplicate(true)`, `controls = null`, the arena
     camera rig becomes current, the workshop stops processing and hides its
@@ -275,7 +277,7 @@ the task named.
     the workshop camera and HUD come back, mouse visible.
 
 - [ ] **Step 1: Write the failing tests:**
-  - loading `scenes/hangar.tscn` builds a `Hangar` with a sandbox workshop
+  - loading `scenes/debug_hangar.tscn` builds a `DebugHangar` with a sandbox workshop
     and a copy whose design equals the workshop's;
   - `start_test()` makes the arena camera current; with `MOVE_FORWARD`
     pressed for 1 s the copy moves; `end_test()` makes the workshop camera
@@ -286,7 +288,9 @@ the task named.
     empty save file, the hangar starts from `vehicle.tres`;
   - Enter writes `SAVE_PATH`, and the district's player then has the saved
     design's modules;
-  - the district and the M1 arena build no `Hangar`.
+  - the district and the M1 arena build no `DebugHangar`, and no input
+    action of the district opens it;
+  - `-- --debug-hangar` starts the game in the debug hangar.
 - [ ] **Step 2: Run, expect FAIL.**
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the new test and every existing test, expect PASS.**
@@ -297,12 +301,12 @@ the task named.
 ### Task 6: The preview loop
 
 **Files:**
-- Create: `scripts/hangar/preview_loop.gd`
-- Modify: `scripts/hangar/hangar.gd`, `scripts/levels/hangar_level.gd`
-- Test: `tests/test_hangar_loop.gd`
+- Create: `scripts/debug_hangar/preview_loop.gd`
+- Modify: `scripts/debug_hangar/hangar.gd`, `scripts/levels/debug_hangar_level.gd`
+- Test: `tests/test_debug_hangar_loop.gd`
 
 **Interfaces:**
-- Consumes: Task 3 (`RobotControls`), Task 5 (`Hangar`, the yard).
+- Consumes: Task 3 (`RobotControls`), Task 5 (`DebugHangar`, the yard).
 - Produces:
   - `class_name PreviewLoop extends RefCounted` with
     `var controls := RobotControls.new()`, `func restart() -> void`,
@@ -312,7 +316,7 @@ the task named.
     brake (back), fire at the targets (standing, aiming at the nearest
     target). Durations and the aim are the builder's; the whole loop lasts
     at most 15 s.
-  - `Hangar` runs the loop on the copy whenever `testing` is false. When the
+  - `DebugHangar` runs the loop on the copy whenever `testing` is false. When the
     loop ends, or on `design_changed`, it frees the copy and everything the
     copy left (fragments, debris, projectiles), rebuilds the targets, and
     respawns the copy at the start with `controls = loop.controls`.
@@ -343,10 +347,10 @@ the task named.
 ### Task 7: Review with the owner
 
 - [ ] **Step 1:** Run the whole test suite and record it in
-  `evidence/hangar-stage-7.md`.
-- [ ] **Step 2:** The owner plays the hangar: edits, watches the loop, drives
+  `evidence/debug-hangar-stage-7.md`.
+- [ ] **Step 2:** The owner plays the debug hangar: edits, watches the loop, drives
   the test, leaves to the district. Their verdict and the agent's calls they
   overturn go into the evidence and the design's decision notes. Passing
   agent checks does not settle this.
-- [ ] **Step 3:** Merge `feature/scrap-arena-hangar` into `concept/scrap-arena`,
+- [ ] **Step 3:** Merge `feature/scrap-arena-debug-hangar` into `concept/scrap-arena`,
   delete the branch, commit the Result line.

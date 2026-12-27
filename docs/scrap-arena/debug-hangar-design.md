@@ -1,4 +1,4 @@
-# Scrap Arena: the hangar editor
+# Scrap Arena: the debug hangar
 
 Design, 2026-12-27, from a brainstorm between the owner and the agent. Status:
 proposed, awaiting the owner's approval. Marked *(agent's call)* are choices
@@ -16,8 +16,11 @@ with their own inertia (flail, wrecking ball, piston ram). Those effects are
 read by watching and driving, not from a table, so the preview has to be the
 machine in motion.
 
-The editor lives in a place in the game: the **hangar**. You enter it, edit,
-try, and leave.
+The editor lives in a place in the game: the **debug hangar**. You enter it,
+edit, try, and leave. It is a development tool: **the player normally has no
+access to it** (owner, 2026-12-27). It is reached only by developers, by
+running its scene or with a command-line option. How players edit their
+vehicle in a run, in an in-game hangar or otherwise, is decided later.
 
 This is the "configuration screen" of M2 part 3
 (`workspace/2026-12-25_scrap-arena/m2-design.md`, "M2 as a whole", point 3),
@@ -66,8 +69,9 @@ given a place and a form.
   model, and the vehicle moving in the yard.
 - Drive the current design in the yard and come back to the editor with no
   scene load in between.
-- Reach the hangar outside a run, as M2 part 3's configuration screen, with
-  every add-on module at every level (the run's limits are decided later, see
+- Reach the debug hangar outside a run, for development only (its scene or a
+  command-line option, nothing in normal play), as M2 part 3's
+  configuration screen, with every add-on module at every level (the run's limits are decided later, see
   Non-goals).
 
 ## Decided after the builder check
@@ -90,7 +94,8 @@ Proposed by the agent and accepted by the owner on 2026-12-27:
 
 ## Non-goals
 
-- **How the hangar works inside a run:** whether it is reached from the
+- **Access for players.** The debug hangar is not reachable in normal play.
+- **How a hangar works inside a run:** whether it is reached from the
   overworld or between waves, whether only salvaged modules and scrap are
   available, whether tests cost anything. The owner: "durante la partita
   vedremo come gestirla". The M1 workshop keeps working between waves until
@@ -171,6 +176,4 @@ played.
 - Key bindings, starting from the M1 workshop's (Q/E choose, F turn, left
   click mount, right click take off, U upgrade) where they fit.
 - Where the stats and the catalogue sit on screen.
-- How the player enters and leaves the hangar outside a run (a menu entry, a
-  dev option), as long as it is reachable without editing files.
 - Checks and captures, following the project's stage evidence.
