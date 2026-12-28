@@ -3,5 +3,5 @@
     "entity": "workspace-company-fbf03d21",
     "archive": "board-archive.md"
   },
-  "acceptedBases": ["main"]
+  "acceptedBases": ["main", "concept/scrap-arena"]
 }
