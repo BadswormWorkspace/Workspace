@@ -2751,3 +2751,688 @@ Godot command at the top. Every other count is 0. I ran the check on this
 file before pasting the output in; run again afterwards, it finds the same
 single match. The e-mail file and the decompressed .blend were deleted
 after the run.
+
+### Rework round 3 (owner: Carmageddon / Mad Max)
+
+Date: 2026-12-28. The machine, tools, conventions and placeholders are those
+of the rework above. Source revision: `2c7b0d6` plus this round's changes;
+the commit that adds this subsection is the code its results describe. Where
+this subsection gives other values than the sections above, these hold from
+its commit on. Every result here is an agent check or an agent's look at a
+Blender render, not the owner's acceptance.
+
+#### The owner's words and the controller's reading
+
+The owner looked at fix round 2's renders, with the longer hood, and wrote:
+
+> i para ruote sono troppo grandi, e pure quei 3 tubi non mi piacciono. qualcosa tra carmageddon e mad-max
+
+"Para ruote" means wheel guards or fenders. The controller read it as three
+changes:
+
+1. **Fenders much smaller.**
+   - Low, tight guards that follow the tyre. Their top stands just above
+     the tyre's highest point at full upward travel, plus clearance: about
+     1.15–1.25 m.
+   - No wider than the tyre's steering sweep needs, clearing ±34° of steer
+     and ±0.15 m of travel. Open wheels with cycle wings, or small flared
+     arches on the body, are both fine.
+   - The rear guards slimmed and brought close to the tyre, still clearing
+     travel.
+   - With low guards the whole hood should read in the side view; record
+     its visible length.
+2. **No organ pipes.**
+   - The three stacks per side and their manifolds go.
+   - Short exhausts exit low at the sides, horizontal or angled back,
+     behind the front wheels or along the sills. Never vertical stacks.
+   - A generic hot-rod supercharger scoop through the hood is allowed.
+3. **Character between Carmageddon and Mad Max:** a 90s car-combat and
+   post-apocalyptic wasteland racer.
+   - **Cues:** scrap plates welded on in patches, a spiked ram or bull bar,
+     blades or spikes where they read, bolted-on armour, mismatched panels.
+   - **Keep:** the long low hood, the low raked helm with its lancet visor
+     slits, the big rear wheels, the 0.45 / 0.70 m radii and the core's
+     position.
+   - **Drop:** any pinnacle-like gothic trim.
+   - **Originality stays strict:** no copy of any specific vehicle from those
+     films or games, and no names, logos or emblems.
+
+Everything else stays as the brief and the earlier rulings set: module
+types, ports and anchors (with the helm's roof anchor), occupancy, the
+checks, the personal-data check and committing by exact path.
+
+#### What changed
+
+1. **Cycle wings replace the front pods.**
+   - **Shape:** each wing is a thin band bent over the front tyre.
+     - It is centred 0.1 m above the hub at rest, at (z −1.5, y 0.6). It
+       runs from 20° behind the hub to 150° ahead, with 0° pointing back
+       along +z.
+     - Its underside follows the outline of the front keep-clear volumes
+       swept across the wing's width, 0.025 m off them (`wing_hull` in the
+       build script).
+   - **Size:**
+     - The band spans x 0.62–1.10 and is 0.028 m thick, with a steel rim
+       out to x 1.13. The tyre spans x 0.65–1.05 at rest.
+     - At the crown the underside is at y 1.194, the band's top at 1.222
+       and the rim's top at 1.244. The pods stood 1.50–1.68 m tall.
+     - Its back end is at (z −0.88, y 0.83) and its front end at
+       (z −2.08, y 0.93).
+   - **At rest** the crown stands 0.244 m above the tyre's top (y 0.95).
+     That room takes the full bump of 0.15 m at full steer. The least
+     clearance to the moving tyre is 0.139 m, from the motion check below.
+   - **Details:**
+     - a steel plate riveted on the crown, from 98° to 132°, and rivets
+       along the rim;
+     - two stays per wing. One is a flat strut from the hood's side to the
+       wing's back end. The other is a tube from a bolted foot beside the
+       prow, at (±0.3, 0.52, −2.13), to the wing's front at 147°.
+   - **Why wings:** I chose cycle wings on stays, with open front wheels,
+     over flared arches on the body. An arch has to come down beside the
+     tyre's sweep to the hood, and that side wall is what hid the hood.
+2. **Side exhausts replace the stacks and their manifolds.**
+   - **The pipe:** one per side, radius 0.055 m.
+     - It leaves the hood's flank behind the front wheel at
+       (±0.55, 0.62, −0.76).
+     - It bends out and down to the sill, reaching y 0.40 by z −0.5, and
+       runs back along the sill to z 0.24.
+     - It ends angled out and back at (±0.81, 0.39, 0.46), ahead of the
+       rear tyre, whose front is at z 0.8.
+   - **Details:** a flared tip with a dark bore, a perforated heat shield
+     over z −0.4..0.1, and two clamps (z −0.46 and 0.18) on brackets from
+     the floor.
+   - **Clearance:** 0.220 m from the moving front tyre.
+3. **A supercharger scoop** stands on the hood's top.
+   - It lies along the hood's slope over z −0.97..−0.65 and is 0.30 m
+     wide.
+   - It has a base plate, a finned case, a pulley, and a wedge scoop with
+     an open mouth and two grille bars.
+   - It is a generic hot-rod shape.
+4. **A spiked ram and a bull bar** stand at the front.
+   - **The ram:** a chisel-faced steel block across the prow, under the
+     front port.
+     - It spans y 0.24–0.415 and x ±0.5. It runs from z −2.2 forward to
+       −2.33 at its top and −2.4 at its bottom.
+     - It has hazard stripes on its slope and four spikes, with tips at
+       z −2.49.
+   - **The bull bar:** a tube hoop of radius 0.026 m.
+     - Its uprights stand at x ±0.46, from y 0.4 to 0.9, at z −2.3.
+     - Braces run back from it to the hood's nose.
+     - It has spikes on its top bar and uprights, and two lamps on top at
+       (±0.34, 0.98, −2.3).
+   - **The front port** is unchanged, at (0, 0.6, −2.32), inside the hoop.
+5. **Scrap patches** are welded and riveted on the hood, in mismatched
+   colours: a steel cap bent over its nose, and four plates on its
+   shoulders, two steel and two tan, on alternate sides.
+6. **Slimmer rear guards** (in brackets, `2c7b0d6`):
+   - underside radius 0.905 m about the hub (0.93);
+   - thickness 0.045 m (0.06);
+   - reach ±0.72 m along z (±0.86), over x 0.64–1.27 (0.64–1.28);
+   - top at the crown y 1.70 (1.74, with crests to 1.73).
+   - **Gone:** the crests and the buttresses.
+   - **Added:** a lip along the outer edge, rivets, a red scrap plate on top,
+     and two straps per side from the deck's edge.
+   - **Clearance:** 0.100 m from the moving rear tyre (0.125).
+   - **The limit:** the guard sits as close to the tyre as the rear wheel's
+     cubes allow (deviations, below).
+7. **Gothic trim is gone.**
+   - The rear guards lost their crests and buttresses.
+   - The helm's pointed hatches and their frames are now chamfered
+     rectangles.
+   - The flank's three pointed vents are now three slots.
+   - The engine deck's pointed louvres are now chamfered.
+   - The visor's lancet frame and its three slits stay, as asked.
+8. **Tail spikes:** two short spikes point back from the tail plate, at
+   x ±0.59 and y 0.59.
+9. **The front coil-overs:**
+   - In `2c7b0d6` the pods held their top brackets.
+   - The brackets now reach a tower plate down the hood's flank, at
+     x 0.285–0.32 and y 0.64–0.96.
+10. **The number 03** moved back 0.04 m, to z −0.56..−0.24 on each flank,
+    above the exhaust's header.
+11. **Hangers** (in brackets, `2c7b0d6`):
+    - **front:** on the wings' rims, at (±1.13, 1.217, −1.446) in cells
+      (−2, 2, −3) and (1, 2, −3). Before, (±1.08, 1.46, −1.45), on the
+      pods;
+    - **rear:** on the guards' outer edge, at (±1.27, 1.674, 1.55). Before,
+      (±1.28, 1.709, 1.55).
+12. **Unchanged:**
+    - the module types, the ports and the core at (−1, 1, 1);
+    - the helm's shape and its roof anchors;
+    - the wheels, whose glbs are byte-identical to `2c7b0d6`'s;
+    - the floor, the rear suspension and the engine's tub.
+
+#### Deviations, updated
+
+- **The chassis's content against the brief:** `r03_chassis` no longer
+  carries pods or pipes. It now carries the hood with its patches, the ram
+  and bull bar, the scoop, the front suspension, the wings with their stays,
+  the exhausts and the floor.
+- **Direction C's gothic trim:** this round removed it, by the owner's
+  words, except for the visor's lancets (point 7).
+- **No hub spikes.** The wheels are their own module types, and a spike
+  has to stand out past the tyre's outer wall.
+  - The front keep-clear ends 0.045 m outside that wall: its cylinders
+    reach 0.245 m from the tyre's centre plane, and the wall 0.2 m.
+  - The rear keep-clear ends 0.03 m outside it (x 1.27 against 1.24).
+  - A spike that short would not read, so the wheels stay unchanged.
+- **The rear guards are limited by the wheel's cubes.**
+  - The rear wheel's cubes take x ±0.5..1.0, y 0..1.5 and z 1.0..2.0. The
+    cut drops any body geometry inside them.
+  - So the guard's underside must stay above y 1.5 within 0.5 m of the hub
+    along z. That needs a radius of at least √(0.75² + 0.5²) = 0.9014 m
+    about the hub. The build uses 0.905.
+- **The front wings stand 0.244 m above the tyre at rest**, so that they
+  clear full bump at full steer. Their top, 1.244 m, is in the controller's
+  range.
+- **Anchors** (`check_r03.py`; in brackets, `2c7b0d6`):
+  - **helm:** roof 2 (roof 2);
+  - **engine:** face 2, hanger 2, roof 4 (the same). The roof anchors' offset
+    is −0.336 (−0.295), as the guards are lower;
+  - **chassis:** face 6, hanger 2 (face 12, hanger 2).
+    - The four anchors on the pods' inner faces went with the pods.
+    - The flank anchors at z −0.75 are bare. The exhaust's header crosses
+      their lower rays, at y 0.6, and `attachments.py` leaves a face bare
+      when a tube is in the way of any of its rays.
+    - The flank anchors at z −0.25 now seat on the 03's raised digits, at
+      offset −0.384 (−0.4). The probe below shows it.
+- **Cubes:** helm 12, engine 16, chassis 34, the same as in `2c7b0d6`.
+- **Triangles** (in brackets, `2c7b0d6`):
+  - helm 15746 (15758);
+  - engine 16988 (18476);
+  - chassis 29282 (30610);
+  - the wheels unchanged;
+  - the base 90728 (93608), against the budget of 120000.
+- **Size** (in brackets, `2c7b0d6`):
+  - 2.580 m wide (2.600);
+  - 1.844 m high without the port markers (1.920);
+  - 4.847 m long (4.758). The ram's spikes add the length at the front.
+- **Centre of mass** (equal cube masses): z +0.165, unchanged.
+
+#### Findings on the way
+
+- **Contact:** the first build of this round failed the contact check.
+  - Without the buttresses, the rear guards, with their webs, lips, plates
+    and rivets, no longer touched the tub. The gap from the bulkhead to the
+    guards' webs was 0.013 m.
+  - The guards now carry two straps each from the deck's edge. The straps
+    step up over y 1.503 at |x| > 0.5, so nothing enters the rear wheel's
+    cubes.
+- **What I changed after looking at the draft renders** (in scratch):
+  - the exhaust's header crossed the lower corner of the 03 in the side
+    view, so the number moved back 0.04 m;
+  - the wings' front ends ran to 160°, and I cut them to 150°;
+  - the rear guards reached ±0.8 m, and I cut them to ±0.72 m.
+- Every output below is from the final build.
+
+#### Checks
+
+##### Build
+
+```text
+> blender -b --factory-startup -P ../art/r03/build_r03.py
+r03_wheel_front: 4 cubes, placements: 2
+r03_wheel_rear: 6 cubes, placements: 2
+r03_helm: 12 cubes, placements: 1
+r03_engine: 16 cubes, placements: 1
+r03_chassis: 34 cubes, placements: 1
+r03_wheel_front: 4 pieces for 4 cubes, 6444 triangles, 0 triangles dropped
+r03_wheel_rear: 6 pieces for 6 cubes, 7912 triangles, 0 triangles dropped
+r03_helm: 12 pieces for 12 cubes, 15746 triangles, 0 triangles dropped
+r03_engine: 16 pieces for 16 cubes, 16988 triangles, 0 triangles dropped
+r03_chassis: 34 pieces for 34 cubes, 29282 triangles, 0 triangles dropped
+wrote ...\projects\scrap-arena\art\r03\r03_layout.json
+saved ...\projects\scrap-arena\art\r03\r03.blend
+r03_wheel_front: {'cubes': 4, 'pieces': 4, 'triangles': 6444, 'dropped_triangles': 0}
+r03_wheel_rear: {'cubes': 6, 'pieces': 6, 'triangles': 7912, 'dropped_triangles': 0}
+r03_helm: {'cubes': 12, 'pieces': 12, 'triangles': 15746, 'dropped_triangles': 0}
+r03_engine: {'cubes': 16, 'pieces': 16, 'triangles': 16988, 'dropped_triangles': 0}
+r03_chassis: {'cubes': 34, 'pieces': 34, 'triangles': 29282, 'dropped_triangles': 0}
+```
+
+Exit 0. I left out the glTF exporter's `INFO` lines. No line of the log
+contains "warn", "error" or `is not valid`. The wheels' glbs came out
+byte-identical to `2c7b0d6`'s: `git status` does not list them.
+
+##### `verify_base`
+
+```text
+> blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend
+Warning: Library file, loading empty scene
+PASS r03_wheel_front: r03_wheel_front.glb has one piece per cube (cubes: 4)
+PASS r03_wheel_rear: r03_wheel_rear.glb has one piece per cube (cubes: 6)
+PASS r03_helm: r03_helm.glb has one piece per cube (cubes: 12)
+PASS r03_engine: r03_engine.glb has one piece per cube (cubes: 16)
+PASS r03_chassis: r03_chassis.glb has one piece per cube (cubes: 34)
+PASS cubes: no cube belongs to two types (cubes placed: 82)
+PASS cubes: the core cells are free (core cells: 8)
+PASS core: placed at (-1, 1, 1) facing (0, 0, -1), on the core cells
+PASS r03_wheel_front: 0 of the 6444 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_wheel_rear: 0 of the 7912 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_helm: 0 of the 15746 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_engine: 0 of the 16988 triangles cut are dropped (0.00%, limit 1%)
+PASS r03_chassis: 0 of the 29282 triangles cut are dropped (0.00%, limit 1%)
+PASS port r03_helm/top: 0.004 m from a solid surface of r03_helm (limit 0.02), n (0, 1, 0) on an axis, u (0, 0, -1) perpendicular
+PASS port r03_helm/left: 0.000 m from a solid surface of r03_helm (limit 0.02), n (-1, 0, 0) on an axis, u (0, 1, 0) perpendicular
+PASS port r03_helm/right: 0.000 m from a solid surface of r03_helm (limit 0.02), n (1, 0, 0) on an axis, u (0, 1, 0) perpendicular
+PASS port r03_engine/rear: 0.000 m from a solid surface of r03_engine (limit 0.02), n (0, 0, 1) on an axis, u (0, 1, 0) perpendicular
+PASS port r03_chassis/front: 0.000 m from a solid surface of r03_chassis (limit 0.02), n (0, 0, -1) on an axis, u (0, 1, 0) perpendicular
+PASS r03_wheel_front: no anchors to measure
+PASS r03_wheel_rear: no anchors to measure
+PASS r03_helm: 2 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS r03_engine: 8 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS r03_chassis: 8 anchor offsets measured again within 0.01 m; face, roof and hanger seats on a solid surface; the rays of face, roof, edge and corner anchors meet a solid part of a body type
+PASS anchor seats on own type: r03_helm: the seat probes of its 2 anchors first meet its own parts, at its placement
+PASS anchor seats on own type: r03_engine: the seat probes of its 8 anchors first meet its own parts, at its placement
+PASS anchor seats on own type: r03_chassis: the seat probes of its 8 anchors first meet its own parts, at its placement
+PASS keep-clear: no port or anchor inside a keep-clear volume (volumes placed: 60)
+PASS occupancy present: r03_wheel_front: 1 shape (wheel 32 points)
+PASS occupancy present: r03_wheel_rear: 1 shape (wheel 32 points)
+PASS occupancy present: r03_helm: 7 shapes (flank_left 32 points, flank_right 32 points, shell_0 32 points, shell_1 32 points, shell_2 32 points, shell_3 32 points, shell_4 32 points)
+PASS occupancy present: r03_engine: 8 shapes (guard_left_1 32 points, guard_left_2 32 points, guard_left_3 32 points, guard_right_1 32 points, guard_right_2 32 points, guard_right_3 32 points, tub 32 points, tail 32 points)
+PASS occupancy present: r03_chassis: 27 shapes (hood_0 32 points, hood_1 32 points, hood_2 32 points, hood_3 32 points, ram 32 points, blower 32 points, floor 32 points, front_suspension_left 32 points, wing_left_0 32 points, wing_left_1 32 points, wing_left_2 32 points, wing_left_3 32 points, wing_left_4 32 points, stays_left_0 32 points, stays_left_1 32 points, exhaust_left_0 32 points, exhaust_left_1 32 points, front_suspension_right 32 points, wing_right_0 32 points, wing_right_1 32 points, wing_right_2 32 points, wing_right_3 32 points, wing_right_4 32 points, stays_right_0 32 points, stays_right_1 32 points, exhaust_right_0 32 points, exhaust_right_1 32 points)
+PASS occupancy contains: r03_wheel_front: the 1592 vertices of its 13 parts lie inside its 1 hull within 0.02 m; none lies outside them
+PASS occupancy contains: r03_wheel_rear: the 1784 vertices of its 13 parts lie inside its 1 hull within 0.02 m; the farthest, (-0.24, 0.281, 0.583) of r03_wheel_rear.tyre, is 0.000 m out
+PASS occupancy contains: r03_helm: the 5649 vertices of its 30 parts lie inside its 7 hulls within 0.02 m; none lies outside them
+PASS occupancy contains: r03_engine: the 5544 vertices of its 32 parts lie inside its 8 hulls within 0.02 m; none lies outside them
+PASS occupancy contains: r03_chassis: the 8908 vertices of its 50 parts lie inside its 27 hulls within 0.02 m; none lies outside them
+PASS triangles: the base is drawn with 90728 triangles (budget 120000)
+verify r03: PASS
+```
+
+Exit 0.
+
+##### Faces inside the occupancy
+
+```text
+> blender -b --factory-startup -P <scratch>/r03f1/face_occupancy.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend
+PASS faces in occupancy: r03_wheel_front: 363164 samples on 2928 triangles (at most 0.01 m apart) against 1 hulls; 0 outside every hull, 0 beyond 0.02 m; none outside them
+PASS faces in occupancy: r03_wheel_rear: 736216 samples on 3216 triangles (at most 0.01 m apart) against 1 hulls; 12096 outside every hull, 0 beyond 0.02 m; worst 0.0000 m out at (-0.240, 0.259, 0.408) of r03_wheel_rear.tyre
+PASS faces in occupancy: r03_helm: 2121444 samples on 10890 triangles (at most 0.01 m apart) against 7 hulls; 0 outside every hull, 0 beyond 0.02 m; none outside them
+PASS faces in occupancy: r03_engine: 2195179 samples on 10496 triangles (at most 0.01 m apart) against 8 hulls; 0 outside every hull, 0 beyond 0.02 m; none outside them
+PASS faces in occupancy: r03_chassis: 3261745 samples on 16852 triangles (at most 0.01 m apart) against 27 hulls; 0 outside every hull, 0 beyond 0.02 m; none outside them
+```
+
+Exit 0. Every type has 0 samples beyond 0.02 m. The rear tyre's samples
+outside every hull lie at 0.0000 m, on the hull's surface, as before.
+
+##### The wheels under the game's motion
+
+```text
+> blender -b --factory-startup -P <scratch>/r03r/linkage_motion_r03.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend
+centre of mass z, equal cube masses: +0.165 m over 82 cubes
+linkage ends: 14 (tube ends hidden in a housing, left out: 14)
+=== r03_wheel_front ===
+r03_wheel_front left: footprint centre (-0.75, 0.5, -1.5), steers: True, poses 17 x 7
+  1. moving wheel vertices outside its keep-clear volumes: 0
+  2. fixed parts with surface points inside the keep-clear volumes (part: points, deepest):
+     r03_chassis.front_arms [linkage]: 11254 points, deepest 0.1021 m in carrier at (-0.495, 0.402, -1.5)
+     r03_chassis.front_tie_rods [linkage]: 2036 points, deepest 0.0927 m in carrier at (-0.495, 0.5, -1.57)
+  3. linkage ends near the wheel: 3; worst gap 0.0263 m at (21.25, 0.0, 'front_tie_rods', (-0.495, 0.5, -1.59)) (limit 0.03); worst rim gap 0.0393 m at (34.0, 0.15, 'front_arms')
+  4. fixed parts crossing moving wheel parts (fixed part x wheel part: poses):
+     front_arms x carrier: 84 poses, e.g. ['-34.0/-0.150', '-34.0/-0.100', '-34.0/-0.050']
+     front_tie_rods x carrier: 56 poses, e.g. ['-34.0/-0.150', '-34.0/-0.100', '-34.0/-0.050']
+  5. least clearance from the moving tyre, parts within 0.25 m: front_tie_rods 0.056 (-34.0/-0.150), front_arms 0.100 (-34.0/+0.150), front_springs 0.125 (-34.0/+0.050), front_dampers 0.137 (-34.0/-0.150), wings 0.139 (-34.0/+0.150), hood_rivets 0.143 (-34.0/-0.150), hood_ribs 0.147 (-34.0/-0.050), hood 0.149 (-34.0/-0.050), front_brackets 0.150 (-34.0/+0.150), front_damper_shafts 0.153 (-34.0/+0.100), stays 0.155 (+34.0/+0.150), hood_patch_rivets 0.161 (+34.0/+0.150), wing_rims 0.164 (+0.0/+0.150), hood_patches_tan 0.168 (+34.0/+0.150), wing_plates 0.169 (-34.0/+0.150), wing_rivets 0.173 (-34.0/+0.150), exhausts 0.220 (+34.0/+0.100)
+     fixed parts whose surface crosses the moving tyre: none
+r03_wheel_front right: footprint centre (0.75, 0.5, -1.5), steers: True, poses 3 x 3
+  1. moving wheel vertices outside its keep-clear volumes: 0
+  2. fixed parts with surface points inside the keep-clear volumes (part: points, deepest):
+     r03_chassis.front_arms [linkage]: 11254 points, deepest 0.1021 m in carrier at (0.495, 0.402, -1.5)
+     r03_chassis.front_tie_rods [linkage]: 2036 points, deepest 0.0927 m in carrier at (0.495, 0.5, -1.57)
+  3. linkage ends near the wheel: 3; worst gap 0.0146 m at (34.0, -0.15, 'front_tie_rods', (0.495, 0.5, -1.59)) (limit 0.03); worst rim gap 0.0393 m at (-34.0, 0.15, 'front_arms')
+  4. fixed parts crossing moving wheel parts (fixed part x wheel part: poses):
+     front_arms x carrier: 6 poses, e.g. ['-34.0/-0.150', '-34.0/+0.000', '-34.0/+0.150']
+     front_tie_rods x carrier: 3 poses, e.g. ['+34.0/-0.150', '+34.0/+0.000', '+34.0/+0.150']
+  5. least clearance from the moving tyre, parts within 0.25 m: front_tie_rods 0.056 (+34.0/-0.150), front_arms 0.100 (+34.0/+0.150), front_springs 0.125 (+34.0/+0.000), front_dampers 0.137 (+34.0/+0.000), wings 0.139 (+34.0/+0.150), hood_rivets 0.143 (-34.0/+0.150), hood_ribs 0.147 (+34.0/+0.150), hood 0.149 (-34.0/+0.000), front_brackets 0.150 (+34.0/+0.150), front_damper_shafts 0.153 (+34.0/+0.150), stays 0.155 (-34.0/+0.150), hood_patch_rivets 0.157 (+34.0/+0.150), wing_rims 0.164 (+0.0/+0.150), hood_patches 0.167 (+34.0/+0.150), wing_plates 0.169 (+34.0/+0.150), wing_rivets 0.173 (+34.0/+0.150), hood_patches_tan 0.220 (-34.0/+0.150), exhausts 0.222 (-34.0/+0.150)
+     fixed parts whose surface crosses the moving tyre: none
+=== r03_wheel_rear ===
+r03_wheel_rear left: footprint centre (-0.75, 0.75, 1.5), steers: False, poses 1 x 7
+  1. moving wheel vertices outside its keep-clear volumes: 0
+  2. fixed parts with surface points inside the keep-clear volumes (part: points, deepest):
+     none
+  3. linkage ends near the wheel: 4; worst gap 0.0146 m at (0.0, -0.15, 'rear_links', (-0.495, 0.83, 1.54)) (limit 0.03); worst rim gap 0.0337 m at (0.0, 0.15, 'rear_links')
+  4. fixed parts crossing moving wheel parts (fixed part x wheel part: poses):
+     none
+  5. least clearance from the moving tyre, parts within 0.25 m: wall_rivets 0.032 (+0.0/+0.150), wall_bands 0.042 (+0.0/-0.050), shell 0.060 (+0.0/+0.050), walls 0.060 (+0.0/-0.150), guards 0.100 (+0.0/+0.150), hatch_frames 0.104 (+0.0/+0.150), tail_plate 0.111 (+0.0/-0.150), hatches 0.130 (+0.0/+0.100), guard_lips 0.137 (+0.0/+0.150), guard_rivets 0.144 (+0.0/+0.150), guard_webs 0.148 (+0.0/+0.150), hatch_hinges 0.148 (+0.0/-0.050), guard_plates 0.150 (+0.0/+0.150), tail_spikes 0.153 (+0.0/-0.150), tail_rivets 0.165 (+0.0/+0.050), guard_straps 0.166 (+0.0/+0.150), bulkhead 0.185 (+0.0/+0.050), floor 0.185 (+0.0/-0.150), tub_rivets 0.188 (+0.0/-0.050), rear_brackets 0.190 (+0.0/-0.150), tub 0.190 (+0.0/-0.150), tail 0.190 (+0.0/+0.150), tail_hazard 0.196 (+0.0/-0.150), rear_springs 0.204 (+0.0/-0.150), tail_hazard_bars 0.204 (+0.0/-0.100), rear_damper_shafts 0.221 (+0.0/-0.150), rear_dampers 0.244 (+0.0/+0.150)
+     fixed parts whose surface crosses the moving tyre: none
+r03_wheel_rear right: footprint centre (0.75, 0.75, 1.5), steers: False, poses 1 x 3
+  1. moving wheel vertices outside its keep-clear volumes: 0
+  2. fixed parts with surface points inside the keep-clear volumes (part: points, deepest):
+     none
+  3. linkage ends near the wheel: 4; worst gap 0.0146 m at (0.0, -0.15, 'rear_links', (0.495, 0.83, 1.54)) (limit 0.03); worst rim gap 0.0337 m at (0.0, 0.15, 'rear_links')
+  4. fixed parts crossing moving wheel parts (fixed part x wheel part: poses):
+     none
+  5. least clearance from the moving tyre, parts within 0.25 m: wall_rivets 0.032 (+0.0/+0.150), wall_bands 0.042 (+0.0/+0.000), shell 0.060 (+0.0/+0.150), walls 0.060 (+0.0/-0.150), guards 0.100 (+0.0/+0.150), hatch_frames 0.104 (+0.0/+0.150), tail_plate 0.111 (+0.0/-0.150), hatches 0.131 (+0.0/+0.150), guard_lips 0.137 (+0.0/+0.150), guard_rivets 0.144 (+0.0/+0.150), guard_webs 0.148 (+0.0/+0.150), hatch_hinges 0.149 (+0.0/+0.000), guard_plates 0.150 (+0.0/+0.150), tail_spikes 0.153 (+0.0/-0.150), guard_straps 0.166 (+0.0/+0.150), tail_rivets 0.166 (+0.0/+0.000), bulkhead 0.185 (+0.0/+0.150), floor 0.185 (+0.0/+0.150), tub_rivets 0.188 (+0.0/+0.000), tub 0.190 (+0.0/+0.150), rear_brackets 0.190 (+0.0/-0.150), tail 0.190 (+0.0/+0.150), rear_springs 0.196 (+0.0/-0.150), tail_hazard 0.196 (+0.0/-0.150), tail_hazard_bars 0.204 (+0.0/-0.150), rear_damper_shafts 0.221 (+0.0/-0.150), rear_dampers 0.244 (+0.0/+0.150)
+     fixed parts whose surface crosses the moving tyre: none
+linkage motion r03: PASS
+```
+
+Exit 0.
+
+- **The front:** the linkage is unchanged.
+  - The joints of R1 are inside the carrier's keep-clear, by up to
+    0.1021 m.
+  - The end gaps are 0.0263 and 0.0146 m.
+- **The new parts' least clearances to the front tyre:**
+  - wings 0.139 m, stays 0.155 m, wing rims 0.164 m;
+  - hood patches 0.157–0.220 m, exhausts 0.220–0.222 m.
+  - Each wing's worst pose is full steer with full bump.
+- **The rear:**
+  - no fixed part has a point inside the keep-clear, and none crosses the
+    moving wheel;
+  - the guards are at 0.100 m, the lips at 0.137 m, the straps at 0.166 m
+    and the tail spikes at 0.153 m;
+  - the helm's parts are as in fix round 2, nearest the wall rivets at
+    0.032 m.
+- I did not run `helm_gaps.py` again. The helm's shell, walls and bands did
+  not move, and the check above lists the same helm parts at the same
+  clearances.
+
+##### Contact
+
+```text
+> blender -b --factory-startup -P <scratch>/t4b/contact.py -- ../art/r03/r03.blend r03
+parts 138
+PASS r03_chassis: its 50 parts are connected within 0.005 m
+PASS r03_engine: its 32 parts are connected within 0.005 m
+PASS r03_helm: its 30 parts are connected within 0.005 m
+PASS r03_wheel_front: its 13 parts are connected within 0.005 m
+PASS r03_wheel_rear: its 13 parts are connected within 0.005 m
+PASS base: all 138 parts are connected within 0.01 m
+seam r03_chassis.hood - r03_helm.chin 0.0060 m
+seam r03_chassis.front_arms - r03_wheel_front.carrier 0.0070 m
+seam r03_chassis.front_tie_rods - r03_wheel_front.carrier 0.0070 m
+seam r03_engine.bulkhead - r03_helm.tail 0.0070 m
+seam r03_engine.bulkhead - r03_wheel_rear.carrier 0.0070 m
+seam r03_engine.drive_shafts - r03_wheel_rear.carrier 0.0070 m
+seam r03_engine.rear_links - r03_wheel_rear.carrier 0.0070 m
+seam r03_engine.shaft_boots - r03_wheel_rear.carrier 0.0070 m
+seam r03_engine.tub - r03_helm.tail 0.0070 m
+seam r03_chassis.hood - r03_helm.shell 0.0070 m
+contact r03: PASS
+```
+
+Exit 0.
+
+##### Ports, hangers, links to the core, size, anchors
+
+```text
+> blender -b --factory-startup -P <scratch>/check_r03.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend data/models/r03
+PASS port r03_helm/top: cell (0, 3, 2) is r03_helm, p (0.0, 1.88, 1.11) within the face across: True, offset from the grid face -0.120 m, cell beyond n (0, 4, 2) is free, surface under p faces n by 1.0, out along n for 0.3 m meets r03_helm.port_top_ring
+PASS port r03_helm/left: cell (-2, 1, 0) is r03_helm, p (-0.62, 0.72, 0.25) within the face across: True, offset from the grid face -0.380 m, cell beyond n (-3, 1, 0) is free, surface under p faces n by 1.0, out along n for 0.3 m meets r03_helm.port_left_ring
+PASS port r03_helm/right: cell (1, 1, 0) is r03_helm, p (0.62, 0.72, 0.25) within the face across: True, offset from the grid face -0.380 m, cell beyond n (2, 1, 0) is free, surface under p faces n by 1.0, out along n for 0.3 m meets r03_helm.port_right_ring
+PASS port r03_engine/rear: cell (0, 2, 4) is r03_engine, p (0.0, 1.04, 2.2) within the face across: True, offset from the grid face -0.300 m, cell beyond n (0, 2, 5) is free, surface under p faces n by 1.0, out along n for 0.3 m meets r03_engine.port_rear_ring
+PASS hanger r03_engine/rear_left: cell (-2, 3, 3) is r03_engine, p (-1.27, 1.674, 1.55) within the face across: True, offset from the grid face +0.270 m, cell beyond n (-3, 3, 3) is free, surface under p faces n by 1.0, out along n for 0.3 m meets None
+PASS hanger r03_engine/rear_right: cell (1, 3, 3) is r03_engine, p (1.27, 1.674, 1.55) within the face across: True, offset from the grid face +0.270 m, cell beyond n (2, 3, 3) is free, surface under p faces n by 1.0, out along n for 0.3 m meets None
+PASS port r03_chassis/front: cell (0, 1, -5) is r03_chassis, p (0.0, 0.6, -2.32) within the face across: True, offset from the grid face -0.180 m, cell beyond n (0, 1, -6) is free, surface under p faces n by 1.0, out along n for 0.3 m meets r03_chassis.port_front_ring
+PASS hanger r03_chassis/front_left: cell (-2, 2, -3) is r03_chassis, p (-1.13, 1.217, -1.446) within the face across: True, offset from the grid face +0.130 m, cell beyond n (-3, 2, -3) is free, surface under p faces n by 1.0, out along n for 0.3 m meets None
+PASS hanger r03_chassis/front_right: cell (1, 2, -3) is r03_chassis, p (1.13, 1.217, -1.446) within the face across: True, offset from the grid face +0.130 m, cell beyond n (2, 2, -3) is free, surface under p faces n by 1.0, out along n for 0.3 m meets None
+PASS link r03_wheel_front@(-2, 0, -4): shares a face with ['r03_chassis@(-2, 0, -5)']
+PASS link r03_wheel_front@(1, 0, -3): shares a face with ['r03_chassis@(-2, 0, -5)']
+PASS link r03_wheel_rear@(-2, 0, 2): shares a face with ['core@(-1, 1, 1)', 'r03_chassis@(-2, 0, -5)', 'r03_engine@(-2, 0, 2)']
+PASS link r03_wheel_rear@(1, 0, 3): shares a face with ['core@(-1, 1, 1)', 'r03_chassis@(-2, 0, -5)', 'r03_engine@(-2, 0, 2)']
+PASS link r03_chassis@(-2, 0, -5): shares a face with ['core@(-1, 1, 1)', 'r03_engine@(-2, 0, 2)', 'r03_helm@(-2, 1, 0)', 'r03_wheel_front@(-2, 0, -4)', 'r03_wheel_front@(1, 0, -3)', 'r03_wheel_rear@(-2, 0, 2)', 'r03_wheel_rear@(1, 0, 3)']
+PASS link r03_helm@(-2, 1, 0): shares a face with ['core@(-1, 1, 1)', 'r03_chassis@(-2, 0, -5)', 'r03_engine@(-2, 0, 2)']
+PASS link r03_engine@(-2, 0, 2): shares a face with ['core@(-1, 1, 1)', 'r03_chassis@(-2, 0, -5)', 'r03_helm@(-2, 1, 0)', 'r03_wheel_rear@(-2, 0, 2)', 'r03_wheel_rear@(1, 0, 3)']
+PASS link core@(-1, 1, 1): shares a face with ['r03_chassis@(-2, 0, -5)', 'r03_engine@(-2, 0, 2)', 'r03_helm@(-2, 1, 0)', 'r03_wheel_rear@(-2, 0, 2)', 'r03_wheel_rear@(1, 0, 3)']
+size with the port markers: x -1.290..1.290 (2.580 m wide), y 0.050..1.916 (1.866 m high), z -2.490..2.357 (4.847 m long)
+size without the port markers: x -1.290..1.290 (2.580 m wide), y 0.050..1.894 (1.844 m high), z -2.490..2.357 (4.847 m long)
+anchors r03_wheel_front:
+anchors r03_wheel_rear:
+anchors r03_helm: roof 2
+  roof roof_1_2_1_+y cell (-1, 3, 1) p (-0.25, 2.0, 0.75) n [0.0, 1.0, 0.0] offset -0.28
+  roof roof_2_2_1_+y cell (0, 3, 1) p (0.25, 2.0, 0.75) n [0.0, 1.0, 0.0] offset -0.28
+anchors r03_engine: face 2, hanger 2, roof 4
+  roof roof_0_3_0_+y cell (-2, 3, 2) p (-0.75, 2.0, 1.25) n [0.0, 1.0, 0.0] offset -0.336
+  roof roof_0_3_1_+y cell (-2, 3, 3) p (-0.75, 2.0, 1.75) n [0.0, 1.0, 0.0] offset -0.336
+  face face_1_1_2_+z cell (-1, 1, 4) p (-0.25, 0.75, 2.5) n [0.0, 0.0, 1.0] offset -0.24
+  face face_2_1_2_+z cell (0, 1, 4) p (0.25, 0.75, 2.5) n [0.0, 0.0, 1.0] offset -0.24
+  roof roof_3_3_0_+y cell (1, 3, 2) p (0.75, 2.0, 1.25) n [0.0, 1.0, 0.0] offset -0.336
+  roof roof_3_3_1_+y cell (1, 3, 3) p (0.75, 2.0, 1.75) n [0.0, 1.0, 0.0] offset -0.336
+  hanger rear_left cell (-2, 3, 3) p (-1.27, 1.674, 1.55) n [-1.0, 0.0, 0.0] offset 0.0
+  hanger rear_right cell (1, 3, 3) p (1.27, 1.674, 1.55) n [1.0, 0.0, 0.0] offset 0.0
+anchors r03_chassis: face 6, hanger 2
+  face face_0_1_4_-x cell (-2, 1, -1) p (-1.0, 0.75, -0.25) n [-1.0, 0.0, 0.0] offset -0.384
+  face face_1_0_3_-y cell (-1, 0, -2) p (-0.25, 0.0, -0.75) n [0.0, -1.0, 0.0] offset -0.32
+  face face_1_0_4_-y cell (-1, 0, -1) p (-0.25, 0.0, -0.25) n [0.0, -1.0, 0.0] offset -0.32
+  face face_2_0_3_-y cell (0, 0, -2) p (0.25, 0.0, -0.75) n [0.0, -1.0, 0.0] offset -0.32
+  face face_2_0_4_-y cell (0, 0, -1) p (0.25, 0.0, -0.25) n [0.0, -1.0, 0.0] offset -0.32
+  face face_3_1_4_+x cell (1, 1, -1) p (1.0, 0.75, -0.25) n [1.0, 0.0, 0.0] offset -0.384
+  hanger front_left cell (-2, 2, -3) p (-1.13, 1.217, -1.446) n [-1.0, 0.0, 0.0] offset 0.0
+  hanger front_right cell (1, 2, -3) p (1.13, 1.217, -1.446) n [1.0, 0.0, 0.0] offset 0.0
+PASS glbs in r03: ['r03_chassis.glb', 'r03_engine.glb', 'r03_helm.glb', 'r03_wheel_front.glb', 'r03_wheel_rear.glb'], expected ['r03_chassis.glb', 'r03_engine.glb', 'r03_helm.glb', 'r03_wheel_front.glb', 'r03_wheel_rear.glb']
+```
+
+Exit 0, with every check `PASS` and none `FAIL`. The helm's roof anchors
+are in cells (−1, 3, 1) and (0, 3, 1). All four hangers pass.
+
+**The chassis's flank seats.** `<scratch>/r03r3/seat_probe.py` casts the
+centre ray of each flank anchor at z −0.25 (y 0.75, from x ±1.3 inwards)
+against the chassis's parts, leaving out the proxies.
+
+```text
+> blender -b --factory-startup -P <scratch>/r03r3/seat_probe.py -- ../art/r03/r03.blend
+side -1: first r03_chassis.numbers at x -0.616
+side +1: first r03_chassis.numbers at x +0.616
+```
+
+##### The Godot import
+
+```text
+> godot --headless --path . --editor --quit
+[   0% ] _update_scan_actions | r03_chassis.glb
+[  16% ] _update_scan_actions | r03_engine.glb
+[  33% ] _update_scan_actions | r03_helm.glb
+[  50% ] _update_scan_actions | r03_wheel_front.glb
+[  66% ] _update_scan_actions | r03_wheel_rear.glb
+[   0% ] reimport | r03_chassis.glb
+[  25% ] reimport | r03_engine.glb
+[  50% ] reimport | r03_helm.glb
+```
+
+- These are all of the log's lines about `r03`, with the colour codes left
+  out.
+- Exit 0, and no line of the log contains "error" or "warn".
+- Godot reimported the three glbs that changed. The `.import` files did not
+  change: `git status` lists none of them.
+
+##### The renders
+
+```text
+> blender -b --factory-startup -P ../art/shared/cel_preview.py -- ../art/r03/r03.blend <repo>/<card>/captures m2-bases-2r --overlay
+rendered ...\captures\m2-bases-2r-front.png
+rendered ...\captures\m2-bases-2r-side.png
+rendered ...\captures\m2-bases-2r-top.png
+rendered ...\captures\m2-bases-2r-three_quarter.png
+rendered ...\captures\m2-bases-2r-overlay.png
+> python <scratch>/r07/png_strip.py <the five captures>
+m2-bases-2r-front.png: removed 7 text chunks
+m2-bases-2r-side.png: removed 7 text chunks
+m2-bases-2r-top.png: removed 7 text chunks
+m2-bases-2r-three_quarter.png: removed 7 text chunks
+m2-bases-2r-overlay.png: removed 7 text chunks
+> python <scratch>/t4b/png_chunks.py <the five captures>
+m2-bases-2r-front.png: chunks ['IDAT', 'IEND', 'IHDR', 'cHRM', 'cICP', 'eXIf', 'gAMA', 'iCCP', 'oFFs', 'pHYs', 'sRGB'], text chunks 0, eXIf tags ['282=72/1', '283=72/1']
+m2-bases-2r-side.png: chunks ['IDAT', 'IEND', 'IHDR', 'cHRM', 'cICP', 'eXIf', 'gAMA', 'iCCP', 'oFFs', 'pHYs', 'sRGB'], text chunks 0, eXIf tags ['282=72/1', '283=72/1']
+m2-bases-2r-top.png: chunks ['IDAT', 'IEND', 'IHDR', 'cHRM', 'cICP', 'eXIf', 'gAMA', 'iCCP', 'oFFs', 'pHYs', 'sRGB'], text chunks 0, eXIf tags ['282=72/1', '283=72/1']
+m2-bases-2r-three_quarter.png: chunks ['IDAT', 'IEND', 'IHDR', 'cHRM', 'cICP', 'eXIf', 'gAMA', 'iCCP', 'oFFs', 'pHYs', 'sRGB'], text chunks 0, eXIf tags ['282=72/1', '283=72/1']
+m2-bases-2r-overlay.png: chunks ['IDAT', 'IEND', 'IHDR', 'cHRM', 'cICP', 'eXIf', 'gAMA', 'iCCP', 'oFFs', 'pHYs', 'sRGB'], text chunks 0, eXIf tags ['282=72/1', '283=72/1']
+```
+
+All five overwrite the round's captures under the same names. All five are
+Blender renders, not the game.
+
+**The hood's visible length in the side view.**
+`<scratch>/r03r3/hood_visible.py` reads the saved .blend.
+
+- **Rays:** the side capture is orthographic and looks along +x from the
+  left. So the script casts rays along +x from x −5, every 0.01 m of z from
+  −2.27 to 0.0, the hood's length from the prow (z −2.28) to its back
+  (z −0.002).
+- **Two lines:**
+  - 0.03 m under the hood's ridge, on its sloped shoulder;
+  - the middle of its upright flank.
+- **Count:** for each line it counts the rays whose first hit is the hood's
+  own skin (the hood, the 03, the prow plate). It names whatever stands in
+  front elsewhere.
+
+```text
+> blender -b --factory-startup -P <scratch>/r03r3/hood_visible.py -- ../art/r03/r03.blend
+top band: hood skin first along 141 of 228 rays (z -2.27 to 0.0 every 0.01 m), 1.41 m; in front of it elsewhere: blower_base 27, tyre 22, tread 21, wing_rims 6, bull_bar 5, stays 5, nothing 1
+  hidden stretches (z from, z to): -2.26..-2.22, -2.11..-2.07, -1.78..-1.36, -0.97..-0.65, +0.00..+0.00
+flank middle: hood skin first along 119 of 228 rays (z -2.27 to 0.0 every 0.01 m), 1.19 m; in front of it elsewhere: tyre 28, hub_armour 25, rim 24, exhausts 11, tread 9, stay_feet 8, hub_rivets 3, nothing 1
+  hidden stretches (z from, z to): -2.16..-2.09, -1.94..-1.06, -0.80..-0.70, +0.00..+0.00
+```
+
+- **The hood shows along its whole length.**
+  - Nothing stands above its ridge line but the scoop and the wing's thin
+    arc.
+  - Along the shoulder, its own skin is what the camera meets first for
+    1.41 m of 2.27 m. On the flank's middle it is 1.19 m.
+- **What covers the rest:**
+  - the front tyre: on the shoulder z −1.78..−1.36, where its top rises
+    just above the ridge, and on the flank z −1.94..−1.06;
+  - the scoop on top, z −0.97..−0.65;
+  - the exhaust's header on the flank, z −0.80..−0.70;
+  - the bull bar, the stays and the wings' rims at the nose.
+- **The longest clear run** is behind the scoop and the header: about
+  0.65 m on the shoulder and 0.70 m on the flank, to the visor's foot.
+- The last ray, at z 0.0, passes through the 0.004 m seam between the hood
+  and the helm, and meets nothing.
+- **Comparison:** in fix round 2 the hood showed for 0.80 m behind the pods,
+  with the bank over its front 0.52 m. Study C showed about 1.1 m.
+
+I looked at each:
+
+- `<card>/captures/m2-bases-2r-side.png`, Blender render, not the game:
+  - **Hood:** the long red hood runs from the ram to the visor's foot, with
+    the scoop and a riveted patch on it.
+  - **Front:** the bull bar's hoop with its spikes, and the ram's spikes,
+    stand ahead of the nose.
+  - **Wing:** a thin dark arc over the front tyre, on its two stays, with a
+    clear gap over the tyre's top.
+  - **Exhaust:** it drops from behind the front wheel and runs back along
+    the sill under the 03, with the shield and its clamps, and ends ahead
+    of the rear tyre.
+  - **Rear:** the slimmer guard follows the big rear tyre. The helm's flank
+    shows its square hatch with the disc and three slot vents. The sliver
+    over the rear tyre (fix round 2, point 3) still shows.
+- `<card>/captures/m2-bases-2r-three_quarter.png`, Blender render, not the
+  game:
+  - **Front:** the bull bar with its two lamps, and the ram's hazard
+    stripes.
+  - **Wings:** tan, with a grey plate on the crown, on open front wheels.
+  - **Hood and helm:** the scoop on the hood, the exhaust along the sill,
+    the helm with its three lancet slits, and the rear guards over the big
+    wheels.
+- `<card>/captures/m2-bases-2r-front.png`, Blender render, not the game:
+  - **Wings:** low over the open front tyres, at the top corners.
+  - **Middle:** the bull bar frames the front plate and the hazard-striped
+    ram. The two lamps sit on its top, and the scoop stands behind it.
+  - **Helm:** the visor's three lancets show above the scoop.
+- `<card>/captures/m2-bases-2r-top.png`, Blender render, not the game:
+  - **Front:** the bull bar's spikes ahead. The wings sit over the front
+    tyres, with grey crown plates.
+  - **Middle:** the hood with its patches and ribs, the scoop, and the
+    exhausts along the sides.
+  - **Rear:** the helm with its slits and top port, and the rear guards
+    with their red plates.
+- `<card>/captures/m2-bases-2r-overlay.png`, Blender render, not the game:
+  - **Occupancy:** the green hulls follow the wings in arcs, the hood, the
+    bull bar, the helm and the rear guards.
+  - **Ports and anchors:** the orange port glyphs are at the front, on the
+    helm's flank, on the roof and at the rear. The cyan anchors include the
+    hangers on the wings' rims and on the rear guards.
+  - **Keep-clear:** the red keep-clear wireframes are unchanged.
+
+What floats, reads as a box, or clutters:
+
+- **Floats:** nothing, and the contact check passes. The wings show their
+  stays in the side and three-quarter views.
+- **Reads as a box:** the front wings read as flat boards in the front view.
+- **Clutters:** no. The front end is the busiest part, with the bull bar,
+  lamps, spikes and ram, and it still reads in the front view.
+
+##### The lineup (re-rendered, not committed)
+
+```text
+> blender -b --factory-startup -P <scratch>/t5/lineup.py -- <repo>/projects/scrap-arena/art <repo>/<card>/captures m2-bases-5-lineup
+rendered ...\captures\m2-bases-5-lineup.png
+LINEUP png {"file": "m2-bases-5-lineup.png", "text_chunks_removed": 7}
+rendered ...\captures\m2-bases-5-lineup-side.png
+LINEUP png {"file": "m2-bases-5-lineup-side.png", "text_chunks_removed": 7}
+```
+
+Exit 0. The run overwrote the uncommitted `m2-bases-5-lineup.png` and
+`m2-bases-5-lineup-side.png`; Task 5 commits them.
+
+- **Three-quarter:** R03 stands third, the smallest machine in the row. The
+  wings over open front wheels, the bull bar, and the helm between the big
+  rear wheels all read at that distance. All four wheels are on the floor.
+- **Side:**
+  - **Profile:** a long low hood with the bull bar ahead and the wing's arc
+    over the front wheel, then the low helm and the big rear wheel under
+    its guard.
+  - **Height:** it is the lowest machine in the row, and no stacks rise
+    from it.
+
+#### Open after round 3
+
+- **The core's back half is still open at the sides**, between the rear
+  wheels' cubes (fix round 2, point 3). It shows as a sliver over the rear
+  tyre in the side view.
+- **The front tyre's top rises just above the hood's ridge** near the hub,
+  at rest, in the side view. The brief fixes the front hub, the owner keeps
+  the 0.45 m radius, and a taller hood would not be the long low hood the
+  owner keeps.
+- **No hub spikes** (deviations, above).
+- **The front wings read flat** in the front view.
+- **As before:**
+  - the game does not read R03 yet;
+  - the top port's `p` still sits 0.12 m below its cube's top face.
+- **The look is the agent's reading of the owner's words.** The owner has
+  not seen this round. The originality is the agent's judgement: no shape
+  copies a specific film or game car, and there are no names, logos or
+  emblems.
+
+#### Personal-data checks (round 3)
+
+The check covers every file this round commits:
+
+- the build script and the layout;
+- this evidence file;
+- the .blend, as stored and decompressed from zstd;
+- the three changed glbs;
+- the five captures.
+
+It searches as the rework's check above does, ignoring case, for the five
+strings the brief names and the owner's e-mail address. Each is labelled
+with one character in brackets.
+
+```text
+> python -I <scratch>/t4b/unzstd_blend.py projects/scrap-arena/art/r03/r03.blend <scratch>/r03r/r03.raw.blend
+projects/scrap-arena/art/r03/r03.blend: 416532 bytes, starts 28b52ffd
+decompressed: 3402603 bytes, starts b'BLENDER17-01'
+> python <scratch>/r03r/pd_check.py <scratch>/r03r/email.txt <the files above>
+projects/scrap-arena/art/r03/build_r03.py: 78160 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+projects/scrap-arena/art/r03/r03_layout.json: 112125 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+projects/scrap-arena/evidence/m2-bases-2.md: 228165 bytes, U[t]ente 0, A[p]pData 1, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0; lines [14]
+projects/scrap-arena/art/r03/r03.blend: 416532 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+<scratch>/r03r/r03.raw.blend: 3402603 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+projects/scrap-arena/game/data/models/r03/r03_chassis.glb: 1223784 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+projects/scrap-arena/game/data/models/r03/r03_engine.glb: 745192 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+projects/scrap-arena/game/data/models/r03/r03_helm.glb: 585132 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-front.png: 1709713 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-side.png: 1642896 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-top.png: 1882242 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-three_quarter.png: 1833656 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-overlay.png: 1963181 bytes, U[t]ente 0, A[p]pData 0, C:/U[s]ers 0, C:\U[s]ers 0, s[c]ratchpad 0, e-mail 0
+personal data: FOUND
+```
+
+Exit 1, for the one match the rework's check explains: line 14 of this
+file, the name of the local application-data environment variable in the
+Godot command at the top. Every other count is 0. I ran the check on this
+file before pasting the output in; run again afterwards, it finds the same
+single match. The e-mail file and the decompressed .blend were deleted
+after the run.
