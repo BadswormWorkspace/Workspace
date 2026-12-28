@@ -617,3 +617,258 @@ falling at most, as in every stage 7 run, so the cubes' boxes change neither
 how the workshop falls nor how long it takes. One run each on a shared
 machine does not separate a fraction of a millisecond from the noise; task
 6's bench measures the cubes' cost.
+
+## Scale bench
+
+Task 6 of the plan. Task 5's `ScaleBench` (`scripts/bench/scale_bench.gd`,
+`scenes/scale_bench.tscn`), run as its scene, builds a square city of the
+proving city's size and measures the three things part 1 must afford in it.
+Measured at `f44ae3e`, which first fixed three things in the bench's dig and
+its check (below), so the code measured is the code committed.
+
+### What the bench builds and runs
+
+- **The city.** 1000 m square, centred on the origin. Streets 12 m wide on a
+  grid of 52 m, lots 40 m square between them, 19 along each side. The ground
+  is one `GroundGrid` of 0.5 m cells, 2000 x 2000 columns and
+  `GroundGrid.DEPTH` deep, asphalt on the streets and concrete on the lots,
+  drawn and collided in chunks of `GroundGrid.CHUNK` = 32 columns (16 m)
+  a side. Each lot holds one of the district's four layouts (workshop,
+  annex, catwalk, water tower, task 3a's hollow tank and roof cone
+  included), picked by a generator seeded with 2812, every piece drawn and
+  collided from its cubes (task 3).
+- **The tower.** On the lot nearest the origin, the workshop's east bay
+  stacked ten storeys high with its roof on top. Its storeys are 5 m, the
+  kit's 4.5 m pillar and 0.5 m slab (`Building.GROUND_STOREY`), not the
+  plan's `UPPER_STOREY` of 4 m for the storeys above the first: a kit pillar
+  does not fit in 4 m (controller ruling; the workshop does the same).
+- **The phases, 1200 frames each, in one world and in this order:**
+  - `drive`: the camera 2 m above the streets, round the square loop of the
+    streets nearest a quarter of the city from its centre, at 29.2 m/s (the
+    vehicle's 105 km/h), looking 20 m ahead;
+  - `collapse`: the camera 60 m south of the tower, level with its middle;
+    at the first frame every piece of its ground storey breaks, and the rest
+    falls;
+  - `dig`: the camera 2 m above the street crossing nearest the origin,
+    looking north, 60 cubes owed a second over the frames' time, within 40 m
+    of it, a cube of a piece (`PieceView.hide_cell`, then
+    `rebuild_colliders`) and a cell of the ground (`GroundGrid.remove_cell`)
+    in turn. The tower stands on the lot by that crossing, so **the dig runs
+    among the collapsed tower's rubble**, whose falling bodies are still in
+    the world.
+- **What it reports.** The load time from the engine's start to the first
+  frame drawn; the city's pieces, cubes and chunks; one line per phase with
+  the mean, p50, p95 and slowest frame in ms, the 95th percentile of the
+  draw calls, and the mean and slowest piece and chunk rebuilds in µs with
+  how many there were; the static and video memory after each phase. The
+  draw calls are the renderer's count for the frame before the one sampled.
+
+### The bench's fixes before measuring
+
+Task 5's review found that the dig counted a cube before trying to remove
+it, so a try that found no place for one (`DIG_TRIES` places, or no piece
+left to dig) still counted, and that it owed two cubes at its first frame,
+beyond its rate. At `f44ae3e` it owes 60 a second from nothing, counts only
+the cubes of pieces and the cells of the ground it removed, and its report
+line prints the cubes it owed beside them. Its check now also asserts that
+every piece of the tower's ground storey breaks at the collapse's first
+frame, none standing on the ground after, and that the dig's removals are
+half each of the cubes owed, within one:
+
+```text
+> godot --headless --path . -s res://tests/test_scale_bench.gd
+PASS  every piece of the tower's ground storey breaks at the collapse's first frame, and none stands on the ground after (8 of 8 broke then, 0 stand on it)
+PASS  the dig removes 60 a second over its 0.201 s, within a cube of half each of the 12.0 owed (6 cubes of pieces, 6 cells of the ground)
+scale bench: PASS
+```
+
+The same commit added an opt-in capture, `-- --capture-dir=<folder>`, which
+saves each phase's middle frame; the three timed runs did not pass it.
+
+### Engine limits the city needs
+
+Two capacity limits in `project.godot`, added in task 5. The first 1 km run
+without them was invalid: Jolt's default of 10240 bodies left about 1500
+pieces with no body (`Failed to create underlying Jolt Physics body`), and
+the default instance-uniform buffer of 65536 slots, 16 per instance for the
+surface shader's `crack` and `rest_*` uniforms, holds 4096 instances (`Too
+many instances using shader instance variables`).
+
+- `physics/jolt_physics_3d/limits/max_bodies=32768`
+- `rendering/limits/global_shader_variables/buffer_size=262144` (16384
+  instances, 4 MB)
+
+A larger city needs them raised again.
+
+### Techniques
+
+None of the design's techniques was needed or used:
+
+- **No visibility ranges** on pieces or chunks: every piece and chunk is drawn
+  out to the camera's far plane, the haze hiding the far ones.
+- **No levels of detail** on the cubes: a piece's merged cube mesh, built at
+  run time from its cubes' arrays, has none and is drawn whole at any
+  distance (the bolt-head specks of "Captures, before and after" above).
+- **Chunks of 32 columns, 16 m**, `GroundGrid.CHUNK`, one mesh and one body
+  each.
+- **No distant stand-ins**, which this plan does not build.
+
+### The three runs
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn
+```
+
+Run three times one after the other, native and windowed, from 16:31 to
+16:34. Before them no other Godot or Blender process was running and the
+machine was at 18% CPU (editors, a browser and chat open, other sessions
+idle). Each run exits with code 0, prints no error or warning line, and
+prints the same header:
+
+```text
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4070
+scale bench: a city of 1000 m, 361 lots of 40 m, streets 12 m, seed 2812
+cpu: 12th Gen Intel(R) Core(TM) i7-12700K, 20 threads
+renderer: vulkan | adapter: NVIDIA GeForce RTX 4070
+window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s
+city: 7536 pieces, 619016 cubes, 3969 chunks
+```
+
+Run 1:
+
+```text
+load: 6.68 s from start to the first frame drawn (before the build 1.51 s, build 4.76 s, first frame 0.41 s)
+drive: frame ms (1200 frames) mean 7.845 | p50 7.614 | p95 9.965 | max 80.294 | draw calls p95 3793 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 470.9 MB, video 210.2 MB (textures 135.4 MB, buffers 59.7 MB)
+collapse: frame ms (1200 frames) mean 7.828 | p50 7.719 | p95 10.863 | max 31.367 | draw calls p95 3099 | piece rebuild us none | chunk rebuild us none
+memory after the collapse: static 473.3 MB, video 210.2 MB (textures 135.4 MB, buffers 59.7 MB)
+dig: frame ms (1200 frames) mean 6.711 | p50 6.517 | p95 8.262 | max 15.205 | draw calls p95 2725 | piece rebuild us mean 855 | max 3094 (242) | chunk rebuild us mean 1035 | max 2132 (241) | dig expected 483.2 cubes (60 a second over 8.05 s), removed 242 cubes of pieces and 241 cells of the ground
+memory after the dig: static 477.9 MB, video 225.2 MB (textures 135.4 MB, buffers 74.8 MB)
+```
+
+Run 2:
+
+```text
+load: 6.65 s from start to the first frame drawn (before the build 1.51 s, build 4.74 s, first frame 0.40 s)
+drive: frame ms (1200 frames) mean 8.508 | p50 7.327 | p95 10.164 | max 1344.290 | draw calls p95 3813 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 470.9 MB, video 210.2 MB (textures 135.4 MB, buffers 59.7 MB)
+collapse: frame ms (1200 frames) mean 10.787 | p50 7.706 | p95 10.765 | max 3505.715 | draw calls p95 3099 | piece rebuild us none | chunk rebuild us none
+memory after the collapse: static 473.3 MB, video 210.2 MB (textures 135.4 MB, buffers 59.7 MB)
+dig: frame ms (1200 frames) mean 6.334 | p50 6.306 | p95 7.481 | max 13.303 | draw calls p95 2725 | piece rebuild us mean 808 | max 2749 (228) | chunk rebuild us mean 986 | max 2101 (228) | dig expected 456.0 cubes (60 a second over 7.60 s), removed 228 cubes of pieces and 228 cells of the ground
+memory after the dig: static 477.7 MB, video 225.3 MB (textures 135.4 MB, buffers 74.8 MB)
+```
+
+Run 3:
+
+```text
+load: 6.70 s from start to the first frame drawn (before the build 1.51 s, build 4.77 s, first frame 0.42 s)
+drive: frame ms (1200 frames) mean 7.747 | p50 7.510 | p95 10.091 | max 60.890 | draw calls p95 3813 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 470.9 MB, video 210.2 MB (textures 135.4 MB, buffers 59.7 MB)
+collapse: frame ms (1200 frames) mean 7.716 | p50 7.616 | p95 10.757 | max 26.556 | draw calls p95 3099 | piece rebuild us none | chunk rebuild us none
+memory after the collapse: static 473.3 MB, video 210.2 MB (textures 135.4 MB, buffers 59.7 MB)
+dig: frame ms (1200 frames) mean 6.539 | p50 6.418 | p95 7.941 | max 14.063 | draw calls p95 2725 | piece rebuild us mean 860 | max 2848 (235) | chunk rebuild us mean 1027 | max 2177 (235) | dig expected 470.8 cubes (60 a second over 7.85 s), removed 235 cubes of pieces and 235 cells of the ground
+memory after the dig: static 477.8 MB, video 225.3 MB (textures 135.4 MB, buffers 74.8 MB)
+```
+
+| Run | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Drive max | Collapse max | Dig max |
+|---|---|---|---|---|---|---|---|
+| 1 | 6.68 | 9.965 | 10.863 | 8.262 | 80.294 | 31.367 | 15.205 |
+| 2 | 6.65 | 10.164 | 10.765 | 7.481 | 1344.290 | 3505.715 | 13.303 |
+| 3 | 6.70 | 10.091 | 10.757 | 7.941 | 60.890 | 26.556 | 14.063 |
+
+**Every phase's p95 is under 16.7 ms in every run**, the highest 10.863 ms
+(the collapse, run 1), 5.8 ms inside the target. **The load is under 20 s
+in every run**, the longest 6.70 s: 1.5 s of the engine starting, 4.8 s of
+building the city (the first `PieceView` of each type, which reads its cubes
+back from the GPU, included) and 0.4 s to the first frame.
+
+What else the runs show:
+
+- **The dig keeps its rate.** In every run it removed every cube it owed,
+  within the one still owed at the end: 483 of 483.2, 456 of 456.0, 470 of
+  470.8, half of pieces and half of the ground. A piece rebuild costs about
+  0.8 to 0.9 ms on average and 3.1 ms at the slowest, a chunk rebuild about
+  1.0 ms and 2.2 ms: about 55 ms of work a second at 60 cubes a second, a
+  rebuild every other frame or so, and the dig's p95 stays the lowest of the
+  three phases.
+- **Two stalls in run 2, not in runs 1 and 3.** A 1.34 s frame in the drive
+  and a 3.51 s frame in the collapse, which lift that run's means (8.5 and
+  10.8 ms against 7.7 to 7.8) but not its p95. Neither recurs in the other
+  two runs, nor in the capture run below (whose slowest frames, 150 to
+  230 ms, are the captures' own PNG saves), and the bench does nothing
+  different from run to run; the cause was not found. Something on the
+  shared machine is the likeliest, but plan 1b's play tests should watch for
+  stalls of this size.
+- **Draw calls**: 3793 to 3823 at the 95th percentile in the drive, 3099 in
+  the collapse, 2725 in the dig, all without visibility ranges.
+- **Memory**: about 471 MB static after the drive and 478 MB after the dig;
+  video memory 210 MB, 225 MB after the dig (its rebuilt meshes, 15 MB more
+  in buffers).
+
+### Captures
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn -- --capture-dir=<captures>
+```
+
+`<captures>` being `workspace/2026-12-25_scrap-arena/captures/`: a fourth,
+separate run, not one of the three timed ones, saving the middle frame (frame
+600 of 1200) of each phase. Its numbers, for comparison only: load 6.69 s, p95
+drive 10.019, collapse 11.208, dig 7.736 ms.
+
+- `cubes-stage-1-scale-drive.png`: on the drive's loop, asphalt ahead between
+  concrete lots, a workshop on the left and a water tower on the right, the
+  city's buildings fading into the haze down the street. The same cel bands,
+  outlines and wear as the district.
+- `cubes-stage-1-scale-collapse.png`: the tower from 60 m, about 5 s after its
+  ground storey broke. Its upper storeys have dropped onto the ground storey's
+  rubble and stand as a column of falling bodies, the top storey and the roof
+  toppling off; the lots and buildings around it are washed out by the haze
+  at that distance.
+- `cubes-stage-1-scale-dig.png`: from the dig's crossing, about 5 s in. Dug
+  cells show as dark square holes in the asphalt and the concrete, and the
+  buildings within 40 m have cubes missing from their pillars and walls; one
+  pillar's cubes stand apart, the ones above a dug gap still in the air, as
+  nothing in this plan makes the parts of a piece fall (plan 1b). Also
+  visible, and **not investigated**: rows of single dark pixels along a few
+  straight lines of the ground near the dig, where none show in the drive's
+  capture. They look like the outline pass catching a seam where a rebuilt
+  chunk meets its neighbours; plan 1b should look at it with a dug chunk's
+  edge close up.
+
+### Known costs for plan 1b
+
+Measured in earlier tasks, and not exercised by the bench at its rate; plan
+1b's rules will hit them:
+
+- **The first `PieceView` of a type** (or of a painted copy) costs about 40
+  ms (brick wall) to 360 ms (the water tower's tank), mostly reading each
+  cube's mesh back from the GPU; a second piece of the type costs 0.05 to
+  8 ms. It is paid at load, inside the 4.8 s build above; a type first seen
+  in play would hitch.
+- **Each `hide_cell` re-uploads every surface of the piece's mesh**: about
+  0.25 ms (brick wall) to 2.5 ms (container, tank) per cube; 20 hides of a
+  container cost about 38 ms. A blast that takes many cubes from one piece
+  in a frame wants a batched hide (hide many, rebuild once).
+- **A heavily dug chunk gets slow**: with about 1500 cells removed in one
+  chunk, one more `remove_cell` costs about 15 ms, most of it
+  `ModuleView.cover` over the chunk's cut columns. The bench's dig spreads
+  its cells over a 40 m circle, so no chunk gets there.
+- **The hit-surface lookup** that `ImpactEffects` keeps on a piece's mesh
+  goes stale after `hide_cell` ("Note for plan 1b" above): plan 1b must clear
+  or rebuild it when a piece's mesh changes.
+- **A piece's mesh keeps its hidden cubes' vertices**, so its AABB stays the
+  whole piece's: not the standing extent.
+- **Seams between chunk bodies** are untested under a vehicle: the bench
+  moves a camera, not a body.
+
+### The gate
+
+Both targets hold: every phase's p95 is under 16.7 ms in all three runs, and
+the load is under 20 s in all three. Part 1 goes on to plan 1b, written from
+these numbers. The plan's Result line records it.
+
+The rest of the plan's evidence is above: the kit's cut times and cube
+counts ("Kit cut into cubes"), the hollow water tower ("The water tower is
+hollow", task 3a, the owner's decision), and the district's captures before
+and after with the M2 benches against stage 7 ("District drawn from cubes").

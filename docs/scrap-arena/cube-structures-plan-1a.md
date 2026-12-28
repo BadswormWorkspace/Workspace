@@ -27,9 +27,11 @@ approved by the owner on 2026-12-28.
 **Execution:** subagent-driven (`superpowers:subagent-driven-development`),
 chosen by the owner on 2026-12-28.
 
-**Status:** Task 1 is done and reviewed. Tasks 2 to 6 were handed over to
-staff on 2026-12-28; see `docs/scrap-arena/cube-structures-1a-handoff.md`
-for what is done, what remains and the decisions taken during the run.
+**Status:** Tasks 1 to 6 are done, and the gate passed (Task 6's Result
+below); the pull request waits for the owner to see the numbers and the
+captures. Tasks 2 to 6 were handed over to staff on 2026-12-28; see
+`docs/scrap-arena/cube-structures-1a-handoff.md` for the decisions taken
+until then.
 
 ## Global Constraints
 
@@ -191,7 +193,7 @@ for what is done, what remains and the decisions taken during the run.
     (`RenderingServer.mesh_surface_update_vertex_region`), or rebuilding the
     surfaces without it. Record each cube's vertex ranges if needed.
 
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_view.gd`:
+- [x] **Step 1: Write the failing test** `tests/test_cubes_view.gd`:
   - for `brick_wall`, a `PieceView` on a `StaticBody3D` in the tree has
     `standing_count() == type.cube_cells().size()`;
   - each standing cell's centre lies in exactly one collider box;
@@ -207,12 +209,12 @@ for what is done, what remains and the decisions taken during the run.
     main surface with `paint(Color(0.2, 0.33, 0.52))` (Review Focus 2);
   - the mesh's surface count equals the number of distinct materials among
     the type's cube pieces.
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `PieceView`.
-- [ ] **Step 3: Implement `PieceView`** with the interfaces above.
-- [ ] **Step 4: Run the test** (`cubes view: PASS`), then the whole suite
+- [x] **Step 3: Implement `PieceView`** with the interfaces above.
+- [x] **Step 4: Run the test** (`cubes view: PASS`), then the whole suite
   (unchanged).
-- [ ] **Step 5: Commit** `piece_view.gd` and the test:
+- [x] **Step 5: Commit** `piece_view.gd` and the test:
   "Draw and collide Scrap Arena pieces from their cubes (cube structures 1a, task 2)".
 
 ### Task 3: The district's pieces drawn from cubes
@@ -229,12 +231,12 @@ for what is done, what remains and the decisions taken during the run.
   `cubes.colliders` in place of `Graybox.box_collider(narrow)`.
   `FallingPiece.replace` keeps working unchanged: it reparents every child.
 
-- [ ] **Step 0: Captures before.** Before any change in this task:
+- [x] **Step 0: Captures before.** Before any change in this task:
   `godot --path . --resolution 1600x900 -- --capture=<path> --scenario=overview`
   and `--scenario=kit-standing`, saved as
   `captures/cubes-stage-1-overview-before.png` and
   `cubes-stage-1-kit-standing-before.png`.
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_district.gd`, in a
+- [x] **Step 1: Write the failing test** `tests/test_cubes_district.gd`, in a
   district (`scenes/district.tscn`, `Arena.enemies_enabled = false`):
   - every piece of every `Building` whose type has a cube model has `cubes`
     set, with `standing_count()` equal to its type's cube count;
@@ -247,21 +249,21 @@ for what is done, what remains and the decisions taken during the run.
     body (Review Focus 3);
   - in the M1 arena (`scenes/arena.tscn`) the house's pieces have no `cubes`,
     and each has one box collider of its narrow size (Review Focus 5).
-- [ ] **Step 2: Run it to verify it fails.** Expected: FAIL on `cubes` being
+- [x] **Step 2: Run it to verify it fails.** Expected: FAIL on `cubes` being
   null.
-- [ ] **Step 3: Implement** in `BuildingPiece.setup`.
-- [ ] **Step 4: Run the test, then the whole suite.** Every M1 and M2 suite
+- [x] **Step 3: Implement** in `BuildingPiece.setup`.
+- [x] **Step 4: Run the test, then the whole suite.** Every M1 and M2 suite
   must pass unchanged. A suite that fails points to a behaviour that changed,
   so it is fixed in the code, not in the suite. If a suite's expectation
   really depends on the whole-piece collider (it should not), stop and report.
-- [ ] **Step 5: Captures after.** The same two captures, as `-after.png`.
+- [x] **Step 5: Captures after.** The same two captures, as `-after.png`.
   Each pair must look the same. A seam, a
   missing outline, or an outline drawn on inner cut faces is fixed before
   the task ends. Name every difference left in the evidence.
-- [ ] **Step 6: Run the M2 benches** of `evidence/m2-stage-7.md`, Step 2:
+- [x] **Step 6: Run the M2 benches** of `evidence/m2-stage-7.md`, Step 2:
   `--bench=500 --bench-frames=12000 --enemies`, the driven bench and
   `--bench-collapse`, once each. Record them against the stage 7 numbers.
-- [ ] **Step 7: Commit** `building_piece.gd`, the test and the captures:
+- [x] **Step 7: Commit** `building_piece.gd`, the test and the captures:
   "Draw the Scrap Arena district's pieces from their cubes (cube structures 1a, task 3)".
 
 ### Task 4: `GroundGrid`, the ground as cubes
@@ -301,7 +303,7 @@ for what is done, what remains and the decisions taken during the run.
     `data/materials/dirt.tres` on the surface shader, a dry brown
     `Color(0.42, 0.33, 0.24)` *(agent's value)*.
 
-- [ ] **Step 1: Write the failing test** `tests/test_ground_grid.gd`, with a
+- [x] **Step 1: Write the failing test** `tests/test_ground_grid.gd`, with a
   64 x 64 grid whose top is concrete where `x < 32` and asphalt elsewhere:
   - every cell of every layer is solid, the top material follows the
     callable, the layers below are dirt, and `removed_count() == 0`;
@@ -315,11 +317,11 @@ for what is done, what remains and the decisions taken during the run.
   - a 2000 x 2000 grid sets up with `removed_count() == 0`, and its storage
     holds no array or dictionary sized by its cells. Read this off the
     implementation in the review, not by a timing in the test.
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `GroundGrid`.
-- [ ] **Step 3: Implement `GroundGrid`** and the dirt material.
-- [ ] **Step 4: Run the test** (`ground grid: PASS`), then the whole suite.
-- [ ] **Step 5: Commit** `ground_grid.gd`, `look.gd`, `dirt.tres` and the test:
+- [x] **Step 3: Implement `GroundGrid`** and the dirt material.
+- [x] **Step 4: Run the test** (`ground grid: PASS`), then the whole suite.
+- [x] **Step 5: Commit** `ground_grid.gd`, `look.gd`, `dirt.tres` and the test:
   "Add the Scrap Arena cube ground grid (cube structures 1a, task 4)".
 
 ### Task 5: The scale bench
@@ -374,17 +376,17 @@ for what is done, what remains and the decisions taken during the run.
   - Visibility ranges on pieces and chunks are allowed, and the evidence
     names those used. Distant stand-ins are not built in this plan.
 
-- [ ] **Step 1: Write the failing test** `tests/test_scale_bench.gd`: a
+- [x] **Step 1: Write the failing test** `tests/test_scale_bench.gd`: a
   `ScaleBench` with `city_size = 120.0` builds lots and a tower. Then
   `run_phase` for each phase over 30 frames returns 30 frame times. After
   `dig`, some piece has fewer standing cubes than its type and
   `removed_count() > 0`. After `collapse`, the tower has falling or fallen
   pieces.
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `ScaleBench`.
-- [ ] **Step 3: Implement `ScaleBench`** and the scene.
-- [ ] **Step 4: Run the test** (`scale bench: PASS`), then the whole suite.
-- [ ] **Step 5: Commit** `scale_bench.gd`, the scene and the test:
+- [x] **Step 3: Implement `ScaleBench`** and the scene.
+- [x] **Step 4: Run the test** (`scale bench: PASS`), then the whole suite.
+- [x] **Step 5: Commit** `scale_bench.gd`, the scene and the test:
   "Add the Scrap Arena scale bench at the proving city's size (cube structures 1a, task 5)".
 
 ### Task 6: Measure, record, and the gate
@@ -394,10 +396,10 @@ for what is done, what remains and the decisions taken during the run.
 - Create: `workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-scale-*.png`
 - Modify: this plan's Result line
 
-- [ ] **Step 1: Run the bench three times**, rendered, on an otherwise idle
+- [x] **Step 1: Run the bench three times**, rendered, on an otherwise idle
   machine: `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
   Capture a frame of each phase.
-- [ ] **Step 2: Write the evidence:**
+- [x] **Step 2: Write the evidence:**
   - the kit's cut time and cube counts from Task 1;
   - the before and after captures from Task 3, with the M2 benches against
     stage 7;
@@ -405,7 +407,7 @@ for what is done, what remains and the decisions taken during the run.
   - whether every phase's p95 is under 16.7 ms in every run, and whether the
     load is under 20 s;
   - the techniques used (visibility ranges, chunk size).
-- [ ] **Step 3: The gate.**
+- [x] **Step 3: The gate.**
   - If both targets hold, write the Result line and the next step: plan 1b
     (damage per cube, pieces that split, parts that stand or fall, fragments
     retired), written from these numbers.
@@ -418,4 +420,23 @@ for what is done, what remains and the decisions taken during the run.
   with the gate's outcome in its body. It is merged after the owner has seen
   the numbers and the captures.
 
-**Result:** _pending._
+**Result:** the gate passed on 2026-12-28. The 1 km city of the scale bench
+(7536 pieces drawn and collided from 619016 cubes over 3969 ground chunks)
+ran three times rendered at 1600x900 on the development machine: p95 drive
+9.965 to 10.164 ms, collapse 10.757 to 10.863 ms, dig 7.481 to 8.262 ms,
+every one under 16.7 ms; load 6.65 to 6.70 s, under 20 s. No visibility
+ranges, levels of detail or stand-ins were used; the city needs two engine
+capacity limits raised in `project.godot`. One run had two unexplained
+stalls (1.3 s in the drive, 3.5 s in the collapse) that the others did not.
+Besides the plan's tasks, task 3a hollowed the water tower's tank and roof
+cone, the owner's decision. Evidence: `projects/scrap-arena/evidence/cubes-stage-1.md`,
+"Scale bench", with the captures `cubes-stage-1-scale-*.png`.
+
+**Next:** plan 1b, the rules of part 1: damage per cube, pieces that split,
+parts that stand or fall, fragments retired. It is written from these
+numbers, and from the costs they leave to plan for ("Known costs for plan
+1b" in the evidence): a batched `hide_cell` for blasts, since each hide
+re-uploads the piece's whole mesh; the slope of `remove_cell` in a heavily
+dug chunk; the first `PieceView` of a type paid at load; the hit-surface
+lookup kept on a piece's mesh, stale after a hide; and the stalls, watched
+for in its play tests.
