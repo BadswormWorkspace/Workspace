@@ -143,6 +143,10 @@ var _pending_enemies := 0
 static var player_design_path := ""
 ## The checks of the stages before enemies run the arena without them.
 static var enemies_enabled := true
+## Whether the enemies of the waves hold their fire: they appear and follow
+## the player, and never attack. Set by -- --hold-fire (see DevRunOptions) or
+## by a check.
+static var enemies_hold_fire := false
 static var _command_line_design_read := false
 ## The tall pillar, the crates and the house exist only in the M1 level; in the
 ## district the pillar and the house are null and there are no crates.
@@ -635,6 +639,7 @@ func _spawn_enemy(index: int, at: Vector3) -> void:
 	enemy.target = player
 	enemy.first_attack_delay = EnemyRobot.FIRST_ATTACK_DELAY + index * ENEMY_ATTACK_STAGGER
 	enemy.may_attack = _enemy_may_attack
+	enemy.attacks_enabled = not (enemies_hold_fire or DevRunOptions.hold_fire())
 	enemy.position = at
 	var to_player := player.global_position - at
 	enemy.rotation.y = atan2(-to_player.x, -to_player.z)

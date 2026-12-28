@@ -112,6 +112,11 @@ extends Node
 ##       does: on the M1 bench 1 starter, 2 strider, 3 tank, 4 vehicle; in the
 ##       district 1 vehicle, 2 tank. A number the arena has no key for is
 ##       ignored, and without one the arena's first design starts.
+##   --hold-fire
+##       Play as usual, but every enemy of the waves holds its fire: it appears,
+##       faces and follows the player and never telegraphs nor fires, so the
+##       owner can destroy and ram in peace. Normal play otherwise: the mouse
+##       is captured and the waves come, as without options.
 ##   --autoplay=<absolute folder> [--autoplay-session=modules|vehicles|enemies|waves|run|run-loss]
 ##       Play a scripted session through the input actions (see Autoplay,
 ##       AutoplayVehicles, AutoplayEnemies, AutoplayWaves and AutoplayRun),
@@ -265,6 +270,11 @@ static func chosen_design() -> int:
 		if argument.begins_with("--design="):
 			return clampi(argument.trim_prefix("--design=").to_int(), 0, M1Level.PLAYER_DESIGNS.size())
 	return 0
+
+
+## Whether --hold-fire is among the arguments, by default those after "--".
+static func hold_fire(arguments: PackedStringArray = OS.get_cmdline_user_args()) -> bool:
+	return arguments.has("--hold-fire")
 
 
 ## Returns the options found on the command line, or null when there are none.
