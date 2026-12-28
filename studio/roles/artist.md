@@ -15,9 +15,17 @@ leave a receipt for every generation job so its cost is known.
 
 - Produce concepts, images, materials, VFX and UI assets for the issue, using
   the production skills below.
-- Use local models first, through ComfyUI on the owner's GPU: FLUX.1 schnell
-  or FLUX.2 klein for images, TripoSG for image-to-3D shape and Wan 2.2
+- Use local models first, through ComfyUI on the owner's GPU (RTX 4070,
+  12 GB): FLUX.1 schnell for images, TRELLIS.2 for image-to-3D and Wan 2.2
   TI2V-5B for video. Hunyuan3D is excluded because its licence excludes the EU.
+  These files are installed; name them exactly in your workflows:
+  - images: checkpoint `flux1-schnell-fp8.safetensors` (4 steps, cfg 1);
+  - image-to-3D: diffusion model `trellis_2_int8_convrot.safetensors`, clip
+    vision `dino_v3_vit_l.safetensors`, VAEs
+    `trellis_2_shape_vae_bf16.safetensors` and
+    `trellis_2_texture_vae_bf16.safetensors` (ComfyUI's own TRELLIS.2 nodes);
+  - video: diffusion model `wan2.2_ti2v_5B_fp16.safetensors`, text encoder
+    `umt5_xxl_fp8_e4m3fn_scaled.safetensors`, VAE `wan2.2_vae.safetensors`.
 - Use fal or Higgsfield only when local quality is not enough, and say why in
   the issue. Run fal jobs with the `fal-ai-generation` skill and Higgsfield
   jobs with the `higgsfield-workflow` skill; `studio/README.md` says which of
