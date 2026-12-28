@@ -2,10 +2,11 @@
 
 R03 is the four-wheel light raider in the owner's chosen direction C, a
 gothic-armoured machine that stays light and fast: small front wheels under
-tall ridged pointed pods, a long ribbed coffin hood with a pointed ram, a low
-closed helm behind the hood with a keel ridge and a raked visor with lancet
-slits, organ-pipe exhaust banks beside the visor, big rear wheels under riveted
-guards, and a striped tail plate with a tow chain. Its vocabulary is generic:
+tall ridged pointed pods, a long ribbed coffin hood with a pointed ram and an
+organ-pipe exhaust bank on each flank of its back, a low closed helm set back
+between the rear wheels with a keel ridge and a raked visor with lancet slits,
+big rear wheels under riveted guards, and a striped tail plate with a tow
+chain. Its vocabulary is generic:
 pointed arches, buttress ribs, riveted plates, bulkhead hatches, pipe stacks,
 hazard stripes and its number, 03; it copies no vehicle and carries no emblem.
 
@@ -17,14 +18,15 @@ hazard stripes and its number, 03; it copies no vehicle and carries no emblem.
       art/vehicle/build_vehicle.py does, and stops.
 
 Its module types:
-  - r03_chassis, a body type: the coffin hood with its ribs, the front plate
-    with the front port, the ram, the front suspension, the pointed pods over
-    the front wheels with their lamps and hazard panels, the organ-pipe banks
-    and the floor under the core;
+  - r03_chassis, a body type: the coffin hood with its ribs and the number 03
+    on its flanks, the front plate with the front port, the ram, the front
+    suspension, the pointed pods over the front wheels with their lamps and
+    hazard panels, the organ-pipe banks and the floor under the core;
   - r03_helm, a body type: the closed armoured cockpit round the core, solid,
     with the raked visor, the keel ridge, the top port's plinth (it can carry
     a weapon), the flank walls with their bulkhead hatches and the side ports;
-    its roof gives the base its helm roof anchors;
+    its roof gives the base its helm roof anchors. The core's back half stands
+    between the rear wheels' cubes, so the helm covers it only from above;
   - r03_engine, a body type: the rear tub behind the core with its deck hatch,
     the rear links and drive shafts, the riveted guards over the rear wheels
     on their webs and buttresses, the tail plate with the tow chain and the
@@ -107,35 +109,44 @@ TRAVEL_SAMPLES = (-TRAVEL, 0.0, TRAVEL)
 # As on R07: the game moves each wheel's whole model, so the linkage (front
 # wishbones and tie rods, rear links and drive shafts) and the wheels meet on
 # the grid seam at |x| 0.5 as art/shared/wheel_linkage.py sets out (LINK_END
-# and the carrier).
-# The core rides in the helm, behind the front wheels' cells and ahead of the
-# rear wheels'.
-CORE_CELLS = [(x, y, z) for x in (-1, 0) for y in (1, 2) for z in (0, 1)]
+# and the carrier). The core's back face lies on the rear hubs' line (z 1.5),
+# so the rear links' joints and the drive shafts meet the carrier this far
+# behind the hub, out of the core's cells; the carrier's face still holds them
+# at full travel.
+REAR_JOINT_DZ = 0.04
+DRIVE_DZ = 0.05
+# The core rides in the helm, behind the hood, its back half between the rear
+# wheels' front halves (z 1.0 to 1.5), its back face on the rear hubs' line.
+CORE_CELLS = [(x, y, z) for x in (-1, 0) for y in (1, 2) for z in (1, 2)]
 # Each type's origin cell, its lowest cell on each axis, where it is placed
 # facing -z (base_pipeline.split_placements checks it).
-ORIGINS = {CHASSIS: (-2, 0, -5), HELM: (-2, 1, -1), ENGINE: (-2, 0, 2)}
+ORIGINS = {CHASSIS: (-2, 0, -5), HELM: (-2, 1, 0), ENGINE: (-2, 0, 2)}
 
 # The hood: its prow and back, its half-width between the front wheels (NOSE)
 # and behind them (WAIST).
 PROW_Z = -2.28
-HOOD_BACK = -0.502
+HOOD_BACK = -0.002
 # Where the helm's walls and chin start, behind the hood.
-HELM_FRONT = -0.498
+HELM_FRONT = 0.002
 NOSE = 0.32
 WAIST = 0.6
 # The helm's visor rises from its foot on the hood's back at study C's rake (z
-# per metre of height) to C's ridge height. C's helm stood further back; this
-# one comes forward only as far as holding the core's top front edge (z 0, y
-# 1.5) needs, the rake passing z 0 at y 1.64, and its ridge starts early enough
-# (z 0.08) for the roof over the core to seat roof anchors. The hood rises to
-# the foot.
-HELM_FOOT = (-0.495, 1.18)
+# per metre of height) to C's ridge height. It clears the core's top front edge
+# (z 0.5, y 1.5), the rake passing z 0.5 at y 1.64, and its ridge starts early
+# enough (z 0.58) for the roof over the core to seat roof anchors. The hood
+# rises to the foot.
+HELM_FOOT = (0.005, 1.18)
 RAKE = 0.62 / 0.58
 RIDGE_Y = 1.72
 RIDGE_FRONT = HELM_FOOT[0] + (RIDGE_Y - HELM_FOOT[1]) * RAKE
 # Where the helm's ridge ends and its back slopes down, behind the top port's
-# plinth.
-RIDGE_BACK = 0.82
+# plinth, and where the back ends over the engine's deck.
+RIDGE_BACK = 1.32
+TAIL_END = 1.76
+# Behind z 1.0 the helm only covers the core from above, between the rear
+# wheels' cubes and the guards' crowns: its section there is narrowed to this
+# width at the walls' height, so that its bottom edge stays inside |x| 0.5.
+TAIL_WIDTH = 0.546
 # The pods: a pointed arch over each front wheel, (s) its half span, (k) its
 # radius over the half span, springing at the top of the wheel's travel, fitted
 # round the front keep-clear in side view; a band BAND thick, from x POD_X[0]
@@ -151,11 +162,12 @@ POD_CREST = 0.66
 # ridge runs down the front leg and fades out over the back of the arch.
 POD_RIDGE = 0.14
 POD_FLAT = (POD_CREST - 0.06, POD_CREST + 0.06)
-# The organ pipes, beside the helm's visor and clear of its flank: their x,
-# radius, z and the tops of their stacks, on a rail bracketed to the hood.
-PIPE_X = 0.72
+# The organ pipes, on a manifold on each flank of the hood's back, stepping up
+# towards the helm and clear of its walls: their x, radius, z and the tops of
+# their stacks.
+PIPE_X = 0.69
 PIPE_RADIUS = 0.062
-PIPES = ((-0.44, 1.56), (-0.26, 1.76), (-0.08, 1.96))
+PIPES = ((-0.70, 1.56), (-0.52, 1.76), (-0.34, 1.96))
 # The helm: its walls' outer face, the core's notch, the top port.
 WALL_X = 0.62
 # The flank walls' inner face and the chin's half width: the walls stand off
@@ -166,7 +178,7 @@ WALL_IN = 0.512
 CHIN_X = 0.522
 CORE_TOP = 1.502
 CORE_SIDE = 0.502
-TOP_PORT = (0.0, 1.88, 0.61)
+TOP_PORT = (0.0, 1.88, 1.11)
 # The engine's tub: its deck's top and its back.
 DECK_Y = 1.495
 TUB_BACK = 2.2
@@ -460,7 +472,7 @@ def hood_section(z):
     edges, upright sides and sloped shoulders to a ridged top, flattening at
     its back into the helm's cowl."""
     hx, yt, yb = hood_x(z), hood_top(z), hood_bottom(z)
-    crown = pl(z, [(-1.2, 1.0), (-0.75, 0.15)])
+    crown = pl(z, [(-0.7, 1.0), (-0.25, 0.15)])
     return [(0.05, yb), (hx - 0.08, yb), (hx, yb + 0.1), (hx, yt - 0.24), (hx * 0.62, yt - 0.07 * crown),
             (0.05, yt)]
 
@@ -476,26 +488,37 @@ def build_chassis(s):
 
 def build_hood(s):
     """The long coffin hood from the prow to the helm, its riveted ribs and
-    side rivets, the vents on its back, the front plate with the front port and
-    the pointed ram under it."""
-    zs = spaced(PROW_Z, HOOD_BACK, 44, extra=(-2.12, -1.1, -1.0, -0.93))
+    side rivets, the vents on its back, the number 03 on each flank under the
+    pipe bank, the front plate with the front port and the pointed ram under
+    it."""
+    zs = spaced(PROW_Z, HOOD_BACK, 52, extra=(-2.12, -1.1, -1.0, -0.93))
     bm = bmesh.new()
     bm_sweep(bm, [[(x, y, z) for x, y in mirrored(hood_section(z))] for z in zs])
     s.part(CHASSIS, "hood", bm, "paint", bevel=0.01)
-    # Ribs across the hood, kept off the front wheels' sweeps at full lock.
+    # Ribs across the hood, kept off the front wheels' sweeps at full lock, and
+    # behind the pods ribs over its top only, between the pipe banks.
     ribs, heads = bmesh.new(), bmesh.new()
-    for zc in (-2.05, -1.62, -1.38, -0.8, -0.62):
-        half = hood_section(zc)[2:]
-        grown = [(x + 0.03, y) if i < 2 else (x + 0.025, y + 0.03) for i, (x, y) in enumerate(half)]
+    for zc in (-2.05, -1.62, -1.38, -0.66, -0.4, -0.14):
+        whole = zc < -1.0
+        half = hood_section(zc)[2:] if whole else hood_section(zc)[4:]
+        grown = [(x + 0.03, y) if i < 2 and whole else (x + 0.025, y + 0.03) for i, (x, y) in enumerate(half)]
         grown[-1] = (0.05, half[-1][1] + 0.04)
+        if not whole:
+            grown = [(half[0][0] - 0.03, half[0][1] - 0.02)] + grown
         bm_prism(mirrored(grown), "z", zc - 0.035, zc + 0.035, bm=ribs)
         top = half[-1][1] + 0.04
         rivets(heads, [(x, top, zc) for x in (-0.12, 0.12)], (0, 1, 0), r=0.016)
-        for side in SIDES:
-            rivets(heads, [(side * (half[0][0] + 0.03), y, zc) for y in (half[0][1] + 0.06, half[1][1] - 0.05)],
-                   (side, 0, 0), r=0.014)
+        if whole:
+            for side in SIDES:
+                rivets(heads, [(side * (half[0][0] + 0.03), y, zc) for y in (half[0][1] + 0.06, half[1][1] - 0.05)],
+                       (side, 0, 0), r=0.014)
     s.part(CHASSIS, "hood_ribs", ribs, "panel", bevel=0.006)
     s.part(CHASSIS, "hood_rivets", heads, "steel")
+    marks = bmesh.new()
+    inset = WAIST - 0.003
+    number(marks, "03", (-inset, 0.49, -0.6), (0, 0, 1), (0, 1, 0), (-1, 0, 0), 0.14, 0.26, depth=0.019, gap=0.04)
+    number(marks, "03", (inset, 0.49, -0.28), (0, 0, -1), (0, 1, 0), (1, 0, 0), 0.14, 0.26, depth=0.019, gap=0.04)
+    s.part(CHASSIS, "numbers", marks, "marking")
     # Pointed vents on the hood's flat ridge, pointing forward, laid along its
     # slope.
     vents = bmesh.new()
@@ -634,21 +657,22 @@ def stack(parts, base, top, radius, rings=2):
 
 
 def build_pipes(s):
-    """A bank of three organ pipes on each side, stepping up beside the helm's
-    raked visor from a rail along the top of its flank wall, which a bracket
-    ties to the hood's back. The rail stands off the wall's eave and its
-    rivets, and the pipes off the shell; all of it stays ahead of the core's
-    cells and the helm's flank cubes."""
-    pipes, bands, rails, brackets = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    """A bank of three organ pipes on each flank of the hood's back, as in study
+    C, stepping up towards the helm from a manifold bracketed to the hood's
+    side, over the number 03. The bank stands behind the pods and ahead of the
+    helm's walls."""
+    pipes, bands, manifolds, brackets = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    front, back = PIPES[0][0] - 0.09, PIPES[-1][0] + 0.07
     for side in SIDES:
-        xs = sorted((side * 0.652, side * (PIPE_X + 0.07)))
-        box(rails, (xs[0], 0.97, -0.53), (xs[1], 1.07, -0.01))
-        xs = sorted((side * 0.56, side * 0.66))
-        box(brackets, (xs[0], 0.88, -0.53), (xs[1], 0.98, -0.507))
+        xs = sorted((side * (WAIST + 0.012), side * (PIPE_X + 0.082)))
+        box(manifolds, (xs[0], 0.8, front), (xs[1], 0.975, back))
+        xs = sorted((side * (WAIST - 0.01), side * (WAIST + 0.025)))
+        for z0 in (front + 0.04, back - 0.12):
+            box(brackets, (xs[0], 0.83, z0), (xs[1], 0.93, z0 + 0.08))
         for z, top in PIPES:
-            stack((pipes, bands), (side * PIPE_X, 1.06, z), top, PIPE_RADIUS)
-    s.part(CHASSIS, "stack_rails", rails, "steel", bevel=0.012)
-    s.part(CHASSIS, "stack_brackets", brackets, "track")
+            stack((pipes, bands), (side * PIPE_X, 0.96, z), top, PIPE_RADIUS)
+    s.part(CHASSIS, "stack_manifolds", manifolds, "track", bevel=0.012)
+    s.part(CHASSIS, "stack_brackets", brackets, "steel")
     s.part(CHASSIS, "stacks", pipes, "steel", solid=False)
     s.part(CHASSIS, "stack_bands", bands, "panel", solid=False)
 
@@ -656,23 +680,24 @@ def build_pipes(s):
 def build_floor(s):
     """The floor pan under the core, from the hood to the engine's tub, and a
     skid plate under it."""
-    s.part(CHASSIS, "floor", box(bmesh.new(), (-0.495, 0.3, HOOD_BACK - 0.01), (0.495, 0.495, 0.998)), "track",
+    s.part(CHASSIS, "floor", box(bmesh.new(), (-0.495, 0.3, HOOD_BACK - 0.01), (0.495, 0.495, 1.498)), "track",
            bevel=0.008)
     skid = bmesh.new()
-    box(skid, (-0.4, 0.275, -0.45), (0.4, 0.3, 0.95))
+    box(skid, (-0.4, 0.275, 0.05), (0.4, 0.3, 1.45))
     s.part(CHASSIS, "floor_skid", skid, "steel", bevel=0.004)
 
 
 def proxy_chassis(s):
-    """Boxes on the grid: the hood, the floor under the core, the pods' tops and
-    the cube behind each pod, where the pipe bank's bracket meets the hood. The
-    pipes and their rail stand in cells no type claims, beside the helm."""
-    s.proxy(CHASSIS, bm_box((-0.5, 0.0, -2.5), (0.5, 1.0, -0.5)))
-    s.proxy(CHASSIS, bm_box((-0.5, 0.0, -0.5), (0.5, 0.5, 1.0)))
+    """Boxes on the grid: the hood, the floor under the helm's visor and the
+    core, the pods' tops and the two cubes behind each pod, where the pipe
+    bank's manifold sits on the hood. The pipes above it stand in cells no type
+    claims."""
+    s.proxy(CHASSIS, bm_box((-0.5, 0.0, -2.5), (0.5, 1.0, 0.0)))
+    s.proxy(CHASSIS, bm_box((-0.5, 0.0, 0.0), (0.5, 0.5, 1.5)))
     for side in SIDES:
         x = sorted((side * 0.5, side * 1.0))
         s.proxy(CHASSIS, bm_box((x[0], 1.0, -2.0), (x[1], 1.5, -1.0)))
-        s.proxy(CHASSIS, bm_box((x[0], 0.5, -1.0), (x[1], 1.0, -0.5)))
+        s.proxy(CHASSIS, bm_box((x[0], 0.5, -1.0), (x[1], 1.0, 0.0)))
 
 
 # --- The helm ------------------------------------------------------------------------
@@ -680,13 +705,13 @@ def proxy_chassis(s):
 def helm_rake(z):
     """The helm's top along its middle: the raked visor from its foot on the
     hood's back, the ridge, and the slope down its back."""
-    return pl(z, [HELM_FOOT, (RIDGE_FRONT, RIDGE_Y), (RIDGE_BACK, RIDGE_Y), (1.45, 1.6)], smooth=False)
+    return pl(z, [HELM_FOOT, (RIDGE_FRONT, RIDGE_Y), (RIDGE_BACK, RIDGE_Y), (TAIL_END, 1.6)], smooth=False)
 
 
 def helm_width(z):
     """The shell's half-width: narrower at the visor's foot, as wide as the
-    flank walls from z -0.25."""
-    return pl(z, [(HELM_FOOT[0], 0.46), (-0.25, WALL_X)])
+    flank walls from z 0.25."""
+    return pl(z, [(HELM_FOOT[0], 0.46), (0.25, WALL_X)])
 
 
 # The helm's flank and roof in section, its right half from below the walls'
@@ -749,75 +774,74 @@ def build_helm(s):
 
 def build_helm_shell(s):
     """The helm's shell: one sweep from the visor's foot on the hood's cowl to
-    the core's back, open below over the core's cells, and a narrower tail
-    over the engine's tub; and a chin plate under the visor, ahead of the
-    core."""
-    zs = spaced(HELM_FOOT[0], 0.995, 46, extra=(-0.25, RIDGE_FRONT, RIDGE_BACK))
-    # The section opens over the core's cells between z -0.01 and -0.002, ahead
+    the front of the rear wheels' cubes, open below over the core's cells; then
+    a narrower tail over the core's back half, which stands between those
+    cubes, and on over the engine's deck; and a chin plate under the visor,
+    ahead of the core."""
+    zs = spaced(HELM_FOOT[0], 0.995, 36, extra=(0.25, RIDGE_FRONT))
+    # The section opens over the core's cells between z 0.49 and 0.498, ahead
     # of the core.
-    flat = sorted({z for z in zs if z < -0.01} | {-0.01})
-    notched = sorted({z for z in zs if z > -0.002} | {-0.002})
+    flat = sorted({z for z in zs if z < 0.49} | {0.49})
+    notched = sorted({z for z in zs if z > 0.498} | {0.498})
     stations = [[(x, y, z) for x, y in helm_outline(z)] for z in flat]
     stations += [[(x, y, z) for x, y in helm_outline(z, notch=True)] for z in notched]
     bm = bmesh.new()
     bm_sweep(bm, stations)
     s.part(HELM, "shell", bm, "paint", bevel=0.006)
     tail = bmesh.new()
-    bm_sweep(tail, [[(x, y, z) for x, y in helm_outline(z, width=0.49, bottom=CORE_TOP)]
-                    for z in spaced(0.997, 1.45, 10)])
+    bm_sweep(tail, [[(x, y, z) for x, y in helm_outline(z, width=TAIL_WIDTH, bottom=CORE_TOP)]
+                    for z in spaced(0.997, TAIL_END, 16, extra=(RIDGE_BACK,))])
     s.part(HELM, "tail", tail, "paint", bevel=0.006)
-    s.part(HELM, "chin", box(bmesh.new(), (-CHIN_X, 0.505, HELM_FRONT + 0.002), (CHIN_X, 1.02, -0.006)),
+    s.part(HELM, "chin", box(bmesh.new(), (-CHIN_X, 0.505, HELM_FRONT + 0.002), (CHIN_X, 1.02, 0.494)),
            "panel", bevel=0.006)
 
 
 def build_helm_walls(s):
-    """The helm's flank walls from the hood to the engine's tub, closing the
-    core's sides under the shell, each with a riveted bulkhead hatch ahead of
-    the side port and the number 03 behind it."""
+    """The helm's flank walls from the hood to the front of the rear wheels'
+    cubes, closing the sides of the visor's cells and of the core's front half
+    under the shell, each with the side port and a riveted bulkhead hatch
+    behind it. The walls and all on them stay inboard of the rear tyre's
+    keep-clear (|x| 0.65)."""
     walls, bands, heads = bmesh.new(), bmesh.new(), bmesh.new()
     outline = [(HELM_FRONT, 0.4), (0.993, 0.4), (0.993, 1.04), (HELM_FRONT, 1.04)]
     for side in SIDES:
         xs = sorted((side * WALL_IN, side * WALL_X))
         bm_prism(outline, "x", xs[0], xs[1], bm=walls)
         # A sill along the wall's foot and an eave under the shell, banding the
-        # flank; the organ pipes' rail runs beside the eave's front part.
+        # flank.
         xs = sorted((side * (WALL_X - 0.01), side * (WALL_X + 0.014)))
         box(bands, (xs[0], 0.4, HELM_FRONT + 0.003), (xs[1], 0.52, 0.99))
         xs = sorted((side * (WALL_X - 0.01), side * (WALL_X + 0.018)))
         box(bands, (xs[0], 1.0, HELM_FRONT + 0.006), (xs[1], 1.07, 0.99))
         x = side * (WALL_X + 0.008)
-        rivets(heads, [(x, 0.46, z) for z in (-0.44, -0.3, -0.16, -0.02, 0.12, 0.26, 0.4, 0.5, 0.64, 0.78, 0.92)],
-               (side, 0, 0), r=0.016)
-        # The eave's rivets start behind the pipes' rail, which hides its front.
+        rivets(heads, [(x, 0.46, z) for z in (0.06, 0.2, 0.34, 0.48, 0.62, 0.76, 0.9)], (side, 0, 0), r=0.016)
         x = side * (WALL_X + 0.012)
-        rivets(heads, [(x, 1.035, z) for z in (0.04, 0.18, 0.32, 0.46, 0.6, 0.74, 0.88)], (side, 0, 0), r=0.016)
+        rivets(heads, [(x, 1.035, z) for z in (0.06, 0.2, 0.34, 0.48, 0.62, 0.76, 0.9)], (side, 0, 0), r=0.016)
     s.part(HELM, "walls", walls, "paint", bevel=0.008)
     s.part(HELM, "wall_bands", bands, "steel", bevel=0.004)
     frames, hatches, hinges = bmesh.new(), bmesh.new(), bmesh.new()
+    hatch_z = 0.59
     for side in SIDES:
         along = (0, 0, 1) if side < 0 else (0, 0, -1)
-        plate(frames, lancet(0.42, 0.44, k=1.25), (side * (WALL_X - 0.003), 0.53, -0.22), along, (0, 1, 0),
+        plate(frames, lancet(0.42, 0.44, k=1.25), (side * (WALL_X - 0.003), 0.53, hatch_z), along, (0, 1, 0),
               (side, 0, 0), 0.015)
-        plate(hatches, lancet(0.34, 0.38, k=1.25), (side * (WALL_X + 0.008), 0.555, -0.22), along, (0, 1, 0),
+        plate(hatches, lancet(0.34, 0.38, k=1.25), (side * (WALL_X + 0.008), 0.555, hatch_z), along, (0, 1, 0),
               (side, 0, 0), 0.016)
         for y in (0.6, 0.8):
-            box(hinges, (side * WALL_X, y, -0.42), (side * (WALL_X + 0.032), y + 0.06, -0.37))
-        box(hinges, (side * (WALL_X + 0.02), 0.7, -0.1), (side * (WALL_X + 0.036), 0.76, -0.08))
-        rivets(heads, [(side * (WALL_X + 0.008), y, z) for y, z in ((0.57, -0.405), (0.57, -0.035), (0.8, -0.405),
-                                                                    (0.8, -0.035))], (side, 0, 0), r=0.012)
+            box(hinges, (side * WALL_X, y, hatch_z - 0.2), (side * (WALL_X + 0.029), y + 0.06, hatch_z - 0.15))
+        # The handle stands no further out than the hatch's rivets.
+        box(hinges, (side * (WALL_X + 0.016), 0.7, hatch_z + 0.12), (side * (WALL_X + 0.028), 0.76, hatch_z + 0.14))
+        rivets(heads, [(side * (WALL_X + 0.008), y, hatch_z + dz) for y in (0.57, 0.8) for dz in (-0.185, 0.185)],
+               (side, 0, 0), r=0.012)
     s.part(HELM, "hatch_frames", frames, "panel")
     s.part(HELM, "hatches", hatches, "paint", bevel=0.004)
     s.part(HELM, "hatch_hinges", hinges, "steel")
-    marks = bmesh.new()
-    inset = WALL_X - 0.003
-    number(marks, "03", (-inset, 0.62, 0.45), (0, 0, 1), (0, 1, 0), (-1, 0, 0), 0.14, 0.26, depth=0.019, gap=0.04)
-    number(marks, "03", (inset, 0.62, 0.77), (0, 0, -1), (0, 1, 0), (1, 0, 0), 0.14, 0.26, depth=0.019, gap=0.04)
-    s.part(HELM, "numbers", marks, "marking")
     s.part(HELM, "wall_rivets", heads, "steel")
-    # A row of pointed vents in the shell's flank, over the eave.
+    # A row of pointed vents in the shell's flank, over the eave, ahead of the
+    # rear guards' front ends.
     vents = bmesh.new()
     for side in SIDES:
-        for z in (0.1, 0.3, 0.5, 0.7):
+        for z in (0.3, 0.43, 0.56):
             plate(vents, lancet(0.08, 0.17, k=1.4), (side * (WALL_X - 0.004), 1.115, z), (0, 0, 1), (0, 1, 0),
                   (side, 0, 0), 0.016)
     s.part(HELM, "wall_vents", vents, "track")
@@ -845,7 +869,7 @@ def build_helm_fittings(s):
     s.part(HELM, "visor", slits, "glass")
     keel = bmesh.new()
     stations = []
-    for z in spaced(RIDGE_FRONT - 0.1, 1.43, 20, extra=(RIDGE_FRONT, RIDGE_BACK)):
+    for z in spaced(RIDGE_FRONT - 0.1, TAIL_END - 0.02, 20, extra=(RIDGE_FRONT, RIDGE_BACK)):
         y = helm_rake(z)
         stations.append([(-0.04, y - 0.02, z), (0.04, y - 0.02, z), (0.04, y + 0.045, z), (0.0, y + 0.06, z),
                          (-0.04, y + 0.045, z)])
@@ -860,10 +884,12 @@ def build_helm_fittings(s):
 
 
 def proxy_helm(s):
-    """Boxes on the grid: the visor's cells ahead of the core, the roof over it
-    and the tail, and a cell on each flank wall, where the side ports are."""
-    s.proxy(HELM, bm_box((-0.5, 0.5, -0.5), (0.5, 1.5, 0.0)))
-    s.proxy(HELM, bm_box((-0.5, 1.5, -0.5), (0.5, 2.0, 1.5)))
+    """Boxes on the grid: the visor's cells ahead of the core, the roof over them
+    and over the core, and a cell on each flank wall beside the visor, where
+    the side ports are. The tail over the engine's deck and the walls beside
+    the core stand in cells no type claims."""
+    s.proxy(HELM, bm_box((-0.5, 0.5, 0.0), (0.5, 1.5, 0.5)))
+    s.proxy(HELM, bm_box((-0.5, 1.5, 0.0), (0.5, 2.0, 1.5)))
     for side in SIDES:
         x = sorted((side * 0.5, side * 1.0))
         s.proxy(HELM, bm_box((x[0], 0.5, 0.0), (x[1], 1.0, 0.5)))
@@ -872,7 +898,7 @@ def proxy_helm(s):
 # --- The engine ----------------------------------------------------------------------
 
 def deck_top(z):
-    return pl(z, [(1.0, DECK_Y), (1.95, DECK_Y), (TUB_BACK, 1.28)])
+    return pl(z, [(1.5, DECK_Y), (2.0, DECK_Y), (TUB_BACK, 1.28)])
 
 
 def tub_section(z):
@@ -903,43 +929,49 @@ def build_engine(s):
 
 
 def build_tub(s):
-    """The tub behind the core: a bulkhead closing the core's back, the tub
-    narrow between the rear wheels' linkage and wide over it, its deck under
-    the helm's tail, and a riveted deck hatch with lancet louvres."""
-    s.part(ENGINE, "bulkhead", box(bmesh.new(), (-0.495, 0.3, 1.003), (0.495, DECK_Y, 1.05)), "panel", bevel=0.006)
+    """The tub behind the core, between the rear wheels' back halves: a bulkhead
+    closing the core's back, the tub narrow between the rear wheels' linkage
+    and wide over it, its deck under the helm's tail, and behind the tail a
+    riveted deck hatch with lancet louvres."""
+    s.part(ENGINE, "bulkhead", box(bmesh.new(), (-0.495, 0.3, 1.503), (0.495, DECK_Y, 1.55)), "panel", bevel=0.006)
     bm = bmesh.new()
-    bm_sweep(bm, [[(x, y, z) for x, y in mirrored(tub_section(z))] for z in spaced(1.04, TUB_BACK, 20)])
+    bm_sweep(bm, [[(x, y, z) for x, y in mirrored(tub_section(z))] for z in spaced(1.54, TUB_BACK, 14)])
     s.part(ENGINE, "tub", bm, "paint", bevel=0.01)
     hatch, louvres, heads = bmesh.new(), bmesh.new(), bmesh.new()
-    box(hatch, (-0.17, DECK_Y - 0.01, 1.505), (0.17, DECK_Y + 0.02, 1.92))
+    box(hatch, (-0.17, DECK_Y - 0.01, TAIL_END + 0.025), (0.17, DECK_Y + 0.02, 1.99))
     for x in (-0.085, 0.085):
-        plate(louvres, lancet(0.09, 0.3, k=1.4), (x, DECK_Y + 0.016, 1.86), (1, 0, 0), (0, 0, -1), (0, 1, 0), 0.014)
-    rivets(heads, [(x, DECK_Y + 0.016, z) for x in (-0.145, 0.145) for z in (1.53, 1.71, 1.89)], (0, 1, 0),
+        plate(louvres, lancet(0.09, 0.15, k=1.4), (x, DECK_Y + 0.016, 1.96), (1, 0, 0), (0, 0, -1), (0, 1, 0),
+              0.014)
+    rivets(heads, [(x, DECK_Y + 0.016, z) for x in (-0.145, 0.145) for z in (1.805, 1.885, 1.965)], (0, 1, 0),
            r=0.012)
     for side in SIDES:
-        rivets(heads, [(side * 0.476, 1.3, z) for z in (1.15, 1.35, 1.55, 1.75, 1.95)], (side, 0, 0), r=0.014)
+        rivets(heads, [(side * 0.476, 1.3, z) for z in (1.62, 1.77, 1.92, 2.07)], (side, 0, 0), r=0.014)
     s.part(ENGINE, "deck_hatch", hatch, "panel", bevel=0.005)
     s.part(ENGINE, "deck_louvres", louvres, "track")
     s.part(ENGINE, "tub_rivets", heads, "steel")
 
 
 def build_rear_suspension(s):
-    """For each rear wheel a lower link from ahead and an upper link from behind
-    to the carrier, a coil-over from the lower link to a bracket under the
-    tub's shelf, and a drive shaft with its boots out of the tub's side."""
+    """For each rear wheel a lower and an upper link from behind, as the core
+    stands ahead of the hub, to the carrier, a coil-over from the lower link to
+    a bracket under the tub's shelf, and a drive shaft with its boots out of
+    the tub's side. Their joints and the shaft meet the carrier just behind the
+    hub (REAR_JOINT_DZ, DRIVE_DZ)."""
     links, brackets = bmesh.new(), bmesh.new()
     damper_parts = (bmesh.new(), bmesh.new(), bmesh.new())
     hub = REAR["hub"]
     z = hub[2]
+    joint = z + REAR_JOINT_DZ
     for side in SIDES:
         def p(x, y, dz=0.0):
             return (side * x, y, z + dz)
-        link(links, p(0.4, 0.45, -0.35), side, hub[1] - REAR_LINK_SPREAD, z, 0.024, 0.028)
-        link(links, p(0.4, 0.98, 0.35), side, hub[1] + REAR_LINK_SPREAD, z, 0.02, 0.026)
-        box(brackets, p(0.38, 0.41, -0.385), p(0.43, 0.49, -0.315))
+        link(links, p(0.4, 0.45, 0.35), side, hub[1] - REAR_LINK_SPREAD, joint, 0.024, 0.028)
+        link(links, p(0.4, 0.98, 0.35), side, hub[1] + REAR_LINK_SPREAD, joint, 0.02, 0.026)
+        box(brackets, p(0.38, 0.41, 0.315), p(0.43, 0.49, 0.385))
         box(brackets, p(0.38, 0.94, 0.315), p(0.43, 1.02, 0.385))
         t = 0.55
-        foot = (0.4 + (LINK_END - 0.025 - 0.4) * t, 0.45 + (hub[1] - REAR_LINK_SPREAD - 0.45) * t, -0.35 * (1 - t))
+        foot = (0.4 + (LINK_END - 0.025 - 0.4) * t, 0.45 + (hub[1] - REAR_LINK_SPREAD - 0.45) * t,
+                0.35 * (1 - t) + REAR_JOINT_DZ * t)
         coil_over(damper_parts, p(foot[0], foot[1] + 0.02, foot[2]), p(0.445, 1.09, foot[2] - 0.08),
                   spring_radius=0.03)
         box(brackets, p(0.4, 1.09, foot[2] - 0.13), p(0.49, 1.13, foot[2] - 0.03))
@@ -949,14 +981,15 @@ def build_rear_suspension(s):
     s.part(ENGINE, "rear_damper_shafts", damper_parts[1], "steel", solid=False)
     s.part(ENGINE, "rear_springs", damper_parts[2], "accent", solid=False)
     shafts, boots = bmesh.new(), bmesh.new()
+    shaft_z = z + DRIVE_DZ
     for side in SIDES:
-        bm_tube(shafts, (side * 0.36, hub[1], z), (side * LINK_END, hub[1], z), 0.024)
+        bm_tube(shafts, (side * 0.36, hub[1], shaft_z), (side * LINK_END, hub[1], shaft_z), 0.024)
         inner = sorted((side * 0.39, side * 0.44))
         outer = sorted((side * 0.44, side * LINK_END))
-        bm_cylinder(((inner[0] + inner[1]) / 2, hub[1], z), "x", 0.05 if side > 0 else 0.032, 0.05, segments=12,
-                    bm=boots, radius_end=0.032 if side > 0 else 0.05)
-        bm_cylinder(((outer[0] + outer[1]) / 2, hub[1], z), "x", 0.03 if side > 0 else 0.036, 0.055, segments=12,
-                    bm=boots, radius_end=0.036 if side > 0 else 0.03)
+        bm_cylinder(((inner[0] + inner[1]) / 2, hub[1], shaft_z), "x", 0.042 if side > 0 else 0.032, 0.05,
+                    segments=12, bm=boots, radius_end=0.032 if side > 0 else 0.042)
+        bm_cylinder(((outer[0] + outer[1]) / 2, hub[1], shaft_z), "x", 0.03 if side > 0 else 0.036, 0.055,
+                    segments=12, bm=boots, radius_end=0.036 if side > 0 else 0.03)
     s.part(ENGINE, "drive_shafts", shafts, "steel", solid=False)
     s.part(ENGINE, "shaft_boots", boots, "rubber", solid=False)
 
@@ -1004,7 +1037,8 @@ def build_guards(s):
             up = guard_inner(dz) - REAR["hub"][1]
             rivets(heads, [(side * GUARD_CREST, guard_inner(dz) + 0.088, hub_z + dz)],
                    (0, up / GUARD_RADIUS, dz / GUARD_RADIUS), r=0.014, h=0.012)
-        for dz in (0.18, 0.32):
+        # Behind the helm's tail.
+        for dz in (0.32, 0.44):
             zc = hub_z + dz
             fin = [(0.2, DECK_Y - 0.005), (0.495, DECK_Y - 0.005), (0.495, 1.505), (0.53, 1.505),
                    (0.53, guard_inner(dz) + 0.035)]
@@ -1065,7 +1099,7 @@ def chain(bm, a, c, sag, size=0.06):
 def proxy_engine(s):
     """Boxes on the grid: the tub from the core's back to the tail, and the
     guards' crowns over the rear wheels."""
-    s.proxy(ENGINE, bm_box((-0.5, 0.0, 1.0), (0.5, 1.5, 2.5)))
+    s.proxy(ENGINE, bm_box((-0.5, 0.0, 1.5), (0.5, 1.5, 2.5)))
     for side in SIDES:
         x = sorted((side * 0.5, side * 1.0))
         s.proxy(ENGINE, bm_box((x[0], 1.5, 1.0), (x[1], 2.0, 2.0)))
@@ -1077,7 +1111,7 @@ def declare_attachments(s):
     """The ports, the hangers over the wheels and the locomotion's keep-clear
     volumes. Each port's and hanger's p lies on its type's solid surface, n
     pointing out of it, in or next to the cube `cell`."""
-    s.port(HELM, "top", (0, 3, 1), TOP_PORT, (0, 1, 0), (0, 0, -1))
+    s.port(HELM, "top", (0, 3, 2), TOP_PORT, (0, 1, 0), (0, 0, -1))
     s.port(CHASSIS, "front", (0, 1, -5), (0.0, 0.6, PROW_Z - 0.04), (0, 0, -1), (0, 1, 0))
     s.port(HELM, "left", (-2, 1, 0), (-WALL_X, 0.72, 0.25), (-1, 0, 0), (0, 1, 0))
     s.port(HELM, "right", (1, 1, 0), (WALL_X, 0.72, 0.25), (1, 0, 0), (0, 1, 0))
@@ -1244,21 +1278,20 @@ def occupy(s, type_id, name, prefixes, side=0, axis="x", split=None):
 
 def declare_occupancy(s):
     """Each body type's occupancy, from its parts and port markers."""
-    occupy(s, CHASSIS, "hood", ["hood", "prow", "ram", "port_front", "pod_valances"],
-           split=("z", (-2.5, -2.12, -1.0, -0.4)))
+    occupy(s, CHASSIS, "hood", ["hood", "prow", "ram", "port_front", "pod_valances", "numbers"],
+           split=("z", (-2.5, -2.12, -1.0, -0.5, 0.05)))
     occupy(s, CHASSIS, "floor", ["floor"])
     arc = (POD_ARCH["centre"], POD_ARCH["spring"])
     for side, name in ((-1, "left"), (1, "right")):
         occupy(s, CHASSIS, f"front_suspension_{name}", ["front_"], side)
         occupy(s, CHASSIS, f"pod_{name}", ["pod_bands", "pod_crests", "pod_rivets", "pod_hazard", "pod_lamp"], side,
                split=("arc", arc, (-90, 20, 55, 90, 125, 160, 270)))
-        occupy(s, CHASSIS, f"pipes_{name}", ["stacks", "stack_bands", "stack_rails"], side)
-        occupy(s, CHASSIS, f"pipe_bracket_{name}", ["stack_brackets"], side)
-        occupy(s, HELM, f"flank_{name}", ["wall", "hatch", "numbers", f"port_{name}"], side)
+        occupy(s, CHASSIS, f"pipes_{name}", ["stacks", "stack_bands", "stack_manifolds", "stack_brackets"], side)
+        occupy(s, HELM, f"flank_{name}", ["wall", "hatch", f"port_{name}"], side)
         occupy(s, ENGINE, f"guard_{name}", ["guard", "buttresses"], side,
                split=("arc", (REAR["hub"][2], REAR["hub"][1]), (-90, 35, 70, 110, 145, 270)))
     occupy(s, HELM, "shell", ["shell", "tail", "chin", "visor", "keel", "plinth", "helm_rivets", "port_top"],
-           split=("z", (-0.6, -0.2, 0.25, 0.6, 0.997, 1.46)))
+           split=("z", (-0.05, 0.3, 0.62, 0.997, 1.35, TAIL_END + 0.02)))
     occupy(s, ENGINE, "tub", ["bulkhead", "tub", "deck", "rear_", "drive_shafts", "shaft_boots", "port_rear"])
     occupy(s, ENGINE, "tail", ["tail"])
 
