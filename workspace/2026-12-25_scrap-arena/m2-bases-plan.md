@@ -346,6 +346,21 @@ upright or steering arm. Every link ends in a ball joint on it, within
 clearance 0.040 m). The owner has not seen R03.
 Evidence: `projects/scrap-arena/evidence/m2-bases-2.md`.
 
+**Rework, after the owner's review (Task 5):** the dune buggy was rejected and
+R03 was rebuilt from the owner's chosen study C:
+- a long low hood, big rear wheels (0.45 m front, 0.70 m rear radius) and a
+  low raked helm with lancet slits;
+- module types `r03_chassis`, `r03_helm`, `r03_engine`, `r03_wheel_front` and
+  `r03_wheel_rear`.
+
+Fix rounds put the arches right, moved the helm and core back one cell for a
+longer hood, and added a face-interior occupancy check. A last round at the
+owner's request made it a wasteland raider: low cycle wings, slim rear
+guards, low side exhausts, a spiked ram and bull bar. Every check passes on
+the final build (`180125a`), and the owner approved it on 2026-12-28.
+Evidence: `m2-bases-2.md`, "Rework" to "Rework round 3", and
+`m2-bases-5.md`.
+
 ### Task 3: R07, the six-wheeled flatbed truck
 
 **Output:** R07 ("Six-wheel compact flatbed truck"), modelled in detail by
@@ -593,16 +608,20 @@ Evidence: `projects/scrap-arena/evidence/m2-bases-4b.md`.
   - `workspace/2026-12-25_scrap-arena/captures/m2-bases-5-lineup.png`;
   - `evidence/m2-bases-5.md`.
 
-- [ ] **Step 1:** render a lineup at the same scale and in the cel look, from
+- [x] **Step 1:** render a lineup at the same scale and in the cel look, from
   the front three-quarter and from the side. It shows the vehicle and the
   tank (from their `.blend` files or their glbs) next to R03, R07 and M04.
   The owner also sees each base's overlay from Task 4b, with the occupancy
   hulls.
-- [ ] **Step 2:** the controller shows the owner the lineup and each base's
+- [x] **Step 2:** the controller shows the owner the lineup and each base's
   renders, in Italian, and asks for approval or changes. Requested changes go
   back to Tasks 2–4 as fix rounds.
-- [ ] **Step 3:** record the owner's words and decisions in
+- [x] **Step 3:** record the owner's words and decisions in
   `evidence/m2-bases-5.md`, fill the Result lines, and commit: "Record the
   owner's review of the Scrap Arena R03, R07 and M04 bases (M2 bases 5)".
 
-**Result:** _pending._
+**Result:** done on 2026-12-28. R07 and M04 were approved as built
+("Va bene così"). R03 was rebuilt from the owner's chosen study C, its hood
+lengthened, and reworked as a wasteland raider at the owner's request; that
+build was approved ("Approvato"). The words, steps and limits are in
+`evidence/m2-bases-5.md`.
