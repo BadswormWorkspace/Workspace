@@ -625,3 +625,13 @@ Evidence: `projects/scrap-arena/evidence/m2-bases-4b.md`.
 lengthened, and reworked as a wasteland raider at the owner's request; that
 build was approved ("Approvato"). The words, steps and limits are in
 `evidence/m2-bases-5.md`.
+
+## Final whole-branch review
+
+Done on 2026-12-28, over `fd05782..6aa4e5a`. Verdict: "With fixes". It found
+no defect in the delivered models or layouts. Its findings are about the
+checks: a crash in a Blender script exits 0; occupancy is checked at vertices
+only; some checks live in agent scripts outside `art/shared`; and the layout
+contract and the carries for later plans are not written down. The fix round
+was handed to staff on 2026-12-28, not run. The findings, the carries and
+the rulings are in `docs/scrap-arena/m2-bases-handoff.md`.
