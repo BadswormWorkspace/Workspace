@@ -8,6 +8,10 @@
   2026-12-25. The reasons are in the specification.
 - First playable milestone: one destructible third-person arena with a
   buildable robot, a few enemy types, and a win and a loss condition.
+- Now (approved 2026-12-28): destructible world part 1 (cube structures) in
+  code, the M2 bases and module studies in art, and the chains plan rewritten
+  for cubes in design. Who does what:
+  [projects/scrap-arena/direction.md](../projects/scrap-arena/direction.md).
 - Make a second game: Tenmark (working title), a personal third-person game of
   combat puzzle rooms. Skills are cast with seals and runes in front of a webcam
   and shape an elemental tile grid. Specification:
