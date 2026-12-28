@@ -326,3 +326,150 @@ check), passed this time. The only error and warning lines are the ones of
 task 1's run: the Jolt pin joint warning of `check_physics_engine`, and the
 two the debug hangar tests provoke on purpose (`Unknown module type
 'no_such_module'`, and a save that does not build).
+
+## District drawn from cubes
+
+Task 3 of the plan. `BuildingPiece.setup` builds a `PieceView` (task 2) for
+every piece whose type has a cube model, and keeps it as `cubes`: the piece
+draws `cubes.mesh`, which is also its `view` (so `FallingPiece.replace`, the
+wear pinning and the cracks work as before), and collides as `cubes.colliders`
+in place of the one narrowed box. A type without a cube model (the M1 arena's
+`floor`, `pillar` and `wall`) is drawn and collided as before, and `cubes` is
+null.
+
+### The test
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_district.gd
+```
+
+In the district (enemies off): every piece of every `Building` whose type has
+a cube model has its cubes, standing every cube of its type, drawing them as
+its view; it collides as its cubes' boxes and nothing else, and those boxes
+together, in the world, are its box narrowed by `JOINT` on x and z, the
+pieces turned a quarter (the annex's side walls, the workshop's, the
+railings, containers) included. A light pole with a cube hidden, knocked over
+with `Building.knock_over(pole, Vector3(4, 0, 0))`, settles as a body that
+draws the pole's cubes' mesh with the cube still gone; `rebuild_colliders()`
+puts its boxes on the body, the hidden cube's centre in none of them. In the
+M1 arena, the house's pieces have no cubes and each collides as one box of its
+narrow size.
+
+Before `setup` built the view (with `cubes` declared and left null), it
+failed on the missing cubes: `FAIL  every piece of the district whose type
+has a cube model has its cubes (127 pieces; without: [...])`, the turned
+pieces and the light pole's checks with it, `cubes district: FAIL (3
+failed)`. After: `cubes district: PASS`, no `FAIL` line.
+
+**The light pole's cubes stop short of its box.** Its box is 9 m high, but
+its model ends at 8.9 m: its top cell holds less than `MIN_CUBE_VOLUME`, so
+the kit joins it to the cube below (`cubes_of`), and its cubes stop at
+8.5 m. Its boxes together are 0.45 x 8.5 x 0.45 m against the 0.45 x 9 x
+0.45 m box it collided as: the top 0.5 m of a pole no longer stops a shot
+(a lamp's tip, where the model reaches 0.4 m into it). The test checks the
+light pole against the box of its cubes, named in `SHORT_OF_THEIR_BOX` with
+the reason; every other piece of the district is checked against its box.
+
+### Every suite
+
+Each `tests/test_*.gd` and `tests/check_physics_engine.gd` in its own process,
+one after the other, the new test included: the loop printed no `FAIL <file>`
+line, every test's log ends in its `PASS` line, no log has a `FAIL` line, and
+`check_physics_engine` prints `physics_engine setting: Jolt Physics`.
+`test_stage6.gd`, the known flake, passed this time. The only error and
+warning lines are those of the earlier runs: the Jolt pin joint warning and
+the two the debug hangar tests provoke on purpose.
+
+### Captures, before and after
+
+```text
+> godot --path . --resolution 1600x900 -- --capture=<captures>/cubes-stage-1-overview-before.png --scenario=overview
+> godot --path . --resolution 1600x900 -- --capture=<captures>/cubes-stage-1-kit-standing-before.png --scenario=kit-standing
+```
+
+and the same with `-after.png`, `<captures>` being
+`workspace/2026-12-25_scrap-arena/captures/`; the "before" pair taken before
+any change of this task, with task 3a's hollow water tower drawn whole.
+
+Side by side, each pair looks the same: the same buildings, landmarks, poles,
+containers, fences and barriers, in the same cel bands, with the same
+outlines and the same wear. A pixel difference (`<scratch>/diff.py`, any
+channel off by more than 24 of 255) finds:
+
+| Pair | Pixels off | Where, and what |
+|---|---|---|
+| `overview` | 674 | The dust puff of the scenario's shots by the crosshair (its particles differ from run to run); the 1 to 2 pixel outline marks the outline pass draws round bolt heads on the storage tanks and the water tower's tank, some there before only, some after only; faint rows across the storage tank at its ring ribs (2 to 16 of 255) |
+| `kit-standing` | 289 | The same single-pixel outline marks round bolt heads on the workshop's pillars and beams and the annex |
+
+At this distance these are the only differences. None draws a seam every
+0.5 m: the rows on the storage tank are about 22 pixels apart, the tank's
+ribs every 2 m, where a cell boundary would be every 6 pixels.
+
+**Close up.** The two scenarios see the curved pieces from 20 m and more, so
+a scratch script (`<scratch>/closeups.gd`, rendered at 1600x900) put the
+district's own camera 5 to 6 m from a storage tank and the water tower's
+tank, from two sides each, and 2.5 m from a light pole's shaft and its arm,
+once with the committed `building_piece.gd` and once with this task's. Seen
+so, the pieces drawn from cubes differ:
+
+- **The storage tank's manway.** Wedges of the shell beside its hatch ring
+  take the next cel band, light or dark: triangles that the whole model
+  shades as one smooth surface.
+- **The cel band edges on the curved shells move by a pixel or two.** The
+  edge between two bands down a tank's side, and the light edge down the
+  light pole's shaft, follow the shell's facets rather than its smooth
+  curve.
+- **The light pole's arm** gets a few short outline dashes along its side,
+  where the outline pass finds a normal turn the whole arm did not have.
+- **The water tower's tank band** of panels: its thin seam outlines are
+  dashed both before and after, with a different pattern of dashes.
+
+**The cause is the cut's normals.** `PieceView` copies each cube's normals as
+the GLB has them. On the storage tank's shell (radius 2.8 m, 32 smooth sides,
+`<scratch>/shell_normals.gd`), the whole model's shell vertices are its 64
+corners, each with the radial normal; the cubes' shell vertices are mostly
+new, made by the cells' cuts across the sides, and a large share carry the
+side's flat normal: 2561 of them are 4 to 10 degrees off the radial direction,
+as a flat side's normal is near its corners, against none in the whole model.
+The boolean gives the vertices it makes on a smooth face that face's flat
+normal instead of the normal interpolated from its corners. Re-running the
+cube pass gives the same files (task 1's two builds were byte-identical), so
+the fix is in `art/kit/build_kit.py`'s cube pass: give the new vertices of
+the parts' faces the normals of the whole model where they lie (for example
+by transferring custom normals from the uncut part), leaving the `cut` faces
+flat. That is a kit change, not made here; until then the curved pieces drawn
+from cubes are a little more faceted than the whole ones, which shows close
+up and not at the distance of the two scenarios.
+
+Not differences: the outline is drawn on every piece as before, and on no
+inner `cut` face, since none is on screen while every cube stands.
+
+### The M2 benches against stage 7
+
+```text
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --bench-drive
+> godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+Native, windowed, once each, from 15:10 to 15:13, with no other Godot or
+Blender process running and the machine at 15% CPU just before. Every run
+exits with code 0 and prints `window: (1600.0, 900.0) | vsync: disabled |
+physics ticks: 60/s` and no error or warning line. Times in ms; stage 7's
+from "Step 2: measurements" of `m2-stage-7.md`, its three quiet runs of
+each bench.
+
+| Bench | Frames | Mean | p50 | p95 | Max | The bench's own lines | Stage 7 p95 |
+|---|---|---|---|---|---|---|---|
+| fight | 12000 | 3.119 | 2.716 | **5.626** | 26.411 | effects 87/120; projectile tick mean 0.776, p95 1.113; 23 attacks in 37.4 s | 5.268 to 11.914 (5.3 with the machine near 45 to 60% busy) |
+| driven fight | 12000 | 3.000 | 2.499 | **6.142** | 11.214 | effects 88/120; projectile tick mean 0.779, p95 1.140; 14 attacks in 36.0 s; rams robot 12, piece 0, knocked 0, other 0; vehicle alive at the end | 7.154 to 10.664 |
+| collapse | 2897 | 1.973 | 1.643 | **4.053** | 26.064 | effects 49/120; most falling 170, all settled 5.70 s; slowest 26.1 ms at 0.02 s | 3.709 to 11.487 (3.7 to 5.7 near 45 to 60%) |
+
+All three stay under the 16.7 ms target, and within stage 7's quiet-machine
+numbers: the fight 0.4 ms over stage 7's best run, the collapse 0.3 ms over
+its best and under its second, the driven fight under all three of its runs,
+none of which had so quiet a machine. The collapse settles in 5.70 s, with
+170 pieces falling at most, as in every stage 7 run, so the cubes' boxes
+change neither how the workshop falls nor how long it takes. One run each on
+a shared machine does not separate a fraction of a millisecond from the
+noise; task 6's bench measures the cubes' cost.
