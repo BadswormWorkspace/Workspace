@@ -124,7 +124,7 @@ def verify_review_pass():
                  'Includes six W37/W32 pose combinations. No continuous sweep or in-game tests.',
     }
     (review.OUTPUT / 'weapon-model-review-verification.json').write_text(
-        json.dumps(report, indent=2) + '\n', encoding='utf-8')
+        json.dumps(report, indent=2) + '\n', encoding='utf-8', newline='\n')
     print('weapon model review: PASS')
 
 

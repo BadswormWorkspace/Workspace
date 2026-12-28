@@ -8,7 +8,7 @@
     {
       "id": "weapon-review-v04-w09",
       "title": "V04 Recoil Battery · W09 on C09",
-      "body": "The short, broad cannon sits above the exposed C09 rails. The T05 proxy adds two forward deck pads. The keyed input stayed aligned through all 121 sampled frames from neutral to the 0.15 m rear limit.\n\n[Editable Blender review](media/module-review/weapon-kit/review-pass/Weapon_Model_Review.blend) · [W09 GLB](media/module-review/weapon-kit/review-pass/W09.glb) · [Rear limit](media/module-review/weapon-kit/review-pass/V04-W09-limit.png) · [Verification](media/module-review/weapon-kit/review-pass/weapon-model-review-verification.json)",
+      "body": "A larger cast housing and bolted covers give the short, broad cannon more mass. The C09 rails, braced bracket and deck pads remain visible above the T05 track shoes. The keyed input stayed aligned through all 121 sampled frames to the 0.15 m rear limit.\n\n[Editable Blender review](media/module-review/weapon-kit/review-pass/Weapon_Model_Review.blend) · [W09 GLB](media/module-review/weapon-kit/review-pass/W09.glb) · [Rear limit](media/module-review/weapon-kit/review-pass/V04-W09-limit.png) · [Verification](media/module-review/weapon-kit/review-pass/weapon-model-review-verification.json)",
       "image": "media/module-review/weapon-kit/review-pass/V04-W09-neutral.png",
       "alt": "W09's broad recessed face and exposed C09 rails on the tracked T05 proxy in neutral",
       "status": "review"
@@ -16,7 +16,7 @@
     {
       "id": "weapon-review-v05-w37",
       "title": "V05 Breacher · W37 on J15",
-      "body": "The reclaimed car door retains its gridded window and handle. The 25° J15 opening cleared the W32 shovel and M06 proxy over 79 sampled frames and six additional pose combinations.\n\n[W37 GLB](media/module-review/weapon-kit/review-pass/W37.glb) · [Shield open and shovel low](media/module-review/weapon-kit/review-pass/V05-W37-limit.png) · [Hinge detail](media/module-review/weapon-kit/review-pass/V05-W37-hinge.png)",
+      "body": "The larger reclaimed door keeps its gridded window and handle. A rear frame and folded lower edge reinforce it around the J15 mount. The 25° opening cleared the W32 shovel and M06 proxy over 79 sampled frames and six additional pose combinations.\n\n[W37 GLB](media/module-review/weapon-kit/review-pass/W37.glb) · [Shield open and shovel low](media/module-review/weapon-kit/review-pass/V05-W37-limit.png) · [Hinge detail](media/module-review/weapon-kit/review-pass/V05-W37-hinge.png)",
       "image": "media/module-review/weapon-kit/review-pass/V05-W37-neutral.png",
       "alt": "Reclaimed car-door shield and W32 shovel axe on opposite sides of the V05 proxy in neutral",
       "status": "review"
@@ -24,7 +24,7 @@
     {
       "id": "weapon-review-v06-w17",
       "title": "V06 Watcher · W17 with six cells",
-      "body": "The lowered 3×2 pod shares its original rear input. Each of the six straight probe paths cleared the U10 portal from neutral to 30° outward across all 55 sampled frames on the M10 proxy.\n\n[W17 six-cell GLB](media/module-review/weapon-kit/review-pass/W17.glb) · [Outward limit](media/module-review/weapon-kit/review-pass/V06-W17-limit.png) · [Six-cell face](media/module-review/weapon-kit/review-pass/V06-W17-face.png)",
+      "body": "The lowered 3×2 pod has a fastened face plate, side covers and a deck-mounted J09 pedestal with a drive casing. All six straight probe paths cleared the U10 portal from neutral to 30° outward across 55 sampled frames on the M10 proxy.\n\n[W17 six-cell GLB](media/module-review/weapon-kit/review-pass/W17.glb) · [Outward limit](media/module-review/weapon-kit/review-pass/V06-W17-limit.png) · [Six-cell face](media/module-review/weapon-kit/review-pass/V06-W17-face.png)",
       "image": "media/module-review/weapon-kit/review-pass/V06-W17-neutral.png",
       "alt": "Six-cell W17 beside the raised U10 sensor portal on the six-legged V06 proxy in neutral",
       "status": "review"
