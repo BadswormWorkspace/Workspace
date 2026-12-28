@@ -3,8 +3,88 @@
   "version": 1,
   "template": "gallery",
   "title": "Module connections and 50 assemblies",
-  "summary": "Reviewed 105 module designs across 21 appearance sheets. Revised concepts for 14 modules and the A00 common coupling are shown below in three tiers. The 50 Normal-tier assemblies explore payload mounting and motion. These are visually reviewed concepts; hidden geometry, retention, full travel, strength and collision behavior still require 3D verification.\n\n**2026-12-27 follow-up:** C01, C04, C09, C46 and C50 now have proposed body ownership, parametric port frames, motion ranges and clearance checks in the **Assembly mechanics** tab. A00 and the proposed ranges await owner evaluation; geometry and physics validation remain open.\n\n**3D follow-up:** C04 and C09 now have editable blockouts in **Carriage bench**, with numeric port frames, conservative rigid-clearance checks and verified neutral GLB exports. The two preview images below are geometric studies; full mechanical validation remains open.",
+  "summary": "Explore six installed weapon loadouts in Blender, then compare the shared fixture and the C01 and C04 rigs. The utility kit, C49 crate transfer and other assembly studies are below.",
   "items": [
+    {
+      "id": "six-weapon-test-kit",
+      "title": "Weapon kit · Six module types",
+      "body": "Top row: W17 missile pod, W05 mortar and W01 projectile repeater. Bottom row: W25 cutting laser, W04 disc launcher and W32 shovel axe. The shovel adds a melee payload with a longer offset from the same mount. All six models passed the shared fixture check and reimported individually.\n\n[Editable Blender kit](media/module-review/weapon-kit/Weapon_Test_Kit.blend) · [Verification](media/module-review/weapon-kit/weapon-kit-verification.json)\n\n- W17 missile pod · [GLB](media/module-review/weapon-kit/W17.glb) · [Preview](media/module-review/weapon-kit/W17.png)\n- W05 mortar · [GLB](media/module-review/weapon-kit/W05.glb) · [Preview](media/module-review/weapon-kit/W05.png)\n- W01 projectile repeater · [GLB](media/module-review/weapon-kit/W01.glb) · [Preview](media/module-review/weapon-kit/W01.png)\n- W25 laser · [GLB](media/module-review/weapon-kit/W25.glb) · [Preview](media/module-review/weapon-kit/W25.png)\n- W04 disc launcher · [GLB](media/module-review/weapon-kit/W04.glb) · [Preview](media/module-review/weapon-kit/W04.png)\n- W32 shovel axe · [GLB](media/module-review/weapon-kit/W32.glb) · [Preview](media/module-review/weapon-kit/W32.png)",
+      "image": "media/module-review/weapon-kit/weapon-kit.png",
+      "alt": "Six weapon props on identical Blender stands: missile pod, mortar, compact repeater, cutting laser, disc launcher and shovel axe",
+      "status": "review"
+    },
+    {
+      "id": "weapon-mount-rig-tests",
+      "title": "Weapon fit · C01 and C04",
+      "body": "W01 passed 12 combined yaw and elevation poses on the C01 mount. W04 passed all 121 sampled timeline frames on the C04 carriage. Open either Blender scene and scrub or play the rig timeline. The installed vehicle trials follow below. Game attacks and balance remain open.\n\n[C01 with W01](media/module-review/weapon-kit/C01-W01-test.blend) · [C01 preview](media/module-review/weapon-kit/C01-W01-test.png) · [C04 with W04](media/module-review/weapon-kit/C04-W04-test.blend)",
+      "image": "media/module-review/weapon-kit/C04-W04-test.png",
+      "alt": "The W04 disc launcher mounted on its C04 sliding carriage in Blender",
+      "status": "review"
+    },
+    {
+      "id": "vehicle-trial-v01-w01",
+      "title": "V01 Scout · W01 on C01",
+      "body": "The editable R03 chassis carries the C01 rig on a proposed roof adapter. The rig and repeater cleared the modeled chassis across frames 1–151 and 12 combined limit poses. At vehicle scale the receiver is compact, though its six face details can resemble a small pod. The source R03 has an armored helm.\n\n[Six editable Blender scenes](media/module-review/weapon-kit/vehicle-trials/Vehicle_Weapon_Trials.blend) · [Verification](media/module-review/weapon-kit/vehicle-trials/vehicle-trial-verification.json) · [Mount at frame 31](media/module-review/weapon-kit/vehicle-trials/V01-W01-mount.png)",
+      "image": "media/module-review/weapon-kit/vehicle-trials/V01-W01.png",
+      "alt": "The compact W01 repeater above the armored helm of the editable four-wheel R03 Scout",
+      "status": "review"
+    },
+    {
+      "id": "vehicle-trial-v03-w04",
+      "title": "V03 Disc Runner · W04 on C04",
+      "body": "The low-wedge T01 proxy carries the C04 rail and its proposed deck outrigger. All 121 frames of the ±0.25 m slide cleared the proxy. The orange-ringed disc stays visible above the tall bracket stack.\n\n[Carriage at +0.25 m](media/module-review/weapon-kit/vehicle-trials/V03-W04-offset.png)",
+      "image": "media/module-review/weapon-kit/vehicle-trials/V03-W04.png",
+      "alt": "Tracked T01 chassis proxy carrying the exposed W04 disc tray on two transverse rails",
+      "status": "review"
+    },
+    {
+      "id": "vehicle-trial-v06-w17",
+      "title": "V06 Watcher · W17 beside the portal",
+      "body": "The catalog model has a 3×3 face. The lower-right panel of the revision 3 board shows six openings in a 3×2 face. On this M10 proxy the nine paths clear the neutral pose. The upright and crossbar block some paths on frames 29–50 when the pod yaws inward.\n\n[Installed 3×3 face](media/module-review/weapon-kit/vehicle-trials/V06-W17-face.png) · [Revision 3 board](media/vehicle-loadouts/v01-v06-normal-r3.png)",
+      "image": "media/module-review/weapon-kit/vehicle-trials/V06-W17.png",
+      "alt": "Six-legged Watcher proxy with a sensor portal and nine-cell W17 mounted to its side at the rear",
+      "status": "review"
+    },
+    {
+      "id": "vehicle-trial-v05-w32",
+      "title": "V05 Breacher · W32 elbow sweep",
+      "body": "The concave scoop and continuous edge read clearly. Across 79 sampled frames on the M06 proxy, the shovel cleared the legs and shield envelope. Its lowest point was 124 mm above the ground datum at frame 55.\n\n[Low pose at frame 55](media/module-review/weapon-kit/vehicle-trials/V05-W32-low.png)",
+      "image": "media/module-review/weapon-kit/vehicle-trials/V05-W32.png",
+      "alt": "Biped Breacher proxy with an orange door-shield envelope and curved W32 snow shovel",
+      "status": "review"
+    },
+    {
+      "id": "vehicle-trial-v04-w05",
+      "title": "V04 Recoil Battery · W05 alternate",
+      "body": "The T05 proxy gives the mortar a broad tracked deck and a fixed pedestal. All four upward axes cleared the proxy at the sampled pose.\n\n[Four-cell close-up](media/module-review/weapon-kit/vehicle-trials/V04-W05-cells.png)",
+      "image": "media/module-review/weapon-kit/vehicle-trials/V04-W05.png",
+      "alt": "W05 mortar with four upward-facing cells on a low pedestal over the tracked T05 proxy",
+      "status": "review"
+    },
+    {
+      "id": "vehicle-trial-v01-w25",
+      "title": "V01 Scout · W25 alternate on C01",
+      "body": "The same R03 body and C01 adapter give the laser a direct comparison with W01. Its rectangular optic is clear in the close-up. The centerline cleared the chassis over 151 frames and 12 combined limit poses.\n\n[Optic and mount close-up](media/module-review/weapon-kit/vehicle-trials/V01-W25-mount.png)",
+      "image": "media/module-review/weapon-kit/vehicle-trials/V01-W25.png",
+      "alt": "W25 cutting laser with a single amber optic on the adjustable R03 roof mount",
+      "status": "review"
+    },
+    {
+      "id": "utility-payload-test-kit",
+      "title": "Utility kit · Test payloads for C01 and C49",
+      "body": "The U29 searchlight and compact U27 range sensor use the same rear input on C01. The U18 crate and open U20 bin provide loose cargo and a receiving station for C49. Each C01 head passed 12 combined pose checks.\n\n[Editable kit](media/module-review/payload-tests/Utility_Test_Kit.blend) · [C01 with searchlight](media/module-review/payload-tests/C01-U29-test.blend) · [C01 with range sensor](media/module-review/payload-tests/C01-U27-test.blend)\n\nIndividual GLBs: [U29](media/module-review/payload-tests/U29.glb), [U27](media/module-review/payload-tests/U27.glb), [U18](media/module-review/payload-tests/U18.glb), [U20](media/module-review/payload-tests/U20.glb).",
+      "image": "media/module-review/payload-tests/utility-kit.png",
+      "alt": "Four test modules in Blender: an open orange salvage bin, a grey parts crate, a two-lens sensor and a round guarded searchlight",
+      "status": "review"
+    },
+    {
+      "id": "c49-pick-and-place-test",
+      "title": "C49 · Pick up and deposit a crate",
+      "body": "Open the scene in Blender and run the timeline. Frame 26 captures the U18 crate, frame 116 seats it inside U20, and frame 123 releases it. The magnet clears the crate at frame 151. The crate travels about 2 m. All 151 frames passed the scripted attachment and sampled surface checks.\n\n[Open the test scene](media/module-review/payload-tests/C49-pick-and-place.blend) · [Released state](media/module-review/payload-tests/C49-release-test.png) · [Verification](media/module-review/payload-tests/kit-verification.json)",
+      "image": "media/module-review/payload-tests/C49-carry-test.png",
+      "alt": "Salvager boom carrying the U18 crate on its magnet between the blue stand and the orange U20 bin",
+      "status": "review"
+    },
     {
       "id": "corrections-scrap",
       "title": "Mount corrections · scrap",
@@ -72,7 +152,7 @@
     {
       "id": "blockout-c04",
       "title": "C04 · Transverse carriage blockout",
-      "body": "J22 → J03 → W04. The complete bracket and launcher move along X from -0.25 to +0.25 m. All 618 rigid sweep comparisons clear a 10 mm required margin; the minimum separating margin is 25 mm. Two coaxial bearing/rail interfaces are checked separately. Explore the Carriage bench tab and download the editable Blender source. Dimensions and A00 remain proposals.",
+      "body": "J22 → J03 → W04. The complete bracket and launcher move along X from -0.25 to +0.25 m. All 618 rigid sweep comparisons clear a 10 mm required margin; the minimum separating margin is 25 mm. Two coaxial bearing/rail interfaces are checked separately. Explore the Carriage bench tab and download the editable Blender source. Dimensions and A00 remain proposals.\n\nV03 Disc Runner uses the same transverse mount and disc launcher. See [Vehicle renders](#/scrap-arena/6).",
       "image": "media/module-review/blockout-c04.png",
       "alt": "C04 geometric study with launcher and bracket on the transverse moving carriage",
       "status": "review"
@@ -80,17 +160,41 @@
     {
       "id": "blockout-c09",
       "title": "C09 · Longitudinal recoil blockout",
-      "body": "J23 → J03 → W09. The complete bracket and weapon move 0.15 m backward along Z. The visible external spring compresses from 0.27 to 0.12 m, with its rear anchor fixed. All 702 rigid sweep comparisons clear a 10 mm required margin; the minimum separating margin is 25 mm. Bearings are checked separately; the deforming spring is outside the rigid sweep. Explore Carriage bench. This is prescribed motion, not a force simulation.",
+      "body": "J23 → J03 → W09. The complete bracket and weapon move 0.15 m backward along Z. The visible external spring compresses from 0.27 to 0.12 m, with its rear anchor fixed. All 702 rigid sweep comparisons clear a 10 mm required margin; the minimum separating margin is 25 mm. Bearings are checked separately; the deforming spring is outside the rigid sweep. Explore Carriage bench. This is prescribed motion, not a force simulation.\n\nV04 Recoil Battery uses the same longitudinal guide and impact cannon. See [Vehicle renders](#/scrap-arena/6).",
       "image": "media/module-review/blockout-c09.png",
       "alt": "Rear view of C09 showing longitudinal rails and the external return spring between fixed guide and moving carriage",
       "status": "review"
     },
     {
       "id": "blockout-c46",
-      "title": "C46 · Trailing-arm suspension blockout",
-      "body": "J25 → U24. The fixed bracket connects the pivot to the upper spring anchor. Arm travel is -15° to +15°; wheel spin is independent of the non-spinning carrier. Source anchors were checked over 121 frames and neutral/extreme GLB poses were verified after reimport. Collision sweeps, forces and retention remain open. Explore Suspension bench for separate controls and editable Blender downloads.",
-      "image": "media/module-review/blockout-c46.png",
-      "alt": "C46 rear view showing the fixed spring-support bracket, orange trailing arm and independent wheel carrier",
+      "title": "C46 · Suspension bracket revision 2",
+      "body": "J25 → U24. The original geometry had three interference pairs around the arm pivot. The revised bracket uses two side bearings and moves its backing plate away from the pin and arm. All 804 checked cross-body mesh pairs remain separated through −15° to +15° and every wheel orientation. The arm clears each bearing support by at least 9.99 mm. Loads, retention and installed clearances remain open. Explore the independent controls, Blender source and before-and-after results in [Suspension bench](#/scrap-arena/5).",
+      "image": "media/module-review/blockout-c46-r2.png",
+      "alt": "C46 revision 2 rear view with two bearing supports around the orange trailing arm and the upper spring bracket",
+      "status": "review"
+    },
+    {
+      "id": "blockout-c50",
+      "title": "C50 · Two-axis camera gimbal",
+      "body": "U10 → J29 → U30. The fixed portal supports the orange yaw frame. The teal cradle carries the camera and tilts on two horizontal pivots. All 1,052 checked cross-body mesh pairs remain separated through yaw ±120° and pitch ±60°. For the modeled 50° × 36° view, the complete yaw range is clear at pitches from −34° to +60°. At +90° yaw and −60° pitch, the gantry enters the lower image area. The actual V06 Watcher body and its adjacent equipment still need an installed clearance check.\n\n[Editable Blender scene](media/module-review/c50/C50.blend) · [Verification receipt](media/module-review/c50/verification.json) · [View through the obstructed lens](media/module-review/c50/C50-optical-obstruction.png)",
+      "image": "media/module-review/c50/C50-assembly.png",
+      "alt": "C50 in Blender showing a blue-grey portal, orange yaw frame, teal pitch cradle and camera",
+      "status": "review"
+    },
+    {
+      "id": "blockout-c01",
+      "title": "C01 · Scout mount",
+      "body": "J08 → J16 → W01. The orange platter rotates the elevation support, and the horizontal pivot carries the separate visual pod. The demo covers yaw from −135° to +135° and elevation from −10° to +60°. Twelve combined check poses showed no intersecting surface pairs. Installed clearance on V01 remains open.\n\n[Editable Blender scene](media/module-review/c01/C01.blend) · [Raised pose](media/module-review/c01/C01-raised.png) · [Verification](media/module-review/c01/C01-verification.json)",
+      "image": "media/module-review/c01/C01-neutral.png",
+      "alt": "C01 model with the rotary platter and elevation pivot below a compact grey and orange pod",
+      "status": "review"
+    },
+    {
+      "id": "blockout-c49",
+      "title": "C49 · Telescopic salvage boom",
+      "body": "J09 → J16 → J21 → U19. The pedestal rotates, the boom tilts, and the inner stage extends up to 420 mm with at least 145 mm of overlap. The magnet face stays level through prescribed counter-rotation at the tip. Twenty-seven combined check poses showed no intersecting surface pairs after the fork and pendant revision. Installed clearance on V02 remains open.\n\n[Editable Blender scene](media/module-review/c49/C49.blend) · [Retracted pose](media/module-review/c49/C49-retracted.png) · [Verification](media/module-review/c49/C49-verification.json)",
+      "image": "media/module-review/c49/C49-extended.png",
+      "alt": "C49 model in its raised and extended position, showing the exposed inner stage and the level lifting magnet",
       "status": "review"
     }
   ]

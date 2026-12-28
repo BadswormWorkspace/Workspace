@@ -1,11 +1,15 @@
-import importlib.util,json,math,shutil,tempfile
+import importlib.util,json,math,shutil,sys,tempfile
 from pathlib import Path
 import bpy
 from mathutils import Vector
 HERE=Path(__file__).resolve().parent
+revision=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'r1'
+if revision not in ('r1','r2'):
+    raise ValueError(f'Unsupported C46 revision: {revision}')
+models=HERE/'models' if revision=='r1' else HERE/'models/r2'
 spec=importlib.util.spec_from_file_location('verification',HERE.parent/'carriage-blockouts/verify_blockouts.py')
 v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v)
-bpy.ops.wm.open_mainfile(filepath=str(HERE/'models/C46.blend'))
+bpy.ops.wm.open_mainfile(filepath=str(models/'C46.blend'))
 scene=bpy.context.scene
 for frame in range(1,122):
     scene.frame_set(frame);arm=bpy.data.objects['J25_arm'];q=arm.rotation_euler.x
@@ -22,7 +26,7 @@ for frame in range(1,122):
 source={}
 for frame in [1,31,91]:scene.frame_set(frame);source[frame]=v.geometry()
 with tempfile.TemporaryDirectory() as temp:
-    file=Path(temp)/'C46.glb';shutil.copy2(HERE/'models/C46.glb',file)
+    file=Path(temp)/'C46.glb';shutil.copy2(models/'C46.glb',file)
     bpy.ops.wm.read_factory_settings(use_empty=True);bpy.ops.import_scene.gltf(filepath=str(file))
     errors=[]
     for frame,angle,spin in [(1,0,0),(31,15,90),(91,-15,270)]:
@@ -34,4 +38,7 @@ with tempfile.TemporaryDirectory() as temp:
         keys['SinTravel'].slider_min=-1;keys['SinTravel'].value=math.sin(q);keys['CosTravel'].slider_max=4;keys['CosTravel'].value=100*(1-math.cos(q))
         bpy.context.view_layer.update();errors.append(v.error_between(source[frame],v.geometry()))
 result={'result':'pass','source_frames':121,'copied_GLB_poses':3,'max_vertex_error_m':max(errors),'tolerance_m':1e-5,'spring_anchors':'fixed upper and exact rotating lower at all evaluated frames','wheel':'independent rotation; carrier local transform unchanged','collision_validation':'not performed','physics':'not simulated'}
-(HERE/'verification.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))
+receipt=HERE/'verification.json' if revision=='r1' else models/'verification.json'
+if revision=='r2':
+    result['collision_validation']='evaluated separately in the R2 cross-body clearance receipt'
+receipt.write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result))

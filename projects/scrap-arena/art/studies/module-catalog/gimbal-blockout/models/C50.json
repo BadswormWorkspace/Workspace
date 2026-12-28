@@ -1,0 +1,225 @@
+{
+  "id": "C50",
+  "frame": "+X right, +Y up, -Z forward, meters",
+  "yaw_center": [
+    0,
+    1.13,
+    0
+  ],
+  "pitch_center_yaw_local": [
+    0,
+    0.52,
+    0
+  ],
+  "optical_origin_pitch_local": [
+    0,
+    0,
+    -0.345
+  ],
+  "optical_forward_pitch_local": [
+    0,
+    0,
+    -1
+  ],
+  "fov_deg_horizontal_vertical": [
+    50,
+    36
+  ],
+  "limits_deg": {
+    "yaw": [
+      -120,
+      120
+    ],
+    "pitch": [
+      -60,
+      60
+    ]
+  },
+  "ports": [
+    {
+      "id": "deck_left",
+      "owner": "C50_fixed",
+      "position": [
+        -0.5600000023841858,
+        0.23000000417232513,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "gantry_left",
+      "owner": "C50_fixed",
+      "position": [
+        -0.5600000023841858,
+        0.27000001072883606,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "deck_right",
+      "owner": "C50_fixed",
+      "position": [
+        0.5600000023841858,
+        0.23000000417232513,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "gantry_right",
+      "owner": "C50_fixed",
+      "position": [
+        0.5600000023841858,
+        0.27000001072883606,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "gantry_top",
+      "owner": "C50_fixed",
+      "position": [
+        0.0,
+        0.9200000166893005,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "gimbal_base",
+      "owner": "C50_fixed",
+      "position": [
+        0.0,
+        0.9599999785423279,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    }
+  ],
+  "couplings": [
+    {
+      "id": "coupler_left",
+      "host": "deck_left",
+      "guest": "gantry_left",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "coupler_right",
+      "host": "deck_right",
+      "guest": "gantry_right",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "coupler_head",
+      "host": "gantry_top",
+      "guest": "gimbal_base",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    }
+  ],
+  "demo_frames_yaw_pitch": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      31,
+      -95,
+      -42
+    ],
+    [
+      61,
+      -120,
+      60
+    ],
+    [
+      91,
+      120,
+      60
+    ],
+    [
+      121,
+      95,
+      -42
+    ],
+    [
+      151,
+      0,
+      0
+    ]
+  ],
+  "status": "experimental kinematic blockout"
+}

@@ -1,0 +1,50 @@
+[
+  {
+    "id": "V01",
+    "name": "R03 Scout",
+    "chassis": "R03",
+    "modules": "J08 → J16 → W01; U04 side skirts",
+    "tier": "Normal",
+    "status": "visual-exploration"
+  },
+  {
+    "id": "V02",
+    "name": "R07 Salvager",
+    "chassis": "R07",
+    "modules": "J09 → J16 → J21 → U19; U20 scrap bin",
+    "tier": "Normal",
+    "status": "visual-exploration"
+  },
+  {
+    "id": "V03",
+    "name": "T01 Disc Runner",
+    "chassis": "T01",
+    "modules": "J22 → J03 → W04; U01 armor",
+    "tier": "Normal",
+    "status": "visual-exploration"
+  },
+  {
+    "id": "V04",
+    "name": "T05 Recoil Battery",
+    "chassis": "T05",
+    "modules": "J23 → J03 → W09; U16 radiator",
+    "tier": "Normal",
+    "status": "visual-exploration"
+  },
+  {
+    "id": "V05",
+    "name": "M06 Breacher",
+    "chassis": "M06",
+    "modules": "J16 → W32 shovel axe; J15 → W37 door shield",
+    "tier": "Normal",
+    "status": "visual-exploration"
+  },
+  {
+    "id": "V06",
+    "name": "M10 Watcher",
+    "chassis": "M10",
+    "modules": "U10 → J29 → U30; J09 → W17 rocket pod",
+    "tier": "Normal",
+    "status": "visual-exploration"
+  }
+]

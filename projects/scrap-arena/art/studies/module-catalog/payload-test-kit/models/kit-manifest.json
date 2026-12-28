@@ -1,0 +1,75 @@
+{
+  "frame": "+X right, +Y up, -Z forward, meters",
+  "modules": {
+    "U29": {
+      "collection": "U29_Searchlight",
+      "neutral_glb": "U29.glb",
+      "inputs": [
+        {
+          "id": "U29_rear_input",
+          "owner": "U29_Searchlight",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "bore_m": 0.104,
+          "depth_m": 0.08
+        }
+      ]
+    },
+    "U27": {
+      "collection": "U27_Range_Sensor",
+      "neutral_glb": "U27.glb",
+      "inputs": [
+        {
+          "id": "U27_rear_input",
+          "owner": "U27_Range_Sensor",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "normal": [
+            0.0,
+            0.0,
+            1.0
+          ],
+          "up": [
+            0.0,
+            1.0,
+            0.0
+          ],
+          "bore_m": 0.104,
+          "depth_m": 0.08
+        }
+      ]
+    },
+    "U18": {
+      "collection": "U18_Salvage_Crate",
+      "neutral_glb": "U18.glb",
+      "inputs": []
+    },
+    "U20": {
+      "collection": "U20_Salvage_Bin",
+      "neutral_glb": "U20.glb",
+      "inputs": []
+    }
+  },
+  "notes": {
+    "U29": "rear-mounted searchlight variant",
+    "U27": "compact range mast with rear input",
+    "U18": "loose test cargo with centered steel pickup pad",
+    "U20": "open bin with editable walls and floor"
+  }
+}

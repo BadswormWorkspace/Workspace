@@ -1,5 +1,7 @@
 # C46 suspension blockout
 
+The [revision 2 clearance review](suspension-clearance-review.md) records three original pivot interferences and the revised bracket that resolves them. The Suspension bench now displays revision 2. The notes below record the original kinematic study.
+
 Experimental design study, 2026-12-27. The fixed bracket now provides a continuous
 structural path from the trailing-arm pivot to the upper spring anchor. The wheel
 carrier follows the arm; the tire and rim rotate independently on the carrier.
@@ -47,9 +49,10 @@ concept sheets and game implementation remain unchanged.
 ## Rebuild
 
 Run the local Blender executable with `--background --factory-startup --python`
-and `build_suspension.py`, then `verify_suspension.py`. From the repository root,
-run `node projects/scrap-arena/art/studies/module-catalog/suspension-blockout/publish.mjs`.
-The publisher requires a passing verification receipt and bundles local assets.
+and `build_suspension.py`, then `verify_suspension.py`. For revision 2, pass
+`-- r2` to both scripts and run `check_clearance.py -- r2` with Blender. From the
+repository root, run `node projects/scrap-arena/art/studies/module-catalog/suspension-blockout/publish.mjs`
+to bundle the revised bench. Publishing checks both R2 receipts.
 
 C01 and C50 remain at the parametric-contract stage. Coordinate with the
 **New game idea** chat before integrating any of these studies into game code.

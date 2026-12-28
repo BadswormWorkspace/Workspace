@@ -1,0 +1,253 @@
+{
+  "name": "Telescopic salvage reach",
+  "chain": [
+    "J09",
+    "J16",
+    "J21",
+    "U19"
+  ],
+  "host_loadout": "V02",
+  "yaw_body": "J09_yaw",
+  "pitch_body": "J16_pitch",
+  "slide_body": "J21_extension",
+  "payload": "U19_magnet",
+  "yaw_center_m": [
+    0,
+    0.5,
+    0
+  ],
+  "pitch_center_yaw_local_m": [
+    0,
+    0.447,
+    0
+  ],
+  "magnet_pivot_slide_local_m": [
+    0,
+    0,
+    -1.146
+  ],
+  "guide": {
+    "axial_interval_m": [
+      0.345,
+      0.945
+    ],
+    "slider_interval_retracted_m": [
+      0.38,
+      1.022
+    ],
+    "clear_opening_m": 0.128,
+    "stage_width_m": 0.098
+  },
+  "limits": {
+    "Yaw degrees": [
+      -110,
+      110
+    ],
+    "Pitch degrees": [
+      0,
+      55
+    ],
+    "Extension m": [
+      0,
+      0.42
+    ]
+  },
+  "poses": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      31,
+      -75,
+      22,
+      0.2
+    ],
+    [
+      61,
+      42,
+      35,
+      0.42
+    ],
+    [
+      91,
+      100,
+      55,
+      0.42
+    ],
+    [
+      121,
+      58,
+      8,
+      0.16
+    ],
+    [
+      151,
+      0,
+      0,
+      0
+    ]
+  ],
+  "preview": {
+    "Retracted": 1,
+    "Extended": 61
+  },
+  "id": "C49",
+  "frame": "+X right, +Y up, -Z forward, meters",
+  "ports": [
+    {
+      "id": "fixture_to_J09_out",
+      "owner": "C49_fixture",
+      "position": [
+        0.0,
+        0.1899999976158142,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "fixture_to_J09_in",
+      "owner": "J09_fixed",
+      "position": [
+        0.0,
+        0.22999998927116394,
+        0.0
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "yaw_to_elbow_out",
+      "owner": "J09_yaw",
+      "position": [
+        0.0,
+        0.12600000202655792,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "yaw_to_elbow_in",
+      "owner": "J16_fixed",
+      "position": [
+        0.0,
+        0.16600000858306885,
+        0.0
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "elbow_to_guide_out",
+      "owner": "J16_pitch",
+      "position": [
+        0.0,
+        0.0,
+        -0.22599999606609344
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "elbow_to_guide_in",
+      "owner": "J21_guide",
+      "position": [
+        0.0,
+        0.0,
+        -0.26600000262260437
+      ],
+      "normal": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    }
+  ],
+  "couplings": [
+    {
+      "id": "fixture_to_J09",
+      "host": "fixture_to_J09_out",
+      "guest": "fixture_to_J09_in",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "yaw_to_elbow",
+      "host": "yaw_to_elbow_out",
+      "guest": "yaw_to_elbow_in",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "elbow_to_guide",
+      "host": "elbow_to_guide_out",
+      "guest": "elbow_to_guide_in",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    }
+  ]
+}

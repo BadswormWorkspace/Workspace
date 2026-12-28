@@ -143,7 +143,7 @@
     ],
     "duration_s": 4
   },
-  "collision_status": "not validated; no swept-clearance claim",
+  "collision_status": "See the separate C46 R2 cross-body clearance receipt.",
   "omitted": [
     "loads",
     "spring forces",
@@ -152,5 +152,6 @@
     "tire deformation",
     "ground contact simulation",
     "game integration"
-  ]
+  ],
+  "revision": "r2"
 }

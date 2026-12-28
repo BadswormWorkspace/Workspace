@@ -1,5 +1,7 @@
 # Scrap Arena module catalog
 
+The [six-weapon Blender kit](weapon-test-kit.md) turns W17, W05, W01, W25, W04 and W32 into reusable visual modules and includes mount tests for the Scout support and disc carriage.
+
 The [mechanical review](module-mechanical-review.md) supplies revised mounting concepts for 14 modules and the A00 coupling. Its correction sheets supersede those cells in the original appearance sheets below. See also the [50 assembly candidates](module-combinations.md).
 
 Concepts for the shared 0.5 m mounting grid. The square keyed interface locates a part. A fixed or moving joint defines how it behaves. IDs follow the planned reading order from left to right and top to bottom. Game balance values are open.

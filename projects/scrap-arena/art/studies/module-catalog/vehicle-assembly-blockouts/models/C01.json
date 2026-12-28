@@ -1,0 +1,224 @@
+{
+  "name": "Rivet turret mount",
+  "chain": [
+    "J08",
+    "J16",
+    "W01"
+  ],
+  "host_loadout": "V01",
+  "yaw_body": "J08_yaw",
+  "pitch_body": "J16_pitch",
+  "payload": "W01_visual_pod",
+  "yaw_center_m": [
+    0,
+    0.384,
+    0
+  ],
+  "pitch_center_yaw_local_m": [
+    0,
+    0.452,
+    0
+  ],
+  "limits": {
+    "Yaw degrees": [
+      -135,
+      135
+    ],
+    "Pitch degrees": [
+      -10,
+      60
+    ]
+  },
+  "poses": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      31,
+      -95,
+      -10
+    ],
+    [
+      61,
+      -135,
+      60
+    ],
+    [
+      91,
+      135,
+      60
+    ],
+    [
+      121,
+      50,
+      12
+    ],
+    [
+      151,
+      0,
+      0
+    ]
+  ],
+  "preview": {
+    "Neutral": 1,
+    "Raised": 61
+  },
+  "id": "C01",
+  "frame": "+X right, +Y up, -Z forward, meters",
+  "ports": [
+    {
+      "id": "fixture_to_J08_out",
+      "owner": "C01_fixture",
+      "position": [
+        0.0,
+        0.1899999976158142,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "fixture_to_J08_in",
+      "owner": "J08_fixed",
+      "position": [
+        0.0,
+        0.22999998927116394,
+        0.0
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "yaw_to_elbow_out",
+      "owner": "J08_yaw",
+      "position": [
+        0.0,
+        0.12600000202655792,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "yaw_to_elbow_in",
+      "owner": "J16_fixed",
+      "position": [
+        0.0,
+        0.16600000858306885,
+        0.0
+      ],
+      "normal": [
+        -0.0,
+        -1.0,
+        -0.0
+      ],
+      "up": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "elbow_to_W01_out",
+      "owner": "J16_pitch",
+      "position": [
+        0.0,
+        0.0,
+        -0.2619999945163727
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "elbow_to_W01_in",
+      "owner": "W01_visual_pod",
+      "position": [
+        0.0,
+        0.0,
+        -0.3019999861717224
+      ],
+      "normal": [
+        -0.0,
+        -0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    }
+  ],
+  "couplings": [
+    {
+      "id": "fixture_to_J08",
+      "host": "fixture_to_J08_out",
+      "guest": "fixture_to_J08_in",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "yaw_to_elbow",
+      "host": "yaw_to_elbow_out",
+      "guest": "yaw_to_elbow_in",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "elbow_to_W01",
+      "host": "elbow_to_W01_out",
+      "guest": "elbow_to_W01_in",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    }
+  ]
+}

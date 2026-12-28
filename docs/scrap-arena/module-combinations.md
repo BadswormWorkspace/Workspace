@@ -94,3 +94,5 @@ These are visual assembly studies. Read the [mechanical review](module-mechanica
 The [representative assembly contracts](representative-assembly-contracts.md) cover C01, C04, C09, C46 and C50. Their port frames and motion ranges are review proposals, not measured properties. C09's selected rail appears transverse to the weapon in this view: the next model must explicitly implement longitudinal recoil. C46 also needs a continuous fixed support between the arm pivot and upper spring anchor.
 
 C09 hides the recoil return mechanism. The extending assemblies C11, C36, C41, C44 and C49 simplify guide overlap and the distinction between carriage and telescopic stages. C47 uses a reversed elbow installation. C48 changes the foot to two contact pads. These details require explicit geometry in the 3D pass; the illustrations do not establish complete kinematics.
+
+The [C01 and C49 Blender blockouts](vehicle-assembly-blockouts.md) show the Scout mount and the Salvager boom. C49 models the guide and inner stage separately and retains 145 mm of overlap at full extension.

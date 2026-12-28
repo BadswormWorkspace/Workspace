@@ -1,0 +1,29 @@
+{
+  "id": "C49",
+  "result": "pass",
+  "source_sha256": "c946bb595ea28c427e899c0d68317be7cf81f2c8c6dab7d39443c3adea552272",
+  "glb_sha256": "82b87838898c03ccd73337cf2e6456b556ea5c88262488e3e27b13d10ffa7df2",
+  "timeline_frames": 151,
+  "combined_sample_poses": 27,
+  "cross_body_mesh_pairs": 2249,
+  "sampled_intersections": [],
+  "minimum_sampled_height_above_fixture_m": 0.22100003063678741,
+  "modeled_radial_gaps_m": {
+    "pitch_pin/pitch_bearing_left": 0.008759236333609845,
+    "pitch_pin/pitch_bearing_right": 0.008759236333609845,
+    "pendant_pin/tip_hanger_ear_left": 0.004850726526838104,
+    "pendant_pin/tip_hanger_ear_right": 0.004850726526838104,
+    "pedestal_rotor/pedestal_bearing": 0.012847983549940843
+  },
+  "guide": {
+    "stroke_m": 0.42,
+    "minimum_overlap_m": 0.1449999999999999,
+    "nominal_gap_per_side_m": 0.015,
+    "pendant": "Downward face held by prescribed inverse elevation"
+  },
+  "max_pose_error": 2.980232238769531e-07,
+  "max_timeline_pose_error": 4.732615891510288e-05,
+  "max_mating_error": 1.1060411363321187e-07,
+  "max_neutral_glb_error_m": 0.0,
+  "scope": "sampled surface intersections and kinematic transforms; no continuous collision, dynamics, retention or installed vehicle check"
+}

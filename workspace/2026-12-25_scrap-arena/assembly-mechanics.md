@@ -9,7 +9,7 @@ results remain unset. A00 remains a proposal awaiting the owner's evaluation.
 
 Follow-up: [C04 and C09 blockouts](carriage-bench/index.html) now instantiate
 two of these contracts with proposed dimensions, isolated rigid-clearance
-checks and verified exports. C01, C46 and C50 remain parametric requirements.
+checks and verified exports. The C46 [suspension blockout](suspension-bench/index.html) verifies spring anchors and independent wheel rotation. The C01, C49 and C50 Blender blockouts are available in [Module review](#/scrap-arena/2).
 
 ## References inspected
 
@@ -248,11 +248,14 @@ overconstrain it; accepting that linkage requires a separate motion definition.
 - Deferred visual issues: telescopic distinctions in C11/C36/C41/C44/C49,
   reversed elbow ownership in C47 and the two-pad foot in C48.
 
-The isolated editable blockouts for C04 and C09 are now available in the
-Carriage bench tab; see the linked follow-up for their narrow verification
-scope. Next build C46, followed by C01 and C50. Preserve existing IDs and art
-as references. Coordinate with the **New game idea** chat before integrating
-anything into game code. No game files were changed for this review.
+C04 and C09 are available in Carriage bench. C46 revision 2 clears all 804
+checked cross-body pairs across −15° to +15° of arm travel and a full wheel turn.
+See [Suspension bench](#/scrap-arena/5) for the revised blockout and both clearance
+receipts. Forces, retention and installed clearances remain open. The C50 blockout
+clears the combined mechanical travel and has a verified local optical range of
+−34° to +60° pitch at all tested yaw angles. The C01 and C49 blockouts passed
+sampled surface and joint checks. Coordinate with the **New game idea** chat
+before game integration.
 
 ## Initial document delivery verification
 
@@ -270,4 +273,4 @@ preview, 100% mode, an actual PNG download and closing the preview passed.
 No browser console errors were observed. These are presentation checks only;
 no 3D collision, load, suspension or recoil simulation was run.
 
-C46 follow-up: [suspension blockout review](suspension-bench/index.html) now records the editable geometry, independent rotations and anchor verification. C01 and C50 remain parametric.
+C46 follow-up: [suspension blockout review](suspension-bench/index.html) records the editable geometry, independent rotations and anchor verification.
