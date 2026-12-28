@@ -1006,13 +1006,26 @@ behaviour is visible in the game, and the owner accepts it after playing.
   - the district next to the reference render, with the differences named.
 
   Add short clips for motion.
-- [ ] **Step 4: The owner plays it** and answers whether the game has its
+- [x] **Step 4: The owner plays it** and answers whether the game has its
   look, judged in the game rather than in the render, and whether destroying
   things is fun.
-- [ ] **Step 5: Close out.** Write `evidence/m2-stage-7.md`, update this plan,
+- [x] **Step 5: Close out.** Write `evidence/m2-stage-7.md`, update this plan,
   `overview.md` and the README decision log, and commit.
 
-**Result:** _pending._
+**Result:** done on 2026-12-28; the owner accepts M2 part 1. Steps 1 to 3 ran
+on 2026-12-27, all suites passing and every bench's p95 under 16.7 ms. The
+owner ruled the guns too fragile: their cubes went to `cube_health` 60. The
+review's first case was fixed in two rounds (`4da477e`, `e4e62b4`): a falling
+piece that comes to rest on a robot is held there, not frozen, so it never
+hangs in the air or pins the robot. The owner could not test with three siege
+tanks firing, so `-- --hold-fire` now keeps every enemy of the waves from
+attacking (`test_m2_stage7_hold_fire`). Playing with it, the owner judged
+the look good in the game and the destruction good, with one finding: some
+buildings and materials do not break easily with the current guns.
+Explosions, not yet in the game, come with the chains plan
+(`docs/scrap-arena/chains-plan.md`), whose play test judges that again.
+Nothing was retuned. The detailed items left for the owner stay as built,
+open. Evidence: `projects/scrap-arena/evidence/m2-stage-7.md`.
 
 ## Dependencies
 

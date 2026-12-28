@@ -856,9 +856,13 @@ owner's example chain exists and replays, and the largest setup is measured.
 ### Task 8: The owner's play test
 
 - [ ] **Step 1:** Build is the commit of Task 7. The owner plays the district
-  and answers the design's human check: is setting off chains fun? Record
-  their words and every number they change, including the first values of
-  Tasks 2 and 6.
+  and answers the design's human check: is setting off chains fun? Ask too
+  whether buildings now break easily enough: at M2 part 1's close the owner
+  found that some do not with the guns alone, before explosions existed
+  (`projects/scrap-arena/evidence/m2-stage-7.md`, "The owner's answer").
+  `-- --hold-fire` keeps the enemies from firing while the owner tries
+  chains. Record their words and every number they change, including the
+  first values of Tasks 2 and 6.
 - [ ] **Step 2:** Apply the changes the owner asks for that are numbers in
   data. Anything else goes back through the design. Run the whole suite.
 - [ ] **Step 3:** Record in `projects/scrap-arena/README.md`'s decision log

@@ -181,10 +181,15 @@ The robot is never edited during arena combat. The stages and checks are in the
 
 ## Next step
 
-M2, the look. Part 1 is designed and approved (`m2-design.md`): a detailed
-four-wheeled vehicle driven like a car, in an industrial district where
-destruction is visible. Its plan with stages and checks comes next. Open from
-M1: the difficulty, which the owner found hard but too early to judge with
+M2, the look. Part 1 is done: the owner played it on 2026-12-28 and accepted
+it, a detailed four-wheeled vehicle driven like a car in an industrial
+district where destruction is visible (`m2-plan.md`, Task 7). The owner's
+one finding is that some buildings and materials do not break easily with
+the current guns. Next come chain reactions, part 1
+(`docs/scrap-arena/chains-plan.md`): explosives, fire and pieces that set
+each other off. Its play test asks again whether buildings break easily
+enough. To play without the enemies firing, start the game with
+`-- --hold-fire`. Open from M1: the difficulty, which the owner found hard but too early to judge with
 graybox models; the agent's numbers, which the owner has not reviewed
 (enemies, one attacker at a time, the silent dummy, salvage, upgrades, bonus
 rules, the Warlord, the end screen); and the known limits recorded for each

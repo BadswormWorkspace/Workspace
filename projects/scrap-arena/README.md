@@ -545,3 +545,18 @@ re-verified.
   by surface, scrap becoming metal, one multiplier per player, and the repair
   rules.
 - Design: `docs/scrap-arena/chains-and-materials-design.md`.
+
+**2026-12-28, M2 part 1 accepted (owner)**
+
+- The owner played the district. The look is accepted as seen in the
+  game. Destruction is accepted with one finding: some buildings
+  and materials do not break easily with the current guns. Explosions were
+  not tried: the game has none until the chains.
+- The owner could not test with three tanks firing at once. For play tests,
+  `-- --hold-fire` brings the waves with every enemy holding its fire.
+- During the play test the owner ruled the guns too fragile. A gun cube now
+  holds 60, more than a siege tank's shell.
+- Nothing else was retuned. The detailed items left for the owner (handling,
+  haze and wear, effects and shake, ramming, the wave and the leader) stand
+  as built, open. Whether buildings break easily enough is asked again in
+  the chains plan's play test. Evidence: `evidence/m2-stage-7.md`.

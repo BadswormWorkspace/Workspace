@@ -517,8 +517,9 @@ the rubble, and the 0.39 m of the fragment inside it is hidden in the slab.
 
 ## Owner's play test
 
-*Pending.* Step 4 of the plan: the owner plays the district and answers two
-questions.
+**Done on 2026-12-28; the owner accepts part 1.** The result is under "The
+owner's answer" below. Step 4 of the plan: the owner plays the district and
+answers two questions.
 
 1. **Does the game have its look,** judged in the game rather than in the
    render?
@@ -562,6 +563,68 @@ The earlier stages left these for the owner to look at in the same session
   settled when the tank under it dies, and pins a tank under it in place;
   some fragments come to rest partly inside other pieces, hidden there in
   the views taken.
+
+### The owner's answer
+
+Date: 2026-12-28. The owner played the district of `0979630`, the branch
+with the gun cubes at 60 and both rounds of the fix for falling pieces (both
+below). Under `projects/scrap-arena/game` it differs from `e4e62b4`, the
+fix's last round, only in the R03 models in `data/models/r03`, which no
+script, scene or resource loads (`git diff --name-only e4e62b4 0979630 --
+projects/scrap-arena/game` lists nothing else).
+
+The first try was cut short, in the owner's words "NON riesco a fare delle
+prove con 3 che mi sparano" (I can't test anything with three of them
+shooting at me). The owner summed up in plain words, "siamo sulla strada
+giusta" (we are on the right track). The owner then chose an option that
+keeps the enemies from firing, and played on with it (`-- --hold-fire`,
+under "Tool: enemies that hold their fire" at the end of this file). Then
+the owner answered both questions at once:
+
+> "abbiamo nella prova edifici e materiali che con le armi attuali non si
+> distruggono facilmente, non ho provato le esplosioni. al netto di questo,
+> va bene."
+
+That is: in the test some buildings and materials do not break easily with
+the current weapons, the owner did not try explosions, and apart from that it
+is good. Read against the two questions:
+
+1. **The look: accepted**, judged in the game. The owner named no fault in
+   it.
+2. **Destruction: accepted, with one finding.** Some buildings and materials
+   take too long to break with the current weapons. The owner did not say
+   which. For scale, a piece's health is its type's
+   `health_per_cubic_metre` times its volume (`BuildingPiece`), a shot takes
+   its whole damage off the piece it hits, and the vehicle gun deals 10 a
+   shot, five shots a second (`fire_interval` 0.2). The figures below are
+   computed from the data, not measured in play. The time assumes every shot
+   lands on the one piece.
+
+   | Piece | Health per m³ | Size, m | Health | Vehicle gun shots | Seconds of fire |
+   |---|---|---|---|---|---|
+   | window wall, brick wall | 10 | 4 x 4.5 x 0.5 | 90 | 9 | 1.8 |
+   | barrier | 60 | 0.5 x 1 x 3 | 90 | 9 | 1.8 |
+   | light pole | 40 | 0.5 x 9 x 0.5 | 90 | 9 | 1.8 |
+   | concrete wall | 12 | 4 x 4.5 x 0.5 | 108 | 11 | 2.2 |
+   | steel column | 120 | 0.5 x 4.5 x 0.5 | 135 | 14 | 2.8 |
+   | catwalk leg | 20 | 0.5 x 4.5 x 3 | 135 | 14 | 2.8 |
+   | concrete pillar | 40 | 1 x 4.5 x 1 | 180 | 18 | 3.6 |
+   | water tower leg | 15 | 1 x 12 x 1 | 180 | 18 | 3.6 |
+   | container | 3 | 2.5 x 2.5 x 12 | 225 | 23 | 4.6 |
+   | storage tank | 1 | 6 x 8 x 6 | 288 | 29 | 5.8 |
+   | floor slab | 7 | 10 x 0.5 x 10 | 350 | 35 | 7.0 |
+   | water tower tank | 1.5 | 7 x 5 x 7 | 367.5 | 37 | 7.4 |
+
+   A building comes down only once the pieces holding it up are broken
+   (`SupportGraph`), so felling one costs the sum over those pieces.
+   Nothing was changed for this: the owner accepted part 1 as it is.
+3. **Explosions: not tried.** The game has none yet. They come with chain
+   reactions, part 1 (`docs/scrap-arena/chains-plan.md`), whose storage tank
+   blast deals 160 near it. Whether buildings break easily enough is
+   judged again in that plan's play test, with explosions in the game.
+
+The owner commented on none of the detailed items listed above, from the
+handling numbers to the collapses. They stay as built and remain open.
 
 ## Owner ruling: gun cube health 60
 
@@ -1583,3 +1646,100 @@ Still open:
   read 2.20 to 4.25 s across this round's runs of both codes, and the held
   cost probe's deck rode the tank the whole drive in two of five pairs.
 - **The probes are scratch code**, outside the repository.
+
+## Tool: enemies that hold their fire
+
+Date: 2026-12-28. Source revision: `17296f0`, on top of `0979630`. The
+owner could not test anything with three siege tanks firing (see "The
+owner's answer" above), and chose an option that keeps the enemies from
+attacking. It changes `scripts/arena.gd` and `scripts/dev_run_options.gd` and
+adds `tests/test_m2_stage7_hold_fire.gd`. No data file and no other test
+changes.
+
+**The option.** Start the game with `-- --hold-fire`:
+
+```text
+> Godot_v4.8-stable_win64.exe --path . --resolution 1600x900 -- --hold-fire
+```
+
+The waves come as in normal play. Every enemy appears, drives and turns
+towards the player, and never telegraphs or fires. The mouse is captured
+as usual, R and Enter work as usual, and the option holds across a restart
+and every later wave. `DevRunOptions.hold_fire()` reads it from the
+arguments after `--`. It is not one of the modes of
+`DevRunOptions.from_command_line()`, so normal play is otherwise unchanged.
+`Arena._spawn_enemy` sets each new enemy's `attacks_enabled` from it, or
+from `Arena.enemies_hold_fire`, which a check sets. With attacks off,
+`EnemyRobot` keeps moving but stays in `Phase.WAITING`, as in the staged
+captures that use it.
+
+**The new suite.** `test_m2_stage7_hold_fire.gd` was written before the
+code, and failed to parse while `hold_fire()` and `enemies_hold_fire` did not
+exist. It checks:
+
+1. The option is read alone or among other arguments, and is off without it.
+2. With hold fire, a district with the vehicle brings wave 1's three siege
+   tanks, each with its attacks off. In 600 physics frames (10 s) no enemy
+   telegraphs or fires.
+3. Without it, the same district's tanks attack in the same time.
+
+```text
+PASS  --hold-fire is read from the arguments after --, alone or with others, and is off without it
+PASS  with hold fire, the district's wave appears (3 enemies) and each one has its attacks off
+PASS  and in 10 s none telegraphs or fires (0 frames with an enemy attacking, 0 attacks made)
+PASS  without hold fire, the same district's enemies attack in the same time (371 frames with an enemy attacking, 5 attacks made)
+m2 stage 7 hold fire: PASS
+```
+
+A deliberate break was caught. With the line in `_spawn_enemy` replaced by
+`pass`, checks 2 and 3 failed (`370 frames with an enemy attacking, 5
+attacks made`) and the suite exited 1. The line was then restored.
+
+**Every suite**, after the change, one process at a time:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t; done
+```
+
+| Suite | Exit | Final line of the log | PASS lines | FAIL lines | ERROR lines | WARNING lines |
+|---|---|---|---|---|---|---|
+| `check_physics_engine` | 0 | `physics_engine setting: Jolt Physics`, then the known warning | - | - | 0 | 1 |
+| `test_debug_hangar_controls` | 0 | `debug hangar controls: PASS` | 15 | 0 | 0 | 0 |
+| `test_debug_hangar_editor` | 0 | `debug hangar editor: PASS` | 63 | 0 | 0 | 0 |
+| `test_debug_hangar_loop` | 0 | `debug hangar loop: PASS` | 30 | 0 | 0 | 0 |
+| `test_debug_hangar_rules` | 0 | `debug hangar rules: PASS` | 16 | 0 | 2 | 0 |
+| `test_debug_hangar_scene` | 0 | `debug hangar scene: PASS` | 32 | 0 | 0 | 2 |
+| `test_debug_hangar_stats` | 0 | `debug hangar stats: PASS` | 65 | 0 | 0 | 0 |
+| `test_m2_stage1` | 0 | `m2 stage 1: PASS` | 22 | 0 | 0 | 0 |
+| `test_m2_stage2` | 0 | `m2 stage 2: PASS` | 24 | 0 | 0 | 0 |
+| `test_m2_stage3` | 0 | `m2 stage 3: PASS` | 19 | 0 | 0 | 0 |
+| `test_m2_stage3b` | 0 | `m2 stage 3b: PASS` | 20 | 0 | 0 | 0 |
+| `test_m2_stage3c` | 0 | `m2 stage 3c: PASS` | 34 | 0 | 0 | 0 |
+| `test_m2_stage4` | 0 | `m2 stage 4: PASS` | 28 | 0 | 0 | 0 |
+| `test_m2_stage4b` | 0 | `m2 stage 4b: PASS` | 19 | 0 | 0 | 0 |
+| `test_m2_stage5` | 0 | `m2 stage 5: PASS` | 18 | 0 | 0 | 0 |
+| `test_m2_stage6` | 0 | `m2 stage 6: PASS` | 19 | 0 | 0 | 0 |
+| `test_m2_stage7_hold_fire` | 0 | `m2 stage 7 hold fire: PASS` | 4 | 0 | 0 | 0 |
+| `test_m2_stage7_support` | 0 | `m2 stage 7 support: PASS` | 8 | 0 | 0 | 0 |
+| `test_mount_bench` | 0 | `mount bench: PASS` | 16 | 0 | 0 | 0 |
+| `test_stage1` | 0 | `stage 1: PASS` | 10 | 0 | 0 | 0 |
+| `test_stage2` | 0 | `stage 2: PASS` | 26 | 0 | 0 | 0 |
+| `test_stage2b` | 0 | `stage 2b: PASS` | 16 | 0 | 0 | 0 |
+| `test_stage2c` | 0 | `stage 2c: PASS` | 26 | 0 | 0 | 0 |
+| `test_stage2d` | 0 | `stage 2d: PASS` | 13 | 0 | 0 | 0 |
+| `test_stage3` | 0 | `stage 3: PASS` | 19 | 0 | 0 | 0 |
+| `test_stage4` | 0 | `stage 4: PASS` | 31 | 0 | 0 | 0 |
+| `test_stage5` | 0 | `stage 5: PASS` | 47 | 0 | 0 | 0 |
+| `test_stage6` | 0 | `stage 6: PASS` | 29 | 0 | 0 | 0 |
+
+The ERROR and WARNING lines are the suites' own. In
+`test_debug_hangar_rules`, two checks feed the rules an unknown module type,
+`no_such_module`, and the error it prints is the one they expect. In
+`test_debug_hangar_scene`, two checks start from a save that does not build,
+and the warning is the fallback to the vehicle they expect. In
+`check_physics_engine`, the warning is the one known since M1, Jolt
+ignoring a pin joint's bias. No other log has an ERROR or WARNING line.
+
+**Seen in the game.** The game was started with the option, as above, and
+the owner played the district with it. That play is the owner's answer
+above. No capture was taken.
