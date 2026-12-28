@@ -1,4 +1,4 @@
-"""Build the Scrap Arena building kit in Blender, cut each piece into fragments and export it.
+"""Build the Scrap Arena building kit in Blender, cut each piece into fragments and cubes and export it.
 
 Run from projects/scrap-arena/game, as the M2 plan does:
   blender -b --factory-startup -P ../art/kit/build_kit.py
@@ -20,7 +20,17 @@ the kit out in a grid. Then, for each piece:
     boolean), the cut faces taking the piece's main material. Some pieces cut
     one of their first cells on into small crumbs. The fragments are exported
     to game/data/models/kit/<piece>_fragments.glb as meshes frag_0, frag_1...,
-    each centred on itself and placed where it lies in the piece.
+    each centred on itself and placed where it lies in the piece;
+  - the piece is cut into 0.5 m cubes, as art/vehicle/build_vehicle.py cuts
+    the vehicle: each cell of its box is intersected with the parts of the
+    piece near it (an exact boolean), the cut faces taking a dark material
+    named cut. A cell is a cube when the piece fills at least MIN_CUBE_VOLUME
+    of it; smaller scraps, and what reaches past the box, join the nearest
+    cube. The cubes are exported to game/data/models/kit/<piece>_cubes.glb as
+    meshes cell_i_j_k, each centred on its cell and placed there. Cell
+    (i, j, k) spans -size / 2 + (i, j, k) * 0.5 to
+    -size / 2 + (i + 1, j + 1, k + 1) * 0.5 in Godot's axes, so its indices
+    and its name are Godot's, as the game reads them.
 
 The pieces are the kit of the M2 design: walls (plain brick, brick with a
 window, precast concrete), floor slabs, concrete pillars, steel beams and
@@ -32,10 +42,12 @@ railings), and the water tower's legs, tank and roof.
 
 Every size is on the 0.5 m grid, and the game's PieceType gives the same size
 (data/structures/<piece>.tres). Materials are named after the surfaces the
-game draws them with (concrete, brick, steel, glass); the first material of
-each piece is its main surface, which the game paints in a district colour
-where it asks to. A model may reach past its box where the box is only what
-robots and shots meet: the light pole's arm and head, the stairs' handrails.
+game draws them with (concrete, brick, steel, glass, and cut for the cubes'
+cut faces); the first material of each piece is its main surface, which the
+game paints in a district colour where it asks to. A model may reach past its
+box where the box is only what robots and shots meet: the light pole's arm and
+head, the stairs' handrails. The storage tank's shell is a plate round an
+empty inside, so its cubes are its walls, not a solid drum.
 
 Coordinates in this file are Godot's: x right, y up, -z forward, in metres.
 """
@@ -43,11 +55,13 @@ Coordinates in this file are Godot's: x right, y up, -z forward, in metres.
 import math
 import random
 import sys
+import time
 from pathlib import Path
 
 import bmesh
 import bpy
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shared"))
 from modelling import (Builder, b, bm_box, bm_box_between, bm_cylinder, bm_prism, bm_tube, bolts,  # noqa: E402
@@ -64,12 +78,28 @@ SLIVER = 0.12
 # The cells start from the model's bounds grown by this, so no face of the
 # model lies on a cutting face.
 CUT_MARGIN = 0.05
-# The colours the materials preview with in Blender, as the game's surfaces.
+# A cube's edge, in metres.
+CELL = 0.5
+# A cell is a cube when the piece fills at least this much of it, in cubic
+# metres.
+MIN_CUBE_VOLUME = 0.001
+# A cube's cutting box is this much larger than its cell, so that no face of
+# the model lies exactly on a cutting face, as the vehicle's is. A part is cut
+# in a cell only where it reaches into it by more than this; the neighbour's
+# grown box takes the rest.
+CUT_GROW = 1e-4
+# The rays a point is tested inside a part by, in Blender coordinates, skewed
+# so that none runs along the kit's edges.
+INSIDE_RAYS = (Vector((0.31, 0.83, 0.46)).normalized(), Vector((-0.67, 0.22, 0.71)).normalized(),
+               Vector((0.54, -0.61, -0.58)).normalized())
+# The colours the materials preview with in Blender, as the game's surfaces;
+# cut is the cubes' cut faces.
 SURFACES = {
     "concrete": ((0.58, 0.56, 0.52), 0.0, 0.85),
     "brick": ((0.55, 0.27, 0.18), 0.0, 0.9),
     "steel": ((0.34, 0.34, 0.35), 0.6, 0.45),
     "glass": ((0.12, 0.20, 0.24), 0.2, 0.1),
+    "cut": ((0.16, 0.14, 0.12), 0.0, 0.9),
 }
 
 
@@ -531,7 +561,13 @@ def build_storage_tank(s, piece, size):
     base_top = -hy + 0.3
     shell_top = 3.0
     s.part(piece, "foundation", bm_cylinder((0.0, -hy + 0.15, 0.0), "y", 3.0, 0.3, segments=32), "concrete", bevel=0.03)
-    bm = bm_cylinder((0.0, (base_top + shell_top) / 2, 0.0), "y", radius, shell_top - base_top, segments=32)
+    # The shell is a plate round an empty inside, closed by the foundation and
+    # the roof, so the tank's cubes are its walls. Its sides are smooth and
+    # its rims flat, as a cylinder's are.
+    bm = bm_ring(bmesh.new(), base_top, shell_top, radius - 0.03, radius)
+    bm.normal_update()
+    for face in bm.faces:
+        face.smooth = abs(face.normal.z) < 0.5
     s.part(piece, "shell", bm, "steel")
     bm = bmesh.new()
     bm_ring(bm, base_top, base_top + 0.12, radius - 0.01, radius + 0.08)
@@ -896,7 +932,7 @@ def plan_cells(piece, model_bounds):
 
 class Cutter:
     """Intersects a piece with one cell at a time, the cut faces taking the
-    piece's main material."""
+    piece's main material, or the slot cut() is given."""
 
     def __init__(self):
         scratch = bpy.data.collections.new("cutting")
@@ -920,11 +956,12 @@ class Cutter:
         self.operand.data = mesh
         self.slots = slots
 
-    def cut(self, cell):
-        """The piece's geometry inside the cell, as a mesh, or None."""
+    def cut(self, cell, material=0):
+        """The piece's geometry inside the cell, as a mesh, or None; its cut
+        faces take the slot `material`."""
         bm = cell.bm.copy()
         for face in bm.faces:
-            face.material_index = 0
+            face.material_index = material
         mesh = bpy.data.meshes.new("cut_cell")
         bm.to_mesh(mesh)
         bm.free()
@@ -978,6 +1015,185 @@ def fragments_of(piece_id, mesh, slots, cutter):
     return kept
 
 
+# --- Cutting a piece into cubes ----------------------------------------------------------
+
+def cell_box(size, cell, grow=0.0):
+    """A cell's box in Godot coordinates, as (lo, hi), grown on every side by grow."""
+    lo = Vector(-size[n] / 2 + cell[n] * CELL - grow for n in range(3))
+    hi = Vector(-size[n] / 2 + (cell[n] + 1) * CELL + grow for n in range(3))
+    return lo, hi
+
+
+def cell_centre(size, cell):
+    """A cell's centre in Godot coordinates."""
+    return Vector(-size[n] / 2 + (cell[n] + 0.5) * CELL for n in range(3))
+
+
+def cells_touching(size, lo, hi):
+    """Every cell touching a box in Godot coordinates, in the piece's box or out of it."""
+    ranges = [range(math.floor((lo[n] + size[n] / 2) / CELL), math.ceil((hi[n] + size[n] / 2) / CELL))
+              for n in range(3)]
+    return [(i, j, k) for i in ranges[0] for j in ranges[1] for k in ranges[2]]
+
+
+class Island:
+    """One connected shell of a piece's joined mesh: its points in Blender
+    coordinates, its faces as lists of point indices with their material
+    slots and shading, and its box and its faces' boxes in Godot
+    coordinates."""
+
+    def __init__(self, verts, faces, materials, smooth):
+        self.verts = verts
+        self.faces = faces
+        self.materials = materials
+        self.smooth = smooth
+        points = [godot(v) for v in verts]
+        self.lo = Vector(min(p[n] for p in points) for n in range(3))
+        self.hi = Vector(max(p[n] for p in points) for n in range(3))
+        self.face_boxes = [(tuple(min(points[i][n] for i in face) for n in range(3)),
+                            tuple(max(points[i][n] for i in face) for n in range(3))) for face in faces]
+        self._tree = None
+
+    def reaches_into(self, lo, hi):
+        """Whether its box reaches into the box from lo to hi by more than
+        CUT_GROW on every axis."""
+        return all(self.lo[n] < hi[n] - CUT_GROW and self.hi[n] > lo[n] + CUT_GROW for n in range(3))
+
+    def crosses(self, lo, hi):
+        """Whether one of its faces may meet the box from lo to hi grown by
+        CUT_GROW: one whose own box meets it. If none does, the box lies
+        wholly inside the island or wholly outside it."""
+        glo = [lo[n] - CUT_GROW for n in range(3)]
+        ghi = [hi[n] + CUT_GROW for n in range(3)]
+        return any(all(flo[n] <= ghi[n] and fhi[n] >= glo[n] for n in range(3)) for flo, fhi in self.face_boxes)
+
+    def contains(self, point):
+        """Whether a Godot point lies inside the island, a closed shell: the
+        first face a ray from it meets faces along the ray, for most of
+        INSIDE_RAYS. (The vehicle's nearest-face test is wrong beside a sharp
+        edge, such as a flat cone's rim, where the nearest face can be the one
+        the point is behind.)"""
+        if self._tree is None:
+            self._tree = BVHTree.FromPolygons(self.verts, self.faces)
+        p = b(*point)
+        votes = 0
+        for ray in INSIDE_RAYS:
+            location, normal, _index, _distance = self._tree.ray_cast(p, ray)
+            votes += location is not None and normal.dot(ray) > 0.0
+        return votes * 2 > len(INSIDE_RAYS)
+
+    def add_to(self, bm):
+        verts = [bm.verts.new(v) for v in self.verts]
+        for face, material, smooth in zip(self.faces, self.materials, self.smooth):
+            try:
+                new = bm.faces.new([verts[i] for i in face])
+            except ValueError:
+                continue
+            new.material_index = material
+            new.smooth = smooth
+
+
+def islands_of(mesh):
+    """The connected shells of a mesh, found as the vehicle's islands_of finds
+    them: faces joined through their edges."""
+    bm = bmesh.new()
+    bm.from_mesh(mesh)
+    bm.verts.index_update()
+    bm.faces.index_update()
+    islands = []
+    seen = set()
+    for start in bm.faces:
+        if start.index in seen:
+            continue
+        group, stack = [], [start]
+        seen.add(start.index)
+        while stack:
+            face = stack.pop()
+            group.append(face)
+            for edge in face.edges:
+                for other in edge.link_faces:
+                    if other.index not in seen:
+                        seen.add(other.index)
+                        stack.append(other)
+        verts = sorted({v for f in group for v in f.verts}, key=lambda v: v.index)
+        index = {v: i for i, v in enumerate(verts)}
+        islands.append(Island([v.co.copy() for v in verts], [[index[v] for v in f.verts] for f in group],
+                              [f.material_index for f in group], [f.smooth for f in group]))
+    bm.free()
+    return islands
+
+
+def cut_cell(cutter, islands, slots, size, cell):
+    """The piece's geometry in a cell, as a bmesh in piece space whose cut
+    faces take the last of the slots, cut from the islands whose faces cross
+    the cell; None where there is none. Only those cost a boolean: a cell
+    wholly inside an island is its whole box, of cut faces, and one that no
+    island reaches into or crosses is empty."""
+    lo, hi = cell_box(size, cell)
+    near = [island for island in islands if island.reaches_into(lo, hi)]
+    crossing = [island for island in near if island.crosses(lo, hi)]
+    centre = cell_centre(size, cell)
+    if any(island.contains(centre) for island in near if island not in crossing):
+        bm = box(*cell_box(size, cell, CUT_GROW))
+        for face in bm.faces:
+            face.material_index = len(slots) - 1
+        return bm
+    if not crossing:
+        return None
+    operand = bmesh.new()
+    for island in crossing:
+        island.add_to(operand)
+    mesh = bpy.data.meshes.new("cube_operand")
+    operand.to_mesh(mesh)
+    operand.free()
+    for material in slots:
+        mesh.materials.append(material)
+    previous = cutter.operand.data
+    cutter.set_piece(mesh, slots)
+    shape = Cell(box(*cell_box(size, cell, CUT_GROW)))
+    result = cutter.cut(shape, material=len(slots) - 1)
+    shape.bm.free()
+    cutter.set_piece(previous, slots)
+    bpy.data.meshes.remove(mesh)
+    if result is None:
+        return None
+    bm = bmesh.new()
+    bm.from_mesh(result)
+    bpy.data.meshes.remove(result)
+    return bm
+
+
+def cubes_of(piece_id, mesh, slots, cutter):
+    """The piece cut into cubes: maps each cube's cell (i, j, k), in Godot's
+    axes, to a bmesh in piece space, the piece's mesh intersected with the
+    cell. The slots end with the cut material, which the cut faces take. A
+    cell of the piece's box is a cube when the piece fills MIN_CUBE_VOLUME of
+    it; smaller scraps, and the geometry in cells outside the box, join the
+    nearest cube, by the distance between cell centres."""
+    size = PIECES[piece_id].size
+    grid = [round(size[n] / CELL) for n in range(3)]
+    islands = islands_of(mesh)
+    cubes, scraps = {}, {}
+    for cell in cells_touching(size, *bounds_of(mesh)):
+        bm = cut_cell(cutter, islands, slots, size, cell)
+        if bm is None:
+            continue
+        inside = all(0 <= cell[n] < grid[n] for n in range(3))
+        if inside and bm.calc_volume() >= MIN_CUBE_VOLUME:
+            cubes[cell] = bm
+        else:
+            scraps[cell] = bm
+    for cell, scrap in scraps.items():
+        centre = cell_centre(size, cell)
+        nearest = min(cubes, key=lambda c: ((cell_centre(size, c) - centre).length, c))
+        scratch = bpy.data.meshes.new("scrap")
+        scrap.to_mesh(scratch)
+        cubes[nearest].from_mesh(scratch)
+        bpy.data.meshes.remove(scratch)
+        scrap.free()
+    return cubes
+
+
 # --- Export ----------------------------------------------------------------------------
 
 def export(objects, path):
@@ -1024,6 +1240,38 @@ def export_piece(piece_id, mesh, fragments, slots, collection):
         if data.users == 0:
             bpy.data.meshes.remove(data)
     return extents
+
+
+def export_cubes(piece_id, cubes, slots, collection):
+    """Exports the piece's cubes, each as a mesh cell_i_j_k centred on its
+    cell and placed there; returns their triangles."""
+    size = PIECES[piece_id].size
+    objects = []
+    for cell in sorted(cubes):
+        bm = cubes[cell]
+        centre = b(*cell_centre(size, cell))
+        bmesh.ops.translate(bm, vec=-centre, verts=bm.verts)
+        name = "cell_%d_%d_%d" % cell
+        mesh = bpy.data.meshes.new(f"{piece_id}.{name}")
+        bm.to_mesh(mesh)
+        bm.free()
+        # As for the fragments: the exact boolean can leave a degenerate face.
+        if mesh.validate():
+            print(f"{piece_id}: {name} had invalid geometry, removed")
+        for material in slots:
+            mesh.materials.append(material)
+        obj = bpy.data.objects.new(name, mesh)
+        obj.location = centre
+        collection.objects.link(obj)
+        objects.append(obj)
+    export(objects, MODELS / f"{piece_id}_cubes.glb")
+    count = sum(triangles(obj.data) for obj in objects)
+    # Free the names for the next piece's cubes.
+    for obj in objects:
+        mesh = obj.data
+        bpy.data.objects.remove(obj)
+        bpy.data.meshes.remove(mesh)
+    return count
 
 
 # --- Preview ---------------------------------------------------------------------------
@@ -1108,9 +1356,12 @@ def main():
     placeholder = cutter.operand.data
     exports = bpy.data.collections.new("export")
     bpy.context.scene.collection.children.link(exports)
+    cube_seconds = 0.0
     for piece_id in piece_ids:
         slots = slots_of(piece_id, materials)
         mesh = joined_mesh(piece_id, slots)
+        # The cube pass cuts the same mesh; exporting the whole piece frees it.
+        source = mesh.copy()
         whole_triangles = triangles(mesh)
         fragments = fragments_of(piece_id, mesh, slots, cutter)
         fragment_triangles = 0
@@ -1123,6 +1374,17 @@ def main():
         print(f"{piece_id}: {whole_triangles} triangles whole, {len(extents)} fragments "
               f"({fragment_triangles} triangles), {small} under 1 m; extents "
               + " ".join(f"{e:.2f}" for e in sorted(extents)))
+
+        started = time.perf_counter()
+        cube_slots = slots + [materials["cut"]]
+        cubes = cubes_of(piece_id, source, cube_slots, cutter)
+        cutter.set_piece(placeholder, [])
+        bpy.data.meshes.remove(source)
+        cube_triangles = export_cubes(piece_id, cubes, cube_slots, exports)
+        seconds = time.perf_counter() - started
+        cube_seconds += seconds
+        print(f"{piece_id}: {len(cubes)} cubes ({cube_triangles} triangles), cut in {seconds:.1f} s")
+    print(f"kit: cut into cubes in {cube_seconds:.1f} s")
 
 
 main()

@@ -1,5 +1,6 @@
 [gd_resource type="Resource" script_class="PieceType" format=3]
 
+[ext_resource type="PackedScene" path="res://data/models/kit/fence_panel_cubes.glb" id="1_2fqhw"]
 [ext_resource type="Script" path="res://scripts/structures/piece_type.gd" id="1_piece"]
 [ext_resource type="Material" path="res://data/materials/steel.tres" id="2_material"]
 [ext_resource type="PackedScene" path="res://data/models/kit/fence_panel.glb" id="3_model"]
@@ -16,5 +17,6 @@ surface = &"steel"
 material = ExtResource("2_material")
 model = ExtResource("3_model")
 fragments = ExtResource("4_fragments")
-size = Vector3(0.5, 2.0, 3.0)
+cube_model = ExtResource("1_2fqhw")
+size = Vector3(0.5, 2, 3)
 light = true
