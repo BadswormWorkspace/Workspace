@@ -213,6 +213,24 @@ npm run studio:board -- status --as <name> --id <id> --to <status>
   next save may say "This card changed on disk": the owner reopens the card and
   redoes the edit.
 
+## Now tab
+
+The Studio card in Workspace opens on **Now**: one row per employee with what
+they are on, their state and their last activity, then the night queue and the
+open board entries. `npm run studio:status` rewrites it (`--print` shows it
+without writing); a Windows scheduled task runs it every 10 minutes from the
+studio checkout. The card and file are `status.entity` and `status.file` in
+`config.json` (the Studio card's `now.md` by default).
+
+It only reads: open GitHub issues labelled `staff:<name>` and open pull
+requests, each worktree's branch and, on an issue branch, its last commit, the
+modification times of the Claude Code transcripts of each worktree (never their
+content), `jobs/night/` and the board. The state is `in chat now` when a
+transcript was written in the last 10 minutes; otherwise it follows the pull
+request from the worktree's branch and its latest QA comment (`waiting for QA`,
+`changes requested`, `waiting for the owner's merge`), then the branch. Never
+edit `now.md` by hand: the next run replaces it.
+
 ## Measurement
 
 You are measured, and you cannot change your own score.
