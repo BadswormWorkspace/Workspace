@@ -97,12 +97,19 @@ try {
   });
   assert.equal(await page.evaluate(() => window.modelStats.triangles), 12, 'The fixture was loaded as real geometry');
   const frame = () => page.evaluate(() => window.viewer.renderer.info.render.frame);
+  // OrbitControls damping decays per frame, not per second: count frames, so a
+  // software renderer drawing a few frames a second still gets the same budget.
   const settle = async () => {
-    await expect.poll(() => page.evaluate(async () => {
-      const before = window.viewer.renderer.info.render.frame;
-      await window.animationFrames(10);
-      return window.viewer.renderer.info.render.frame - before;
-    }), { timeout: 15000 }).toBe(0);
+    const quiet = await page.evaluate(async () => {
+      let idle = 0;
+      for (let at = 0; at < 600 && idle < 10; at++) {
+        const before = window.viewer.renderer.info.render.frame;
+        await window.animationFrames(1);
+        idle = window.viewer.renderer.info.render.frame === before ? idle + 1 : 0;
+      }
+      return idle;
+    });
+    assert.equal(quiet, 10, 'The viewer stops rendering within 600 frames once the camera settles');
   };
   const canvas = page.locator('#gpu-test-viewer canvas');
   await settle();
