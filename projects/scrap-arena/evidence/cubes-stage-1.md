@@ -361,24 +361,28 @@ has a cube model has its cubes (127 pieces; without: [...])`, the turned
 pieces and the light pole's checks with it, `cubes district: FAIL (3
 failed)`. After: `cubes district: PASS`, no `FAIL` line.
 
-**The light pole's cubes stop short of its box.** Its box is 9 m high, but
-its model ends at 8.9 m: its top cell holds less than `MIN_CUBE_VOLUME`, so
-the kit joins it to the cube below (`cubes_of`), and its cubes stop at
-8.5 m. Its boxes together are 0.45 x 8.5 x 0.45 m against the 0.45 x 9 x
-0.45 m box it collided as: the top 0.5 m of a pole no longer stops a shot
-(a lamp's tip, where the model reaches 0.4 m into it). The test checks the
-light pole against the box of its cubes, named in `SHORT_OF_THEIR_BOX` with
-the reason; every other piece of the district is checked against its box.
+**Known difference: the light pole collides 0.5 m short of its box.**
+Accepted by the controller. Its box is 9 m high, but its model ends at
+8.9 m: its top cell holds less than `MIN_CUBE_VOLUME`, so the kit joins it to
+the cube below (`cubes_of`), and its cubes stop at 8.5 m. Its boxes together
+are 0.45 x 8.5 x 0.45 m against the 0.45 x 9 x 0.45 m box it collided as:
+the top 0.5 m of a pole no longer stops a shot (a lamp's tip, where the model
+reaches 0.4 m into it). The test checks the light pole against the box of
+its cubes, named in `SHORT_OF_THEIR_BOX` with the reason; every other piece
+of the district is checked against its box.
 
 ### Every suite
 
 Each `tests/test_*.gd` and `tests/check_physics_engine.gd` in its own process,
-one after the other, the new test included: the loop printed no `FAIL <file>`
-line, every test's log ends in its `PASS` line, no log has a `FAIL` line, and
-`check_physics_engine` prints `physics_engine setting: Jolt Physics`.
-`test_stage6.gd`, the known flake, passed this time. The only error and
-warning lines are those of the earlier runs: the Jolt pin joint warning and
-the two the debug hangar tests provoke on purpose.
+one after the other, the new test included, twice: once with task 1's cubes,
+and once, 531 s in all, after the kit's fix below and its import. Both times
+the loop printed no `FAIL <file>` line, every test's log ends in its `PASS`
+line, no log has a `FAIL` line, and `check_physics_engine` prints
+`physics_engine setting: Jolt Physics`. `test_stage6.gd`, the known flake,
+passed both times. The only error and warning lines are those of the earlier
+runs: the Jolt pin joint warning and the two the debug hangar tests provoke
+on purpose. After the fix, `test_cubes_kit.gd` prints its 165 `PASS` lines
+and `cubes kit: PASS`, the cubes still covering each whole model's box.
 
 ### Captures, before and after
 
@@ -389,7 +393,8 @@ the two the debug hangar tests provoke on purpose.
 
 and the same with `-after.png`, `<captures>` being
 `workspace/2026-12-25_scrap-arena/captures/`; the "before" pair taken before
-any change of this task, with task 3a's hollow water tower drawn whole.
+any change of this task, with task 3a's hollow water tower drawn whole, the
+"after" pair with the cubes as the kit's fix below left them.
 
 Side by side, each pair looks the same: the same buildings, landmarks, poles,
 containers, fences and barriers, in the same cel bands, with the same
@@ -398,51 +403,184 @@ channel off by more than 24 of 255) finds:
 
 | Pair | Pixels off | Where, and what |
 |---|---|---|
-| `overview` | 674 | The dust puff of the scenario's shots by the crosshair (its particles differ from run to run); the 1 to 2 pixel outline marks the outline pass draws round bolt heads on the storage tanks and the water tower's tank, some there before only, some after only; faint rows across the storage tank at its ring ribs (2 to 16 of 255) |
-| `kit-standing` | 289 | The same single-pixel outline marks round bolt heads on the workshop's pillars and beams and the annex |
+| `overview` | 740 | The dust puff of the scenario's shots by the crosshair, 586 of them (its particles differ from run to run); the 1 to 2 pixel outline marks the outline pass draws round bolt heads, on the storage tanks and the water tower's tank, some there before only, some after only |
+| `kit-standing` | 285 | The same single-pixel outline marks round bolt heads, on the workshop's pillars and beams and on the annex |
 
-At this distance these are the only differences. None draws a seam every
-0.5 m: the rows on the storage tank are about 22 pixels apart, the tank's
-ribs every 2 m, where a cell boundary would be every 6 pixels.
+None draws a seam. The bolt-head marks are mostly a difference of detail,
+not of shading: Godot draws the whole model's mesh at its automatic levels of
+detail (`meshes/generate_lods=true` in each `.glb.import`), simpler far away,
+where the small bolt heads go, while the merged mesh of a piece's cubes,
+built from the cubes' arrays, has none and is always drawn whole. With the
+levels of detail off (`rendering/mesh_lod/lod_change/threshold_pixels=0`, in
+a scratch `override.cfg` removed after), the same two captures of the whole
+pieces and of the cubes differ by 129 pixels in `kit-standing` against 285,
+and on the storage tank of `overview` by 4 against about 83; what is left is
+single scattered pixels.
 
-**Close up.** The two scenarios see the curved pieces from 20 m and more, so
-a scratch script (`<scratch>/closeups.gd`, rendered at 1600x900) put the
-district's own camera 5 to 6 m from a storage tank and the water tower's
-tank, from two sides each, and 2.5 m from a light pole's shaft and its arm,
-once with the committed `building_piece.gd` and once with this task's. Seen
-so, the pieces drawn from cubes differ:
+**Known difference: the cubes have no levels of detail.** A piece drawn from
+cubes keeps its bolt heads and its finest detail at any distance, where the
+whole model dropped them; it shows as the single-pixel outline marks above.
+Giving the merged mesh levels of detail of its own would simplify it
+differently from the whole model anyway, and is not part of this task.
+
+### Close up: the cut's normals, and the fix
+
+The two scenarios see the curved pieces from 20 m and more, so a scratch
+script (`<scratch>/closeups.gd`, rendered at 1600x900) put the district's own
+camera 5 to 6 m from a storage tank and the water tower's tank, from two
+sides each, and 2.5 m from a light pole's shaft and its arm. Drawn from the
+cubes the kit first exported, against the whole pieces:
 
 - **The storage tank's manway.** Wedges of the shell beside its hatch ring
-  take the next cel band, light or dark: triangles that the whole model
+  took the next cel band, light or dark: triangles that the whole model
   shades as one smooth surface.
-- **The cel band edges on the curved shells move by a pixel or two.** The
-  edge between two bands down a tank's side, and the light edge down the
-  light pole's shaft, follow the shell's facets rather than its smooth
+- **The cel band edges on the curved shells moved by a pixel or two.** The
+  edge between two bands down a tank's side, and the dark band down the
+  light pole's shaft, followed the shell's facets rather than its smooth
   curve.
-- **The light pole's arm** gets a few short outline dashes along its side,
-  where the outline pass finds a normal turn the whole arm did not have.
-- **The water tower's tank band** of panels: its thin seam outlines are
-  dashed both before and after, with a different pattern of dashes.
+- **The light pole's arm** got a few short outline dashes along its side,
+  where the outline pass found a normal turn the whole arm did not have.
 
-**The cause is the cut's normals.** `PieceView` copies each cube's normals as
-the GLB has them. On the storage tank's shell (radius 2.8 m, 32 smooth sides,
-`<scratch>/shell_normals.gd`), the whole model's shell vertices are its 64
-corners, each with the radial normal; the cubes' shell vertices are mostly
-new, made by the cells' cuts across the sides, and a large share carry the
-side's flat normal: 2561 of them are 4 to 10 degrees off the radial direction,
-as a flat side's normal is near its corners, against none in the whole model.
-The boolean gives the vertices it makes on a smooth face that face's flat
-normal instead of the normal interpolated from its corners. Re-running the
-cube pass gives the same files (task 1's two builds were byte-identical), so
-the fix is in `art/kit/build_kit.py`'s cube pass: give the new vertices of
-the parts' faces the normals of the whole model where they lie (for example
-by transferring custom normals from the uncut part), leaving the `cut` faces
-flat. That is a kit change, not made here; until then the curved pieces drawn
-from cubes are a little more faceted than the whole ones, which shows close
-up and not at the distance of the two scenarios.
+**The cause: the cut's normals.** `PieceView` copies each cube's normals as
+the GLB has them. A cube's corner made by a cell's cut lies inside a smooth
+face of the model, but beside it is a flat `cut` face, whose edge counts as
+sharp: so the corner was smoothed only over the cube's own faces, and a
+corner in the middle of a side of a round shell took the side's flat normal.
+On the storage tank's shell (radius 2.8 m, 32 smooth sides), the whole
+model's shell vertices are its 64 corners, each with the radial normal, and
+2561 of the cubes' shell vertices were 4 to 10 degrees off the radial
+direction, as a flat side's normal is near its corners.
+
+**The fix, in `art/kit/build_kit.py`'s cube pass** (task 3, on the
+controller's ruling):
+
+- **Every corner of a face of the model takes the whole model's shading
+  normal at its point** (`SurfaceNormals`, `shade_as_whole`): the normal
+  interpolated, from the whole mesh's corner normals, in the whole mesh's
+  triangle that lies in the same plane as the cube's face, found nearest to
+  the corner moved 1 mm into its face. The corners of the `cut` faces take
+  their face's own normal, so the cut faces stay flat. They are written as
+  custom normals, which the glTF export writes and Godot's import keeps.
+- **The cubes are cut from the model triangulated as its export is**
+  (`triangulated`, from the mesh's loop triangles). With the normals alone,
+  a cube's face could straddle one of the whole model's triangles, and the
+  normals, right at its corners, were interpolated across it differently:
+  the light pole's dark band still began a pixel off. Cut from the same
+  triangles, each cube face lies in one triangle of the whole model, and
+  its normals interpolate inside it as the whole model's do.
+
+The corners a piece's cut could not place on the whole mesh keep the cube's
+own normal; the build prints how many (`<n> corners kept their own normal`),
+from none (`brick_wall`, `concrete_pillar`, `steel_beam`, `steel_column`,
+`fence_panel`, `barrier`) to 204 (`floor_slab`), all on small detail.
+
+```text
+> blender -b --factory-startup -P ../art/kit/build_kit.py -- --only=<every kit piece>
+storage_tank: 840 cubes (45347 triangles), cut in 90.9 s; 169 corners kept their own normal
+...
+kit: cut into cubes in 477.0 s
+> godot --headless --path . --import
+```
+
+An `--only` build lists every piece and does not write `kit.blend`, which
+holds the modelled scene and no part of the cube pass. Every `_cubes.glb`
+changed, and no other file: every whole model and every fragments file came
+out byte-identical (`git status` lists none), the light pole's fragments
+included. The build prints the validation lines of the earlier builds and no
+other (`light_pole: frag_2`, `frag_8` and `cell_0_16_0 had invalid
+geometry, removed`); the import prints no error or warning. Every piece has
+the same cubes in the same cells as before; the triangulated cut gives them
+more triangles, 1.3 to 1.75 times as many:
+
+| Piece | Cube triangles before the fix | After |
+|---|---|---|
+| `brick_wall` | 4096 | 6348 |
+| `window_wall` | 7272 | 11960 |
+| `concrete_wall` | 6544 | 10832 |
+| `floor_slab` | 15296 | 24638 |
+| `concrete_pillar` | 4228 | 5604 |
+| `steel_beam` | 6536 | 9828 |
+| `steel_column` | 2904 | 4292 |
+| `stairs` | 10784 | 18498 |
+| `corrugated_roof` | 29112 | 50886 |
+| `railing` | 2576 | 4192 |
+| `fence_panel` | 2486 | 4618 |
+| `light_pole` | 3161 | 4062 |
+| `barrier` | 1460 | 2144 |
+| `container` | 41854 | 69168 |
+| `storage_tank` | 31452 | 45347 |
+| `catwalk_deck` | 31348 | 48940 |
+| `catwalk_leg` | 8040 | 13398 |
+| `water_tower_leg` | 15064 | 26636 |
+| `water_tower_tank` | 35714 | 54652 |
+| `water_tower_roof` | 14048 | 21424 |
+
+"Before the fix" is the table of "Each piece's cubes" above, which keeps the
+counts of task 1's build.
+
+**The probe.** A scratch script (`<scratch>/cube_normals_probe.gd`) reads,
+in the game, each corner of each triangle of a cube that is not a `cut` face,
+finds the whole model's triangle in the same plane under it (moved 1 mm
+into its triangle), and measures how far the cube's normal is from the whole
+model's, interpolated there. Corners by degrees off, on the curved pieces
+and the two that changed most, with the cubes of task 1's build, with the
+normals alone, and with the fix:
+
+| Piece | Task 1's cubes: 4–10° / 10–45° / over 45° | Normals alone | With the fix |
+|---|---|---|---|
+| `storage_tank` | 6857 / 2282 / 287 | 114 / 177 / 0 | 176 / 201 / 97 |
+| `water_tower_tank` | 2251 / 5139 / 799 | 102 / 0 / 0 | 88 / 15 / 36 |
+| `water_tower_roof` | 0 / 153 / 17 | 0 / 3 / 0 | 0 / 23 / 6 |
+| `light_pole` | 1338 / 273 / 87 | 4 / 1 / 6 | 0 / 1 / 24 |
+| `concrete_pillar` | 1176 / 52 / 0 | 96 / 0 / 0 | 48 / 0 / 0 |
+| `steel_beam` | 1152 / 0 / 0 | 0 / 0 / 0 | 0 / 30 / 36 |
+
+Out of about 7500 (`light_pole`) to 79000 (`water_tower_tank`) corners measured with the fix.
+What is left lies on small detail: the storage tank's corners over 10
+degrees are on its ladder's rungs and rails (34 cells, at z 2.75 m), the
+light pole's at its lamp's tip, where its top cell's scrap joined the cube
+below. There the triangles the triangulated cut makes are slivers narrower
+than the probe's 1 mm step, and a tighter probe (a quarter of the way into
+the triangle, points strictly inside it) moved these counts about rather than
+emptying them, so the probe does not settle them; the close-ups do.
+
+**The close-ups again**, the same views, with the committed
+`building_piece.gd` (the whole pieces), with task 1's cubes, and with the
+fixed ones, kept as `cubes-stage-1-closeup-<view>-whole.png`, `-flat.png` and
+`-fixed.png` for `tank-a` (the storage tank's manway side), `tank-b` (its
+band edge, from above), `pole-a` (the light pole's shaft) and `pole-b` (its
+arm). Pixels off by more than 24 against the whole pieces:
+
+| View | Task 1's cubes | Normals alone | With the fix |
+|---|---|---|---|
+| `tank-a` | 1472 | 358 | 294 |
+| `tank-b` | 1338 | 626 | 529 |
+| `tower-a` (the water tower's tank) | 1316 | 290 | 349 |
+| `tower-b` | 1239 | 192 | 208 |
+| `pole-a` | 662 | 657 | 617 |
+| `pole-b` | 613 | 362 | 331 |
+
+With the fix the manway's wedges are gone, the band edges down the tanks and
+the pole's shaft fall on the same pixel as the whole pieces' (along the
+pole's shaft, rows 200 and 400 of `pole-a`: the dark band begins at x 409
+and 420 in both), and the pole's arm has no extra dashes. What is left is
+scattered single pixels: the threshold of the wear's noise and the dashes
+of thin outlines falling a pixel either way, since the same surface is
+rasterised through other triangles, and the bolt heads' detail level as in
+the scenarios (`pole-a` with the levels of detail off: 325). No wedge, band,
+seam or dash shows.
 
 Not differences: the outline is drawn on every piece as before, and on no
 inner `cut` face, since none is on screen while every cube stands.
+
+**Note for plan 1b: the hit-surface lookup on a piece's mesh.**
+`ImpactEffects._lookup_of` keeps a mesh's faces for casting against as
+metadata on the mesh, made once. A piece's first `hide_cell` gives it a mesh
+of its own, and every later `hide_cell` rebuilds that same mesh in place
+(`PieceView.Shared.draw_into`), so the lookup kept on it would go on
+describing the cubes it had when a shot first found it. Nothing calls
+`hide_cell` in play yet; plan 1b, which does, must clear or rebuild the
+lookup when a piece's mesh changes.
 
 ### The M2 benches against stage 7
 
@@ -452,24 +590,30 @@ inner `cut` face, since none is on screen while every cube stands.
 > godot --path . --resolution 1600x900 -- --bench-collapse
 ```
 
-Native, windowed, once each, from 15:10 to 15:13, with no other Godot or
-Blender process running and the machine at 15% CPU just before. Every run
-exits with code 0 and prints `window: (1600.0, 900.0) | vsync: disabled |
-physics ticks: 60/s` and no error or warning line. Times in ms; stage 7's
-from "Step 2: measurements" of `m2-stage-7.md`, its three quiet runs of
-each bench.
+Native, windowed, once each, twice: from 15:10 to 15:13 with task 1's cubes,
+and from 15:53 to 15:56 with the fixed ones, whose triangles grew (above).
+Before each run no other Godot or Blender process was running, and the
+machine was at 4 to 31% CPU. Every run exits with code 0 and prints
+`window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s` and no
+error or warning line. Times in ms; stage 7's from "Step 2: measurements" of
+`m2-stage-7.md`, its three quiet runs of each bench.
 
-| Bench | Frames | Mean | p50 | p95 | Max | The bench's own lines | Stage 7 p95 |
-|---|---|---|---|---|---|---|---|
-| fight | 12000 | 3.119 | 2.716 | **5.626** | 26.411 | effects 87/120; projectile tick mean 0.776, p95 1.113; 23 attacks in 37.4 s | 5.268 to 11.914 (5.3 with the machine near 45 to 60% busy) |
-| driven fight | 12000 | 3.000 | 2.499 | **6.142** | 11.214 | effects 88/120; projectile tick mean 0.779, p95 1.140; 14 attacks in 36.0 s; rams robot 12, piece 0, knocked 0, other 0; vehicle alive at the end | 7.154 to 10.664 |
-| collapse | 2897 | 1.973 | 1.643 | **4.053** | 26.064 | effects 49/120; most falling 170, all settled 5.70 s; slowest 26.1 ms at 0.02 s | 3.709 to 11.487 (3.7 to 5.7 near 45 to 60%) |
+| Bench | Cubes | Frames | Mean | p50 | p95 | Max | The bench's own lines | Stage 7 p95 |
+|---|---|---|---|---|---|---|---|---|
+| fight | task 1's | 12000 | 3.119 | 2.716 | **5.626** | 26.411 | effects 87/120; projectile tick mean 0.776, p95 1.113; 23 attacks in 37.4 s | 5.268 to 11.914 (5.3 with the machine near 45 to 60% busy) |
+| fight | fixed | 12000 | 3.226 | 2.773 | **5.461** | 34.994 | effects 86/120; projectile tick mean 0.774, p95 1.125; 24 attacks in 38.7 s | |
+| driven fight | task 1's | 12000 | 3.000 | 2.499 | **6.142** | 11.214 | effects 88/120; projectile tick mean 0.779, p95 1.140; 14 attacks in 36.0 s; rams robot 12, piece 0, knocked 0, other 0; vehicle alive at the end | 7.154 to 10.664 |
+| driven fight | fixed | 12000 | 3.015 | 2.386 | **6.463** | 11.424 | effects 86/120; projectile tick mean 0.836, p95 1.264; 14 attacks in 36.2 s; rams robot 13, piece 0, knocked 0, other 0; vehicle alive at the end | |
+| collapse | task 1's | 2897 | 1.973 | 1.643 | **4.053** | 26.064 | effects 49/120; most falling 170, all settled 5.70 s; slowest 26.1 ms at 0.02 s | 3.709 to 11.487 (3.7 to 5.7 near 45 to 60%) |
+| collapse | fixed | 2939 | 1.944 | 1.667 | **3.972** | 29.451 | effects 49/120; most falling 170, all settled 5.70 s; slowest 29.5 ms at 0.03 s | |
 
-All three stay under the 16.7 ms target, and within stage 7's quiet-machine
-numbers: the fight 0.4 ms over stage 7's best run, the collapse 0.3 ms over
-its best and under its second, the driven fight under all three of its runs,
-none of which had so quiet a machine. The collapse settles in 5.70 s, with
-170 pieces falling at most, as in every stage 7 run, so the cubes' boxes
-change neither how the workshop falls nor how long it takes. One run each on
-a shared machine does not separate a fraction of a millisecond from the
-noise; task 6's bench measures the cubes' cost.
+All six stay under the 16.7 ms target, and within stage 7's quiet-machine
+numbers: the fight 0.2 to 0.4 ms over stage 7's best run, the collapse 0.3
+ms under to 0.3 ms over its best, the driven fight under all three of its
+runs, none of which had so quiet a machine. The fixed cubes' extra triangles
+move no p95 by more than the two runs of task 1's and the fixed cubes differ
+by anyway (0.3 ms at most). The collapse settles in 5.70 s, with 170 pieces
+falling at most, as in every stage 7 run, so the cubes' boxes change neither
+how the workshop falls nor how long it takes. One run each on a shared
+machine does not separate a fraction of a millisecond from the noise; task
+6's bench measures the cubes' cost.
