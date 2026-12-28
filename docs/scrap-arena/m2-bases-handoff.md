@@ -43,6 +43,9 @@ repository root.
 - **Branch:** `concept/scrap-arena`, local only. The base for the next
   work is this note's commit, which sits on `3088035`. Nothing is pushed: the
   owner said "per il momento niente push, solo locale".
+  **Superseded on 2026-12-28:** the owner lifted this rule; push the branch and
+  open a pull request against `concept/scrap-arena`, see "Publishing" in
+  `projects/scrap-arena/direction.md`.
 - **The shared pipeline** is in `art/shared/`:
   - `base_pipeline.py` holds `BaseBuild`, the claiming and cutting, the
     proxies, occupancy and `finish()`;
@@ -342,6 +345,9 @@ The order of work in `docs/scrap-arena/destructible-world-design.md` is:
   (`workspace/2026-12-28_studio/overview.md`) uses GitHub issues and pull
   requests to the game's parent branch, which needs a push. The standing
   rule is still "niente push". Ask before pushing or opening anything.
+  **Superseded on 2026-12-28:** the owner lifted this rule; push the branch and
+  open a pull request against `concept/scrap-arena`, see "Publishing" in
+  `projects/scrap-arena/direction.md`.
 
 ## Who owns what
 

@@ -74,7 +74,7 @@ locale": `concept/scrap-arena` is published on GitHub and the staff work through
 the normal studio flow. Each piece of work is pushed on its own branch and
 opened as a pull request against `concept/scrap-arena`; quinn-qa reviews it and
 the owner merges. The handoff notes written before this decision still say to
-push nothing; this decision replaces that line in them.
+push nothing; each now carries a pointer to this section.
 
 ### Handing over the running terminals
 
