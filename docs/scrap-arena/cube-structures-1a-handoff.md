@@ -163,14 +163,19 @@ From `projects/scrap-arena/game`:
 
 ## Who owns what
 
-- **Another session works in the main checkout on `concept/scrap-arena`.** It
-  works on the vehicle bases (R03, R07, M04) and the suspension studies, and
-  it leaves uncommitted files there. Never stage, restore or overwrite them.
-  Commit by exact path, and never commit `workspace/workspace.json`.
-- That session holds off this plan, by the owner's choice. It marked
-  `docs/scrap-arena/proving-city-1-plan.md` as superseded by the cube design.
+- **The main checkout holds uncommitted files whose owner is unknown.** They
+  include the suspension, module-catalog, vehicle-loadout, weapon and payload
+  test kit and gimbal studies, and `.serena/`. The session that ran the M2
+  bases plan says they are not its own and asks the owner about them (see
+  `docs/scrap-arena/m2-bases-handoff.md`). Never stage, restore or overwrite
+  them. Commit by exact path, and never commit `workspace/workspace.json`.
+- The M2 bases session holds off this plan, by the owner's choice, and has
+  stopped. It marked `docs/scrap-arena/proving-city-1-plan.md` as superseded
+  by the cube design.
 - **Skills:** `superpowers:subagent-driven-development` runs the plan, from
   the Claude plugin cache. Project skills live in `.claude/skills/`, synced
   from `.agents/skills/`. This note follows `.claude/skills/feature-handoff`.
-- **Nothing is running.** No subagent, Blender build or game window is left
-  open.
+- **Nothing of this plan is running.** No subagent, Blender build or game
+  window of this plan is left open. Two Blender windows are open on the
+  weapon test kit's `.blend` files; they belong to neither this plan nor the
+  M2 bases plan.
