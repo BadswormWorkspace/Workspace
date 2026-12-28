@@ -48,6 +48,10 @@ const DIG_TRIES := 16
 
 ## The side of the city built, in metres; a check may lower it.
 var city_size := CITY_SIZE
+## The folder run_phase saves a capture of each phase's middle frame to, as
+## cubes-stage-1-scale-<phase>.png; empty, the default, for none. Run as its
+## scene, the bench takes it from a user argument, -- --capture-dir=<folder>.
+var capture_dir := ""
 ## The city's ground, set by build().
 var ground: GroundGrid
 ## Every building of the city, the tower among them, set by build().
@@ -128,7 +132,10 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ## frame_ms, each frame's time in milliseconds; draw_calls, the draw calls of
 ## each frame; piece_rebuild_us and chunk_rebuild_us, the time of each piece
 ## rebuild (PieceView.hide_cell and rebuild_colliders) and each chunk rebuild
-## (GroundGrid.remove_cell) the phase made, in microseconds. The phases:
+## (GroundGrid.remove_cell) the phase made, in microseconds; and for the dig,
+## dig_expected, the cubes DIG_PER_SECOND owes over the frames' time, and
+## dig_piece_cubes and dig_ground_cells, the cubes of pieces and the cells of
+## the ground it removed. The phases:
 ##   - &"drive": the camera EYE_HEIGHT above the streets, moving round a loop
 ##     of them at DRIVE_SPEED, looking ahead along it;
 ##   - &"collapse": the camera COLLAPSE_DISTANCE south of the tower, level
@@ -136,9 +143,10 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ##     breaks;
 ##   - &"dig": the camera EYE_HEIGHT above the street crossing nearest the
 ##     origin, looking north; DIG_PER_SECOND cubes go a second within
-##     DIG_RADIUS of it, picked by a random number generator seeded with SEED,
-##     half of them cubes of pieces and half cells of the ground, one of each
-##     at the first frame.
+##     DIG_RADIUS of it, owed as the frames' time passes, picked by a random
+##     number generator seeded with SEED, a cube of a piece and a cell of the
+##     ground in turn. A cube the dig finds no place for in DIG_TRIES tries is
+##     owed no more and is not counted as removed.
 func run_phase(phase: StringName, frames: int) -> Dictionary:
 	assert(phase in PHASES, "no phase %s" % phase)
 	var frame_ms := PackedFloat32Array()
@@ -167,9 +175,18 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 				if frame == 0:
 					_start_dig(dig)
 				dig.owed += DIG_PER_SECOND * seconds
+				dig.expected += DIG_PER_SECOND * seconds
 				_dig(dig, piece_rebuild_us, chunk_rebuild_us)
-	return {"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
+		if not capture_dir.is_empty() and frame == frames / 2:
+			await RenderingServer.frame_post_draw
+			get_viewport().get_texture().get_image().save_png(capture_dir.path_join("cubes-stage-1-scale-%s.png" % phase))
+	var result := {"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
 		"chunk_rebuild_us": chunk_rebuild_us}
+	if phase == &"dig":
+		result["dig_expected"] = dig.expected
+		result["dig_piece_cubes"] = dig.piece_cubes
+		result["dig_ground_cells"] = dig.ground_cells
+	return result
 
 
 func _ready() -> void:
@@ -182,6 +199,9 @@ func _ready() -> void:
 ## machine, the load time, the city's pieces, cubes and chunks, a line for
 ## each phase (see report_line) and the memory in use after each.
 func _run_as_scene() -> void:
+	for argument in OS.get_cmdline_user_args():
+		if argument.begins_with("--capture-dir="):
+			capture_dir = argument.trim_prefix("--capture-dir=")
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var started := Time.get_ticks_usec()
 	build()
@@ -193,6 +213,8 @@ func _run_as_scene() -> void:
 	print("cpu: %s, %d threads" % [OS.get_processor_name(), OS.get_processor_count()])
 	print("renderer: %s | adapter: %s" % [RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
 	print("window: %s | vsync: disabled | physics ticks: %d/s" % [str(get_viewport().get_visible_rect().size), Engine.physics_ticks_per_second])
+	if not capture_dir.is_empty():
+		print("captures: the middle frame of each phase, to %s (a capture run: its frame times are not the bench's)" % capture_dir)
 	print("load: %.2f s from start to the first frame drawn (before the build %.2f s, build %.2f s, first frame %.2f s)" % [
 		load_seconds, started / 1e6, (built - started) / 1e6, load_seconds - built / 1e6])
 	print("city: %d pieces, %d cubes, %d chunks" % [_piece_count(), _cube_count(), _chunk_count()])
@@ -205,8 +227,9 @@ func _run_as_scene() -> void:
 
 
 ## A phase's line of the report: the mean, median, 95th percentile and
-## slowest of its frame times, the 95th percentile of its draw calls, and the
-## mean and slowest of its rebuilds.
+## slowest of its frame times, the 95th percentile of its draw calls, the
+## mean and slowest of its rebuilds, and for the dig the cubes it owed beside
+## those of each kind it removed.
 static func report_line(phase: StringName, result: Dictionary) -> String:
 	var frames: PackedFloat32Array = result.frame_ms
 	var sorted := frames.duplicate()
@@ -216,7 +239,20 @@ static func report_line(phase: StringName, result: Dictionary) -> String:
 	sorted_draws.sort()
 	return "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f | draw calls p95 %d | piece rebuild us %s | chunk rebuild us %s" % [
 		phase, frames.size(), _mean(frames), _percentile(sorted, 0.5), _percentile(sorted, 0.95), sorted[sorted.size() - 1],
-		sorted_draws[int(sorted_draws.size() * 0.95)], _rebuilds(result.piece_rebuild_us), _rebuilds(result.chunk_rebuild_us)]
+		sorted_draws[int(sorted_draws.size() * 0.95)], _rebuilds(result.piece_rebuild_us), _rebuilds(result.chunk_rebuild_us)] + _dig_counts(result)
+
+
+## The dig's part of its report line: the cubes it owed, DIG_PER_SECOND over
+## its frames' time, beside the cubes of pieces and the cells of the ground it
+## removed. Empty for the other phases.
+static func _dig_counts(result: Dictionary) -> String:
+	if not result.has("dig_expected"):
+		return ""
+	var seconds := 0.0
+	for ms in result.frame_ms:
+		seconds += ms / 1000.0
+	return " | dig expected %.1f cubes (%d a second over %.2f s), removed %d cubes of pieces and %d cells of the ground" % [
+		result.dig_expected, DIG_PER_SECOND, seconds, result.dig_piece_cubes, result.dig_ground_cells]
 
 
 ## The static memory and the video memory in use.
@@ -377,24 +413,27 @@ func _start_dig(dig: Dig) -> void:
 
 
 ## Removes the cubes the dig owes, one of a piece and one of the ground in
-## turn, timing each piece rebuild and each chunk rebuild.
+## turn, timing each piece rebuild and each chunk rebuild, and counts those it
+## removed.
 func _dig(dig: Dig, piece_times: PackedFloat32Array, chunk_times: PackedFloat32Array) -> void:
 	while dig.owed >= 1.0:
 		dig.owed -= 1.0
-		var of_piece := dig.removed % 2 == 0
-		dig.removed += 1
+		var of_piece := dig.turns % 2 == 0
+		dig.turns += 1
 		if of_piece:
-			_dig_piece(dig, piece_times)
-		else:
-			_dig_ground(dig, chunk_times)
+			if _dig_piece(dig, piece_times):
+				dig.piece_cubes += 1
+		elif _dig_ground(dig, chunk_times):
+			dig.ground_cells += 1
 
 
 ## Hides a standing cube within DIG_RADIUS of the dig's centre, of a piece
-## picked at random, and rebuilds that piece's colliders.
-func _dig_piece(dig: Dig, times: PackedFloat32Array) -> void:
+## picked at random, and rebuilds that piece's colliders. Returns whether it
+## found one in DIG_TRIES tries.
+func _dig_piece(dig: Dig, times: PackedFloat32Array) -> bool:
 	for attempt in DIG_TRIES:
 		if dig.pieces.is_empty():
-			return
+			return false
 		var piece: BuildingPiece = dig.pieces[dig.rng.randi_range(0, dig.pieces.size() - 1)]
 		if piece.cubes.standing_count() == 0:
 			dig.pieces.erase(piece)
@@ -408,12 +447,14 @@ func _dig_piece(dig: Dig, times: PackedFloat32Array) -> void:
 		piece.cubes.hide_cell(cell)
 		piece.cubes.rebuild_colliders()
 		times.append(Time.get_ticks_usec() - started)
-		return
+		return true
+	return false
 
 
 ## Removes the top solid cell of a column of the ground within DIG_RADIUS of
-## the dig's centre, picked at random.
-func _dig_ground(dig: Dig, times: PackedFloat32Array) -> void:
+## the dig's centre, picked at random. Returns whether it found one in
+## DIG_TRIES tries.
+func _dig_ground(dig: Dig, times: PackedFloat32Array) -> bool:
 	for attempt in DIG_TRIES:
 		var angle := dig.rng.randf() * TAU
 		var reach := DIG_RADIUS * sqrt(dig.rng.randf())
@@ -424,7 +465,8 @@ func _dig_ground(dig: Dig, times: PackedFloat32Array) -> void:
 				var started := Time.get_ticks_usec()
 				ground.remove_cell(cell)
 				times.append(Time.get_ticks_usec() - started)
-				return
+				return true
+	return false
 
 
 ## The cells of a type's cubes, read once per type.
@@ -490,12 +532,14 @@ static func _rebuilds(times: PackedFloat32Array) -> String:
 
 
 ## What a dig keeps between frames: where it digs, the pieces it may dig
-## into, its random numbers, the cubes it owes and how many it has removed.
+## into, its random numbers, the cubes it owes now and has owed in all, how
+## many it has tried and how many of each kind it has removed.
 class Dig:
 	var centre := Vector3.ZERO
 	var pieces: Array[BuildingPiece] = []
 	var rng := RandomNumberGenerator.new()
-	## Two at the start: a cube of a piece and a cell of the ground at the
-	## first frame.
-	var owed := 2.0
-	var removed := 0
+	var owed := 0.0
+	var expected := 0.0
+	var turns := 0
+	var piece_cubes := 0
+	var ground_cells := 0

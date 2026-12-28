@@ -105,8 +105,22 @@ func _check_the_drive(bench: ScaleBench) -> void:
 
 func _check_the_collapse(bench: ScaleBench) -> void:
 	var built := bench.tower.get_pieces().size()
+	# The names of the ground storey's pieces: a broken piece is freed.
+	var ground_storey: Array[String] = []
+	for piece in bench.tower.ground_pieces():
+		ground_storey.append(String(piece.name))
+	# The process frame each piece of the tower broke in, by name.
+	var broke_in := {}
+	var note_break := func(piece: BuildingPiece) -> void: broke_in[String(piece.name)] = Engine.get_process_frames()
+	bench.tower.piece_broken.connect(note_break)
+	var first_frame := Engine.get_process_frames() + 1
 	var result: Dictionary = await bench.run_phase(&"collapse", FRAMES)
+	bench.tower.piece_broken.disconnect(note_break)
 	_expect_frames(result, "collapse")
+	var broke_first := ground_storey.filter(func(piece_name: String) -> bool: return broke_in.get(piece_name, -1) == first_frame)
+	_expect(not ground_storey.is_empty() and broke_first.size() == ground_storey.size() and bench.tower.ground_pieces().is_empty(),
+		"every piece of the tower's ground storey breaks at the collapse's first frame, and none stands on the ground after (%d of %d broke then, %d stand on it)" % [
+			broke_first.size(), ground_storey.size(), bench.tower.ground_pieces().size()])
 	var distance := Vector2(bench.camera.global_position.x, bench.camera.global_position.z).distance_to(
 		Vector2(_lot_centre(1), _lot_centre(1)))
 	_expect(is_equal_approx(distance, 60.0), "during the collapse the camera is 60 m from the tower (%.2f m)" % distance)
@@ -128,6 +142,19 @@ func _check_the_dig(bench: ScaleBench) -> void:
 	_expect(not (result.piece_rebuild_us as PackedFloat32Array).is_empty() and not (result.chunk_rebuild_us as PackedFloat32Array).is_empty(),
 		"the dig times its piece rebuilds and its chunk rebuilds (%d and %d)" % [
 			(result.piece_rebuild_us as PackedFloat32Array).size(), (result.chunk_rebuild_us as PackedFloat32Array).size()])
+	# The cubes the dig owes, DIG_PER_SECOND over its frames' time, go a cube of
+	# a piece and a cell of the ground in turn: half of them each.
+	var seconds := 0.0
+	for ms in result.frame_ms:
+		seconds += ms / 1000.0
+	var half := ScaleBench.DIG_PER_SECOND * seconds / 2.0
+	var cubes: int = result.dig_piece_cubes
+	var cells: int = result.dig_ground_cells
+	_expect(absf(cubes - half) <= 1.0 and absf(cells - half) <= 1.0 and absf(result.dig_expected - half * 2.0) < 0.01
+		and (result.piece_rebuild_us as PackedFloat32Array).size() == cubes and (result.chunk_rebuild_us as PackedFloat32Array).size() == cells
+		and bench.ground.removed_count() == cells,
+		"the dig removes %d a second over its %.3f s, within a cube of half each of the %.1f owed (%d cubes of pieces, %d cells of the ground)" % [
+			ScaleBench.DIG_PER_SECOND, seconds, half * 2.0, cubes, cells])
 
 
 func _expect_frames(result: Dictionary, phase: String) -> void:
