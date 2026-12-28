@@ -17,6 +17,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:template
+      - run: npm run test:studio
       - run: npm run build
       - run: npm run test:preview
       - run: npm run test:gpu
@@ -56,6 +57,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:template
+      - run: npm run test:studio
       - run: npm run build
       - run: npm run desktop:build:appimage
       - run: cargo test --manifest-path src-tauri/Cargo.toml login_path::tests
@@ -82,6 +84,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run test:template
+      - run: npm run test:studio
       - run: npm run build
       # Package and upload the app before the browser UI suites, so a UI timing
       # failure still fails the job but cannot hide whether the app builds.

@@ -5,6 +5,7 @@ import json
 import mimetypes
 import os
 import re
+import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -51,6 +52,18 @@ def client(env_file=None):
     return fal_client
 
 
+def git_branch(cwd):
+    """The branch checked out in cwd, or None outside a repository, on a detached HEAD or without Git."""
+    try:
+        # Git writes UTF-8; the console code page could not decode every branch name, and a failed read must not block submit.
+        done = subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"], cwd=cwd, capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", check=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    branch = done.stdout.strip()
+    return branch if branch and branch != "HEAD" else None
+
+
 def submit(args, sdk=None):
     inputs = read_json(args.input)
     if not isinstance(inputs, dict):
@@ -63,8 +76,10 @@ def submit(args, sdk=None):
     if receipt.exists():
         raise ValueError("A job receipt already exists here. Use status/result to continue it.")
     sdk = sdk or client(args.env)
+    cwd = os.getcwd()
+    # The studio ledger attributes the job to an issue by the branch it was started on.
     job = {"provider": "fal.ai", "endpoint_id": args.endpoint, "input": inputs,
-           "created_at": now(), "status": "submission_pending"}
+           "created_at": now(), "cwd": cwd, "git_branch": git_branch(cwd), "status": "submission_pending"}
     # Exclusive creation prevents two helper processes from submitting into the same task.
     save_json(receipt, job, exclusive=True)
     try:

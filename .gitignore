@@ -41,3 +41,9 @@ Thumbs.db
 
 # graft's local graph cache — regenerable, not committed (run `graft build`).
 /graft/
+
+# Studio staff records are generated, never committed
+studio/staff/*/record.md
+
+# Night shift queue: requests, workflows and outputs of local generation jobs
+/jobs/

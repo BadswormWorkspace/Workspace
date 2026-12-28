@@ -25,7 +25,22 @@ and supported flags can change; use the current CLI help and catalog. Do not
 replace the user's chosen provider or model with a skill's historical default.
 
 For a requested generation, use the current `generate create` syntax, with the
-chosen job type and required inputs. Save the returned job ID immediately.
+chosen job type and required inputs. Save the returned job ID immediately, as a
+receipt. Give every job a folder of its own inside your worktree, named after
+its job ID. Create it as soon as the ID is known, before any download, and write
+`job.json` there at once:
+
+```json
+{ "provider": "higgsfield", "endpoint_id": "<job type>", "request_id": "<job id>", "created_at": "<ISO time>", "cwd": "<working directory>", "git_branch": "<branch>" }
+```
+
+Take the branch from `git rev-parse --abbrev-ref HEAD`; it is `null` outside a
+repository or on a detached `HEAD`. The studio ledger reads this receipt to
+count the job against its branch. Never overwrite a `job.json`: one that is
+already there records a charged job, so resume that job instead of writing it
+again, and put a different job in a different folder. Download the outputs into
+the same folder.
+
 Resume a slow job using `generate get` or `generate wait`; a waiting timeout
 does not justify submitting it again. Inspect a terminal error before retrying.
 Keep estimated credits separate from observed billing.
