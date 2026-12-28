@@ -53,6 +53,20 @@ owner's terminals moved both tracks on and wrote handoff notes:
 | pip-playtester | the play tests for the owner at each gate |
 | otto-producer | issues, sizes and `game:scrap-arena` labels; merging `main` into `concept/scrap-arena` when needed |
 
+### Two decisions for the next steps, 2026-12-28
+
+- **The water tower is hollowed too**, as the storage tank was, before plan
+  1a's Task 3: its tank and roof cone become thin plates, so a hole does not
+  show a dark core. Task 3 must compare both pieces, whole and drawn in cubes,
+  by eye; if either looks different from outside, revert it as the 1a handoff
+  note describes. Work for ilan-gameplay-programmer, inside plan 1a.
+- **R03, R07 and M04 come into the game right after cube structures part 1
+  (plans 1a and 1b)**, on the art track and in parallel with the code. The code
+  order does not change. nora-game-designer writes the plan after the chains
+  PR; mira-artist carries it out after the bases fix round; ilan joins only for
+  the small hook-up in the game, after 1a's gate. The aim is that the proving
+  city is played with the approved bases, not stand-ins.
+
 ### Publishing
 
 On 2026-12-28 the owner lifted the earlier "per il momento niente push, solo
