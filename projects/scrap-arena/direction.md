@@ -31,12 +31,23 @@ Approved by the owner in chat, from the partner's proposal (board post
 Speeds, the proving city and materials keep their place in the order and are
 not started.
 
+**State at handover, later on 2026-12-28.** Before the staff started, the
+owner's terminals moved both tracks on and wrote handoff notes:
+
+- Code: plan 1a's Task 1 (the kit cut into cubes) is done and reviewed.
+  Tasks 2 to 6 remain: `docs/scrap-arena/cube-structures-1a-handoff.md`.
+- Art: the owner approved all three bases, R03 included
+  (`evidence/m2-bases-5.md`). What remains is the plan's final review fix round
+  on `art/shared`, with no model changes: `docs/scrap-arena/m2-bases-handoff.md`.
+- The module studies are still uncommitted in the primary checkout, and their
+  terminal has not handed over yet.
+
 ### Assignments
 
 | Employee | Work |
 | --- | --- |
-| ilan-gameplay-programmer | plan 1a, then plan 1b |
-| mira-artist | the R03 rework, the bases review lineup, the module studies |
+| ilan-gameplay-programmer | plan 1a from Task 2, then plan 1b |
+| mira-artist | the M2 bases fix round on `art/shared`; the module studies once handed over |
 | nora-game-designer | plan 1b after 1a's gate; the chains plan on cubes |
 | quinn-qa | review of every pull request in the game |
 | pip-playtester | the play tests for the owner at each gate |
