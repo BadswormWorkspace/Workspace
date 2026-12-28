@@ -227,7 +227,8 @@ requests, each worktree's branch and, on an issue branch, its last commit, the
 modification times of the Claude Code transcripts of each worktree (never their
 content), `jobs/night/` and the board. The state is `in chat now` when a
 transcript was written in the last 10 minutes; otherwise it follows the pull
-request from the worktree's branch and its latest QA comment (`waiting for QA`,
+request from the worktree's branch (never one from a fork) and its latest QA
+comment by the owner, a member or a collaborator (`waiting for QA`,
 `changes requested`, `waiting for the owner's merge`), then the branch. Never
 edit `now.md` by hand: the next run replaces it.
 

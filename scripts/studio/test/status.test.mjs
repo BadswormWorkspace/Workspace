@@ -46,11 +46,22 @@ test('formatStatus: one row per employee, outside text cannot break the table or
   });
   assert.match(markdown, /^# Now\n/);
   assert.match(markdown, /Updated 2026-12-28 10:40/);
-  assert.match(markdown, /\| ilan-gameplay-programmer \| #12 Ramming \\\| &lt;b&gt;damage&lt;\/b&gt; second line \| waiting for QA \| today 09:35 \|/);
+  assert.match(markdown, /\| ilan-gameplay-programmer \| \\#12 Ramming \\\| &lt;b&gt;damage&lt;\/b&gt; second line \| waiting for QA \| today 09:35 \|/);
   assert.match(markdown, /\| pip-playtester \| — \| idle \| — \|/);
   assert.match(markdown, /\| otto-producer \| — \| idle \| 2026-12-27 18:02 \|/);
   assert.match(markdown, /mira-artist: 2 queued, 1 running/);
-  assert.match(markdown, /\[vera-partner\] Approved \(revised\) \(in-progress\)/);
+  assert.match(markdown, /\\\[vera-partner\\\] Approved \\\(revised\\\) \(in-progress\)/);
+});
+
+test('formatStatus: links, images, bare URLs and backslashes in outside text stay plain text', () => {
+  const row = focus => formatStatus({ now: NOW, employees: [{ name: 'x', focus, state: 'idle', lastActivity: null }], night: [], board: [], problems: [] })
+    .split('\n').find(line => line.startsWith('| x |'));
+  assert.equal(row('[x](https://e.example)'), '| x | \\[x\\]\\(https&#58;//e.example\\) | idle | — |');
+  assert.equal(row('![x](https://e.example/p.png)'), '| x | \\!\\[x\\]\\(https&#58;//e.example/p.png\\) | idle | — |');
+  assert.equal(row('see www.e.example'), '| x | see www&#46;e.example | idle | — |');
+  // a backslash before a pipe cannot turn the escaped pipe back into a column break
+  assert.equal(row('a\\|b'), '| x | a\\\\\\|b | idle | — |');
+  assert.equal(row('a\\|b').split(/(?<!\\)\|/).length, row('plain').split(/(?<!\\)\|/).length);
 });
 
 test('formatStatus: says so when nothing is queued for the night or open on the board, and lists problems', () => {
@@ -143,6 +154,24 @@ test('collectStatus joins the roster, worktrees, GitHub, transcripts, night queu
     assert.deepEqual(model.night, [{ name: 'mira-artist', queued: 1, running: 0 }]);
     assert.deepEqual(model.board, [{ title: '[vera-partner] Current', status: 'in-progress' }]);
     assert.deepEqual(model.problems, []);
+  }));
+
+test('collectStatus ignores pull requests from forks and QA verdicts from strangers', () =>
+  withTempDir(async dir => {
+    const studioDir = await makeStudio(dir);
+    const issues = [{ number: 12, title: 'Ramming damage', url: 'u', labels: [{ name: 'staff:ilan-gameplay-programmer' }] }];
+    const stateWith = async pulls => (await collectStatus({ root: dir, studioDir, home: path.join(dir, 'home'), now: NOW,
+      git: fakeGit({ 'ilan-gameplay-programmer': '12-ramming' }), gh: async args => (args[0] === 'issue' ? issues : pulls) })).employees[0];
+
+    const fork = { number: 20, headRefName: '12-ramming', isCrossRepository: true, isDraft: false, comments: [] };
+    assert.deepEqual(await stateWith([fork]).then(({ focus, state }) => ({ focus, state })), { focus: '#12 Ramming damage', state: 'on its branch, no pull request yet' });
+
+    const own = (association, body = 'qa: approved') => ({ number: 15, headRefName: '12-ramming', isCrossRepository: false, isDraft: false,
+      comments: [{ body, createdAt: '2026-12-28T09:00:00Z', authorAssociation: association }] });
+    assert.equal((await stateWith([own('NONE')])).state, 'waiting for QA');
+    assert.equal((await stateWith([own('CONTRIBUTOR')])).state, 'waiting for QA');
+    assert.equal((await stateWith([own('OWNER')])).state, "waiting for the owner's merge");
+    assert.equal((await stateWith([own('COLLABORATOR', 'qa: changes requested')])).state, 'changes requested');
   }));
 
 test('collectStatus still lists everyone when GitHub fails or a worktree is missing', () =>

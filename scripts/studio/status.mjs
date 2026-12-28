@@ -129,6 +129,10 @@ async function lastCommit(git, worktree) {
   }
 }
 
+/** Who may leave a QA verdict that the tab believes: the repository's owner, members and collaborators, never a stranger. */
+const TRUSTED = new Set(['OWNER', 'MEMBER', 'COLLABORATOR']);
+const trustedComments = pull => ({ ...pull, comments: (Array.isArray(pull.comments) ? pull.comments : []).filter(comment => TRUSTED.has(comment?.authorAssociation)) });
+
 const latestOf = (...times) => times.filter(time => time !== null).reduce((best, time) => (best === null || time > best ? time : best), null);
 const staffOf = issue => (Array.isArray(issue?.labels) ? issue.labels : []).map(label => text(label?.name)).filter(name => name?.startsWith('staff:')).map(name => name.slice('staff:'.length));
 
@@ -146,7 +150,7 @@ export async function collectStatus({ root, studioDir, home = process.env.CLAUDE
   try {
     [openIssues, openPulls] = await Promise.all([
       gh(['issue', 'list', '--state', 'open', '--limit', LIMIT, '--json', 'number,title,url,labels']),
-      gh(['pr', 'list', '--state', 'open', '--limit', LIMIT, '--json', 'number,headRefName,url,isDraft,comments']),
+      gh(['pr', 'list', '--state', 'open', '--limit', LIMIT, '--json', 'number,headRefName,url,isDraft,isCrossRepository,comments']),
     ]);
     if (!Array.isArray(openIssues) || !Array.isArray(openPulls)) throw new Error('gh did not return lists');
   } catch {
@@ -168,12 +172,13 @@ export async function collectStatus({ root, studioDir, home = process.env.CLAUDE
       continue;
     }
     const branch = await branchOf(git, worktree);
-    const pull = branch === null ? null : openPulls.find(item => item?.headRefName === branch) ?? null;
+    // A pull request from a fork can carry any branch name: only this repository's own branches match a worktree.
+    const pull = branch === null ? null : openPulls.find(item => item?.headRefName === branch && item?.isCrossRepository !== true) ?? null;
     const lastChat = await lastTranscriptWrite(home, worktree);
     const commit = issueNumber(branch) === null ? null : await lastCommit(git, worktree);
     employees.push({
       name: employee.name,
-      ...employeeState({ branch, issues, pull, verdict: pull ? latestVerdict([pull]) : null, lastChat, now }),
+      ...employeeState({ branch, issues, pull, verdict: pull ? latestVerdict([trustedComments(pull)]) : null, lastChat, now }),
       lastActivity: latestOf(lastChat, commit),
     });
     const jobs = await nightJobs(worktree);
@@ -200,7 +205,11 @@ const when = (time, now) => (time === null ? '—' : day(time) === day(now) ? `t
 function cell(value) {
   const flat = String(value).replace(/\s+/g, ' ').trim();
   const short = flat.length > 120 ? `${flat.slice(0, 119)}…` : flat;
-  return short.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\|/g, '\\|');
+  return short
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/[\\`*_{}[\]()#+!|~]/g, '\\$&') // backslash first in the class, so an escape cannot be undone
+    .replace(/:\/\//g, '&#58;//') // no bare-URL autolinks
+    .replace(/\bwww\./gi, match => `${match.slice(0, 3)}&#46;`);
 }
 
 /** The tab as Markdown. */
