@@ -42,6 +42,8 @@ const MATERIALS := {
 	&"brick": preload("res://data/materials/brick.tres"),
 	&"steel": preload("res://data/materials/steel.tres"),
 	&"glass": preload("res://data/materials/glass.tres"),
+	# The faces where a piece's model is cut into cubes, dark and unworn.
+	&"cut": preload("res://data/materials/cut.tres"),
 }
 
 ## The last value set; the rendering server does not give globals back
@@ -134,8 +136,8 @@ static func add_outlines(camera: Camera3D) -> Node:
 	return outlines
 
 
-## The material of a surface: &"asphalt", &"concrete", &"brick", &"steel" or
-## &"glass".
+## The material of a surface: &"asphalt", &"concrete", &"brick", &"steel",
+## &"glass", or &"cut" for the cut faces of a piece's cubes.
 static func material(surface: StringName) -> Material:
 	return MATERIALS[surface]
 

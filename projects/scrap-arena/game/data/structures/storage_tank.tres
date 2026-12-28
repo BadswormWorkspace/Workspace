@@ -1,6 +1,7 @@
 [gd_resource type="Resource" script_class="PieceType" format=3]
 
 [ext_resource type="Script" path="res://scripts/structures/piece_type.gd" id="1_piece"]
+[ext_resource type="PackedScene" path="res://data/models/kit/storage_tank_cubes.glb" id="1_rwvm3"]
 [ext_resource type="Material" path="res://data/materials/steel.tres" id="2_material"]
 [ext_resource type="PackedScene" path="res://data/models/kit/storage_tank.glb" id="3_model"]
 [ext_resource type="PackedScene" path="res://data/models/kit/storage_tank_fragments.glb" id="4_fragments"]
@@ -16,4 +17,5 @@ surface = &"steel"
 material = ExtResource("2_material")
 model = ExtResource("3_model")
 fragments = ExtResource("4_fragments")
-size = Vector3(6.0, 8.0, 6.0)
+cube_model = ExtResource("1_rwvm3")
+size = Vector3(6, 8, 6)

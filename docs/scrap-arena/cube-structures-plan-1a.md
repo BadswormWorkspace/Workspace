@@ -27,6 +27,10 @@ approved by the owner on 2026-12-28.
 **Execution:** subagent-driven (`superpowers:subagent-driven-development`),
 chosen by the owner on 2026-12-28.
 
+**Status:** Task 1 is done and reviewed. Tasks 2 to 6 were handed over to
+staff on 2026-12-28; see `docs/scrap-arena/cube-structures-1a-handoff.md`
+for what is done, what remains and the decisions taken during the run.
+
 ## Global Constraints
 
 - Work in a worktree, as another chat commits on `concept/scrap-arena` in the
@@ -103,7 +107,7 @@ chosen by the owner on 2026-12-28.
     in model space;
   - `const PieceType.CELL := 0.5`.
 
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_kit.gd`
+- [x] **Step 1: Write the failing test** `tests/test_cubes_kit.gd`
   (`extends SceneTree`, the `_expect` pattern of `tests/test_m2_stage7_hold_fire.gd`).
   For every `data/structures/*.tres` whose `model` is set, check:
   - `cube_model` is set, and `cube_cells()` is not empty;
@@ -115,9 +119,9 @@ chosen by the owner on 2026-12-28.
   - `storage_tank`: the cell at the middle of its grid is not a cube (it is
     hollow);
   - `window_wall`: at least one cube has a `glass` surface.
-- [ ] **Step 2: Run it to verify it fails:** `godot --headless --path . -s res://tests/test_cubes_kit.gd`.
+- [x] **Step 2: Run it to verify it fails:** `godot --headless --path . -s res://tests/test_cubes_kit.gd`.
   Expected: a parse error on `cube_model`.
-- [ ] **Step 3: The cube pass in `build_kit.py`.**
+- [x] **Step 3: The cube pass in `build_kit.py`.**
   - `cubes_of(piece_id, mesh, slots, cutter) -> dict` maps `(i, j, k)` to a
     bmesh: the piece's mesh intersected with each cell of its box, the cut
     faces taking a material named `cut`.
@@ -134,20 +138,20 @@ chosen by the owner on 2026-12-28.
   - Reuse the vehicle's `Cutter` and `islands_of` approach, or slice by
     planes, whichever cuts the whole kit in reasonable time. Write the time
     taken in the evidence.
-- [ ] **Step 4: Run** `blender -b --factory-startup -P ../art/kit/build_kit.py`,
+- [x] **Step 4: Run** `blender -b --factory-startup -P ../art/kit/build_kit.py`,
   then `godot --headless --path . --import`.
   Expected: one `_cubes.glb` per piece, and no import error.
-- [ ] **Step 5: Add to `piece_type.gd`** the interfaces above. Add
+- [x] **Step 5: Add to `piece_type.gd`** the interfaces above. Add
   `&"cut": preload("res://data/materials/cut.tres")` to `Look.MATERIALS`,
   with a new `data/materials/cut.tres`: the surface shader, albedo
   `Color(0.16, 0.14, 0.12)`, no wear.
-- [ ] **Step 6: Write `tools/apply_kit_cubes.gd`** (`extends SceneTree`).
+- [x] **Step 6: Write `tools/apply_kit_cubes.gd`** (`extends SceneTree`).
   For every `data/structures/*.tres` with a model, it sets `cube_model` to
   `data/models/kit/<id>_cubes.glb` and saves with `ResourceSaver`. Run it with
   `godot --headless --path . -s res://tools/apply_kit_cubes.gd`.
-- [ ] **Step 7: Run the test.** Expected: `cubes kit: PASS`. Then the whole
+- [x] **Step 7: Run the test.** Expected: `cubes kit: PASS`. Then the whole
   suite: unchanged, as nothing reads the cubes yet.
-- [ ] **Step 8: Commit** the script, the `_cubes.glb` files with their
+- [x] **Step 8: Commit** the script, the `_cubes.glb` files with their
   `.import` files, `piece_type.gd`, `look.gd`, `cut.tres`, the tool, the
   `.tres` files and the test:
   "Cut the Scrap Arena kit into cubes (cube structures 1a, task 1)".
