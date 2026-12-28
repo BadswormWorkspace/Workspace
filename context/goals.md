@@ -19,10 +19,10 @@
 - Make a third game: RefactorTactics, a PC-first competitive tactics game with
   simultaneous turns and deterministic resolution on a multi-level hex map.
   It lives in its own repository,
-  [DegrassiAaron/refactor-tactics-main](https://github.com/DegrassiAaron/refactor-tactics-main),
-  Its open issues are finished there first; then it moves into this
-  workspace, with its history, on the game branch `concept/refactor-tactics`,
-  and the old repository is deleted. Project card:
+  [DegrassiAaron/refactor-tactics-main](https://github.com/DegrassiAaron/refactor-tactics-main).
+  Work continues there through its issues until the owner decides to move it
+  into this workspace, with its history, on the game branch
+  `concept/refactor-tactics`; then the old repository is archived. Project card:
   [projects/refactor-tactics/README.md](../projects/refactor-tactics/README.md);
   direction: [projects/refactor-tactics/direction.md](../projects/refactor-tactics/direction.md).
   Added to the projects in progress by the owner on 2026-12-28.

@@ -4,8 +4,9 @@ Added to the studio's projects in progress by the owner on 2026-12-28.
 
 The game lives in its own repository,
 [DegrassiAaron/refactor-tactics-main](https://github.com/DegrassiAaron/refactor-tactics-main),
-where its open issues are finished first. Then it moves into this workspace
-with its history and the old repository is deleted (see
+where work continues through its issues until the owner decides to move it.
+Then it moves into this workspace with its history and the old repository is
+archived (see
 [direction.md](direction.md)). Until the move is done, that repository is the
 source of truth for the specification, the roadmap and the current state. This
 card only points to it and does not copy its counts, milestones or status,
