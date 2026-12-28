@@ -1,0 +1,2 @@
+{"timestamp":"2026-12-21T13:00:00.000Z","type":"session_meta","payload":{"id":"fixture-notes","cwd":"/studio/nora","git":{"branch":"12-door-script"}}}
+{"timestamp":"2026-12-21T13:00:10.000Z","type":"event_msg","payload":{"type":"token_count","info":{"total_token_usage":{"input_tokens":700,"cached_input_tokens":0,"output_tokens":70,"reasoning_output_tokens":0,"total_tokens":770}}}}

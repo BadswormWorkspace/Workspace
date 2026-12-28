@@ -21,9 +21,14 @@
     "test:preview": "node scripts/check-preview-ui.mjs",
     "test:gpu": "node scripts/check-gpu-ui.mjs",
     "test:template": "node scripts/check-template.mjs && node scripts/sync-skills.mjs --check && npm run test:assets",
+    "test:studio": "node --test scripts/studio/test/*.test.mjs",
     "test:assets": "node --test scripts/asset-delivery/test/*.test.mjs",
     "skills:sync": "node scripts/sync-skills.mjs",
-    "skills:pack": "node scripts/run-python.mjs scripts/package_skills.py"
+    "skills:pack": "node scripts/run-python.mjs scripts/package_skills.py",
+    "studio:ledger": "node scripts/studio-ledger.mjs",
+    "studio:staff": "node scripts/studio-staff.mjs",
+    "studio:night": "node scripts/studio-night.mjs",
+    "studio:board": "node scripts/studio-board.mjs"
   },
   "dependencies": {
     "@types/three": "^0.185.4",
