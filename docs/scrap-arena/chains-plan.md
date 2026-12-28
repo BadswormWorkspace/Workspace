@@ -199,9 +199,12 @@ plan 1b as written** and updates this section and the tasks that name it.
   The owner keeps unrelated entries staged, so a plain `git commit` is never
   used. `workspace/workspace.json` is never committed. Every new script's
   `.uid` file, made by the import, is committed with the script.
+- **Paths** in the Files sections that start with `game/` or `art/` are
+  relative to `projects/scrap-arena/`; paths that start with `docs/` are
+  relative to the repository root.
 - **Commands** run from `projects/scrap-arena/game/`. `godot` stands for
-  `C:/Users/Utente/AppData/Local/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe`
-  and `blender` for `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`.
+  `<godot-4.8-console-exe>`, the Godot 4.8 console executable on the machine,
+  and `blender` for `<blender-5.3-exe>`, the Blender 5.3 executable.
   A test runs as `godot --headless --path . -s res://tests/<test>.gd` and exits
   0 only when every check passes. **The whole suite**, run at the end of every
   task (Git Bash):
