@@ -97,7 +97,8 @@ func _check_the_district_is_drawn_from_cubes() -> void:
 
 
 ## Review Focus 3: a pole knocked over falls as a body that draws the pole's
-## mesh, with the cube it lost still gone, and its boxes rebuilt on the body.
+## mesh, with the cube it lost still gone, its wear pinned where it stood, and
+## its boxes rebuilt on the body.
 func _check_a_knocked_over_pole_keeps_its_cubes(building: Building) -> void:
 	var pole := building.find_piece("LightPole")
 	var cubes := pole.cubes
@@ -108,6 +109,7 @@ func _check_a_knocked_over_pole_keeps_its_cubes(building: Building) -> void:
 	var cells := type.cube_cells()
 	var cell := cells[cells.size() / 2]
 	var before := _triangles_inside(cubes.mesh.mesh as ArrayMesh, cell, type.size)
+	var rest_frame := pole.rest_frame
 	cubes.hide_cell(cell)
 	var fell: Array[FallingPiece] = []
 	building.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void: fell.append_array(bodies), CONNECT_ONE_SHOT)
@@ -123,6 +125,13 @@ func _check_a_knocked_over_pole_keeps_its_cubes(building: Building) -> void:
 	_expect(body.is_settled, "the pole settles")
 	_expect(body.view == cubes.mesh and cubes.mesh.get_parent() == body,
 		"the falling body draws the pole's cubes' mesh")
+	var pinned := rest_frame * body.view.transform
+	var view := body.view
+	var wear_pinned := _is_vector(view, &"rest_origin", pinned.origin) and _is_vector(view, &"rest_x", pinned.basis.x)
+	wear_pinned = wear_pinned and _is_vector(view, &"rest_y", pinned.basis.y) and _is_vector(view, &"rest_z", pinned.basis.z)
+	var moved := not view.global_transform.is_equal_approx(pinned)
+	_expect(wear_pinned and moved,
+		"and keeps its wear pinned where the pole stood: its rest_origin and rest_x, _y, _z are the pole's rest frame, though it has moved (%s)" % [view.get_instance_shader_parameter(&"rest_origin")])
 	var after := _triangles_inside(cubes.mesh.mesh as ArrayMesh, cell, type.size)
 	_expect(before > 0 and after == 0 and not cubes.is_standing(cell) and cubes.standing_count() == cells.size() - 1,
 		"the cube hidden before the fall is still hidden (%d triangles in its cell before, %d after)" % [before, after])
@@ -136,6 +145,12 @@ func _check_a_knocked_over_pole_keeps_its_cubes(building: Building) -> void:
 		var inside := cubes.colliders.filter(func(box: CollisionShape3D) -> bool: return _local_box(box).has_point(centre)).size()
 		return inside == (0 if c == cell else 1))
 	_expect(covered, "each standing cube's centre is in one of the body's boxes, the hidden one's in none")
+
+
+## Whether an instance shader parameter of a mesh is set to a vector.
+func _is_vector(view: GeometryInstance3D, parameter: StringName, wanted: Vector3) -> bool:
+	var value: Variant = view.get_instance_shader_parameter(parameter)
+	return value is Vector3 and (value as Vector3).is_equal_approx(wanted)
 
 
 ## Review Focus 5: a type without a cube model draws and collides as before.
