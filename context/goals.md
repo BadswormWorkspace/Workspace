@@ -16,6 +16,15 @@
     webcam, because Godot 4.8 has no Windows camera feed.
   - First step: M0, a recognition prototype in Python. First playable
     milestone: M1, three small rooms with two enemy types.
+- Make a third game: RefactorTactics, a PC-first competitive tactics game with
+  simultaneous turns and deterministic resolution on a multi-level hex map.
+  It lives in its own repository,
+  [DegrassiAaron/refactor-tactics-main](https://github.com/DegrassiAaron/refactor-tactics-main),
+  not in this workspace. Project card:
+  [projects/refactor-tactics/README.md](../projects/refactor-tactics/README.md).
+  Added to the projects in progress by the owner on 2026-12-28.
+  - Engine: Unreal Engine 5.8.1, C++ for the rules.
+  - Release v0.1: a 2v2 offline vertical slice against bots.
 
 Add details as they are decided: the game idea, the engine and the first
 playable milestone. Keep the game's specification and decisions in its folder
