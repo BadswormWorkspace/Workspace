@@ -39,8 +39,8 @@ owner's terminals moved both tracks on and wrote handoff notes:
 - Art: the owner approved all three bases, R03 included
   (`evidence/m2-bases-5.md`). What remains is the plan's final review fix round
   on `art/shared`, with no model changes: `docs/scrap-arena/m2-bases-handoff.md`.
-- The module studies are still uncommitted in the primary checkout, and their
-  terminal has not handed over yet.
+- The module studies were committed to `concept/scrap-arena` later the same
+  day (`0c4a127`).
 
 ### Assignments
 
@@ -52,6 +52,15 @@ owner's terminals moved both tracks on and wrote handoff notes:
 | quinn-qa | review of every pull request in the game |
 | pip-playtester | the play tests for the owner at each gate |
 | otto-producer | issues, sizes and `game:scrap-arena` labels; merging `main` into `concept/scrap-arena` when needed |
+
+### Publishing
+
+On 2026-12-28 the owner lifted the earlier "per il momento niente push, solo
+locale": `concept/scrap-arena` is published on GitHub and the staff work through
+the normal studio flow. Each piece of work is pushed on its own branch and
+opened as a pull request against `concept/scrap-arena`; quinn-qa reviews it and
+the owner merges. The handoff notes written before this decision still say to
+push nothing; this decision replaces that line in them.
 
 ### Handing over the running terminals
 
