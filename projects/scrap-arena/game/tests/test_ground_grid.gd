@@ -27,6 +27,12 @@ const NORMAL_TOLERANCE := 0.01
 const BLOCK := 104
 const STREET := 24
 const HUGE := 2000
+## Where the top of the grid of the T-junction check turns from concrete to
+## asphalt, inside its first chunk.
+const MATERIAL_EDGE := 20
+## The places on the 0.25 m lattice every vertex of the ground lies on (a
+## face's corners and steps on the 0.5 m grid, its centre half a cell between).
+const LATTICE := 4.0
 
 var _failures := 0
 var _rebuilt: Array[Vector2i] = []
@@ -49,6 +55,7 @@ func _run() -> void:
 	_check_the_colliders_cover_the_solid_cells_exactly(ground)
 	ground.free()
 	_check_runs_of_a_material_are_drawn_as_rectangles()
+	_check_faces_meet_vertex_to_vertex()
 	_check_a_grid_in_a_moved_node_is_read_in_the_world()
 	await _check_a_huge_grid()
 
@@ -94,8 +101,9 @@ func _check_a_chunk_never_dug_is_its_flat_layers(ground: GroundGrid) -> void:
 	_expect(body.collision_layer == Layers.WORLD and body.collision_mask == 0, "its body is on the world's layer and looks for nothing")
 	var mesh := _mesh_of(body)
 	var flat_area := SPAN * SPAN + 2.0 * SPAN * DEEP
-	_expect(_triangles_of(mesh).size() <= 12 and absf(_area_of(mesh) - flat_area) < TOLERANCE,
-		"and draws a handful of triangles (%d) of the area of its top and its two sides on the grid's edge (%.2f m2)" % [_triangles_of(mesh).size(), _area_of(mesh)])
+	var flat_triangles := _fan(CHUNK, CHUNK) + 2 * (_fan(CHUNK, 1) + _fan(CHUNK, DEPTH - 1))
+	_expect(_triangles_of(mesh).size() == flat_triangles and absf(_area_of(mesh) - flat_area) < TOLERANCE,
+		"and draws its top as one rectangle and each of its two sides on the grid's edge as two, a triangle for each 0.5 m step round each (%d of %d), of their area (%.2f m2)" % [_triangles_of(mesh).size(), flat_triangles, _area_of(mesh)])
 	var materials := _materials_of(mesh)
 	_expect(materials.size() == 2 and materials.has(Look.material(&"concrete")) and materials.has(Look.material(&"dirt")),
 		"with Look's own concrete for the top and dirt for the sides")
@@ -158,6 +166,10 @@ func _check_removing_a_cell_on_a_border(ground: GroundGrid) -> void:
 	_expect(_faces_are_between_solid_and_empty(ground, Vector2i(SIDE, SIDE), Vector2i(0, 0)) and _faces_are_between_solid_and_empty(ground, Vector2i(SIDE, SIDE), Vector2i(1, 0)),
 		"and every face of both is between a solid cell and an empty one")
 	_expect(_boxes_of(east).size() == 1, "the chunk beside still collides as one box, as none of its cells is gone")
+	var shadows := (east.get_node("Mesh") as MeshInstance3D).cast_shadow
+	var untouched := (_chunk_body(ground, Vector2i(0, 1)).get_node("Mesh") as MeshInstance3D).cast_shadow
+	_expect(shadows == GeometryInstance3D.SHADOW_CASTING_SETTING_ON and untouched == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF,
+		"the wall it draws facing the hole casts shadows, though none of its own cells is gone, and a chunk never dug nor beside a hole casts none")
 
 	await _physics_frames(2)
 	_expect(is_equal_approx(_top_at(ground, CHUNK - 1, 10), -CELL) and is_equal_approx(_top_at(ground, CHUNK, 10), 0.0),
@@ -221,14 +233,37 @@ func _check_runs_of_a_material_are_drawn_as_rectangles() -> void:
 	_expect(is_equal_approx(_area_of(mesh, concrete, Vector3.UP), 3.0 * 6.0 * CELL * CELL)
 		and is_equal_approx(_area_of(mesh, asphalt, Vector3.UP), 7.0 * 6.0 * CELL * CELL),
 		"on a grid narrower than a chunk, the top is drawn in the materials the callable gives, concrete over 3 columns and asphalt over 7")
-	_expect(_triangles_of(mesh).size() <= 24 and absf(_area_of(mesh) - (10.0 * 6.0 * CELL * CELL + 2.0 * (10.0 + 6.0) * CELL * DEEP)) < TOLERANCE,
-		"as two rectangles, with a rectangle for each run of a material on its four sides (%d triangles)" % _triangles_of(mesh).size())
+	var triangles := _fan(3, 6) + _fan(7, 6) + 2 * (_fan(6, 1) + _fan(6, DEPTH - 1)) + 2 * (_fan(3, 1) + _fan(7, 1) + _fan(10, DEPTH - 1))
+	_expect(_triangles_of(mesh).size() == triangles and absf(_area_of(mesh) - (10.0 * 6.0 * CELL * CELL + 2.0 * (10.0 + 6.0) * CELL * DEEP)) < TOLERANCE,
+		"as two rectangles, with a rectangle for each run of a material on its four sides, a triangle for each 0.5 m step round each (%d of %d)" % [_triangles_of(mesh).size(), triangles])
 	_expect(_faces_are_between_solid_and_empty(ground, Vector2i(10, 6), Vector2i(0, 0)), "all of them between a solid cell and an empty one")
 	var boxes := _boxes_of(body)
 	_expect(boxes.size() == 1 and boxes[0].is_equal_approx(AABB(Vector3(0.0, -DEEP, 0.0), Vector3(10.0 * CELL, DEEP, 6.0 * CELL))),
 		"and it collides as one box as wide as the grid")
 	_expect(ground.is_solid(Vector3i(9, -DEPTH, 5)) and not ground.is_solid(Vector3i(10, -1, 0)) and not ground.is_solid(Vector3i(0, -1, 6)),
 		"the cells at its far corner are solid and the ones past it are not")
+	ground.free()
+
+
+## The final review's T-junctions: where a corner of one face lay inside an
+## edge of another (one rectangle's corner on the side of a larger one, at a
+## material's edge, round a hole, across a chunk's border), the rasteriser left
+## pixel holes along the edge, which the outline pass drew as dark dots.
+func _check_faces_meet_vertex_to_vertex() -> void:
+	var ground := _grid(Vector2i(SIDE, SIDE), func(x: int, _z: int) -> StringName: return &"concrete" if x < MATERIAL_EDGE else &"asphalt")
+	var flat := _t_junctions(ground)
+	_expect(flat == 0, "a grid never dug, its top concrete then asphalt inside a chunk, has no vertex inside another face's edge (%d)" % flat)
+	var cells: Array[Vector3i] = [Vector3i(10, -1, 10), Vector3i(10, -2, 10), Vector3i(12, -1, 11),
+		Vector3i(MATERIAL_EDGE - 1, -1, 40), Vector3i(MATERIAL_EDGE, -1, 44), Vector3i(MATERIAL_EDGE, -2, 44),
+		Vector3i(CHUNK - 1, -1, 20), Vector3i(CHUNK, -1, 52), Vector3i(40, -1, CHUNK - 1), Vector3i(0, -1, 30), Vector3i(SIDE - 1, -3, SIDE - 1)]
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 1
+	for i in 12:
+		cells.append(Vector3i(rng.randi_range(0, SIDE - 1), -1, rng.randi_range(0, SIDE - 1)))
+	for cell in cells:
+		ground.remove_cell(cell)
+	var dug := _t_junctions(ground)
+	_expect(dug == 0, "nor after %d cells are removed, in a chunk, at the material's edge, on chunks' borders, on the grid's edge and below the top (%d)" % [ground.removed_count(), dug])
 	ground.free()
 
 
@@ -266,6 +301,53 @@ func _grid(columns: Vector2i, top_material: Callable, at := Vector3.ZERO) -> Gro
 	root.add_child(ground)
 	ground.setup(columns, top_material)
 	return ground
+
+
+## How many triangles a rectangle of cells, width by height, is drawn as: a
+## fan with a triangle for each 0.5 m step round its edge.
+func _fan(width: int, height: int) -> int:
+	return 2 * (width + height)
+
+
+## How many times a vertex of a chunk's mesh lies strictly inside the edge of
+## a triangle of the ground, in its own chunk or another. Every vertex is on
+## the 0.25 m lattice, so the points to look at along an edge are the lattice's.
+func _t_junctions(ground: GroundGrid) -> int:
+	var vertices := {}
+	var edges: Array[Vector3i] = []
+	for body in ground.get_children():
+		if not body.has_node("Mesh"):
+			continue
+		var mesh := _mesh_of(body as StaticBody3D)
+		for surface in mesh.get_surface_count():
+			var arrays := mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			var keys: Array[Vector3i] = []
+			for point in points:
+				var key := Vector3i((point * LATTICE).round())
+				keys.append(key)
+				vertices[key] = true
+			for i in range(0, indices.size(), 3):
+				for corner in 3:
+					edges.append(keys[indices[i + corner]])
+					edges.append(keys[indices[i + (corner + 1) % 3]])
+	var found := 0
+	for i in range(0, edges.size(), 2):
+		var step := edges[i + 1] - edges[i]
+		var steps := _gcd(absi(step.x), _gcd(absi(step.y), absi(step.z)))
+		for k in range(1, steps):
+			if vertices.has(edges[i] + step / steps * k):
+				found += 1
+	return found
+
+
+func _gcd(a: int, b: int) -> int:
+	while b != 0:
+		var r := a % b
+		a = b
+		b = r
+	return a
 
 
 func _concrete_then_asphalt(x: int, _z: int) -> StringName:

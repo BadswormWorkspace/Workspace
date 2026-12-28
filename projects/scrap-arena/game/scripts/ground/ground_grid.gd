@@ -15,6 +15,11 @@ extends Node3D
 ## the faces between a solid cell and an empty one, and collides as boxes that
 ## cover its solid cells. Under the layers lies the bed, which cannot be removed
 ## and collides as one box for the whole grid.
+##
+## Every rectangle drawn has a vertex at each 0.5 m step round its edge, so two
+## faces that share an edge, in one chunk or in two, share its vertices: no
+## corner of one lies inside the edge of another (a T-junction), where the
+## rasteriser would leave holes of a pixel along the edge.
 
 ## Emitted for each chunk rebuilt because a cell in it, or on the border of the
 ## chunk beside it, was removed. Not emitted for the chunks setup builds.
@@ -213,13 +218,14 @@ func _build(chunk: Vector2i, data: Chunk, keep_tops: bool) -> void:
 	for cell: Vector3i in dug:
 		for direction in _DIRECTIONS:
 			_add_face_of(faces, cell + direction, -direction, tops, origin, size, dug)
+	var flat := faces.count
 	for step: Vector2i in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 		var beside: Dictionary = _removed.get(chunk + step, _NO_CELLS)
 		var toward := Vector3i(step.x, 0, step.y)
 		for cell: Vector3i in beside:
 			_add_face_of(faces, cell - toward, toward, tops, origin, size, dug)
 
-	_draw(faces, data, not dug.is_empty())
+	_draw(faces, data, not dug.is_empty() or faces.count > flat)
 	_place_colliders(data, _collider_boxes(origin, size, dug))
 
 
@@ -287,8 +293,8 @@ func _add_face_of(faces: Faces, cell: Vector3i, normal: Vector3i, tops: PackedIn
 
 
 ## Puts the faces in the mesh of a chunk, a surface for each material. A chunk
-## with a hole casts shadows, so the hole shades its floor; the flat ground has
-## nothing to shade.
+## with a hole, or with a wall facing the hole of the chunk beside, casts
+## shadows, so the hole shades its floor; the flat ground has nothing to shade.
 func _draw(faces: Faces, data: Chunk, casts_shadow: bool) -> void:
 	var mesh := data.mesh.mesh as ArrayMesh
 	mesh.clear_surfaces()
@@ -414,37 +420,61 @@ class Surface:
 ## The faces of a chunk, as a surface for each material by its id.
 class Faces:
 	var surfaces := {}
+	## How many rectangles have been added.
+	var count := 0
 
 
 	## Adds a rectangle that looks along an axis (0 x, 1 y, 2 z) in the positive
 	## or negative direction, at a place on the axis, from low to high along the
 	## next axis (u) and the one after (v), where x is followed by y, y by z
-	## and z by x. Its triangles wind clockwise seen from the front, as Godot
-	## draws front faces.
+	## and z by x. Its sides are whole cells long. It is drawn as a fan of
+	## triangles round its centre, with a vertex at each cell's step round its
+	## edge, so a face beside it shares every vertex on their common edge. Its
+	## triangles wind clockwise seen from the front, as Godot draws front faces.
 	func add(id: int, axis: int, positive: bool, plane: float, u_low: float, u_high: float, v_low: float, v_high: float) -> void:
 		var surface: Surface = surfaces.get(id)
 		if surface == null:
 			surface = Surface.new()
 			surfaces[id] = surface
+		count += 1
 		var u_axis := (axis + 1) % 3
 		var v_axis := (axis + 2) % 3
 		var normal := Vector3.ZERO
 		normal[axis] = 1.0 if positive else -1.0
-		var first := surface.vertices.size()
-		var corner := Vector3.ZERO
-		corner[axis] = plane
-		corner[u_axis] = u_low
-		corner[v_axis] = v_low
-		surface.vertices.push_back(corner)
-		corner[u_axis] = u_high
-		surface.vertices.push_back(corner)
-		corner[v_axis] = v_high
-		surface.vertices.push_back(corner)
-		corner[u_axis] = u_low
-		surface.vertices.push_back(corner)
-		for i in 4:
+		var u_steps := roundi((u_high - u_low) / CELL)
+		var v_steps := roundi((v_high - v_low) / CELL)
+		var centre := surface.vertices.size()
+		var point := Vector3.ZERO
+		point[axis] = plane
+		point[u_axis] = (u_low + u_high) * 0.5
+		point[v_axis] = (v_low + v_high) * 0.5
+		surface.vertices.push_back(point)
+		# Round the edge from (u_low, v_low): along u, up v, back along u, down v.
+		point[v_axis] = v_low
+		for i in u_steps:
+			point[u_axis] = u_low + i * CELL
+			surface.vertices.push_back(point)
+		point[u_axis] = u_high
+		for i in v_steps:
+			point[v_axis] = v_low + i * CELL
+			surface.vertices.push_back(point)
+		point[v_axis] = v_high
+		for i in u_steps:
+			point[u_axis] = u_high - i * CELL
+			surface.vertices.push_back(point)
+		point[u_axis] = u_low
+		for i in v_steps:
+			point[v_axis] = v_high - i * CELL
+			surface.vertices.push_back(point)
+		var round_edge := 2 * (u_steps + v_steps)
+		for i in round_edge + 1:
 			surface.normals.push_back(normal)
-		if positive:
-			surface.indices.append_array(PackedInt32Array([first, first + 3, first + 2, first, first + 2, first + 1]))
-		else:
-			surface.indices.append_array(PackedInt32Array([first, first + 1, first + 2, first, first + 2, first + 3]))
+		var fan := PackedInt32Array()
+		fan.resize(round_edge * 3)
+		for i in round_edge:
+			var here := centre + 1 + i
+			var next := centre + 1 + (i + 1) % round_edge
+			fan[i * 3] = centre
+			fan[i * 3 + 1] = next if positive else here
+			fan[i * 3 + 2] = here if positive else next
+		surface.indices.append_array(fan)
