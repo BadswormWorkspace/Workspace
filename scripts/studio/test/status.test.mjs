@@ -56,9 +56,16 @@ test('formatStatus: one row per employee, outside text cannot break the table or
 test('formatStatus: links, images, bare URLs and backslashes in outside text stay plain text', () => {
   const row = focus => formatStatus({ now: NOW, employees: [{ name: 'x', focus, state: 'idle', lastActivity: null }], night: [], board: [], problems: [] })
     .split('\n').find(line => line.startsWith('| x |'));
-  assert.equal(row('[x](https://e.example)'), '| x | \\[x\\]\\(https&#58;//e.example\\) | idle | — |');
-  assert.equal(row('![x](https://e.example/p.png)'), '| x | \\!\\[x\\]\\(https&#58;//e.example/p.png\\) | idle | — |');
-  assert.equal(row('see www.e.example'), '| x | see www&#46;e.example | idle | — |');
+  const J = '\u2060';
+  assert.equal(row('[x](https://e.example)'), `| x | \\[x\\]\\(https:${J}//e.example\\) | idle | — |`);
+  assert.equal(row('![x](https://e.example/p.png)'), `| x | \\!\\[x\\]\\(https:${J}//e.example/p.png\\) | idle | — |`);
+  assert.equal(row('see www.e.example'), `| x | see www${J}.e.example | idle | — |`);
+  assert.equal(row('mail a@e.example'), `| x | mail a@${J}e.example | idle | — |`);
+  // what GFM turns into a link even after entities are decoded never appears whole
+  for (const text of ['http://e.example', 'HTTPS://e.example', 'see WWW.e.example', 'a@e.example', 'x&#58;//y']) {
+    const out = row(text).replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)));
+    assert.doesNotMatch(out, /:\/\/|\bwww\.|@[^\u2060]/i, text);
+  }
   // a backslash before a pipe cannot turn the escaped pipe back into a column break
   assert.equal(row('a\\|b'), '| x | a\\\\\\|b | idle | — |');
   assert.equal(row('a\\|b').split(/(?<!\\)\|/).length, row('plain').split(/(?<!\\)\|/).length);

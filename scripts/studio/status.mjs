@@ -208,8 +208,11 @@ function cell(value) {
   return short
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
     .replace(/[\\`*_{}[\]()#+!|~]/g, '\\$&') // backslash first in the class, so an escape cannot be undone
-    .replace(/:\/\//g, '&#58;//') // no bare-URL autolinks
-    .replace(/\bwww\./gi, match => `${match.slice(0, 3)}&#46;`);
+    // No GFM autolinks: they are found in the decoded text, so an entity would not stop them. A word joiner (U+2060)
+    // inside "://", after "www" and after "@" survives decoding and breaks every autolink literal.
+    .replace(/:\/\//g, ':\u2060//')
+    .replace(/\bwww\./gi, match => `${match.slice(0, 3)}\u2060.`)
+    .replace(/@/g, '@\u2060');
 }
 
 /** The tab as Markdown. */
