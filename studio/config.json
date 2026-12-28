@@ -3,5 +3,9 @@
     "entity": "workspace-company-fbf03d21",
     "archive": "board-archive.md"
   },
-  "acceptedBases": ["main", "concept/scrap-arena"]
+  "acceptedBases": ["main", "concept/scrap-arena"],
+  "status": {
+    "entity": "studio",
+    "file": "now.md"
+  }
 }
