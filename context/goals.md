@@ -20,11 +20,16 @@
   simultaneous turns and deterministic resolution on a multi-level hex map.
   It lives in its own repository,
   [DegrassiAaron/refactor-tactics-main](https://github.com/DegrassiAaron/refactor-tactics-main),
-  not in this workspace. Project card:
-  [projects/refactor-tactics/README.md](../projects/refactor-tactics/README.md).
+  and moves into this workspace, with its history, on the game branch
+  `concept/refactor-tactics`. Project card:
+  [projects/refactor-tactics/README.md](../projects/refactor-tactics/README.md);
+  direction: [projects/refactor-tactics/direction.md](../projects/refactor-tactics/direction.md).
   Added to the projects in progress by the owner on 2026-12-28.
   - Engine: Unreal Engine 5.8.1, C++ for the rules.
   - Release v0.1: a 2v2 offline vertical slice against bots.
+
+Priority, set by the owner on 2026-12-28: Scrap Arena first, RefactorTactics
+second, Tenmark last.
 
 Add details as they are decided: the game idea, the engine and the first
 playable milestone. Keep the game's specification and decisions in its folder
