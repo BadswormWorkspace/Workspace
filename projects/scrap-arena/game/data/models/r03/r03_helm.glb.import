@@ -3,13 +3,13 @@
 importer="scene"
 importer_version=1
 type="PackedScene"
-uid="uid://cldo8opi3xt2b"
-path="res://.godot/imported/r03_cage.glb-04cbe332ec81e916aacf7bdfda416d30.scn"
+uid="uid://r5vxny5jjscd"
+path="res://.godot/imported/r03_helm.glb-a9a18e91454bf05dc1546afa2852a671.scn"
 
 [deps]
 
-source_file="res://data/models/r03/r03_cage.glb"
-dest_files=["res://.godot/imported/r03_cage.glb-04cbe332ec81e916aacf7bdfda416d30.scn"]
+source_file="res://data/models/r03/r03_helm.glb"
+dest_files=["res://.godot/imported/r03_helm.glb-a9a18e91454bf05dc1546afa2852a671.scn"]
 
 [params]
 
