@@ -1,5 +1,17 @@
 # Scrap Arena proving city, part 1 Implementation Plan
 
+> **Not run as written.** Earlier on 2026-12-28 the owner approved
+> `docs/scrap-arena/destructible-world-design.md`, which this plan predates
+> in substance:
+> - **Moved into that design's part 1, on cubes:** the extended support rule
+>   (Tasks 1 and 2) and the "measure first" stage (Task 6, now the scale test
+>   of `cube-structures-plan-1a.md`).
+> - **Carried over, building cube structures:** the generator (Tasks 3 and 4)
+>   and the commands and measures (Task 5).
+> - **New order:** the city comes after cube structures, chains on cubes and
+>   the speeds. This plan is rewritten for cubes when its turn comes, and is
+>   kept as the record of the piece-based plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** A 1 km city opened with `-- --city`, its streets and blocks generated
