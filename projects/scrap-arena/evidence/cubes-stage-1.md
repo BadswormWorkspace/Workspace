@@ -799,7 +799,7 @@ What else the runs show:
   different from run to run; the cause was not found. Something on the
   shared machine is the likeliest, but plan 1b's play tests should watch for
   stalls of this size.
-- **Draw calls**: 3793 to 3823 at the 95th percentile in the drive, 3099 in
+- **Draw calls**: 3793 to 3813 at the 95th percentile in the drive, 3099 in
   the collapse, 2725 in the dig, all without visibility ranges.
 - **Memory**: about 471 MB static after the drive and 478 MB after the dig;
   video memory 210 MB, 225 MB after the dig (its rebuilt meshes, 15 MB more
