@@ -74,9 +74,12 @@ work under pressure.
 - Firing arcs: a weapon fires at the crosshair only when the target lies within
   the arc given by its mounting position.
 - Threats outside the view get an on-screen indicator in third person.
-- Building pieces (walls, floors, pillars) are larger than robot blocks, to limit
-  the number of physics bodies.
-- Structures are pre-divided into pieces. There is no fine fracture simulation.
+- Building pieces are cut into the robots' 0.5 m cubes and damaged cube by
+  cube. A piece whose cubes come apart splits into parts, each standing or
+  falling by the support rule. Physics bodies are only the parts that fall.
+  *(Replaces, on 2026-12-28, "pieces larger than robot blocks" and
+  "pre-divided pieces, no fine fracture"; see the decision log.)*
+- The ground is cubes too, over a bed that cannot be destroyed.
 - A falling piece is a physics body only while it falls; once at rest it becomes
   static debris.
 - A building piece stands on the ground, or rests on standing pieces whose tops
@@ -560,3 +563,31 @@ re-verified.
   haze and wear, effects and shake, ramming, the wave and the leader) stand
   as built, open. Whether buildings break easily enough is asked again in
   the chains plan's play test. Evidence: `evidence/m2-stage-7.md`.
+
+**2026-12-28, a destructible world of cubes (owner and agent)**
+
+- Owner: buildings too are made of cubes, as a feature of the game; the
+  ground is destructible; hitting one point of steel cuts a section that
+  holds a structure up; gas pipes tied to it can set something off; what is
+  destroyed can be collected.
+- Owner: the infrastructure is power lines, gas lines, underground tunnels
+  and oil transport, with huge tanks and pipes through the city, at the level
+  of destruction of Just Cause 3. Just Cause 3 names the scale, not anything
+  to copy.
+- The owner's choices among the agent's options:
+  - detailed models cut into cubes, as the tank is, not a world of visible
+    blocks;
+  - the agent's four networks (power, gas, tunnels, oil), with tunnels the
+    player can drive through;
+  - pieces as cube grids, as robot modules are, with the ground as a grid of
+    its own;
+  - the order: cube structures, chains on cubes, speeds, the proving city
+    built in cubes (with the ground, tunnels and networks), then materials
+    and pickup with the technological and electrical materials.
+- Two decided technical rules are replaced (above, "Decided technical
+  rules"). The chains plan is rewritten for cubes before it runs. The proving
+  city is built in cubes.
+- The rest are the agent's calls, accepted with the design: the first cube
+  health of each material, pieces keeping their own grid, crumbling ground,
+  the tunnel lining, enemies in holes, pickup by driving over with a magnet
+  module. Design: `docs/scrap-arena/destructible-world-design.md`.

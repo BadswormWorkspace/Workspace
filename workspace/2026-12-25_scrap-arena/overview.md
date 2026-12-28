@@ -185,10 +185,12 @@ M2, the look. Part 1 is done: the owner played it on 2026-12-28 and accepted
 it, a detailed four-wheeled vehicle driven like a car in an industrial
 district where destruction is visible (`m2-plan.md`, Task 7). The owner's
 one finding is that some buildings and materials do not break easily with
-the current guns. Next come chain reactions, part 1
-(`docs/scrap-arena/chains-plan.md`): explosives, fire and pieces that set
-each other off. Its play test asks again whether buildings break easily
-enough. To play without the enemies firing, start the game with
+the current guns. Next comes a destructible world of cubes
+(`docs/scrap-arena/destructible-world-design.md`, approved on 2026-12-28):
+building pieces cut into cubes and damaged cube by cube, then chain
+reactions on cubes, the speeds, and the proving city built in cubes with
+destructible ground, tunnels and networks (power, gas, oil). Each play test
+asks again whether buildings break easily enough. To play without the enemies firing, start the game with
 `-- --hold-fire`. Open from M1: the difficulty, which the owner found hard but too early to judge with
 graybox models; the agent's numbers, which the owner has not reviewed
 (enemies, one attacker at a time, the silent dummy, salvage, upgrades, bonus

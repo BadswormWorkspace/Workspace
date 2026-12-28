@@ -1,7 +1,14 @@
 # Scrap Arena: the proving city
 
 Status: approved by the owner on 2026-12-28 ("Approvato"), after answering the
-builder check the same day. This is the second piece of work the owner ordered: speeds
+builder check the same day. Later that day the owner approved
+`docs/scrap-arena/destructible-world-design.md`, which changes this design's
+order and building model: the city is built in cubes after cube structures,
+the chains on cubes and the speeds. That design's ground, tunnels and
+networks are this city's tunnel, fuel depot and power, and its first stage is
+this city's "measure first" stage. Where this design says pieces are larger
+than robot blocks, break into the kit's fragments, or wait for the chains
+plan part 1 as written, that design supersedes it. This is the second piece of work the owner ordered: speeds
 (`speeds-design.md`), then this city, then the technological and electrical
 materials. Vehicle physics that tilts and rolls machines is separate work
 after the city.

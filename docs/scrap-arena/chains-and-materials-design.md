@@ -6,6 +6,12 @@ reviewer's questions were settled as agent's calls. Choices marked
 *(agent's call)* were made by the agent and the owner can still overturn them;
 everything else the owner decided in the conversation.
 
+On 2026-12-28 the owner approved `docs/scrap-arena/destructible-world-design.md`,
+which builds pieces and the ground from cubes. This design's part 1 runs on
+cube structures as that design's part 2, and its part 2 as that design's
+part 5. Where this design says that pieces break into pre-cut fragments,
+that design's part 1 supersedes it.
+
 It builds on the M2 documents in `workspace/2026-12-25_scrap-arena/`:
 
 - `m2-design.md`: the district, the building kit, the collapse and crush rules,

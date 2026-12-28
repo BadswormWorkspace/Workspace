@@ -1,5 +1,10 @@
 # Scrap Arena chain reactions (part 1) Implementation Plan
 
+> **Not run as written.** On 2026-12-28 the owner approved
+> `docs/scrap-arena/destructible-world-design.md`: building pieces become cube
+> grids first, and this plan is rewritten for cube structures before it runs
+> (that design's part 2). It is kept as the record of the piece-based plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Building pieces, props and modules react as inert, explosive or
