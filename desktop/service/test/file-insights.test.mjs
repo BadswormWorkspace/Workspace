@@ -55,7 +55,10 @@ test('reads Git state and diffs without running repository hooks or changing the
     const big = await insights.diff(path.join(repo, 'big.txt'));
     assert.equal(big.truncated, true);
     assert.equal(big.text.length, 1024 * 1024);
-  } finally { await rm(repo, { recursive: true, force: true }); }
+  } finally {
+    // Past maxBuffer, execFile kills git and returns before git exits; on Windows it can still hold the folder for a moment.
+    await rm(repo, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
+  }
 });
 
 test('maps folder sizes within limits', async () => {
