@@ -2,12 +2,12 @@
 
 R03 is the four-wheel light raider in the owner's chosen direction C, a
 gothic-armoured machine that stays light and fast: small front wheels under
-tall pointed pods, a long ribbed coffin hood with a pointed ram, organ-pipe
-exhaust banks on its flanks, a low closed helm set far back with a keel ridge
-and a raked visor with lancet slits, big rear wheels under riveted guards, and
-a striped tail plate with a tow chain. Its vocabulary is generic: pointed
-arches, buttress ribs, riveted plates, bulkhead hatches, pipe stacks, hazard
-stripes and its number, 03; it copies no vehicle and carries no emblem.
+tall ridged pointed pods, a long ribbed coffin hood with a pointed ram, a low
+closed helm behind the hood with a keel ridge and a raked visor with lancet
+slits, organ-pipe exhaust banks beside the visor, big rear wheels under riveted
+guards, and a striped tail plate with a tow chain. Its vocabulary is generic:
+pointed arches, buttress ribs, riveted plates, bulkhead hatches, pipe stacks,
+hazard stripes and its number, 03; it copies no vehicle and carries no emblem.
 
   blender -b --factory-startup -P art/r03/build_r03.py
       builds the base through art/shared/base_pipeline.py: the glbs in
@@ -43,8 +43,9 @@ mounted.
 Each type's occupancy (m2-occupancy-design.md, goal 1) is a few convex shapes
 round its parts, measured from their vertices once every part and port marker
 exists: prisms of each group's outline in side view (in pieces round the pods'
-and the guards' arches), and a round prism about each wheel's axle. The
-proxies only claim the cubes.
+and the guards' arches and along the hood and the helm, each piece also holding
+where the group's edges cross its seams), and a round prism about each wheel's
+axle. The proxies only claim the cubes.
 
 Coordinates are Godot's: x right, y up, -z forward, in metres, cell (x, y, z)
 spanning [x, x + 1] * 0.5 on each axis. Each type's parts stay in its own cubes
@@ -118,11 +119,23 @@ ORIGINS = {CHASSIS: (-2, 0, -5), HELM: (-2, 1, -1), ENGINE: (-2, 0, 2)}
 # and behind them (WAIST).
 PROW_Z = -2.28
 HOOD_BACK = -0.502
-# Where the helm's walls and chin start, behind the hood and the pipe banks'
-# cubes.
+# Where the helm's walls and chin start, behind the hood.
 HELM_FRONT = -0.498
 NOSE = 0.32
 WAIST = 0.6
+# The helm's visor rises from its foot on the hood's back at study C's rake (z
+# per metre of height) to C's ridge height. C's helm stood further back; this
+# one comes forward only as far as holding the core's top front edge (z 0, y
+# 1.5) needs, the rake passing z 0 at y 1.64, and its ridge starts early enough
+# (z 0.08) for the roof over the core to seat roof anchors. The hood rises to
+# the foot.
+HELM_FOOT = (-0.495, 1.18)
+RAKE = 0.62 / 0.58
+RIDGE_Y = 1.72
+RIDGE_FRONT = HELM_FOOT[0] + (RIDGE_Y - HELM_FOOT[1]) * RAKE
+# Where the helm's ridge ends and its back slopes down, behind the top port's
+# plinth.
+RIDGE_BACK = 0.82
 # The pods: a pointed arch over each front wheel, (s) its half span, (k) its
 # radius over the half span, springing at the top of the wheel's travel, fitted
 # round the front keep-clear in side view; a band BAND thick, from x POD_X[0]
@@ -132,9 +145,17 @@ BAND = 0.06
 POD_X = (0.3, 1.08)
 # The middle of each pod's crest, across x.
 POD_CREST = 0.66
-# The organ pipes: their x, their z and the tops of their stacks.
-PIPE_X = 0.685
-PIPES = ((-0.73, 1.56), (-0.63, 1.76), (-0.53, 1.96))
+# Each pod's band is ridged along its crest: POD_RIDGE thicker over the flat
+# under the crest (POD_FLAT across x), sloping to its plain thickness at both
+# sides, so its front and its top are two sloped faces, not one flat slab. The
+# ridge runs down the front leg and fades out over the back of the arch.
+POD_RIDGE = 0.14
+POD_FLAT = (POD_CREST - 0.06, POD_CREST + 0.06)
+# The organ pipes, beside the helm's visor and clear of its flank: their x,
+# radius, z and the tops of their stacks, on a rail bracketed to the hood.
+PIPE_X = 0.72
+PIPE_RADIUS = 0.062
+PIPES = ((-0.44, 1.56), (-0.26, 1.76), (-0.08, 1.96))
 # The helm: its walls' outer face, the core's notch, the top port.
 WALL_X = 0.62
 # The flank walls' inner face and the chin's half width: the walls stand off
@@ -190,7 +211,9 @@ def plate(bm, outline, origin, u, v, n, depth):
 
 
 def lancet(w, h, k=1.3, n=8):
-    """A pointed-arch outline w wide and h tall, from its bottom left."""
+    """A pointed-arch outline w wide and h tall, symmetric about its middle:
+    from its bottom left corner to its bottom right one, up its right side
+    and over the apex down its left side."""
     s = w / 2
     r = k * s
     c = r - s
@@ -199,7 +222,8 @@ def lancet(w, h, k=1.3, n=8):
     top = math.acos(c / r)
     right = [(-c + r * math.cos(top * i / (n - 1)), straight + r * math.sin(top * i / (n - 1))) for i in range(n)]
     left = [(-x, y) for x, y in reversed(right)][1:]
-    points = [(-s, 0.0)] + (right if straight > 1e-6 else right[1:]) + left
+    points = [(-s, 0.0), (s, 0.0)] + (right if straight > 1e-6 else right[1:]) + left
+    # Without straight sides the left springing is the bottom left corner.
     return points[:-1] if straight <= 1e-6 else points
 
 
@@ -264,16 +288,26 @@ def dop(points, k=16, pad=0.003):
 
 # --- Arches ------------------------------------------------------------------------
 
-def arch_points(a, off=0.0, n=14):
+def arch_points(a, off=0.0, n=14, lift=0.0):
     """Points (h, v) along a pointed arch from its +h springing over the apex to
-    its -h springing, grown by off, each with its outward normal (nh, nv)."""
+    its -h springing, grown by off, each with its outward normal (nh, nv). With
+    lift, the -h half (the front) is grown by lift more, and the +h half by a
+    share of it rising smoothly from none at its springing to all at the apex."""
     r0 = a["k"] * a["s"]
     c = r0 - a["s"]
-    r = r0 + off
-    top = math.acos(min(1.0, c / r))
-    right = [(a["centre"] - c + r * math.cos(top * i / (n - 1)), a["spring"] + r * math.sin(top * i / (n - 1)),
-              math.cos(top * i / (n - 1)), math.sin(top * i / (n - 1))) for i in range(n)]
-    left = [(2 * a["centre"] - h, v, -nh, nv) for h, v, nh, nv in reversed(right)][1:]
+
+    def half(share):
+        points = []
+        for i in range(n):
+            t = i / (n - 1)
+            r = r0 + off + lift * share(t)
+            angle = math.acos(min(1.0, c / r)) * t
+            points.append((a["centre"] - c + r * math.cos(angle), a["spring"] + r * math.sin(angle),
+                           math.cos(angle), math.sin(angle)))
+        return points
+
+    right = half(lambda t: t * t * (3 - 2 * t))
+    left = [(2 * a["centre"] - h, v, -nh, nv) for h, v, nh, nv in reversed(half(lambda t: 1.0))][1:]
     return right + left
 
 
@@ -285,12 +319,30 @@ def arch_height(a, h, off=0.0):
     return a["spring"] + math.sqrt(max(0.0, r * r - d * d))
 
 
-def band_outline(a, off0, off1, leg):
+def band_outline(a, off0, off1, leg, lift0=0.0, lift1=0.0):
     """The outline (h, v) of a band along a pointed arch between two offsets,
-    with legs straight down to leg."""
-    outer, inner = arch_points(a, off1), arch_points(a, off0)
+    each grown towards the front by its lift (see arch_points), with legs
+    straight down to leg."""
+    outer, inner = arch_points(a, off1, lift=lift1), arch_points(a, off0, lift=lift0)
     poly = [(outer[0][0], leg)] + [(h, v) for h, v, _, _ in outer] + [(outer[-1][0], leg), (inner[-1][0], leg)]
     return poly + [(h, v) for h, v, _, _ in reversed(inner)] + [(inner[0][0], leg)]
+
+
+def pod_ridge(x):
+    """How much of POD_RIDGE a pod's band carries at |x|: all of it over the
+    flat under its crest, none at its sides."""
+    x = abs(x)
+    if x <= POD_FLAT[0]:
+        return max(0.0, (x - POD_X[0]) / (POD_FLAT[0] - POD_X[0]))
+    if x <= POD_FLAT[1]:
+        return 1.0
+    return max(0.0, (POD_X[1] - x) / (POD_X[1] - POD_FLAT[1]))
+
+
+def pod_front(x):
+    """The z of a pod's front leg's face at |x|."""
+    a = POD_ARCH
+    return a["centre"] - a["s"] - BAND - POD_RIDGE * pod_ridge(x)
 
 
 # --- The wheels --------------------------------------------------------------------
@@ -395,7 +447,8 @@ def hood_x(z):
 
 
 def hood_top(z):
-    return pl(z, [(PROW_Z, 0.8), (-1.9, 0.87), (-0.95, 0.985), (HOOD_BACK, 0.995)])
+    """The hood's ridge, rising gently from the prow to the visor's foot."""
+    return pl(z, [(PROW_Z, 0.8), (-1.9, 0.87), (-1.05, 0.99), (HOOD_BACK, HELM_FOOT[1])])
 
 
 def hood_bottom(z):
@@ -443,11 +496,15 @@ def build_hood(s):
                    (side, 0, 0), r=0.014)
     s.part(CHASSIS, "hood_ribs", ribs, "panel", bevel=0.006)
     s.part(CHASSIS, "hood_rivets", heads, "steel")
-    # Pointed vents on the flat back of the hood.
+    # Pointed vents on the hood's flat ridge, pointing forward, laid along its
+    # slope.
     vents = bmesh.new()
+    foot, tip = Vector((0.0, hood_top(-0.88), -0.88)), Vector((0.0, hood_top(-1.08), -1.08))
+    along = (tip - foot).normalized()
+    up = Vector((0.0, -along.z, along.y))
     for x in (-0.11, 0.0, 0.11):
-        plate(vents, lancet(0.08, 0.2, k=1.4), (x, hood_top(-1.0) - 0.03, -0.9), (1, 0, 0), (0, 0, -1),
-              (0, 1, 0), 0.042)
+        plate(vents, lancet(0.08, 0.2, k=1.4), foot + Vector((x, 0.0, 0.0)) - up * 0.03, (1, 0, 0), along, up,
+              0.042)
     s.part(CHASSIS, "hood_vents", vents, "track")
     # The front plate on the prow, chamfered at its top corners, carries the
     # front port; the ram juts under it.
@@ -497,20 +554,25 @@ def build_front_suspension(s):
 
 def build_pods(s):
     """A tall pointed pod over each front wheel: a band along the arch with legs
-    to the floor, a riveted crest along its middle, closed on the hood by a
-    valance, riveted along its outer edge, with a hazard panel on its front leg
-    and a lamp on its front quarter."""
+    to the floor, ridged along its middle under a riveted crest so that its
+    front and top slope away to both sides, closed on the hood by a valance,
+    riveted along its outer edge, with a hazard panel on each slope of its
+    front leg and a lamp on its front quarter."""
     a = POD_ARCH
     bands, crests, valances, heads = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     yellow, dark = bmesh.new(), bmesh.new()
     housings, lenses = bmesh.new(), bmesh.new()
     hip = 0.58
     for side in SIDES:
-        xs = sorted((side * POD_X[0], side * POD_X[1]))
-        bm_prism(band_outline(a, 0.0, BAND, 0.3), "x", xs[0], xs[1], bm=bands)
-        xs = sorted((side * (POD_CREST - 0.06), side * (POD_CREST + 0.06)))
-        bm_prism(band_outline(a, BAND - 0.006, BAND + 0.034, a["spring"] - 0.02), "x", xs[0], xs[1], bm=crests)
-        for h, v, nh, nv in arch_points(a, BAND + 0.034, n=13)[1:-1]:
+        stations = []
+        for x in (POD_X[0], POD_FLAT[0], POD_FLAT[1], POD_X[1]):
+            outline = band_outline(a, 0.0, BAND, 0.3, lift1=POD_RIDGE * pod_ridge(x))
+            stations.append([(side * x, v, h) for h, v in outline])
+        bm_sweep(bands, stations)
+        xs = sorted((side * POD_FLAT[0], side * POD_FLAT[1]))
+        bm_prism(band_outline(a, BAND - 0.006, BAND + 0.034, a["spring"] - 0.02, POD_RIDGE, POD_RIDGE), "x",
+                 xs[0], xs[1], bm=crests)
+        for h, v, nh, nv in arch_points(a, BAND + 0.034, n=13, lift=POD_RIDGE)[1:-1]:
             rivets(heads, [(side * POD_CREST, v, h)], (0, nv, nh), r=0.014, h=0.012)
         top = [(h, v) for h, v, _, _ in arch_points(a, 0.012, n=24) if v >= hip]
         xs = sorted((side * 0.24, side * 0.305))
@@ -521,13 +583,21 @@ def build_pods(s):
             rivets(heads, [(side * (POD_X[1] - 0.004), v, h)], (side, 0, 0), r=0.016)
         for zl in (a["centre"] - a["s"] - BAND / 2, a["centre"] + a["s"] + BAND / 2):
             rivets(heads, [(side * (POD_X[1] - 0.004), y, zl) for y in (0.4, 0.55)], (side, 0, 0), r=0.016)
-        front = a["centre"] - a["s"] - BAND
-        hazard(yellow, dark, (side * (POD_X[1] - 0.02), 0.33, front), (-side, 0, 0), (0, 1, 0), (0, 0, -1),
-               POD_X[1] - POD_X[0] - 0.06, 0.28, stripe=0.06)
-        h, v, nh, nv = arch_points(a, BAND, n=24)[-7]
+        # A hazard panel on each slope of the front leg, from near its side to
+        # near the crest's flat.
+        for x0, x1 in ((POD_X[1] - 0.02, POD_FLAT[1] + 0.02), (POD_X[0] + 0.02, POD_FLAT[0] - 0.02)):
+            start = Vector((side * x0, 0.33, pod_front(x0)))
+            along = Vector((side * x1, 0.33, pod_front(x1))) - start
+            normal = Vector((along.z, 0.0, -along.x)).normalized()
+            if normal.z > 0:
+                normal = -normal
+            # Sunk 3 mm into the slope, so that no face of it lies on the band's.
+            hazard(yellow, dark, start - normal * 0.003, along.normalized(), (0, 1, 0), normal, along.length, 0.28,
+                   stripe=0.06, depth=0.015)
+        h, v, nh, nv = arch_points(a, BAND, n=24, lift=POD_RIDGE * pod_ridge(0.93))[-7]
         normal = Vector((0.0, nv, nh))
         p = Vector((side * 0.93, v, h))
-        bm_tube(housings, tuple(p - normal * 0.02), tuple(p + normal * 0.07), 0.065, segments=12)
+        bm_tube(housings, tuple(p - normal * 0.04), tuple(p + normal * 0.07), 0.065, segments=12)
         bm_tube(lenses, tuple(p + normal * 0.066), tuple(p + normal * 0.082), 0.052, segments=12)
     s.part(CHASSIS, "pod_bands", bands, "panel", bevel=0.008)
     s.part(CHASSIS, "pod_crests", crests, "paint", bevel=0.006)
@@ -564,17 +634,20 @@ def stack(parts, base, top, radius, rings=2):
 
 
 def build_pipes(s):
-    """A bank of three organ pipes on each flank of the hood's back, stepping up
-    towards the helm from a manifold bracketed to the hood."""
-    pipes, bands, manifolds, brackets = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    """A bank of three organ pipes on each side, stepping up beside the helm's
+    raked visor from a rail along the top of its flank wall, which a bracket
+    ties to the hood's back. The rail stands off the wall's eave and its
+    rivets, and the pipes off the shell; all of it stays ahead of the core's
+    cells and the helm's flank cubes."""
+    pipes, bands, rails, brackets = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
     for side in SIDES:
-        xs = sorted((side * (PIPE_X - 0.06), side * (PIPE_X + 0.08)))
-        box(manifolds, (xs[0], 0.8, -0.785), (xs[1], 0.96, -0.47))
-        xs = sorted((side * (WAIST - 0.01), side * (PIPE_X - 0.055)))
-        box(brackets, (xs[0], 0.83, -0.77), (xs[1], 0.93, -0.53))
+        xs = sorted((side * 0.652, side * (PIPE_X + 0.07)))
+        box(rails, (xs[0], 0.97, -0.53), (xs[1], 1.07, -0.01))
+        xs = sorted((side * 0.56, side * 0.66))
+        box(brackets, (xs[0], 0.88, -0.53), (xs[1], 0.98, -0.507))
         for z, top in PIPES:
-            stack((pipes, bands), (side * PIPE_X, 0.95, z), top, 0.038)
-    s.part(CHASSIS, "stack_manifolds", manifolds, "steel", bevel=0.012)
+            stack((pipes, bands), (side * PIPE_X, 1.06, z), top, PIPE_RADIUS)
+    s.part(CHASSIS, "stack_rails", rails, "steel", bevel=0.012)
     s.part(CHASSIS, "stack_brackets", brackets, "track")
     s.part(CHASSIS, "stacks", pipes, "steel", solid=False)
     s.part(CHASSIS, "stack_bands", bands, "panel", solid=False)
@@ -592,8 +665,8 @@ def build_floor(s):
 
 def proxy_chassis(s):
     """Boxes on the grid: the hood, the floor under the core, the pods' tops and
-    the pipe banks' manifolds. The pipes above them stand in cells no type
-    claims, which the helm's visor reaches into too."""
+    the cube behind each pod, where the pipe bank's bracket meets the hood. The
+    pipes and their rail stand in cells no type claims, beside the helm."""
     s.proxy(CHASSIS, bm_box((-0.5, 0.0, -2.5), (0.5, 1.0, -0.5)))
     s.proxy(CHASSIS, bm_box((-0.5, 0.0, -0.5), (0.5, 0.5, 1.0)))
     for side in SIDES:
@@ -605,18 +678,15 @@ def proxy_chassis(s):
 # --- The helm ------------------------------------------------------------------------
 
 def helm_rake(z):
-    """The helm's top along its middle: the raked visor from the hood's cowl,
-    the ridge, and the slope down its back."""
-    return pl(z, [(-0.745, 1.015), (0.04, 1.82), (RIDGE_BACK, 1.82), (1.45, 1.6)], smooth=False)
-
-
-# Where the helm's ridge ends and its back slopes down, behind the top port's
-# plinth.
-RIDGE_BACK = 0.82
+    """The helm's top along its middle: the raked visor from its foot on the
+    hood's back, the ridge, and the slope down its back."""
+    return pl(z, [HELM_FOOT, (RIDGE_FRONT, RIDGE_Y), (RIDGE_BACK, RIDGE_Y), (1.45, 1.6)], smooth=False)
 
 
 def helm_width(z):
-    return pl(z, [(-0.745, 0.46), (-0.5, WALL_X)])
+    """The shell's half-width: narrower at the visor's foot, as wide as the
+    flank walls from z -0.25."""
+    return pl(z, [(HELM_FOOT[0], 0.46), (-0.25, WALL_X)])
 
 
 # The helm's flank and roof in section, its right half from below the walls'
@@ -682,7 +752,7 @@ def build_helm_shell(s):
     the core's back, open below over the core's cells, and a narrower tail
     over the engine's tub; and a chin plate under the visor, ahead of the
     core."""
-    zs = spaced(-0.745, 0.995, 46, extra=(-0.5, 0.04, RIDGE_BACK))
+    zs = spaced(HELM_FOOT[0], 0.995, 46, extra=(-0.25, RIDGE_FRONT, RIDGE_BACK))
     # The section opens over the core's cells between z -0.01 and -0.002, ahead
     # of the core.
     flat = sorted({z for z in zs if z < -0.01} | {-0.01})
@@ -710,17 +780,17 @@ def build_helm_walls(s):
         xs = sorted((side * WALL_IN, side * WALL_X))
         bm_prism(outline, "x", xs[0], xs[1], bm=walls)
         # A sill along the wall's foot and an eave under the shell, banding the
-        # flank; the eave starts behind the organ pipes.
+        # flank; the organ pipes' rail runs beside the eave's front part.
         xs = sorted((side * (WALL_X - 0.01), side * (WALL_X + 0.014)))
         box(bands, (xs[0], 0.4, HELM_FRONT + 0.003), (xs[1], 0.52, 0.99))
         xs = sorted((side * (WALL_X - 0.01), side * (WALL_X + 0.018)))
-        box(bands, (xs[0], 1.0, -0.45), (xs[1], 1.07, 0.99))
+        box(bands, (xs[0], 1.0, HELM_FRONT + 0.006), (xs[1], 1.07, 0.99))
         x = side * (WALL_X + 0.008)
         rivets(heads, [(x, 0.46, z) for z in (-0.44, -0.3, -0.16, -0.02, 0.12, 0.26, 0.4, 0.5, 0.64, 0.78, 0.92)],
                (side, 0, 0), r=0.016)
+        # The eave's rivets start behind the pipes' rail, which hides its front.
         x = side * (WALL_X + 0.012)
-        rivets(heads, [(x, 1.035, z) for z in (-0.38, -0.24, -0.1, 0.04, 0.18, 0.32, 0.46, 0.6, 0.74, 0.88)],
-               (side, 0, 0), r=0.016)
+        rivets(heads, [(x, 1.035, z) for z in (0.04, 0.18, 0.32, 0.46, 0.6, 0.74, 0.88)], (side, 0, 0), r=0.016)
     s.part(HELM, "walls", walls, "paint", bevel=0.008)
     s.part(HELM, "wall_bands", bands, "steel", bevel=0.004)
     frames, hatches, hinges = bmesh.new(), bmesh.new(), bmesh.new()
@@ -755,7 +825,7 @@ def build_helm_walls(s):
 
 def on_rake(x, y, lift=0.0):
     """A point on the helm's raked visor at height y, lifted off it by lift."""
-    z0, y0, z1, y1 = -0.745, 1.015, 0.04, 1.82
+    (z0, y0), (z1, y1) = HELM_FOOT, (RIDGE_FRONT, RIDGE_Y)
     up = Vector((0.0, y1 - y0, z1 - z0)).normalized()
     normal = Vector((0.0, up.z, -up.y))
     return Vector((x, y, z0 + (y - y0) * (z1 - z0) / (y1 - y0))) + normal * lift, up, normal
@@ -764,24 +834,25 @@ def on_rake(x, y, lift=0.0):
 def build_helm_fittings(s):
     """The visor's lancet frame and slits on the rake, the keel ridge along the
     helm's top and the top port's riveted plinth on the ridge."""
-    origin, up, normal = on_rake(0.0, 1.22, -0.004)
+    origin, up, normal = on_rake(0.0, 1.30, -0.004)
     frame, slits, heads = bmesh.new(), bmesh.new(), bmesh.new()
     plate(frame, lancet(0.7, 0.38, k=1.15), origin, (1, 0, 0), up, normal, 0.024)
     for x, h in ((-0.19, 0.22), (0.0, 0.28), (0.19, 0.22)):
-        p, _, _ = on_rake(x, 1.26, 0.016)
+        p, _, _ = on_rake(x, 1.34, 0.016)
         plate(slits, lancet(0.09, h, k=1.4), p, (1, 0, 0), up, normal, 0.014)
-    rivets(heads, [tuple(on_rake(x, 1.245, 0.018)[0]) for x in (-0.31, -0.1, 0.1, 0.31)], normal, r=0.014)
+    rivets(heads, [tuple(on_rake(x, 1.325, 0.018)[0]) for x in (-0.31, -0.1, 0.1, 0.31)], normal, r=0.014)
     s.part(HELM, "visor_frame", frame, "panel", bevel=0.004)
     s.part(HELM, "visor", slits, "glass")
     keel = bmesh.new()
     stations = []
-    for z in spaced(-0.06, 1.43, 20, extra=(0.04, RIDGE_BACK)):
+    for z in spaced(RIDGE_FRONT - 0.1, 1.43, 20, extra=(RIDGE_FRONT, RIDGE_BACK)):
         y = helm_rake(z)
         stations.append([(-0.04, y - 0.02, z), (0.04, y - 0.02, z), (0.04, y + 0.045, z), (0.0, y + 0.06, z),
                          (-0.04, y + 0.045, z)])
     bm_sweep(keel, stations)
     s.part(HELM, "keel", keel, "panel", bevel=0.004)
-    plinth = box(bmesh.new(), (-0.2, 1.72, TOP_PORT[2] - 0.19), (0.2, TOP_PORT[1] + 0.004, TOP_PORT[2] + 0.19))
+    plinth = box(bmesh.new(), (-0.2, RIDGE_Y - 0.02, TOP_PORT[2] - 0.19),
+                 (0.2, TOP_PORT[1] + 0.004, TOP_PORT[2] + 0.19))
     s.part(HELM, "plinth", plinth, "panel", bevel=0.01)
     rivets(heads, [(x, TOP_PORT[1] - 0.002, TOP_PORT[2] + dz) for x in (-0.175, 0.175) for dz in (-0.165, 0.165)],
            (0, 1, 0), r=0.014)
@@ -1077,19 +1148,49 @@ def declare_rear_keep_clear(s):
 
 # --- Occupancy -------------------------------------------------------------------------
 
-def part_points(type_id, prefixes, side=0):
-    """The Godot-space vertices of a type's parts whose names start with any of
-    prefixes, on one side of x = 0 when side is given."""
-    points = []
+def part_mesh(type_id, prefixes, side=0):
+    """The Godot-space vertices and edges (pairs of vertices) of a type's parts
+    whose names start with any of prefixes, on one side of x = 0 when side is
+    given."""
+    points, edges = [], []
     for obj in bpy.data.collections[type_id].objects:
         name = obj.name.split(".", 1)[1]
         if "slot" not in obj or not any(name.startswith(prefix) for prefix in prefixes):
             continue
-        for vert in obj.data.vertices:
-            p = godot(obj.matrix_world @ vert.co)
-            if side == 0 or p.x * side > 0:
-                points.append(p)
-    return points
+        verts = [godot(obj.matrix_world @ vert.co) for vert in obj.data.vertices]
+        kept = [side == 0 or p.x * side > 0 for p in verts]
+        points += [p for p, keep in zip(verts, kept) if keep]
+        edges += [(verts[i], verts[j]) for i, j in (e.vertices for e in obj.data.edges) if kept[i] and kept[j]]
+    return points, edges
+
+
+def seam_points(edges, seam):
+    """Where edges cross a seam between two pieces of a split group, so that
+    both pieces' hulls hold every face across it, not only its corners: seam is
+    ("z", z), the plane at z, or ("arc", (cz, cy), degrees), the half-plane from
+    the axis through (cz, cy) along x at that angle from +z towards +y."""
+    if seam[0] == "z":
+        def side(p):
+            return p.z - seam[1]
+
+        def on_half(p):
+            return True
+    else:
+        (cz, cy), angle = seam[1], math.radians(seam[2])
+
+        def side(p):
+            return (p.y - cy) * math.cos(angle) - (p.z - cz) * math.sin(angle)
+
+        def on_half(p):
+            return (p.z - cz) * math.cos(angle) + (p.y - cy) * math.sin(angle) > 0
+    found = []
+    for p, q in edges:
+        fp, fq = side(p), side(q)
+        if fp * fq < 0:
+            x = p.lerp(q, fp / (fp - fq))
+            if on_half(x):
+                found.append(x)
+    return found
 
 
 def prism_points(points, axis="x", pad=0.003):
@@ -1105,8 +1206,11 @@ def prism_points(points, axis="x", pad=0.003):
 def occupy(s, type_id, name, prefixes, side=0, axis="x", split=None):
     """Adds occupancy prisms round a group of a type's parts: one, or one for
     each piece of the group cut along z at the edges of split ("z", edges) or
-    round a centre (z, y) at the angles of split ("arc", centre, edges)."""
-    points = part_points(type_id, prefixes, side)
+    round a centre (z, y) at the angles of split ("arc", centre, edges), the
+    first and last angles 360 degrees apart. Each piece holds its vertices and
+    the points where the group's edges cross its seams, so that neighbouring
+    pieces meet across every face that crosses a seam."""
+    points, mesh_edges = part_mesh(type_id, prefixes, side)
     if not points:
         raise ValueError(f"{type_id}: no parts for occupancy {name} ({prefixes})")
     if split is None:
@@ -1117,14 +1221,23 @@ def occupy(s, type_id, name, prefixes, side=0, axis="x", split=None):
 
         def key(p):
             return p.z
+
+        def seam(edge):
+            return ("z", edge)
     else:
         (cz, cy), edges = split[1], split[2]
 
         def key(p):
             a = math.degrees(math.atan2(p.y - cy, p.z - cz))
-            return a + 360 if a < -90 else a
+            return a + 360 if a < edges[0] else a
+
+        def seam(edge):
+            return ("arc", (cz, cy), edge)
+    # Round an arc the first and last angles are one half-plane, so the last
+    # piece and the first get the same crossings there.
+    crossings = {edge: seam_points(mesh_edges, seam(edge)) for edge in edges}
     for i, (a, c) in enumerate(zip(edges, edges[1:])):
-        piece = [p for p in points if a - 1e-6 <= key(p) <= c + 1e-6]
+        piece = [p for p in points if a - 1e-6 <= key(p) <= c + 1e-6] + crossings[a] + crossings[c]
         if len(piece) >= 4:
             s.occupancy(type_id, bm_points(prism_points(piece, axis)), f"{name}_{i}")
 
@@ -1139,12 +1252,13 @@ def declare_occupancy(s):
         occupy(s, CHASSIS, f"front_suspension_{name}", ["front_"], side)
         occupy(s, CHASSIS, f"pod_{name}", ["pod_bands", "pod_crests", "pod_rivets", "pod_hazard", "pod_lamp"], side,
                split=("arc", arc, (-90, 20, 55, 90, 125, 160, 270)))
-        occupy(s, CHASSIS, f"pipes_{name}", ["stack"], side)
+        occupy(s, CHASSIS, f"pipes_{name}", ["stacks", "stack_bands", "stack_rails"], side)
+        occupy(s, CHASSIS, f"pipe_bracket_{name}", ["stack_brackets"], side)
         occupy(s, HELM, f"flank_{name}", ["wall", "hatch", "numbers", f"port_{name}"], side)
         occupy(s, ENGINE, f"guard_{name}", ["guard", "buttresses"], side,
                split=("arc", (REAR["hub"][2], REAR["hub"][1]), (-90, 35, 70, 110, 145, 270)))
     occupy(s, HELM, "shell", ["shell", "tail", "chin", "visor", "keel", "plinth", "helm_rivets", "port_top"],
-           split=("z", (-0.8, -0.4, 0.0, 0.5, 0.997, 1.46)))
+           split=("z", (-0.6, -0.2, 0.25, 0.6, 0.997, 1.46)))
     occupy(s, ENGINE, "tub", ["bulkhead", "tub", "deck", "rear_", "drive_shafts", "shaft_boots", "port_rear"])
     occupy(s, ENGINE, "tail", ["tail"])
 
