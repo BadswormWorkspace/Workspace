@@ -27,9 +27,11 @@ approved by the owner on 2026-12-28.
 **Execution:** subagent-driven (`superpowers:subagent-driven-development`),
 chosen by the owner on 2026-12-28.
 
-**Status:** Tasks 1 to 6 are done, and the gate passed (Task 6's Result
-below); the pull request waits for the owner to see the numbers and the
-captures. Tasks 2 to 6 were handed over to staff on 2026-12-28; see
+**Status:** Tasks 1 to 6 are done, except Task 6's Step 4 (push and pull
+request), which is open; the gate passed (Task 6's Result below, measured
+again after the whole-branch review's ground fix). The pull request to
+`concept/scrap-arena` (issue #8) waits for the owner to see the numbers and
+the captures. Tasks 2 to 6 were handed over to staff on 2026-12-28; see
 `docs/scrap-arena/cube-structures-1a-handoff.md` for the decisions taken
 until then.
 
@@ -422,12 +424,15 @@ until then.
 
 **Result:** the gate passed on 2026-12-28. The 1 km city of the scale bench
 (7536 pieces drawn and collided from 619016 cubes over 3969 ground chunks)
-ran three times rendered at 1600x900 on the development machine: p95 drive
-9.965 to 10.164 ms, collapse 10.757 to 10.863 ms, dig 7.481 to 8.262 ms,
-every one under 16.7 ms; load 6.65 to 6.70 s, under 20 s. No visibility
+ran three times rendered at 1600x900 on the development machine, after the
+whole-branch review closed the T-junctions in the ground (`29800b2`): p95
+drive 10.143 to 10.304 ms, collapse 10.434 to 10.942 ms, dig 7.813 to 8.125
+ms, every one under 16.7 ms; load 6.72 to 6.97 s, under 20 s. No visibility
 ranges, levels of detail or stand-ins were used; the city needs two engine
-capacity limits raised in `project.godot`. One run had two unexplained
-stalls (1.3 s in the drive, 3.5 s in the collapse) that the others did not.
+capacity limits raised in `project.godot`. The three runs before that fix
+(p95 at most 10.863 ms, load at most 6.70 s) had, in one run, two
+unexplained stalls (1.3 s in the drive, 3.5 s in the collapse) that no run
+since has had.
 Besides the plan's tasks, task 3a hollowed the water tower's tank and roof
 cone, the owner's decision. Evidence: `projects/scrap-arena/evidence/cubes-stage-1.md`,
 "Scale bench", with the captures `cubes-stage-1-scale-*.png`.
