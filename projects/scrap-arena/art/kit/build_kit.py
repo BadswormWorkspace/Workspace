@@ -46,8 +46,9 @@ game draws them with (concrete, brick, steel, glass, and cut for the cubes'
 cut faces); the first material of each piece is its main surface, which the
 game paints in a district colour where it asks to. A model may reach past its
 box where the box is only what robots and shots meet: the light pole's arm and
-head, the stairs' handrails. The storage tank's shell is a plate round an
-empty inside, so its cubes are its walls, not a solid drum.
+head, the stairs' handrails. The storage tank's shell, the water tower's tank
+and its roof cone are plates round an empty inside, so their cubes are their
+walls, not solid drums.
 
 Coordinates in this file are Godot's: x right, y up, -z forward, in metres.
 """
@@ -92,6 +93,8 @@ CUT_GROW = 1e-4
 # so that none runs along the kit's edges.
 INSIDE_RAYS = (Vector((0.31, 0.83, 0.46)).normalized(), Vector((-0.67, 0.22, 0.71)).normalized(),
                Vector((0.54, -0.61, -0.58)).normalized())
+# The thickness of the steel plate of a piece that is hollow, in metres.
+PLATE = 0.03
 # The colours the materials preview with in Blender, as the game's surfaces;
 # cut is the cubes' cut faces.
 SURFACES = {
@@ -129,6 +132,53 @@ def bm_ring(bm, y0, y1, inner, outer, segments=32):
             faces.append(bm.faces.new([a[i], a[j], c[j], c[i]]))
     bmesh.ops.recalc_face_normals(bm, faces=faces)
     return bm
+
+
+def bm_lathe(bm, profile, segments=32):
+    """A closed shell turned round the y axis from a profile of (radius, y)
+    corners in order, the last joined to the first. A corner on the axis (radius
+    0) has no points of its own: the flat cap between it and the next corner is
+    one face. Sloping and upright sides are smooth, level rims and caps flat, as
+    a cylinder's are."""
+    rings = []
+    for radius, y in profile:
+        if radius > 0.0:
+            rings.append([bm.verts.new(b(radius * math.cos(t), y, radius * math.sin(t)))
+                          for t in (2 * math.pi * k / segments for k in range(segments))])
+        else:
+            rings.append(None)
+    faces = []
+    for i, (_, y0) in enumerate(profile):
+        j = (i + 1) % len(profile)
+        y1 = profile[j][1]
+        if rings[i] is None and rings[j] is None:
+            continue
+        if rings[i] is None or rings[j] is None:
+            if y0 != y1:
+                raise ValueError("a cap on the axis must be level")
+            faces.append(bm.faces.new(rings[j] if rings[i] is None else rings[i]))
+            faces[-1].smooth = False
+            continue
+        for k in range(segments):
+            n = (k + 1) % segments
+            faces.append(bm.faces.new([rings[i][k], rings[j][k], rings[j][n], rings[i][n]]))
+            faces[-1].smooth = y0 != y1
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    return bm
+
+
+def bm_cone_plate(bm, y0, y1, radius0, radius1, thickness, segments=32):
+    """A cone, or its frustum, of plate between two heights: its outside is the
+    solid cone's, from radius0 at y0 to radius1 at y1, its plate `thickness`
+    thick across the slope, with level cuts at both heights. It is closed at y0
+    by a floor of the same thickness and open at y1."""
+    # Across the slope a plate is thinner than it is wide at a level cut: the
+    # inner surface lies this much nearer the axis at a given height.
+    inset = thickness * math.hypot(radius1 - radius0, y1 - y0) / (y1 - y0)
+    floor = y0 + thickness
+    inner = radius0 - inset + (radius1 - radius0) * thickness / (y1 - y0)
+    return bm_lathe(bm, [(0.0, y0), (radius0, y0), (radius1, y1), (radius1 - inset, y1), (inner, floor),
+                         (0.0, floor)], segments)
 
 
 def h_column(bm, x, z, y0, y1, width, flanges_across="x"):
@@ -707,9 +757,14 @@ def build_water_tower_tank(s, piece, size):
     box((-0.2, -hy + 0.05, -hz + 0.5), (0.2, girder_top, hz - 0.5), bm)
     s.part(piece, "girder", bm, "steel", bevel=0.01)
     bottom = girder_top + 0.7
-    bm = bm_cylinder((0.0, (girder_top + bottom) / 2, 0.0), "y", 0.6, bottom - girder_top, segments=32, radius_end=radius)
     shell_top = hy - 0.1
-    bm_cylinder((0.0, (bottom + shell_top) / 2, 0.0), "y", radius, shell_top - bottom, segments=32, bm=bm)
+    # The tank is a plate round an empty drum, as the storage tank's shell is,
+    # so its cubes are its walls: a funnel closed at its foot and a wall closed
+    # by a lid. Their 32 sides and radii are the solid funnel's and drum's, so
+    # the tank looks the same from outside.
+    bm = bm_cone_plate(bmesh.new(), girder_top, bottom, 0.6, radius, PLATE)
+    bm_lathe(bm, [(radius - PLATE, bottom), (radius, bottom), (radius, shell_top), (0.0, shell_top),
+                  (0.0, shell_top - PLATE), (radius - PLATE, shell_top - PLATE)])
     s.part(piece, "shell", bm, "steel")
     bm = bmesh.new()
     for y in (bottom + 1.2, bottom + 2.4):
@@ -745,8 +800,10 @@ def build_water_tower_roof(s, piece, size):
     hx, hy, hz = half(size)
     radius = 3.35
     apex = hy - 0.4
-    bm = bm_cylinder((0.0, (-hy + apex) / 2, 0.0), "y", radius, apex + hy, segments=32, radius_end=0.35)
-    s.part(piece, "cone", bm, "steel")
+    # The cone is a plate round an empty inside, closed at its base by a disc,
+    # with the solid cone's 32 sides, radii and height; the trim's collar
+    # covers its open top.
+    s.part(piece, "cone", bm_cone_plate(bmesh.new(), -hy, apex, radius, 0.35, PLATE), "steel")
     bm = bmesh.new()
     bm_ring(bm, -hy, -hy + 0.1, radius - 0.2, radius + 0.08)
     for k in range(12):
