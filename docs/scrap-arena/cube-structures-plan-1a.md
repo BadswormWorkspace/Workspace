@@ -24,7 +24,8 @@ fragments, and every existing suite passes unchanged. The rules come in plan
 are cut into cubes", "Each piece keeps its own grid", "Scale comes first"),
 approved by the owner on 2026-12-28.
 
-**Execution:** chosen by the owner when the plan is handed over.
+**Execution:** subagent-driven (`superpowers:subagent-driven-development`),
+chosen by the owner on 2026-12-28.
 
 ## Global Constraints
 
