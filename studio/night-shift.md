@@ -98,7 +98,9 @@ folder with any other name, a space for one, is not a job and is never run or
 printed. Write `workflow.json` first and `request.json` last: a folder without
 `request.json` is treated as still being prepared and is left alone.
 
-- `workflow.json`: the ComfyUI workflow in API format (in ComfyUI, "Save (API
+- `workflow.json`: the ComfyUI workflow in API format. Start from one of the
+  tested workflows in `studio/workflows/` (its README says which inputs to
+  change). Otherwise it is the workflow (in ComfyUI, "Save (API
   Format)"). The editor format is refused. `request.json` may name another file
   of the folder instead, as long as its name is up to 100 letters, digits, dots,
   underscores or hyphens followed by `.json`.

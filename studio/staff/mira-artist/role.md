@@ -23,7 +23,8 @@ leave a receipt for every generation job so its cost is known.
   - image-to-3D: diffusion model `trellis_2_int8_convrot.safetensors`, clip
     vision `dino_v3_vit_l.safetensors`, VAEs
     `trellis_2_shape_vae_bf16.safetensors` and
-    `trellis_2_texture_vae_bf16.safetensors` (ComfyUI's own TRELLIS.2 nodes);
+    `trellis_2_texture_vae_bf16.safetensors`, background removal
+    `birefnet.safetensors` (ComfyUI's own TRELLIS.2 nodes);
   - video: diffusion model `wan2.2_ti2v_5B_fp16.safetensors`, text encoder
     `umt5_xxl_fp8_e4m3fn_scaled.safetensors`, VAE `wan2.2_vae.safetensors`.
 - Use fal or Higgsfield only when local quality is not enough, and say why in

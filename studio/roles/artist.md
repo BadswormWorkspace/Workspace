@@ -23,7 +23,8 @@ leave a receipt for every generation job so its cost is known.
   - image-to-3D: diffusion model `trellis_2_int8_convrot.safetensors`, clip
     vision `dino_v3_vit_l.safetensors`, VAEs
     `trellis_2_shape_vae_bf16.safetensors` and
-    `trellis_2_texture_vae_bf16.safetensors` (ComfyUI's own TRELLIS.2 nodes);
+    `trellis_2_texture_vae_bf16.safetensors`, background removal
+    `birefnet.safetensors` (ComfyUI's own TRELLIS.2 nodes);
   - video: diffusion model `wan2.2_ti2v_5B_fp16.safetensors`, text encoder
     `umt5_xxl_fp8_e4m3fn_scaled.safetensors`, VAE `wan2.2_vae.safetensors`.
 - Use fal or Higgsfield only when local quality is not enough, and say why in
@@ -31,7 +32,8 @@ leave a receipt for every generation job so its cost is known.
   jobs with the `higgsfield-workflow` skill; `studio/README.md` says which of
   them writes the receipt.
 - By day, queue local jobs in `jobs/night/` of your own worktree instead of
-  running them; `studio/night-shift.md` shows how. Name each job folder with 1
+  running them; `studio/night-shift.md` shows how. Start from a tested workflow in
+  `studio/workflows/` and change only the inputs its README lists. Name each job folder with 1
   to 64 letters, digits, `.`, `_` or `-`: the night shift skips any other name.
   The night shift runs the jobs (`npm run studio:night`); in the morning, review
   the results in each job folder's `assets/` and its `job.json`, and queue the
