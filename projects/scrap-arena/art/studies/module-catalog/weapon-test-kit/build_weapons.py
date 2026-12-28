@@ -75,18 +75,20 @@ def w04():
     return root
 
 
-def w17():
+def w17(*, compact=False):
     root = root_with_input('W17','Missile_Pod')
-    DETAIL('pod_back',(0,0,-.164),(.332,.293,.123),root,'fixed',bevel=.020)
-    DETAIL('bank_housing',(0,0,-.276),(.386,.341,.219),root,'inset',bevel=.022)
-    DETAIL('bank_front_frame',(0,0,-.381),(.368,.327,.055),root,'fixed',bevel=.014)
+    height_delta = .104 if compact else 0
+    rows = (-.052,.052) if compact else (-.104,0,.104)
+    DETAIL('pod_back',(0,0,-.164),(.332,.293-height_delta,.123),root,'fixed',bevel=.020)
+    DETAIL('bank_housing',(0,0,-.276),(.386,.341-height_delta,.219),root,'inset',bevel=.022)
+    DETAIL('bank_front_frame',(0,0,-.381),(.368,.327-height_delta,.055),root,'fixed',bevel=.014)
     for x in (-.110,0,.110):
-        for y in (-.104,0,.104):
+        for y in rows:
             TUBE('capped_missile_cell',(x,y,-.398),(x,y,-.439),.046,.036,root,'steel',steps=24)
             TUBE('sealed_cell_face',(x,y,-.406),(x,y,-.420),.034,0,root,'inset',steps=24)
     for sign in (-1,1):
-        DETAIL('pod_outer_shield',(sign*.188,0,-.273),(.039,.278,.175),root,'moving',bevel=.012)
-    DETAIL('pod_top_band',(0,.174,-.260),(.291,.025,.140),root,'moving',bevel=.007)
+        DETAIL('pod_outer_shield',(sign*.188,0,-.273),(.039,.278-height_delta,.175),root,'moving',bevel=.012)
+    DETAIL('pod_top_band',(0,.174-height_delta/2,-.260),(.291,.025,.140),root,'moving',bevel=.007)
     for y in (-.035,.001,.036):
         DETAIL('side_status',(.210,y,-.260),(.014,.019,.052),root,'amber',bevel=.004)
     return root

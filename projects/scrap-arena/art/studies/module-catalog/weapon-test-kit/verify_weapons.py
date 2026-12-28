@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import json
+import sys
 from itertools import product
 from pathlib import Path
 
@@ -17,8 +18,8 @@ spec.loader.exec_module(payload_checks)
 checks = payload_checks.checks
 
 
-def sha(name):
-    return hashlib.sha256((MODELS / name).read_bytes()).hexdigest()
+def sha(name, models=MODELS):
+    return hashlib.sha256((models / name).read_bytes()).hexdigest()
 
 
 def port_error(host,guest):
@@ -36,8 +37,10 @@ def scan(meshes, own, fixture, code, host_connector):
     return list(payload_checks.touches(meshes,pairs))
 
 
-def fixture_audit(codes):
-    bpy.ops.wm.open_mainfile(filepath=str(MODELS / 'Weapon_Test_Kit.blend'))
+def fixture_audit(codes, source=MODELS / 'Weapon_Test_Kit.blend', scene_name=None):
+    bpy.ops.wm.open_mainfile(filepath=str(source))
+    if scene_name:
+        bpy.context.window.scene = bpy.data.scenes[scene_name]
     meshes = checks.geometry()
     report = {}
     for code in codes:
@@ -85,23 +88,47 @@ def c04_poses(scene):
         yield {'frame':frame}
 
 
-def glb_audit(codes,fixtures):
+def glb_audit(codes,fixtures,models=MODELS):
     result = {}
     for code in codes:
         file = code+'.glb'
         bpy.ops.wm.read_factory_settings(use_empty=True)
-        bpy.ops.import_scene.gltf(filepath=str(MODELS / file))
+        bpy.ops.import_scene.gltf(filepath=str(models / file))
         guest = bpy.data.objects[code+'_rear_input']
         root = guest.parent
         assert root['module_id']==code and not root.parent
         assert root.location.length < 1e-5 and guest.location.length < 1e-5
         count = len(payload_checks.descendants(root.name))
         assert count==fixtures[code]['mesh_count']
-        result[code] = {'mesh_count':count,'file':file,'sha256':sha(file)}
+        result[code] = {'mesh_count':count,'file':file,'sha256':sha(file,models)}
     return result
 
 
-if __name__ == '__main__':
+def verify_review_pass():
+    sys.path.insert(0, str(HERE))
+    import build_weapon_review as review
+
+    fixtures = fixture_audit(review.CODES, review.OUTPUT / review.SOURCE, review.BENCH)
+    for code, entry in fixtures.items():
+        assert entry['fitted_alignment_error_m'] < 2e-5 and not entry['unexpected_contacts'], (code, entry)
+    scenes = [scene for scene in bpy.data.scenes if 'payload' in scene]
+    trials = [review.audit_scene(scene) for scene in scenes]
+    assert sorted(trial['module'] for trial in trials) == sorted(review.CODES)
+    report = {
+        'source': review.SOURCE,
+        'source_sha256': sha(review.SOURCE, review.OUTPUT),
+        'fixture_tests': fixtures,
+        'installed_trials': trials,
+        'glb_reimports': glb_audit(review.CODES, fixtures, review.OUTPUT),
+        'scope': 'Integer-frame surface contacts and W17 straight path probes on fixed chassis proxies. '
+                 'Includes six W37/W32 pose combinations. No continuous sweep or in-game tests.',
+    }
+    (review.OUTPUT / 'weapon-model-review-verification.json').write_text(
+        json.dumps(report, indent=2) + '\n', encoding='utf-8')
+    print('weapon model review: PASS')
+
+
+def verify_baseline():
     manifest = json.loads((MODELS / 'weapon-kit-manifest.json').read_text())
     codes = manifest['weapon_ids']
     fixtures = fixture_audit(codes)
@@ -114,3 +141,13 @@ if __name__ == '__main__':
     print(json.dumps(report))
     for entry in [*fixtures.values(),*mounts]:
         assert entry['fitted_alignment_error_m'] < 2e-5 and not entry['unexpected_contacts'],entry
+
+
+if __name__ == '__main__':
+    args = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else []
+    if args == ['--review-pass']:
+        verify_review_pass()
+    elif not args:
+        verify_baseline()
+    else:
+        raise SystemExit('Usage: blender -b --python-exit-code 1 --python verify_weapons.py [-- --review-pass]')
