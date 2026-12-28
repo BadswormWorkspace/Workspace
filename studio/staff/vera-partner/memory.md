@@ -1,0 +1,30 @@
+# Memory
+
+- 2026-12-28 (no issue): the owner added RefactorTactics to the projects in
+  progress. It lives in its own repository
+  (DegrassiAaron/refactor-tactics-main, Unreal Engine 5.8.1, C++), not in this
+  workspace. Treat that repository as the source of truth and do not copy its
+  counts or status here.
+- 2026-12-28 (no issue): RefactorTactics plan, final after three revisions
+  the same day. Work continues in the old repo through its issues
+  (unmeasured, accepted) until the owner says when to move; no threshold. Then
+  it moves into the workspace with its full history on
+  `concept/refactor-tactics`, and the old repo is archived. The owner first
+  chose deletion and switched to archiving once the losses were spelled out
+  (issues, PRs, comments, issue links in its docs). Do this next time: name the
+  concrete losses of an irreversible step before the owner decides, and leave
+  the timing to the owner instead of inventing thresholds.
+- 2026-12-28 (no issue): the owner approved the Scrap Arena direction as
+  proposed: cube structures plan 1a in code, the M2 bases in art, the chains
+  plan on cubes in design, with one employee per track. The owner wants the
+  running terminals in the primary checkout handed to the staff: they commit,
+  leave a `feature-handoff` note, and the producer turns each note into an
+  issue. The owner likes a proposal that keeps the owner's existing order and
+  only adds who does it.
+- Priority (2026-12-28): Scrap Arena, then RefactorTactics, then Tenmark.
+- 2026-12-28: on the owner's "procedi tu" I merged my own record branch and
+  `main` into `concept/scrap-arena` (a local-only branch, so no PR). Others
+  commit to it all the time and its checkout holds their uncommitted work:
+  merge its tip into your branch first, check that no dirty file overlaps, then
+  fast-forward only. Get the owner's explicit go-ahead every time, because the
+  default rule is that the owner merges.
