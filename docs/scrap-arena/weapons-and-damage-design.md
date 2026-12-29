@@ -17,7 +17,7 @@ this was written) and say so.
 
 ## The owner's decisions (not reopened)
 
-Confirmed on 2026-12-29 (`direction.md`, pull request #37):
+Confirmed on 2026-12-29 (`direction.md`, recorded by pull request #37):
 
 - **The damage kinds apply to structures too.** The kinds of
   `workspace/2026-12-25_scrap-arena/m2-machines-design.md` are shots, blades
@@ -393,7 +393,7 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
 So the order is cube structures (plan 1b), the damage kinds, chains on
 cubes, the ammunition, speeds, the proving city, then materials and pickup.
 It is the owner's decision as given to the producer in chat on 2026-12-29.
-The partner, vera, records it in `direction.md` through pull request #37;
+The partner, vera, records it in `direction.md` in a later pull request;
 until that lands, this section and "The owner's answers" are where it is
 written down.
 
