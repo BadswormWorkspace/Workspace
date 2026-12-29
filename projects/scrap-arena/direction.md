@@ -67,6 +67,7 @@ owner's terminals moved both tracks on and wrote handoff notes:
   PR; mira-artist carries it out after the bases fix round; ilan joins only for
   the small hook-up in the game, after 1a's gate. The aim is that the proving
   city is played with the approved bases, not stand-ins.
+  *Changed on 2026-12-29: see "The code order" below.*
 
 ### Decisions of 2026-12-29
 
@@ -97,7 +98,6 @@ Confirmed by the owner on 2026-12-29, to the producer and to the partner:
 - **Ammunition is limited** ("scorta limitata").
 - **The damage kind belongs to the weapon, and some weapons allow several
   ammunition types.**
-
 - **An ammunition type may carry a blast**, for example a high-explosive
   shell for the cannon.
 - **Ammunition comes before speeds.**
