@@ -36,9 +36,11 @@ Decided by the owner with the partner on 2026-12-29:
 - **The finishes too.** The three machines' variants are shown in the three
   finishes, L1 scrap, L2 clean industrial and L3 painted, painted renders of
   the machines included (no painted module sheet exists yet). Asked on
-  2026-12-29 in the partner's chat whether the three machines should be seen
-  in the three finishes (scrap, industrial, painted) or whether the shapes are
-  enough for now, the owner answered "anche le rifiniture".
+  2026-12-29 in the partner's chat, "vuoi vedere i tre mezzi anche nelle tre
+  finiture (rottame, industriale, verniciato), o per ora bastano le forme?"
+  (in English: whether the three machines should be seen in the three
+  finishes, scrap, industrial and painted, or whether the shapes are enough for
+  now), the owner answered "anche le rifiniture".
 - **The look stays cel shaded.** "Realistic" is the models, not the rendering:
   the machines are drawn in the "wasteland" cel shading the owner chose on
   2026-12-26 (`projects/scrap-arena/README.md`). The finishes by level stay
