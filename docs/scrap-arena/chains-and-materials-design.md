@@ -231,7 +231,7 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   One kind of currency replaces scrap instead of running next to it.
 - Whole modules shot off a robot stay salvage, as today.
 
-### Mounds
+### Rubble
 
 - **Every piece that leaves a standing structure yields,** broken or fallen
   whole *(agent's call: a collapse must pay, or bringing a building down
@@ -252,8 +252,9 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   collects it (owner, 2026-12-29: one second to start, tuned at the play test).
   The 2.5 m reach is the design's own; the owner has not changed it. A collected
   rubble cube disappears, clearing the way.
-- Mounds still on the floor when the workshop opens are lost, as salvage is
-  today.
+- Rubble cubes still on the floor when the workshop opens: open for the owner.
+  The earlier design had mounds lost then, as salvage is today; the owner has not
+  said so for rubble cubes.
 - The HUD's salvage line shows the material held by kind.
 
 ### Chain multiplier
@@ -380,7 +381,7 @@ Part 1, chain reactions:
 
 Part 2, materials:
 
-5. **Materials and mounds.** Kinds, yields, mounds, collecting, scrap becomes
+5. **Materials and rubble.** Kinds, yields, rubble cubes, collecting, scrap becomes
    metal, the HUD line.
 6. **The chain multiplier** and its counter.
 7. **Repair in the field.**
@@ -449,7 +450,7 @@ Part 2:
   chains are tracked in code.
 - The effects themselves (fuse, blast, flames, smoke), within the readability
   rules above.
-- The hazard marking's design and the mounds' marker colours.
+- The hazard marking's design and the rubble's colours.
 - The props' exact shapes and fragments, and how many setups the district
   holds, as long as the owner's chain is among them.
 - The test scenes and scripted scenarios.

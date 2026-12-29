@@ -45,10 +45,14 @@ Decided by the owner in the partner's chat, 2026-12-29:
   cominciar".
 
 Changed in `docs/scrap-arena/chains-and-materials-design.md`: "Materials from
-rubble", the mounds section and Part 2's steel piece. Still open, for the
+rubble", the rubble section and Part 2's steel piece. Still open, for the
 owner: how many rubble cubes a piece leaves, and whether this moves ahead of the
 code order (now step 7, materials and pickup). Board post
-`20261229-vera-partner-9`.
+`20261229-vera-partner-9`, titled "Scrap Arena: rubble stays and gets in the
+way; collected by standing still nearby, 1 second to start". It is on the board
+card in the primary checkout's `workspace/` folder, which is not in this
+branch; its status there is `done`, as superseded by `20261229-vera-partner-10`
+(PR #60).
 
 ## 2026-12-29: three machines with modules, to choose the road
 
