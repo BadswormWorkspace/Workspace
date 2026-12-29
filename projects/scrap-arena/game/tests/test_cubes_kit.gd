@@ -22,6 +22,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var types := _kit_types()
 	_expect(not types.is_empty(), "the kit has piece types with a model (%d)" % types.size())
+	_expect(&"cut" in Look.MATERIALS, "the look has a material for the cubes' cut faces, cut")
 	for type in types:
 		_check_type(type)
 	_check_the_storage_tank_is_hollow()
@@ -49,8 +50,8 @@ func _kit_types() -> Array[PieceType]:
 
 func _check_type(type: PieceType) -> void:
 	var cells := type.cube_cells()
-	_expect(type.cube_model != null and not cells.is_empty(),
-		"%s: has a cube model with %d cubes" % [type.id, cells.size()])
+	_expect(type.cube_model != null, "%s: has a cube model" % type.id)
+	_expect(not cells.is_empty(), "%s: its cube model has cubes (%d)" % [type.id, cells.size()])
 	if cells.is_empty():
 		return
 	var grid := Vector3i((type.size / PieceType.CELL).round())
@@ -82,8 +83,8 @@ func _check_type(type: PieceType) -> void:
 
 	var names := _surface_names(type)
 	var unknown := names.filter(func(surface_name: StringName) -> bool: return not Look.MATERIALS.has(surface_name))
-	_expect(not names.is_empty() and unknown.is_empty() and &"cut" in Look.MATERIALS,
-		"%s: every cube surface is named after a surface of the look (%s; unknown: %s)" % [type.id, names, unknown])
+	_expect(not names.is_empty(), "%s: its cubes have named surfaces (%s)" % [type.id, names])
+	_expect(unknown.is_empty(), "%s: every cube surface is named after a surface of the look (unknown: %s)" % [type.id, unknown])
 	var drawn := true
 	for cell: Vector3i in pieces:
 		var mesh: Mesh = pieces[cell]
@@ -98,7 +99,8 @@ func _check_type(type: PieceType) -> void:
 func _check_the_storage_tank_is_hollow() -> void:
 	var type := load("%s/storage_tank.tres" % STRUCTURES) as PieceType
 	var middle := Vector3i((type.size / PieceType.CELL / 2.0).round())
-	_expect(not type.cube_cells().is_empty() and middle not in type.cube_cells(),
+	_expect(not type.cube_cells().is_empty(), "storage_tank: has cubes")
+	_expect(middle not in type.cube_cells(),
 		"storage_tank: the cell at the middle of its grid, %s, is not a cube (it is hollow)" % middle)
 
 
@@ -115,9 +117,9 @@ func _check_the_water_tower_tank_is_hollow() -> void:
 		drum.append(Vector3i(middle.x, height, middle.z))
 	var filled := drum.filter(func(cell: Vector3i) -> bool: return cell in cells)
 	var wall := Vector3i(middle.x + 6, middle.y, middle.z)
-	_expect(wall in cells and filled.is_empty(),
-		"water_tower_tank: its wall cell %s is a cube, the cells of its middle column %s to %s are not (filled: %s)" % [
-			wall, drum.front(), drum.back(), filled])
+	_expect(wall in cells, "water_tower_tank: its wall cell %s is a cube" % wall)
+	_expect(filled.is_empty(),
+		"water_tower_tank: the cells of its middle column %s to %s are not cubes (filled: %s)" % [drum.front(), drum.back(), filled])
 
 
 ## The water tower's roof is a steel plate cone round an empty inside, closed
@@ -133,9 +135,8 @@ func _check_the_water_tower_roof_is_hollow() -> void:
 			axis.append(Vector3i(middle.x + dx, 1, middle.z + dz))
 	var filled := axis.filter(func(cell: Vector3i) -> bool: return cell in cells)
 	var plate := Vector3i(middle.x + 3, 1, middle.z)
-	_expect(plate in cells and filled.is_empty(),
-		"water_tower_roof: its plate cell %s is a cube, the cells round its axis %s are not (filled: %s)" % [
-			plate, axis, filled])
+	_expect(plate in cells, "water_tower_roof: its plate cell %s is a cube" % plate)
+	_expect(filled.is_empty(), "water_tower_roof: the cells round its axis %s are not cubes (filled: %s)" % [axis, filled])
 
 
 func _check_the_window_wall_has_glass_cubes() -> void:

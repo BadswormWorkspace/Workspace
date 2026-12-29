@@ -12,9 +12,11 @@ and its fixes after them, and **the gate passed**: every phase's p95 under
 16.7 ms and the load under 20 s in all three runs of the scale bench. The
 evidence is `projects/scrap-arena/evidence/cubes-stage-1.md`, section "Scale
 bench", and the plan's Result line. The push and pull request question below
-(Task 6) was settled by issue #8: the branch goes to a pull request to
-`concept/scrap-arena`. What follows this paragraph is the note as handed
-over after Task 1, kept as history.
+(Task 6) was settled by issue #8: the branch went to pull request #16, which
+the owner merged into `concept/scrap-arena` on 2026-12-29 (`5bce0ba`). What
+follows this paragraph is the note as handed over after Task 1, kept as
+history, except the state table, which is kept up to date (its Implemented
+row says what it read after Task 1).
 
 - **Done and reviewed: Task 1, the kit cut into cubes.** Every kit piece's
   model is cut into 0.5 m cubes. Each piece type of `data/structures/` with a
@@ -33,7 +35,7 @@ over after Task 1, kept as history.
 | Plan | `docs/scrap-arena/cube-structures-plan-1a.md`, subagent-driven, chosen by the owner |
 | Implemented | Tasks 1 to 6 and task 3a, on branch `8-cube-structures-1a` (issue #8); after Task 1 this row read Task 1 only |
 | Agent verification | each task's tests and the full suite; each task reviewed, then the whole branch, its findings fixed; the gate passed (evidence, "Scale bench") |
-| Owner acceptance | none yet for any cube work: the pull request to `concept/scrap-arena` waits for the owner to see the numbers and the captures |
+| Owner acceptance | Tasks 1 to 6 and task 3a: pull request #16, `qa: approved`, merged into `concept/scrap-arena` on 2026-12-29 (`5bce0ba`) |
 
 ## Where it is
 
@@ -168,9 +170,12 @@ From `projects/scrap-arena/game`:
     the cubes. It fails on "the fight's HUD is hidden behind it" in most runs:
     the Warlord's label updates in `_process`, and the test waits only two
     physics frames. Count the suite green when that is its only FAIL.
-- `godot` is
-  `C:/Users/Utente/AppData/Local/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe`
-  and `blender` is `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`.
+- `godot` stands for `<godot-4.8-console-exe>`, the Godot 4.8 console
+  executable on the machine, and `blender` for `<blender-5.3-exe>`, the
+  Blender 5.3 executable.
+- Paths that start with `game/` or `art/` are relative to
+  `projects/scrap-arena/`; paths that start with `docs/` are relative to the
+  repository root.
 - Rebuild the cubes with
   `blender -b --factory-startup -P ../art/kit/build_kit.py -- --only=<id,...>`
   and then `godot --headless --path . --import`.

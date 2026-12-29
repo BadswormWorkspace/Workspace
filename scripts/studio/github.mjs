@@ -103,7 +103,7 @@ function verdictOf(body) {
 }
 
 /** The latest QA verdict on `pulls`; of two posted at the same moment, the one met last wins. */
-function latestVerdict(pulls) {
+export function latestVerdict(pulls) {
   let latest = null;
   for (const pull of pulls) {
     for (const comment of Array.isArray(pull.comments) ? pull.comments : []) {

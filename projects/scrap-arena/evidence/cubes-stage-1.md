@@ -601,7 +601,8 @@ lookup when a piece's mesh changes.
 Native, windowed, once each, twice: from 15:10 to 15:13 with task 1's cubes,
 and from 15:53 to 15:56 with the fixed ones, whose triangles grew (above).
 Before each run no other Godot or Blender process was running, and the
-machine was at 4 to 31% CPU. Every run exits with code 0 and prints
+machine was at 4 to 31% CPU, with the NVIDIA overlay (`NVIDIA Overlay.exe`,
+running since 2026-12-25) in the background. Every run exits with code 0 and prints
 `window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s` and no
 error or warning line. Times in ms; stage 7's from "Step 2: measurements" of
 `m2-stage-7.md`, its three quiet runs of each bench.
@@ -733,8 +734,9 @@ Run three times one after the other, native and windowed, at `29800b2`,
 from 16:59 to 17:01. Before them no other Godot or Blender process was
 running (`Get-Process`) and the machine was at 24% CPU, with VS Code,
 Chrome, Discord, Spotify, the Epic Games launcher, Steam's friends list,
-the workspace app, Sticky Notes and two Explorer windows open; nothing was
-closed. Each run exits with code 0, prints no error or warning line, and
+the workspace app, Sticky Notes and two Explorer windows open, and the
+NVIDIA overlay (`NVIDIA Overlay.exe`, running since 2026-12-25) in the
+background; nothing was closed. Each run exits with code 0, prints no error or warning line, and
 prints the same header:
 
 ```text

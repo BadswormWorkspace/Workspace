@@ -200,11 +200,13 @@ func burst(kind: StringName, at: Vector3, normal: Vector3, burst_scale := 1.0) -
 	_burst(kind, at, normal, burst_scale, _colour_for(kind, DUST))
 
 
-## A piece broke: a dust cloud where it stood, in its colour, and shards from
-## each pane of glass it had. Its fragments, now falling, report their strikes
-## (see on_struck). For Building.piece_broken.
+## A piece broke: a dust cloud where it stood, as big as the piece as it was
+## made (BuildingPiece.built_box: its cubes are gone by now, so its box() is
+## empty), in its colour, and shards from each pane of glass it had. Its
+## fragments, now falling, report their strikes (see on_struck). For
+## Building.piece_broken.
 func on_piece_broken(piece: BuildingPiece) -> void:
-	var box := piece.box()
+	var box := piece.built_box()
 	var colour := _colour_of(piece.type.material) if piece.type.material else piece.type.color
 	_burst(&"dust_cloud", box.get_center(), Vector3.UP, _cloud_scale(box.size), _colour_for(&"dust_cloud", colour))
 	if piece.view:
@@ -456,10 +458,16 @@ static func _glass_of(view: MeshInstance3D) -> Array[AABB]:
 	return panes
 
 
-## A mesh's faces for casting against, made once and kept on it: [the
-## TriangleMesh of its faces, surface by surface, where each surface's faces
-## end in it, the box of each surface].
+## A mesh's faces for casting against: [the TriangleMesh of its faces, surface
+## by surface, where each surface's faces end in it, the box of each surface].
+## A mesh a PieceView draws gives it through its &"surface_lookup_source"
+## meta, made from the view's arrays and never stale; any other mesh's is
+## read from it once and kept on it, and whoever redraws it drops that.
 static func _lookup_of(mesh: Mesh) -> Array:
+	if mesh.has_meta(&"surface_lookup_source"):
+		var source: Callable = mesh.get_meta(&"surface_lookup_source")
+		if source.is_valid():
+			return source.call()
 	if not mesh.has_meta(&"surface_lookup"):
 		var faces := mesh.get_faces()
 		var triangles := TriangleMesh.new()

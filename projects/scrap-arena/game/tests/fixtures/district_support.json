@@ -1,0 +1,766 @@
+[
+	{
+		"name": "Annex/PillarBackLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/PillarBackRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/PillarFrontLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/PillarFrontRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/Roof",
+		"on_ground": false,
+		"rests_on": [
+			"PillarBackLeft",
+			"PillarBackRight",
+			"PillarFrontLeft",
+			"PillarFrontRight",
+			"WallBack0",
+			"WallBack1",
+			"WallFront0",
+			"WallFront1",
+			"WallLeft0",
+			"WallLeft1",
+			"WallRight0",
+			"WallRight1"
+		]
+	},
+	{
+		"name": "Annex/Stairs",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallBack0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallBack1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallFront0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallFront1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallLeft0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallLeft1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallRight0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Annex/WallRight1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Barrier0/Barrier",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Barrier1/Barrier",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Barrier2/Barrier",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Barrier3/Barrier",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Barrier4/Barrier",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Barrier5/Barrier",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Catwalk/CatwalkDeck",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkLegEast",
+			"CatwalkLegWest"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkLegEast",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Catwalk/CatwalkLegWest",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Catwalk/CatwalkRailingNorth0",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingNorth1",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingNorth2",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingNorth3",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingSouth0",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingSouth1",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingSouth2",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "Catwalk/CatwalkRailingSouth3",
+		"on_ground": false,
+		"rests_on": [
+			"CatwalkDeck"
+		]
+	},
+	{
+		"name": "ContainerE0/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerE0/Container1",
+		"on_ground": false,
+		"rests_on": [
+			"Container0"
+		]
+	},
+	{
+		"name": "ContainerE2/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerS0/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerS1/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerW0/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerW1/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerW1/Container1",
+		"on_ground": false,
+		"rests_on": [
+			"Container0"
+		]
+	},
+	{
+		"name": "ContainerW3/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerW4/Container0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "ContainerW4/Container1",
+		"on_ground": false,
+		"rests_on": [
+			"Container0"
+		]
+	},
+	{
+		"name": "FenceE0/Panel0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE0/Panel1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE0/Panel2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE0/Panel3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE1/Panel0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE1/Panel1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE1/Panel2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceE1/Panel3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS0/Panel0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS0/Panel1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS0/Panel2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS0/Panel3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS1/Panel0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS1/Panel1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS1/Panel2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceS1/Panel3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW0/Panel0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW0/Panel1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW0/Panel2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW0/Panel3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW1/Panel0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW1/Panel1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW1/Panel2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "FenceW1/Panel3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "LightPole0/LightPole",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "LightPole1/LightPole",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "LightPole2/LightPole",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "LightPole3/LightPole",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "LightPole4/LightPole",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "LightPole5/LightPole",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "TankE0/Tank",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "TankE1/Tank",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "TankW0/Tank",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "WaterTower/Leg0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "WaterTower/Leg1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "WaterTower/Leg2",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "WaterTower/Leg3",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "WaterTower/Roof",
+		"on_ground": false,
+		"rests_on": [
+			"Tank"
+		]
+	},
+	{
+		"name": "WaterTower/Tank",
+		"on_ground": false,
+		"rests_on": [
+			"Leg0",
+			"Leg1",
+			"Leg2",
+			"Leg3"
+		]
+	},
+	{
+		"name": "Workshop/Bay0Floor",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0GroundPillarBackLeft",
+			"Bay0GroundPillarBackRight",
+			"Bay0GroundPillarFrontLeft",
+			"Bay0GroundPillarFrontRight"
+		]
+	},
+	{
+		"name": "Workshop/Bay0GroundPillarBackLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay0GroundPillarBackRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay0GroundPillarFrontLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay0GroundPillarFrontRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay0RoofBack",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0RoofBeamLeft",
+			"Bay0RoofBeamRight"
+		]
+	},
+	{
+		"name": "Workshop/Bay0RoofBeamLeft",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0UpperPillarBackLeft",
+			"Bay0UpperPillarFrontLeft",
+			"Bay0UpperWallLeft0",
+			"Bay0UpperWallLeft1"
+		]
+	},
+	{
+		"name": "Workshop/Bay0RoofBeamRight",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0UpperPillarBackRight",
+			"Bay0UpperPillarFrontRight"
+		]
+	},
+	{
+		"name": "Workshop/Bay0RoofFront",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0RoofBeamLeft",
+			"Bay0RoofBeamRight"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperPillarBackLeft",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperPillarBackRight",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperPillarFrontLeft",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperPillarFrontRight",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperWallBack0",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperWallBack1",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperWallLeft0",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay0UpperWallLeft1",
+		"on_ground": false,
+		"rests_on": [
+			"Bay0Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1Floor",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1GroundPillarBackLeft",
+			"Bay1GroundPillarBackRight",
+			"Bay1GroundPillarFrontLeft",
+			"Bay1GroundPillarFrontRight",
+			"Bay1GroundWallBack0",
+			"Bay1GroundWallBack1",
+			"Bay1GroundWallRight0",
+			"Bay1GroundWallRight1"
+		]
+	},
+	{
+		"name": "Workshop/Bay1GroundPillarBackLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundPillarBackRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundPillarFrontLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundPillarFrontRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundWallBack0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundWallBack1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundWallRight0",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1GroundWallRight1",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/Bay1RoofBack",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1RoofBeamLeft",
+			"Bay1RoofBeamRight"
+		]
+	},
+	{
+		"name": "Workshop/Bay1RoofBeamLeft",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1UpperPillarBackLeft",
+			"Bay1UpperPillarFrontLeft"
+		]
+	},
+	{
+		"name": "Workshop/Bay1RoofBeamRight",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1UpperPillarBackRight",
+			"Bay1UpperPillarFrontRight",
+			"Bay1UpperWallRight0"
+		]
+	},
+	{
+		"name": "Workshop/Bay1RoofFront",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1RoofBeamLeft",
+			"Bay1RoofBeamRight"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperPillarBackLeft",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperPillarBackRight",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperPillarFrontLeft",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperPillarFrontRight",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperWallBack0",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperWallBack1",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperWallFront0",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperWallFront1",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/Bay1UpperWallRight0",
+		"on_ground": false,
+		"rests_on": [
+			"Bay1Floor"
+		]
+	},
+	{
+		"name": "Workshop/ShedBeamBack",
+		"on_ground": false,
+		"rests_on": [
+			"ShedColumnBackLeft",
+			"ShedColumnBackRight"
+		]
+	},
+	{
+		"name": "Workshop/ShedBeamFront",
+		"on_ground": false,
+		"rests_on": [
+			"ShedColumnFrontLeft",
+			"ShedColumnFrontRight"
+		]
+	},
+	{
+		"name": "Workshop/ShedColumnBackLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/ShedColumnBackRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/ShedColumnFrontLeft",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/ShedColumnFrontRight",
+		"on_ground": true,
+		"rests_on": []
+	},
+	{
+		"name": "Workshop/ShedRoof",
+		"on_ground": false,
+		"rests_on": [
+			"ShedBeamBack",
+			"ShedBeamFront"
+		]
+	}
+]

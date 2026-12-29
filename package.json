@@ -28,7 +28,8 @@
     "studio:ledger": "node scripts/studio-ledger.mjs",
     "studio:staff": "node scripts/studio-staff.mjs",
     "studio:night": "node scripts/studio-night.mjs",
-    "studio:board": "node scripts/studio-board.mjs"
+    "studio:board": "node scripts/studio-board.mjs",
+    "studio:status": "node scripts/studio-status.mjs"
   },
   "dependencies": {
     "@types/three": "^0.185.4",

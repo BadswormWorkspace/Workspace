@@ -27,13 +27,12 @@ approved by the owner on 2026-12-28.
 **Execution:** subagent-driven (`superpowers:subagent-driven-development`),
 chosen by the owner on 2026-12-28.
 
-**Status:** Tasks 1 to 6 are done, except Task 6's Step 4 (push and pull
-request), which is open; the gate passed (Task 6's Result below, measured
-again after the whole-branch review's ground fix). The pull request to
-`concept/scrap-arena` (issue #8) waits for the owner to see the numbers and
-the captures. Tasks 2 to 6 were handed over to staff on 2026-12-28; see
-`docs/scrap-arena/cube-structures-1a-handoff.md` for the decisions taken
-until then.
+**Status:** done. Tasks 1 to 6 are done and the gate passed (Task 6's Result
+below, measured again after the whole-branch review's ground fix). Pull
+request #16 (issue #8), `qa: approved`, was merged into `concept/scrap-arena`
+on 2026-12-29 (`5bce0ba`). Tasks 2 to 6 were handed over to staff on
+2026-12-28; see `docs/scrap-arena/cube-structures-1a-handoff.md` for the
+decisions taken until then. The clean-up after it is issue #18.
 
 ## Global Constraints
 
@@ -44,10 +43,12 @@ until then.
   Import the project once in the worktree
   (`godot --headless --path projects/scrap-arena/game --import`). The pull
   request goes to `concept/scrap-arena`.
-- `godot` stands for
-  `C:/Users/Utente/AppData/Local/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe`,
-  and `blender` for `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`.
-  Game commands run from `projects/scrap-arena/game`.
+- `godot` stands for `<godot-4.8-console-exe>`, the Godot 4.8 console
+  executable on the machine, and `blender` for `<blender-5.3-exe>`, the
+  Blender 5.3 executable. Game commands run from `projects/scrap-arena/game`.
+- Paths that start with `game/` or `art/` are relative to
+  `projects/scrap-arena/`; paths that start with `docs/` are relative to the
+  repository root.
 - Commit by exact path only: `git add -- <paths>` then `git commit -- <paths>`.
   Never a plain `git commit`, and never `workspace/workspace.json`.
 - Every suite after each task:
@@ -401,6 +402,9 @@ until then.
 - [x] **Step 1: Run the bench three times**, rendered, on an otherwise idle
   machine: `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
   Capture a frame of each phase.
+  As run, the machine was not idle: no other Godot or Blender process ran, but
+  the usual apps stayed open and the CPU was at 24% before the runs (the
+  evidence's "Scale bench" lists them).
 - [x] **Step 2: Write the evidence:**
   - the kit's cut time and cube counts from Task 1;
   - the before and after captures from Task 3, with the M2 benches against
@@ -417,10 +421,12 @@ until then.
     with the next techniques in the design's order: distant stand-ins, then
     lower density, then a smaller fully built area. These go to the owner
     before part 1 goes on, as the design asks.
-- [ ] **Step 4: Commit** the evidence, the captures and this plan. Push
+- [x] **Step 4: Commit** the evidence, the captures and this plan. Push
   `cube-structures-1a` and open the pull request to `concept/scrap-arena`,
   with the gate's outcome in its body. It is merged after the owner has seen
   the numbers and the captures.
+  Done from branch `8-cube-structures-1a` (issue #8) as pull request #16,
+  merged on 2026-12-29.
 
 **Result:** the gate passed on 2026-12-28. The 1 km city of the scale bench
 (7536 pieces drawn and collided from 619016 cubes over 3969 ground chunks)
