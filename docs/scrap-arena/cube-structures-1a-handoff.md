@@ -168,9 +168,12 @@ From `projects/scrap-arena/game`:
     the cubes. It fails on "the fight's HUD is hidden behind it" in most runs:
     the Warlord's label updates in `_process`, and the test waits only two
     physics frames. Count the suite green when that is its only FAIL.
-- `godot` is
-  `C:/Users/Utente/AppData/Local/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe`
-  and `blender` is `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`.
+- `godot` stands for `<godot-4.8-console-exe>`, the Godot 4.8 console
+  executable on the machine, and `blender` for `<blender-5.3-exe>`, the
+  Blender 5.3 executable.
+- Paths that start with `game/` or `art/` are relative to
+  `projects/scrap-arena/`; paths that start with `docs/` are relative to the
+  repository root.
 - Rebuild the cubes with
   `blender -b --factory-startup -P ../art/kit/build_kit.py -- --only=<id,...>`
   and then `godot --headless --path . --import`.

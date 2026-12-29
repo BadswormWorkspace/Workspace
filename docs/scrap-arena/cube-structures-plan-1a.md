@@ -44,10 +44,12 @@ until then.
   Import the project once in the worktree
   (`godot --headless --path projects/scrap-arena/game --import`). The pull
   request goes to `concept/scrap-arena`.
-- `godot` stands for
-  `C:/Users/Utente/AppData/Local/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe`,
-  and `blender` for `C:/Program Files/Blender Foundation/Blender 5.3/blender.exe`.
-  Game commands run from `projects/scrap-arena/game`.
+- `godot` stands for `<godot-4.8-console-exe>`, the Godot 4.8 console
+  executable on the machine, and `blender` for `<blender-5.3-exe>`, the
+  Blender 5.3 executable. Game commands run from `projects/scrap-arena/game`.
+- Paths that start with `game/` or `art/` are relative to
+  `projects/scrap-arena/`; paths that start with `docs/` are relative to the
+  repository root.
 - Commit by exact path only: `git add -- <paths>` then `git commit -- <paths>`.
   Never a plain `git commit`, and never `workspace/workspace.json`.
 - Every suite after each task:
