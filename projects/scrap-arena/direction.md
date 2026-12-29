@@ -85,6 +85,24 @@ Confirmed by the owner on 2026-12-29, to the producer and to the partner:
 - `main` is merged into `concept/scrap-arena` (PR #32), so the game line has
   the Windows `test:preview` fix and no macOS job.
 
+### Weapons, ammunition and damage kinds, 2026-12-29
+
+Confirmed by the owner on 2026-12-29, to the producer and to the partner:
+
+- **The damage kinds apply to structures too.** The kinds of
+  `workspace/2026-12-25_scrap-arena/m2-machines-design.md` (shots, blades,
+  impacts) hit buildings as well as robots, so a structure's cubes take
+  damage by kind, not only by material.
+- **Ammunition is limited** ("scorta limitata").
+- **The damage kind belongs to the weapon, and some weapons allow several
+  ammunition types.**
+
+Still open, for nora-game-designer to design: where ammunition comes from and
+how it is picked up, what each material resists, the ammunition types, and
+which weapons allow more than one. The per-weapon cut-time bands of plan 1b's
+D11 were set against one damage number, so they are checked again per weapon
+once the kinds exist.
+
 ### Publishing
 
 On 2026-12-28 the owner lifted the earlier "per il momento niente push, solo
