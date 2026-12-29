@@ -241,6 +241,8 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
     maceria, i cubi materiale che si ottengono dalle distruzioni"). How many
     cubes a piece leaves is open, for the owner.
   - A piece that falls whole leaves its rubble cubes where it settles.
+- Robots and vehicles, the player's included, leave material the same way
+  (owner, 2026-12-29: "robot e veicolo si, lasciano materiale").
 - The amount is the piece's volume times its material's yield, times the
   player's multiplier at the moment it broke or began to fall.
 - The rubble's colour shows the kind, distinct from the salvage's green and the

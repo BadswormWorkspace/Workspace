@@ -4,6 +4,27 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-29: robots and vehicles leave material; intact modules add to the chain bounty
+
+Decided by the owner in the partner's chat, 2026-12-29:
+
+- **Robots and vehicles leave material.** The partner asked: "quanti cubi
+  maceria per pezzo, e se robot e veicolo del giocatore ne lasciano". The owner
+  answered: "non so quanti cubi maceria, ma robot e veicolo si, lasciano
+  materiale". So the player's vehicle and the enemies' robots leave material
+  like the buildings do. How many rubble cubes a piece leaves is still open:
+  the owner does not know yet.
+- **An intact module adds to the chain bounty.** The partner asked: "un modulo
+  recuperato intero dentro una catena aggiunge alla taglia, o resta un premio a
+  parte?" The owner answered: "un modulo recuperato intero dentro una catena
+  aggiunge alla taglia."
+- **Both rewards stay.** On the partner's proposal (board post
+  `20261229-vera-partner-11`, the chain bounty and the salvage by kind of
+  death), the owner said: "3 e 2 possono coesistere e mi piacciono entrambe."
+- **Still open:** the banking window of the bounty, its numbers, and how many
+  rubble cubes a piece leaves. The chains design doc does not carry the bounty
+  yet.
+
 ## 2026-12-29: rubble stays, and is collected by standing still
 
 Decided by the owner in the partner's chat, 2026-12-29:
