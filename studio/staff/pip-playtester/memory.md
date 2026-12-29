@@ -1,0 +1,5 @@
+- 2026-12-29 #19: I drive the game with real input (SendInput from a script in the scratchpad, never the repo) and check before every send that the Godot window is in the foreground; the first interactive run lost focus once and the guard sent nothing. Keep that guard.
+- 2026-12-29 #19: after `R` the mouse is released and the first click only captures it. Click once before judging that the weapon does not fire; I lost several tests to this.
+- 2026-12-29 #19: shots and impacts are shorter than a screenshot interval. Grab a rapid burst and diff it against a base frame (threshold on the change near the crosshair) instead of eyeballing single frames.
+- 2026-12-29 #19: a bench run with `--capture-dir` is not a timing run; the bench says so itself. Rerun without captures before quoting frame times, and run twice.
+- 2026-12-29 #19: another employee's Blender run was active at the start. I did not kill it (not mine); I stated it in the note and took timings after it was gone. Check `Get-Process blender,Godot*` before each timing, not once.

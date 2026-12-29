@@ -247,7 +247,8 @@ You are measured, and you cannot change your own score.
   its branches is merged into a branch listed under `acceptedBases` in
   `studio/config.json`, `["main"]` while the key is missing. The owner adds each
   game's parent branch there, for example `concept/scrap-arena`, when the game
-  starts. Work merged anywhere else, into another issue branch or a scratch
+  starts. The bases listed now are `main` and `concept/scrap-arena` (the studio
+  tests check this list against `config.json`). Work merged anywhere else, into another issue branch or a scratch
   branch, earns no points, and neither does a pull request whose base is
   unknown. A `config.json` that cannot be read, or an `acceptedBases` that is not
   a non-empty list of branch names, stops the ledger and `fire` instead of being
