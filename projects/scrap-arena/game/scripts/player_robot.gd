@@ -296,7 +296,7 @@ static func _horizontal_velocity_of(collider: Object) -> Vector3:
 ## The module whose cube a blow at a robot-space point, coming in along
 ## inward, strikes first: the cube there, or the nearest, as take_hit finds it.
 func _module_struck(local: Vector3, inward: Vector3) -> RobotModule:
-	var entry := local + inward.normalized() * HIT_PROBE
+	var entry := local + inward.normalized() * HoleRule.PROBE
 	var found := find_cube_at_point(entry)
 	if not found.is_empty():
 		return found[0]

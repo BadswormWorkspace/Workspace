@@ -319,6 +319,9 @@ var _driver: BenchDriver
 ## The collapse bench's log of its slow frames, from the break on, with
 ## --log-slow-frames.
 var _slow_frames: SlowFrameLog
+## Whether the bench has printed its report: it does so once, though frames
+## still come until the quit takes effect.
+var _reported := false
 
 
 ## Whether --debug-hangar has sent the game to the hangar yet in this run.
@@ -520,7 +523,8 @@ func _process(_delta: float) -> void:
 	var done := _frame_times_ms.size() >= bench_frames
 	if bench_collapse:
 		done = _all_settled_ms >= 0.0 or (_collapse_started_usec > 0 and now - _collapse_started_usec > COLLAPSE_LIMIT_SECONDS * 1e6)
-	if done:
+	if done and not _reported:
+		_reported = true
 		_report_bench()
 		get_tree().quit(0)
 

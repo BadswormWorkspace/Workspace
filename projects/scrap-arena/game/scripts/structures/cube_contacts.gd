@@ -139,7 +139,10 @@ static func faces(piece: BuildingPiece, up: bool, region: AABB) -> Array:
 ## less than EPSILON across in plan view, as a face beside another, or not
 ## within EPSILON anywhere, as a gap. Level faces meet over all their overlap
 ## or nowhere; a tilted face meeting an edge meets along that edge, over the
-## strip where the two are within EPSILON, however thin, at any angle.
+## strip where the two are within EPSILON, however thin, at any angle between
+## the faces up to where a face is itself under EPSILON across in plan view,
+## as a face beside another: acos(EPSILON / 0.5) = 88.85 degrees for a 0.5 m
+## cell face.
 static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -> PackedVector2Array:
 	var none := PackedVector2Array()
 	var a := _height_plane(upper)

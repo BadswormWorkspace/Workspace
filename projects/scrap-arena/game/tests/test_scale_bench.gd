@@ -180,9 +180,14 @@ func _check_the_collapse(bench: ScaleBench) -> void:
 			for cell in piece.cubes.standing_cells():
 				if cell.y <= _middle_layer(piece.type):
 					kept.append("%s %s" % [piece.name, cell])
+	# Untyped: a body freed since, its last cube destroyed, cannot be
+	# assigned to a typed variable.
 	for id: int in bodies_of:
-		for body: FallingPiece in bodies_of[id]:
-			if is_instance_valid(body) and body.cubes:
+		for key in bodies_of[id]:
+			if not is_instance_valid(key):
+				continue
+			var body: FallingPiece = key
+			if body.cubes:
 				for cell in body.cubes.standing_cells():
 					if cell.y <= _middle_layer(ground_types[id]):
 						kept.append("%s %s" % [body.name, cell])
@@ -191,7 +196,7 @@ func _check_the_collapse(bench: ScaleBench) -> void:
 	_expect(bench.tower.ground_pieces().is_empty(),
 		"after the collapse no piece of the tower stands on the ground (%d do)" % bench.tower.ground_pieces().size())
 	var falling_of := bodies_of.keys().filter(func(id: int) -> bool:
-		return (bodies_of[id] as Array).any(func(body: FallingPiece) -> bool: return is_instance_valid(body) and body.origin_id == id))
+		return (bodies_of[id] as Array).any(func(body) -> bool: return is_instance_valid(body) and (body as FallingPiece).origin_id == id))
 	var multi_layer := ground_ids.keys().filter(func(id: int) -> bool:
 		var cells: Array[Vector3i] = (ground_types[id] as PieceType).cube_cells()
 		return cells[0].y != cells[cells.size() - 1].y)

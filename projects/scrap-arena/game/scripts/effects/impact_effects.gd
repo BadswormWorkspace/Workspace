@@ -73,9 +73,9 @@ const CLOUD_SCALES := Vector2(0.5, 2.5)
 const FALL_CLOUD_SHARE := 0.6
 ## A falling piece's strike throws dust and shakes the camera from
 ## SHAKE_FROM_DAMAGE damage, and shakes it fully at FULL_SHAKE_DAMAGE, the
-## most a strike does (FallingPiece.MAX_CRUSH). In the workshop's collapse no
-## fragment strikes with even half the threshold, so rubble never shakes it;
-## whole pieces landing hard do.
+## most a strike does (FallingPiece.MAX_CRUSH). Only falling pieces and parts
+## strike: a destroyed cube flies off as a CubeFragment, which strikes
+## nothing, so flying cubes never shake it; pieces and parts landing hard do.
 ## The shake is full up to SHAKE_NEAR metres from the camera, weaker further
 ## off, and none from SHAKE_FAR.
 const SHAKE_FROM_DAMAGE := 50.0

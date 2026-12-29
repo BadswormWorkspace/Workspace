@@ -87,6 +87,9 @@ const SUPPORT_SHIFT := 0.02
 const HEAP_WALK := 16
 ## A body whose largest extent, in metres, is under this is small debris.
 const SMALL_DEBRIS := 1.0
+## The scene tree group of the settled pieces, which a piece joins when it
+## settles and leaves when it wakes (see wake_what_rests_on).
+const SETTLED_GROUP := &"settled_falling_pieces"
 
 var kind: StringName
 var is_settled := false
@@ -141,7 +144,9 @@ var _touched_robot := false
 
 ## A falling body in place of a standing piece, taking over its mesh and
 ## colliders, its cubes, origin_id, building and rest frame. The piece itself
-## is left to free.
+## is left to free. A piece with no standing cube, one emptied in the batch
+## that let it fall, keeps the engine's default mass until its building frees
+## it (Building._after_fall_change): the engine takes no mass of 0.
 static func replace(piece: BuildingPiece) -> FallingPiece:
 	var body := FallingPiece.new()
 	var piece_name := piece.name
@@ -153,7 +158,9 @@ static func replace(piece: BuildingPiece) -> FallingPiece:
 	body.building = piece.building
 	body.rest_frame = piece.rest_frame
 	body._built_mass = piece.built_mass()
-	body.mass = piece.mass()
+	var piece_mass := piece.mass()
+	if piece_mass > 0.0:
+		body.mass = piece_mass
 	body.extent = body._cubes_extent() if body.cubes else maxf(piece.size.x, maxf(piece.size.y, piece.size.z))
 	body.view = piece.view
 	body._fall_on_layers()
@@ -173,7 +180,7 @@ static func replace(piece: BuildingPiece) -> FallingPiece:
 ## the offset of that centre from its centre of mass, with the same spin.
 ## Neither is drawn again, nor collided anew, until show_cubes.
 func split_off(cells: Array[Vector3i], part_name: String) -> FallingPiece:
-	var velocity := point_velocity(global_transform * _centre_of(cells))
+	var velocity := point_velocity(global_transform * centre_of(cells))
 	var part := FallingPiece.new()
 	part.name = part_name
 	part.kind = kind
@@ -255,18 +262,45 @@ func built_mass() -> float:
 	return _built_mass
 
 
-## Undoes settle: a settled piece that split falls again (D10), under every
-## rest rule afresh, from where it lies.
+## Undoes settle: a settled piece that split falls again (D10), as does one
+## whose support lost cubes or went (wake_what_rests_on), under every rest
+## rule afresh, from where it lies.
 func wake() -> void:
 	if not is_settled:
 		return
 	is_settled = false
+	remove_from_group(SETTLED_GROUP)
 	freeze = false
 	_fall_on_layers()
 	_fall_again()
 	_under.clear()
 	_previous_velocity = Vector3.ZERO
 	_previous_spin = Vector3.ZERO
+
+
+## Wakes every settled piece that rests on this one, as it found this one
+## under it when it settled (_under), and every settled piece resting on
+## those in turn: each falls again and comes to rest anew (wake). Its
+## building calls it when this one lost cubes or goes, so nothing stays
+## frozen in the air where this one held it.
+func wake_what_rests_on() -> void:
+	if not is_inside_tree():
+		return
+	var settled := get_tree().get_nodes_in_group(SETTLED_GROUP)
+	var found := {get_instance_id(): true}
+	var waking: Array[FallingPiece] = []
+	var under: Array[int] = [get_instance_id()]
+	var i := 0
+	while i < under.size():
+		for node in settled:
+			var piece := node as FallingPiece
+			if piece and piece.is_settled and not found.has(piece.get_instance_id()) and piece._under.has(under[i]):
+				found[piece.get_instance_id()] = true
+				waking.append(piece)
+				under.append(piece.get_instance_id())
+		i += 1
+	for piece in waking:
+		piece.wake()
 
 
 ## Its cubes changed: its building runs what follows, at the end of the batch
@@ -287,7 +321,7 @@ func _cubes_extent() -> float:
 
 
 ## The mean of the centres of its cubes at cells, in its own space.
-func _centre_of(cells: Array[Vector3i]) -> Vector3:
+func centre_of(cells: Array[Vector3i]) -> Vector3:
 	var sum := Vector3.ZERO
 	for cell in cells:
 		sum += PieceType.cell_center(cell, cubes.type.size)
@@ -364,15 +398,19 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 
 
 # Damage is dealt, and strikes reported, here rather than during the physics
-# step, since it can free colliders.
+# step, since it can free colliders. The hits of a step, one for each point
+# of contact, are dealt as one batch (Building.batch): a piece struck at
+# several points is drawn, collided and passed for support once.
 func _physics_process(delta: float) -> void:
 	_age += delta
 	var hits := _pending
 	_pending = []
-	for hit: Array in hits:
-		if is_instance_valid(hit[0]):
-			hit[0].call(&"take_hit", hit[1], hit[2], hit[3])
-			damage_dealt += hit[1]
+	if not hits.is_empty():
+		Building.batch(func() -> void:
+			for hit: Array in hits:
+				if is_instance_valid(hit[0]):
+					hit[0].call(&"take_hit", hit[1], hit[2], hit[3])
+					damage_dealt += hit[1])
 	var strikes := _strikes
 	_strikes = []
 	for strike: Array in strikes:
@@ -612,6 +650,7 @@ func settle() -> void:
 	if is_settled:
 		return
 	is_settled = true
+	add_to_group(SETTLED_GROUP)
 	is_held = false
 	_supports.clear()
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
