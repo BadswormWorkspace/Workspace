@@ -368,22 +368,23 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
    resistance (section 7). It is small. It changes no number of plan 1b, so
    1b's play test stays valid. The chains plan then takes the kinds as built
    and deals its blast as impacts from the start, rather than retrofitting
-   it (section 4). It also places Task
-   7's setups with brick already weak to blasts, so they are not tuned twice.
-   The alternatives considered before the owner chose:
+   it (section 4). It also places Task 7's setups with brick already weak to
+   blasts, so they are not tuned twice. The alternatives considered before
+   the owner chose:
    - Rejected: putting it inside the chains plan, as a task before its Task
      2. That would grow a plan already written and reviewed.
    - Rejected: putting it after the chains plan. That would tune the chains
      setups at one kind and then tune them again.
 2. **Ammunition, right after the chains plan and before speeds.** It comes
    after the chains because its specials need them: incendiary rounds light
-   fire, and the high-explosive shell is the chains' blast. This step covers the stocks, the standard and
-   special types, the A/B key, the boxes and crates, the workshop refill and
-   the HUD. Speeds touch handling, collision, the camera and enemies, and
-   none of that depends on ammunition.
+   fire, and the high-explosive shell is the chains' blast. This step covers
+   the stocks, the standard and special types, the A/B key, the boxes and
+   crates, the workshop refill and the HUD. Speeds touch handling,
+   collision, the camera and enemies, and none of that depends on
+   ammunition.
    - The workshop's metal price for the special types waits for materials
-     and pickup, the last step of the order. Until then they come only from supply
-     crates.
+     and pickup, the last step of the order. Until then they come only from
+     supply crates.
 3. **W09, W17 and W37** enter with the weapons batch of
    `m2-machines-design.md` (its stage 7). Their data is set against D11's
    bands and this table. W09 fires today's scrap until materials and pickup
@@ -391,7 +392,10 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
 
 So the order is cube structures (plan 1b), the damage kinds, chains on
 cubes, the ammunition, speeds, the proving city, then materials and pickup.
-vera records it in `direction.md`.
+It is the owner's decision as given to the producer in chat on 2026-12-29.
+The partner, vera, records it in `direction.md` through pull request #37;
+until that lands, this section and "The owner's answers" are where it is
+written down.
 
 ## 7. What the player sees
 
