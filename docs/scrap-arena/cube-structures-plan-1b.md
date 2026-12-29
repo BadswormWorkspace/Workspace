@@ -280,9 +280,6 @@ this plan. What this plan provides for each:
   (Task 5). `health_per_cubic_metre` stays for the M1 bench's boxes only (D12),
   so B8 holds for every type with a cube model.
 
-For the proving city, positions of unturned pieces: thin pieces may sit
-centred on lines (Task 3's amendment of its grid check).
-
 Left for the chains plan itself: the blast that damages every cube in a radius,
 the reactions on piece types, fire, and chain links. This plan gives them the
 batch and the identity, and nothing reactive.
@@ -292,7 +289,8 @@ batch and the identity, and nothing reactive.
 - The ground as a target of the rules: shots, falls and parts resting on
   ground cubes. That is part 3, in the proving city. The district keeps its
   flat static ground, and `GroundGrid` stays where plan 1a put it, in the
-  scale bench.
+  scale bench. For the proving city, positions of unturned pieces: thin
+  pieces may sit centred on lines (Task 3's amendment of its grid check).
 - Materials left by destroyed cubes, and pickup. That is part 5.
 - Distant stand-ins and levels of detail (D13).
 - Blasts, fire and reactions. That is the chains plan.
@@ -959,7 +957,13 @@ each move in the evidence). The grid check follows the amendment above,
 nora-game-designer's decision. The whole suite passes, the M2 collapses
 unchanged. `--bench-collapse`, three rendered runs: p95 3.862, 4.498 and
 3.833 ms, against plan 1a's 3.972 and 4.053, so one run over; all settled in
-4.08 s (plan 1a 5.70 s), 30 falling at most (plan 1a 170).
+4.08 s (plan 1a 5.70 s), 30 falling at most (plan 1a 170). Fix round 1
+(task review): `face_contact` tests the EPSILON width on the plan-view
+overlap, before the gap clip, so an edge contact is kept at any angle
+between the faces, up to where a face is itself under EPSILON across in
+plan view (88.85 degrees for a 0.5 m cell face); covered by
+`_check_steep_faces_meet_on_an_edge` and
+`_check_a_slab_on_ridges_tilted_the_other_way`.
 
 ---
 

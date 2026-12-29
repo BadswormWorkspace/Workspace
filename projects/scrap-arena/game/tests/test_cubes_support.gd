@@ -34,6 +34,12 @@ const SHOT_SPEED := 70.0
 ## How many physics frames a falling piece is given to leave its place.
 const FALL_FRAMES := 30
 const TOLERANCE := 1e-4
+## The tilt of the slab and of the pillars under it, the other way, on
+## ridges, in degrees: the faces meet at 60 degrees, and the gap between them
+## grows 2 tan(30) = 1.155 m a metre, over 1.
+const RIDGE_TILT := 30.0
+## How far apart the two ridge pillars stand along z, in metres.
+const RIDGE_SPAN := 6.0
 ## How near a box's edge must lie to the 0.5 m grid, or to a quarter metre
 ## off it, in metres.
 const GRID_TOLERANCE := 1e-3
@@ -57,6 +63,8 @@ func _run() -> void:
 	await _check_a_piece_turned_by_a_free_angle()
 	await _check_a_sloped_piece_on_two_supports()
 	await _check_a_sloped_piece_collides_as_its_shape()
+	_check_steep_faces_meet_on_an_edge()
+	await _check_a_slab_on_ridges_tilted_the_other_way()
 	await _check_ground_at_several_heights()
 	await _check_the_district_lies_on_the_grid()
 	await _check_the_district_stands_as_before()
@@ -276,6 +284,113 @@ func _check_a_sloped_piece_collides_as_its_shape() -> void:
 	_expect(missed.is_empty() and worst <= ON_PLANE,
 		"%d rays straight down onto the tilted slab hit it at most %.4f m from the plane of its top face (%.2f allowed): a slope, not stairs (missed: %s)"
 			% [count, worst, ON_PLANE, missed])
+	world.free()
+	await _physics_frames(1)
+
+
+# CubeContacts.face_contact on one 0.5 m cell face: a face tilted about x
+# resting on the edge of a level face meets it along that edge, at any angle
+# up to the limit where the tilted face itself is less than EPSILON across in
+# plan view, 0.5 m cos(a) < EPSILON, past acos(0.02) = 88.85 degrees. The
+# strip is EPSILON / tan(a) wide across the edge. Faces side by side, whose
+# overlap in plan view is less than EPSILON across, still do not meet.
+func _check_steep_faces_meet_on_an_edge() -> void:
+	var cell := PieceType.CELL
+	var level := PackedVector3Array([Vector3(0.0, 0.0, -cell), Vector3(cell, 0.0, -cell), Vector3(cell, 0.0, 0.0), Vector3.ZERO])
+	var widths := PackedStringArray()
+	var met := true
+	for degrees in [60.0, 75.0, 88.0]:
+		var points := CubeContacts.face_contact(_tilted_face(degrees), level)
+		var span := _z_span(points)
+		var expected := SupportGraph.EPSILON / tan(deg_to_rad(degrees))
+		widths.append("%.0f: %.5f" % [degrees, span])
+		met = met and points.size() >= 3 and absf(span - expected) < 1e-5 and _on_edge(points)
+	var past := CubeContacts.face_contact(_tilted_face(89.0), level)
+	var beside := CubeContacts.face_contact(PackedVector3Array([Vector3(cell - 0.005, 0.0, -cell), Vector3(2.0 * cell, 0.0, -cell),
+		Vector3(2.0 * cell, 0.0, 0.0), Vector3(cell - 0.005, 0.0, 0.0)]), level)
+	_expect(met and past.is_empty() and beside.is_empty(),
+		"a 0.5 m face tilted 60, 75 and 88 degrees on the edge of a level one meets it along that edge, over EPSILON / tan(a) across (%s m); at 89 degrees, under EPSILON across in plan view, it does not (%d points), nor does a level face overlapping by 0.005 m beside it (%d points)"
+			% [", ".join(widths), past.size(), beside.size()])
+
+
+## A 0.5 m face rising from the edge z = 0 at y = 0 towards -z, tilted by
+## degrees from level.
+static func _tilted_face(degrees: float) -> PackedVector3Array:
+	var a := deg_to_rad(degrees)
+	var up := Vector3(0.0, sin(a), -cos(a)) * PieceType.CELL
+	return PackedVector3Array([Vector3.ZERO, Vector3(PieceType.CELL, 0.0, 0.0), Vector3(PieceType.CELL, 0.0, 0.0) + up, up])
+
+
+static func _z_span(points: PackedVector2Array) -> float:
+	if points.is_empty():
+		return 0.0
+	var low := INF
+	var high := -INF
+	for point in points:
+		low = minf(low, point.y)
+		high = maxf(high, point.y)
+	return high - low
+
+
+## Whether every point lies within EPSILON of the edge z = 0, 0 <= x <= 0.5.
+static func _on_edge(points: PackedVector2Array) -> bool:
+	for point in points:
+		if absf(point.y) > SupportGraph.EPSILON or point.x < -TOLERANCE or point.x > PieceType.CELL + TOLERANCE:
+			return false
+	return true
+
+
+# A floor_slab copy tilted 30 degrees about x rests on the top edges, the
+# ridges, of two concrete_pillars tilted 30 degrees the other way, each sunk
+# in a static block so it stands on the ground. The faces meet at 60
+# degrees, so each ridge's strip is EPSILON / (2 tan 30) wide, under EPSILON:
+# the slab still rests on both and stands, after a support pass. Cut the
+# higher pillar through and it falls.
+func _check_a_slab_on_ridges_tilted_the_other_way() -> void:
+	var world := _world()
+	var tilt := deg_to_rad(RIDGE_TILT)
+	var pillar_turn := Basis(Vector3.RIGHT, tilt)
+	var half := CONCRETE_PILLAR.size / 2.0
+	var rise := Vector3(0.0, RIDGE_SPAN * tan(tilt), RIDGE_SPAN)
+	var low_centre := Vector3(0.0, 1.0, -RIDGE_SPAN / 2.0) + pillar_turn.y * half.y
+	var ridges: Array[Vector3] = []
+	for centre in [low_centre, low_centre + rise]:
+		var bottom: Vector3 = centre - pillar_turn.y * half.y
+		_block(world, Vector3(3.0, bottom.y + 0.5, 3.0), Vector3(bottom.x, (bottom.y + 0.5) / 2.0, bottom.z))
+		ridges.append(centre + pillar_turn * Vector3(0.0, half.y, -half.z))
+	var building := _building(world)
+	var low := building.add_piece(CONCRETE_PILLAR, "RidgeLow", low_centre, CONCRETE_PILLAR.size, 0, pillar_turn)
+	var high := building.add_piece(CONCRETE_PILLAR, "RidgeHigh", low_centre + rise, CONCRETE_PILLAR.size, 0, pillar_turn)
+	var slab_type := _hard(FLOOR_SLAB)
+	var slab_turn := Basis(Vector3.RIGHT, -tilt)
+	var middle := (ridges[0] + ridges[1]) / 2.0
+	var slab := building.add_piece(slab_type, "Slab", middle + slab_turn.y * (slab_type.size.y / 2.0), slab_type.size, 0, slab_turn)
+	await _physics_frames(2)
+	var fell := _record_falls(building)
+	# A corner cube of the slab, far from both ridges, so a support pass runs.
+	_destroy(slab, [Vector3i(0, 0, 0)])
+	await _physics_frames(2)
+	var stood := is_instance_valid(slab) and building.get_pieces().has(slab) and fell.is_empty()
+	var strips := PackedStringArray()
+	var supports: Array[String] = []
+	if stood:
+		for pillar in [low, high]:
+			var span := 0.0
+			for contact in CubeContacts.between(slab, pillar):
+				span = maxf(span, _z_span(contact[2]))
+			strips.append("%.5f" % span)
+		supports = building.rests_on(slab)
+	_expect(building.ground_pieces().has(low) and building.ground_pieces().has(high) and supports == ["RidgeHigh", "RidgeLow"] and stood,
+		"a floor slab tilted %.0f degrees on the ridges of two pillars tilted %.0f degrees the other way, each on the ground in a block, rests on both (%s) over strips %s m across, EPSILON / (2 tan 30) = %.5f, and stands after a support pass (fell: %s)"
+			% [RIDGE_TILT, RIDGE_TILT, supports, " and ".join(strips), SupportGraph.EPSILON / (2.0 * tan(tilt)), fell])
+	var layer: Array[Vector3i] = []
+	for cell in CONCRETE_PILLAR.cube_cells():
+		if cell.y == 4:
+			layer.append(cell)
+	_destroy(high, layer)
+	fell.sort()
+	_expect(stood and fell.has("Slab") and building.get_pieces().has(low),
+		"cutting the higher ridge pillar through drops the slab that stood (fell: %s)" % [fell])
 	world.free()
 	await _physics_frames(1)
 

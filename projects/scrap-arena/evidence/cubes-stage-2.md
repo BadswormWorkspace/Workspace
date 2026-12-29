@@ -674,9 +674,12 @@ the whole suite was not run again.
 ## Parts stand or fall
 
 Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 3, on
-branch `31-cube-support` from `659109b` (`31-cube-splits`, Task 2 with its
-fix round 1), rebased onto `ce81e4f` (Task 2 with the QA of PR #43). The grid check was rewritten after a decision by
-nora-game-designer ("Off the grid by design", below).
+branch `31-cube-support`. The work was done on `659109b` (`31-cube-splits`,
+Task 2 with its fix round 1) in three commits. The controller squashed them
+into `820b405`, replayed onto `ce81e4f` (Task 2 with the QA of PR #43). Each
+run below names the tree it ran on. The grid check was rewritten after a
+decision by nora-game-designer ("Off the grid by design", below), and the
+contact rule was corrected in fix round 1 ("Fix round 1", below).
 
 ### What changed
 
@@ -694,9 +697,11 @@ nora-game-designer ("Off the grid by design", below).
     (clipped convex polygons), then clipped again to the part where the
     upper face is within `SupportGraph.EPSILON` of the lower. Level faces
     meet over the whole overlap or nowhere. A tilted face on an edge meets
-    over the strip along that edge, 0.04 m wide on the 14.0 degree slab
-    below. An overlap less than `EPSILON` across is no contact, as in the box
-    graph. `box_contact` gives the same for two boxes.
+    over the strip along that edge, `EPSILON / tan(a)` wide for an angle `a`
+    between the faces: 0.04 m on the 14.0 degree slab below. A plan-view
+    overlap less than `EPSILON` across, before that clip, is no contact, as
+    in the box graph; the strip is kept however thin (fix round 1).
+    `box_contact` gives the same for two boxes.
   - `ground_cells(piece)`: a ray straight down through the middle of each
     bottom cube's lowest face, from `EPSILON` above to `EPSILON` below. It
     passes through building pieces and stops on a `StaticBody3D` that is not
@@ -894,7 +899,8 @@ the house collapses of `test_stage3.gd` pass with their checks as they were.
 
 ### Every suite
 
-After the grid decision, with the check rewritten:
+On `94e577e`'s tree (on `659109b`), after the grid decision, with the check
+rewritten:
 
 ```text
 > for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
@@ -909,10 +915,15 @@ flake). The error and warning lines are the known ones:
 - `WARNING: The debug hangar's save ... does not build`, twice;
 - `WARNING: Pin joint bias is not supported when using Jolt Physics`, once.
 
-The run before the decision had one FAIL, `tests/test_cubes_support.gd`, on
-the grid check alone, in 588 s, with the same known lines. The deferral of
-the ground query for a building built out of the tree was removed as dead
-code (see "What changed") after that run, and before this one.
+The run before the decision, on `659109b` with the work not yet committed,
+had one FAIL, `tests/test_cubes_support.gd`, on the grid check alone, in
+588 s, with the same known lines. The deferral of the ground query for a
+building built out of the tree was removed as dead code (see "What changed")
+after that run, and before `a974a75` and the 580 s run.
+
+The controller's run on `820b405`, the three commits squashed onto
+`ce81e4f`: 37 files, no FAIL, 590 s. The run after fix round 1 is in "Fix
+round 1".
 
 ### `--bench-collapse` against plan 1a (Step 8)
 
@@ -920,7 +931,10 @@ code (see "What changed") after that run, and before this one.
 > godot --path . --resolution 1600x900 -- --bench-collapse
 ```
 
-Native, windowed, three runs one after the other from 15:34. Before the runs
+On the scripts committed as `a974a75` (on `659109b`), after the deferral
+was removed. Native, windowed, three runs one after the other from 15:34.
+Fix round 1 changes no contact between level faces, and the bench has no
+tilted piece, so it was not run again. Before the runs
 no other Godot or Blender process was running. Every run exits with code 0
 and prints `window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s`,
 with no error or warning line. Times in ms.
@@ -939,3 +953,78 @@ in Tasks 1 and 2. The break frame, at 0.02 s, is 22.0 to 26.3 ms, against
 Task 1's fix round 1 at 19.6 to 20.3 ms. The support passes of that frame,
 one for each of the 16 ground pieces broken, now read cube contacts. These
 three runs do not separate their share from the machine's.
+
+### Fix round 1: an edge contact at any angle
+
+The task review found that a face resting on an edge got no contact past 45
+degrees between the faces. `face_contact` tested the `EPSILON` width after
+the gap clip, and the strip that clip leaves along an edge is
+`EPSILON / tan(a)` wide, under `EPSILON` from `a` = 45 degrees. The cutoff
+is a slope of 1:1, not "about 2:1" as the first report said.
+
+The fix tests the width on the plan-view overlap, before the gap clip, where
+the box graph tested it. Faces side by side are still no contact. After the
+clip only `size() >= 3` is asked, so an edge's strip is kept however thin.
+
+The limit near vertical: a face less than `EPSILON` across in plan view is
+no contact, as a face beside another is. For a 0.5 m cell face that is
+`0.5 cos(a) < EPSILON`, past `acos(0.02)` = 88.85 degrees. Measured with a
+scratch script (not committed) on a 1 m face, at the origin and at
+(40.25, 5, -33.75): every angle from 14 to 89 degrees gives the strip
+expected within about 2e-6 m (0.000175 m at 89), and 89.5 degrees gives none, a
+1 m face there being 0.0087 m across.
+
+What a piece presents: its lowest face is the face of its cells whose normal
+points most nearly down, at most 45 degrees from level for a turn about one
+axis and 54.7 for any turn, and its highest the same. So a single face past
+45 degrees comes only from a turn about two axes, but the angle between two
+faces is what counts: a slab tilted 30 degrees on a pillar tilted 30 degrees
+the other way meets it at 60 degrees, and before the fix fell at the first
+support pass.
+
+Two checks in `test_cubes_support.gd`:
+
+- `_check_steep_faces_meet_on_an_edge`: `face_contact` on a 0.5 m face tilted
+  60, 75 and 88 degrees on the edge of a level one, and at 89 degrees, past
+  the limit, and a level face overlapping by 0.005 m beside it;
+- `_check_a_slab_on_ridges_tilted_the_other_way`: a floor slab tilted 30
+  degrees on the ridges of two concrete pillars tilted 30 degrees the other
+  way, each sunk in a static block so it is on the ground; after a support
+  pass it stands, and it falls when the higher pillar is cut.
+
+On `820b405` with the fix undone (`cube_contacts.gd` as committed there), the
+new checks fail:
+
+```text
+FAIL  a 0.5 m face tilted 60, 75 and 88 degrees on the edge of a level one meets it along that edge, over EPSILON / tan(a) across (60: 0.00000, 75: 0.00000, 88: 0.00000 m); at 89 degrees, under EPSILON across in plan view, it does not (0 points), nor does a level face overlapping by 0.005 m beside it (0 points)
+FAIL  a floor slab tilted 30 degrees on the ridges of two pillars tilted 30 degrees the other way, each on the ground in a block, rests on both ([]) over strips  m across, EPSILON / (2 tan 30) = 0.00866, and stands after a support pass (fell: ["Slab"])
+FAIL  cutting the higher ridge pillar through drops the slab that stood (fell: ["RidgeHighPart1", "Slab"])
+cubes support: FAIL (3 failed)
+```
+
+With the fix:
+
+```text
+PASS  a 0.5 m face tilted 60, 75 and 88 degrees on the edge of a level one meets it along that edge, over EPSILON / tan(a) across (60: 0.00577, 75: 0.00268, 88: 0.00035 m); at 89 degrees, under EPSILON across in plan view, it does not (0 points), nor does a level face overlapping by 0.005 m beside it (0 points)
+PASS  a floor slab tilted 30 degrees on the ridges of two pillars tilted 30 degrees the other way, each on the ground in a block, rests on both (["RidgeHigh", "RidgeLow"]) over strips 0.00866 and 0.00866 m across, EPSILON / (2 tan 30) = 0.00866, and stands after a support pass (fell: [])
+PASS  cutting the higher ridge pillar through drops the slab that stood (fell: ["RidgeHighPart1", "Slab"])
+PASS  each of the district's 127 pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: none)
+cubes support: PASS
+```
+
+Every other line of `test_cubes_support.gd` is as before. On `820b405` with
+the fix, `test_stage3.gd` (`stage 3: PASS`), `test_cubes_district.gd`
+(`cubes district: PASS`) and `test_m2_stage4.gd` (`m2 stage 4: PASS`) pass,
+each with exit code 0.
+
+The whole suite on `820b405` with the fix:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 582 s
+```
+
+No file failed, each of the 37 logs ends in its `PASS` line, and
+`check_physics_engine` printed `physics_engine setting: Jolt Physics`.
+`test_stage6` passed. The error and warning lines are the known ones, as in
+"Every suite".

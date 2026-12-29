@@ -136,9 +136,10 @@ static func faces(piece: BuildingPiece, up: bool, region: AABB) -> Array:
 ## corners in the world: the part of where they overlap in plan view in which
 ## the upper face is within SupportGraph.EPSILON of the lower, as the corners
 ## of a polygon in world x and z; empty where they do not meet, or meet over
-## less than EPSILON across, as a face beside another or a gap. Level faces
-## meet over all their overlap or nowhere; a tilted face meeting an edge
-## meets along that edge, over the strip where the two are within EPSILON.
+## less than EPSILON across in plan view, as a face beside another, or not
+## within EPSILON anywhere, as a gap. Level faces meet over all their overlap
+## or nowhere; a tilted face meeting an edge meets along that edge, over the
+## strip where the two are within EPSILON, however thin, at any angle.
 static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -> PackedVector2Array:
 	var none := PackedVector2Array()
 	var a := _height_plane(upper)
@@ -156,12 +157,18 @@ static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -
 		overlap = _clip(overlap, normal, -normal.dot(from))
 		if overlap.size() < 3:
 			return none
+	# Faces side by side overlap less than EPSILON across in plan view, as the
+	# box graph had it. The test is on the overlap, before the gap clip below:
+	# the strip that clip leaves along an edge is EPSILON / tan(a) wide, a the
+	# angle between the faces, so it would drop every edge past 45 degrees.
+	if _width(overlap) < SupportGraph.EPSILON:
+		return none
 	# The gap between the faces over a point p of plan view, gap = g . p + c.
 	var g := Vector2(b[0] - a[0], b[1] - a[1])
 	var c := a[2] - b[2]
 	overlap = _clip(overlap, g, c - SupportGraph.EPSILON)
 	overlap = _clip(overlap, -g, -c - SupportGraph.EPSILON)
-	if overlap.size() < 3 or _width(overlap) < SupportGraph.EPSILON:
+	if overlap.size() < 3:
 		return none
 	return overlap
 
