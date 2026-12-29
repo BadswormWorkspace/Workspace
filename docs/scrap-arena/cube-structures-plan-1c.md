@@ -117,12 +117,12 @@ Numbers in this plan are of three kinds, and each says which it is:
   quinn-qa's runs on PR #63, 12.743 ms (the drive, run 1), leaves 3.96 ms
   under 16.7 ms, and the budget takes part of that. At least one piece is
   added in each frame that has a queue, so the queue always moves. The
-  building is hidden (`visible = false`) while it is built. In the frame its last piece is
-  added, it is shown and its stand-in is freed. Its pieces collide while it
-  is hidden. That is harmless: nothing reaches them (D3). It also keeps
-  `add_piece`'s ground query as `build_from` has it. If the drive's p95
-  passes 16.7 ms because of this work, the budget goes down and `LEAD` goes
-  up, by D3's rule.
+  building is hidden (`visible = false`) while it is built. In the frame
+  its last piece is added, it is shown and its stand-in is freed. Its pieces
+  collide while it is hidden. That is harmless: nothing reaches them (D3).
+  It also keeps `add_piece`'s ground query as `build_from` has it. If the
+  drive's p95 passes 16.7 ms because of this work, the budget goes down and
+  `LEAD` goes up, by D3's rule.
 - **D6. A real building stays real.** It never goes back to a stand-in, so
   no damage can be undone. Memory grows as the player covers the city. The
   bench records it after each phase, with the count of real buildings.
@@ -149,11 +149,13 @@ Numbers in this plan are of three kinds, and each says which it is:
     with no warm-up run before it and none made again;
   - **one cold run**: the first Godot run after the machine has restarted,
     with nothing started before it but what starts with Windows. The agent
-    cannot restart the owner's machine. It asks the owner, through the
-    producer, when the build is ready, and records the time of the restart
-    and of the run. Without it the gate is not closed: it waits, it does not
-    pass. A second cold run, after another restart, is made only on the
-    owner's word.
+    cannot restart the owner's machine. The owner restarts it when the
+    build is ready, and the producer reminds them. Not before 2026-12-31:
+    the owner, on 2026-12-30, "la macchina prima di domani non la posso
+    riavviare" ("I cannot restart the machine before tomorrow"). The agent
+    records the time of the restart and of the run. Without it the gate is
+    not closed: it waits, it does not pass. A second cold run, after another
+    restart, is made only on the owner's word.
 
   The targets are not changed. If a target can only be met by changing one,
   that goes to the owner as a question.
@@ -204,8 +206,9 @@ Numbers in this plan are of three kinds, and each says which it is:
 
 ## Order
 
-The issue proposes, and the owner decides when this plan is reviewed, that
-the owner's play test (plan 1b, Task 7) waits for this plan's gate.
+The owner's play test (plan 1b, Task 7) waits for this plan's gate. The
+owner decided it on 2026-12-30, answering the producer's question in chat:
+"aspettiamo" ("we wait").
 
 ---
 
@@ -375,9 +378,9 @@ anything changes the build.
   counted (D9):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
   Before them, record what else runs on the machine, overlays included.
-- [ ] **Step 2: The cold run** (D9), when the owner has restarted the machine:
-  the same command, first thing. Record the times of the restart and of the
-  run.
+- [ ] **Step 2: The cold run** (D9), when the owner has restarted the
+  machine, not before 2026-12-31: the same command, first thing. Record the
+  times of the restart and of the run.
 - [ ] **Step 3: Five logged runs** with `-- --log-slow-frames`. Name every
   frame over 25 ms with its counters, and say whether the field's work was in
   it.
