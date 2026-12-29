@@ -18,8 +18,9 @@ extends Node3D
 ## from between its legs or just outside them. There it looks up to that
 ## limit, so the crosshair can reach what stands over the robot. The limit is
 ## as high as the vehicle gun can still use: higher, the crosshair point lies
-## above or behind its muzzle and its arc refuses the shot. Leaving cover with the view raised past max_pitch_degrees brings
-## it down to that limit at COVER_RELEASE_DEGREES_PER_SECOND.
+## above or behind its muzzle and its arc refuses the shot. Leaving cover
+## with the view raised past max_pitch_degrees brings it down to that limit at
+## COVER_RELEASE_DEGREES_PER_SECOND.
 
 ## How far the view moves at the shake's strongest, in metres; it moves as the
 ## square of the shake, so a light one barely shows.
