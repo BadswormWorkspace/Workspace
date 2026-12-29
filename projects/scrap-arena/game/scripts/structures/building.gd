@@ -198,11 +198,11 @@ func get_falling() -> Array[FallingPiece]:
 ## loses are held. At its end each noted piece, by building and then by
 ## piece_id, throws its fragments (at most CubeFragment.MAX_ALIVE of them,
 ## D14, and its share of the physics frame's budget, CubeHits.share_budget,
-## so a batch spawns no more than CubeFragment.MAX_ALIVE), is drawn once and has its colliders rebuilt once (see
-## BuildingPiece.show_cubes), and then what follows runs: a piece with no
-## standing cube breaks (piece_broken, then the support pass). A batch called
-## inside another joins the outermost. Outside a batch all this runs at once,
-## after each hit.
+## so a batch spawns no more than CubeFragment.MAX_ALIVE), is drawn once and
+## has its colliders rebuilt once (see BuildingPiece.show_cubes), and then
+## what follows runs: a piece with no standing cube breaks (piece_broken,
+## then the support pass). A batch called inside another joins the outermost.
+## Outside a batch all this runs at once, after each hit.
 static func batch(action: Callable) -> void:
 	_batch_depth += 1
 	action.call()

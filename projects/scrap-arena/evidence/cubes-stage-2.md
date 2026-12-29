@@ -120,8 +120,8 @@ stands for:
 | `test_m2_stage4.gd`, `_check_cracks` | Shots of shares of `max_health` on a brick wall: no cracks at 70%, cracks from 50%, the uniform following | The same shares dealt to each of the wall's cubes in a batch (`damage_cell` by `cube_max_health`): no cracks at 70%, 0.17 at 50% (uniform 0.17), 0.83 at 10%, no cube lost |
 | `test_m2_stage4.gd`, `_check_small_debris_never_blocks` | A pile of the kit's small fragments, on DEBRIS, does not stop the vehicle or the starter | A pile of 60 cube fragments of the kit's cubes, on no layer and meeting only the world, does not stop them: 14.1 m and 17.1 m in 2 s |
 | `test_m2_stage4.gd`, `_check_a_framed_wall_falls_out` | The annex's window wall, broken, falls out: its fragments from above its middle all come down below it | Until task 2 splits a cut piece, the wall broken goes as its cubes (72 cube fragments), no falling body, the rest of the annex standing (13 of 14) |
-| `test_m2_stage4.gd`, `_check_a_jammed_fragment_comes_to_rest` | With the two sets of fall ways that once jammed a pillar's fragment, every piece and fragment comes to rest before `MAX_FALL_SECONDS` | The ground floor broken with the same pushes: 30 pieces fall, none a fragment, all at rest before the cap (4.05 s and 4.12 s) |
-| `test_m2_stage4.gd`, `_check_the_workshop_falls_the_same_way_every_time` | Unpushed, each wall with room both ways falls away from the workshop's middle (read from its first fragment's spin), the same way in two collapses; both rest before the cap | Unpushed, the ground floor goes as its cubes and the same 30 pieces fall in two collapses, none of them broken nor a fragment; both rest before the cap (4.40 s each) |
+| `test_m2_stage4.gd`, `_check_a_jammed_fragment_comes_to_rest` | With the two sets of fall ways that once jammed a pillar's fragment, every piece and fragment comes to rest before `MAX_FALL_SECONDS` | The ground floor broken with the same pushes: 30 pieces fall, none a fragment, all at rest before the cap (4.42 s and 4.75 s with the ground floor broken in one batch, fix round 1) |
+| `test_m2_stage4.gd`, `_check_the_workshop_falls_the_same_way_every_time` | Unpushed, each wall with room both ways falls away from the workshop's middle (read from its first fragment's spin), the same way in two collapses; both rest before the cap | Unpushed, the ground floor goes as its cubes and the same 30 pieces fall in two collapses, none of them broken nor a fragment; both rest before the cap (4.28 s and 4.77 s with the ground floor broken in one batch, fix round 1). Two collapses in one process are not the same frame for frame, the physics engine's state carrying over from the first district to the next, so the times differ |
 | `test_m2_stage4.gd`, `_check_spawns_stay_clear_after_the_workshop_falls` | A floor slab's largest fragment dropped on the first enemy spawn; the spawn refused; every wave 1 spot clear of the settled fragments on WORLD | A barrier, a kit piece, knocked over whole on the spawn and settled on WORLD; the spawn refused; every wave 1 spot clear of the 31 bodies settled on WORLD. A broken piece's cubes do not stay, so the collapse's debris is the pieces that fell whole |
 | `test_m2_stage4.gd`, `_check_the_m1_rule` (message only) | Breaking both pillars drops the slab and the wall "through the pillars' fragments" | The same, "the pillars gone as their cubes" |
 | `test_m2_stage3.gd`, `_check_wear_stays_with_the_pieces` | Each fragment of a broken pillar is pinned to where it came from in the pillar | Each of the pillar's 36 cubes flies off pinned to where it was in the pillar, and nothing falls |
@@ -338,11 +338,11 @@ line, Jolt confirmed, and only the error and warning lines listed above.
 The collapse bench, three runs after the fix, from 13:07 (same command as
 above, no other Godot or Blender process, the machine at 6% CPU):
 
-| Run | Frames | Mean | p95 | Max | Settled | Break frame | Slowest frames |
-|---|---|---|---|---|---|---|---|
-| F1 | 1464 | 3.010 | 4.627 | 20.302 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 6.5, 5.9 ms |
-| F2 | 1647 | 2.675 | 4.080 | 31.912 | 4.40 s | 19.6 ms at 0.02 s | 31.9 ms at 1.69 s, 31.2 at 1.76 s, 30.9 at 1.73 s, then the break |
-| F3 | 1465 | 3.014 | 4.668 | 20.315 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 7.6, 6.3 ms |
+| Run | Frames | Mean | p95 | Max | Most falling | Settled | Break frame | Slowest frames |
+|---|---|---|---|---|---|---|---|---|
+| F1 | 1464 | 3.010 | 4.627 | 20.302 | 30 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 6.5, 5.9 ms |
+| F2 | 1647 | 2.675 | 4.080 | 31.912 | 30 | 4.40 s | 19.6 ms at 0.02 s | 31.9 ms at 1.69 s, 31.2 at 1.76 s, 30.9 at 1.73 s, then the break |
+| F3 | 1465 | 3.014 | 4.668 | 20.315 | 30 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 7.6, 6.3 ms |
 
 Beside the eight runs before the fix (break frame 38.5 to 44.4 ms, p95 3.650
 to 4.065), the break frame halves, to 19.6 to 20.3 ms. The p95 and the mean
@@ -353,20 +353,20 @@ machine, the code before the fix (`eef223f`, exported with `git archive`
 into `<scratch>` with this checkout's import cache) and after it were run
 in turn, three times each, from 13:09:
 
-| Run | Code | Frames | Mean | p95 | Max | Settled | Break frame |
-|---|---|---|---|---|---|---|---|
-| 1 | before | 1334 | 3.193 | 4.878 | 38.872 | 4.25 s | 38.9 ms at 0.04 s |
-| 1 | after | 1458 | 3.028 | 4.780 | 19.380 | 4.40 s | 19.4 ms at 0.02 s |
-| 2 | before | 1335 | 3.190 | 4.974 | 41.012 | 4.25 s | 41.0 ms at 0.04 s |
-| 2 | after | 1455 | 3.036 | 4.825 | 20.402 | 4.40 s | 20.4 ms at 0.02 s |
-| 3 | before | 1333 | 3.198 | 5.128 | 41.056 | 4.25 s | 41.1 ms at 0.04 s |
-| 3 | after | 1451 | 3.043 | 4.681 | 32.075 | 4.40 s | 21.8 ms at 0.02 s |
+| Run | Code | Frames | Mean | p95 | Max | Most falling | Settled | Break frame |
+|---|---|---|---|---|---|---|---|---|
+| 1 | before | 1334 | 3.193 | 4.878 | 38.872 | 30 | 4.25 s | 38.9 ms at 0.04 s |
+| 1 | after | 1458 | 3.028 | 4.780 | 19.380 | 30 | 4.40 s | 19.4 ms at 0.02 s |
+| 2 | before | 1335 | 3.190 | 4.974 | 41.012 | 30 | 4.25 s | 41.0 ms at 0.04 s |
+| 2 | after | 1455 | 3.036 | 4.825 | 20.402 | 30 | 4.40 s | 20.4 ms at 0.02 s |
+| 3 | before | 1333 | 3.198 | 5.128 | 41.056 | 30 | 4.25 s | 41.1 ms at 0.04 s |
+| 3 | after | 1451 | 3.043 | 4.681 | 32.075 | 30 | 4.40 s | 21.8 ms at 0.02 s |
 
 Side by side on the same machine state, the fix lowers the break frame from
 38.9 to 41.1 ms to 19.4 to 21.8 ms, and the p95 by 0.1 to 0.45 ms. Every run
 exits with code 0, prints the window line above and no error or warning.
 The batch changes the fall a little: it settles in 4.40 s against 4.25 s,
-the same 30 pieces falling at most. Two runs after the fix had frames near
+30 bodies falling at most in every run, before and after (the tables' "Most falling"). Two runs after the fix had frames near
 32 ms in the fall itself (F2 three at 1.69 to 1.76 s; run 3 one at 4.00 s,
 its slowest), which no run before it had; they are recorded as measured,
 over the 16.7 ms target, and not explained here.
