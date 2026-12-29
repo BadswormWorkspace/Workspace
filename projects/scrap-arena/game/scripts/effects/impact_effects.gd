@@ -456,10 +456,16 @@ static func _glass_of(view: MeshInstance3D) -> Array[AABB]:
 	return panes
 
 
-## A mesh's faces for casting against, made once and kept on it: [the
-## TriangleMesh of its faces, surface by surface, where each surface's faces
-## end in it, the box of each surface].
+## A mesh's faces for casting against: [the TriangleMesh of its faces, surface
+## by surface, where each surface's faces end in it, the box of each surface].
+## A mesh a PieceView draws gives it through its &"surface_lookup_source"
+## meta, made from the view's arrays and never stale; any other mesh's is
+## read from it once and kept on it, and whoever redraws it drops that.
 static func _lookup_of(mesh: Mesh) -> Array:
+	if mesh.has_meta(&"surface_lookup_source"):
+		var source: Callable = mesh.get_meta(&"surface_lookup_source")
+		if source.is_valid():
+			return source.call()
 	if not mesh.has_meta(&"surface_lookup"):
 		var faces := mesh.get_faces()
 		var triangles := TriangleMesh.new()

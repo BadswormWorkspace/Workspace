@@ -1,0 +1,261 @@
+# Cube structures stage 2 evidence
+
+Date: 2026-12-29. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
+NVIDIA GeForce RTX 4070. Engine: Godot 4.8.stable.official.6b1d9928d. Plan:
+`docs/scrap-arena/cube-structures-plan-1b.md`, on branch `31-damage-per-cube`
+from `929ff37` (`concept/scrap-arena`).
+
+Commands run from `projects/scrap-arena/game/`, with `godot` standing for
+`<godot-4.8-console-exe>` (`Godot_v4.8-stable_win64_console.exe`) and
+`<scratch>` for a folder outside the repository.
+
+## Damage per cube
+
+Task 1 of the plan. A shot, a crush or a ram on a kit piece damages the
+piece's cubes near the hit, by the robots' hole rule, now shared as
+`HoleRule`; a cube with no health left is hidden and flies off as a
+`CubeFragment`; a piece breaks once its last cube is gone. The M1 arena's
+graybox pieces keep their whole health and their rubble (D12).
+
+### What changed
+
+- **`HoleRule`** (`scripts/robots/hole_rule.gd`): `PROBE`, `DEPTH_WEIGHT`,
+  `REACH` and `distance(offset, direction, cell)`, taken out of `RobotBody`,
+  whose `_cubes_near` and `take_hit` now use them. `RobotBody.HIT_PROBE` is
+  kept as an alias of `HoleRule.PROBE`: `test_stage2c.gd` and
+  `PlayerRobot` read it.
+- **`PieceType`**: `CUBE_HEALTH` by material (glass 1, wood 10, brick 15,
+  concrete 25, steel 40, asphalt 20), `cube_health` (0 = by material),
+  `cube_material(cell)` (the material of the cube's largest face that is not
+  `cut`, D1), `cube_max_health(cell)`, `built_health()` and the static
+  `cell_at(point, size)`. `health_per_cubic_metre` is for the M1 boxes only.
+- **`PieceView`**: `standing_cells()`, `health(cell)`, `damage(cell,
+  amount)`, `health_share()` (D3), `hide_cells(cells)`, `refresh()` (one
+  redraw for any number of hidden cubes), `standing_bounds()` (the mesh's
+  `custom_aabb` after a redraw) and `surface_lookup()`, built from the cubes'
+  CPU arrays, on the mesh as the `surface_lookup_source` meta.
+- **`CubeHits`** (`scripts/structures/cube_hits.gd`): `take_hit` (the entry
+  cube, then the nearest standing cubes by `HoleRule.distance`, ties broken
+  by `TIE` and the order of `standing_cells()`), `fly_off` and `throw` (one
+  `CubeFragment` per cube, every k-th past `CubeFragment.MAX_ALIVE`, D14, its
+  wear pinned where the cube was).
+- **`BuildingPiece`**: whole `health` and `max_health` are 0 for a piece with
+  cubes; `damage_cell(cell, amount, push)`, `show_cubes()`, and
+  `crack_amount()` from `cubes.health_share()`. `take_hit` and `crush` of a
+  cube piece go through `CubeHits`.
+- **`Building.batch(action)`**, nestable: inside it, damaged pieces are only
+  noted and their fragments held; at the outermost end each noted piece is
+  redrawn once and its colliders rebuilt once, in the order (building path,
+  piece id), and the held fragments thrown. `break_piece` of a cube piece
+  destroys every standing cube.
+- **`ImpactEffects._lookup_of`** asks the mesh's `surface_lookup_source`
+  first; the ground chunk removes its stale `surface_lookup` meta when it
+  redraws.
+- **`health_per_cubic_metre`** removed from every `.tres` with a
+  `cube_model`; `pillar.tres`, `floor.tres` and `wall.tres` keep theirs.
+- **`DevRunOptions`**: `kit-cracked` wears every cube of its two pieces to
+  `KIT_WORN_TO` of its health in one batch (it took a whole-health hit
+  before); a new `effects-pillar` scenario shoots the annex's front left
+  pillar, for the captures below.
+
+### The test
+
+`tests/test_cubes_damage.gd`, written first.
+
+RED, before any code of the task (`godot --headless --path . -s
+res://tests/test_cubes_damage.gd`):
+
+```text
+SCRIPT ERROR: Parse Error: Cannot find member "CUBE_HEALTH" in base "PieceType".
+SCRIPT ERROR: Parse Error: Identifier "CubeHits" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Identifier "HoleRule" not declared in the current scope.
+ERROR: Failed to load script "res://tests/test_cubes_damage.gd" with error "Parse error".
+```
+
+GREEN, same command:
+
+```text
+PASS  every cube of the 20 kit types has a material of CUBE_HEALTH and that health, and built_health is their sum []
+PASS  a brick_wall copy with cube_health 7 gives each of its 72 cubes 7
+PASS  window_wall: each cube's material is its largest face that is not cut; its 12 pane cubes are glass of health 1 and its 60 frame cubes are not []
+PASS  one shot of 1 damage on the pane cube (4, 5, 0) destroys it, and only it
+PASS  25 damage square on (4, 4, 0) destroys [(4, 4, 0), (4, 3, 0)], as the robots' rule does ([(4, 4, 0), (4, 3, 0)]), and leaves each cube the health the rule gives
+PASS  the wall keeps its built health less the 25 the shot dealt (695.0 of 720.0)
+PASS  35 damage along -z through (0, 4, 1) destroys it, then the cube behind it, (0, 4, 0) (0.350 away), before the one beside it, (1, 4, 1) (0.510), which stands: [(0, 4, 1), (0, 4, 0), (0, 3, 1)]
+PASS  a shot of 15 at (2.75, 3.25, 2.25) on the wall turned a quarter destroys the cube of its own grid there, (1, 6, 0), not (3, 6, 3): [(1, 6, 0)]
+PASS  40 damage destroys 2 cubes, and each flies off as one CubeFragment showing its mesh where it was, along the shot (2 fragments, 0 falling pieces)
+PASS  4.6 s later, none of the 2 fragments is left (0)
+PASS  destroying the wall's 72 cubes one at a time breaks it once, at the last ([72]), takes its built health 1240 (1240), and it leaves get_pieces
+PASS  break_piece on a floor slab of 400 cubes destroys them all, throws 134 fragments (at most 160), no falling piece, and breaks it once (1)
+PASS  20 cubes of a container destroyed in a batch: no redraw inside it, even after a nested batch ([0]), then one redraw (1) and one collider rebuild (1)
+PASS  with its top rows gone the wall's mesh box is its standing cubes' [P: (-2.0, -2.25, -0.25), S: (4.0, 2.5001, 0.5)] ([P: (-2.0, -2.25, -0.25), S: (4.0, 2.5001, 0.5)]), not its whole box [P: (-2.0, -2.25, -0.25), S: (4.0, 4.5, 0.5)]
+PASS  a shot through the middle of the front wall hits it, and once a hole is dug there it hits the wall behind (Front, then Back)
+PASS  the front wall's surface lookup, made before the hole, finds a surface there (0) and none after (-1); the back wall's finds one where the shot hits it (0)
+PASS  a ground chunk's surface lookup made before a cell is dug is not the one given after (228 faces, then 278)
+PASS  as the wall loses health in its cubes, its cracks are 0 down to 60% of its built health and rise to 1 below, and its view draws them: ["0.00 lost: crack 0.00, drawn 0.00", "0.30 lost: crack 0.00, drawn 0.00", "0.40 lost: crack 0.00, drawn 0.00", "0.70 lost: crack 0.50, drawn 0.50", "0.90 lost: crack 0.90, drawn 0.90"]
+PASS  none of the 20 kit types sets health_per_cubic_metre []
+PASS  a wall whose max_health is set to 1 takes a shot of 5 in its cube (10 left) and stands, uncracked
+PASS  the M1 house's 26 pieces have no cubes and their whole health, health_per_cubic_metre by their volume
+PASS  a shot of half its health halves an M1 wall's health, a second breaks it, into 6 chunks of rubble (6) and no fragment (0)
+cubes damage: PASS
+```
+
+After `HoleRule` alone (step 3), `test_stage2d.gd`, `test_m2_stage3b.gd` and
+`test_debug_hangar_loop.gd` pass: the robots' holes are dug as before.
+
+### Checks rewritten to the cube rule
+
+From this task a kit piece breaks into its cubes, never into its pre-cut
+fragments, and has no whole health. The first whole suite after the code
+failed in `test_debug_hangar_loop.gd`, `test_m2_stage3.gd`,
+`test_m2_stage4.gd`, `test_m2_stage5.gd` and `test_m2_stage6.gd`. Each
+failing check, and each the plan names, is rewritten to the cube rule it
+stands for:
+
+| Test, check | Before | Now |
+|---|---|---|
+| `test_m2_stage4.gd`, `_check_fragments` | Breaking each kit and landmark piece spawns one `FallingPiece` per `frag_*` child of its fragments scene, each pinned to its place in the piece; settled fragments under 1 m on DEBRIS, the others on WORLD, falling pieces collide with DEBRIS | Breaking each kit and landmark piece throws one `CubeFragment` per cube, every k-th past `CubeFragment.MAX_ALIVE`, and no falling body; each shows a cube of its piece, its wear pinned where the cube was in the piece's rest frame, drawn by the surface shader; every one is on no layer and meets only the world; none is left after its lifetime. DEBRIS stays bit 16, touched by no shot or aim |
+| `test_m2_stage4.gd`, `_check_cracks` | Shots of shares of `max_health` on a brick wall: no cracks at 70%, cracks from 50%, the uniform following | The same shares dealt to each of the wall's cubes in a batch (`damage_cell` by `cube_max_health`): no cracks at 70%, 0.17 at 50% (uniform 0.17), 0.83 at 10%, no cube lost |
+| `test_m2_stage4.gd`, `_check_small_debris_never_blocks` | A pile of the kit's small fragments, on DEBRIS, does not stop the vehicle or the starter | A pile of 60 cube fragments of the kit's cubes, on no layer and meeting only the world, does not stop them: 14.1 m and 17.1 m in 2 s |
+| `test_m2_stage4.gd`, `_check_a_framed_wall_falls_out` | The annex's window wall, broken, falls out: its fragments from above its middle all come down below it | Until task 2 splits a cut piece, the wall broken goes as its cubes (72 cube fragments), no falling body, the rest of the annex standing (13 of 14) |
+| `test_m2_stage4.gd`, `_check_a_jammed_fragment_comes_to_rest` | With the two sets of fall ways that once jammed a pillar's fragment, every piece and fragment comes to rest before `MAX_FALL_SECONDS` | The ground floor broken with the same pushes: 30 pieces fall, none a fragment, all at rest before the cap (4.05 s and 4.12 s) |
+| `test_m2_stage4.gd`, `_check_the_workshop_falls_the_same_way_every_time` | Unpushed, each wall with room both ways falls away from the workshop's middle (read from its first fragment's spin), the same way in two collapses; both rest before the cap | Unpushed, the ground floor goes as its cubes and the same 30 pieces fall in two collapses, none of them broken nor a fragment; both rest before the cap (4.40 s each) |
+| `test_m2_stage4.gd`, `_check_spawns_stay_clear_after_the_workshop_falls` | A floor slab's largest fragment dropped on the first enemy spawn; the spawn refused; every wave 1 spot clear of the settled fragments on WORLD | A barrier, a kit piece, knocked over whole on the spawn and settled on WORLD; the spawn refused; every wave 1 spot clear of the 31 bodies settled on WORLD. A broken piece's cubes do not stay, so the collapse's debris is the pieces that fell whole |
+| `test_m2_stage4.gd`, `_check_the_m1_rule` (message only) | Breaking both pillars drops the slab and the wall "through the pillars' fragments" | The same, "the pillars gone as their cubes" |
+| `test_m2_stage3.gd`, `_check_wear_stays_with_the_pieces` | Each fragment of a broken pillar is pinned to where it came from in the pillar | Each of the pillar's 36 cubes flies off pinned to where it was in the pillar, and nothing falls |
+| `test_m2_stage5.gd`, `_check_breaks_throw_dust_clouds` | Every fragment of the two broken walls reports its strikes to the effects, and some fall | The two walls go as 144 cube fragments, no fragment falls, and whatever falls reports its strikes; the dust and shards are checked as before |
+| `test_m2_stage6.gd`, `_check_heavy_pieces` | Rammed at full speed, a brick wall's whole health drops and stays above 0, and it stands | The blow is taken in its cubes: their health share 1.000 to 0.955, and it stands |
+| `test_debug_hangar_loop.gd`, `_check_targets_are_whole_again`, `_targets`, `_walls` | The loop breaks a target (fewer light pieces standing); a piece is worn when `health < max_health` | The loop damages a target (a piece broken, fallen or worn); a cube piece is worn when its cubes' health share is under 1 (`_worn`): `{pieces: 17, worn: 1}`, whole again after the restart and after `start_test` |
+| `test_debug_hangar_loop.gd`, `_check_a_whole_copy_is_reset` | Halves a light target's whole health (no effect on a cube piece now) | Damages one of its cubes by 1 |
+
+`test_m2_stage7_support.gd`, `_check_a_fragment_riding_a_tank_does_not_crush_it`,
+named by the plan, passes unchanged and is not rewritten: its rider is a
+`FallingPiece.spawn_fragment` of a `BoxMesh` it makes itself, not a kit
+fragment, and it checks the falling body's crush rule, which this task does
+not change. `test_m2_stage4.gd`, `_check_the_kit`, still reads each type's
+`fragment_parts()` and passes: the fragment code goes in task 5.
+
+### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > /dev/null || echo "FAIL $t"; done
+```
+
+Before any change of the task the loop printed no `FAIL` line. After the
+code, before the rewrites, it printed `FAIL` for the five files of the table
+above, and the log of each held the failing checks the table lists; besides
+them, `_check_cracks` stopped on `Invalid call. Nonexistent 'float'
+constructor` (its shots by `max_health` left no crack uniform set).
+
+After the rewrites, each file in its own process, one after the other, 590 s
+in all: no `FAIL <file>` line, every test's log ends in its summary `PASS`
+line, no log has a `FAIL` line, and `check_physics_engine` prints
+`physics_engine setting: Jolt Physics`. `test_stage6.gd` and
+`test_debug_hangar_scene.gd`, the known flakes, passed. The only error and
+warning lines are the earlier runs' own: the Jolt pin joint warning, the two
+`Unknown module type 'no_such_module'` errors and the two debug hangar save
+warnings the tests provoke on purpose.
+
+### The M2 benches against plan 1a
+
+```text
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --bench-drive
+> godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+Native, windowed, from 12:30 to 12:31, then the collapse seven times more
+from 12:33. Before the runs no other Godot or Blender process was running
+and the machine was at 6% CPU. Every run exits with code 0 and prints
+`window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s`, with no
+error or warning line. Times in ms; plan 1a's from "The M2 benches against
+stage 7" of `cubes-stage-1.md` (its two runs, task 1's cubes and the fixed
+ones).
+
+| Bench | Frames | Mean | p50 | p95 | Max | The bench's own lines | Plan 1a p95 | Plan 1a max |
+|---|---|---|---|---|---|---|---|---|
+| fight | 12000 | 2.704 | 2.372 | **4.571** | 11.034 | effects 88/120; projectile tick mean 0.702, p95 0.874; 19 attacks in 32.5 s | 5.626, 5.461 | 26.411, 34.994 |
+| driven fight | 12000 | 2.623 | 2.224 | **5.055** | 8.871 | effects 89/120; projectile tick mean 0.684, p95 0.857; 12 attacks in 31.5 s; rams robot 10, piece 0, knocked 0, other 0; vehicle alive at the end | 6.142, 6.463 | 11.214, 11.424 |
+| collapse | 1971 | 2.162 | 2.027 | **3.710** | 41.194 | effects 49/120; most falling 30, all settled 4.25 s; slowest 41.2 ms at 0.04 s | 4.053, 3.972 | 26.064, 29.451 |
+
+The collapse again, seven runs:
+
+| Run | Frames | Mean | p95 | Max | Settled | Slowest frames |
+|---|---|---|---|---|---|---|
+| 2 | 1767 | 5.787 | 3.774 | 6114.801 | 10.22 s | 6114.8 ms at 7.04 s, 44.4 ms at 0.04 s |
+| 3 | 1951 | 2.185 | 4.042 | 42.251 | 4.25 s | 42.3 ms at 0.04 s, 8.8 ms at 0.05 s |
+| 4 | 1972 | 2.157 | 3.650 | 40.540 | 4.25 s | 40.5 ms at 0.04 s, 8.5 ms at 0.05 s |
+| 5 | 1975 | 2.157 | 3.659 | 39.901 | 4.25 s | 39.9 ms at 0.04 s, 9.1 ms at 0.05 s |
+| 6 | 1936 | 2.200 | 3.800 | 42.270 | 4.25 s | 42.3 ms at 0.04 s, 9.1 ms at 0.05 s |
+| 7 | 1926 | 2.209 | 3.818 | 38.501 | 4.25 s | 38.5 ms at 0.04 s, 8.8 ms at 0.05 s |
+| 8 | 1957 | 2.174 | 4.065 | 40.100 | 4.25 s | 40.1 ms at 0.04 s, 8.5 ms at 0.05 s |
+
+Every p95 stays under the 16.7 ms target and under plan 1a's: the fight 0.9
+to 1.1 ms under, the driven fight 1.1 to 1.4 ms under, the collapse 0.3 ms
+under to 0.1 ms over. The fight's slowest frame is 11.0 ms against plan
+1a's 26.4 and 35.0 ms. The collapse is no longer the same collapse: its
+ground floor goes as cubes that fly off, not as fragments that fall and
+settle, so at most 30 bodies fall at once against 170, and it settles in
+4.25 s against 5.70 s. Its break frame, at 0.04 s, is 38.5 to 44.4 ms
+against plan 1a's 26.1 and 29.5 ms: the 16 ground pieces throw their cube
+fragments in that frame. One run of eight (run 2) also had one frame of
+6114.8 ms, 7 s after the break, with nothing of the bench happening then
+(the fragments were gone 4.6 s after the break, the pieces settled at 4.25
+s); the wall-clock settle time of 10.22 s is that frame added to 4.25 s. The
+other seven runs show nothing like it. It is recorded as measured; one run
+does not say whether it is the bench or the machine.
+
+### Captures
+
+Taken with a scratch script, `<scratch>/hole_capture.gd`, run as
+
+```text
+> godot --path . --resolution 1600x900 -s <scratch>/hole_capture.gd -- effects-wall 20 <out>.png 2.5
+> godot --path . --resolution 1600x900 -s <scratch>/hole_capture.gd -- effects-pillar 30 <out>.png 2.5
+> godot --path . --resolution 1600x900 -s <scratch>/hole_capture.gd -- effects-glass 8 <out>.png 2.5
+```
+
+It does what `DevRunOptions`'s effects scenarios do, with the targets of
+`EFFECT_TARGETS`: the district with no enemies, the player's vehicle where
+the target says, the camera turned each physics frame to the point shot at,
+and `fire_once()` every 6 physics frames after 30, for the shots given; then
+150 physics frames for the last shots to land and the cubes to fly off,
+then a camera 2.5 m out from the point shot at, a little to its side and
+above, the HUD hidden, and the viewport saved. Copied to
+`workspace/2026-12-25_scrap-arena/captures/`:
+
+| Capture | Piece | Shots | Cubes standing | Health share |
+|---|---|---|---|---|
+| `cubes-stage-2-hole-brick-wall.png` | Workshop `Bay1GroundWallRight0`, brick wall | 20 | 72 to 69 | 0.960 |
+| `cubes-stage-2-hole-concrete-pillar.png` | Annex `PillarFrontLeft`, concrete pillar | 30 | 36 to 33 | 0.911 |
+| `cubes-stage-2-hole-window-wall.png` | Annex `WallFront1`, window wall | 8 | 72 to 61 | 0.972 |
+
+Looked at, each:
+
+- **Brick wall.** A hole three cubes big through the wall, an L of two cubes
+  over one, the yard seen through it. Round it the neighbouring cubes' cut
+  faces, dark (the `cut` material is dark and unworn by design), in two
+  bands: the darkest where the hole's own edges shadow them, a lighter one
+  on the face the sun reaches near the front. A dark outline runs along the
+  hole's edges, against the bricks and against the yard behind. No flying
+  cube is left in the shot.
+- **Concrete pillar.** Three cubes gone from the pillar's corner towards the
+  window wall, open on its front and its side; the cut faces dark, the brick
+  end of the window wall beside it seen through. On the pillar's side in
+  shadow, where the hole meets the pillar's bevelled corner, the outline is
+  drawn as a stepped line round the cut: the edges of the cut cubes and of
+  the model's bevel, not a gap. It reads busier than the front's straight
+  edges.
+- **Window wall.** Eleven cubes gone round the point shot at: the window's
+  middle panes with the bars that crossed them, leaving short stubs of the
+  bars at the sill and the top corners' panes standing, and on the left a
+  row of brick and frame cubes, whose cut faces show dark and outlined. The
+  annex's inside is seen through. Glass goes first, at 1 health a cube, so
+  the hole is the window's before it is the wall's.
+
+`effects-pillar` was added to `DevRunOptions` for the record; run as
+`godot --path . --resolution 1600x900 -- --capture=<out>.png --scenario=effects-pillar --capture-frames=180`
+it saves its capture (`spring arm hit length 7.00 of 7.00`) from the robot's
+camera, which is too far for a close-up. `kit-cracked`, changed above, run
+the same way, shows the annex's front left pillar and window wall cracked
+and the wall beside them clean.

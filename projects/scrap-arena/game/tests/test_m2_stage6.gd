@@ -515,14 +515,16 @@ func _check_knocked_props_settle() -> void:
 
 
 ## Heavy pieces: a brick wall of the workshop driven into at full speed, W
-## held, takes the blow and stands, and stops the vehicle.
+## held, takes the blow and stands, and stops the vehicle. The blow is taken
+## in its cubes at the contact (cube structures 1b, task 1; in its whole
+## health before): their health left over their health as built falls.
 func _check_heavy_pieces() -> void:
 	var arena := await _district(VEHICLE_DESIGN)
 	var vehicle := arena.player
 	var rams := _record_rams(vehicle)
 	var building := arena.get_node(WALL[0]) as Building
 	var wall := building.find_piece(WALL[1])
-	var before := wall.health
+	var before := wall.cubes.health_share()
 	var top := vehicle.get_top_speed() * vehicle.get_mobility()
 	_stage(arena, WALL[2], WALL[3], top)
 	Input.action_press(InputActions.MOVE_FORWARD)
@@ -532,9 +534,10 @@ func _check_heavy_pieces() -> void:
 	Input.action_release(InputActions.MOVE_FORWARD)
 	var standing := building.find_piece(WALL[1]) == wall and building.get_node_or_null(NodePath(String(WALL[1]))) == wall
 	var times := rams.filter(func(entry: Dictionary) -> bool: return entry["collider"] == wall).size()
-	_expect(not ram.is_empty() and wall.health < before and wall.health > 0.0 and standing and absf(speed) < 1.0 and times == 1,
-		"rammed at full speed (%.1f m/s), a brick wall takes the blow, once (%d), its health %.1f to %.1f, and stands, not knocked over (%s); the vehicle, W held, is stopped (%.2f m/s)" % [
-			top, times, before, wall.health, "yes" if standing else "no", speed])
+	var after := wall.cubes.health_share()
+	_expect(not ram.is_empty() and after < before and after > 0.0 and standing and absf(speed) < 1.0 and times == 1,
+		"rammed at full speed (%.1f m/s), a brick wall takes the blow in its cubes, once (%d), their health share %.3f to %.3f, and stands, not knocked over (%s); the vehicle, W held, is stopped (%.2f m/s)" % [
+			top, times, before, after, "yes" if standing else "no", speed])
 	arena.free()
 	await _physics_frames(2)
 

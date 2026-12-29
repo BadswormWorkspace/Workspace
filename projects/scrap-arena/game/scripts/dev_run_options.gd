@@ -77,20 +77,22 @@ extends Node
 ##       The district's buildings of kit pieces, seen by a camera that stands
 ##       free of the robot. kit-standing: the workshop, the catwalk and the
 ##       annex standing, from the yard, the vehicle in front of them.
-##       kit-fragments: a window wall of the annex's front broken, its
-##       fragments at rest before it. kit-cracked: the annex's front left
-##       pillar and the window wall beside it worn down to KIT_WORN_TO of their
+##       kit-fragments: a window wall of the annex's front broken, its cubes
+##       flying off (since cube structures 1b, task 1; its fragments at rest
+##       before it until then). kit-cracked: the annex's front left pillar and
+##       the window wall beside it, every cube worn down to KIT_WORN_TO of its
 ##       health, the wall beside them untouched. kit-catwalk: a siege tank, not
 ##       attacking, staged under the catwalk, whose legs break; the capture is
 ##       taken --capture-frames physics frames after the break.
-##   --capture=<absolute path.png> --scenario=effects-wall|effects-glass|effects-sparks|effects-telegraph-dust
+##   --capture=<absolute path.png> --scenario=effects-wall|effects-glass|effects-pillar|effects-sparks|effects-telegraph-dust
 ##       The impact effects in the district (see ImpactEffects). effects-wall,
-##       effects-glass and effects-sparks: the camera kept on a brick wall of
-##       the workshop's side, on the glass of a window wall of the annex's
-##       front, or on a siege tank alone that does not attack, the robot fires
-##       at it every EFFECT_SHOT_FRAMES physics frames until the capture,
-##       --capture-frames later; with --write-movie and enough frames, the wall
-##       or the window wall breaks. effects-telegraph-dust: the siege tank alone
+##       effects-glass, effects-pillar and effects-sparks: the camera kept on a
+##       brick wall of the workshop's side, on the glass of a window wall of
+##       the annex's front, on the annex's front left pillar, or on a siege
+##       tank alone that does not attack, the robot fires at it every
+##       EFFECT_SHOT_FRAMES physics frames until the capture, --capture-frames
+##       later; with enough frames the shots dig a hole in the piece's cubes,
+##       and with more the piece breaks. effects-telegraph-dust: the siege tank alone
 ##       attacks, as in enemy-tank, and dust clouds rise between it and the
 ##       robot as its telegraph starts; the capture is taken as its aim locks.
 ##   --capture=<absolute path.png> --scenario=ram|ram-pole|ram-wall [--capture-frames=<n>]
@@ -190,18 +192,21 @@ const KIT_VIEWS := {
 	"kit-cracked": [Vector3(11.0, 2.4, -32.5), 8.0, -5.0, 9.5],
 	"kit-catwalk": [Vector3(0.0, 2.5, -31.0), 24.0, -4.0, 10.0],
 }
-## How much of their health the kit-cracked scenario leaves its pieces.
+## How much of its health the kit-cracked scenario leaves each cube of its
+## pieces.
 const KIT_WORN_TO := 0.2
 ## The effects scenarios, which need the district.
-const EFFECT_SCENARIOS: Array[String] = ["effects-wall", "effects-glass", "effects-sparks", "effects-telegraph-dust"]
+const EFFECT_SCENARIOS: Array[String] = ["effects-wall", "effects-glass", "effects-pillar", "effects-sparks", "effects-telegraph-dust"]
 ## What the robot shoots at in the effects scenarios that shoot a piece: where
 ## it stands, its heading in degrees, the building and the piece, and the
 ## point shot at, as a share of the piece's size from its middle, in the
 ## piece's own frame. The wall is lit by the sun; the glass is that of the
-## window, whose pane is towards the yard.
+## window, whose pane is towards the yard; the pillar is shot on its face
+## towards the yard.
 const EFFECT_TARGETS := {
 	"effects-wall": [Vector3(-1.0, 0.05, -39.0), 90.0, "Workshop", "Bay1GroundWallRight0", Vector3(0.0, -0.1, 0.5)],
 	"effects-glass": [Vector3(13.5, 0.05, -27.0), 0.0, "Annex", "WallFront1", Vector3(0.0, 0.1, 0.5)],
+	"effects-pillar": [Vector3(7.0, 0.05, -27.0), 0.0, "Annex", "PillarFrontLeft", Vector3(0.0, 0.1, 0.5)],
 }
 ## Physics frames between the shots of the effects scenarios, and how long the
 ## camera aims before the first.
@@ -550,7 +555,7 @@ func _run_capture() -> void:
 			_run_look_scenario()
 		"kit-standing", "kit-fragments", "kit-cracked", "kit-catwalk":
 			await _run_kit_scenario()
-		"effects-wall", "effects-glass", "effects-sparks":
+		"effects-wall", "effects-glass", "effects-pillar", "effects-sparks":
 			await _run_effects_scenario()
 			capture_frames = 0
 		"ram", "ram-pole", "ram-wall":
@@ -926,7 +931,7 @@ func _run_kit_scenario() -> void:
 		"kit-fragments":
 			for i in 30:
 				await get_tree().physics_frame
-			# Broken by a shot from the yard, so its fragments fall out towards it.
+			# Broken by a shot from the yard, so its cubes fly off towards it.
 			annex.break_piece(annex.find_piece("WallFront1"), Vector3(0.0, 0.0, 6.0))
 			for i in 600:
 				if annex.get_falling().is_empty():
@@ -934,9 +939,11 @@ func _run_kit_scenario() -> void:
 				await get_tree().physics_frame
 			capture_frames = 0
 		"kit-cracked":
-			for piece_name in ["PillarFrontLeft", "WallFront0"]:
-				var piece := annex.find_piece(piece_name)
-				piece.take_hit(piece.max_health * (1.0 - KIT_WORN_TO), piece.global_position, Vector3.ZERO)
+			Building.batch(func() -> void:
+				for piece_name in ["PillarFrontLeft", "WallFront0"]:
+					var piece := annex.find_piece(piece_name)
+					for cell in piece.cubes.standing_cells():
+						piece.damage_cell(cell, piece.type.cube_max_health(cell) * (1.0 - KIT_WORN_TO)))
 		"kit-catwalk":
 			while arena.get_enemies().size() < arena.wave_types().size():
 				await get_tree().physics_frame
