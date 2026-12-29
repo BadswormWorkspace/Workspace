@@ -30,11 +30,14 @@ one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
   - no port or anchor lies inside a keep-clear volume: neither its p nor the
     point it seats a piece at, p moved out by its offset along its faces;
   - occupancy present: every type has at least one occupancy shape, each of 4
-    to OCCUPANCY_POINTS points;
+    to OCCUPANCY_POINTS points that are not flat (a flat shape has no volume,
+    and hull_planes would read it as an infinite slab);
   - occupancy contains: every vertex of every part of a type, solid or not,
-    with its modifiers, lies inside at least one of the type's occupancy hulls
-    within OCCUPANCY_TOLERANCE; a failure names the farthest vertex outside,
-    its part and its distance;
+    with its modifiers, and every point of its faces, sampled at most
+    FACE_SPACING apart, lies inside at least one of the type's occupancy hulls
+    within OCCUPANCY_TOLERANCE: vertices alone pass a face that spans the gap
+    between two hulls. A failure names the farthest point outside, its part
+    and its distance;
   - the whole base, drawn, has at most TRIANGLE_BUDGET triangles, the vehicle's
     budget in evidence/m2-stage-2.md.
 
@@ -58,7 +61,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import attachments  # noqa: E402
 from attachments import CELL, SurfaceCaster  # noqa: E402
 from base_pipeline import (OCCUPANCY_POINTS, SLOTS, Cutter, convex_hull, core_cubes, cut_type,  # noqa: E402
-                           drawn_parts, facing_matrix, hull_planes, islands_of, part_objects, place_cell,
+                           drawn_parts, facing_matrix, hull_planes, is_flat, islands_of, part_objects, place_cell,
                            place_point, read_build, run_main, unplace_point)
 from modelling import godot  # noqa: E402
 
@@ -75,6 +78,8 @@ MAX_TILT_DEGREES = 30.0
 FACE_SPREAD = 0.15
 # How far a part's vertex may lie outside its type's occupancy hulls.
 OCCUPANCY_TOLERANCE = 0.02
+FACE_SPACING = 0.02  # m, the most between two samples on a face
+SAMPLE_CHUNK = 200000  # points measured against the hulls at a time
 
 
 def read_glb(path):
@@ -397,13 +402,14 @@ def check_occupancy_present(types):
     for type_id, entry in types.items():
         shapes = entry.get("occupancy") or []
         sizes = [len(shape.get("points") or []) for shape in shapes]
-        bad = [f"{shape.get('id')} has {size} points" for shape, size in zip(shapes, sizes)
-               if not 4 <= size <= OCCUPANCY_POINTS]
+        bad = [f"{shape.get('id')} has {size} points" if not 4 <= size <= OCCUPANCY_POINTS
+               else f"{shape.get('id')} is flat" for shape, size in zip(shapes, sizes)
+               if not 4 <= size <= OCCUPANCY_POINTS or is_flat(shape["points"])]
         if not shapes:
             results.append((False, f"occupancy present: {type_id}: no occupancy shape"))
         elif bad:
-            results.append((False, f"occupancy present: {type_id}: shapes of 4 to {OCCUPANCY_POINTS} points only: "
-                                   + "; ".join(bad)))
+            results.append((False, f"occupancy present: {type_id}: shapes of 4 to {OCCUPANCY_POINTS} points that "
+                                   f"are not flat only: " + "; ".join(bad)))
         else:
             listed = ", ".join(f"{shape['id']} {size} points" for shape, size in zip(shapes, sizes))
             results.append((True, f"occupancy present: {type_id}: {counted(len(shapes), 'shape')} ({listed})"))
@@ -424,55 +430,102 @@ def part_vertices(type_id, origin):
     return found
 
 
+def part_samples(type_id, origin, spacing=FACE_SPACING):
+    """Points on the faces of every part of a type, solid or not, with its
+    modifiers, in module space: each triangle on a barycentric grid at most
+    `spacing` apart, its corners and edges included. Returns (points, owner
+    index per point, part names, triangle count)."""
+    depsgraph = bpy.context.evaluated_depsgraph_get()
+    shift = numpy.array(origin, dtype=float) * CELL
+    chunks, owners, names, triangles = [], [], [], 0
+    for obj in part_objects(type_id):
+        evaluated = obj.evaluated_get(depsgraph)
+        mesh = evaluated.to_mesh()
+        mesh.calc_loop_triangles()
+        verts = numpy.array([tuple(godot(obj.matrix_world @ v.co)) for v in mesh.vertices], dtype=float)
+        verts = verts.reshape(-1, 3) - shift
+        tris = numpy.array([tuple(t.vertices) for t in mesh.loop_triangles], dtype=int).reshape(-1, 3)
+        evaluated.to_mesh_clear()
+        if len(verts):  # a loose vertex is a sample too
+            chunks.append(verts)
+            owners.append(numpy.full(len(verts), len(names)))
+        if len(tris):
+            a, b, c = verts[tris[:, 0]], verts[tris[:, 1]], verts[tris[:, 2]]
+            longest = numpy.maximum.reduce([numpy.linalg.norm(b - a, axis=1), numpy.linalg.norm(c - b, axis=1),
+                                            numpy.linalg.norm(a - c, axis=1)])
+            steps = numpy.maximum(1, numpy.ceil(longest / spacing)).astype(int)
+            for n in numpy.unique(steps):
+                pick = steps == n
+                uv = numpy.array([(i / n, j / n) for i in range(n + 1) for j in range(n + 1 - i)])
+                pa, pb, pc = a[pick], b[pick], c[pick]
+                found = (pa[:, None, :] + (pb - pa)[:, None, :] * uv[None, :, 0:1]
+                         + (pc - pa)[:, None, :] * uv[None, :, 1:2]).reshape(-1, 3)
+                chunks.append(found)
+                owners.append(numpy.full(len(found), len(names)))
+            triangles += len(tris)
+        names.append(obj.name)
+    points = numpy.concatenate(chunks) if chunks else numpy.zeros((0, 3))
+    return points, (numpy.concatenate(owners) if owners else numpy.zeros(0, dtype=int)), names, triangles
+
+
 def outside_distances(vertices, hulls):
-    """How far each vertex lies outside the nearest of the hulls (0 inside
-    one), each hull given as the corners of a convex shape."""
+    """How far each point lies outside the nearest of the hulls (0 inside
+    one), each hull given as the corners of a solid convex shape."""
     points = numpy.array([tuple(v) for v in vertices], dtype=float).reshape(-1, 3)
-    distances = numpy.full(len(points), numpy.inf)
+    distances = numpy.zeros(len(points))
+    planes, trees = [], {}
     for corners in hulls:
-        planes = hull_planes(corners)
-        normals = numpy.array([tuple(n) for n, _d in planes], dtype=float).reshape(-1, 3)
-        offsets = numpy.array([d for _n, d in planes], dtype=float)
-        # The farthest plane's distance: at most the true distance, and 0 or
-        # less inside.
-        bound = (points @ normals.T - offsets).max(axis=1)
-        exact = numpy.where(bound <= 0.0, 0.0, numpy.inf)
-        candidates = numpy.nonzero((bound > 0.0) & (bound < distances))[0]
-        if len(candidates):
-            bm = convex_hull(corners)
-            tree = BVHTree.FromBMesh(bm)
-            bm.free()
-            for i in candidates:
-                exact[i] = tree.find_nearest(Vector(points[i]))[3]
-        distances = numpy.minimum(distances, exact)
+        found = hull_planes(corners)
+        planes.append((numpy.array([tuple(n) for n, _d in found], dtype=float).reshape(-1, 3),
+                       numpy.array([d for _n, d in found], dtype=float)))
+    for start in range(0, len(points), SAMPLE_CHUNK):
+        block = points[start:start + SAMPLE_CHUNK]
+        # Each hull's farthest plane distance is at most the true distance,
+        # and 0 or less inside: the exact distance to a hull's surface is
+        # found only for points outside every hull, and only for hulls whose
+        # bound is below the best found so far.
+        bounds = numpy.array([(block @ normals.T - offsets).max(axis=1) for normals, offsets in planes])
+        for i in numpy.nonzero(bounds.min(axis=0) > 0.0)[0]:
+            best = numpy.inf
+            for k in numpy.argsort(bounds[:, i]):
+                if bounds[k, i] >= best:
+                    break
+                if k not in trees:
+                    bm = convex_hull(hulls[k])
+                    trees[k] = BVHTree.FromBMesh(bm)
+                    bm.free()
+                best = min(best, trees[k].find_nearest(Vector(block[i]))[3])
+            distances[start + i] = best
     return distances
 
 
 def check_occupancy_contains(types):
     results = []
     for type_id, entry in types.items():
-        hulls = [shape["points"] for shape in entry.get("occupancy") or [] if len(shape.get("points") or []) >= 4]
-        parts = part_vertices(type_id, entry["origin"])
+        hulls = [shape["points"] for shape in entry.get("occupancy") or []
+                 if len(shape.get("points") or []) >= 4 and not is_flat(shape["points"])]
+        points, owners, names, triangles = part_samples(type_id, entry["origin"])
         if not hulls:
-            results.append((False, f"occupancy contains: {type_id}: no occupancy hull holds its "
-                                   f"{counted(len(parts), 'part')}"))
+            results.append((False, f"occupancy contains: {type_id}: no solid occupancy hull holds its "
+                                   f"{counted(len(names), 'part')}"))
             continue
-        vertices = [(name, v) for name, found in parts for v in found]
-        distances = outside_distances([v for _name, v in vertices], hulls)
+        distances = outside_distances(points, hulls)
         far = int(numpy.argmax(distances)) if len(distances) else None
         if far is None or distances[far] <= 0.0:
             farthest = "none lies outside them"
         else:
-            farthest = (f"the farthest, {fmt(round(c, 3) for c in vertices[far][1])} of {vertices[far][0]}, "
+            farthest = (f"the farthest, {fmt(round(c, 3) for c in points[far])} of {names[owners[far]]}, "
                         f"is {distances[far]:.3f} m out")
         out = int(numpy.count_nonzero(distances > OCCUPANCY_TOLERANCE))
+        sampled = f"{len(points)} points on the {triangles} triangles of its {counted(len(names), 'part')}"
         if out:
-            results.append((False, f"occupancy contains: {type_id}: {out} of its {len(vertices)} vertices lie more "
-                                   f"than {OCCUPANCY_TOLERANCE:g} m outside its {counted(len(hulls), 'hull')}; "
+            results.append((False, f"occupancy contains: {type_id}: {out} of its {sampled} (at most "
+                                   f"{FACE_SPACING:g} m apart, vertices included) lie more than "
+                                   f"{OCCUPANCY_TOLERANCE:g} m outside its {counted(len(hulls), 'hull')}; "
                                    f"{farthest}"))
         else:
-            results.append((True, f"occupancy contains: {type_id}: the {len(vertices)} vertices of its "
-                                  f"{counted(len(parts), 'part')} lie inside its {counted(len(hulls), 'hull')} "
+            results.append((True, f"occupancy contains: {type_id}: the {sampled} (at most {FACE_SPACING:g} m "
+                                  f"apart, vertices included) lie inside its {counted(len(hulls), 'hull')} "
                                   f"within {OCCUPANCY_TOLERANCE:g} m; {farthest}"))
     return results
 

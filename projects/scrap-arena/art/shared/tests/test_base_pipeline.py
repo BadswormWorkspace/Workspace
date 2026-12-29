@@ -516,6 +516,26 @@ def check_exit_codes(checks, layout, scratch):
                  f"{code}: {out[-300:]}")
 
 
+def check_flat_occupancy(checks, scratch):
+    """finish refuses an occupancy shape that is flat, even with four corners."""
+    from base_pipeline import BaseBuild, bm_points
+    from modelling import bm_box
+
+    build = BaseBuild("flat", scratch / "flat_models", "res://data/models/flat", scratch / "flat_layout.json",
+                      scratch / "flat.blend")
+    build.part("slab", "body", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)), "paint")
+    build.proxy("slab", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)))
+    build.occupancy("slab", bm_points([(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]))
+    build.place("slab", (0, 0, 0), FORWARD)
+    try:
+        build.finish(["slab"], [], sorted(CORE_CELLS), {})
+        message = None
+    except ValueError as error:
+        message = str(error)
+    checks.check("finish raises for an occupancy shape of four coplanar corners, naming the type and flat",
+                 message is not None and "slab" in message and "flat" in message, f"{message}")
+
+
 def check_verify(checks, layout, scratch):
     blend = scratch / "fixture.blend"
     base = run_verify(layout, scratch / "verify_base.json", blend)
@@ -666,6 +686,42 @@ def check_verify(checks, layout, scratch):
                  found is not None and new[0].startswith("FAIL occupancy contains: box:") and "box.pipe" in new[0]
                  and abs(float(found.group(1)) - 0.17) <= 0.01, f"{new}")
 
+    def two_hulls_with_a_gap(changed):
+        """Lump's vertices split into a left and a right hull whose middle lies in neither."""
+        import verify_base
+
+        bpy.ops.wm.open_mainfile(filepath=str(blend))
+        origin = changed["types"]["lump"]["origin"]
+        points = [tuple(v) for _name, found in verify_base.part_vertices("lump", origin) for v in found]
+        middle = sorted(p[0] for p in points)[len(points) // 2]
+        centre = [sum(p[i] for p in points) / len(points) for i in range(3)]
+        left = [p for p in points if p[0] <= middle]
+        right = [p for p in points if p[0] > middle]
+        # An interior point on each side keeps each hull a solid.
+        left.append((min(p[0] for p in left) + 0.05, centre[1], centre[2]))
+        right.append((max(p[0] for p in right) - 0.05, centre[1], centre[2]))
+        changed["types"]["lump"]["occupancy"] = [{"id": "left", "points": [list(p) for p in left]},
+                                                 {"id": "right", "points": [list(p) for p in right]}]
+        return verify_base.outside_distances(points, [left, right])
+
+    gap = []
+    new = variant("occupancy_gap", lambda changed: gap.extend(two_hulls_with_a_gap(changed)))
+    found = re.search(r"is (\d+\.\d+) m out", new[0]) if len(new) == 1 else None
+    checks.check("a hull pair that holds every vertex of lump leaves its vertices 0 m outside",
+                 len(gap) > 0 and max(gap) <= 0.02, f"{max(gap) if gap else None}")
+    checks.check("verify fails occupancy contains for a face whose vertices lie in two hulls and whose middle lies "
+                 "in neither, at least 0.10 m out",
+                 found is not None and new[0].startswith("FAIL occupancy contains: lump:")
+                 and float(found.group(1)) >= 0.10, f"{new}")
+
+    def flatten_box_shape(changed):
+        shape = changed["types"]["box"]["occupancy"][0]
+        shape["points"] = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 1.0], [0.0, 0.0, 1.0]]
+
+    new = variant("occupancy_flat", flatten_box_shape)
+    checks.check("verify fails occupancy present for a flat shape, and does not crash on it",
+                 any(line.startswith("FAIL occupancy present: box:") and "flat" in line for line in new), f"{new}")
+
     checks.check("verify passes anchor seats on own type on the fixture",
                  any(line.startswith("PASS anchor seats on own type: box:") for line in base),
                  f"{[line for line in base if 'seats' in line]}")
@@ -744,6 +800,7 @@ def main():
     check_layout(checks, layout, report)
     check_occupancy(checks, layout, scratch)
     check_hull_corners(checks)
+    check_flat_occupancy(checks, scratch)
     check_verify(checks, layout, scratch)
     check_exit_codes(checks, layout, scratch)
     check_renders(checks, scratch)

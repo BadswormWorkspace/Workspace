@@ -75,6 +75,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
+import numpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -594,9 +595,22 @@ def hull_points(points):
     return [Vector(c) for c in corners]
 
 
+def is_flat(points, tolerance=1e-4):
+    """True when points do not span three dimensions: fewer than four, or all
+    within `tolerance` m (as a root of summed squares) of one plane."""
+    found = numpy.array([tuple(p) for p in points], dtype=float).reshape(-1, 3)
+    if len(found) < 4:
+        return True
+    return bool(numpy.linalg.svd(found - found.mean(axis=0), compute_uv=False)[-1] < tolerance)
+
+
 def hull_planes(points):
     """The planes of the convex hull of points, as (outward unit normal, d)
-    pairs: a point x lies inside when n.dot(x) - d <= 0 for every pair."""
+    pairs: a point x lies inside when n.dot(x) - d <= 0 for every pair. Flat
+    points have no solid hull, which would be an infinite slab: ValueError."""
+    points = list(points)
+    if is_flat(points):
+        raise ValueError(f"the {len(points)} points are flat and have no hull planes")
     bm = convex_hull(points)
     planes = [(f.normal.copy(), f.normal.dot(f.verts[0].co)) for f in bm.faces if f.normal.length > 0.5]
     bm.free()
@@ -938,6 +952,9 @@ class BaseBuild:
             if not 4 <= len(corners) <= OCCUPANCY_POINTS:
                 raise ValueError(f"{type_id}: occupancy shape {shape_id} ({obj.name}) has a hull of {len(corners)} "
                                  f"corners; a shape needs 4 to {OCCUPANCY_POINTS}")
+            if is_flat(corners):
+                raise ValueError(f"{type_id}: occupancy shape {shape_id} ({obj.name}) is flat: its {len(corners)} "
+                                 f"corners lie in one plane, and a shape needs volume")
             shapes.append({"id": shape_id, "points": [vec(c) for c in corners]})
         return shapes
 
