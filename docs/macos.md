@@ -6,10 +6,16 @@ The contributor reports native Apple Silicon operation and the checks below
 for PR #25. The combined 0.5.1 update adds CI verification and a bounded login-shell
 probe. The repository's Checks workflow no longer builds or tests on macOS: GitHub
 never assigned a hosted macOS runner to its `macos` job, so the owner removed the job
-on 2026-12-29 (issue #27). Until it is put back, macOS is checked only by hand, with
-the steps below. The job ran the same steps as the Windows and Linux ones, then
-built, signed, verified and uploaded the app and ran the UI suites in WebKit; it can
-be restored from the commit that removed it.
+on 2026-12-29 (issue #27). Besides the lint, tests, template and studio checks and
+the build that Windows and Linux also run, that job built the macOS app and ran the
+`codesign` verification of it, the `cargo` login-path test and the local voice setup
+test on macOS (both still run on Linux), the packaged Node and native terminals check
+(`scripts/check-bundled-runtime.mjs`), `npm run test:preview` in WebKit and the UI
+suites in WebKit. `release-build.yml` builds, signs and verifies the macOS app when a
+release is made, but runs none of the last three; no workflow runs them now. Until
+the job is put back (`git revert` of the merge commit that removed it), they run only
+when someone runs them by hand on a Mac, with the commands in the "macOS CI job, by
+hand" rows below.
 
 ## Build and run
 
@@ -115,6 +121,12 @@ Development: `./node_modules/.bin/tauri dev -- -- --repo "$PWD"`. Without `--rep
 | Template checks | `npm run test:template` | 9/9 |
 | Native checks | `scripts/check-macos-native.sh` (Accessibility; needs the screen ~30 s) | Chats menu, ⌘1/⌘2, menu switch, ⌘⇧W, Dock reopen, recall shortcut: all pass with the earlier ⌃⌥Space; the script now sends ⌃⌥⌘Space and has not been rerun |
 | Manual, on the release app | — | macOS labels; dropping a path with an apostrophe + `ls`; Show in Finder (folder and file); drag a file out to Finder; drag a file into a terminal |
+| macOS CI job, by hand: app signature | `npm run desktop:build -- --bundles app`, then `codesign --verify --deep --strict --verbose=2 "src-tauri/target/release/bundle/macos/Mr. Mak Workspace.app"` | Not run since the job was removed |
+| macOS CI job, by hand: login path | `cargo test --manifest-path src-tauri/Cargo.toml login_path::tests` | Not run since the job was removed |
+| macOS CI job, by hand: local voice setup | `python3 scripts/test-local-voice-setup.py` | Not run since the job was removed |
+| macOS CI job, by hand: packaged Node and terminals | after the app build, `"src-tauri/target/release/bundle/macos/Mr. Mak Workspace.app/Contents/Resources/runtime/node" scripts/check-bundled-runtime.mjs` | Not run since the job was removed |
+| macOS CI job, by hand: browser preview in WebKit | `npx playwright install webkit`, then `npm run test:preview` | Not run since the job was removed |
+| macOS CI job, by hand: UI suites in WebKit | `node desktop/service/test/<suite>-ui.mjs` for each of `theme`, `links`, `voice`, `groups`, `conversation`, `unread`, `context-usage`, `mobile`, `workspace-edit`, `cards`, `clipboard` and `desktop-dictation` | Not run since the job was removed |
 | Manual, still to run after the 0.5.1 fixes | — | On a Retina display, drop a file onto the top ~100 px of a Chats terminal (it must attach) and onto the History or voice overlay (it must not); press Download in the image lightbox (the file must appear in `~/Downloads`); Show in Finder on a `.app` folder selects it instead of launching it |
 
 The UI tests now run in the engine of each platform's app (WebView2/Edge on Windows,
