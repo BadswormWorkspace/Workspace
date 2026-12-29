@@ -14,7 +14,11 @@ extends Node3D
 ## over a light prop. Many hits can be dealt as one batch (batch), whose
 ## consequences run once at its end. A piece whose standing cubes come apart
 ## splits into parts (piece_split), each a piece of the same type, which stand
-## or fall as any piece does. The M1 arena's house is built of boxes
+## or fall as any piece does. A piece or part that falls keeps its cubes
+## (FallingPiece.cubes): shots dig it, falling or settled, and whatever
+## follows runs here too, at the end of the batch: with no cube left it is
+## freed (part_broken); come apart, it splits into falling parts, reported in
+## pieces_fell, and a settled one wakes to fall again (D10). The M1 arena's house is built of boxes
 ## (build_house); the district's buildings are built from the kit's pieces
 ## (build_from).
 
@@ -26,6 +30,9 @@ signal piece_settled(piece: FallingPiece)
 ## piece keeps the group of its first cube (D4), and each part, a new piece of
 ## its type, holds another group. Before the support pass that follows.
 signal piece_split(piece: BuildingPiece, parts: Array[BuildingPiece])
+## Emitted when a piece that fell lost its last cube, just before it is freed
+## (B7). A standing piece that does breaks instead (piece_broken).
+signal part_broken(body: FallingPiece)
 
 ## The graybox piece types of the arena house, by path. They load when a house
 ## is built, not with this script: PieceType's script reaches this one through
@@ -240,9 +247,11 @@ func get_falling() -> Array[FallingPiece]:
 ## what follows runs: a piece with no standing cube breaks (piece_broken,
 ## then the support pass); a standing piece whose cubes came apart splits
 ## (see _after_change: piece_split, then the support pass), and one whose box
-## changed has the support pass run on its new box. A batch called inside
-## another joins the outermost. Outside a batch all this runs at once, after
-## each hit.
+## changed has the support pass run on its new box. A falling or settled
+## piece noted (FallingPiece.take_hit) is drawn and collided anew too, and
+## then freed with no cube left (part_broken) or split if its cubes came apart
+## (see _after_fall_change). A batch called inside another joins the
+## outermost. Outside a batch all this runs at once, after each hit.
 static func batch(action: Callable) -> void:
 	_batch_depth += 1
 	action.call()
@@ -256,9 +265,10 @@ static func is_batching() -> bool:
 	return _batch_depth > 0
 
 
-## Notes that a piece's cubes changed: what follows runs at the end of the
-## batch, or at once outside one (see batch).
-static func note_changed(piece: BuildingPiece) -> void:
+## Notes that the cubes of a piece, standing or fallen (a BuildingPiece or a
+## FallingPiece), changed: what follows runs at the end of the batch, or at
+## once outside one (see batch).
+static func note_changed(piece: Node3D) -> void:
 	_changed[piece.get_instance_id()] = piece
 	if _batch_depth == 0:
 		_end_batch()
@@ -297,7 +307,15 @@ static func _end_batch() -> void:
 		var pieces := _changed.values().filter(_is_live)
 		_changed = {}
 		pieces.sort_custom(_in_batch_order)
-		for piece: BuildingPiece in pieces:
+		for holder: Node3D in pieces:
+			var body := holder as FallingPiece
+			if body:
+				if body.building:
+					body.building._after_fall_change(body)
+				else:
+					body.show_cubes()
+				continue
+			var piece := holder as BuildingPiece
 			if piece.building and piece.cubes.standing_count() == 0:
 				piece.building._break_emptied(piece)
 			elif piece.building and piece.building._pieces.get(piece.piece_id) == piece:
@@ -321,7 +339,8 @@ static func _is_live(node: Variant) -> bool:
 
 
 ## The order a batch visits pieces in: by building, its path in the tree,
-## then by piece_id; anything else after the pieces, by its path.
+## then by piece_id; anything else after the pieces, by its path, so a
+## building's falling pieces, its children, after its standing ones, by name.
 static func _in_batch_order(a: Node3D, b: Node3D) -> bool:
 	var key_a := _batch_key(a)
 	var key_b := _batch_key(b)
@@ -408,14 +427,11 @@ func _after_change(piece: BuildingPiece) -> void:
 
 ## A new part of a piece, holding its cubes at cells: of the piece's type,
 ## turn, transform and rest frame, its wear pinned there, with the piece's
-## origin_id, the next piece_id, and the next name of its origin's parts,
-## <origin name>Part<n> (D4). It is in the building, not yet in its support
-## graph.
+## origin_id, the next piece_id, and the next name of its origin's parts
+## (_part_name, D4). It is in the building, not yet in its support graph.
 func _add_part(piece: BuildingPiece, cells: Array[Vector3i]) -> BuildingPiece:
 	var part := BuildingPiece.new()
-	var made: int = _parts_made.get(piece.origin_id, 0) + 1
-	_parts_made[piece.origin_id] = made
-	part.name = "%sPart%d" % [_origin_names.get(piece.origin_id, piece.name), made]
+	part.name = _part_name(piece.origin_id, piece.name)
 	part.piece_id = _next_id
 	_next_id += 1
 	part.origin_id = piece.origin_id
@@ -423,10 +439,71 @@ func _add_part(piece: BuildingPiece, cells: Array[Vector3i]) -> BuildingPiece:
 	part.setup_part(piece, cells)
 	add_child(part)
 	part.global_transform = piece.global_transform
+	part.reset_physics_interpolation()
 	part.rest_frame = piece.rest_frame
 	BuildingPiece.pin_wear(part.view, part.rest_frame * part.view.transform)
 	_pieces[part.piece_id] = part
 	return part
+
+
+## The next name of the parts of a piece as built, by its piece_id (origin):
+## <origin name>Part<n>, n counting up from 1 over every part made of it,
+## standing or falling (D4). fallback names the origin when it is not known.
+func _part_name(origin: int, fallback: String) -> String:
+	var made: int = _parts_made.get(origin, 0) + 1
+	_parts_made[origin] = made
+	return "%sPart%d" % [_origin_names.get(origin, fallback), made]
+
+
+## What follows a change to the cubes of a piece that fell. With none left it
+## is freed (_part_broken). Otherwise, as for a standing piece (_after_change),
+## a body whose standing cubes form more than one group keeps the group of
+## its first cube (D4); each other group of more than CRUMBLE_CUBES cubes
+## becomes a new falling part (FallingPiece.split_off), named as a part of its
+## origin, and each smaller one crumbles into fragments within the frame's
+## budget (D5). The body and its parts are drawn and collided as they are now,
+## each weighing its share (D6); the body moves on as its own cubes' centre
+## did. A settled body that split wakes (D10), and the new parts are reported
+## in pieces_fell. No support pass runs: what a falling piece rests on holds
+## it by the physics (D8).
+func _after_fall_change(body: FallingPiece) -> void:
+	if body.cubes.standing_count() == 0:
+		_part_broken(body)
+		return
+	var groups := body.cubes.groups()
+	var parts: Array[FallingPiece] = []
+	if groups.size() > 1:
+		var kept_velocity := body.point_velocity(body.global_transform * body._centre_of(groups[0]))
+		var crumbs: Array[Vector3i] = []
+		for group: Array[Vector3i] in groups.slice(1):
+			if group.size() > CRUMBLE_CUBES:
+				parts.append(body.split_off(group, _part_name(body.origin_id, body.name)))
+				continue
+			for cell in group:
+				body.cubes.damage(cell, INF)
+				crumbs.append(cell)
+		CubeHits.fly_off(body, body.cubes, crumbs, Vector3.ZERO)
+		if not body.is_settled:
+			body.linear_velocity = kept_velocity
+	body.show_cubes()
+	for part in parts:
+		part.show_cubes()
+		part.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
+		_falling.append(part)
+	if parts.is_empty():
+		return
+	body.wake()
+	pieces_fell.emit(parts)
+
+
+## A piece that fell lost its last cube: it says so (part_broken) and goes,
+## out of the way at once, so nothing lands on it before it is freed.
+func _part_broken(body: FallingPiece) -> void:
+	_falling.erase(body)
+	part_broken.emit(body)
+	body.collision_layer = 0
+	body.visible = false
+	body.queue_free()
 
 
 ## A standing piece with cubes lost its last one: it breaks, and whatever no
@@ -475,7 +552,8 @@ func _collapse(fallen: Array[FallingPiece]) -> void:
 
 
 ## A standing piece, already taken out of the building, falls in its place as
-## a FallingPiece, which counts among the falling until it settles.
+## a FallingPiece, with its cubes, which counts among the falling until it
+## settles.
 func _fall(piece: BuildingPiece) -> FallingPiece:
 	var body := FallingPiece.replace(piece)
 	body.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))

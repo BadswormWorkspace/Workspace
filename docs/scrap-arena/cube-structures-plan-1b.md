@@ -1003,7 +1003,7 @@ are still knocked over whole.
     - the crush damages `BuildingPiece`s and `RobotBody`s only (D9).
   - `Building.part_broken(body: FallingPiece)` (B7).
 
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_falling.gd`, in a
+- [x] **Step 1: Write the failing test** `tests/test_cubes_falling.gd`, in a
   bare world:
 
   ```gdscript
@@ -1039,19 +1039,38 @@ are still knocked over whole.
   func _check_a_falling_part_carries_its_look() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.** Expected: FAIL on
+- [x] **Step 2: Run it to verify it fails.** Expected: FAIL on
   `FallingPiece.cubes` being null, or a parse error.
-- [ ] **Step 3: Implement** the interfaces above.
-- [ ] **Step 4: Run the test** (`cubes falling: PASS`), then the whole suite.
-- [ ] **Step 5: Run the M2 benches** and record them against plan 1a's and
+- [x] **Step 3: Implement** the interfaces above.
+- [x] **Step 4: Run the test** (`cubes falling: PASS`), then the whole suite.
+- [x] **Step 5: Run the M2 benches** and record them against plan 1a's and
   Task 1's.
-- [ ] **Step 6: Captures.** The workshop brought down by cutting its ground
+- [x] **Step 6: Captures.** The workshop brought down by cutting its ground
   pillars with the vehicle gun, at gameplay speed, three frames from the cut
   to the settling: `cubes-stage-2-workshop-*.png`.
-- [ ] **Step 7: Evidence and commit.** Section "Parts that fall"; Result line;
+- [x] **Step 7: Evidence and commit.** Section "Parts that fall"; Result line;
   commit "Keep the cubes of falling Scrap Arena parts (cube structures 1b, task 4)".
 
-**Result:**
+**Result:** done on 2026-12-29 on branch `31-falling-cubes`. A falling piece
+keeps its `PieceView` (`FallingPiece.cubes`), its health, `origin_id`,
+building and rest frame. Shots dig it falling or settled through `CubeHits`,
+in the same batch and D14a budget; at the batch's end its building frees it
+with no cube left (`part_broken`) or splits it (D4, D5): each new part at its
+transform, moving as its cubes' centre did, weighing its share (D6), reported
+in `pieces_fell`, and a settled one wakes (D10). The crush reaches
+`BuildingPiece`s and `RobotBody`s only (D9); the ram reaches a settled
+part's cubes at the contact too (`PlayerRobot._ram`, fix round 1).
+`test_cubes_falling.gd` passes its seven checks (nine lines, all of which must run); the whole suite passes with
+no M2 check rewritten. Benches, rendered, one run each and three of the
+collapse: fight p95 4.860, driven fight 5.377 (Task 1 4.571 and 5.055; plan
+1a 5.626/5.461 and 6.142/6.463), collapse 3.617, 3.548 and 3.561 (plan 1a
+4.053 and 3.972). Cutting the workshop's two front ground pillars of bay 0
+with the vehicle gun brings bay 0 down onto the cut pillars' upper parts,
+which stand on their stubs: the floor ends 0.23 m lower, tilted 3.3 degrees,
+not on the ground. Beyond the Files list: `building_piece.gd`
+(`built_mass`, `share_of`, `crack_of`, no hit once queued for deletion),
+`cube_hits.gd` (a falling holder) and `dev_run_options.gd` (the captures'
+scenarios).
 
 ---
 

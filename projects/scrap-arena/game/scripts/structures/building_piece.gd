@@ -151,14 +151,27 @@ func volume() -> float:
 	return size.x * size.y * size.z
 
 
-## Its mass: its type's density times its box's volume, as built. A piece
-## with cubes weighs that share of it its standing cubes are of its cubes as
-## built (D6), so a part weighs its share of the piece.
+## Its mass: its mass as built (built_mass) for a piece without cubes. A
+## piece with cubes weighs that share of it its standing cubes are of its
+## cubes as built (D6, share_of), so a part weighs its share of the piece.
 func mass() -> float:
-	var built := type.density * volume()
 	if cubes == null:
-		return built
-	return built * cubes.standing_count() / maxf(type.cube_pieces().size(), 1.0)
+		return built_mass()
+	return share_of(built_mass(), cubes)
+
+
+## Its mass as built: its type's density times its box's volume, whatever
+## cubes it has lost since; a part's is its whole piece's. A fragment of one
+## of its cubes weighs a cube's share of it (CubeHits), and a falling piece
+## keeps it (FallingPiece.replace).
+func built_mass() -> float:
+	return type.density * volume()
+
+
+## What weighs the share of a mass as built that the standing cubes of a view
+## are of its type's cubes (D6).
+static func share_of(built: float, view: PieceView) -> float:
+	return built * view.standing_count() / maxf(view.type.cube_pieces().size(), 1.0)
 
 
 ## Its box in the world; buildings are not turned, and a turned piece's box
@@ -239,15 +252,21 @@ func current_color() -> Color:
 ## as it loses the rest. A piece with cubes counts the health left in them
 ## over their health as built (D3).
 func crack_amount() -> float:
-	var share := cubes.health_share() if cubes else health / max_health
+	return crack_of(cubes.health_share() if cubes else health / max_health)
+
+
+## How cracked a share of health left is drawn: 0 down to CRACK_FROM, rising
+## to 1 at none (D3). A falling piece's cubes crack as a standing piece's.
+static func crack_of(share: float) -> float:
 	return clampf((CRACK_FROM - share) / CRACK_FROM, 0.0, 1.0)
 
 
 ## Takes up to amount of the health of its cube at a cell, and returns how
 ## much it took. A cube it destroys flies off, pushed by push; its building
-## then runs what follows (Building.batch).
+## then runs what follows (Building.batch). A piece on its way out, broken or
+## fallen (its cubes then the falling body's), takes none.
 func damage_cell(cell: Vector3i, amount: float, push := Vector3.ZERO) -> float:
-	if cubes == null:
+	if cubes == null or is_queued_for_deletion():
 		return 0.0
 	var used := cubes.damage(cell, amount)
 	if used <= 0.0:
@@ -270,8 +289,12 @@ func show_cubes() -> void:
 
 
 ## Called by the projectile system, by falling pieces and by a robot ramming
-## it. A piece with cubes takes it in its cubes (CubeHits).
+## it. A piece with cubes takes it in its cubes (CubeHits). A piece on its
+## way out, broken or fallen, takes none: a crush dealt in the frame it fell
+## would reach the falling body's cubes.
 func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
+	if is_queued_for_deletion():
+		return
 	if cubes:
 		if damage <= 0.0 or cubes.standing_count() == 0:
 			return
