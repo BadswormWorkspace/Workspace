@@ -175,10 +175,10 @@ ERROR: tests.test_hand_tracker (unittest.loader._FailedTest.tests.test_hand_trac
 ----------------------------------------------------------------------
 ImportError: Failed to import test module: tests.test_hand_tracker
 Traceback (most recent call last):
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 396, in _find_test_path
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 396, in _find_test_path
     module = self._get_module_from_name(name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 339, in _get_module_from_name
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 339, in _get_module_from_name
     __import__(name)
   File "D:\Repositories\badsworm-workspace\projects\tenmark\tracker\tests\test_hand_tracker.py", line 9, in <module>
     from tenmark_tracker.hand_tracker import HandTracker
@@ -190,10 +190,10 @@ ERROR: tests.test_model_file (unittest.loader._FailedTest.tests.test_model_file)
 ----------------------------------------------------------------------
 ImportError: Failed to import test module: tests.test_model_file
 Traceback (most recent call last):
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 396, in _find_test_path
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 396, in _find_test_path
     module = self._get_module_from_name(name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 339, in _get_module_from_name
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 339, in _get_module_from_name
     __import__(name)
   File "D:\Repositories\badsworm-workspace\projects\tenmark\tracker\tests\test_model_file.py", line 8, in <module>
     from tenmark_tracker import model_file
@@ -205,10 +205,10 @@ ERROR: tests.test_timing (unittest.loader._FailedTest.tests.test_timing)
 ----------------------------------------------------------------------
 ImportError: Failed to import test module: tests.test_timing
 Traceback (most recent call last):
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 396, in _find_test_path
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 396, in _find_test_path
     module = self._get_module_from_name(name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 339, in _get_module_from_name
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 339, in _get_module_from_name
     __import__(name)
   File "D:\Repositories\badsworm-workspace\projects\tenmark\tracker\tests\test_timing.py", line 5, in <module>
     from tenmark_tracker.timing import summarize_intervals
@@ -579,10 +579,10 @@ ERROR: tests.test_check_env (unittest.loader._FailedTest.tests.test_check_env)
 ----------------------------------------------------------------------
 ImportError: Failed to import test module: tests.test_check_env
 Traceback (most recent call last):
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 396, in _find_test_path
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 396, in _find_test_path
     module = self._get_module_from_name(name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 339, in _get_module_from_name
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 339, in _get_module_from_name
     __import__(name)
   File "D:\Repositories\badsworm-workspace\projects\tenmark\tracker\tests\test_check_env.py", line 7, in <module>
     import check_env
@@ -598,10 +598,10 @@ ERROR: tests.test_hand_tracker (unittest.loader._FailedTest.tests.test_hand_trac
 ----------------------------------------------------------------------
 ImportError: Failed to import test module: tests.test_hand_tracker
 Traceback (most recent call last):
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 396, in _find_test_path
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 396, in _find_test_path
     module = self._get_module_from_name(name)
              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "C:\Users\Utente\AppData\Local\Programs\Python\Python312\Lib\unittest\loader.py", line 339, in _get_module_from_name
+  File "<python-3.12-dir>\Lib\unittest\loader.py", line 339, in _get_module_from_name
     __import__(name)
   File "D:\Repositories\badsworm-workspace\projects\tenmark\tracker\tests\test_hand_tracker.py", line 9, in <module>
     from tenmark_tracker.hand_tracker import HandTracker
