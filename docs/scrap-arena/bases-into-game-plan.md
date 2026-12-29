@@ -35,7 +35,7 @@ Each task, or each run of tasks by one person, is a studio issue.
   and generated data in `game/data/`.
 - **ilan-gameplay-programmer**, Tasks 4 and 5, the game side. Task 4 is the
   small hook-up. Task 5, M04's walking, is more than a hook-up; D2 says why it
-  is its own task, and what the owner can choose instead.
+  is its own task, as the owner chose.
 - **The owner**, Task 6, and the look reviews at the end of Tasks 2 and 3.
 
 **Spec:**
@@ -103,10 +103,13 @@ the look reviews or the play test.
   handling glide. It is more than a small hook-up, so it is kept apart from
   Task 4. The gait is authored in Blender by the artist (Task 3), so the game
   only plays it back. The spec allows this choice ("procedural foot placement
-  or authored clips"). **The owner's choice:** run Task 5 with ilan as
-  planned, or let M04 come in with Task 4 gliding on still legs and walk
-  later. The second way breaks goal 5 until Task 5 runs, and the play test
-  would judge a machine that slides.
+  or authored clips"). **The owner's choice, 2026-12-29** (in chat with the
+  producer): Task 5 stays its own task, with ilan, and M04 comes into the
+  game walking, not gliding. M04 glides only between Task 4 and Task 5, on
+  the branch, and the play test judges it walking. **Rejected:** letting M04
+  come in with Task 4 gliding on still legs and walk later, because that
+  breaks goal 5 until Task 5 runs, and the play test would judge a machine
+  that slides.
 - **D3. Each base carries the vehicle's turret and gun on cells.** The types
   are `vehicle_turret` and `vehicle_gun`, unchanged. The turret goes on the
   cells above the base's highest top port:
@@ -771,8 +774,8 @@ func _check_only_a_gait_makes_legs_move() -> void
 
 ### Task 6: The owner's play test
 
-- [ ] **Step 1: Play.** The build is the commit of Task 5 (or of Task 4, if
-  the owner chose to defer walking, D2). The owner plays a run in the
+- [ ] **Step 1: Play.** The build is the commit of Task 5, with M04
+  walking (D2). The owner plays a run in the
   district with each base, at gameplay speed. Ask, in the owner's words in
   the evidence:
   - does each base feel like what it is: R03 light and fast, R07 heavy with a
