@@ -48,26 +48,36 @@ const JAMMING_FALLS: Array[Dictionary] = [
 	{"Bay1GroundWallBack0": Vector3.BACK, "Bay1GroundWallBack1": Vector3.FORWARD, "Bay1GroundWallRight0": Vector3.RIGHT},
 ]
 
+## Two collapses of the workshop come to rest the same way when each body
+## rests within this many metres of where it did the other time, and leans
+## within this many radians of how it leant.
+const SAME_WAY := 0.3
+const SAME_LEAN := PI / 18.0
+
 var _failures := 0
 var _world: Node3D
 
 
 ## Breaks a building's whole ground floor from inside a physics frame, in one
 ## batch, as the collapse bench does (DevRunOptions._track_collapse), each piece pushed as
-## pushes gives by its name, or not at all. Records the physics frame of the
-## break, the names of the pieces that fell, sorted, and whether any falling
-## body was a fragment.
+## pushes gives by its name, or not at all; or, with cut set, cuts each ground
+## piece through along its bottom row of cubes instead, in the same batch.
+## Records the physics frame of the break, the names of the pieces that fell,
+## sorted, the bodies that fell, and whether any falling body was a fragment.
 class GroundBreaker extends Node:
 	var building: Building
 	var pushes := {}
+	var cut := false
 	var fell: Array[String] = []
+	var bodies: Array[FallingPiece] = []
 	var fragments := 0
 	var broke_at := -1
 
 	func _ready() -> void:
-		building.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void:
-			for body in bodies:
+		building.pieces_fell.connect(func(fallen: Array[FallingPiece]) -> void:
+			for body in fallen:
 				fell.append(String(body.name))
+				bodies.append(body)
 				if body.is_fragment:
 					fragments += 1
 			fell.sort())
@@ -78,7 +88,12 @@ class GroundBreaker extends Node:
 		broke_at = Engine.get_physics_frames()
 		Building.batch(func() -> void:
 			for piece in building.ground_pieces():
-				building.break_piece(piece, pushes.get(String(piece.name), Vector3.ZERO)))
+				if not cut:
+					building.break_piece(piece, pushes.get(String(piece.name), Vector3.ZERO))
+					continue
+				for cell in piece.cubes.standing_cells():
+					if cell.y == 0:
+						piece.damage_cell(cell, INF))
 
 
 func _initialize() -> void:
@@ -455,30 +470,36 @@ func _check_the_catwalk_falls_on_an_enemy() -> void:
 	await _physics_frames(2)
 
 
-## A wall between a pillar and another wall, under a roof, broken by a shot
-## from the yard. Until a piece cut through splits (cube structures 1b, task
-## 2), a broken wall goes as its cubes, which fly off (task 1; its fragments
-## from above its middle came down below it before): it leaves the building
-## and no falling body is made of it. "No falling body" is the interim rule of
-## task 1 only: task 2, which splits a cut piece, restores the fall check (a
-## wall cut through along its bottom row in its frame falls and settles below
-## where it stood).
+## A wall between a pillar and another wall, under a roof, cut through along
+## its bottom row: each of its bottom cubes destroyed in one batch
+## (BuildingPiece.damage_cell, unbounded damage, the cube pushed away from the
+## yard). What is left of it no longer stands on the ground: it alone falls,
+## out of its frame and whole, as one body and no fragment, and settles below
+## where it stood, before MAX_FALL_SECONDS; the rest of the annex stands and
+## nothing is left falling (cube structures 1b, task 2; before task 1 it was
+## broken into its fragments, and those from above its middle came down below
+## it; in task 1 it went as its cubes).
 func _check_a_framed_wall_falls_out() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var annex := arena.get_node("Annex") as Building
 	var wall := annex.find_piece("WallFront1")
-	var thrown := [0]
-	arena.child_entered_tree.connect(func(node: Node) -> void:
-		if node is CubeFragment:
-			thrown[0] += 1)
+	var stood := wall.global_position
+	var bottom := wall.cubes.standing_cells().filter(func(cell: Vector3i) -> bool: return cell.y == 0)
+	var fell: Array[FallingPiece] = []
+	annex.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void: fell.append_array(bodies))
 	var standing := annex.get_pieces().size()
-	annex.break_piece(wall, Vector3(0.0, 0.0, 6.0))
-	var falling := [annex.get_falling().size()]
-	annex.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void: falling[0] += bodies.size())
-	await _wait_for_rest([annex])
-	_expect(thrown[0] > 0 and falling[0] == 0 and annex.get_pieces().size() == standing - 1 and annex.get_falling().is_empty(),
-		"the annex's front window wall, framed by a pillar, a wall and the roof, broken by a shot from the yard, goes as %d cube fragments, no falling body (%d), and the rest of the annex stands (%d of %d)" % [
-			thrown[0], falling[0], annex.get_pieces().size(), standing])
+	Building.batch(func() -> void:
+		for cell: Vector3i in bottom:
+			wall.damage_cell(cell, INF, Vector3(0.0, 0.0, -6.0)))
+	var bodies := fell.filter(func(body: FallingPiece) -> bool: return String(body.name) == "WallFront1")
+	var body: FallingPiece = bodies.front() if not bodies.is_empty() else null
+	var seconds := await _wait_for_rest([annex])
+	var drop := stood.y - body.global_position.y if body else 0.0
+	_expect(body != null and fell.size() == 1 and not body.is_fragment and body.is_settled
+		and body._age < FallingPiece.MAX_FALL_SECONDS - 0.001 and drop >= PieceType.CELL - 0.05
+		and annex.get_pieces().size() == standing - 1 and annex.get_falling().is_empty(),
+		"the annex's front window wall, framed by a pillar, a wall and the roof, its %d bottom cubes destroyed in one batch, alone falls out of its frame whole (bodies falling: %d, it the only one, not a fragment) and settles %.2f m below where it stood, %.2f s later; the rest of the annex stands (%d of its %d pieces) and nothing is left falling (%d)" % [
+			bottom.size(), fell.size(), drop, seconds, annex.get_pieces().size(), standing, annex.get_falling().size()])
 	arena.free()
 	await _physics_frames(2)
 
@@ -567,8 +588,12 @@ func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 ## pillar's fragment in debris were: every piece comes to rest before
 ## MAX_FALL_SECONDS would freeze it. Since cube structures 1b, task 1, the
 ## broken pieces go as their cubes, so no fragment falls to jam (before, the
-## pillar's fragment jammed in the fragments of the walls).
+## pillar's fragment jammed in the fragments of the walls), and the pushes
+## reach only the cubes thrown: the same pieces fall in both collapses (from
+## task 2; task 1's _check_the_workshop_falls_the_same_way_every_time checked
+## that unpushed).
 func _check_a_jammed_fragment_comes_to_rest() -> void:
+	var fallen: Array = []
 	for falls: Dictionary in JAMMING_FALLS:
 		var arena := await _arena(DISTRICT_SCENE)
 		await _physics_frames(DevRunOptions.WARMUP_FRAMES - 10)
@@ -587,44 +612,94 @@ func _check_a_jammed_fragment_comes_to_rest() -> void:
 			and not breaker.fell.is_empty() and breaker.fragments == 0 and slowest["age"] < FallingPiece.MAX_FALL_SECONDS - 0.001,
 			"the workshop's ground floor broken in the bench's order, pushed %s: its %d pieces that fall, none a fragment (%d), all at rest %.2f s later, before the %.0f s cap (the slowest, %s, at %.2f s)" % [
 				", ".join(ways), breaker.fell.size(), breaker.fragments, seconds, FallingPiece.MAX_FALL_SECONDS, slowest["name"], slowest["age"]])
+		fallen.append(breaker.fell)
 		arena.free()
 		await _physics_frames(2)
+	_expect(fallen.size() == 2 and not (fallen[0] as Array).is_empty() and fallen[0] == fallen[1],
+		"broken in the bench's order, whichever way the walls' cubes are pushed, the same %d pieces fall in both collapses (%s; second %d)" % [
+			(fallen[0] as Array).size(), ", ".join(PackedStringArray((fallen[0] as Array).slice(0, 4))), (fallen[1] as Array).size()])
 
 
-## Unpushed, the workshop's ground floor falls the same way every time: in
-## two collapses, each in a new district and broken in the collapse bench's
-## order, every ground piece goes as its cubes, the same pieces fall, none a
-## fragment, and every one comes to rest before MAX_FALL_SECONDS. Before cube
-## structures 1b, task 1, each wall with room on both sides fell over away
-## from the workshop's middle; a broken kit piece no longer falls over. (Two
-## collapses in one process are not frame for frame the same: the physics
-## engine's state carries over from the first district to the next.)
+## Unpushed, the workshop falls the same way every time: in two collapses,
+## each in a new district, its ground floor cut through along its bottom row
+## of cubes in one batch from a physics frame, as the collapse bench breaks
+## it, every piece of the workshop falls whole, the same pieces in both, none
+## a fragment, each ground piece dropped by the cut; each body comes to rest
+## the same way in both, within SAME_WAY metres of where the other did and
+## SAME_LEAN of its lean, and both before MAX_FALL_SECONDS. (Two collapses in
+## one process are not frame for frame the same: the physics engine's state
+## carries over from the first district to the next.) Before cube structures
+## 1b, task 1, the ground floor broke into fragments and each wall with room
+## on both sides fell over away from the workshop's middle (Building._fall_way,
+## a rule of fragments); in task 1 the broken ground floor went as its cubes,
+## and the check compared the pieces that fell above it. A part split off a
+## piece by the cut has its transform recorded when it is made (piece_split),
+## and every body that falls must have one, so none is compared with itself.
 func _check_the_workshop_falls_the_same_way_every_time() -> void:
 	var runs: Array[Dictionary] = []
 	for run in 2:
 		var arena := await _arena(DISTRICT_SCENE)
 		var workshop := arena.get_node("Workshop") as Building
+		var stood := {}
 		var ground: Array[String] = []
+		for piece in workshop.get_pieces():
+			stood[String(piece.name)] = piece.global_transform
 		for piece in workshop.ground_pieces():
 			ground.append(String(piece.name))
+		var made := [0]
+		workshop.piece_split.connect(func(_piece: BuildingPiece, parts: Array) -> void:
+			made[0] += parts.size()
+			for part: BuildingPiece in parts:
+				stood[String(part.name)] = part.global_transform)
+		var total := workshop.get_pieces().size()
 		var slowest := {"age": 0.0}
 		workshop.piece_settled.connect(func(body: FallingPiece) -> void: slowest["age"] = maxf(slowest["age"], body._age))
-		var breaker := await _break_ground_floor(arena, workshop, {})
+		var breaker := GroundBreaker.new()
+		breaker.building = workshop
+		breaker.cut = true
+		arena.add_child(breaker)
+		await _physics_frames(2)
 		var seconds := await _wait_for_rest([workshop])
-		var fell_broken := breaker.fell.filter(func(piece_name: String) -> bool: return ground.has(piece_name))
-		runs.append({"fell": breaker.fell, "fragments": breaker.fragments, "fell_broken": fell_broken.size(),
-			"seconds": seconds, "slowest": slowest["age"],
+		var ways := {}
+		var dropped := 0
+		var unrecorded: Array[String] = []
+		for body in breaker.bodies:
+			if not stood.has(String(body.name)):
+				unrecorded.append(String(body.name))
+				continue
+			var was: Transform3D = stood[String(body.name)]
+			ways[String(body.name)] = [body.global_position - was.origin, body.global_basis.y]
+			if ground.has(String(body.name)) and was.origin.y - body.global_position.y >= PieceType.CELL - 0.05:
+				dropped += 1
+		runs.append({"fell": breaker.fell, "total": total, "fragments": breaker.fragments, "ways": ways, "ground": ground.size(),
+			"dropped": dropped, "seconds": seconds, "slowest": slowest["age"], "unrecorded": unrecorded, "parts": made[0],
 			"rested": workshop.get_pieces().is_empty() and workshop.get_falling().is_empty()})
 		arena.free()
 		await _physics_frames(2)
 	var first: Dictionary = runs[0]
+	var farthest := 0.0
+	var leaning := 0.0
+	for piece_name: String in first["ways"]:
+		var other: Array = (runs[1]["ways"] as Dictionary).get(piece_name, [Vector3.INF, Vector3.UP])
+		farthest = maxf(farthest, ((first["ways"][piece_name][0] as Vector3) - (other[0] as Vector3)).length())
+		leaning = maxf(leaning, (first["ways"][piece_name][1] as Vector3).angle_to(other[1]))
 	_expect(runs.all(func(run: Dictionary) -> bool:
-			return run["fell"] == first["fell"] and run["fragments"] == 0 and run["fell_broken"] == 0)
+			return (run["fell"] == first["fell"] and (run["fell"] as Array).size() == run["total"] and run["fragments"] == 0
+				and run["dropped"] == run["ground"]))
 		and not (first["fell"] as Array).is_empty(),
-		"unpushed, the workshop's ground floor goes as its cubes and the same %d pieces fall in two collapses, none of them broken nor a fragment (%s; second %d)" % [
-			(first["fell"] as Array).size(), ", ".join(PackedStringArray((first["fell"] as Array).slice(0, 4))), (runs[1]["fell"] as Array).size()])
+		"unpushed, the workshop's ground floor cut through along its bottom row brings the whole workshop down, the same %d of %d pieces in two collapses, none a fragment, each of its %d ground pieces dropped by the cut (%d and %d; %s; second %d)" % [
+			(first["fell"] as Array).size(), first["total"], first["ground"], first["dropped"], runs[1]["dropped"],
+			", ".join(PackedStringArray((first["fell"] as Array).slice(0, 4))), (runs[1]["fell"] as Array).size()])
+	_expect(runs.all(func(run: Dictionary) -> bool: return (run["unrecorded"] as Array).is_empty()),
+		"every body that falls in both collapses has the transform it stood at, a part's recorded when it was split off (parts made %d and %d; bodies without one: %s; second %s)" % [
+			first["parts"], runs[1]["parts"],
+			", ".join(PackedStringArray(first["unrecorded"])) if not (first["unrecorded"] as Array).is_empty() else "none",
+			", ".join(PackedStringArray(runs[1]["unrecorded"])) if not (runs[1]["unrecorded"] as Array).is_empty() else "none"])
+	_expect(farthest <= SAME_WAY and leaning <= SAME_LEAN,
+		"each piece comes to rest the same way in both: at most %.2f m from where it came to rest the first time (%.2f allowed), and its lean at most %.1f degrees from it (%.0f allowed)" % [
+			farthest, SAME_WAY, rad_to_deg(leaning), rad_to_deg(SAME_LEAN)])
 	_expect(runs.all(func(run: Dictionary) -> bool: return run["rested"] and run["slowest"] < FallingPiece.MAX_FALL_SECONDS - 0.001),
-		"both collapses come to rest before the %.0f s cap: %.2f s and %.2f s after the break (slowest body %.2f s and %.2f s)" % [
+		"both collapses come to rest before the %.0f s cap: %.2f s and %.2f s after the cut (slowest body %.2f s and %.2f s)" % [
 			FallingPiece.MAX_FALL_SECONDS, first["seconds"], runs[1]["seconds"], first["slowest"], runs[1]["slowest"]])
 
 
@@ -641,14 +716,6 @@ func _break_ground_floor(arena: Arena, building: Building, falls: Dictionary) ->
 		await physics_frame
 		ticks += 1
 	return breaker
-
-
-## The box round pieces.
-static func _box_of(pieces: Array[BuildingPiece]) -> AABB:
-	var box := AABB()
-	for i in pieces.size():
-		box = pieces[i].box() if i == 0 else box.merge(pieces[i].box())
-	return box
 
 
 ## The M1 house keeps its graybox pieces, which break into rubble as before.

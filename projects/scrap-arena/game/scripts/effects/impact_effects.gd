@@ -200,11 +200,13 @@ func burst(kind: StringName, at: Vector3, normal: Vector3, burst_scale := 1.0) -
 	_burst(kind, at, normal, burst_scale, _colour_for(kind, DUST))
 
 
-## A piece broke: a dust cloud where it stood, in its colour, and shards from
-## each pane of glass it had. Its fragments, now falling, report their strikes
-## (see on_struck). For Building.piece_broken.
+## A piece broke: a dust cloud where it stood, as big as the piece as it was
+## made (BuildingPiece.built_box: its cubes are gone by now, so its box() is
+## empty), in its colour, and shards from each pane of glass it had. Its
+## fragments, now falling, report their strikes (see on_struck). For
+## Building.piece_broken.
 func on_piece_broken(piece: BuildingPiece) -> void:
-	var box := piece.box()
+	var box := piece.built_box()
 	var colour := _colour_of(piece.type.material) if piece.type.material else piece.type.color
 	_burst(&"dust_cloud", box.get_center(), Vector3.UP, _cloud_scale(box.size), _colour_for(&"dust_cloud", colour))
 	if piece.view:

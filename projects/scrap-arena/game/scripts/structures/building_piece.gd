@@ -10,6 +10,9 @@ extends StaticBody3D
 ## its type's model or box: shots wear it down and darken it, or crack it
 ## where it is drawn with its type's surface material, and at zero it breaks
 ## into rubble. Either way its building then works out what no longer stands.
+## A piece whose cubes come apart splits into parts (Building.piece_split):
+## each a piece of the same type, in the same place, holding only its own
+## cubes (setup_part).
 
 ## Colour a piece fades towards as it loses health.
 const WORN := Color(0.16, 0.14, 0.12)
@@ -35,6 +38,9 @@ var yaw_quarters := 0
 var health := 0.0
 var max_health := 0.0
 var piece_id := -1
+## The piece_id of the piece as built, shared by every part it splits into
+## (B3): its own piece_id for a piece as built.
+var origin_id := -1
 var building: Building
 ## Where the piece stood: its global transform once its building placed it.
 ## Its wear is drawn in this frame (see pin_wear), so a falling piece keeps
@@ -53,6 +59,9 @@ var cubes: PieceView
 ## Its own graybox material, darkened as it loses health; null when it is
 ## drawn with its type's shared surface material.
 var _material: StandardMaterial3D
+## A part's box as it was made, in the piece's own frame: the box of the
+## cells it was split off with (see built_box); empty for a piece as built.
+var _made_box := AABB()
 
 
 ## Sets the piece up as a piece of a type, piece_size being the size of its
@@ -87,6 +96,22 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 	add_child(Graybox.box_collider(narrow))
 
 
+## Sets the piece up as a part of a piece whose cubes came apart: of its
+## type, size and turn, holding the piece's cubes at cells, which the piece
+## stops holding (PieceView.split_off). Its building places it where the
+## piece stands and gives it the piece's rest frame.
+func setup_part(piece: BuildingPiece, cells: Array[Vector3i]) -> void:
+	type = piece.type
+	yaw_quarters = piece.yaw_quarters
+	size = piece.size
+	basis = piece.basis
+	collision_layer = Layers.WORLD
+	collision_mask = 0
+	cubes = piece.cubes.split_off(cells, self)
+	view = cubes.mesh
+	_made_box = PieceView.Shared.cells_box(cells, type.size)
+
+
 ## What is wrong with a piece's size for its type, or "" when nothing is: a
 ## type with a cube model is drawn and hit from cubes cut from its box, so its
 ## pieces must be the type's size, before any turn.
@@ -117,14 +142,47 @@ func volume() -> float:
 	return size.x * size.y * size.z
 
 
+## Its mass: its type's density times its box's volume, as built. A piece
+## with cubes weighs that share of it its standing cubes are of its cubes as
+## built (D6), so a part weighs its share of the piece.
 func mass() -> float:
-	return type.density * volume()
+	var built := type.density * volume()
+	if cubes == null:
+		return built
+	return built * cubes.standing_count() / maxf(type.cube_pieces().size(), 1.0)
 
 
 ## Its box in the world; buildings are not turned, and a turned piece's box
-## is its model's box turned.
+## is its model's box turned. A piece with cubes has the box of its standing
+## cubes' cells: its type's box while it is whole, where its cubes fill it
+## (the light pole's stop 0.5 m short of its top, cubes-stage-1.md, "Known
+## difference").
 func box() -> AABB:
-	return AABB(global_position - size * 0.5, size)
+	if cubes == null:
+		return AABB(global_position - size * 0.5, size)
+	return _placed(cubes.cell_bounds())
+
+
+## Its box as it was made, in the world, whatever cubes it has lost since: a
+## piece's as built, its model's box where it stands (as box() was before its
+## cubes counted, cube structures 1b, task 2); a part's, the box of the cubes
+## it was split off with. What a broken piece throws is as big as this
+## (ImpactEffects.on_piece_broken), as its cubes are gone by then.
+func built_box() -> AABB:
+	if _made_box.size == Vector3.ZERO:
+		return AABB(global_position - size * 0.5, size)
+	return _placed(_made_box)
+
+
+## A box in the piece's own frame placed where the piece stands, turned by its
+## quarter turns, with exact entries, so a whole piece's box is the same to the
+## last bit as its type's box placed where it stands.
+func _placed(local: AABB) -> AABB:
+	var turn := Basis(Vector3.UP, yaw_quarters * PI * 0.5)
+	turn = Basis(turn.x.round(), turn.y.round(), turn.z.round())
+	var a := turn * local.position
+	var b := turn * local.end
+	return AABB(global_position + a.min(b), (b - a).abs())
 
 
 ## Its type's colour, darkened by the health it has lost.

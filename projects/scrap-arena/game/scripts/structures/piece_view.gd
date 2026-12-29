@@ -13,6 +13,11 @@ extends RefCounted
 ## own, drawn from the shared arrays without the cubes that are gone. Health
 ## is kept only for the cubes that lost some, so the memory grows with the
 ## damage, not with the city.
+##
+## The standing cubes form face-connected groups (groups). When a piece
+## comes apart, each group but one is handed to a view of its own, for a part
+## of the piece (split_off): the part's view hides every cube but its own, and
+## draws from the same shared arrays.
 
 ## The arrays that merge the cubes' surfaces of a material (the ones a vertex
 ## has, apart from its position).
@@ -21,6 +26,8 @@ const _PER_VERTEX := [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, M
 ## What the pieces of a type share, by type: a painted copy of a type is a type
 ## of its own, so is made on its own.
 static var _shared_by_type := {}
+## The cells next to a cell across each of its six faces.
+const _FACES: Array[Vector3i] = [Vector3i.LEFT, Vector3i.RIGHT, Vector3i.DOWN, Vector3i.UP, Vector3i.FORWARD, Vector3i.BACK]
 
 ## The mesh with every cube, one surface for each material. A piece draws it
 ## until it hides a cube.
@@ -42,25 +49,37 @@ var _shared: Shared
 var _hidden := {}
 ## The health of each standing cube that has lost some, by cell.
 var _health := {}
-## The health lost so far, over every cube.
+## The health lost so far, over every cube it holds or has lost.
 var _lost := 0.0
+## The health as built of every cube it holds or has lost: -1 for all the
+## type's cubes (PieceType.built_health), else what split_off left it.
+var _built := -1.0
 ## Whether a cube has gone since the mesh was last drawn.
 var _stale := false
 ## The surface lookup of the mesh as drawn now, made when first asked for
 ## (surface_lookup); empty until then.
 var _lookup := []
+## The groups of the standing cubes (groups), and how many cubes were hidden
+## when they were found: they hold until another cube goes.
+var _groups: Array[Array] = []
+var _grouped_hidden := -1
+## The box of the standing cubes' cells (cell_bounds), and whether it holds.
+var _cell_box := AABB()
+var _cell_box_valid := false
 
 
 ## Builds the mesh and colliders of a piece of a type as children of a node,
 ## usually the piece, with every cube standing. A type without a cube model
-## has no cubes, so nothing is drawn nor hit.
-func _init(piece_type: PieceType, parent: Node3D) -> void:
+## has no cubes, so nothing is drawn nor hit. A view made for a part
+## (split_off) has no colliders until its first rebuild_colliders.
+func _init(piece_type: PieceType, parent: Node3D, whole := true) -> void:
 	_type = piece_type
 	_shared = _shared_of(piece_type)
 	mesh = MeshInstance3D.new()
 	mesh.mesh = _shared.mesh
 	parent.add_child(mesh)
-	_place_colliders(_shared.boxes, parent)
+	if whole:
+		_place_colliders(_shared.boxes, parent)
 
 
 ## Whether the cube at a cell is drawn and hit.
@@ -102,6 +121,7 @@ func damage(cell: Vector3i, amount: float) -> float:
 		_health.erase(cell)
 		_hidden[cell] = true
 		_stale = true
+		_cell_box_valid = false
 	else:
 		_health[cell] = left - used
 	return used
@@ -109,9 +129,81 @@ func damage(cell: Vector3i, amount: float) -> float:
 
 ## The health the cubes have left over their health as built (see
 ## PieceType.built_health): 1 for an untouched piece, 0 with every cube gone.
+## A part counts the cubes it was split off with (split_off), and the piece
+## it came from those it kept.
 func health_share() -> float:
-	var built := _type.built_health()
+	var built := _type.built_health() if _built < 0.0 else _built
 	return clampf((built - _lost) / built, 0.0, 1.0) if built > 0.0 else 0.0
+
+
+## The face-connected groups of the standing cubes, two cubes joined where
+## they share a face (six neighbours; an edge or a corner does not join them):
+## each group's cells in cube_cells order, and the groups in the order of
+## their first cells. Found again only once another cube has gone.
+func groups() -> Array[Array]:
+	if _grouped_hidden == _hidden.size():
+		return _groups
+	var standing := standing_cells()
+	var label := {}
+	for cell in standing:
+		label[cell] = -1
+	var count := 0
+	for cell in standing:
+		if label[cell] >= 0:
+			continue
+		label[cell] = count
+		var queue: Array[Vector3i] = [cell]
+		while not queue.is_empty():
+			var at: Vector3i = queue.pop_back()
+			for face in _FACES:
+				var next := at + face
+				if label.get(next, 0) == -1:
+					label[next] = count
+					queue.append(next)
+		count += 1
+	_groups = []
+	for i in count:
+		var group: Array[Vector3i] = []
+		_groups.append(group)
+	for cell in standing:
+		(_groups[label[cell]] as Array[Vector3i]).append(cell)
+	_grouped_hidden = _hidden.size()
+	return _groups
+
+
+## A view of its own for some of the standing cubes, a part's, under parent:
+## it holds the cubes at cells with the health each has left, and this view
+## stops holding them, which neither counts as health lost. Both share the
+## type's arrays (no type is read back from the GPU again), and neither is
+## drawn again until refresh: the new one draws every cube until then, and
+## has no colliders until rebuild_colliders.
+func split_off(cells: Array[Vector3i], parent: Node3D) -> PieceView:
+	var part := PieceView.new(_type, parent, false)
+	if _built < 0.0:
+		_built = _type.built_health()
+	var given := {}
+	for cell in cells:
+		if is_standing(cell):
+			given[cell] = true
+	part._built = 0.0
+	for cell: Vector3i in given:
+		var built := _type.cube_max_health(cell)
+		var lost := built - health(cell)
+		if _health.has(cell):
+			part._health[cell] = _health[cell]
+			_health.erase(cell)
+		part._built += built
+		part._lost += lost
+		_built -= built
+		_lost -= lost
+		_hidden[cell] = true
+	for cell in _type.cube_cells():
+		if not given.has(cell):
+			part._hidden[cell] = true
+	_stale = true
+	part._stale = true
+	_cell_box_valid = false
+	return part
 
 
 ## Stops drawing the cube at a cell, and counts it as gone (hide_cells).
@@ -129,6 +221,7 @@ func hide_cells(cells: Array[Vector3i]) -> void:
 			_health.erase(cell)
 			_hidden[cell] = true
 			_stale = true
+			_cell_box_valid = false
 	refresh()
 
 
@@ -161,6 +254,18 @@ func standing_bounds() -> AABB:
 		box = cube if first else box.merge(cube)
 		first = false
 	return box
+
+
+## The box round the standing cubes' cells, in the piece's model space: for
+## an untouched piece, its type's box where its cubes fill it; an empty box
+## with none standing.
+func cell_bounds() -> AABB:
+	if _hidden.is_empty():
+		return _shared.cell_box
+	if not _cell_box_valid:
+		_cell_box = Shared.cells_box(standing_cells(), _type.size)
+		_cell_box_valid = true
+	return _cell_box
 
 
 ## What ImpactEffects casts a shot against to find the surface it hit, for the
@@ -253,6 +358,8 @@ class Shared:
 	var surfaces: Array[Surface] = []
 	## The box of each cube's mesh, placed at its cell, by cell.
 	var cube_boxes := {}
+	## The box round every cube's cell (see PieceView.cell_bounds).
+	var cell_box := AABB()
 	## The surface lookup of the mesh with every cube (see
 	## PieceView.surface_lookup), made when first asked for.
 	var _lookup := []
@@ -277,6 +384,20 @@ class Shared:
 		draw_into(mesh, {})
 		mesh.set_meta(&"surface_lookup_source", lookup)
 		boxes = PieceView._collider_boxes(type.cube_cells(), type.size)
+		cell_box = cells_box(type.cube_cells(), type.size)
+
+
+	## The box round cells of a piece of a size, in its model space, on the
+	## grid of its cells; an empty box for no cells.
+	static func cells_box(cells: Array[Vector3i], piece_size: Vector3) -> AABB:
+		if cells.is_empty():
+			return AABB()
+		var low := cells[0]
+		var high := cells[0]
+		for cell in cells:
+			low = low.min(cell)
+			high = high.max(cell)
+		return AABB(-piece_size / 2.0 + Vector3(low) * PieceType.CELL, Vector3(high - low + Vector3i.ONE) * PieceType.CELL)
 
 
 	## The surface lookup of the mesh with every cube, made once.

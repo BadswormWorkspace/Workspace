@@ -155,13 +155,16 @@ func _check_wear_stays_with_the_pieces() -> void:
 		if node is CubeFragment:
 			thrown.append(node)
 	arena.child_entered_tree.connect(on_spawn)
+	# Where the pillar stood: its box is its standing cubes' (cube structures
+	# 1b, task 2), so it is read before they go.
+	var stood := pillar.box()
 	workshop.break_piece(pillar)
 	arena.child_entered_tree.disconnect(on_spawn)
 	var stray := PackedStringArray()
 	# The pillar's cube fragments, just thrown, where its cubes stood.
 	for fragment in thrown:
 		var frame: Variant = _pinned_frame(fragment.view)
-		if not _same_frame(frame, fragment.global_transform) or not pillar.box().grow(0.001).has_point(fragment.global_position):
+		if not _same_frame(frame, fragment.global_transform) or not stood.grow(0.001).has_point(fragment.global_position):
 			stray.append(str(frame))
 	_expect(thrown.size() == pillar.type.cube_cells().size() and workshop.get_falling().is_empty() and stray.is_empty(),
 		"each cube of a broken pillar flies off pinned to where it was in the pillar, and nothing falls (%d of %d cubes, wrong: %s)" % [
