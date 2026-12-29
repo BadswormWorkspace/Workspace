@@ -3,10 +3,12 @@ extends SceneTree
 ## Cube structures 1a, task 3: the district's pieces drawn and collided from
 ## their cubes. Every piece whose type has a cube model draws its PieceView's
 ## mesh and collides as its boxes, which together are the piece's box narrowed
-## by the joint, turned pieces included. A piece knocked over takes its cubes
-## with it, a hidden cube stays hidden, and its boxes are rebuilt on the
-## falling body. The M1 arena's house, which has no cube model, is drawn and
-## collided as before. Run headless from the game folder:
+## by the joint, turned pieces included, and each of which is the box of the
+## cubes it covers, one by one. A piece knocked over takes its cubes with it,
+## a hidden cube stays hidden, and its boxes are rebuilt on the falling body.
+## The M1 arena's house, which has no cube model, is drawn and collided as
+## before, each piece as one box of the size its place in the house gives it.
+## Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_cubes_district.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -58,6 +60,8 @@ func _check_the_district_is_drawn_from_cubes() -> void:
 	var off := PackedStringArray()
 	var turned := PackedStringArray()
 	var short := PackedStringArray()
+	var boxes_off := PackedStringArray()
+	var boxes := 0
 	for building: Building in buildings:
 		for piece in building.get_pieces():
 			if piece.type.cube_pieces().is_empty():
@@ -82,6 +86,10 @@ func _check_the_district_is_drawn_from_cubes() -> void:
 				off.append("%s (%s, wanted %s%s)" % [label, union, narrow, volume])
 			elif piece.yaw_quarters % 2 == 1:
 				turned.append(label)
+			boxes += piece.cubes.colliders.size()
+			var one_by_one := _boxes_problem(piece)
+			if one_by_one != "":
+				boxes_off.append("%s: %s" % [label, one_by_one])
 	_expect(checked > 0 and without.is_empty(),
 		"every piece of the district whose type has a cube model has its cubes (%d pieces; without: %s)" % [checked, without])
 	_expect(miscounted.is_empty(), "each stands every cube of its type (miscounted: %s)" % [miscounted])
@@ -91,6 +99,9 @@ func _check_the_district_is_drawn_from_cubes() -> void:
 	_expect(not short.is_empty(),
 		"or, for %s, the box of its cubes narrowed so: %s (%s)" % [SHORT_OF_THEIR_BOX.keys(), SHORT_OF_THEIR_BOX.values(), short])
 	_expect(not turned.is_empty(), "turned a quarter too, as %s" % [turned])
+	_expect(boxes > 0 and boxes_off.is_empty(),
+		"each of their %d boxes, one by one, is the box of the cubes whose centres it holds, all of them cubes of the piece, narrowed by the joint only on the piece's outer x and z faces, and each cube is in one box (off: %s)" % [
+			boxes, ", ".join(boxes_off.slice(0, 5)) if not boxes_off.is_empty() else "none"])
 
 	var wall := DistrictLevel.CONTAINER
 	_expect(BuildingPiece.size_problem(wall, wall.size) == "" and BuildingPiece.size_problem(wall, wall.size + Vector3(1.0, 0.0, 0.0)) != "",
@@ -159,22 +170,96 @@ func _is_vector(view: GeometryInstance3D, parameter: StringName, wanted: Vector3
 
 
 ## Review Focus 5: a type without a cube model draws and collides as before.
+## Each collides as one box, the size its place in the house gives it
+## (_house_size) narrowed by the joint on x and z, in the world.
 func _check_the_m1_house_is_drawn_whole() -> void:
 	var arena := await _arena(M1_SCENE)
 	var pieces := arena.house.get_pieces()
 	var wrong := PackedStringArray()
+	var sizes := {}
 	for piece in pieces:
 		var shapes := piece.find_children("*", "CollisionShape3D", false, false)
-		var narrow := Vector3(piece.size.x - BuildingPiece.JOINT, piece.size.y, piece.size.z - BuildingPiece.JOINT)
+		var place := _house_size(String(piece.name))
+		var narrow := place - Vector3(BuildingPiece.JOINT, 0.0, BuildingPiece.JOINT)
 		var whole := shapes.size() == 1 and (shapes[0] as CollisionShape3D).shape is BoxShape3D \
-			and ((shapes[0] as CollisionShape3D).shape as BoxShape3D).size.is_equal_approx(narrow) \
 			and (shapes[0] as CollisionShape3D).position.is_zero_approx()
-		if piece.cubes != null or not _drawn_whole(piece) or not whole:
-			wrong.append(String(piece.name))
+		var world_size := Vector3.ZERO
+		if whole:
+			var shape := (shapes[0] as CollisionShape3D).shape as BoxShape3D
+			world_size = ((shapes[0] as CollisionShape3D).global_transform * AABB(-shape.size / 2.0, shape.size)).size
+			sizes["(%.2f, %.2f, %.2f)" % [world_size.x, world_size.y, world_size.z]] = true
+		if piece.cubes != null or not _drawn_whole(piece) or not whole or place == Vector3.ZERO or not world_size.is_equal_approx(narrow):
+			wrong.append("%s (%s, wanted %s)" % [piece.name, world_size, narrow])
 	_expect(not pieces.is_empty() and wrong.is_empty(),
-		"the M1 house's %d pieces have no cubes, each draws its model or its box as before, and collides as one box of its narrow size (wrong: %s)" % [pieces.size(), wrong])
+		"the M1 house's %d pieces have no cubes, each draws its model or its box as before, and collides as one box the size of its place in the house narrowed by the joint, in the world: %s (wrong: %s)" % [
+			pieces.size(), ", ".join(sizes.keys()), wrong])
 	arena.free()
 	await _physics_frames(2)
+
+
+## The size of a piece's place in the M1 house in the world, by its name, from
+## the house's layout (Building.build_house): outer pillars a pillar wide and
+## the halves on the line the bays share half as wide, a storey high; walls
+## between the pillars; floors and roofs over the bay to the shared line. Zero
+## for a name the house has no place for.
+static func _house_size(piece_name: String) -> Vector3:
+	var height := Building.GROUND_STOREY if piece_name.contains("Ground") else Building.UPPER_STOREY
+	var width := Building.PILLAR_WIDTH
+	if piece_name.contains("Pillar"):
+		var shared := piece_name.begins_with("Bay0") == piece_name.ends_with("Right")
+		return Vector3(width * 0.5 if shared else width, height, width)
+	if piece_name.contains("WallBack"):
+		return Vector3(Building.BAY - width, height, Building.WALL_THICKNESS)
+	if piece_name.contains("WallLeft") or piece_name.contains("WallRight"):
+		return Vector3(Building.WALL_THICKNESS, height, Building.BAY - width)
+	if piece_name.ends_with("Floor") or piece_name.ends_with("Roof"):
+		return Vector3(Building.BAY + width * 0.5, Building.SLAB, Building.BAY + width)
+	return Vector3.ZERO
+
+
+## What is wrong with a piece's colliders one by one, or "": each, in the
+## piece's space, must be the box of the cells whose centres it holds, every
+## one of them a cube of the piece, narrowed by half the joint on each face
+## that lies on the outside of the piece's box in x or z; and each cube's centre
+## must be in one box.
+static func _boxes_problem(piece: BuildingPiece) -> String:
+	var size := piece.type.size
+	var cubes := piece.type.cube_pieces()
+	var inset := BuildingPiece.JOINT / 2.0
+	var seen := {}
+	for collider in piece.cubes.colliders:
+		var box := _local_box(collider)
+		var held: Array[Vector3i] = []
+		var outer := AABB(-size / 2.0, size)
+		var low := PieceType.cell_at(box.position + Vector3.ONE * TOLERANCE, size)
+		var high := PieceType.cell_at(box.end - Vector3.ONE * TOLERANCE, size)
+		for x in range(low.x, high.x + 1):
+			for y in range(low.y, high.y + 1):
+				for z in range(low.z, high.z + 1):
+					var cell := Vector3i(x, y, z)
+					if not box.has_point(PieceType.cell_center(cell, size)):
+						continue
+					if not cubes.has(cell):
+						return "a box at %s holds the empty cell %s" % [box, cell]
+					if seen.has(cell):
+						return "the cube %s is in two boxes" % cell
+					seen[cell] = true
+					held.append(cell)
+		if held.is_empty():
+			return "a box at %s holds no cube" % box
+		var wanted := PieceView.Shared.cells_box(held, size)
+		var wanted_low := wanted.position
+		var wanted_high := wanted.end
+		for axis: int in [Vector3.AXIS_X, Vector3.AXIS_Z]:
+			if is_equal_approx(wanted_low[axis], outer.position[axis]):
+				wanted_low[axis] += inset
+			if is_equal_approx(wanted_high[axis], outer.end[axis]):
+				wanted_high[axis] -= inset
+		if not _same_box(box, AABB(wanted_low, wanted_high - wanted_low)):
+			return "a box at %s, wanted the box of its %d cubes %s" % [box, held.size(), AABB(wanted_low, wanted_high - wanted_low)]
+	if seen.size() != cubes.size():
+		return "%d of %d cubes in a box" % [seen.size(), cubes.size()]
+	return ""
 
 
 ## Whether a piece without cubes draws as BuildingPiece.setup drew it before

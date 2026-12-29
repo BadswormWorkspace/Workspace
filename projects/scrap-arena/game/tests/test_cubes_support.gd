@@ -1,0 +1,545 @@
+extends SceneTree
+
+## Cube structures 1b, task 3: parts stand or fall, read on cubes. A piece's
+## support is read by geometry on its cubes (CubeContacts): the faces of its
+## bottom cubes against the top faces of the cubes below it, and against the
+## level's static ground. A piece stands on a ground cell, or with its centre
+## of mass (D7) inside the area its contacts with standing pieces span. This
+## lets a part stand on a few cubes, lets pieces turn by any angle and lie
+## sloped, and lets the ground lie at several heights; the district stands as
+## the box graph of plan 1a had it. Each check but the district's builds its
+## pieces in a bare world of its own: a 100 x 1 x 100 m floor on Layers.WORLD,
+## its top at y = 0, with static blocks where a check needs higher ground. Run
+## headless from the game folder:
+##   godot --headless --path . -s res://tests/test_cubes_support.gd
+## Prints one line per check and exits with code 0 only when all pass.
+
+const DISTRICT_SCENE := "res://scenes/district.tscn"
+const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
+## Every district piece's rests_on and on_ground as plan 1a's box graph had
+## them, recorded before this task changed anything (its Step 0).
+const DISTRICT_SUPPORT := "res://tests/fixtures/district_support.json"
+const BRICK_WALL := preload("res://data/structures/brick_wall.tres")
+const CONCRETE_PILLAR := preload("res://data/structures/concrete_pillar.tres")
+const FLOOR_SLAB := preload("res://data/structures/floor_slab.tres")
+## A cube health no crush in these checks comes near, for the copies whose
+## cubes must only go when a check destroys them.
+const HARD := 100000.0
+## A free angle about the vertical, in degrees.
+const FREE_ANGLE := 30.0
+## How far a ray down onto a sloped top may land from the plane of the top
+## face, in metres.
+const ON_PLANE := 0.02
+const SHOT_SPEED := 70.0
+## How many physics frames a falling piece is given to leave its place.
+const FALL_FRAMES := 30
+const TOLERANCE := 1e-4
+## How near a box's edge must lie to the 0.5 m grid, or to a quarter metre
+## off it, in metres.
+const GRID_TOLERANCE := 1e-3
+
+var _failures := 0
+var _district: Arena
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	M1Level.register_prototypes()
+	Arena.enemies_enabled = false
+	BonusRules.enabled = false
+	InputActions.ensure()
+	await _check_a_part_on_the_ground_stands()
+	await _check_contacts_are_read_on_cubes()
+	await _check_the_centre_of_mass_is_the_parts()
+	await _check_a_piece_turned_by_a_free_angle()
+	await _check_a_sloped_piece_on_two_supports()
+	await _check_a_sloped_piece_collides_as_its_shape()
+	await _check_ground_at_several_heights()
+	await _check_the_district_lies_on_the_grid()
+	await _check_the_district_stands_as_before()
+	if _district:
+		_district.free()
+		await _physics_frames(2)
+
+	print("cubes support: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
+	quit(0 if _failures == 0 else 1)
+
+
+# A concrete_pillar on the floor has ground cells; one lifted 1 m on a
+# static box 1 m high has them too (the box's top is ground).
+func _check_a_part_on_the_ground_stands() -> void:
+	var world := _world()
+	_block(world, Vector3(4.0, 1.0, 4.0), Vector3(10.0, 0.5, 0.0))
+	var building := _building(world)
+	var on_floor := building.add_piece(CONCRETE_PILLAR, "OnFloor", Vector3(0.0, CONCRETE_PILLAR.size.y / 2.0, 0.0), CONCRETE_PILLAR.size)
+	var lifted := building.add_piece(CONCRETE_PILLAR, "Lifted", Vector3(10.0, 1.0 + CONCRETE_PILLAR.size.y / 2.0, 0.0), CONCRETE_PILLAR.size)
+	var aloft := _building(world).add_piece(CONCRETE_PILLAR, "Aloft", Vector3(-10.0, 1.0 + CONCRETE_PILLAR.size.y / 2.0, 0.0), CONCRETE_PILLAR.size)
+	var bottom := _bottom_cells(CONCRETE_PILLAR)
+	var floor_cells := CubeContacts.ground_cells(on_floor)
+	var block_cells := CubeContacts.ground_cells(lifted)
+	var air_cells := CubeContacts.ground_cells(aloft)
+	_expect(_same_cells(floor_cells, bottom) and _same_cells(block_cells, bottom) and air_cells.is_empty(),
+		"a concrete pillar on the floor has its %d bottom cubes on the ground, %s; one on a static box 1 m high has them too, %s; one 1 m up in the air none, %s"
+			% [bottom.size(), floor_cells, block_cells, air_cells])
+	var ground := building.ground_pieces()
+	_expect(ground.has(on_floor) and ground.has(lifted),
+		"the building counts both among its ground pieces (%s)" % [ground.map(func(piece: BuildingPiece) -> String: return String(piece.name))])
+	await _physics_frames(2)
+	_expect(building.get_pieces().size() == 2 and building.get_falling().is_empty(), "both stand")
+	world.free()
+	await _physics_frames(1)
+
+
+# A floor_slab copy (10 x 0.5 x 10, cube_health high) on four
+# concrete_pillar at (+-3, +-3) from its centre, 2 m in from its edges.
+# Destroy the slab's 2 x 2 cubes over the pillar at (+3, +3): an inner hole,
+# the slab still one part, its box unchanged. It no longer rests on that
+# pillar (rests_on), and stands on the other three. Destroy those over
+# (-3, -3): it stands on the two at opposite corners. Destroy those over
+# (+3, -3): it falls. The box graph of plan 1a would have kept all four
+# contacts.
+func _check_contacts_are_read_on_cubes() -> void:
+	var world := _world()
+	var building := _building(world)
+	var slab_type := _hard(FLOOR_SLAB)
+	var top := CONCRETE_PILLAR.size.y
+	var corners := {"PillarPP": Vector2(3.0, 3.0), "PillarMM": Vector2(-3.0, -3.0), "PillarPM": Vector2(3.0, -3.0), "PillarMP": Vector2(-3.0, 3.0)}
+	for pillar_name: String in corners:
+		var at: Vector2 = corners[pillar_name]
+		building.add_piece(CONCRETE_PILLAR, pillar_name, Vector3(at.x, top / 2.0, at.y), CONCRETE_PILLAR.size)
+	var slab := building.add_piece(slab_type, "Slab", Vector3(0.0, top + slab_type.size.y / 2.0, 0.0), slab_type.size)
+	var box := slab.box()
+	var splits := _record_splits(building)
+	var fell := _record_falls(building)
+	var all_four := building.rests_on(slab)
+	_expect(all_four == ["PillarMM", "PillarMP", "PillarPM", "PillarPP"] and not building.ground_pieces().has(slab),
+		"a floor slab on four pillars rests on all four (%s)" % [all_four])
+
+	_destroy(slab, _cells_over(slab, corners["PillarPP"]))
+	var three := building.rests_on(slab)
+	_expect(splits.is_empty() and slab.box().is_equal_approx(box) and slab.cubes.groups().size() == 1
+		and three == ["PillarMM", "PillarMP", "PillarPM"] and building.get_pieces().has(slab) and fell.is_empty(),
+		"with its 2 x 2 cubes over the pillar at (+3, +3) destroyed, an inner hole, the slab is still one part with its box unchanged, rests on the other three (%s) and stands (the box graph would have kept all four)"
+			% [three])
+
+	_destroy(slab, _cells_over(slab, corners["PillarMM"]))
+	var two := building.rests_on(slab)
+	_expect(splits.is_empty() and two == ["PillarMP", "PillarPM"] and building.get_pieces().has(slab) and fell.is_empty(),
+		"with those over (-3, -3) destroyed too, it stands on the two at opposite corners (%s)" % [two])
+
+	_destroy(slab, _cells_over(slab, corners["PillarPM"]))
+	_expect(splits.is_empty() and fell == ["Slab"] and building.find_piece("Slab") == null,
+		"with those over (+3, -3) destroyed too, it falls, left on one pillar (fell: %s)" % [fell])
+	world.free()
+	await _physics_frames(1)
+
+
+# A floor_slab copy on one concrete_pillar under its middle stands. Destroy
+# its cubes whose centres lie at x > 0.5, except those along its +x edge and
+# its +z edge, which keep the part's box as it was and stay joined to it:
+# it falls, since its centre of mass lies over x < 0, off the pillar, while
+# its box's centre is still over it (D7).
+func _check_the_centre_of_mass_is_the_parts() -> void:
+	var world := _world()
+	var building := _building(world)
+	var slab_type := _hard(FLOOR_SLAB)
+	var top := CONCRETE_PILLAR.size.y
+	building.add_piece(CONCRETE_PILLAR, "Pillar", Vector3(0.0, top / 2.0, 0.0), CONCRETE_PILLAR.size)
+	var slab := building.add_piece(slab_type, "Slab", Vector3(0.0, top + slab_type.size.y / 2.0, 0.0), slab_type.size)
+	var splits := _record_splits(building)
+	var fell := _record_falls(building)
+	var stood := building.rests_on(slab) == ["Pillar"] and building.get_pieces().has(slab)
+	var edge := slab_type.size.x / 2.0 - PieceType.CELL / 2.0
+	var gone: Array[Vector3i] = []
+	var kept: Array[Vector3i] = []
+	for cell in slab_type.cube_cells():
+		var centre := PieceType.cell_center(cell, slab_type.size)
+		var on_edge := is_equal_approx(centre.x, edge) or is_equal_approx(centre.z, edge)
+		if centre.x > 0.5 and not on_edge:
+			gone.append(cell)
+		else:
+			kept.append(cell)
+	var kept_box := PieceView.Shared.cells_box(kept, slab_type.size)
+	var mean := Vector3.ZERO
+	for cell in kept:
+		mean += PieceType.cell_center(cell, slab_type.size)
+	mean /= kept.size()
+	_destroy(slab, gone)
+	_expect(stood and splits.is_empty() and fell == ["Slab"]
+		and kept_box.is_equal_approx(AABB(-slab_type.size / 2.0, slab_type.size)) and mean.x < -0.5,
+		"a slab on one pillar under its middle stands; with its cubes at x > 0.5 destroyed but for its +x and +z edges (%d gone, %d left, one part), it falls (fell: %s): its box is still the whole slab's, centred over the pillar, but its centre of mass is at x %.2f, z %.2f, off the pillar"
+			% [gone.size(), kept.size(), fell, mean.x, mean.z])
+	world.free()
+	await _physics_frames(1)
+
+
+# A brick_wall turned 30 degrees about the vertical (turn) on the floor
+# stands; a floor_slab turned 30 degrees on four pillars turned with it
+# stands; take two pillars of one side away and it falls. A shot at the
+# turned wall destroys the cube under the hit point (Review Focus 3).
+func _check_a_piece_turned_by_a_free_angle() -> void:
+	var world := _world()
+	var building := _building(world)
+	var turn := Basis(Vector3.UP, deg_to_rad(FREE_ANGLE))
+	var wall := building.add_piece(BRICK_WALL, "Wall", Vector3(0.0, BRICK_WALL.size.y / 2.0, 0.0), BRICK_WALL.size, 0, turn)
+	var wall_ground := CubeContacts.ground_cells(wall)
+	_expect(wall.global_basis.is_equal_approx(turn) and _same_cells(wall_ground, _bottom_cells(BRICK_WALL)) and building.ground_pieces().has(wall),
+		"a brick wall turned %.0f degrees about the vertical stands on the floor on its %d bottom cubes" % [FREE_ANGLE, wall_ground.size()])
+
+	var slab_type := _hard(FLOOR_SLAB)
+	var middle := Vector3(20.0, CONCRETE_PILLAR.size.y + slab_type.size.y / 2.0, 0.0)
+	var corners := {"PillarPP": Vector3(3.0, 0.0, 3.0), "PillarMM": Vector3(-3.0, 0.0, -3.0), "PillarPM": Vector3(3.0, 0.0, -3.0), "PillarMP": Vector3(-3.0, 0.0, 3.0)}
+	for pillar_name: String in corners:
+		var at := Vector3(middle.x, CONCRETE_PILLAR.size.y / 2.0, middle.z) + turn * (corners[pillar_name] as Vector3)
+		building.add_piece(CONCRETE_PILLAR, pillar_name, at, CONCRETE_PILLAR.size, 0, turn)
+	var slab := building.add_piece(slab_type, "Slab", middle, slab_type.size, 0, turn)
+	var fell := _record_falls(building)
+	var four := building.rests_on(slab)
+	await _physics_frames(2)
+	_expect(four == ["PillarMM", "PillarMP", "PillarPM", "PillarPP"] and building.get_pieces().has(slab) and fell.is_empty(),
+		"a floor slab turned %.0f degrees on four pillars turned with it rests on all four (%s) and stands" % [FREE_ANGLE, four])
+	building.break_piece(building.find_piece("PillarPP"))
+	var on_three := building.get_pieces().has(slab) and fell.is_empty()
+	building.break_piece(building.find_piece("PillarPM"))
+	_expect(on_three and fell == ["Slab"],
+		"with one pillar gone it stands on three; with the two of its +x side gone it falls (fell: %s)" % [fell])
+
+	# Near the wall's end, where its own grid and an unturned one differ.
+	var cell := Vector3i(7, 4, 0)
+	var place := wall.global_transform * PieceType.cell_center(cell, BRICK_WALL.size)
+	var along := wall.global_basis * Vector3.BACK
+	var hit := place - along * (PieceType.CELL / 2.0)
+	var unturned := PieceType.cell_at(hit + along * HoleRule.PROBE - wall.global_position, BRICK_WALL.size)
+	var health := BRICK_WALL.cube_max_health(cell)
+	wall.take_hit(health, hit, along * SHOT_SPEED)
+	_expect(not wall.cubes.is_standing(cell) and wall.cubes.standing_count() == BRICK_WALL.cube_cells().size() - 1 and unturned != cell
+		and building.get_pieces().has(wall),
+		"a shot of %.0f at %s on the turned wall destroys the cube of its own grid there, %s, not the unturned grid's %s, and the wall stands"
+			% [health, hit, cell, unturned])
+	world.free()
+	await _physics_frames(1)
+
+
+# A floor_slab copy tilted (turn about x) so one end rests on a
+# concrete_pillar standing on the floor and the other on a concrete_pillar
+# standing on a static block 2 m high: it stands, on supports at two
+# heights. Cut the higher pillar through and the slab falls.
+func _check_a_sloped_piece_on_two_supports() -> void:
+	var world := _world()
+	var building := await _sloped(world)
+	var slab := building.find_piece("Slab")
+	var low := building.find_piece("Low")
+	var high := building.find_piece("High")
+	var fell := _record_falls(building)
+	var supports := building.rests_on(slab)
+	var heights := "%.2f and %.2f" % [low.box().end.y, high.box().end.y]
+	_expect(supports == ["High", "Low"] and not building.ground_pieces().has(slab) and building.ground_pieces().has(low)
+		and building.ground_pieces().has(high) and building.get_pieces().has(slab) and fell.is_empty(),
+		"a floor slab tilted %.1f degrees about x rests on a pillar on the floor and one on a block 2 m high, their tops at %s (%s), and stands"
+			% [rad_to_deg(_slope()), heights, supports])
+	var layer: Array[Vector3i] = []
+	for cell in CONCRETE_PILLAR.cube_cells():
+		if cell.y == 4:
+			layer.append(cell)
+	_destroy(high, layer)
+	fell.sort()
+	_expect(fell == ["HighPart1", "Slab"] and building.get_pieces().has(low) and building.get_pieces().has(high),
+		"cutting the higher pillar through drops its upper part and the slab (fell: %s)" % [fell])
+	world.free()
+	await _physics_frames(1)
+
+
+# The same tilted slab: physics rays straight down onto its top, at points
+# along its slope, hit within 0.02 m of the plane of its top face: it
+# collides as a slope, not as stairs.
+func _check_a_sloped_piece_collides_as_its_shape() -> void:
+	var world := _world()
+	var building := await _sloped(world)
+	var slab := building.find_piece("Slab")
+	var up := slab.global_basis.y.normalized()
+	var on_top := slab.global_position + up * (FLOOR_SLAB.size.y / 2.0)
+	var worst := 0.0
+	var missed := PackedStringArray()
+	var count := 0
+	for z: float in [-4.5, -3.5, -2.5, -1.5, -0.5, 0.5, 1.5, 2.5, 3.5, 4.5]:
+		for x: float in [-2.3, 1.3]:
+			var query := PhysicsRayQueryParameters3D.create(Vector3(x, 20.0, z), Vector3(x, 0.5, z), Layers.WORLD)
+			var hit := world.get_world_3d().direct_space_state.intersect_ray(query)
+			count += 1
+			if hit.is_empty() or hit["collider"] != slab:
+				missed.append("(%.1f, %.1f)" % [x, z])
+				continue
+			worst = maxf(worst, absf(up.dot((hit["position"] as Vector3) - on_top)))
+	_expect(missed.is_empty() and worst <= ON_PLANE,
+		"%d rays straight down onto the tilted slab hit it at most %.4f m from the plane of its top face (%.2f allowed): a slope, not stairs (missed: %s)"
+			% [count, worst, ON_PLANE, missed])
+	world.free()
+	await _physics_frames(1)
+
+
+# Two pillars, one on the floor and one on a static box 2 m high, each with
+# a slab: both stand, each on its own ground.
+func _check_ground_at_several_heights() -> void:
+	var world := _world()
+	_block(world, Vector3(4.0, 2.0, 4.0), Vector3(30.0, 1.0, 0.0))
+	var building := _building(world)
+	var slab_type := _hard(FLOOR_SLAB)
+	var pillar_y := CONCRETE_PILLAR.size.y / 2.0
+	var slab_y := CONCRETE_PILLAR.size.y + slab_type.size.y / 2.0
+	var low := building.add_piece(CONCRETE_PILLAR, "LowPillar", Vector3(0.0, pillar_y, 0.0), CONCRETE_PILLAR.size)
+	var high := building.add_piece(CONCRETE_PILLAR, "HighPillar", Vector3(30.0, 2.0 + pillar_y, 0.0), CONCRETE_PILLAR.size)
+	var low_slab := building.add_piece(slab_type, "LowSlab", Vector3(0.0, slab_y, 0.0), slab_type.size)
+	var high_slab := building.add_piece(slab_type, "HighSlab", Vector3(30.0, 2.0 + slab_y, 0.0), slab_type.size)
+	var fell := _record_falls(building)
+	# A corner cube of each slab, far from its pillar, so a support pass runs.
+	_destroy(low_slab, [Vector3i(0, 0, 0)])
+	_destroy(high_slab, [Vector3i(0, 0, 0)])
+	await _physics_frames(2)
+	var ground := building.ground_pieces()
+	_expect(ground.size() == 2 and ground.has(low) and ground.has(high) and building.rests_on(low_slab) == ["LowPillar"]
+		and building.rests_on(high_slab) == ["HighPillar"] and fell.is_empty() and building.get_pieces().size() == 4,
+		"a pillar on the floor and one on a static box 2 m high, each under a slab, both stand on their own ground (bottoms at %.2f and %.2f) and so do their slabs, after a support pass"
+			% [low.box().position.y, high.box().position.y])
+	world.free()
+	await _physics_frames(1)
+
+
+# In the district, every container's box has its corners on the 0.5 m grid
+# in x and z (the containers are what Step 5 moved, told by their type).
+# Every other piece's box is on the grid too, or off it by exactly 0.25 m in
+# x, in z, or in both, only on an axis on which the box is 0.5 m thick (the
+# rule is per axis): a thin piece
+# centred on a whole metre line, as the workshop's and the annex's walls, the
+# roof beams, the fence panels and the barriers are by design, or a post thin
+# on both axes centred on a whole metre point, as the light poles are
+# (nora-game-designer's decision of 2026-12-29, the per-axis rule confirmed
+# by her the same day: a piece's cubes live in its
+# own grid, and support is read by geometry). A piece off in any other way
+# fails: off by another amount on an axis, or off on an axis where it is not
+# 0.5 m thick, so a wall or a slab off on both axes fails.
+func _check_the_district_lies_on_the_grid() -> void:
+	var arena := await _district_arena()
+	var wrong := PackedStringArray()
+	var thin := {}
+	var containers := 0
+	var count := 0
+	for building: Building in arena.find_children("*", "Building", true, false):
+		for piece in building.get_pieces():
+			count += 1
+			var box := piece.box()
+			var off_x := _grid_offset(box.position.x, box.end.x)
+			var off_z := _grid_offset(box.position.z, box.end.z)
+			var label := "%s/%s %s" % [building.name, piece.name, box]
+			if piece.type.id == &"container":
+				containers += 1
+				if off_x != 0.0 or off_z != 0.0:
+					wrong.append("%s, a container off the grid" % label)
+				continue
+			if off_x == 0.0 and off_z == 0.0:
+				continue
+			var axes := PackedStringArray()
+			var fits := true
+			for axis: Array in [["x", off_x, box.size.x], ["z", off_z, box.size.z]]:
+				if axis[1] == 0.0:
+					continue
+				axes.append(axis[0])
+				fits = fits and axis[1] == PieceType.CELL / 2.0 and absf(axis[2] - PieceType.CELL) <= GRID_TOLERANCE
+			if not fits:
+				wrong.append(label)
+				continue
+			var key := "%s off on %s" % [piece.type.id, " and ".join(axes)]
+			thin[key] = thin.get(key, 0) + 1
+	var counts := PackedStringArray()
+	var keys := thin.keys()
+	keys.sort()
+	for key: String in keys:
+		counts.append("%s: %d" % [key, thin[key]])
+	_expect(count > 0 and containers > 0 and wrong.is_empty(),
+		"every one of the district's %d containers has its box's corners on the %.1f m grid in x and z, and every other piece is on it or, %.1f m thick, centred on a line 0.25 m off it, only on an axis where it is that thin (%s; wrong: %s)"
+			% [containers, PieceType.CELL, PieceType.CELL, ", ".join(counts), ", ".join(wrong) if not wrong.is_empty() else "none"])
+
+
+## How far a box's two edges on an axis lie off the 0.5 m grid: 0 when both
+## are on it, 0.25 when both are a quarter metre off, -1 otherwise, each
+## within GRID_TOLERANCE.
+static func _grid_offset(low: float, high: float) -> float:
+	var offsets: Array[float] = []
+	for value in [low, high]:
+		var off := absf(value - snappedf(value, PieceType.CELL))
+		if off <= GRID_TOLERANCE:
+			offsets.append(0.0)
+		elif absf(off - PieceType.CELL / 2.0) <= GRID_TOLERANCE:
+			offsets.append(PieceType.CELL / 2.0)
+		else:
+			offsets.append(-1.0)
+	return offsets[0] if offsets[0] == offsets[1] else -1.0
+
+
+# In the district, every piece's rests_on and on_ground, read on cubes, are
+# those recorded from plan 1a's box graph in Step 0 (Review Focus 6).
+func _check_the_district_stands_as_before() -> void:
+	var arena := await _district_arena()
+	var recorded := {}
+	for entry: Dictionary in JSON.parse_string(FileAccess.get_file_as_string(DISTRICT_SUPPORT)):
+		recorded[entry["name"]] = entry
+	var now := {}
+	for building: Building in arena.find_children("*", "Building", true, false):
+		var ground := building.ground_pieces()
+		for piece in building.get_pieces():
+			now["%s/%s" % [building.name, piece.name]] = {"rests_on": building.rests_on(piece), "on_ground": ground.has(piece)}
+	var differ := PackedStringArray()
+	for key: String in recorded:
+		if not now.has(key):
+			differ.append("%s missing" % key)
+			continue
+		var was: Dictionary = recorded[key]
+		var is_now: Dictionary = now[key]
+		var was_on: Array[String] = []
+		was_on.assign(was["rests_on"])
+		if is_now["rests_on"] != was_on or is_now["on_ground"] != was["on_ground"]:
+			differ.append("%s: was %s %s, now %s %s" % [key, was_on, was["on_ground"], is_now["rests_on"], is_now["on_ground"]])
+	for key: String in now:
+		if not recorded.has(key):
+			differ.append("%s not recorded" % key)
+	_expect(not recorded.is_empty() and differ.is_empty(),
+		"each of the district's %d pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: %s)"
+			% [recorded.size(), ", ".join(differ) if not differ.is_empty() else "none"])
+
+
+## The district, loaded once for the checks that read it.
+func _district_arena() -> Arena:
+	if _district == null:
+		Arena.player_design_path = STARTER_DESIGN
+		_district = load(DISTRICT_SCENE).instantiate()
+		root.add_child(_district)
+		await _physics_frames(10)
+	return _district
+
+
+## The slope of the tilted slab of _sloped, in radians: it rises 2 m over the
+## 8 m between the near edges of its two pillars' tops.
+static func _slope() -> float:
+	return atan2(2.0, 8.0)
+
+
+## A building in world of a floor slab copy tilted about x, resting on a
+## concrete pillar on the floor ("Low", its top's -z edge at z = -4) and on
+## one on a static block 2 m high ("High", its top's -z edge at z = 4): the
+## slab's bottom face passes through both edges, rising towards +z.
+func _sloped(world: Node3D) -> Building:
+	var top := CONCRETE_PILLAR.size.y
+	var half := CONCRETE_PILLAR.size.z / 2.0
+	_block(world, Vector3(4.0, 2.0, 4.0), Vector3(0.0, 1.0, 4.0 + half))
+	var building := _building(world)
+	building.add_piece(CONCRETE_PILLAR, "Low", Vector3(0.0, top / 2.0, -4.0 + half), CONCRETE_PILLAR.size)
+	building.add_piece(CONCRETE_PILLAR, "High", Vector3(0.0, 2.0 + top / 2.0, 4.0 + half), CONCRETE_PILLAR.size)
+	var slab_type := _hard(FLOOR_SLAB)
+	var turn := Basis(Vector3.RIGHT, -_slope())
+	var bottom_middle := Vector3(0.0, top + 1.0, 0.0)
+	building.add_piece(slab_type, "Slab", bottom_middle + turn.y * (slab_type.size.y / 2.0), slab_type.size, 0, turn)
+	await _physics_frames(2)
+	return building
+
+
+## Destroys a piece's cubes at cells in one batch.
+func _destroy(piece: BuildingPiece, cells: Array[Vector3i]) -> void:
+	Building.batch(func() -> void:
+		for cell in cells:
+			piece.damage_cell(cell, INF))
+
+
+## The cells of a piece whose centres lie within half a metre of a point in
+## plan view, in the world.
+func _cells_over(piece: BuildingPiece, at: Vector2) -> Array[Vector3i]:
+	var cells: Array[Vector3i] = []
+	for cell in piece.cubes.standing_cells():
+		var centre := piece.global_transform * PieceType.cell_center(cell, piece.type.size)
+		if absf(centre.x - at.x) < 0.5 and absf(centre.z - at.y) < 0.5:
+			cells.append(cell)
+	return cells
+
+
+## The cells of a type's bottom layer.
+static func _bottom_cells(type: PieceType) -> Array[Vector3i]:
+	var cells: Array[Vector3i] = []
+	for cell in type.cube_cells():
+		if cell.y == 0:
+			cells.append(cell)
+	return cells
+
+
+static func _same_cells(a: Array[Vector3i], b: Array[Vector3i]) -> bool:
+	var left := a.duplicate()
+	var right := b.duplicate()
+	left.sort()
+	right.sort()
+	return left == right
+
+
+## A copy of a type whose cubes only go when a check destroys them.
+static func _hard(type: PieceType) -> PieceType:
+	var copy: PieceType = type.duplicate()
+	copy.cube_health = HARD
+	return copy
+
+
+## The names of the bodies that fall from a building, as they fall.
+func _record_falls(building: Building) -> Array[String]:
+	var fell: Array[String] = []
+	building.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void:
+		for body in bodies:
+			fell.append(String(body.name)))
+	return fell
+
+
+## The pieces that split in a building, as they split.
+func _record_splits(building: Building) -> Array[String]:
+	var splits: Array[String] = []
+	building.piece_split.connect(func(piece: BuildingPiece, _parts: Array[BuildingPiece]) -> void: splits.append(String(piece.name)))
+	return splits
+
+
+## A bare world in the tree: a 100 x 1 x 100 m floor, its top at y = 0.
+func _world() -> Node3D:
+	var world := Node3D.new()
+	world.name = "World"
+	root.add_child(world)
+	_block(world, Vector3(100.0, 1.0, 100.0), Vector3(0.0, -0.5, 0.0))
+	return world
+
+
+## A static box on Layers.WORLD in world, placed before it enters the tree.
+func _block(world: Node3D, size: Vector3, center: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.name = "Block"
+	body.collision_layer = Layers.WORLD
+	body.collision_mask = 0
+	body.position = center
+	var shape := CollisionShape3D.new()
+	var box := BoxShape3D.new()
+	box.size = size
+	shape.shape = box
+	body.add_child(shape)
+	world.add_child(body)
+	return body
+
+
+func _building(world: Node3D) -> Building:
+	var building := Building.new()
+	building.name = "Building"
+	world.add_child(building)
+	return building
+
+
+func _expect(condition: bool, description: String) -> void:
+	print("%s  %s" % ["PASS" if condition else "FAIL", description])
+	if not condition:
+		_failures += 1
+
+
+func _physics_frames(count: int) -> void:
+	for i in count:
+		await physics_frame

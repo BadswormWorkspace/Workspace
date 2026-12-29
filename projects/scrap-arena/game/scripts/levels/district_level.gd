@@ -145,18 +145,18 @@ static func _build_perimeter(arena: Arena) -> void:
 ## Containers, tanks and fences along the west and east sides of the yard.
 static func _build_west_and_east_bands(arena: Arena) -> void:
 	# West: a row of containers along the wall, two of them stacked, and a tank.
-	_containers(arena, "ContainerW0", Vector3(-44.0, 0.0, -28.0), false, [0])
-	_containers(arena, "ContainerW1", Vector3(-44.0, 0.0, -14.0), false, [1, 2])
-	_containers(arena, "ContainerW3", Vector3(-44.0, 0.0, 0.0), false, [3])
-	_containers(arena, "ContainerW4", Vector3(-36.0, 0.0, 18.0), true, [0, 3])
+	_containers(arena, "ContainerW0", Vector3(-44.25, 0.0, -28.0), false, [0])
+	_containers(arena, "ContainerW1", Vector3(-44.25, 0.0, -14.0), false, [1, 2])
+	_containers(arena, "ContainerW3", Vector3(-44.25, 0.0, 0.0), false, [3])
+	_containers(arena, "ContainerW4", Vector3(-36.0, 0.0, 18.25), true, [0, 3])
 	_tank(arena, "TankW0", Vector3(-34.0, 0.0, -8.0), 0)
 	_fence(arena, "FenceW0", Vector3(-27.0, 0.0, -16.0), 4, false)
 	_fence(arena, "FenceW1", Vector3(-27.0, 0.0, 16.0), 4, false)
 	# East: tanks along the middle, containers at the south end, a fence each side.
 	_tank(arena, "TankE0", Vector3(38.0, 0.0, -12.0), 2)
 	_tank(arena, "TankE1", Vector3(38.0, 0.0, 6.0), 2)
-	_containers(arena, "ContainerE0", Vector3(44.0, 0.0, 22.0), false, [1, 0])
-	_containers(arena, "ContainerE2", Vector3(44.0, 0.0, 36.0), false, [2])
+	_containers(arena, "ContainerE0", Vector3(44.25, 0.0, 22.0), false, [1, 0])
+	_containers(arena, "ContainerE2", Vector3(44.25, 0.0, 36.0), false, [2])
 	_fence(arena, "FenceE0", Vector3(27.0, 0.0, -16.0), 4, false)
 	_fence(arena, "FenceE1", Vector3(27.0, 0.0, 16.0), 4, false)
 
@@ -170,8 +170,8 @@ static func _build_south_approach(arena: Arena) -> void:
 	]
 	for i in barriers.size():
 		_building(arena, "Barrier%d" % i, [_standing(BARRIER, "Barrier", barriers[i], 1)])
-	_containers(arena, "ContainerS0", Vector3(-30.0, 0.0, 38.0), true, [1])
-	_containers(arena, "ContainerS1", Vector3(30.0, 0.0, 38.0), true, [0])
+	_containers(arena, "ContainerS0", Vector3(-30.0, 0.0, 38.25), true, [1])
+	_containers(arena, "ContainerS1", Vector3(30.0, 0.0, 38.25), true, [0])
 	_fence(arena, "FenceS0", Vector3(-20.0, 0.0, 41.0), 4, true)
 	_fence(arena, "FenceS1", Vector3(20.0, 0.0, 41.0), 4, true)
 
@@ -206,6 +206,9 @@ static func _standing(type: PieceType, piece_name: String, base: Vector3, yaw_qu
 
 ## A stack of painted containers lying along z, or along x, the lowest on the
 ## floor at base. The colours are indices into CONTAINER_COLORS, lowest first.
+## A container is 2.5 m across, so its base is a quarter metre off the whole
+## metres across it, which puts its box's edges on the 0.5 m grid of the
+## cubes.
 static func _containers(arena: Arena, node_name: String, base: Vector3, along_x: bool, colours: Array[int]) -> void:
 	var placements: Array[Dictionary] = []
 	for level in colours.size():

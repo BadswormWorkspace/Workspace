@@ -670,3 +670,272 @@ the whole suite was not run again.
   `-- --fixed-aim` on `test_cubes_split.gd` for the fixed aim, and
   `_check_each_kit_type_is_one_group_as_built` for the catwalk leg's groups:
   `PASS  every one of the 20 kit types with a cube model is one group as built but { &"catwalk_leg": [34, 2, 2] } (more than one: { &"catwalk_leg": [34, 2, 2] }; problems: none)`.
+
+## Parts stand or fall
+
+Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 3, on
+branch `31-cube-support` from `659109b` (`31-cube-splits`, Task 2 with its
+fix round 1), rebased onto `ce81e4f` (Task 2 with the QA of PR #43). The grid check was rewritten after a decision by
+nora-game-designer ("Off the grid by design", below).
+
+### What changed
+
+- `CubeContacts` (new) reads support by geometry, on cubes:
+  - `between(top, below)`: where the lowest face of a cube of `top` lies on
+    the highest face of a cube of `below`, as
+    `[top_cell, below_cell, points]`. A cube's lowest face is the face of its
+    cell whose normal points most nearly down in the world; it counts only
+    where the piece has no standing cube beyond it. Only the cells in the box
+    where the two pieces' boxes meet are read, and the lower piece's faces
+    are put in 0.5 m squares of plan view, so a face is compared only with
+    those near it. A piece without cubes (D12) is one face, cell
+    `Vector3i.ZERO`, its box's bottom or top.
+  - `face_contact(upper, lower)`: the two faces' overlap in plan view
+    (clipped convex polygons), then clipped again to the part where the
+    upper face is within `SupportGraph.EPSILON` of the lower. Level faces
+    meet over the whole overlap or nowhere. A tilted face on an edge meets
+    over the strip along that edge, 0.04 m wide on the 14.0 degree slab
+    below. An overlap less than `EPSILON` across is no contact, as in the box
+    graph. `box_contact` gives the same for two boxes.
+  - `ground_cells(piece)`: a ray straight down through the middle of each
+    bottom cube's lowest face, from `EPSILON` above to `EPSILON` below. It
+    passes through building pieces and stops on a `StaticBody3D` that is not
+    a `BuildingPiece`. First, one shape query over the piece's box skips the
+    rays where no such body is near, as under a slab on pillars.
+- `SupportGraph` holds ground cells, contacts and centres of mass instead of
+  boxes: `add(id, ground_cells, centre, bottom := 0.0)`, `add_contacts`,
+  `drop_cells`, `split`, `set_centre`, plus `set_bottom` and `cells_of`.
+  `rests_on`, `on_ground`, `remove`, `has`, `size` and `settle` keep their
+  meaning.
+  - A piece stands on a ground cell, or with its centre of mass inside the
+    convex hull of its contacts with standing pieces, further than `EPSILON`
+    from the edge.
+  - `settle` reads pieces lowest first by their lowest standing cube, then
+    by id. The pieces not yet standing are read again after each pass that
+    added one, so a piece lower than what holds it still stands.
+  - `ground_y` and `box_of` are gone.
+- `BuildingPiece`:
+  - `turn` is a basis of any angle; `setup` takes it, and the piece's basis
+    is `turn * quarter turns`. With a turn, `box()` and `built_box()` are the
+    boxes round the turned cells. A piece on the grid keeps the old exact
+    formula to the bit.
+  - `plan_centre()` is the mean of the standing cubes' centres (D7).
+  - `lowest()` is the height of the lowest standing cube.
+- `Building`:
+  - `add_piece(type, piece_name, center, piece_size, yaw_quarters := 0, turn := Basis.IDENTITY)`,
+    and `build_from` reads an optional `"turn"`. Each new piece's contacts
+    with the pieces already built whose boxes touch its own, both ways, and
+    its ground cells, are found once there (D8).
+  - After a change, `_after_change` moves each new part's cells to it
+    (`split`). It drops the cells the graph holds that are no longer standing
+    (`drop_cells`), sets the new centres and lowest cubes, and settles. The
+    pass is left out only when it can change nothing: no part made, no
+    contact or ground lost, and the piece still on the ground.
+  - Where the box graph ran no pass when the box was unchanged, a hole now
+    moves the centre and can drop a piece (the test's
+    `_check_the_centre_of_mass_is_the_parts`).
+- `DistrictLevel`: each container placement moved by 0.25 m where its box's
+  edges lay off the 0.5 m grid (table below).
+- The ground query needs no physics frame after the build. Measured with a
+  scratch script: a ray query sees a static body added to the tree in the
+  same frame, but not one moved after it entered the tree, until the next
+  physics frame. `add_piece` already needs the tree (`global_position`), so
+  the ground is found at once. The level must have placed its ground before
+  it builds; the district, the M1 arena, the scale bench and every test
+  already do.
+
+### The district's support as the box graph had it (Step 0)
+
+Before any change of this task, a scratch script (outside the repository)
+loaded the district, waited 10 physics frames and wrote every piece's
+`<building>/<piece>` name, `rests_on` and `on_ground` to
+`tests/fixtures/district_support.json`. It wrote 127 pieces, 45 of them not
+on the ground. The test compares the district read on cubes with that file.
+
+### The test
+
+`tests/test_cubes_support.gd`. RED, before the code (the expected parse
+error):
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_support.gd
+SCRIPT ERROR: Parse Error: Identifier "CubeContacts" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Too many arguments for "add_piece()" call. Expected at most 5 but received 6.
+(the same at each call)
+```
+
+With the code, before the grid decision (exit code 1, the one check the
+decision rewrote):
+
+```text
+PASS  a concrete pillar on the floor has its 4 bottom cubes on the ground, [(0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1)]; one on a static box 1 m high has them too, [(0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1)]; one 1 m up in the air none, []
+PASS  the building counts both among its ground pieces (["OnFloor", "Lifted"])
+PASS  both stand
+PASS  a floor slab on four pillars rests on all four (["PillarMM", "PillarMP", "PillarPM", "PillarPP"])
+PASS  with its 2 x 2 cubes over the pillar at (+3, +3) destroyed, an inner hole, the slab is still one part with its box unchanged, rests on the other three (["PillarMM", "PillarMP", "PillarPM"]) and stands (the box graph would have kept all four)
+PASS  with those over (-3, -3) destroyed too, it stands on the two at opposite corners (["PillarMP", "PillarPM"])
+PASS  with those over (+3, -3) destroyed too, it falls, left on one pillar (fell: ["Slab"])
+PASS  a slab on one pillar under its middle stands; with its cubes at x > 0.5 destroyed but for its +x and +z edges (152 gone, 248 left, one part), it falls (fell: ["Slab"]): its box is still the whole slab's, centred over the pillar, but its centre of mass is at x -1.53, z 0.15, off the pillar
+PASS  a brick wall turned 30 degrees about the vertical stands on the floor on its 8 bottom cubes
+PASS  a floor slab turned 30 degrees on four pillars turned with it rests on all four (["PillarMM", "PillarMP", "PillarPM", "PillarPP"]) and stands
+PASS  with one pillar gone it stands on three; with the two of its +x side gone it falls (fell: ["Slab"])
+PASS  a shot of 15 at (1.390544, 2.25, -1.091506) on the turned wall destroys the cube of its own grid there, (7, 4, 0), not the unturned grid's (6, 4, -2), and the wall stands
+PASS  a floor slab tilted 14.0 degrees about x rests on a pillar on the floor and one on a block 2 m high, their tops at 4.50 and 6.50 (["High", "Low"]), and stands
+PASS  cutting the higher pillar through drops its upper part and the slab (fell: ["HighPart1", "Slab"])
+PASS  20 rays straight down onto the tilted slab hit it at most 0.0000 m from the plane of its top face (0.02 allowed): a slope, not stairs (missed: [])
+PASS  a pillar on the floor and one on a static box 2 m high, each under a slab, both stand on their own ground (bottoms at 0.00 and 2.00) and so do their slabs, after a support pass
+FAIL  every district piece's box, the 11 containers' among them, has its corners on the 0.5 m grid in x and z (off: Workshop/Bay0UpperWallBack0 [P: (-27.0, 5.0, -41.75), S: (4.0, 4.5, 0.5)], ... (the pieces listed below))
+PASS  each of the district's 127 pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: none)
+cubes support: FAIL (1 failed)
+```
+
+After the decision, every other line is the same, the grid check's line is
+the `PASS` in "Off the grid by design", and the run ends
+`cubes support: PASS` with exit code 0.
+
+The first run of the turned wall's shot picked cell `(3, 4, 0)`, which lies
+in the same cell of an unturned grid at 30 degrees. That made the check
+vacuous, so the test now picks `(7, 4, 0)`, near the wall's end.
+
+### The containers onto the grid (Step 5)
+
+A container is 2.5 m across, so a base on whole metres put its long edges
+0.25 m off the 0.5 m grid. Each container placement moved 0.25 m on the axis
+across it: a container along z away from the yard, towards the perimeter
+wall; a container along x towards +z. With these moves, `test_m2_stage4.gd`'s
+`_check_the_district_is_built_from_the_kit` (no overlaps, everything stands)
+and `_check_spawns_stay_clear_after_the_workshop_falls` pass unchanged.
+
+| Placement | Base before | Base now |
+|---|---|---|
+| `ContainerW0` | (-44, 0, -28) | (-44.25, 0, -28) |
+| `ContainerW1` (two stacked) | (-44, 0, -14) | (-44.25, 0, -14) |
+| `ContainerW3` | (-44, 0, 0) | (-44.25, 0, 0) |
+| `ContainerW4` (along x, two stacked) | (-36, 0, 18) | (-36, 0, 18.25) |
+| `ContainerE0` (two stacked) | (44, 0, 22) | (44.25, 0, 22) |
+| `ContainerE2` | (44, 0, 36) | (44.25, 0, 36) |
+| `ContainerS0` (along x) | (-30, 0, 38) | (-30, 0, 38.25) |
+| `ContainerS1` (along x) | (30, 0, 38) | (30, 0, 38.25) |
+
+### Off the grid by design: thin pieces centred on lines
+
+With the containers moved, the brief's check, "every piece on the grid",
+still failed. Only the containers were named as off the grid, but these
+pieces are off it too, by design. Each is 0.5 m thick and centred on a
+whole-metre line, so it lies 0.25 m off the grid across its thickness:
+
+| Type | Off on | Pieces |
+|---|---|---|
+| `brick_wall` | x | 5 |
+| `brick_wall` | z | 1 |
+| `concrete_wall` | x | 3 |
+| `concrete_wall` | z | 2 |
+| `window_wall` | x | 1 |
+| `window_wall` | z | 9 |
+| `steel_beam` (the workshop's roof beams) | x | 4 |
+| `fence_panel` | x | 16 |
+| `fence_panel` | z | 8 |
+| `barrier` | z | 6 |
+| `light_pole` | x and z | 6 |
+
+The walls are the workshop's and the annex's, centred on their pillars'
+middle lines. A light pole is a post 0.5 m thick on both axes, centred on a
+whole-metre point.
+
+The decision is nora-game-designer's, who wrote the plan: option 3 of the
+three put to her. The other two were to move these pieces as well, or to
+move the walls and beams in `DistrictBuildings` too. Her reason: a piece's
+cubes live in its own grid, and support is read by geometry, so a piece off
+the world's 0.5 m grid stands and falls as any other.
+
+`_check_the_district_lies_on_the_grid` now asserts:
+
+- **Containers, told by their type:** every corner of the box is on the grid
+  in x and z.
+- **Every other piece, per axis:** its box may be off the grid by exactly
+  0.25 m, within 1e-3, in x, in z, or in both, only on an axis on which it
+  is 0.5 m thick.
+- **Anything else fails:** off by another amount on an axis, or off on an
+  axis where the piece is not 0.5 m thick, so a wall or a slab off on both
+  axes fails.
+- **What it prints:** the pieces that are off, counted by type and axis.
+
+The light poles, posts 0.5 m thick on both axes, are off in both, and stay
+where they are. nora-game-designer confirmed the rule per axis for them the
+same day.
+
+It hard-codes no name. In a throwaway change, not committed, two placements
+were set wrong: `ContainerW0` with its Step 5 move undone, and `FenceW0`
+moved by 0.1 m in x. The check failed:
+
+```text
+FAIL  every one of the district's 11 containers has its box's corners on the 0.5 m grid in x and z, and every other piece is on it or, 0.5 m thick, centred on a line 0.25 m off it, only on an axis where it is that thin (barrier off on z: 6, brick_wall off on x: 5, brick_wall off on z: 1, concrete_wall off on x: 3, concrete_wall off on z: 2, fence_panel off on x: 12, fence_panel off on z: 8, light_pole off on x and z: 6, steel_beam off on x: 4, window_wall off on x: 1, window_wall off on z: 9; wrong: ContainerW0/Container0 [P: (-45.25, 0.0, -34.0), S: (2.5, 2.5, 12.0)], a container off the grid, FenceW0/Panel0 [P: (-27.35, 0.0, -22.0), S: (0.5, 2.0, 3.0)], FenceW0/Panel1 [P: (-27.35, 0.0, -19.0), S: (0.5, 2.0, 3.0)], FenceW0/Panel2 [P: (-27.35, 0.0, -16.0), S: (0.5, 2.0, 3.0)], FenceW0/Panel3 [P: (-27.35, 0.0, -13.0), S: (0.5, 2.0, 3.0)])
+cubes support: FAIL (1 failed)
+```
+
+With the district as committed:
+
+```text
+PASS  every one of the district's 11 containers has its box's corners on the 0.5 m grid in x and z, and every other piece is on it or, 0.5 m thick, centred on a line 0.25 m off it, only on an axis where it is that thin (barrier off on z: 6, brick_wall off on x: 5, brick_wall off on z: 1, concrete_wall off on x: 3, concrete_wall off on z: 2, fence_panel off on x: 16, fence_panel off on z: 8, light_pole off on x and z: 6, steel_beam off on x: 4, window_wall off on x: 1, window_wall off on z: 9; wrong: none)
+cubes support: PASS
+```
+
+### Checks rewritten and strengthened
+
+No M2 collapse check changed. `test_m2_stage3.gd`, `test_m2_stage4.gd`
+(including the two checks Task 2 restored), `test_m2_stage7_support.gd` and
+the house collapses of `test_stage3.gd` pass with their checks as they were.
+
+| Test, check | Before | Now |
+|---|---|---|
+| `test_stage3.gd`, `_bay`, `_check_a_collapse_reaches_everything_above`, `_check_resting_needs_meeting_faces` | Called `SupportGraph.add(id, box)`, which no longer exists | **Rewritten to the new API**, same cases and assertions. The helper `_add_box` adds each box as a building adds a piece without cubes (D12): one cube, ground when its bottom is at y = 0, its box's centre, and its contacts with the boxes added before, both ways, from `CubeContacts.box_contact`. The brief's `add` signature makes the old call impossible, so "`test_stage3.gd` unchanged" holds for its house checks only |
+| `test_cubes_district.gd`, `_check_the_district_is_drawn_from_cubes` | The union of a piece's colliders is its box narrowed by the joint, and their volume, without overlap, is its cubes' | The same, and also **each box one by one**: it is the box of the cells whose centres it holds, all of them cubes of the piece, narrowed by half the joint only on the piece's outer x and z faces, and each cube is in one box. 412 boxes, none off |
+| `test_cubes_district.gd`, `_check_the_m1_house_is_drawn_whole` | One `BoxShape3D` of the piece's own `size` narrowed (in place since `b76c006`; the plan's "only `view != null`" predates it) | One box whose size in the world is that of the piece's **place in the house**, from `Building`'s layout constants (`_house_size`: outer pillars a pillar wide, shared ones half, walls between pillars, floors over the bay), narrowed by the joint: 26 pieces, none wrong |
+
+### Every suite
+
+After the grid decision, with the check rewritten:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 580 s
+```
+
+No file failed, and every log ends in its `PASS` line. `check_physics_engine`
+printed `physics_engine setting: Jolt Physics`. `test_stage6` passed (no
+flake). The error and warning lines are the known ones:
+
+- `ERROR: Unknown module type 'no_such_module'`, twice;
+- `WARNING: The debug hangar's save ... does not build`, twice;
+- `WARNING: Pin joint bias is not supported when using Jolt Physics`, once.
+
+The run before the decision had one FAIL, `tests/test_cubes_support.gd`, on
+the grid check alone, in 588 s, with the same known lines. The deferral of
+the ground query for a building built out of the tree was removed as dead
+code (see "What changed") after that run, and before this one.
+
+### `--bench-collapse` against plan 1a (Step 8)
+
+```text
+> godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+Native, windowed, three runs one after the other from 15:34. Before the runs
+no other Godot or Blender process was running. Every run exits with code 0
+and prints `window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s`,
+with no error or warning line. Times in ms.
+
+| Run | Frames | Mean | p50 | p95 | Max | Most falling | Settled | Slowest frames |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1708 | 2.393 | 2.222 | 3.862 | 22.785 | 30 | 4.08 s | 22.8 ms at 0.02 s, 8.0 at 0.03 s, 5.6 at 0.03 s |
+| 2 | 1710 | 2.393 | 2.126 | 4.498 | 26.259 | 30 | 4.08 s | 26.3 ms at 0.02 s, 7.1 at 0.03 s, 6.5 at 0.97 s |
+| 3 | 1762 | 2.326 | 2.130 | 3.833 | 21.995 | 30 | 4.08 s | 22.0 ms at 0.02 s, 9.5 at 0.03 s, 6.4 at 0.04 s |
+
+Against plan 1a's p95 3.972 and 4.053 ms, runs 1 and 3 are under both and
+run 2 (4.498) is over both. All are under the 16.7 ms target. Every run
+settles in 4.08 s, against plan 1a's 5.70 s, with at most 30 pieces falling
+at once against 170: the ground floor goes as cubes, not as fragments, as
+in Tasks 1 and 2. The break frame, at 0.02 s, is 22.0 to 26.3 ms, against
+Task 1's fix round 1 at 19.6 to 20.3 ms. The support passes of that frame,
+one for each of the 16 ground pieces broken, now read cube contacts. These
+three runs do not separate their share from the machine's.

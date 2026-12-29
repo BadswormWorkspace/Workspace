@@ -29,10 +29,17 @@ const CRACK_FROM := 0.6
 
 var type: PieceType
 ## Its box's size in the world. A piece turned a quarter has its model's x
-## and z swapped here; the box itself never turns.
+## and z swapped here; the box itself never turns. A piece also given a turn
+## (setup) keeps the size of its quarter turns here, its box being the box
+## round its turned cubes (box).
 var size := Vector3.ONE
 ## How many quarter turns about y its model is turned.
 var yaw_quarters := 0
+## A turn of any angle, about any axis, on top of its quarter turns: its
+## basis is turn times its quarter turns. The identity for a piece on the
+## grid; a piece turned 30 degrees about y, or tilted to lie sloped, has its
+## own.
+var turn := Basis.IDENTITY
 ## Its whole health, for a piece without cubes; a piece with cubes keeps its
 ## health in them (PieceView.health), and these stay 0.
 var health := 0.0
@@ -65,13 +72,14 @@ var _made_box := AABB()
 
 
 ## Sets the piece up as a piece of a type, piece_size being the size of its
-## model, turned by yaw quarters about y. A piece drawn from cubes has its
-## type's size, as its cubes do.
-func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
+## model, turned by yaw quarters about y and then by piece_turn, of any angle
+## (turn). A piece drawn from cubes has its type's size, as its cubes do.
+func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0, piece_turn := Basis.IDENTITY) -> void:
 	type = piece_type
 	yaw_quarters = posmod(yaw, 4)
+	turn = piece_turn
 	size = Vector3(piece_size.z, piece_size.y, piece_size.x) if yaw_quarters % 2 == 1 else piece_size
-	basis = Basis(Vector3.UP, yaw_quarters * PI * 0.5)
+	basis = turn * Basis(Vector3.UP, yaw_quarters * PI * 0.5)
 	max_health = type.health_per_cubic_metre * volume()
 	health = max_health
 	collision_layer = Layers.WORLD
@@ -103,6 +111,7 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 func setup_part(piece: BuildingPiece, cells: Array[Vector3i]) -> void:
 	type = piece.type
 	yaw_quarters = piece.yaw_quarters
+	turn = piece.turn
 	size = piece.size
 	basis = piece.basis
 	collision_layer = Layers.WORLD
@@ -156,32 +165,68 @@ func mass() -> float:
 ## is its model's box turned. A piece with cubes has the box of its standing
 ## cubes' cells: its type's box while it is whole, where its cubes fill it
 ## (the light pole's stop 0.5 m short of its top, cubes-stage-1.md, "Known
-## difference").
+## difference"). A piece with a turn (turn) has the box round those cells
+## turned.
 func box() -> AABB:
 	if cubes == null:
 		return AABB(global_position - size * 0.5, size)
 	return _placed(cubes.cell_bounds())
 
 
+## Its centre of mass in plan view, in world x and z: the mean of its
+## standing cubes' centres, every cube weighing the same (D7); its box's
+## centre for a piece without cubes, or with none standing.
+func plan_centre() -> Vector2:
+	var centre := global_position
+	if cubes and cubes.standing_count() > 0:
+		var sum := Vector3.ZERO
+		var cells := cubes.standing_cells()
+		for cell in cells:
+			sum += PieceType.cell_center(cell, type.size)
+		centre = global_transform * (sum / cells.size())
+	return Vector2(centre.x, centre.z)
+
+
+## How high its lowest standing cube reaches down, in the world: the bottom of
+## its box for a piece on the grid or without cubes; for a piece with a turn,
+## the lowest corner of its standing cubes.
+func lowest() -> float:
+	if cubes == null or turn == Basis.IDENTITY or cubes.standing_count() == 0:
+		return box().position.y
+	var place := global_transform
+	var row := Vector3(place.basis.x.y, place.basis.y.y, place.basis.z.y)
+	var low := INF
+	for cell in cubes.standing_cells():
+		low = minf(low, row.dot(PieceType.cell_center(cell, type.size)))
+	return place.origin.y + low - (absf(row.x) + absf(row.y) + absf(row.z)) * PieceType.CELL / 2.0
+
+
 ## Its box as it was made, in the world, whatever cubes it has lost since: a
 ## piece's as built, its model's box where it stands (as box() was before its
 ## cubes counted, cube structures 1b, task 2); a part's, the box of the cubes
 ## it was split off with. What a broken piece throws is as big as this
-## (ImpactEffects.on_piece_broken), as its cubes are gone by then.
+## (ImpactEffects.on_piece_broken), as its cubes are gone by then. A piece
+## with a turn (turn) has the box round its model's box turned.
 func built_box() -> AABB:
-	if _made_box.size == Vector3.ZERO:
+	if _made_box.size == Vector3.ZERO and turn == Basis.IDENTITY:
 		return AABB(global_position - size * 0.5, size)
+	if _made_box.size == Vector3.ZERO:
+		var model := Vector3(size.z, size.y, size.x) if yaw_quarters % 2 == 1 else size
+		return _placed(AABB(-model * 0.5, model))
 	return _placed(_made_box)
 
 
 ## A box in the piece's own frame placed where the piece stands, turned by its
 ## quarter turns, with exact entries, so a whole piece's box is the same to the
-## last bit as its type's box placed where it stands.
+## last bit as its type's box placed where it stands. With a turn (turn), the
+## box round the local box turned and placed.
 func _placed(local: AABB) -> AABB:
-	var turn := Basis(Vector3.UP, yaw_quarters * PI * 0.5)
-	turn = Basis(turn.x.round(), turn.y.round(), turn.z.round())
-	var a := turn * local.position
-	var b := turn * local.end
+	if turn != Basis.IDENTITY:
+		return global_transform * local
+	var quarters := Basis(Vector3.UP, yaw_quarters * PI * 0.5)
+	quarters = Basis(quarters.x.round(), quarters.y.round(), quarters.z.round())
+	var a := quarters * local.position
+	var b := quarters * local.end
 	return AABB(global_position + a.min(b), (b - a).abs())
 
 
