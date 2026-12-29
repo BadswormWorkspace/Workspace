@@ -83,8 +83,8 @@ func _check_type(type: PieceType) -> void:
 
 	var names := _surface_names(type)
 	var unknown := names.filter(func(surface_name: StringName) -> bool: return not Look.MATERIALS.has(surface_name))
-	_expect(not names.is_empty() and unknown.is_empty(),
-		"%s: every cube surface is named after a surface of the look (%s; unknown: %s)" % [type.id, names, unknown])
+	_expect(not names.is_empty(), "%s: its cubes have named surfaces (%s)" % [type.id, names])
+	_expect(unknown.is_empty(), "%s: every cube surface is named after a surface of the look (unknown: %s)" % [type.id, unknown])
 	var drawn := true
 	for cell: Vector3i in pieces:
 		var mesh: Mesh = pieces[cell]

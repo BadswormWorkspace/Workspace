@@ -192,11 +192,11 @@ class Surface:
 
 	## What is wrong with a cube's surface arrays for merging, or "" when
 	## nothing is: only the arrays in _PER_VERTEX are merged, so a custom
-	## array would be dropped without a word.
+	## array, or bones and weights, would be dropped without a word.
 	static func source_problem(source: Array) -> String:
-		for key: int in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3]:
+		for key: int in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
 			if source[key] != null:
-				return "the custom array %d of a cube would be dropped" % key
+				return "the array %d of a cube would be dropped" % key
 		return ""
 
 

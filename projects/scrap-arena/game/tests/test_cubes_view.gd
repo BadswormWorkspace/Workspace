@@ -222,6 +222,9 @@ func _check_merge_problems_are_reported() -> void:
 	custom[Mesh.ARRAY_CUSTOM0] = PackedByteArray()
 	custom[Mesh.ARRAY_CUSTOM0].resize((source[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 4)
 	_expect(PieceView.Surface.source_problem(custom) != "", "a cube with a custom array is reported (%s)" % PieceView.Surface.source_problem(custom))
+	var skinned: Array = source.duplicate()
+	skinned[Mesh.ARRAY_BONES] = PackedInt32Array()
+	_expect(PieceView.Surface.source_problem(skinned) != "", "and so is one with bones (%s)" % PieceView.Surface.source_problem(skinned))
 
 	var surface := PieceView.Surface.new(null)
 	surface.add_cube(Vector3i.ZERO, Vector3.ZERO, source)
