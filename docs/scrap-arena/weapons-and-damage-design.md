@@ -4,7 +4,10 @@ Status: proposed by nora-game-designer for the owner's reading (issue #38).
 It answers the open points of `projects/scrap-arena/direction.md`, section
 "Weapons, ammunition and damage kinds, 2026-12-29". It is a design: no game
 code, no assets and no implementation plan, which come in later issues once
-the owner has read it.
+the owner has read it. On 2026-12-29 the owner answered two of its
+questions, in chat with the producer; "The owner's answers" below records
+them. The place of the damage kinds in the code order is still the agent's
+recommendation, for the owner to confirm.
 
 Every choice marked *(agent's call)* is nora's and the owner may change it.
 Weapon numbers are not restated from the data: they are named by their field
@@ -24,6 +27,16 @@ Confirmed on 2026-12-29 (`direction.md`, pull request #37):
 - **Ammunition is limited** ("scorta limitata").
 - **The damage kind belongs to the weapon, and some weapons allow several
   ammunition types.**
+
+### The owner's answers to this design
+
+Given on 2026-12-29, in chat with the producer, to the questions of pull
+request #39:
+
+- **An ammunition type may carry a blast** ("si"). The hit keeps the weapon's
+  kind, and the blast deals impacts, as every explosion does (sections 3
+  and 4).
+- **The ammunition comes before speeds** ("si"). Section 6 places it.
 
 ## Intent
 
@@ -146,6 +159,10 @@ The shares and the 2 m radius are the agent's call, first values for the
 owner's play test. The high-explosive shell's blast follows the chains plan's
 blast exactly: linear fall-off, halved by each standing cube in between,
 lighting flammable things and setting off explosives within its radius.
+
+That an ammunition type may carry a blast is the owner's decision ("The
+owner's answers"). Which types carry one, and their values, are the agent's
+call.
 
 **Why these two specials** *(agent's call)*. Each gives the player a choice
 they can see:
@@ -332,11 +349,12 @@ target. D11's text stays the record of the bands at one damage number.
 
 The owner's order is cube structures (plan 1b now), chains on cubes, speeds,
 the proving city, then materials and pickup (destructible world, "Parts and
-order"). This design splits into two steps.
+order"). This design splits into two steps. The ammunition's place before
+speeds is the owner's decision; the damage kinds' place is the agent's
+recommendation, still to confirm (question 1 below).
 
-**Recommendation:**
-
-1. **Damage kinds, right after plan 1b and before the chains plan runs.**
+1. **Damage kinds, right after plan 1b and before the chains plan runs**
+   *(the agent's recommendation, for the owner to confirm)*.
    This step covers section 2's table as data beside each material's cube
    health, the kind of every source in section 1, and the hit effects by
    resistance (section 7). It is small. It changes no number of plan 1b, so
@@ -347,14 +365,14 @@ order"). This design splits into two steps.
      2. That would grow a plan already written and reviewed.
    - Rejected: putting it after the chains plan. That would tune the chains
      setups at one kind and then tune them again.
-2. **Ammunition, right after the chains plan and before speeds.** This step
-   covers the stocks, the standard and special types, the A/B key, the
-   boxes and crates, the workshop refill and the HUD. It comes after the
-   chains because its specials need them: incendiary rounds light fire, and
-   the high-explosive shell is the chains' blast. It comes before speeds
-   because the owner has just decided ammunition is limited, and the chains
-   give a player a reason to switch types. Speeds touch handling, collision,
-   the camera and enemies, and none of that depends on ammunition.
+2. **Ammunition, right after the chains plan and before speeds.** That it
+   comes before speeds is the owner's decision ("si", 2026-12-29). That it
+   comes right after the chains follows from what it needs: its specials need
+   the chains, since incendiary rounds light fire and the high-explosive
+   shell is the chains' blast. This step covers the stocks, the standard and
+   special types, the A/B key, the boxes and crates, the workshop refill and
+   the HUD. Speeds touch handling, collision, the camera and enemies, and
+   none of that depends on ammunition.
    - The workshop's metal price for the special types waits for materials
      and pickup (step 5 of the order). Until then they come only from supply
      crates.
@@ -363,8 +381,10 @@ order"). This design splits into two steps.
    bands and this table. W09 fires today's scrap until materials and pickup
    exist.
 
-Putting the ammunition before speeds changes the place of work the owner
-ordered, so it is question 2 below.
+So the order becomes cube structures (plan 1b), the damage kinds (if the
+owner confirms question 1), chains on cubes, the ammunition, speeds, the
+proving city, then materials and pickup. vera records the new order in
+`direction.md`.
 
 ## 7. What the player sees
 
@@ -408,14 +428,13 @@ data, as the destructible world's constraints ask:
 
 ## Questions for the owner
 
-1. **May an ammunition type carry a blast?** The high-explosive shell's hit
-   keeps the cannon's kind, shots, and its blast deals impacts, as every
-   explosion does. W17's rockets are blasts. *Recommendation: yes.* The
-   decision "the kind belongs to the weapon" is kept for the hit, and an
-   explosion is the same thing whatever sets it off.
-2. **Ammunition before speeds?** *Recommendation: yes*, for the reasons in
-   section 6. Otherwise the ammunition waits until after speeds, and the
-   chains' play test is played with unlimited rounds.
+1. **The damage kinds right after plan 1b and before the chains plan?**
+   *Recommendation: yes*, for the reasons in section 6. Otherwise the chains
+   plan builds its blast at one damage number, and its setups are tuned again
+   once the kinds exist.
+
+Answered (see "The owner's answers"): an ammunition type may carry a blast,
+and the ammunition comes before speeds.
 
 ## Checks for the later plans
 
