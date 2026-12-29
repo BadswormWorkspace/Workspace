@@ -8,6 +8,23 @@ import { fileURLToPath } from 'node:url';
 import { launchBrowser } from '../desktop/service/test/browser.mjs';
 import { localDay } from '../desktop/service/workspace.mjs';
 
+// Card images load lazily, so one below the window has not started loading
+// when the card opens, and one in view may still be loading. Bring each into
+// view and wait for it to finish, then require a decoded image: one that fails
+// to load, or never finishes, still fails the check.
+async function expectCardImagesLoad(page) {
+  for (const image of await page.locator('.card-entry-image img').all()) {
+    await image.waitFor();
+    await image.scrollIntoViewIfNeeded();
+    await image.evaluate(node => node.complete || new Promise(resolve => {
+      node.addEventListener('load', resolve, { once: true });
+      node.addEventListener('error', resolve, { once: true });
+      setTimeout(resolve, 15000);
+    }));
+    assert.ok(await image.evaluate(node => node.complete && node.naturalWidth > 0), 'Card image should load in browser preview');
+  }
+}
+
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 // Setup.ps1 -Mode Preview runs npm run dev, which creates this public junction.
 // Omitting it hides CSS module failures caused by Vite's public-file middleware.
@@ -63,10 +80,7 @@ try {
         await page.locator('.card-content h1').waitFor();
         assert.match(await page.locator('.card-readonly').textContent(), /desktop app/);
         assert.equal(await page.getByRole('button', { name: 'Edit', exact: true }).count(), 0);
-        for (const image of await page.locator('.card-entry-image img').all()) {
-          await image.waitFor();
-          assert.ok(await image.evaluate(node => node.complete && node.naturalWidth > 0), 'Card image should load in browser preview');
-        }
+        await expectCardImagesLoad(page);
       } else {
         await page.locator('.mak-markdown h1').waitFor();
       }
@@ -75,6 +89,29 @@ try {
     await page.getByRole('button', { name: 'Workspace', exact: true }).click();
     await page.locator('.entity-card').first().waitFor();
   }
+  assert.deepEqual(errors, []);
+
+  // A card longer than the window: its lower images are lazy and off screen
+  // when it opens, as in a review card with many captures.
+  const cardEntity = entities.find(entity => entity.steps.some(step => step.viewer === 'card'));
+  const cardIndex = cardEntity.steps.findIndex(step => step.viewer === 'card');
+  const cardPath = `/workspace/${cardEntity.folder}/${cardEntity.steps[cardIndex].path}`;
+  // Card images must be PNG, JPEG, WebP or GIF (desktop/service/card-schema.mjs): a 1 x 1 PNG.
+  const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
+  await page.route('**/lazy-check-*.png', route => route.fulfill({ contentType: 'image/png', body: pixel }));
+  await page.route(new URL(cardPath, url).href, route => route.fulfill({
+    contentType: 'application/json',
+    body: JSON.stringify({
+      format: 'mrmak-card', version: 1, template: 'research', title: 'Long card', summary: 'Images below the fold.',
+      items: Array.from({ length: 12 }, (_, i) => ({ id: `shot-${i}`, title: `Shot ${i}`, body: 'A capture.', image: `lazy-check-${i}.png` })),
+    }),
+  }));
+  await page.goto(`${url}#/${cardEntity.id}/${cardIndex}`);
+  await page.locator('.card-content h1').waitFor();
+  const lowest = await page.locator('.card-entry-image img').last().evaluate(node => node.getBoundingClientRect().top - innerHeight);
+  assert.ok(lowest > 0, 'The long card should have an image below the window');
+  await expectCardImagesLoad(page);
+  await page.unroute(new URL(cardPath, url).href);
   assert.deepEqual(errors, []);
 
   // Exercise Markdown images as well as links against a root-relative document.
