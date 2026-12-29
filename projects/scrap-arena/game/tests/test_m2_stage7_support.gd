@@ -286,7 +286,8 @@ func _check_a_falling_piece_riding_a_tank_does_not_crush_it() -> void:
 	var health := _total_health(tank)
 	var run: Dictionary = await _drive(arena, tank, rider)
 	var after := _total_health(tank) if is_instance_valid(tank) else 0.0
-	_expect(held and is_equal_approx(rider.damage_dealt, dealt) and is_equal_approx(after, health) and run["metres"] > 0.0,
+	_expect(is_equal_approx(rider.mass, RIDER_MASS) and held and is_equal_approx(rider.damage_dealt, dealt)
+		and is_equal_approx(after, health) and run["metres"] > 0.0,
 		"a falling piece of %.0f kg (RIDER_MASS %.0f) dropped on the tank's top is held there %s (%.2f s), and the tank drives at the player for %.0f s, %.1f m: the piece deals %.0f (none), the tank's health goes %.0f to %.0f (unchanged), and the piece ends %.2f m up, held %s, on layer %d" % [
 			rider.mass, RIDER_MASS, held, float(ticks) / Engine.physics_ticks_per_second, DRIVE_SECONDS, run["metres"], rider.damage_dealt - dealt, health, after,
 			_lowest(rider), rider.is_held, rider.collision_layer])

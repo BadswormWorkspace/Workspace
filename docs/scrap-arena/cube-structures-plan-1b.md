@@ -239,7 +239,7 @@ names the command that measures it.
 | `PieceView`: merged per-vertex arrays not checked for equal lengths; `ARRAY_CUSTOM0-3` dropped | Task 1: an assert on the lengths; the custom arrays stay dropped (no kit mesh has them; the assert names them if one does) |
 | `PieceView`: the first build is O(cubes x vertices); load 7 s against 20 s | not changed; Task 6 watches the load |
 | `PieceView` test gaps: the box layout after a hide, the main surface's identity, two duplicated loops | Task 1, in `test_cubes_view.gd` |
-| Kit: non-manifold edges in some cubes (for example `water_tower_tank` `cell_2_2_10`), which matter once cubes are solids | Task 5 |
+| Kit: non-manifold edges in some cubes (for example `water_tower_tank` `cell_2_2_10`), which matter once cubes are solids. Outcome (Task 5; ruled by nora-game-designer, the plan's author): the cubes are closed under Step 1's definition; the only real holes were the storage tank's, in `cell_0_3_6` and beside it in `cell_0_1_5`, `cell_0_1_6` and `cell_0_3_5`, and they are filled; edges in more than two triangles remain, counted per piece in `cubes-stage-2.md`, "Fragments retired"; strictly manifold cubes, every edge in exactly two triangles, are left open until something uses a cube's mesh as a solid (a mesh collision shape, a volume taken from the mesh, or a boolean cut) | Task 5 (open) |
 | Kit: `steel_beam` normal residuals | Task 7, a close-up at the play test |
 | Kit: the two-claim `_expect` lines; the `PLATE` comment; `bm_lathe` with a radius at or under 0 | Task 5 |
 | District: `setup` assumes `piece_size == type.size` for cube types | Task 1: an assert |
@@ -1153,8 +1153,9 @@ holes filled, no face moved): only the storage tank had any, its manhole's
 `cell_0_3_6` and three smaller beside it. `water_tower_tank` `cell_2_2_10`
 was closed, not open as expected (two edges in four triangles each). The
 closure check welds at 0.1 mm and takes edges along one another, and open
-stretches, at 0.3 mm (`GAP`), as the cut's 0.1 mm margin reads as holes at
-0.1 mm. `test_cubes_kit.gd` passes with a count guard; the whole suite
+stretches, at 0.15 mm (`GAP`, fix round 1; 0.3 mm before), as the cut's
+0.1 mm margin reads as holes at 0.1 mm. Edges in more than two triangles
+remain; strict manifoldness is left open (nora-game-designer, Known costs). `test_cubes_kit.gd` passes with a count guard; the whole suite
 passes, with the M2 checks that read fragments rewritten to cubes and the
 stage 7 rider made a knocked-over M1 box. Kit build 9 min 41 s (cubes
 579.4 s); only `storage_tank_cubes.glb` changed. Captures of holes in the

@@ -18,12 +18,16 @@ const BOUNDS_TOLERANCE := 0.01
 ## closure is checked.
 const WELD := 1e-4
 ## An edge lies along another when both its corners are this close to the
-## other's line, in metres, and an open stretch of an edge this short is none.
-## The kit's cut leaves features a tenth of a millimetre across (CUT_GROW in
-## art/kit/build_kit.py, which closes the cubes with the same allowance, GAP),
-## and the import moves the corners by a few thousandths of one, so this is
-## well above both and under a pixel at any distance the game is seen from.
-const GAP := 3e-4
+## other's line, in metres, and an open stretch of an edge this short is none,
+## so a slit this wide or wider fails the check. The kit's cut leaves
+## features a tenth of a millimetre across (CUT_GROW in art/kit/build_kit.py)
+## and the import moves the corners by a few thousandths of one. Swept with
+## WELD at 0.1 mm on the committed kit (cube structures 1b, task 5, fix round
+## 1): at 0.10 mm, open stretches in barrier 25, concrete_wall 74, floor_slab
+## 142, stairs 2, storage_tank 15 and water_tower_tank 11, all of that
+## margin and rounding; at 0.125, 0.15, 0.20 and 0.30 mm, none on any piece.
+## 0.15 mm, half again the margin, is the allowance the plan's ruling took.
+const GAP := 1.5e-4
 ## The check lines the file prints when no check stops early, as on a script
 ## error: CHECKS for the kit as a whole, and CHECKS_PER_TYPE for each of its
 ## types (_check_type's and _check_every_cube_is_closed's).

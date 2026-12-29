@@ -89,8 +89,10 @@ CUT_GROW = 1e-4
 # the other, and covers itself. The cut's own margin (CUT_GROW) leaves
 # features a tenth of a millimetre across, and the game's import moves a
 # cube's corners by a few thousandths of one, so this is well above both and
-# under a pixel at any distance the game is seen from. tests/test_cubes_kit.gd
-# checks the cubes closed with the same allowance.
+# under a pixel at any distance the game is seen from. It only decides which
+# sets are filled; the guard is tests/test_cubes_kit.gd, whose own GAP, 0.15
+# mm, is tighter (cube structures 1b, task 5, fix round 1), and the kit was
+# not rebuilt for that: every cube passes it as built with this one.
 GAP = 3e-4
 # The rays a point is tested inside a part by, in Blender coordinates, skewed
 # so that none runs along the kit's edges.
@@ -1124,9 +1126,9 @@ def cut_cell(piece_id, cutter, islands, slots, size, cell):
         return None
     operand = bmesh.new()
     for island in crossing:
-        for index, centre in island.add_to(operand):
-            print(f"{piece_id}: cell {cell}: an island's face {index}, at ({centre.x:.3f}, {centre.y:.3f}, "
-                  f"{centre.z:.3f}), left out of the cut, as bmesh refused it")
+        for index, face_centre in island.add_to(operand):
+            print(f"{piece_id}: cell {cell}: an island's face {index}, at ({face_centre.x:.3f}, "
+                  f"{face_centre.y:.3f}, {face_centre.z:.3f}), left out of the cut, as bmesh refused it")
     mesh = bpy.data.meshes.new("cube_operand")
     operand.to_mesh(mesh)
     operand.free()

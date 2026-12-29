@@ -1496,7 +1496,8 @@ plan says, leaves out triangles whose corners weld into fewer than three,
 and asks that every stretch of every triangle's edge be covered by edges of
 other triangles of the cube lying along it, an edge split by a T-junction
 counting as covered. "Along it" and "a stretch" take a second allowance,
-`GAP` (0.3 mm), the one the build closes the cubes with. With 0.1 mm for
+`GAP`: 0.3 mm, the one the build closes the cubes with, in the task's
+commit; 0.15 mm since fix round 1 (below). With 0.1 mm for
 all three the check reads the cut's own margin as holes: the cutting boxes
 are grown by `CUT_GROW` (0.1 mm), so the cubes hold faces and slivers 0.1 mm
 across, which a 0.1 mm weld half collapses, and the import moves corners by
@@ -1566,8 +1567,9 @@ PASS  storage_tank: every cube is closed (open stretches: 0 in 0 of 840 cubes, 0
 cubes kit: PASS
 ```
 
-Open stretches per piece, at the committed allowances (`WELD` 0.1 mm, `GAP`
-0.3 mm), with the edges shared by more than two triangles:
+Open stretches per piece, at the task commit's allowances (`WELD` 0.1 mm,
+`GAP` 0.3 mm; the same at fix round 1's 0.15 mm, below), with the edges
+shared by more than two triangles:
 
 | Piece | Cubes | Open before | Open after | Edges in more than two triangles, before / after |
 |---|---|---|---|---|
@@ -1740,3 +1742,81 @@ Looked at, each, for a slit or a speck of sky along a cube's edge:
 No slit or speck of sky shows through a cube's edge in any of the three.
 The dashed level outlines are a matter for the owner's look at the play
 test, not a hole; they were not compared with a capture before this task.
+
+### Fix round 1
+
+The task review found the closure check too loose: with `GAP` at 0.3 mm an
+edge within 0.3 mm of another counted as covered and an open stretch under
+0.3 mm as none, so a slit up to 0.3 mm wide passed, against the plan's
+0.1 mm.
+
+- **The check's `GAP` is 0.15 mm** (`tests/test_cubes_kit.gd`), its comment
+  carrying the sweep. With `WELD` at 0.1 mm on the committed kit, the
+  test's `GAP` set by a throwaway copy:
+
+  | `GAP` | Open stretches |
+  |---|---|
+  | 0.10 mm | barrier 25 in 2 cubes, concrete_wall 74 in 6, floor_slab 142 in 16, stairs 2 in 2, storage_tank 15 in 3, water_tower_tank 11 in 4; `cubes kit: FAIL (6 failed)` |
+  | 0.125 mm | none; `cubes kit: PASS` |
+  | 0.15 mm | none; `cubes kit: PASS` |
+  | 0.20 mm | none; `cubes kit: PASS` |
+  | 0.30 mm | none; `cubes kit: PASS` |
+
+  The reviewer's sweep found the same at 0.10 mm and none at 0.15, 0.20 and
+  0.30 mm. 0.15 mm is the value the ruling took. The storage tank's
+  stretches at 0.10 mm are in `cell_11_0_6`, `cell_6_0_11` and
+  `cell_11_10_6`, none of them a cell the build filled.
+- **The build's `GAP` stays 0.3 mm.** It only decides which boundary sets
+  `close_holes` fills; its comment now says the guard is the test's tighter
+  allowance. The kit was not rebuilt. `Island.add_to`'s loop variable in
+  `cut_cell` is renamed `face_centre`, no longer shadowing the cell's
+  `centre`; a rename with no change to the output, not rebuilt either.
+- **The rider check asserts the rider's mass**
+  (`is_equal_approx(rider.mass, RIDER_MASS)`), as crush damage scales with
+  it.
+- **Edges in more than two triangles: measured, not removed.** The plan's
+  Known-costs row "non-manifold edges in some cubes (for example
+  `water_tower_tank` `cell_2_2_10`)" is recorded, not fixed. Step 1's check
+  reads "closed" as covered, and an edge shared by more than two triangles is
+  covered. The outcome, as nora-game-designer, the plan's author, ruled and
+  the plan's row now says: the cubes are closed under Step 1's definition;
+  the only real holes were the storage tank's, in `cell_0_3_6` and beside it
+  in `cell_0_1_5`, `cell_0_1_6` and `cell_0_3_5`, and they are filled; edges
+  in more than two triangles remain, per piece in the table of "The test"
+  above (barrier 18 in 1 cube, concrete_wall 32 in 5, floor_slab 97 in 17,
+  light_pole 8 in 1, storage_tank 30 in 21 before the fill and 32 in 21
+  after, water_tower_tank 16 in 5, every other piece 0, before and after);
+  strictly manifold cubes, every edge in exactly two triangles, are left open
+  until something uses a cube's mesh as a solid (a mesh collision shape, a
+  volume taken from the mesh, or a boolean cut).
+- **Why the storage tank's count went from 30 to 32.** Comparing each cell of
+  the `storage_tank_cubes.glb` committed at `377aae9` with the new one, with
+  the check's weld, only two cells differ: `cell_0_3_6`, from 5 open
+  stretches and 1 edge in more than two triangles to none open and the same
+  1, and `cell_0_3_5`, from 2 such edges to 4, its triangles from 180 to 182.
+  The hole the build filled in `cell_0_3_5` was a sliver on the cell's +z
+  face, in the manhole cap's plane, 0.1 mm across (the cut's margin); its two
+  new triangles share two edges with faces already there once welded, one
+  0.02 m long and one 0.1 mm, which then lie in four triangles each.
+- **The dashed level lines** round the storage tank and the water tower's
+  tank are the outline shader at the cubes' seams and predate this task:
+  plan 1a's `cubes-stage-1-closeup-tank-a-fixed.png`
+  (`workspace/2026-12-25_scrap-arena/captures/`) shows the same dashed
+  lines, level round the whole tank, before any hole and before Task 5.
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_kit.gd
+PASS  storage_tank: every cube is closed (open stretches: 0 in 0 of 840 cubes, 0.0000 m; most in none; edges in more than two triangles: 32 in 21 cubes)
+cubes kit: PASS
+> godot --headless --path . -s res://<the guard copy>
+FAIL  249 check lines ran of 251: a check stopped before its line, as on a script error
+cubes kit: FAIL (1 failed)
+> godot --headless --path . -s res://tests/test_m2_stage7_support.gd
+PASS  a falling piece of 200 kg (RIDER_MASS 200) dropped on the tank's top is held there true (0.82 s), and the tank drives at the player for 5 s, 22.2 m: the piece deals 0 (none), the tank's health goes 5280 to 5280 (unchanged), and the piece ends 3.00 m up, held true, on layer 64
+m2 stage 7 support: PASS
+```
+
+Exit codes 0, 1 (the copy, deleted) and 0; no `SCRIPT ERROR` but the
+copy's own. Every closure line of the kit test passes at 0.15 mm, with the
+same counts of edges in more than two triangles as at 0.3 mm. The whole
+suite was not run again: only tests and comments changed.
