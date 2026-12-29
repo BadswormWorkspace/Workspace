@@ -24,6 +24,77 @@ Issue #19. Played by pip-playtester on 2026-12-29. No game code was changed.
   driving the input, not by the owner's hands: **feel questions (weight of the
   controls, whether a hitch is annoying) are not answered here.**
 
+## How to reproduce
+
+Commands run from `<repo>/projects/scrap-arena/game/`. `godot` stands for
+`Godot_v4.8-stable_win64.exe` (the `_console` build for headless and to read
+the log), `<captures>` for a folder outside the repository, `<before>` for an
+empty folder outside the repository.
+
+**Import** (once per checkout, including the "before" one):
+
+```
+godot --headless --path . --import
+```
+
+**The seven district captures**, one run each, output
+`<captures>/<name>.png`, native 1600x900:
+
+```
+godot --path . --resolution 1600x900 -- --capture=<captures>/<name>.png --scenario=<name>
+```
+
+with `<name>` in `overview`, `aerial`, `kit-standing`, `kit-fragments`,
+`kit-cracked`, `kit-catwalk`, `look`.
+
+**The "before" build, `2273711`.** Extracted with `git archive`, no worktree
+and no checkout, so the working tree stays on the issue branch:
+
+```
+git archive 2273711 projects/scrap-arena/game | tar -x -C <before>
+cd <before>/projects/scrap-arena/game
+godot --headless --path . --import
+godot --path . --resolution 1600x900 -- --capture=<captures>/before-<name>.png --scenario=<name>
+```
+
+for `<name>` in `overview`, `aerial`, `kit-cracked`. The first run after the
+import of that build once ended with a script error before saving
+(`overview`); a second run saved it, so repeat a run that prints
+`SCRIPT ERROR` before comparing.
+
+**Scale bench**, the timing run (no captures, which is what the numbers in
+finding 2 are), run twice:
+
+```
+godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn
+```
+
+The same command with `-- --capture-dir=<captures>` saves the middle frame of
+each phase as `cubes-stage-1-scale-<phase>.png`. The bench says that its frame
+times are not valid in that run, so the captures and the timings come from
+separate runs.
+
+**District benches**, each from the same folder:
+
+```
+godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies
+godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --bench-drive
+godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+**Vsync.** I changed no setting. The benches turn it off themselves: the scale
+bench always (`scale_bench.gd`, `window_set_vsync_mode(VSYNC_DISABLED)`) and
+the district benches whenever `--bench=` or `--bench-collapse` is given
+(`dev_run_options.gd`). They print `vsync: disabled` in their report. The
+captures and the interactive play ran with the project's own setting, which
+the project leaves at the engine default.
+
+**Interactive play** is not scripted in the repository. I drove it from a
+script outside it that sent `W`/`A`/`S`/`D`, relative mouse moves and left
+clicks to the game window, started as
+`godot --path . --resolution 1600x900 -- --hold-fire`; the steps are in the
+next section.
+
 ## What I did, in order
 
 1. Imported the project, then captured the district scenarios `overview`,
