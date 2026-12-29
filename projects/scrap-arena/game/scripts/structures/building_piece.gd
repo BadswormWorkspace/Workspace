@@ -64,6 +64,7 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 	collision_layer = Layers.WORLD
 	collision_mask = 0
 	if not type.cube_pieces().is_empty():
+		assert(size_problem(type, piece_size) == "", size_problem(type, piece_size))
 		cubes = PieceView.new(type, self)
 		view = cubes.mesh
 		return
@@ -78,6 +79,15 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 		view = Graybox.box_mesh_instance(narrow, _material)
 	add_child(view)
 	add_child(Graybox.box_collider(narrow))
+
+
+## What is wrong with a piece's size for its type, or "" when nothing is: a
+## type with a cube model is drawn and hit from cubes cut from its box, so its
+## pieces must be the type's size, before any turn.
+static func size_problem(piece_type: PieceType, piece_size: Vector3) -> String:
+	if piece_type.cube_pieces().is_empty() or piece_size.is_equal_approx(piece_type.size):
+		return ""
+	return "%s: a piece of %s, but its cubes are cut from %s" % [piece_type.id, piece_size, piece_type.size]
 
 
 ## Records where the piece stands as its rest frame and pins its mesh's wear

@@ -77,8 +77,9 @@ func _check_the_district_is_drawn_from_cubes() -> void:
 				narrow = narrow.intersection(_world_cells_box(piece))
 				short.append(label)
 			var union := _world_union(piece.cubes.colliders)
-			if shapes.size() != piece.cubes.colliders.size() or not _same_box(union, narrow):
-				off.append("%s (%s, wanted %s)" % [label, union, narrow])
+			var volume := _volume_problem(piece)
+			if shapes.size() != piece.cubes.colliders.size() or not _same_box(union, narrow) or volume != "":
+				off.append("%s (%s, wanted %s%s)" % [label, union, narrow, volume])
 			elif piece.yaw_quarters % 2 == 1:
 				turned.append(label)
 	_expect(checked > 0 and without.is_empty(),
@@ -86,10 +87,14 @@ func _check_the_district_is_drawn_from_cubes() -> void:
 	_expect(miscounted.is_empty(), "each stands every cube of its type (miscounted: %s)" % [miscounted])
 	_expect(undrawn.is_empty(), "each draws its cubes' mesh as its view (not: %s)" % [undrawn])
 	_expect(off.is_empty(),
-		"each collides as its cubes' boxes only, together its box narrowed by the joint on x and z (off: %s)" % [off])
+		"each collides as its cubes' boxes only, which do not overlap, fill its cubes and together are its box narrowed by the joint on x and z (off: %s)" % [off])
 	_expect(not short.is_empty(),
 		"or, for %s, the box of its cubes narrowed so: %s (%s)" % [SHORT_OF_THEIR_BOX.keys(), SHORT_OF_THEIR_BOX.values(), short])
 	_expect(not turned.is_empty(), "turned a quarter too, as %s" % [turned])
+
+	var wall := DistrictLevel.CONTAINER
+	_expect(BuildingPiece.size_problem(wall, wall.size) == "" and BuildingPiece.size_problem(wall, wall.size + Vector3(1.0, 0.0, 0.0)) != "",
+		"a piece whose size is not its cube type's is reported (%s)" % BuildingPiece.size_problem(wall, wall.size + Vector3(1.0, 0.0, 0.0)))
 
 	await _check_a_knocked_over_pole_keeps_its_cubes(arena.get_node("LightPole0") as Building)
 	arena.free()
@@ -164,12 +169,53 @@ func _check_the_m1_house_is_drawn_whole() -> void:
 		var whole := shapes.size() == 1 and (shapes[0] as CollisionShape3D).shape is BoxShape3D \
 			and ((shapes[0] as CollisionShape3D).shape as BoxShape3D).size.is_equal_approx(narrow) \
 			and (shapes[0] as CollisionShape3D).position.is_zero_approx()
-		if piece.cubes != null or piece.view == null or not whole:
+		if piece.cubes != null or not _drawn_whole(piece) or not whole:
 			wrong.append(String(piece.name))
 	_expect(not pieces.is_empty() and wrong.is_empty(),
-		"the M1 house's %d pieces have no cubes, and each collides as one box of its narrow size (wrong: %s)" % [pieces.size(), wrong])
+		"the M1 house's %d pieces have no cubes, each draws its model or its box as before, and collides as one box of its narrow size (wrong: %s)" % [pieces.size(), wrong])
 	arena.free()
 	await _physics_frames(2)
+
+
+## Whether a piece without cubes draws as BuildingPiece.setup drew it before
+## cubes: its type's model, or a box of its size (with a material) or of its
+## narrow size (a graybox colour), centred on the piece.
+static func _drawn_whole(piece: BuildingPiece) -> bool:
+	var view := piece.view as MeshInstance3D
+	if view == null or view.get_parent() != piece or view.mesh == null:
+		return false
+	if piece.type.model_mesh():
+		return view.mesh == piece.type.model_mesh()
+	var unturned := Vector3(piece.size.z, piece.size.y, piece.size.x) if piece.yaw_quarters % 2 == 1 else piece.size
+	var wanted := unturned if piece.type.material else unturned - Vector3(BuildingPiece.JOINT, 0.0, BuildingPiece.JOINT)
+	var box := view.get_aabb()
+	return box.size.is_equal_approx(wanted) and box.get_center().is_zero_approx()
+
+
+## What is wrong with the volume a piece's colliders cover, or "": they must not
+## overlap, and must cover its cubes' cells exactly, each cut to the piece's box
+## narrowed by the joint on x and z. The union of the boxes alone hides a gap.
+static func _volume_problem(piece: BuildingPiece) -> String:
+	var colliders := piece.cubes.colliders
+	var overlap := 0.0
+	var covered := 0.0
+	for i in colliders.size():
+		covered += _volume(_local_box(colliders[i]))
+		for j in range(i + 1, colliders.size()):
+			overlap += _volume(_local_box(colliders[i]).intersection(_local_box(colliders[j])))
+	var narrow := piece.type.size - Vector3(BuildingPiece.JOINT, 0.0, BuildingPiece.JOINT)
+	var piece_box := AABB(-narrow / 2.0, narrow)
+	var cells := 0.0
+	for cell in piece.type.cube_cells():
+		var centre := PieceType.cell_center(cell, piece.type.size)
+		cells += _volume(AABB(centre - Vector3.ONE * PieceType.CELL / 2.0, Vector3.ONE * PieceType.CELL).intersection(piece_box))
+	if overlap > TOLERANCE or absf(covered - cells) > TOLERANCE:
+		return "; boxes cover %.3f m3 of %.3f, %.3f m3 overlapping" % [covered, cells, overlap]
+	return ""
+
+
+static func _volume(box: AABB) -> float:
+	return box.size.x * box.size.y * box.size.z
 
 
 func _arena(scene: String) -> Arena:
