@@ -4,6 +4,31 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-29: rubble stays, and is collected by standing still
+
+Decided by the owner in the partner's chat, 2026-12-29:
+
+- **Rubble stays.** The owner's word is "maceria": rubble cubes stay on the
+  ground and get in the way until they are collected. The material a
+  destruction yields is left as rubble cubes.
+- **Collecting.** Stand still close to a rubble cube to collect it. One second
+  to start; the play test tunes it. The 2.5 m reach is the design's own, not yet
+  confirmed by the owner.
+- **Each rubble cube, not one mound per piece.** Asked by the partner in the
+  chat: "Non è chiaro se la regola vale per ogni cubo di maceria o per il cumulo
+  di un pezzo rotto, come prevede il documento." The owner answered: "si cambia.
+  vale per i cubi maceria, i cubi materiale che si ottengono dalle distruzioni".
+- **The rule, first given.** The owner's words, answering the partner's offer
+  to post it to the board: "si, i cubi "maceria" rimangono e ingombrano. per
+  raccoglierli bisogna stare fermi nelle vicinanze. io direi 1 secondo per
+  cominciar".
+
+Changed in `docs/scrap-arena/chains-and-materials-design.md`: "Materials from
+rubble", the mounds section and Part 2's steel piece. Still open, for the
+owner: how many rubble cubes a piece leaves, and whether this moves ahead of the
+code order (now step 7, materials and pickup). Board post
+`20261229-vera-partner-9`.
+
 ## 2026-12-29: three machines with modules, to choose the road
 
 The owner wants to focus on three machines, a fast car, a tank and a mech,

@@ -54,9 +54,10 @@ recognisable elements are taken from it.
    chains come from these rules, not from scripted sequences. This is the
    README's existing pillar, "the arena is a weapon": a consequence of the
    system, not a scripted event.
-2. **Materials from rubble.** A piece that breaks or falls leaves a mound of
-   raw material of its own kind where it settles. Driving close to the mound
-   collects it.
+2. **Materials from rubble.** A piece that breaks or falls leaves rubble cubes
+   of raw material of its own kind where it settles. Standing still close to a
+   rubble cube collects it (owner, 2026-12-29: one second to start, tuned at the
+   play test).
 3. **A chain multiplier** (owner's choice, option B of three). Links set off
    within a few seconds of one another raise a multiplier on the material that
    drops, so a prepared chain pays better than the same pieces shot down one at
@@ -235,16 +236,20 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
 - **Every piece that leaves a standing structure yields,** broken or fallen
   whole *(agent's call: a collapse must pay, or bringing a building down
   would earn only its broken supports)*.
-  - A broken piece leaves **one mound** where its fragments settle, not a
-    marker per fragment *(agent's call: few markers and bodies)*.
-  - A piece that falls whole becomes its own mound once it settles.
+  - A broken piece leaves **rubble cubes** where its fragments settle: the
+    material cubes its destruction yields (owner, 2026-12-29: "vale per i cubi
+    maceria, i cubi materiale che si ottengono dalle distruzioni"). How many
+    cubes a piece leaves is open, for the owner.
+  - A piece that falls whole leaves its rubble cubes where it settles.
 - The amount is the piece's volume times its material's yield, times the
   player's multiplier at the moment it broke or began to fall.
-- The mound's marker shows the kind by colour, distinct from the salvage's
-  green and the scrap's yellow diamonds.
-- **Collecting:** driving within 2.5 m collects the mound, as salvage is
-  collected today. A collected mound disappears **with that piece's settled
-  fragments, or with the whole piece**, clearing the way.
+- The rubble's colour shows the kind, distinct from the salvage's green and the
+  scrap's yellow diamonds.
+- **Rubble stays** on the ground and gets in the way until it is collected.
+- **Collecting:** standing still within 2.5 m of a rubble cube for one second
+  collects it (owner, 2026-12-29: one second to start, tuned at the play test).
+  The 2.5 m reach is the design's own; the owner has not changed it. A collected
+  rubble cube disappears, clearing the way.
 - Mounds still on the floor when the workshop opens are lost, as salvage is
   today.
 - The HUD's salvage line shows the material held by kind.
@@ -418,10 +423,10 @@ Part 1:
 
 Part 2:
 
-- Breaking a steel piece leaves a metal mound where its fragments settle;
-  driving within 2.5 m collects it and removes its fragments; the amount
-  follows the piece's volume. A piece that falls whole becomes a mound where it
-  settles, and collecting it removes the piece.
+- Breaking a steel piece leaves metal rubble cubes where its fragments settle;
+  standing still for a second within 2.5 m of one collects it (owner,
+  2026-12-29); the amount follows the piece's volume. A piece that falls whole
+  leaves its rubble cubes where it settles.
 - A piece brought down while the multiplier stands at x2 (ten links) gives
   twice its base material; one in an enemy's chain gives its base. Two of the
   player's setups set off together raise one multiplier. It drops to x1 3 s
