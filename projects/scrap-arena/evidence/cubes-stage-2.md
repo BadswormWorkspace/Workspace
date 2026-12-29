@@ -675,9 +675,11 @@ the whole suite was not run again.
 
 Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 3, on
 branch `31-cube-support`. The work was done on `659109b` (`31-cube-splits`,
-Task 2 with its fix round 1) in three commits. The controller squashed them
-into `820b405`, replayed onto `ce81e4f` (Task 2 with the QA of PR #43). Each
-run below names the tree it ran on. The grid check was rewritten after a
+Task 2 with its fix round 1) in three local commits, named below as
+"local commit 1" (the work with the grid check open) and "local commit 3"
+(after the grid decision); they were never pushed. The controller squashed
+them into `820b405`, replayed onto `ce81e4f` (Task 2 with the QA of PR
+#43). Each run below names the tree it ran on. The grid check was rewritten after a
 decision by nora-game-designer ("Off the grid by design", below), and the
 contact rule was corrected in fix round 1 ("Fix round 1", below).
 
@@ -899,7 +901,7 @@ the house collapses of `test_stage3.gd` pass with their checks as they were.
 
 ### Every suite
 
-On `94e577e`'s tree (on `659109b`), after the grid decision, with the check
+On local commit 3's tree (on `659109b`), after the grid decision, with the check
 rewritten:
 
 ```text
@@ -919,7 +921,7 @@ The run before the decision, on `659109b` with the work not yet committed,
 had one FAIL, `tests/test_cubes_support.gd`, on the grid check alone, in
 588 s, with the same known lines. The deferral of the ground query for a
 building built out of the tree was removed as dead code (see "What changed")
-after that run, and before `a974a75` and the 580 s run.
+after that run, and before local commit 1 and the 580 s run.
 
 The controller's run on `820b405`, the three commits squashed onto
 `ce81e4f`: 37 files, no FAIL, 590 s. The run after fix round 1 is in "Fix
@@ -931,7 +933,7 @@ round 1".
 > godot --path . --resolution 1600x900 -- --bench-collapse
 ```
 
-On the scripts committed as `a974a75` (on `659109b`), after the deferral
+On the scripts of local commit 1 (on `659109b`), after the deferral
 was removed. Native, windowed, three runs one after the other from 15:34.
 Fix round 1 changes no contact between level faces, and the bench has no
 tilted piece, so it was not run again. Before the runs
@@ -960,7 +962,7 @@ The task review found that a face resting on an edge got no contact past 45
 degrees between the faces. `face_contact` tested the `EPSILON` width after
 the gap clip, and the strip that clip leaves along an edge is
 `EPSILON / tan(a)` wide, under `EPSILON` from `a` = 45 degrees. The cutoff
-is a slope of 1:1, not "about 2:1" as the first report said.
+is a slope of 1:1, not about 2:1 as first estimated during the task.
 
 The fix tests the width on the plan-view overlap, before the gap clip, where
 the box graph tested it. Faces side by side are still no contact. After the
