@@ -310,7 +310,8 @@ y 1.62 over the tracks' top run (skirts hang from them).
   centre finds them in `tub` only, the one solid part that reaches into the
   core's cells, under the deck; the pipeline counts cut pieces, so its figure
   is larger than the scan's. They are never seen.
-- T05 is the base nearest the triangle budget: `verify` prints the count
-  against `TRIANGLE_BUDGET` in its `triangles:` line. The tracks' shoes and
-  wheels are most of it; a variant's modules are not in that count.
+- `verify` prints a base's count against `TRIANGLE_BUDGET` in its
+  `triangles:` line. R07 is the base nearest the budget, T05 is next. The
+  tracks' shoes and wheels are most of T05's count; a variant's modules are
+  not in it.
 - Nothing has been judged in the game: the game does not read T05 yet.
