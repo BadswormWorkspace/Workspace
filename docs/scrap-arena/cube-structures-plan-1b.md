@@ -1060,7 +1060,7 @@ transform, moving as its cubes' centre did, weighing its share (D6), reported
 in `pieces_fell`, and a settled one wakes (D10). The crush reaches
 `BuildingPiece`s and `RobotBody`s only (D9); the ram reaches a settled
 part's cubes at the contact too (`PlayerRobot._ram`, fix round 1).
-`test_cubes_falling.gd` passes its seven checks; the whole suite passes with
+`test_cubes_falling.gd` passes its seven checks (nine lines, all of which must run); the whole suite passes with
 no M2 check rewritten. Benches, rendered, one run each and three of the
 collapse: fight p95 4.860, driven fight 5.377 (Task 1 4.571 and 5.055; plan
 1a 5.626/5.461 and 6.142/6.463), collapse 3.617, 3.548 and 3.561 (plan 1a
