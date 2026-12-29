@@ -4,6 +4,31 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-30: the first version is a single player, with waves; bonuses and chain multipliers
+
+Decided by the owner in the partner's chat, 2026-12-30. The partner asked:
+"1. La prima versione è in giocatore singolo con ondate di nemici in città, e
+il multigiocatore viene dopo? Oppure lo vuoi già nella prima versione?" The
+owner answered: "1. dopo".
+
+The partner asked: "2. I bonus sono raccolte sparse per la città, o sono
+ricompense delle catene?" The owner answered: "2. esistono entrambi, le catene
+forniscono dei moltiplicatori. Ci sara' un punteggio, che aumentera' durante la
+partita".
+
+- **Single player first, with waves of enemies attacking in the city.**
+  Multiplayer, with other participants, comes after. The spec's "out of scope"
+  list already has multiplayer; the proving city's "no waves" stays true for the
+  proving city, and waves are a version of the game built on it.
+- **Two kinds of bonus.** Pickups scattered through the city, and rewards from
+  chains. A chain gives a multiplier.
+- **A score rises during the match.** Its rules are not designed yet.
+
+Not yet changed: the spec (`projects/scrap-arena/README.md`) and the proving
+city design still say "no waves" and list multiplayer as out of scope. The
+owner has not asked to update them. The design of the score, the waves and the
+pickups is still to be written; the producer proposes who does it.
+
 ## 2026-12-29: three machines with modules, to choose the road
 
 The owner wants to focus on three machines, a fast car, a tank and a mech,
