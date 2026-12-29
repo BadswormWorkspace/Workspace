@@ -58,9 +58,9 @@ keeps its own grid", and "Scale comes first". This plan covers the rest.
 |---|---|---|
 | A shot, a crush or a ram damages the cube it reaches; damage left over goes to the nearest standing cubes, deeper along the shot sooner (the robots' rule) | 1, 4 | `_check_a_shot_digs_a_robot_shaped_hole`, `_check_leftover_goes_deeper_first`, `_check_a_turned_piece_digs_where_it_is_hit`, `_check_a_crush_digs_at_the_contact`, `_check_a_ram_digs_at_the_contact` |
 | A cube's health comes from its material (glass 1, wood 10, brick 15, concrete 25, steel 40) | 1 | `_check_cube_health_comes_from_the_material`, `_check_a_pane_breaks_at_any_hit` |
-| The target: the vehicle gun cuts a load-bearing column in 2 to 4 s of focused fire | 2, 7 | `_check_focused_fire_cuts_a_column` (measures, D11), the owner's play test |
+| The target for cutting a load-bearing column (the vehicle gun, 2 to 4 s of focused fire), now per weapon: the owner, on 2026-12-29, "il tempo per distruggere una colonna di acciaio dovrebbe dipendere dall'arma che si usa" | 2, 7 | `_check_each_weapon_cuts_a_column` (measures, D11), the owner's play test |
 | A destroyed cube's mesh flies off as a fragment and disappears after a few seconds; fragments no longer settle as debris | 1 | `_check_a_destroyed_cube_flies_off`, `_check_fragments_do_not_stay` |
-| `PieceType.health_per_cubic_metre` and `PieceType.fragments` are retired | 1, 5 | `_check_kit_pieces_have_no_whole_health`, `_check_no_kit_type_has_fragments` |
+| `PieceType.health_per_cubic_metre` and `PieceType.fragments` are retired (`health_per_cubic_metre` except for the M1 graybox types, D12) | 1, 5 | `_check_kit_pieces_have_no_whole_health`, `_check_no_kit_type_has_fragments` |
 | A piece splits into the face-connected groups of its standing cubes; a hole leaves one group, a cut through leaves two; diagonal cuts too | 2 | `_check_a_hole_leaves_one_part`, `_check_a_cut_column_becomes_two_parts`, `_check_a_diagonal_cut_splits` |
 | Each part is a piece of the same type holding only its own cubes, and keeps the piece's links (identity) | 2 | `_check_every_part_keeps_the_type_and_the_origin`, `_check_parts_share_the_types_mesh_data` |
 | A part stands on the ground or rests on standing pieces where its bottom cubes meet their top cubes, its centre of mass inside the area those contacts span | 3 | `_check_a_part_on_the_ground_stands`, `_check_contacts_are_read_on_cubes`, `_check_the_centre_of_mass_is_the_parts` |
@@ -125,16 +125,51 @@ their letter.
 - **D10. A settled part that splits wakes.** Each of its parts falls again
   under the rest rules and settles anew. A fallen pillar lying across a gap
   that is shot through drops its halves.
-- **D11. The column target is measured, not tuned here.** The table's values
-  are kept. A lower bound shows where they land, from the cubes of a column's
-  cross-section at 50 damage a second (the vehicle gun, 10 a shot, 5 shots a
-  second), before any damage spreads to the layers above and below:
-  `concrete_pillar` 2 x 2 cubes of concrete, 100, about 2 s;
-  `water_tower_leg` 2 x 2 of steel, 160, about 3.2 s; `steel_column` one cube
-  of steel, 40, under 1 s. Task 2 measures the real times with the hole rule.
-  The owner judges them against 2 to 4 s at the play test. The steel column
-  is expected under the target: raising steel's cube health or thickening the
-  column is the owner's call.
+- **D11. The time to cut a column depends on the weapon.** The owner, on
+  2026-12-29: "il tempo per distruggere una colonna di acciaio dovrebbe
+  dipendere dall'arma che si usa" (the time to destroy a steel column should
+  depend on the weapon used). The cube health table is kept, and each weapon
+  gets its own target band, set by how it fights: a weapon of sustained fire
+  in seconds, a weapon of heavy single shots in shots, a ram in blows. **The
+  bands below are proposals, for the owner to confirm at the play test
+  (Task 7).** The lower bounds come from each weapon's data and the cubes of
+  a column's cross-section: `n = ceil(H / d)` shots of damage `d` against the
+  cross-section's health `H`, the first shot at once and the next at each
+  fire interval, so `(n - 1) x interval` seconds. They count no damage spread
+  to the layers above and below, so the real times are longer; Task 2
+  measures them with the hole rule. The cross-sections:
+  `concrete_pillar` 2 x 2 concrete cubes (`H` 100), `water_tower_leg` 2 x 2
+  steel (160), `steel_column` one steel cube (40).
+
+  | Weapon (data) | `concrete_pillar` | `water_tower_leg` | `steel_column` | Proposed band |
+  |---|---|---|---|---|
+  | Turret gun, `vehicle_gun`, on the vehicle, the default design: 10 a shot (`ModuleType.damage`'s default), every 0.2 s | 10 shots, 1.8 s | 16 shots, 3.0 s | 4 shots, 0.6 s | 2 to 4 s of focused fire (the design's target, kept) |
+  | Heavy cannon, `heavy_cannon`, on the tank, which the player can also choose: 45 a shot, every 1.5 s | 3 shots, 3.0 s | 4 shots, 4.5 s | 1 shot | 2 to 4 shots |
+  | Ram, `vehicle_ram`, the vehicle at its top speed: a blow of 56 (`RamRule`: 320 of mass at 14 m/s) | 2 blows | 3 blows | 1 blow | 2 to 3 blows at top speed |
+  | W09 Impact cannon | no damage or interval yet | | | 2 to 4 shots, as the heavy cannon: it is a siege cannon too |
+  | W17 Burst rocket pod | no damage or interval yet | | | one burst cuts a one-cube steel member it hits; two or three cut a concrete pillar |
+  | W37 Door bash shield | no data yet; a ram module, so its blows go through `RamRule` | | | 2 to 3 blows at top speed, as the vehicle's ram |
+
+  W09, W17 and W37 are modelled (`docs/scrap-arena/weapon-test-kit.md`) but
+  have no game data, so no lower bound can be derived for them. Their bands
+  are the targets their damage and interval are set against when they enter
+  the game, and Task 2 measures each weapon that has data by then. A module's
+  level raises its damage by 20 % a level (`RobotModule.FUNCTION_PER_LEVEL`),
+  so the bands are for level 1.
+
+  **The steel column falls under every band:** 0.6 s for the gun, one shot of
+  the cannon, one blow of the ram. Raising steel's cube health, thickening
+  the column, or keeping thin steel as the weak point of a building is the
+  owner's call at the play test.
+
+  **A blast compares so** (the chains plan's D1 and D8, the storage tank's
+  first values: 60 at the centre, falling linearly to 0 at 8 m, halved by
+  each standing cube in between). It cuts a one-cube steel column at once
+  within about 2.7 m. A 2 x 2 concrete pillar is cut through only within
+  about 1.3 m, as its back cubes take half. A 2 x 2 steel leg is never cut by
+  one blast, as its back cubes take at most 30 against 40. So a blast cuts
+  thin members outright near its centre and digs the near face of thick ones,
+  which a gun or a second blast then finishes.
 - **D12. The M1 bench keeps its boxes.** The M1 arena's graybox types
   (`pillar`, `floor`, `wall`), which have no cube model, keep their whole
   health and their rubble. `health_per_cubic_metre` stays only for them, so the
@@ -166,7 +201,7 @@ names the command that measures it.
 | Ground chunks keep the same stale lookup | found by the final review | 1: cleared when a chunk is redrawn | `_check_a_ground_chunks_lookup_is_fresh` |
 | A piece's mesh keeps its hidden cubes' vertices, so its AABB stays the whole piece's | found by the final review | 1: the view's `custom_aabb` is its standing cubes' | `_check_the_mesh_box_is_the_standing_cubes` |
 | Each damaged piece copies its type's whole vertex buffer | the dig's rebuilt meshes add 15.5 MB of video memory (228.1 to 243.5 MB) | not changed: a part copies too; what parts add is not yet measured | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: the video memory after the collapse and the dig, recorded |
-| The global shader buffer holds 16384 instances | about 11.5 thousand in the city (7536 pieces, 3969 chunks) | not changed: fragments are capped (`CubeFragment.MAX_ALIVE`); what parts add is not yet measured | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: no `Too many instances` line in any run |
+| The global shader buffer holds 16384 instances | the city's instances, its pieces and ground chunks, all drawn with the surface shader's instance uniforms, fit under it at `5bce0ba` (the bench's `city:` line counts them) | not changed: fragments are capped (`CubeFragment.MAX_ALIVE`); what parts add is not yet measured | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: no `Too many instances` line in any run |
 | Jolt's `max_contact_constraints` and `max_body_pairs` are at their defaults | not yet measured with splits | 6: raised only if a run reports them | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: no Jolt error line; the peak of falling parts reported |
 | The split's flood fill and the support pass | not yet measured | 2, 3 | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: the `dig` phase's piece rebuild time, which now includes them; the M2 `--bench-collapse` in Tasks 3 and 4 |
 | Contacts found by geometry at build | not yet measured | 3 | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: the load line, under 20 s (6.72 to 6.97 s before) |
@@ -192,7 +227,7 @@ names the command that measures it.
 | District: the fight bench's slowest frame from 26.4 to 35.0 ms | Task 1 (the lookup), measured again |
 | District: the docstring line at `build_kit.py:71` is too long | Task 5 |
 | Scale bench: no guard for `city_size < STREET + LOT`; `_box_of` duplicated in the test; `_chunk_count` recomputes | Task 6 |
-| Scale bench: about 500 lines mixing building, phases and reporting | Task 6: the report moves to its own script if the new phases push the file past that |
+| Scale bench: `scale_bench.gd` mixes building, phases and reporting (its size: `wc -l game/scripts/bench/scale_bench.gd`) | Task 6: the report moves to its own script when the new phases are added |
 | `GroundGrid`: border tests cover +x only; no assert on `top_material`'s keys; `cell_at` needs the tree | not in this plan: part 3 |
 | Record: the handoff's update paragraph; plan 1a's Task 6 Step 1 tick; the evidence omits the NVIDIA overlay | not in this plan: plan 1a's record. Task 6's evidence names its run conditions, overlays included |
 
@@ -668,12 +703,18 @@ Task 3 reads it on cubes.
   # batch ends with no error and no part made (Review Focus 5).
   func _check_a_freed_piece_in_a_batch() -> void
 
-  # D11: in the bare world, a ProjectileSystem fires 10 damage at 5 shots a
-  # second at the middle of each of concrete_pillar, water_tower_leg,
-  # catwalk_leg and steel_column, standing on the floor with a slab on top,
-  # until it splits. Prints the time for each; expects each to split within
-  # 10 s.
-  func _check_focused_fire_cuts_a_column() -> void
+  # D11, per weapon: in the bare world, each of concrete_pillar,
+  # water_tower_leg, catwalk_leg and steel_column stands on the floor with a
+  # slab on top. For each weapon type in data/modules/ that fires (today
+  # vehicle_gun and heavy_cannon), a ProjectileSystem fires that type's
+  # damage at its fire_interval, both read from its .tres, at the column's
+  # middle until it splits. Then the vehicle's ram blow at its top speed
+  # (RamRule.damage with the vehicle design's mass at 14 m/s), dealt through
+  # take_hit at the column's face every RamRule.COOLDOWN, until it splits.
+  # Prints, per weapon and column, the shots or blows and the seconds, beside
+  # D11's lower bound and proposed band; expects each column to split within
+  # 10 s or 10 shots or blows. A weapon given data later joins the list.
+  func _check_each_weapon_cuts_a_column() -> void
   ```
 
 - [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
@@ -683,9 +724,9 @@ Task 3 reads it on cubes.
 - [ ] **Step 5: Captures.** In the district, the workshop's front pillar cut
   through by focused fire, at the frame it splits and once what it held has
   settled: `cubes-stage-2-cut-pillar-*.png`.
-- [ ] **Step 6: Evidence and commit.** Section "Pieces split", with the column
-  cut times of `_check_focused_fire_cuts_a_column` in a table beside D11's
-  lower bounds; Result line; commit
+- [ ] **Step 6: Evidence and commit.** Section "Pieces split", with the cut
+  times of `_check_each_weapon_cuts_a_column` in a table per weapon and
+  column, beside D11's lower bounds and proposed bands; Result line; commit
   "Split Scrap Arena pieces whose cubes come apart (cube structures 1b, task 2)".
 
 **Result:**
@@ -1092,8 +1133,10 @@ owner's verdict and the numbers set, and does not change the design.
 
 - [ ] **Step 1: Play.** Each point, in the owner's words in the evidence:
   - a hole shot in a wall, and whether it reads as a hole in that wall;
-  - a load-bearing column cut by focused fire: how long it takes against the
-    2 to 4 s target, with Task 2's times beside it (D11, the steel column);
+  - a load-bearing column cut with each weapon the player can field (the
+    vehicle's gun and ram, the tank's cannon): how long it takes against
+    D11's proposed band for that weapon, with Task 2's times beside it. The
+    owner confirms or sets each band, and decides on the steel column (D11);
   - the workshop brought down by cutting its pillars, and the catwalk by
     cutting its legs;
   - a fallen part shot through and split (D10);
