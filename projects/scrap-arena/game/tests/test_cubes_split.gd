@@ -45,6 +45,12 @@ const MUZZLE_DISTANCE := 4.0
 ## The vehicle's top speed, in metres per second, at which D11 takes its ram.
 const RAM_SPEED := 14.0
 const TOLERANCE := 1e-4
+## The kit types whose cube model is more than one group of face neighbours
+## as built, with the sizes of those groups in order: the catwalk leg's X
+## braces cross in pairs of cubes that meet the leg only at edges (D5 makes
+## both pairs crumble at its first lost cube). A question for the owner on
+## the cube model, recorded here so a change to it shows.
+const SPLIT_AS_BUILT := {&"catwalk_leg": [34, 2, 2]}
 
 var _failures := 0
 
@@ -53,7 +59,14 @@ func _initialize() -> void:
 	_run.call_deferred()
 
 
+## Run with `-- --fixed-aim` to keep every shot at the middle of a column's
+## face (see _shot_target): the cuts that need the aim to move then print
+## "no split" and fail, as the evidence records.
+var _fixed_aim := OS.get_cmdline_user_args().has("--fixed-aim")
+
+
 func _run() -> void:
+	_check_each_kit_type_is_one_group_as_built()
 	_check_a_hole_leaves_one_part()
 	_check_a_cut_column_becomes_two_parts()
 	_check_the_upper_part_falls_with_what_it_holds()
@@ -68,6 +81,27 @@ func _run() -> void:
 
 	print("cubes split: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
+
+
+# Every kit type in data/structures with a cube model is one group of face
+# neighbours as built, but those SPLIT_AS_BUILT names, whose groups are the
+# sizes it gives.
+func _check_each_kit_type_is_one_group_as_built() -> void:
+	var world := _world()
+	var building := _building(world)
+	var found := {}
+	var problems := PackedStringArray()
+	for type in _kit_types():
+		var piece := building.add_piece(type, String(type.id), Vector3(found.size() * 20.0, type.size.y / 2.0, 0.0), type.size)
+		var sizes: Array = piece.cubes.groups().map(func(group: Array) -> int: return group.size())
+		if sizes.size() > 1:
+			found[type.id] = sizes
+		if sizes != SPLIT_AS_BUILT.get(type.id, [type.cube_cells().size()]):
+			problems.append("%s %s" % [type.id, sizes])
+	_expect(problems.is_empty() and not _kit_types().is_empty(),
+		"every one of the %d kit types with a cube model is one group as built but %s (more than one: %s; problems: %s)" % [
+			_kit_types().size(), SPLIT_AS_BUILT, found, ", ".join(problems) if not problems.is_empty() else "none"])
+	world.free()
 
 
 # A brick_wall with a hole shot through its middle (cubes destroyed by
@@ -572,6 +606,8 @@ func _shot_target(piece: BuildingPiece) -> Vector3:
 	var direction: Vector3 = aim["direction"]
 	var face: Vector3 = aim["face"]
 	var query := PhysicsRayQueryParameters3D.create(face - direction * MUZZLE_DISTANCE, face + direction * piece.size.length(), Layers.WORLD)
+	if _fixed_aim:
+		return face
 	var hit := piece.get_world_3d().direct_space_state.intersect_ray(query)
 	return face if not hit.is_empty() and hit["collider"] == piece else aim["fallback"]
 

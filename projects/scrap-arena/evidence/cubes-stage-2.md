@@ -471,7 +471,7 @@ front of the standing cube of that layer nearest the middle. **With the aim
 fixed at the exact middle, the gun and the cannon did not cut the concrete
 pillar nor the catwalk leg in 10 s:** the shots dig a channel through the
 middle and the later shots pass through it, and the cubes on either side of
-it stand. The policy above is how a player keeps a crosshair on what is left,
+it stand (to reproduce: `godot --headless --path . -s res://tests/test_cubes_split.gd -- --fixed-aim`, whose four lines `heavy_cannon` and `vehicle_gun` on `concrete_pillar` and `catwalk_leg` print "no split" and fail: 11 shots in 15.00 s and 50 shots in 9.80 s). The policy above is how a player keeps a crosshair on what is left,
 and it is the test's choice, not a rule of the game. "Of fire" is the
 weapon's interval times the shots after the first; "elapsed" is from the
 first shot to the split; the formula is D11's: the layer's health as built
@@ -523,8 +523,10 @@ the guns take fewer shots than the formula. The ram's 7 blows, more than
 its formula's 5, were not traced further. The X braces cross in pairs of
 cubes (layers 2 and 6) that meet the rest of the leg only at edges, so
 `groups()` on the intact leg gives three groups, of 34, 2 and 2 cubes: the
-only kit type in `data/structures/` that is not one group as built (scratch
-script over every type). The first cube the leg loses, wherever it is,
+only kit type in `data/structures/` that is not one group as built
+(`_check_each_kit_type_is_one_group_as_built` in `test_cubes_split.gd`, after
+QA of PR #43, asserts it with `SPLIT_AS_BUILT`, so a change to the cube model
+shows). The first cube the leg loses, wherever it is,
 crumbles both pairs.
 
 ### Checks restored and rewritten
@@ -652,3 +654,19 @@ cubes damage: PASS
 
 Only `impact_effects.gd`, `building_piece.gd` and these tests changed, so
 the whole suite was not run again.
+
+### QA of PR #43
+
+- `_check_the_workshop_falls_the_same_way_every_time` compared a fallen body
+  missing from the transforms recorded before the cut with itself, so a part
+  would have passed the same-way check whatever it did. It now records each
+  part's transform when it is made (`piece_split`), and fails when a body
+  that falls has none: `PASS  every body that falls in both collapses has
+  the transform it stood at, a part's recorded when it was split off (parts
+  made 0 and 0; bodies without one: none; second none)`. Today the cut along
+  the bottom row makes no part, so the check's other numbers are unchanged
+  (46 of 46 fall, at most 0.07 m and 1.0 degrees apart, 1.97 s and 1.28 s).
+- The two claims of the cut times without a command now have one:
+  `-- --fixed-aim` on `test_cubes_split.gd` for the fixed aim, and
+  `_check_each_kit_type_is_one_group_as_built` for the catwalk leg's groups:
+  `PASS  every one of the 20 kit types with a cube model is one group as built but { &"catwalk_leg": [34, 2, 2] } (more than one: { &"catwalk_leg": [34, 2, 2] }; problems: none)`.

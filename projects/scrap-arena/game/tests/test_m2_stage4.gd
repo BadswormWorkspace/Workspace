@@ -632,7 +632,9 @@ func _check_a_jammed_fragment_comes_to_rest() -> void:
 ## 1b, task 1, the ground floor broke into fragments and each wall with room
 ## on both sides fell over away from the workshop's middle (Building._fall_way,
 ## a rule of fragments); in task 1 the broken ground floor went as its cubes,
-## and the check compared the pieces that fell above it.
+## and the check compared the pieces that fell above it. A part split off a
+## piece by the cut has its transform recorded when it is made (piece_split),
+## and every body that falls must have one, so none is compared with itself.
 func _check_the_workshop_falls_the_same_way_every_time() -> void:
 	var runs: Array[Dictionary] = []
 	for run in 2:
@@ -644,6 +646,11 @@ func _check_the_workshop_falls_the_same_way_every_time() -> void:
 			stood[String(piece.name)] = piece.global_transform
 		for piece in workshop.ground_pieces():
 			ground.append(String(piece.name))
+		var made := [0]
+		workshop.piece_split.connect(func(_piece: BuildingPiece, parts: Array) -> void:
+			made[0] += parts.size()
+			for part: BuildingPiece in parts:
+				stood[String(part.name)] = part.global_transform)
 		var total := workshop.get_pieces().size()
 		var slowest := {"age": 0.0}
 		workshop.piece_settled.connect(func(body: FallingPiece) -> void: slowest["age"] = maxf(slowest["age"], body._age))
@@ -655,13 +662,17 @@ func _check_the_workshop_falls_the_same_way_every_time() -> void:
 		var seconds := await _wait_for_rest([workshop])
 		var ways := {}
 		var dropped := 0
+		var unrecorded: Array[String] = []
 		for body in breaker.bodies:
-			var was: Transform3D = stood.get(String(body.name), body.global_transform)
+			if not stood.has(String(body.name)):
+				unrecorded.append(String(body.name))
+				continue
+			var was: Transform3D = stood[String(body.name)]
 			ways[String(body.name)] = [body.global_position - was.origin, body.global_basis.y]
 			if ground.has(String(body.name)) and was.origin.y - body.global_position.y >= PieceType.CELL - 0.05:
 				dropped += 1
 		runs.append({"fell": breaker.fell, "total": total, "fragments": breaker.fragments, "ways": ways, "ground": ground.size(),
-			"dropped": dropped, "seconds": seconds, "slowest": slowest["age"],
+			"dropped": dropped, "seconds": seconds, "slowest": slowest["age"], "unrecorded": unrecorded, "parts": made[0],
 			"rested": workshop.get_pieces().is_empty() and workshop.get_falling().is_empty()})
 		arena.free()
 		await _physics_frames(2)
@@ -679,6 +690,11 @@ func _check_the_workshop_falls_the_same_way_every_time() -> void:
 		"unpushed, the workshop's ground floor cut through along its bottom row brings the whole workshop down, the same %d of %d pieces in two collapses, none a fragment, each of its %d ground pieces dropped by the cut (%d and %d; %s; second %d)" % [
 			(first["fell"] as Array).size(), first["total"], first["ground"], first["dropped"], runs[1]["dropped"],
 			", ".join(PackedStringArray((first["fell"] as Array).slice(0, 4))), (runs[1]["fell"] as Array).size()])
+	_expect(runs.all(func(run: Dictionary) -> bool: return (run["unrecorded"] as Array).is_empty()),
+		"every body that falls in both collapses has the transform it stood at, a part's recorded when it was split off (parts made %d and %d; bodies without one: %s; second %s)" % [
+			first["parts"], runs[1]["parts"],
+			", ".join(PackedStringArray(first["unrecorded"])) if not (first["unrecorded"] as Array).is_empty() else "none",
+			", ".join(PackedStringArray(runs[1]["unrecorded"])) if not (runs[1]["unrecorded"] as Array).is_empty() else "none"])
 	_expect(farthest <= SAME_WAY and leaning <= SAME_LEAN,
 		"each piece comes to rest the same way in both: at most %.2f m from where it came to rest the first time (%.2f allowed), and its lean at most %.1f degrees from it (%.0f allowed)" % [
 			farthest, SAME_WAY, rad_to_deg(leaning), rad_to_deg(SAME_LEAN)])
