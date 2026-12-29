@@ -4,10 +4,9 @@ Status: proposed by nora-game-designer for the owner's reading (issue #38).
 It answers the open points of `projects/scrap-arena/direction.md`, section
 "Weapons, ammunition and damage kinds, 2026-12-29". It is a design: no game
 code, no assets and no implementation plan, which come in later issues once
-the owner has read it. On 2026-12-29 the owner answered two of its
-questions, in chat with the producer; "The owner's answers" below records
-them. The place of the damage kinds in the code order is still the agent's
-recommendation, for the owner to confirm.
+the owner has read it. On 2026-12-29 the owner answered its questions, in
+chat with the producer, as recommended; "The owner's answers" below records
+them, the code order of section 6 included.
 
 Every choice marked *(agent's call)* is nora's and the owner may change it.
 Weapon numbers are not restated from the data: they are named by their field
@@ -37,6 +36,10 @@ request #39:
   kind, and the blast deals impacts, as every explosion does (sections 3
   and 4).
 - **The ammunition comes before speeds** ("si"). Section 6 places it.
+- **The damage kinds come right after plan 1b and before the chains plan**
+  ("si"). With the answer above, the whole order of section 6 is the
+  owner's: plan 1b, the damage kinds, chains on cubes, the ammunition,
+  speeds, the proving city, then materials and pickup.
 
 ## Intent
 
@@ -271,6 +274,13 @@ and resisted by rubber. So:
   chains come before the city: explosions are "what brings cube buildings
   down fast" (destructible world, "Parts and order"). The chains plan keeps its
   numbers as first values; the play test judges them with the kinds in.
+- **The chains plan takes the kinds as built.** The damage kinds are built
+  before the chains plan runs (section 6, the owner's order). So its blast
+  deals impacts through each material's multiplier from its Task 2 on, not
+  at one damage number. Its Task 6 radii and its Task 7 setups are placed
+  and judged with brick weak to impacts. Its Task 0 reconciles it with plan
+  1b; the same check covers the damage kinds as built (their names, and
+  where the multiplier is read).
 - **Rubber resists a blast.** A tyre stack takes half and catches fire, as the
   chains design already says. It burns rather than shatters, which reads
   right.
@@ -349,42 +359,39 @@ target. D11's text stays the record of the bands at one damage number.
 
 The owner's order is cube structures (plan 1b now), chains on cubes, speeds,
 the proving city, then materials and pickup (destructible world, "Parts and
-order"). This design splits into two steps. The ammunition's place before
-speeds is the owner's decision; the damage kinds' place is the agent's
-recommendation, still to confirm (question 1 below).
+order"). This design adds two steps to it. **Their places are the owner's
+decision** ("si" to both, 2026-12-29, "The owner's answers").
 
-1. **Damage kinds, right after plan 1b and before the chains plan runs**
-   *(the agent's recommendation, for the owner to confirm)*.
+1. **Damage kinds, right after plan 1b and before the chains plan runs.**
    This step covers section 2's table as data beside each material's cube
    health, the kind of every source in section 1, and the hit effects by
    resistance (section 7). It is small. It changes no number of plan 1b, so
-   1b's play test stays valid. The chains plan then builds its blast dealing
-   impacts from the start, rather than retrofitting it. It also places Task
+   1b's play test stays valid. The chains plan then takes the kinds as built
+   and deals its blast as impacts from the start, rather than retrofitting
+   it (section 4). It also places Task
    7's setups with brick already weak to blasts, so they are not tuned twice.
+   The alternatives considered before the owner chose:
    - Rejected: putting it inside the chains plan, as a task before its Task
      2. That would grow a plan already written and reviewed.
    - Rejected: putting it after the chains plan. That would tune the chains
      setups at one kind and then tune them again.
-2. **Ammunition, right after the chains plan and before speeds.** That it
-   comes before speeds is the owner's decision ("si", 2026-12-29). That it
-   comes right after the chains follows from what it needs: its specials need
-   the chains, since incendiary rounds light fire and the high-explosive
-   shell is the chains' blast. This step covers the stocks, the standard and
+2. **Ammunition, right after the chains plan and before speeds.** It comes
+   after the chains because its specials need them: incendiary rounds light
+   fire, and the high-explosive shell is the chains' blast. This step covers the stocks, the standard and
    special types, the A/B key, the boxes and crates, the workshop refill and
    the HUD. Speeds touch handling, collision, the camera and enemies, and
    none of that depends on ammunition.
    - The workshop's metal price for the special types waits for materials
-     and pickup (step 5 of the order). Until then they come only from supply
+     and pickup, the last step of the order. Until then they come only from supply
      crates.
 3. **W09, W17 and W37** enter with the weapons batch of
    `m2-machines-design.md` (its stage 7). Their data is set against D11's
    bands and this table. W09 fires today's scrap until materials and pickup
    exist.
 
-So the order becomes cube structures (plan 1b), the damage kinds (if the
-owner confirms question 1), chains on cubes, the ammunition, speeds, the
-proving city, then materials and pickup. vera records the new order in
-`direction.md`.
+So the order is cube structures (plan 1b), the damage kinds, chains on
+cubes, the ammunition, speeds, the proving city, then materials and pickup.
+vera records it in `direction.md`.
 
 ## 7. What the player sees
 
@@ -428,13 +435,9 @@ data, as the destructible world's constraints ask:
 
 ## Questions for the owner
 
-1. **The damage kinds right after plan 1b and before the chains plan?**
-   *Recommendation: yes*, for the reasons in section 6. Otherwise the chains
-   plan builds its blast at one damage number, and its setups are tuned again
-   once the kinds exist.
-
-Answered (see "The owner's answers"): an ammunition type may carry a blast,
-and the ammunition comes before speeds.
+None open. The three put to the owner are answered ("The owner's answers"):
+an ammunition type may carry a blast, the ammunition comes before speeds,
+and the damage kinds come right after plan 1b and before the chains plan.
 
 ## Checks for the later plans
 
@@ -466,8 +469,10 @@ it, in the step named:
   join the cube health (the damage kinds step).
 - **`m2-machines-design.md`:** "which weapon deals which" and the skin's
   resistances are answered here (section 1, and section 2's skin rows).
-- **The chains plan:** its blast deals impacts (Task 2), and its brick radii
-  change as in section 4 (the damage kinds step).
+- **The chains plan:** it runs after the damage kinds and takes them as
+  built. Its blast deals impacts (Task 2), its brick radii change as in
+  section 4, and its Task 0 checks the damage kinds' names as well as plan
+  1b's (section 4).
 - **`chains-and-materials-design.md`, part 2:** the workshop sells special
   ammunition for metal (the ammunition step, once materials exist).
 
