@@ -197,7 +197,8 @@ func get_falling() -> Array[FallingPiece]:
 ## piece whose cubes change is only noted, and the fragments of the cubes it
 ## loses are held. At its end each noted piece, by building and then by
 ## piece_id, throws its fragments (at most CubeFragment.MAX_ALIVE of them,
-## D14), is drawn once and has its colliders rebuilt once (see
+## D14, and its share of the physics frame's budget, CubeHits.share_budget,
+## so a batch spawns no more than CubeFragment.MAX_ALIVE), is drawn once and has its colliders rebuilt once (see
 ## BuildingPiece.show_cubes), and then what follows runs: a piece with no
 ## standing cube breaks (piece_broken, then the support pass). A batch called
 ## inside another joins the outermost. Outside a batch all this runs at once,
@@ -247,8 +248,12 @@ static func _end_batch() -> void:
 		var held := _held.values().filter(func(entry: Array) -> bool: return _is_live(entry[0]))
 		_held = {}
 		held.sort_custom(func(a: Array, b: Array) -> bool: return _in_batch_order(a[0], b[0]))
+		var counts: Array[int] = []
 		for entry: Array in held:
-			CubeHits.throw(entry[0], entry[1], entry[2], entry[3])
+			counts.append(CubeHits.flying(entry[2]).size())
+		var shares := CubeHits.share_budget(counts)
+		for i in held.size():
+			CubeHits.throw(held[i][0], held[i][1], held[i][2], held[i][3], shares[i])
 		var pieces := _changed.values().filter(_is_live)
 		_changed = {}
 		pieces.sort_custom(_in_batch_order)

@@ -484,14 +484,17 @@ func _collapsing() -> Building:
 	return arena.layout.largest_building
 
 
-## Breaks the ground floor once the warm-up is over, then follows the fall.
+## Breaks the ground floor once the warm-up is over, in one batch of hits
+## (Building.batch), then follows the fall.
 func _track_collapse() -> void:
 	if _collapse_started_usec == 0:
 		if _frames_seen < WARMUP_FRAMES:
 			return
 		_collapse_started_usec = Time.get_ticks_usec()
-		for piece in _collapsing().ground_pieces():
-			_collapsing().break_piece(piece)
+		var building := _collapsing()
+		Building.batch(func() -> void:
+			for piece in building.ground_pieces():
+				building.break_piece(piece))
 		return
 	var falling := _collapsing().get_falling().size()
 	_most_falling = maxi(_most_falling, falling)

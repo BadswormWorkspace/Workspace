@@ -12,6 +12,11 @@ extends RefCounted
 ## hole every time.
 const TIE := 1e-4
 
+## The physics frame the spawn budget counts for, and the fragments spawned in
+## it, across every piece and holder (see budget_left).
+static var _budget_frame := -1
+static var _budget_spawned := 0
+
 
 ## Deals a hit of damage at hit_position, in the world, travelling at
 ## velocity, to the cubes of view under holder. The entry cube is the one that
@@ -42,7 +47,8 @@ static func take_hit(holder: Node3D, view: PieceView, damage: float, hit_positio
 
 ## Sends destroyed cubes of view under holder off as fragments, pushed by
 ## push: at once, or at the end of the batch when inside one (Building.batch),
-## so a batch throws at most CubeFragment.MAX_ALIVE for a piece (D14).
+## so a batch throws at most CubeFragment.MAX_ALIVE for a piece (D14) and
+## shares the frame's budget among its pieces in its order (budget_left).
 static func fly_off(holder: Node3D, view: PieceView, cells: Array[Vector3i], push: Vector3) -> void:
 	if cells.is_empty():
 		return
@@ -59,21 +65,20 @@ static func fly_off(holder: Node3D, view: PieceView, cells: Array[Vector3i], pus
 ## where it was in holder, leaving along its push at RobotBody.FRAGMENT_SPEED,
 ## its wear pinned where the cube stood (BuildingPiece.pin_wear at
 ## rest_frame * cube_transform). Each weighs the holder's mass over its cubes
-## as built. Over CubeFragment.MAX_ALIVE cubes, only every k-th in cube_cells
-## order flies, k the fewest that keeps them under the cap; the others vanish.
-static func throw(holder: Node3D, view: PieceView, cells: Array[Vector3i], pushes: Array[Vector3]) -> void:
+## as built. Which cubes fly: those of flying (D14: every k-th in cube_cells
+## order over CubeFragment.MAX_ALIVE cubes), then no more than share, when
+## given, and than the physics frame's budget left (budget_left), every k-th
+## of them again; the others vanish without a fragment. Outside a batch the
+## budget goes first come, first served.
+static func throw(holder: Node3D, view: PieceView, cells: Array[Vector3i], pushes: Array[Vector3], share := -1) -> void:
 	var parent := _parent_of(holder)
 	if parent == null or not parent.is_inside_tree():
 		return
-	var order := range(cells.size())
-	var step := 1
-	if cells.size() > CubeFragment.MAX_ALIVE:
-		order.sort_custom(func(a: int, b: int) -> bool: return _before(cells[a], cells[b]))
-		step = ceili(float(cells.size()) / CubeFragment.MAX_ALIVE)
+	var allowed := budget_left() if share < 0 else mini(share, budget_left())
+	var order := _every_kth(flying(cells), allowed)
 	var per_cube := _mass_of(holder) / maxf(view.type.cube_pieces().size(), 1.0)
 	var frame := (holder as BuildingPiece).rest_frame if holder is BuildingPiece else holder.global_transform
-	for n in range(0, order.size(), step):
-		var i: int = order[n]
+	for i: int in order:
 		var mesh := view.cube_mesh(cells[i])
 		if mesh == null:
 			continue
@@ -81,6 +86,70 @@ static func throw(holder: Node3D, view: PieceView, cells: Array[Vector3i], pushe
 		var velocity := pushes[i].normalized() * RobotBody.FRAGMENT_SPEED if not pushes[i].is_zero_approx() else Vector3.ZERO
 		var fragment := CubeFragment.spawn(parent, holder.global_transform * local, mesh, velocity, per_cube, PieceType.CELL)
 		BuildingPiece.pin_wear(fragment.view, frame * local)
+		_budget_spawned += 1
+
+
+## The indices of cells whose cubes may fly by D14, in the order they fly:
+## all of them, as given, up to CubeFragment.MAX_ALIVE; over it, every k-th
+## in cube_cells order, k the fewest that keeps them under the cap.
+static func flying(cells: Array[Vector3i]) -> Array:
+	var order := range(cells.size())
+	if cells.size() <= CubeFragment.MAX_ALIVE:
+		return order
+	order.sort_custom(func(a: int, b: int) -> bool: return _before(cells[a], cells[b]))
+	return _every_kth(order, CubeFragment.MAX_ALIVE)
+
+
+## How many more fragments may be spawned in this physics frame: a budget of
+## CubeFragment.MAX_ALIVE across every piece and holder, counted afresh each
+## physics frame, so many pieces breaking at once spawn no more bodies than
+## the scene keeps alive (an implementation choice under D14, which caps each
+## piece).
+static func budget_left() -> int:
+	var frame := Engine.get_physics_frames()
+	if frame != _budget_frame:
+		_budget_frame = frame
+		_budget_spawned = 0
+	return maxi(CubeFragment.MAX_ALIVE - _budget_spawned, 0)
+
+
+## The frame's budget left shared among pieces that want counts fragments, in
+## the order given (a batch's): each its count when they fit, else its part
+## of the budget in proportion to its count, rounded down, the fragments that
+## rounding leaves given one each to the first pieces short of their count.
+static func share_budget(counts: Array[int]) -> Array[int]:
+	var budget := budget_left()
+	var total := 0
+	for count in counts:
+		total += count
+	var shares: Array[int] = counts.duplicate()
+	if total <= budget:
+		return shares
+	var given := 0
+	for i in counts.size():
+		shares[i] = floori(float(budget) * counts[i] / total)
+		given += shares[i]
+	for i in counts.size():
+		if given >= budget:
+			break
+		if shares[i] < counts[i]:
+			shares[i] += 1
+			given += 1
+	return shares
+
+
+## Every k-th of order, k the fewest that leaves at most cap; none for a cap
+## of 0 or less.
+static func _every_kth(order: Array, cap: int) -> Array:
+	if cap <= 0:
+		return []
+	if order.size() <= cap:
+		return order
+	var step := ceili(float(order.size()) / cap)
+	var picked := []
+	for n in range(0, order.size(), step):
+		picked.append(order[n])
+	return picked
 
 
 ## Damages a cube and returns how much of the damage it used up, noting it

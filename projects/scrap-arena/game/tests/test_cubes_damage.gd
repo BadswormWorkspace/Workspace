@@ -43,7 +43,8 @@ func _run() -> void:
 	_check_a_destroyed_cube_flies_off()
 	await _check_fragments_do_not_stay()
 	_check_the_last_cube_breaks_the_piece()
-	_check_break_piece_destroys_every_cube()
+	await _check_break_piece_destroys_every_cube()
+	await _check_pieces_broken_at_once_share_the_frames_budget()
 	_check_a_batch_redraws_once()
 	_check_the_mesh_box_is_the_standing_cubes()
 	await _check_a_shot_through_a_hole_hits_behind()
@@ -84,6 +85,21 @@ func _check_cube_health_comes_from_the_material() -> void:
 	_expect(not cells.is_empty() and cells.all(func(cell: Vector3i) -> bool: return is_equal_approx(tuned.cube_max_health(cell), 7.0))
 		and is_equal_approx(tuned.built_health(), 7.0 * cells.size()),
 		"a brick_wall copy with cube_health 7 gives each of its %d cubes 7" % cells.size())
+
+	# A cube must have some health: cube_max_health asserts it through
+	# cube_health_problem, which reports a material CUBE_HEALTH does not list.
+	var problems: Array[String] = []
+	for type in types:
+		for cell in type.cube_cells():
+			if type.cube_health_problem(cell) != "":
+				problems.append(type.cube_health_problem(cell))
+	var unlisted := PieceType.health_problem(&"test_type", Vector3i(1, 2, 3), &"plastic", PieceType.material_health(&"plastic", &"plastic"))
+	var zero := PieceType.health_problem(&"test_type", Vector3i.ZERO, &"brick", 0.0)
+	var fallback := PieceType.material_health(&"plastic", &"brick")
+	_expect(problems.is_empty() and unlisted.contains("plastic") and zero != "" and is_equal_approx(fallback, PieceType.CUBE_HEALTH[&"brick"])
+		and PieceType.health_problem(&"test_type", Vector3i.ZERO, &"brick", fallback) == "",
+		"no kit cube has a health problem %s; a cube of a material CUBE_HEALTH does not list, on a surface it does not list, is reported (\"%s\"), as is a health of 0, and one on a listed surface takes its health" % [
+			problems.slice(0, 3), unlisted])
 
 
 # window_wall: every cube whose largest non-cut face is glass has health 1,
@@ -258,8 +274,11 @@ func _check_the_last_cube_breaks_the_piece() -> void:
 
 
 # break_piece on a floor_slab (400 cubes) inside the bare world makes at
-# most CubeFragment.MAX_ALIVE fragments and breaks it once (D14).
+# most CubeFragment.MAX_ALIVE fragments and breaks it once (D14). It breaks
+# in a physics frame of its own, the frame's spawn budget whole
+# (CubeHits.budget_left).
 func _check_break_piece_destroys_every_cube() -> void:
+	await _physics_frames(1)
 	var world := _world()
 	var building := _building(world)
 	var slab := building.add_piece(FLOOR_SLAB, "Slab", Vector3(0.0, FLOOR_SLAB.size.y / 2.0, 0.0), FLOOR_SLAB.size)
@@ -428,6 +447,27 @@ func _check_kit_pieces_have_no_whole_health() -> void:
 	world.free()
 
 
+# Two floor slabs and a brick wall broken in one physics frame, inside one
+# batch, together spawn at most CubeFragment.MAX_ALIVE fragments: the frame's
+# budget, shared among them in the batch's order (CubeHits.share_budget), each
+# throwing every k-th of its cubes within its share. The same pieces broken
+# the same way again, in a new world and a later frame, spawn the same
+# fragments, of the same cells, in the same order. (The budget is an
+# implementation choice under D14, which caps each piece.)
+func _check_pieces_broken_at_once_share_the_frames_budget() -> void:
+	var first := await _break_at_once()
+	var second := await _break_at_once()
+	var cells: Array = first["cells"]
+	var counts := {}
+	for entry: Array in cells:
+		counts[entry[0]] = counts.get(entry[0], 0) + 1
+	_expect(first["one_frame"] and second["one_frame"] and not cells.is_empty() and cells.size() <= CubeFragment.MAX_ALIVE
+		and counts.size() == 3 and cells == second["cells"],
+		"two floor slabs and a brick wall (%d cubes) broken in one physics frame, in one batch, spawn %d fragments (at most %d: %s), and broken again the same %d of the same cells (%s)"
+			% [first["cubes"], cells.size(), CubeFragment.MAX_ALIVE, counts, (second["cells"] as Array).size(),
+				"same" if cells == second["cells"] else "not the same"])
+
+
 # In the M1 arena (scenes/arena.tscn) the house's pieces have no cubes,
 # take whole health and break into rubble as before (Review Focus 7, D12).
 func _check_the_m1_house_keeps_whole_health() -> void:
@@ -464,6 +504,41 @@ func _check_the_m1_house_keeps_whole_health() -> void:
 			% [Building.RUBBLE_CHUNKS, spawned[0], falling[0]])
 	arena.free()
 	await _physics_frames(1)
+
+
+## Breaks two floor slabs and a brick wall of one building in a new world,
+## in one batch, in a physics frame of their own; returns the fragments
+## spawned as [piece name, cell], in the order they were spawned, whether all
+## of it happened in one physics frame, and the cubes broken.
+func _break_at_once() -> Dictionary:
+	await _physics_frames(1)
+	var world := _world()
+	var building := _building(world)
+	var pieces: Array[BuildingPiece] = [
+		building.add_piece(FLOOR_SLAB, "SlabA", Vector3(-6.0, FLOOR_SLAB.size.y / 2.0, 0.0), FLOOR_SLAB.size),
+		building.add_piece(FLOOR_SLAB, "SlabB", Vector3(6.0, FLOOR_SLAB.size.y / 2.0, 0.0), FLOOR_SLAB.size),
+		building.add_piece(BRICK_WALL, "Wall", Vector3(0.0, BRICK_WALL.size.y / 2.0, 12.0), BRICK_WALL.size),
+	]
+	var where := {}
+	var cubes := 0
+	for piece in pieces:
+		for cell in piece.type.cube_cells():
+			where[(piece.global_transform * piece.cubes.cube_transform(cell)).origin.snappedf(0.01)] = [String(piece.name), cell]
+		cubes += piece.type.cube_cells().size()
+	var spawned: Array[CubeFragment] = []
+	world.child_entered_tree.connect(func(node: Node) -> void:
+		if node is CubeFragment:
+			spawned.append(node))
+	var frame := Engine.get_physics_frames()
+	Building.batch(func() -> void:
+		for piece in pieces:
+			building.break_piece(piece))
+	var one_frame := Engine.get_physics_frames() == frame
+	var cells := []
+	for fragment in spawned:
+		cells.append(where.get(fragment.global_position.snappedf(0.01), ["?", fragment.global_position]))
+	world.free()
+	return {"cells": cells, "one_frame": one_frame, "cubes": cubes}
 
 
 ## The kit's piece types: those in data/structures with a cube model.

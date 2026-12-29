@@ -52,8 +52,8 @@ var _failures := 0
 var _world: Node3D
 
 
-## Breaks a building's whole ground floor from inside a physics frame, as the
-## collapse bench does (DevRunOptions._track_collapse), each piece pushed as
+## Breaks a building's whole ground floor from inside a physics frame, in one
+## batch, as the collapse bench does (DevRunOptions._track_collapse), each piece pushed as
 ## pushes gives by its name, or not at all. Records the physics frame of the
 ## break, the names of the pieces that fell, sorted, and whether any falling
 ## body was a fragment.
@@ -76,8 +76,9 @@ class GroundBreaker extends Node:
 		if broke_at >= 0:
 			return
 		broke_at = Engine.get_physics_frames()
-		for piece in building.ground_pieces():
-			building.break_piece(piece, pushes.get(String(piece.name), Vector3.ZERO))
+		Building.batch(func() -> void:
+			for piece in building.ground_pieces():
+				building.break_piece(piece, pushes.get(String(piece.name), Vector3.ZERO)))
 
 
 func _initialize() -> void:
@@ -214,6 +215,8 @@ func _check_turned_pieces() -> void:
 ## broke into its fragments before): one CubeFragment for each of its cubes,
 ## or every k-th past CubeFragment.MAX_ALIVE (D14), each showing its cube's
 ## mesh with its wear pinned where the cube was in the piece's rest frame,
+## each piece broken in a physics frame of its own (the frame's budget,
+## CubeHits.budget_left, is shared by all the pieces broken in it),
 ## drawn by the surface shader. No falling body is made, the fragments touch
 ## only the world, and none is left once their lifetime is over.
 func _check_fragments() -> void:
@@ -240,6 +243,7 @@ func _check_fragments() -> void:
 		buildings.append(building)
 	await _physics_frames(5)
 	var all_fragments: Array[CubeFragment] = []
+	var touching := 0
 	for i in ids.size():
 		var building := buildings[i]
 		var piece := building.find_piece("Piece")
@@ -250,6 +254,8 @@ func _check_fragments() -> void:
 		var cubes := piece.type.cube_cells().size()
 		var step := ceili(float(cubes) / CubeFragment.MAX_ALIVE)
 		var expected := ceili(float(cubes) / step)
+		# A physics frame of its own, so the frame's spawn budget is whole.
+		await physics_frame
 		spawned.clear()
 		building.break_piece(piece)
 		if spawned.size() != expected:
@@ -260,6 +266,8 @@ func _check_fragments() -> void:
 				unpinned.append(String(ids[i]))
 			if not _drawn_by_surfaces(fragment.view):
 				unshaded.append(String(ids[i]))
+			if fragment.collision_layer != 0 or fragment.collision_mask != Layers.WORLD:
+				touching += 1
 		all_fragments.append_array(spawned)
 	_world.child_entered_tree.disconnect(on_spawn)
 	_expect(wrong_counts.is_empty() and not all_fragments.is_empty() and falling[0] == 0,
@@ -268,9 +276,7 @@ func _check_fragments() -> void:
 	_expect(unpinned.is_empty() and unshaded.is_empty(),
 		"each cube fragment shows a cube of its piece, its wear pinned to where the cube was in its piece's rest frame, and draws with the surface materials (unpinned: %s, other materials: %s)" % [
 			", ".join(unpinned) if not unpinned.is_empty() else "none", ", ".join(unshaded) if not unshaded.is_empty() else "none"])
-	var touching := all_fragments.filter(func(fragment: CubeFragment) -> bool:
-		return is_instance_valid(fragment) and (fragment.collision_layer != 0 or fragment.collision_mask != Layers.WORLD))
-	_expect(touching.is_empty(), "every cube fragment is on no layer and meets only the world, so no robot, shot or aim meets it (wrong: %d)" % touching.size())
+	_expect(touching == 0, "every cube fragment, as it is thrown, is on no layer and meets only the world, so no robot, shot or aim meets it (wrong: %d)" % touching)
 	var robot_masks := [Layers.AIMABLE, Layers.PLAYER_SHOTS, Layers.ENEMY_SHOTS]
 	_expect(robot_masks.all(func(mask: int) -> bool: return (mask & Layers.DEBRIS) == 0) and Layers.DEBRIS == 16,
 		"DEBRIS is layer bit 16, and neither the aim nor any shot touches it")

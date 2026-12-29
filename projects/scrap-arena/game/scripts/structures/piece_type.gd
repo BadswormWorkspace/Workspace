@@ -140,10 +140,39 @@ func cube_material(cell: Vector3i) -> StringName:
 
 ## A cube's health as built: cube_health when it is set, else its
 ## material's (CUBE_HEALTH), its type's surface's for a material not listed.
+## A cube must have some (cube_health_problem): one with none would be hidden
+## by the first hit with no fragment and no redraw.
 func cube_max_health(cell: Vector3i) -> float:
+	assert(cube_health_problem(cell) == "", cube_health_problem(cell))
+	return _health_of(cell)
+
+
+## What is wrong with a cube's health as built, or "" when nothing is (see
+## health_problem).
+func cube_health_problem(cell: Vector3i) -> String:
+	return health_problem(id, cell, cube_material(cell), _health_of(cell))
+
+
+## What is wrong with the health a cube of a type would have, or "" when
+## nothing is: it must be over zero, so a kit material CUBE_HEALTH does not
+## list, on a type whose surface it does not list either, fails loudly.
+static func health_problem(type_id: StringName, cell: Vector3i, material: StringName, health: float) -> String:
+	if health > 0.0:
+		return ""
+	return "%s: cube %s of material %s would have health %s; give the material a health in CUBE_HEALTH" % [
+		type_id, cell, material, health]
+
+
+## The health CUBE_HEALTH gives a material, or the fallback material's when it
+## lists no such material, or 0.0 when it lists neither.
+static func material_health(material: StringName, fallback: StringName) -> float:
+	return CUBE_HEALTH.get(material, CUBE_HEALTH.get(fallback, 0.0))
+
+
+func _health_of(cell: Vector3i) -> float:
 	if cube_health > 0.0:
 		return cube_health
-	return CUBE_HEALTH.get(cube_material(cell), CUBE_HEALTH.get(surface, 0.0))
+	return material_health(cube_material(cell), surface)
 
 
 ## The health of every cube as built, summed.
