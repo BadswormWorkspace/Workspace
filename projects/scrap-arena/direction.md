@@ -15,6 +15,7 @@ Approved by the owner in chat, from the partner's proposal (board post
 - The owner's order for the destructible world stays as approved in
   `docs/scrap-arena/destructible-world-design.md`: cube structures, chains on
   cubes, speeds, the proving city in cubes, then materials and pickup.
+  *Changed on 2026-12-29: see "The code order" below.*
 
 ### The tracks
 
@@ -66,6 +67,7 @@ owner's terminals moved both tracks on and wrote handoff notes:
   PR; mira-artist carries it out after the bases fix round; ilan joins only for
   the small hook-up in the game, after 1a's gate. The aim is that the proving
   city is played with the approved bases, not stand-ins.
+  *Changed on 2026-12-29: see "The code order" below.*
 
 ### Decisions of 2026-12-29
 
@@ -96,6 +98,25 @@ Confirmed by the owner on 2026-12-29, to the producer and to the partner:
 - **Ammunition is limited** ("scorta limitata").
 - **The damage kind belongs to the weapon, and some weapons allow several
   ammunition types.**
+- **An ammunition type may carry a blast**, for example a high-explosive
+  shell for the cannon.
+- **Ammunition comes before speeds.**
+
+**The code order.** Confirmed by the owner on 2026-12-29, to the producer and
+to the partner, following nora-game-designer's recommendation in
+`docs/scrap-arena/weapons-and-damage-design.md`. It replaces the order of
+`docs/scrap-arena/destructible-world-design.md` ("Parts and order"):
+
+1. cube structures (plan 1b);
+2. the damage kinds;
+3. chains on cubes;
+4. ammunition;
+5. speeds;
+6. the proving city in cubes;
+7. materials and pickup.
+
+The damage kinds come before the chains so the chains carry damage by kind
+from the start rather than being rebuilt for it.
 
 Still open, for nora-game-designer to design: where ammunition comes from and
 how it is picked up, what each material resists, the ammunition types, and
