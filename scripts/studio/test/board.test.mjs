@@ -975,7 +975,12 @@ test('the README names the CLIs a hire accepts, the accepted bases and what a di
 
   assert.match(readme, /`hire` takes `--cli claude` or `--cli codex`/);
   assert.match(readme, /--cli <claude\|codex>/);
-  assert.deepEqual(config.acceptedBases, ['main']);
+  // The README names every accepted base of the config, and no other.
+  const listed = readme.match(/The bases listed now are (.+?) \(the studio tests check this list against `config\.json`\)/);
+  assert.ok(listed, 'the README lists the accepted bases');
+  const named = [...listed[1].matchAll(/`([^`]+)`/g)].map(match => match[1]);
+  assert.ok(Array.isArray(config.acceptedBases) && config.acceptedBases.length > 0, 'config.json has accepted bases');
+  assert.deepEqual([...named].sort(), [...config.acceptedBases].sort());
   assert.match(readme, /The owner adds each game's parent branch there, for example `concept\/scrap-arena`/);
   assert.match(readme, /Work merged anywhere else, into another issue branch or a scratch branch, earns no points/);
   assert.match(readme, /`fire` copies every `job\.json` of the worktree to `alumni\/<name>\/receipts\/`/);
