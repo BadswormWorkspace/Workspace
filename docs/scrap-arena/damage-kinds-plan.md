@@ -56,7 +56,8 @@ plans 1a and 1b, unless the owner chooses otherwise.
   section 7 ("How the kind met the material"), and "Checks for the later
   plans".
 - `projects/scrap-arena/direction.md`, "Weapons, ammunition and damage kinds,
-  2026-12-29".
+  2026-12-29", and its "The code order" (pull request #40, merged on
+  2026-12-29).
 - **Interfaces built on:** plan 1b's, as "Assumptions on plan 1b" lists them.
 
 ## Coverage of the design
@@ -72,7 +73,7 @@ plans 1a and 1b, unless the owner chooses otherwise.
 | Section 2, "Robots": a robot takes every kind normally | 2 | `_check_a_robot_takes_every_kind_normally` |
 | Section 1, "Which source deals which kind": every weapon in the data, enemy shots, the ram, the crush | 3 | `_check_every_weapon_in_the_data_deals_shots`, `_check_a_projectile_carries_its_kind`, `_check_enemy_shots_deal_shots`, `_check_a_ram_deals_impacts`, `_check_a_crush_deals_impacts` |
 | Section 1: blades, for the weapons to come | 3 | `_check_a_blade_weapon_needs_only_its_kind` |
-| Section 5: standard ammunition and the ram give exactly D11's cut times | 3 | `_check_each_weapon_cuts_a_column` (plan 1b's, extended), `_check_the_kinds_leave_the_cut_times_unchanged` |
+| Section 5: the weapons, at their data's damage and interval, and the ram give exactly D11's cut times | 3 | `_check_each_weapon_cuts_a_column` (plan 1b's, extended), `_check_the_kinds_leave_the_cut_times_unchanged` |
 | Section 4: the chains' blast deals impacts | not here: the chains plan builds the blast, on `PieceView.damage` with `IMPACTS` ("What this plan leaves for the chains plan") | |
 | Section 7, "How the kind met the material" | 4 | `_check_each_step_has_its_effect`, `_check_the_ground_shows_no_step`, `_check_a_ram_shows_its_step`, `_check_too_many_hits_still_cost_no_more` |
 | The owner can see all three kinds before the chains (needed because no weapon deals blades yet) | 4 | `_check_the_dev_option_sets_the_players_kind` |

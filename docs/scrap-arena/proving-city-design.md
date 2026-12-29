@@ -12,9 +12,10 @@ part 1 as written, that design supersedes it. When it was approved, this was
 the second piece of work the owner ordered: speeds (`speeds-design.md`), then
 this city, then the technological and electrical materials. Since 2026-12-29,
 by the owner's order, the damage kinds come before the chains and the
-ammunition before the speeds; pull request #40 records that order in
-`projects/scrap-arena/direction.md` ("The code order"). Vehicle physics that
-tilts and rolls machines is separate work after the city.
+ammunition before the speeds. `projects/scrap-arena/direction.md` records
+that order under "The code order" (pull request #40, merged on 2026-12-29).
+Vehicle physics that tilts and rolls machines is separate work after the
+city.
 
 ## Intent
 

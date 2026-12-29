@@ -129,10 +129,10 @@ stage 2d moved the tank to 0.5 m cubes.
 The owner's order, as changed on 2026-12-29: the owner placed the damage kinds
 after cube structures and the ammunition before speeds
 (`docs/scrap-arena/weapons-and-damage-design.md`, "The owner's answers to this
-design"). Pull request #40 records it in `projects/scrap-arena/direction.md`,
-"The code order". It started as option 1 ("The owner's decisions" above). Each
-step has its own plan, its agent checks and the owner's play test, and is
-playable when it ends:
+design"). `projects/scrap-arena/direction.md` records it under "The code
+order" (pull request #40, merged on 2026-12-29). It started as option 1 ("The
+owner's decisions" above). Each step has its own plan, its agent checks and
+the owner's play test, and is playable when it ends:
 
 1. **Cube structures** (part 1 below). The kit is cut into cubes, damage is
    per cube, pieces split, and parts stand or fall. The first stage measures
@@ -150,9 +150,9 @@ playable when it ends:
 4. **Ammunition** (`docs/scrap-arena/weapons-and-damage-design.md`, its
    section 6, step 2). Limited stocks, the ammunition types and where they
    come from. Its special types need the chains' fire and blast.
-5. **Speeds** (`docs/scrap-arena/speeds-design.md`, unchanged). They touch
-   handling, collision, the camera and enemies, not buildings, and come after
-   the chains and the ammunition.
+5. **Speeds** (`docs/scrap-arena/speeds-design.md`, its content unchanged).
+   They touch handling, collision, the camera and enemies, not buildings, and
+   come after the chains and the ammunition.
 6. **The proving city, in cubes** (`docs/scrap-arena/proving-city-design.md`).
    The city is built from cube structures. It holds the destructible ground
    and tunnels (part 3) and the networks (part 4) as parts of its districts:

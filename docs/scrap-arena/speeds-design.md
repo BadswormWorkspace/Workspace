@@ -4,9 +4,9 @@ Status: approved by the owner on 2026-12-28 ("procedi"), short design. When it
 was approved, it came first of three pieces of work the owner ordered: speeds,
 then the proving city (`proving-city-design.md`), then the technological and
 electrical materials. Since 2026-12-29 speeds come after cube structures, the
-damage kinds, chains on cubes and the ammunition
-(the owner's order of 2026-12-29, which pull request #40 records in
-`projects/scrap-arena/direction.md`, "The code order").
+damage kinds, chains on cubes and the ammunition, by the owner's order of
+2026-12-29, which `projects/scrap-arena/direction.md` records under "The code
+order" (pull request #40, merged on 2026-12-29).
 
 ## Intent
 
