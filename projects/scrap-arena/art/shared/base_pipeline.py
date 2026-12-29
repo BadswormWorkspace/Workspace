@@ -23,8 +23,9 @@ and placements, then calls finish(), which:
   4. exports each type's pieces, each centred on its cube and named
      cell_x_y_z after the cube's cell in module space, to <models_dir>/<type>.glb,
      then, once every export has succeeded, removes the other glbs in
-     <models_dir>: those of an earlier run, of a type that is gone or that now
-     has no pieces (a failed export leaves the folder as it was);
+     <models_dir>, and their .import files: those of an earlier run, of a type
+     that is gone or that now has no pieces (a failed export removes none of
+     them, but the types exported before it keep their rewritten glbs);
   5. writes the layout JSON, each type's occupancy shapes in it, and saves the
      editable scene to the .blend.
 
@@ -70,10 +71,12 @@ import math
 import os
 import re
 import sys
+import traceback
 from pathlib import Path
 
 import bmesh
 import bpy
+import numpy
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
 
@@ -83,6 +86,8 @@ from attachments import CELL, SurfaceCaster  # noqa: E402
 from modelling import Builder, b, bm_box, bm_cylinder, bm_oriented_box, godot, make_material  # noqa: E402
 
 FORWARD = (0, 0, -1)
+BACKWARD = (0, 0, 1)
+SIDES = (-1, 1)
 # Proxy samples per cell along each axis.
 SAMPLES = 4
 # The cutting box is this much larger (or smaller) than its cell, so that no
@@ -337,6 +342,7 @@ class Cutter:
 
     def __init__(self, slots):
         self.slots = list(slots)
+        self.unbuilt = 0  # faces cut() could not rebuild (a duplicate or degenerate one), counted at each cell cut
         self.operand = bpy.data.objects.new("cut_operand", bpy.data.meshes.new("cut_operand"))
         self.box = bpy.data.objects.new("cut_box", bpy.data.meshes.new("cut_box"))
         self.scratch = bpy.data.collections.new("cutting")
@@ -366,6 +372,7 @@ class Cutter:
                 try:
                     new = operand.faces.new([verts[i] for i in face])
                 except ValueError:
+                    self.unbuilt += 1
                     continue
                 new.material_index = island.material
                 new.smooth = smooth
@@ -593,9 +600,22 @@ def hull_points(points):
     return [Vector(c) for c in corners]
 
 
+def is_flat(points, tolerance=1e-4):
+    """True when points do not span three dimensions: fewer than four, or all
+    within `tolerance` m (as a root of summed squares) of one plane."""
+    found = numpy.array([tuple(p) for p in points], dtype=float).reshape(-1, 3)
+    if len(found) < 4:
+        return True
+    return bool(numpy.linalg.svd(found - found.mean(axis=0), compute_uv=False)[-1] < tolerance)
+
+
 def hull_planes(points):
     """The planes of the convex hull of points, as (outward unit normal, d)
-    pairs: a point x lies inside when n.dot(x) - d <= 0 for every pair."""
+    pairs: a point x lies inside when n.dot(x) - d <= 0 for every pair. Flat
+    points have no solid hull, which would be an infinite slab: ValueError."""
+    points = list(points)
+    if is_flat(points):
+        raise ValueError(f"the {len(points)} points are flat and have no hull planes")
     bm = convex_hull(points)
     planes = [(f.normal.copy(), f.normal.dot(f.verts[0].co)) for f in bm.faces if f.normal.length > 0.5]
     bm.free()
@@ -700,12 +720,14 @@ class BaseBuild:
         self.keep_clear.append({"module": module, "id": id, "shape": "cylinder", "center": Vector(center),
                                 "axis": Vector(axis).normalized(), "radius": radius, "half_length": half_length})
 
-    def pivot(self, module, p, axis, min_deg, max_deg):
-        """Records the joint a module type turns about, and its range."""
+    def pivot(self, module, p, axis, min_deg, max_deg, parent=None):
+        """Records the joint a module type turns about, and its range. The
+        parent is the module type it hangs from, which turns it along (a
+        shin's is its thigh, a thigh's the torso); the layout keeps it."""
         if module in self.pivots:
             raise ValueError(f"{module} has a pivot already")
         self.pivots[module] = {"p": Vector(p), "axis": Vector(axis).normalized(), "min_deg": min_deg,
-                               "max_deg": max_deg}
+                               "max_deg": max_deg, "parent": parent}
 
     def place(self, type_id, cell, facing, mount=None):
         """Adds a module to the design, as in art/vehicle/vehicle_layout.json:
@@ -748,7 +770,7 @@ class BaseBuild:
         """Claims the cubes, generates the skin anchors, cuts and exports each
         type, writes the layout and saves the .blend (see the module's
         docstring). Returns {type: {"cubes", "pieces", "triangles",
-        "dropped_triangles"}}."""
+        "dropped_triangles", "unbuilt_faces"}}."""
         self._check_types(build_order, body_types)
         core = sorted({tuple(c) for c in core_cells})
         self._place_core(core)
@@ -792,7 +814,8 @@ class BaseBuild:
             offset = attachments.measure_offset(caster, hanger["p"], hanger["n"],
                                                 attachments.seat_types(hanger["module"], body))
             if offset is None:
-                print(f"{hanger['module']}: hanger {hanger['id']} rests on no solid surface of its own body type")
+                raise ValueError(f"{hanger['module']}: hanger {hanger['id']} rests on no solid surface of its own "
+                                 f"body type: its probe at {tuple(round(c, 3) for c in hanger['p'])} meets none")
             anchors[hanger["module"]].append({"kind": "hanger", "id": hanger["id"], "cell": hanger["cell"],
                                               "faces": [tuple(hanger["n"])], "offset": offset, "p": hanger["p"],
                                               "n": hanger["n"], "u": hanger["u"]})
@@ -803,7 +826,9 @@ class BaseBuild:
         report, entries, written = {}, {}, set()
         for type_id in build_order:
             origin = origins[type_id]
+            unbuilt = cutter.unbuilt
             pieces, dropped = cut_type(islands_of(type_id), cubes[type_id], occupied - owned[type_id], cutter)
+            unbuilt = cutter.unbuilt - unbuilt
             collection = bpy.data.collections.new(f"pieces_{type_id}")
             bpy.context.scene.collection.children.link(collection)
             objects = [piece_object(type_id, cell, origin, pieces[cell], collection, slots)
@@ -819,9 +844,9 @@ class BaseBuild:
                 bpy.data.meshes.remove(mesh)
             bpy.data.collections.remove(collection)
             report[type_id] = {"cubes": len(cubes[type_id]), "pieces": len(objects), "triangles": triangles,
-                               "dropped_triangles": dropped}
+                               "dropped_triangles": dropped, "unbuilt_faces": unbuilt}
             print(f"{type_id}: {len(objects)} pieces for {len(cubes[type_id])} cubes, {triangles} triangles, "
-                  f"{dropped} triangles dropped")
+                  f"{dropped} triangles dropped, {unbuilt} faces unbuilt")
             entries[type_id] = self._layout_entry(type_id, cubes[type_id], origin, anchors[type_id],
                                                   occupancy[type_id])
         cutter.remove()
@@ -829,6 +854,10 @@ class BaseBuild:
             if stale.name not in written:
                 stale.unlink()
                 print(f"removed {stale.name}, which this build did not write")
+        for orphan in sorted(self.models_dir.glob("*.glb.import")):
+            if orphan.name[:-len(".import")] not in written:
+                orphan.unlink()
+                print(f"removed {orphan.name}, whose glb this build did not write")
 
         # 5. The layout and the .blend.
         layout = {"name": self.name, "cell_size": CELL, "types": entries, "design": self.design}
@@ -888,6 +917,12 @@ class BaseBuild:
                     | set(body_types) | modules | set(self._occupancy_count))
         if declared - known:
             raise ValueError(f"types missing from the build order: {sorted(declared - known)}")
+        parents = {pivot["parent"] for pivot in self.pivots.values() if pivot["parent"] is not None}
+        if parents - known:
+            raise ValueError(f"pivot parents missing from the build order: {sorted(parents - known)}")
+        placed = {entry["type"] for entry in self.design} - {"core"}
+        if placed - known:
+            raise ValueError(f"types placed in the design but missing from the build order: {sorted(placed - known)}")
 
     def _layout_entry(self, type_id, cubes, origin, anchors, occupancy):
         shift = Vector(origin) * CELL
@@ -919,6 +954,8 @@ class BaseBuild:
             pivot = self.pivots[type_id]
             entry["pivot"] = {"p": vec(pivot["p"] - shift), "axis": vec(pivot["axis"]),
                               "min_deg": num(pivot["min_deg"]), "max_deg": num(pivot["max_deg"])}
+            if pivot["parent"] is not None:
+                entry["pivot"]["parent"] = pivot["parent"]
         entry["occupancy"] = occupancy
         return entry
 
@@ -932,11 +969,18 @@ class BaseBuild:
             proxies = numbered(bpy.data.collections[f"{type_id}_proxy"].objects)
             sources = [(f"proxy_{obj.name.rsplit('.', 1)[1]}", obj) for obj in proxies]
         shapes = []
+        names = [shape_id for shape_id, _obj in sources]
+        twice = sorted({n for n in names if names.count(n) > 1})
+        if twice:
+            raise ValueError(f"{type_id}: occupancy shape id {twice} is used twice")
         for shape_id, obj in sources:
             corners = hull_points(godot(obj.matrix_world @ v.co) - shift for v in obj.data.vertices)
             if not 4 <= len(corners) <= OCCUPANCY_POINTS:
                 raise ValueError(f"{type_id}: occupancy shape {shape_id} ({obj.name}) has a hull of {len(corners)} "
                                  f"corners; a shape needs 4 to {OCCUPANCY_POINTS}")
+            if is_flat(corners):
+                raise ValueError(f"{type_id}: occupancy shape {shape_id} ({obj.name}) is flat: its {len(corners)} "
+                                 f"corners lie in one plane, and a shape needs volume")
             shapes.append({"id": shape_id, "points": [vec(c) for c in corners]})
         return shapes
 
@@ -954,3 +998,14 @@ class BaseBuild:
         self.blend_path.parent.mkdir(parents=True, exist_ok=True)
         bpy.data.libraries.write(str(self.blend_path), {bpy.context.scene, text}, compress=True)
         print(f"saved {self.blend_path}")
+
+
+def run_main(main):
+    """Runs a script's main. Blender's -P exits 0 after an uncaught exception,
+    which lets a `build && verify && import` chain carry on; here the
+    traceback is printed and the exit status is 1. A SystemExit passes."""
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)

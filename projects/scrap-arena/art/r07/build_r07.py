@@ -58,12 +58,12 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild, bm_points, bm_round, box_corners  # noqa: E402
+from base_pipeline import BACKWARD, CELL, FORWARD, SIDES, BaseBuild, bm_points, box_corners, run_main  # noqa: E402
 from cel_preview import render_preview  # noqa: E402
 from modelling import (b, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box, bm_pipe,  # noqa: E402
                        bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, number)
 from wheel_linkage import (CARRIER_FACE, LINK_END, LINK_SPREAD, REAR_LINK_SPREAD, TIE_ROD_DZ,  # noqa: E402
-                           carrier_face, carrier_profile, link)
+                           carrier_face, carrier_profile, link, mirrored_cell, wheel_occupancy)
 
 MODELS = PROJECT / "game" / "data" / "models" / "r07"
 MODELS_RES = "res://data/models/r07"
@@ -77,10 +77,6 @@ BODY_TYPES = [CHASSIS, CAB, BED]
 # cells and the centre by far more than this, the four corners by far less, so
 # each wheel takes a plus of five cubes, as the vehicle's wheel does.
 THRESHOLDS = {WHEEL: 0.6}
-FORWARD = (0, 0, -1)
-BACKWARD = (0, 0, 1)
-SIDES = (-1, 1)
-CELL = 0.5
 
 # The wheels: the front left hub and the tyre. The hub sits at the centre of
 # the wheel's 3 x 3 cells in y and z, where the game's footprint centre is;
@@ -248,7 +244,7 @@ def build_wheel(s):
     # Its occupancy: a round prism about the axle, from the bead ring's bolts
     # on the outer face to the cubes' inner edge, where the carrier ends.
     outer = cx + out * WHEEL_OUTER
-    s.occupancy(WHEEL, bm_round(((outer - 0.5) / 2, cy, cz), "x", WHEEL_RADIUS, abs(outer + 0.5)), "wheel")
+    s.occupancy(WHEEL, wheel_occupancy(outer, cy, cz, WHEEL_RADIUS), "wheel")
 
 
 # --- The chassis -----------------------------------------------------------------
@@ -777,21 +773,13 @@ def declare_attachments(s):
                               reach, WHEEL_RADIUS + TRAVEL + 0.02)
 
 
-def turned(cell):
-    """The cell of a right wheel, turned around, from the left one's: a wheel's
-    cells span one cell in x and three in z, and the hub lies at the middle
-    one's centre, so turning it round its origin cube's centre and moving it to
-    x = -x - 1, z + 2 mirrors it across x = 0."""
-    return (-cell[0] - 1, cell[1], cell[2] + 2)
-
-
 def place_modules(s):
     for z, cell in ((HUB[2], FRONT_LEFT_CELL), (MIDDLE_Z, MIDDLE_LEFT_CELL), (REAR_Z, REAR_LEFT_CELL)):
         assert cell[2] == round(z / CELL - 1.5), (z, cell)
     for cell in (FRONT_LEFT_CELL, MIDDLE_LEFT_CELL, REAR_LEFT_CELL):
         s.place(WHEEL, cell, FORWARD)
     for cell in (FRONT_LEFT_CELL, MIDDLE_LEFT_CELL, REAR_LEFT_CELL):
-        s.place(WHEEL, turned(cell), BACKWARD)
+        s.place(WHEEL, mirrored_cell(cell, 3), BACKWARD)
     for type_id in (CHASSIS, CAB, BED):
         s.place(type_id, ORIGINS[type_id], FORWARD)
 
@@ -817,11 +805,11 @@ def main():
     declare_attachments(s)
     place_modules(s)
     if preview:
-        render_preview(s.design, preview, "r07", WHEEL, FRONT_LEFT_CELL, PREVIEW_TARGET, PREVIEW_EYES)
+        render_preview(s.design, preview, "r07", [(WHEEL, FRONT_LEFT_CELL)], PREVIEW_TARGET, PREVIEW_EYES)
         return
     report = s.finish(BUILD_ORDER, BODY_TYPES, CORE_CELLS, THRESHOLDS)
     for type_id, entry in report.items():
         print(f"{type_id}: {entry}")
 
 
-main()
+run_main(main)

@@ -44,6 +44,7 @@ import json
 import math
 import re
 import struct
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -82,8 +83,10 @@ VIEWS = ("front", "side", "top", "three_quarter", "overlay")
 # What finish leaves in the models folder: the types' glbs and the file that is
 # no glb; the planted glb of a type that no longer exists is removed.
 STALE_GLB = "gone.glb"
+STALE_IMPORT = "gone.glb.import"
+KEPT_IMPORT = "box.glb.import"
 OTHER_FILE = "notes.txt"
-MODELS_AFTER = ["box.glb", "lump.glb", OTHER_FILE, "peg.glb"]
+MODELS_AFTER = ["box.glb", KEPT_IMPORT, "lump.glb", OTHER_FILE, "peg.glb"]
 # The occupancy shapes, as (low, high) corners of boxes in design space: box's
 # proxies, lump's authored box and peg's two authored boxes.
 BOX_PROXIES = [((-0.05, -0.04, 0.0), (2.0, 1.05, 1.09)), ((2.0, 0.0, 0.18), (2.18, 0.5, 0.32))]
@@ -155,7 +158,7 @@ def build_fixture(scratch):
     build.proxy("lump", bm_box(*LUMP_PROXY))
     build.occupancy("lump", bm_points(sorted(box_corners(*LUMP_SHAPE)) + LUMP_NON_CORNERS))
     build.keep_clear_box("lump", "swing", (0.75, 1.75, 0.75), (0.3, 0.2, 0.3))
-    build.pivot("lump", (0.75, 1.0, 0.75), (1, 0, 0), -30.0, 30.0)
+    build.pivot("lump", (0.75, 1.0, 0.75), (1, 0, 0), -30.0, 30.0, parent="box")
     # peg: a block left of box with a plate in front of box's left face.
     build.part("peg", "block", bm_box((-0.95, 0.05, 0.05), (-0.55, 0.45, 0.45)), "track")
     build.part("peg", "plate", bm_box((-0.20, 0.10, 0.10), (-0.12, 0.40, 0.40)), "panel")
@@ -183,6 +186,8 @@ def check_failed_export(checks, scratch):
     models.mkdir(parents=True, exist_ok=True)
     (models / STALE_GLB).write_bytes(b"glTF of a type that is gone")
     (models / OTHER_FILE).write_text("not a glb\n", encoding="utf-8", newline="\n")
+    (models / STALE_IMPORT).write_text("[remap]\n", encoding="utf-8", newline="\n")
+    (models / KEPT_IMPORT).write_text("[remap]\n", encoding="utf-8", newline="\n")
     before = sorted(path.name for path in models.iterdir())
 
     def failing_export(path, objects):
@@ -204,7 +209,8 @@ def check_failed_export(checks, scratch):
 
 def check_stale_glbs(checks, scratch):
     names = sorted(path.name for path in (scratch / "models").iterdir())
-    checks.check("finish removes the glbs it did not write and keeps its own and the other files",
+    checks.check("finish removes the glbs it did not write and their .import files, and keeps its own glbs, "
+                 "their .import files and the other files",
                  names == MODELS_AFTER, f"{names}")
 
 
@@ -372,7 +378,7 @@ def keys_ok(layout):
             if set(volume) != shape:
                 return False
     pivot = layout["types"]["lump"]["pivot"]
-    if set(pivot) != {"p", "axis", "min_deg", "max_deg"}:
+    if set(pivot) != {"p", "axis", "min_deg", "max_deg", "parent"}:
         return False
     if any(not {"type", "cell", "facing"} <= set(e) for e in layout["design"]):
         return False
@@ -475,6 +481,265 @@ def failing(lines):
     return [line for line in lines if line.startswith("FAIL")]
 
 
+def run_blender(script, *args):
+    """Runs a script in a fresh headless Blender and returns (exit code, its output)."""
+    done = subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "-P", str(script), "--", *map(str, args)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return done.returncode, done.stdout + done.stderr
+
+
+def check_exit_codes(checks, layout, scratch):
+    """A script run with Blender's -P exits 0 after an uncaught exception, so each one must exit 1 itself."""
+    import verify_base
+
+    blend = scratch / "fixture.blend"
+    layout_path = scratch / "verify_cli.json"
+    layout_path.write_text(json.dumps(layout, indent=1) + "\n", encoding="utf-8", newline="\n")
+    code, out = run_blender(SHARED / "verify_base.py", scratch / "no_such_layout.json", blend)
+    checks.check("verify exits 1 and prints the traceback when the layout path is wrong",
+                 code == 1 and "FileNotFoundError" in out, f"{code}: {out[-300:]}")
+    code, out = run_blender(SHARED / "verify_base.py", layout_path, scratch / "no_such.blend")
+    checks.check("verify exits 1 when the .blend is missing", code == 1, f"{code}: {out[-300:]}")
+    code, out = run_blender(SHARED / "verify_base.py", layout_path, blend)
+    last = out.strip().splitlines()[-1] if out.strip() else ""
+    checks.check("verify exits 1 and ends on `verify fixture: FAIL` for the fixture, which fails lump's dropped check",
+                 code == 1 and last == "verify fixture: FAIL", f"{code}: {last}")
+    lines, passed = verify_base.summarise("fixture", [(True, "one"), (True, "two")])
+    checks.check("verify's summary of passing checks ends on `verify fixture: PASS` and passes",
+                 passed and lines[-1] == "verify fixture: PASS" and lines[0] == "PASS one", f"{lines}")
+    lines, passed = verify_base.summarise("fixture", [(True, "one"), (False, "two")])
+    checks.check("verify's summary with one failing check ends on `verify fixture: FAIL` and fails",
+                 not passed and lines[-1] == "verify fixture: FAIL" and lines[1] == "FAIL two", f"{lines}")
+    crash = scratch / "crash_main.py"
+    crash.write_text(
+        f"import sys\nsys.path.insert(0, {str(SHARED)!r})\nfrom base_pipeline import run_main\n\n\n"
+        "def main():\n    raise ValueError('finish() refused')\n\n\nrun_main(main)\nprint('reached after the crash')\n",
+        encoding="utf-8", newline="\n")
+    code, out = run_blender(SHARED / "cel_preview.py", scratch / "no_such.blend", scratch / "preview_out", "x")
+    checks.check("cel_preview exits 1 when the .blend is missing", code == 1, f"{code}: {out[-300:]}")
+    code, out = run_blender(crash)
+    checks.check("run_main exits 1 and prints the traceback when a base script's main raises",
+                 code == 1 and "ValueError: finish() refused" in out and "reached after" not in out,
+                 f"{code}: {out[-300:]}")
+
+
+def check_flat_occupancy(checks, scratch):
+    """finish refuses an occupancy shape that is flat, even with four corners."""
+    from base_pipeline import BaseBuild, bm_points
+    from modelling import bm_box
+
+    build = BaseBuild("flat", scratch / "flat_models", "res://data/models/flat", scratch / "flat_layout.json",
+                      scratch / "flat.blend")
+    build.part("slab", "body", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)), "paint")
+    build.proxy("slab", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)))
+    build.occupancy("slab", bm_points([(0, 0, 0), (1, 0, 0), (1, 0, 1), (0, 0, 1)]))
+    build.place("slab", (0, 0, 0), FORWARD)
+    try:
+        build.finish(["slab"], [], sorted(CORE_CELLS), {})
+        message = None
+    except ValueError as error:
+        message = str(error)
+    checks.check("finish raises for an occupancy shape of four coplanar corners, naming the type and flat",
+                 message is not None and "slab" in message and "flat" in message, f"{message}")
+
+
+WHEELED_CORE = sorted((x, y, z) for x in (-1, 0) for y in (1, 2) for z in (-1, 0))
+
+
+def build_wheeled(scratch, name, arm_end=-0.495, fender=False, floating=False):
+    """A body with a link to a wheel's carrier, for the motion and contact
+    checks. The hull is a 1 x 0.5 x 1 m block on cells (-1..0, 0, -1..0); the
+    wheel, on cell (-2, 0, 0), has a tyre and a carrier whose face is at
+    x -0.502, and a keep-clear cylinder that holds them at +-0.15 m of travel and
+    ends between the carrier's face and the hull's wall.
+    The hull's link ends on the carrier at x `arm_end`. A fender is a part of
+    the hull over the tyre, inside the wheel's keep-clear cylinder; a floating
+    part is a hull part 0.1 m from the others. The wheel does not steer."""
+    import bmesh
+    from base_pipeline import BaseBuild
+    from modelling import bm_box, bm_cylinder, bm_tube
+
+    build = BaseBuild(name, scratch / f"{name}_models", f"res://data/models/{name}", scratch / f"{name}_layout.json",
+                      scratch / f"{name}.blend")
+    build.part("hull", "body", bm_box((-0.5, 0.0, -0.5), (0.5, 0.5, 0.5)), "paint")
+    build.part("hull", "arms", bm_tube(bmesh.new(), (-0.30, 0.25, 0.25), (arm_end, 0.25, 0.25), 0.03), "steel")
+    if fender:
+        build.part("hull", "fender", bm_box((-0.5, 0.46, 0.2), (-0.35, 0.50, 0.3)), "panel")
+        build.part("hull", "fender_cap", bm_box((-0.95, 0.46, 0.2), (-0.65, 0.50, 0.3)), "panel")
+        build.part("hull", "fender_web", bm_box((-0.7, 0.46, 0.2), (-0.5, 0.50, 0.3)), "panel")
+    if floating:
+        build.part("hull", "loose", bm_box((-0.1, 0.60, -0.1), (0.1, 0.70, 0.1)), "accent")
+    build.proxy("hull", bm_box((-0.5, 0.0, -0.5), (0.5, 0.5, 0.5)))
+    build.part("wheel", "tyre", bm_cylinder((-0.75, 0.25, 0.25), "x", 0.2, 0.3, segments=24), "steel")
+    build.part("wheel", "carrier", bm_cylinder((-0.561, 0.25, 0.25), "x", 0.249, 0.118, segments=24), "panel")
+    build.proxy("wheel", bm_box((-1.0, 0.0, 0.0), (-0.5, 0.5, 0.5)))
+    build.keep_clear_cylinder("wheel", "spin", (-0.75, 0.25, 0.25), (1, 0, 0), 0.42, 0.249)
+    build.place("hull", (-1, 0, -1), FORWARD)
+    build.place("wheel", (-2, 0, 0), FORWARD)
+    build.finish(["hull", "wheel"], [], WHEELED_CORE, {})
+    return scratch / f"{name}_layout.json"
+
+
+def wheeled_lines(scratch, name, change=None, **options):
+    """verify's contact and wheel motion lines for a wheeled fixture, its
+    layout optionally changed."""
+    import motion_checks
+
+    motion_checks.WHEELED["wheeled"] = {
+        "wheels": ("wheel",), "fixed": ("hull",), "linkage": {"hull": ("arms",)}, "tyre": ("tyre",),
+        "volumes": (), "keep_clear_free": True}
+    path = build_wheeled(scratch, name, **options)
+    layout = json.loads(path.read_text(encoding="utf-8"))
+    layout["name"] = "wheeled"
+    if change:
+        change(layout)
+    lines = run_verify(layout, scratch / f"{name}_verify.json", scratch / f"{name}.blend")
+    return [line for line in lines if line.startswith(("PASS contact:", "FAIL contact:", "PASS wheel motion",
+                                                       "FAIL wheel motion"))]
+
+
+def check_motion(checks, scratch):
+    base = wheeled_lines(scratch, "wheeled")
+    print("  contact and wheel motion on the wheeled fixture:")
+    for line in base:
+        print(f"    {line}")
+    checks.check("verify passes contact and every wheel motion check on the wheeled fixture",
+                 len(base) >= 6 and not failing(base)
+                 and sum(line.startswith("PASS wheel motion") for line in base) == 4, f"{base}")
+
+    def shrink(layout):
+        layout["types"]["wheel"]["keep_clear"][0]["radius"] = 0.30
+
+    lines = wheeled_lines(scratch, "wheeled_small_volume", shrink)
+    checks.check("verify fails wheel motion when the keep-clear cylinder no longer holds the carrier at full travel",
+                 any(line.startswith("FAIL wheel motion") and "outside its keep-clear volumes" in line
+                     for line in lines), f"{failing(lines)}")
+    lines = wheeled_lines(scratch, "wheeled_far_arm", arm_end=-0.46)
+    checks.check("verify fails wheel motion when a linkage end stays 0.04 m from the carrier",
+                 any(line.startswith("FAIL wheel motion") and "linkage ends near it stay within" in line
+                     for line in lines), f"{failing(lines)}")
+    lines = wheeled_lines(scratch, "wheeled_fender", fender=True)
+    checks.check("verify fails wheel motion for a fender inside the keep-clear cylinder, and for one the tyre "
+                 "rises into",
+                 any(line.startswith("FAIL wheel motion") and "other than the linkage" in line for line in lines)
+                 and any(line.startswith("FAIL wheel motion") and "cross the moving tyre" in line for line in lines),
+                 f"{failing(lines)}")
+    lines = wheeled_lines(scratch, "wheeled_floating", floating=True)
+    checks.check("verify fails contact for a hull part 0.1 m from the others, naming it",
+                 any(line.startswith("FAIL contact: hull:") and "hull.loose" in line for line in lines)
+                 and any(line.startswith("FAIL contact: separate group") for line in lines), f"{failing(lines)}")
+
+
+def check_bad_inputs(checks, scratch):
+    """Inputs finish must refuse before it writes anything, and the cut's
+    count of faces it cannot rebuild."""
+    from base_pipeline import SLOTS, BaseBuild, Cutter, Island
+    from mathutils import Vector
+    from modelling import bm_box
+
+    def slab(name):
+        build = BaseBuild(name, scratch / f"{name}_models", f"res://data/models/{name}",
+                          scratch / f"{name}_layout.json", scratch / f"{name}.blend")
+        build.part("slab", "body", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)), "paint")
+        build.proxy("slab", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)))
+        build.place("slab", (0, 0, 0), FORWARD)
+        return build
+
+    def refuses(build, what):
+        try:
+            build.finish(["slab"], ["slab"], sorted(CORE_CELLS), {})
+        except ValueError as error:
+            return str(error) if what in str(error) else f"another error: {error}"
+        return None
+
+    build = slab("hanger_miss")
+    build.hanger("slab", "air", (0, 0, 0), (0.5, 3.0, 0.5), (0, 1, 0), (0, 0, -1))
+    message = refuses(build, "air")
+    checks.check("finish raises for a hanger whose probe meets no surface, naming it",
+                 message is not None and "hanger" in message and "no solid surface" in message, f"{message}")
+    build = slab("ghost")
+    build.place("ghost", (4, 0, 0), FORWARD)
+    message = refuses(build, "ghost")
+    checks.check("finish raises for a placement of a type that is not in the build order, naming it",
+                 message is not None and "ghost" in message and "placed" in message, f"{message}")
+    build = slab("twin_ids")
+    build.occupancy("slab", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)), name="shell")
+    build.occupancy("slab", bm_box((0.1, 0.0, 0.1), (0.9, 0.5, 0.9)), name="shell")
+    message = refuses(build, "shell")
+    checks.check("finish raises for two occupancy shapes of a type with the same id, naming it",
+                 message is not None and "twice" in message, f"{message}")
+
+    slots = [bpy.data.materials.new(f"slot_{i}") for i in range(len(SLOTS) + 1)]
+    cutter = Cutter(slots)
+    corners = [Vector(c) for c in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0))]
+    island = Island(corners, [[0, 1, 2, 3], [0, 1, 2, 3]], 0, [False, False])
+    cutter.cut([island], Vector((-1, -1, -1)), Vector((2, 2, 2)))
+    checks.check("the cutter counts a face it cannot rebuild", cutter.unbuilt == 1, f"{cutter.unbuilt}")
+    cutter.remove()
+
+
+def check_relative_render(checks, scratch):
+    """render_views given a relative folder writes inside it, under the
+    working folder, and returns absolute paths."""
+    import os
+    from cel_preview import render_views
+
+    import shutil
+
+    elsewhere = scratch / "elsewhere"
+    for old_run in (elsewhere, scratch / "relative_renders"):
+        shutil.rmtree(old_run, ignore_errors=True)
+    elsewhere.mkdir()
+    before = os.getcwd()
+    os.chdir(elsewhere)
+    try:
+        paths = render_views(scratch / "fixture.blend", "relative_renders", "rel", views=("front",))
+    finally:
+        os.chdir(before)
+    made = elsewhere / "relative_renders" / "rel-front.png"
+    stray = scratch / "relative_renders"
+    checks.check("render_views resolves a relative folder to the working folder, not the .blend's, and returns "
+                 "absolute paths",
+                 made.exists() and not stray.exists() and all(Path(p).is_absolute() for p in paths),
+                 f"{made.exists()} {stray.exists()} {paths}")
+
+
+def check_shared_helpers(checks):
+    """The helpers the base scripts share: the wheel's mirrored cell and
+    occupancy prism, and the occupancy tools of R03's script."""
+    from base_pipeline import BACKWARD, SIDES, bm_round, within_hull
+    from mathutils import Vector
+    from occupancy_tools import dop, prism_points, seam_points
+    from wheel_linkage import SEAM_X, mirrored_cell, wheel_occupancy
+
+    checks.check("a left wheel's cell mirrored across x = 0: R03's front (two cells deep), R07's front (three)",
+                 mirrored_cell((-2, 0, -4), 2) == (1, 0, -3) and mirrored_cell((-2, 0, -6), 3) == (1, 0, -4),
+                 f"{mirrored_cell((-2, 0, -4), 2)} {mirrored_cell((-2, 0, -6), 3)}")
+    checks.check("the shared constants: backward is +z and the sides are -1 and 1",
+                 BACKWARD == (0, 0, 1) and SIDES == (-1, 1) and SEAM_X == 0.5)
+    outer = -1.125
+    old = bm_round(((outer - 0.5) / 2, 0.5, -1.5), "x", 0.45, abs(outer + 0.5))
+    new = wheel_occupancy(outer, 0.5, -1.5, 0.45)
+    same = sorted(tuple(v.co) for v in old.verts) == sorted(tuple(v.co) for v in new.verts)
+    old.free()
+    new.free()
+    checks.check("wheel_occupancy is the round prism from the outer wall to the seam that both wheeled bases drew",
+                 same)
+    points = [Vector(p) for p in ((0.0, 0.0, 0.0), (1.0, 0.2, 0.1), (0.5, 0.9, 0.3), (0.2, 0.4, 0.8),
+                                  (0.7, 0.5, 1.0))]
+    corners = prism_points(points, "x")
+    checks.check("a prism along x holds every point it was made from, as does one along z",
+                 all(within_hull(corners, p) for p in points)
+                 and all(within_hull(prism_points(points, "z"), p) for p in points))
+    polygon = dop([(0.0, 0.0), (1.0, 0.0), (0.5, 0.8)], k=16, pad=0.003)
+    checks.check("a DOP holds every point it bounds",
+                 len(polygon) == 16 and max(abs(c) for q in polygon for c in q) < 2.0)
+    crossings = seam_points([(Vector((0, 0, -1)), Vector((0, 0, 1))), (Vector((0, 0, 1)), Vector((0, 0, 2)))],
+                            ("z", 0.0))
+    checks.check("seam_points finds where an edge crosses a z seam, and only that edge",
+                 len(crossings) == 1 and abs(crossings[0].z) < 1e-9, f"{crossings}")
+
+
 def check_verify(checks, layout, scratch):
     blend = scratch / "fixture.blend"
     base = run_verify(layout, scratch / "verify_base.json", blend)
@@ -484,9 +749,14 @@ def check_verify(checks, layout, scratch):
     checks.check("verify passes a port placed on the surface",
                  any(line.startswith("PASS port box/top:") for line in base))
     base_failing = failing(base)
-    checks.check("verify passes every other check on the fixture and fails only lump's dropped triangles",
-                 len(base_failing) == 1 and base_failing[0].startswith("FAIL lump:") and "dropped" in base_failing[0],
-                 f"{base_failing}")
+    other = [line for line in base_failing if not line.startswith("FAIL contact:")]
+    floating = {part for line in base_failing if line.startswith("FAIL contact:")
+                for part in re.findall(r"\b(?:box|peg)\.\w+", line)}
+    checks.check("verify passes every other check on the fixture and fails only lump's dropped triangles and the "
+                 "contact of the parts that are detached on purpose",
+                 len(other) == 1 and other[0].startswith("FAIL lump:") and "dropped" in other[0]
+                 and floating == {"box.body", "box.pipe", "box.face_pipe", "peg.block", "peg.plate"},
+                 f"{other} {sorted(floating)}")
 
     def variant(name, change):
         changed = copy.deepcopy(layout)
@@ -514,6 +784,92 @@ def check_verify(checks, layout, scratch):
     new = variant("port_tilted", tilt_port)
     checks.check("verify fails a port with normal (0.7, 0, 0.7)",
                  len(new) == 1 and new[0].startswith("FAIL port box/top:") and "axis" in new[0], f"{new}")
+
+    def cell_outside(changed):
+        port_of(changed)["cell"] = [1, 3, 0]
+
+    new = variant("port_cell_no_cube", cell_outside)
+    checks.check("verify fails a port whose cell is no cube of its type",
+                 any(line.startswith("FAIL port cells: box/top:") and "no cube of box" in line for line in new),
+                 f"{new}")
+
+    def turn_inward(changed):
+        port_of(changed)["n"] = [0, -1, 0]
+
+    new = variant("port_points_in", turn_inward)
+    checks.check("verify fails a port whose normal points into a cube of its type",
+                 any(line.startswith("FAIL port cells: box/top:") and "points into it" in line for line in new),
+                 f"{new}")
+
+    def far_from_cell(changed):
+        port_of(changed)["p"] = [0.75, 2.0, 0.25]
+
+    new = variant("port_p_far", far_from_cell)
+    checks.check("verify fails a port whose p is more than a cell from its cell's box",
+                 any(line.startswith("FAIL port cells: box/top:") and "box of its cell" in line for line in new),
+                 f"{new}")
+
+    def beside_the_edge(changed):
+        port = port_of(changed)
+        port["cell"], port["p"] = [3, 1, 0], [2.01, 1.0, 0.25]
+
+    new = variant("port_beside_edge", beside_the_edge)
+    checks.check("verify fails a port 0.01 m beyond the box's edge, where the nearest surface is within reach but "
+                 "none lies under it",
+                 any(line.startswith("FAIL port box/top:") and "no solid surface under it" in line for line in new),
+                 f"{new}")
+
+    def hanger_cell_outside(changed):
+        anchor = next(a for a in changed["types"]["box"]["anchors"] if a["kind"] == "hanger")
+        anchor["cell"] = [3, 3, 1]
+
+    new = variant("hanger_cell_no_cube", hanger_cell_outside)
+    checks.check("verify fails a hanger whose cell is no cube of its type",
+                 any(line.startswith("FAIL hanger cells: box/skirt:") and "no cube of box" in line for line in new),
+                 f"{new}")
+
+    def place_ghost(changed):
+        changed["design"].append({"type": "ghost", "cell": [9, 0, 0], "facing": [0, 0, -1]})
+
+    new = variant("ghost_placement", place_ghost)
+    checks.check("verify fails a placement of a type the layout does not have, naming it",
+                 any(line.startswith("FAIL design:") and "ghost" in line for line in new), f"{new}")
+
+    def twin_ids(changed):
+        shapes = changed["types"]["box"]["occupancy"]
+        shapes[1]["id"] = shapes[0]["id"]
+
+    new = variant("occupancy_twin_ids", twin_ids)
+    checks.check("verify fails occupancy present for two shapes of a type with the same id",
+                 any(line.startswith("FAIL occupancy present: box:") and "same id" in line for line in new),
+                 f"{new}")
+
+    checks.check("the layout keeps a pivot's parent type",
+                 layout["types"]["lump"]["pivot"].get("parent") == "box", f"{layout['types']['lump']['pivot']}")
+
+    def parent_unknown(changed):
+        changed["types"]["lump"]["pivot"]["parent"] = "no_such_type"
+
+    new = variant("pivot_parent_unknown", parent_unknown)
+    checks.check("verify fails a pivot whose parent is no type of the layout, naming it",
+                 any(line.startswith("FAIL pivots: lump:") and "no_such_type" in line for line in new), f"{new}")
+
+    def parent_loop(changed):
+        changed["types"]["lump"]["pivot"]["parent"] = "lump"
+
+    new = variant("pivot_parent_self", parent_loop)
+    checks.check("verify fails a pivot that is its own parent",
+                 any(line.startswith("FAIL pivots: lump:") and "its own" in line for line in new), f"{new}")
+
+    def parent_loop_elsewhere(changed):
+        pivot = changed["types"]["lump"]["pivot"]
+        changed["types"]["box"]["pivot"] = dict(pivot, parent="lump")
+        changed["types"]["peg"]["pivot"] = dict(pivot, parent="box")
+        pivot["parent"] = "box"
+
+    new = variant("pivot_parent_loop", parent_loop_elsewhere)
+    checks.check("verify fails, and ends, on a chain of parents that loops without returning to its start",
+                 any(line.startswith("FAIL pivots: peg:") and "loop" in line for line in new), f"{new}")
 
     def flip_inset_offset(changed):
         anchor = next(a for a in changed["types"]["box"]["anchors"]
@@ -625,6 +981,42 @@ def check_verify(checks, layout, scratch):
                  found is not None and new[0].startswith("FAIL occupancy contains: box:") and "box.pipe" in new[0]
                  and abs(float(found.group(1)) - 0.17) <= 0.01, f"{new}")
 
+    def two_hulls_with_a_gap(changed):
+        """Lump's vertices split into a left and a right hull whose middle lies in neither."""
+        import verify_base
+
+        bpy.ops.wm.open_mainfile(filepath=str(blend))
+        origin = changed["types"]["lump"]["origin"]
+        points = [tuple(v) for _name, found in verify_base.part_vertices("lump", origin) for v in found]
+        middle = sorted(p[0] for p in points)[len(points) // 2]
+        centre = [sum(p[i] for p in points) / len(points) for i in range(3)]
+        left = [p for p in points if p[0] <= middle]
+        right = [p for p in points if p[0] > middle]
+        # An interior point on each side keeps each hull a solid.
+        left.append((min(p[0] for p in left) + 0.05, centre[1], centre[2]))
+        right.append((max(p[0] for p in right) - 0.05, centre[1], centre[2]))
+        changed["types"]["lump"]["occupancy"] = [{"id": "left", "points": [list(p) for p in left]},
+                                                 {"id": "right", "points": [list(p) for p in right]}]
+        return verify_base.outside_distances(points, [left, right])
+
+    gap = []
+    new = variant("occupancy_gap", lambda changed: gap.extend(two_hulls_with_a_gap(changed)))
+    found = re.search(r"is (\d+\.\d+) m out", new[0]) if len(new) == 1 else None
+    checks.check("a hull pair that holds every vertex of lump leaves its vertices 0 m outside",
+                 len(gap) > 0 and max(gap) <= 0.02, f"{max(gap) if gap else None}")
+    checks.check("verify fails occupancy contains for a face whose vertices lie in two hulls and whose middle lies "
+                 "in neither, at least 0.10 m out",
+                 found is not None and new[0].startswith("FAIL occupancy contains: lump:")
+                 and float(found.group(1)) >= 0.10, f"{new}")
+
+    def flatten_box_shape(changed):
+        shape = changed["types"]["box"]["occupancy"][0]
+        shape["points"] = [[0.0, 0.0, 0.0], [1.0, 0.0, 0.0], [1.0, 0.0, 1.0], [0.0, 0.0, 1.0]]
+
+    new = variant("occupancy_flat", flatten_box_shape)
+    checks.check("verify fails occupancy present for a flat shape, and does not crash on it",
+                 any(line.startswith("FAIL occupancy present: box:") and "flat" in line for line in new), f"{new}")
+
     checks.check("verify passes anchor seats on own type on the fixture",
                  any(line.startswith("PASS anchor seats on own type: box:") for line in base),
                  f"{[line for line in base if 'seats' in line]}")
@@ -703,8 +1095,14 @@ def main():
     check_layout(checks, layout, report)
     check_occupancy(checks, layout, scratch)
     check_hull_corners(checks)
+    check_flat_occupancy(checks, scratch)
+    check_bad_inputs(checks, scratch)
+    check_shared_helpers(checks)
     check_verify(checks, layout, scratch)
+    check_exit_codes(checks, layout, scratch)
+    check_motion(checks, scratch)
     check_renders(checks, scratch)
+    check_relative_render(checks, scratch)
     return checks.failed
 
 

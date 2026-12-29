@@ -85,7 +85,8 @@ from mathutils.kdtree import KDTree
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild, bm_points, bm_round, box_corners, inside  # noqa: E402
+from base_pipeline import (CELL, FORWARD, SIDES, BaseBuild, bm_points, bm_round, box_corners,  # noqa: E402
+                           inside, run_main)
 from cel_preview import render_preview, render_views  # noqa: E402
 from modelling import b, bm_box, bm_cylinder, bm_pipe, bm_prism, bolt_heads, box, godot, number  # noqa: E402
 
@@ -100,10 +101,7 @@ LEG_TYPES = {side: {segment: f"m04_{segment}_{side[0]}" for segment in SEGMENTS}
 BUILD_ORDER = [TORSO] + [LEG_TYPES[side][segment] for side in ("left", "right") for segment in SEGMENTS]
 BODY_TYPES = [TORSO]
 THRESHOLDS = {}
-FORWARD = (0, 0, -1)
-SIDES = (-1, 1)
 SIDE_NAMES = {-1: "left", 1: "right"}
-CELL = 0.5
 # The core rides in the tub, over the pelvis.
 CORE_CELLS = [(x, y, z) for x in (-1, 0) for y in (6, 7) for z in (-1, 0)]
 
@@ -692,7 +690,8 @@ def declare_attachments(s):
     for side in SIDES:
         types = LEG_TYPES[SIDE_NAMES[side]]
         for segment, (z, y) in zip(SEGMENTS, (HIP, KNEE, ANKLE)):
-            s.pivot(types[segment], (side * LEG_MID, y, z), AXIS, *RANGES[segment])
+            s.pivot(types[segment], (side * LEG_MID, y, z), AXIS, *RANGES[segment],
+                    parent=TORSO if PARENT[segment] is None else types[PARENT[segment]])
     pivots = {type_id: {**pivot, "p": Vector(pivot["p"])} for type_id, pivot in s.pivots.items()}
     shapes = {type_id: shapes_of(type_id) for side in LEG_TYPES.values() for type_id in side.values()}
     for side in ("left", "right"):
@@ -1027,7 +1026,7 @@ def main():
     declare_attachments(s)
     place_modules(s)
     if "--preview" in options:
-        render_preview(s.design, options["--preview"], "m04", None, None, PREVIEW_TARGET, PREVIEW_EYES)
+        render_preview(s.design, options["--preview"], "m04", [], PREVIEW_TARGET, PREVIEW_EYES)
         return
     report = s.finish(BUILD_ORDER, BODY_TYPES, CORE_CELLS, THRESHOLDS)
     for type_id, entry in report.items():
@@ -1041,4 +1040,4 @@ def main():
         sys.exit(1)
 
 
-main()
+run_main(main)

@@ -39,6 +39,11 @@ The owner asked for four things:
 - **New bases.** Three are selectable by key in the district, next to the
   vehicle (1) and the tank (2):
   - **R03** (3): a compact dune buggy with an exposed roll cage; light and fast.
+    *Amended on 2026-12-28, when the owner approved the rebuilt R03 (see
+    `docs/scrap-arena/m2-bases-handoff.md`): the owner rejected the jeep and
+    the buggy, and R03 is a light four-wheel wasteland raider, between
+    Carmageddon and Mad Max, with no exposed roll cage. Its module types and
+    measures are in `docs/scrap-arena/m2-bases-layout.md`.*
   - **R07** (4): a six-wheeled compact flatbed truck, with a lot of deck for
     modules.
   - **M04** (5): a reverse-knee biped with a headless cockpit torso and no
