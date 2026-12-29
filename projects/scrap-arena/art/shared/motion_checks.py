@@ -64,7 +64,7 @@ WHEELED = {
         "linkage": {"r03_chassis": ("front_arms", "front_tie_rods"),
                     "r03_helm": (),
                     "r03_engine": ("rear_links", "drive_shafts", "shaft_boots")},
-        "tyre": ("tyre",),
+        "tyre": ("tyre", "tread"),
         "volumes": (),
         "keep_clear_free": True,
     },

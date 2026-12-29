@@ -342,7 +342,7 @@ class Cutter:
 
     def __init__(self, slots):
         self.slots = list(slots)
-        self.unbuilt = 0  # faces cut() could not rebuild (a duplicate or a degenerate one)
+        self.unbuilt = 0  # faces cut() could not rebuild (a duplicate or degenerate one), counted at each cell cut
         self.operand = bpy.data.objects.new("cut_operand", bpy.data.meshes.new("cut_operand"))
         self.box = bpy.data.objects.new("cut_box", bpy.data.meshes.new("cut_box"))
         self.scratch = bpy.data.collections.new("cutting")

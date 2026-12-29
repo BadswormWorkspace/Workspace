@@ -515,6 +515,8 @@ def check_exit_codes(checks, layout, scratch):
         f"import sys\nsys.path.insert(0, {str(SHARED)!r})\nfrom base_pipeline import run_main\n\n\n"
         "def main():\n    raise ValueError('finish() refused')\n\n\nrun_main(main)\nprint('reached after the crash')\n",
         encoding="utf-8", newline="\n")
+    code, out = run_blender(SHARED / "cel_preview.py", scratch / "no_such.blend", scratch / "preview_out", "x")
+    checks.check("cel_preview exits 1 when the .blend is missing", code == 1, f"{code}: {out[-300:]}")
     code, out = run_blender(crash)
     checks.check("run_main exits 1 and prints the traceback when a base script's main raises",
                  code == 1 and "ValueError: finish() refused" in out and "reached after" not in out,
@@ -682,15 +684,24 @@ def check_relative_render(checks, scratch):
     import os
     from cel_preview import render_views
 
+    import shutil
+
+    elsewhere = scratch / "elsewhere"
+    for old_run in (elsewhere, scratch / "relative_renders"):
+        shutil.rmtree(old_run, ignore_errors=True)
+    elsewhere.mkdir()
     before = os.getcwd()
-    os.chdir(scratch)
+    os.chdir(elsewhere)
     try:
         paths = render_views(scratch / "fixture.blend", "relative_renders", "rel", views=("front",))
     finally:
         os.chdir(before)
-    made = scratch / "relative_renders" / "rel-front.png"
-    checks.check("render_views resolves a relative folder to the working folder and returns absolute paths",
-                 made.exists() and all(Path(p).is_absolute() for p in paths), f"{made.exists()} {paths}")
+    made = elsewhere / "relative_renders" / "rel-front.png"
+    stray = scratch / "relative_renders"
+    checks.check("render_views resolves a relative folder to the working folder, not the .blend's, and returns "
+                 "absolute paths",
+                 made.exists() and not stray.exists() and all(Path(p).is_absolute() for p in paths),
+                 f"{made.exists()} {stray.exists()} {paths}")
 
 
 def check_shared_helpers(checks):
@@ -721,7 +732,8 @@ def check_shared_helpers(checks):
                  all(within_hull(corners, p) for p in points)
                  and all(within_hull(prism_points(points, "z"), p) for p in points))
     polygon = dop([(0.0, 0.0), (1.0, 0.0), (0.5, 0.8)], k=16, pad=0.003)
-    checks.check("a DOP holds every point it bounds", len(polygon) == 16 and max(abs(c) for q in polygon for c in q) < 2.0)
+    checks.check("a DOP holds every point it bounds",
+                 len(polygon) == 16 and max(abs(c) for q in polygon for c in q) < 2.0)
     crossings = seam_points([(Vector((0, 0, -1)), Vector((0, 0, 1))), (Vector((0, 0, 1)), Vector((0, 0, 2)))],
                             ("z", 0.0))
     checks.check("seam_points finds where an edge crosses a z seam, and only that edge",
@@ -848,6 +860,16 @@ def check_verify(checks, layout, scratch):
     new = variant("pivot_parent_self", parent_loop)
     checks.check("verify fails a pivot that is its own parent",
                  any(line.startswith("FAIL pivots: lump:") and "its own" in line for line in new), f"{new}")
+
+    def parent_loop_elsewhere(changed):
+        pivot = changed["types"]["lump"]["pivot"]
+        changed["types"]["box"]["pivot"] = dict(pivot, parent="lump")
+        changed["types"]["peg"]["pivot"] = dict(pivot, parent="box")
+        pivot["parent"] = "box"
+
+    new = variant("pivot_parent_loop", parent_loop_elsewhere)
+    checks.check("verify fails, and ends, on a chain of parents that loops without returning to its start",
+                 any(line.startswith("FAIL pivots: peg:") and "loop" in line for line in new), f"{new}")
 
     def flip_inset_offset(changed):
         anchor = next(a for a in changed["types"]["box"]["anchors"]

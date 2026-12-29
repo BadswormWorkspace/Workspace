@@ -53,8 +53,10 @@ Where things are, under `projects/scrap-arena/`:
   perpendicular to `n`, the reference for the four quarter-turn orientations.
   `p` lies within a cell of `cell`'s box and within 0.02 m of the solid
   surface of its type under it along `-n`.
-- Centre-line ports (top, front, rear) keep `p` on x = 0, a quarter cell to the
-  side of their cell's face centre.
+- Centre-line ports (top, front, rear) keep `p` on the plane x = 0 of the
+  design, a quarter cell to the side of their cell's face centre. In module
+  space that is x = -`origin`.x * `cell_size`: 1.0 for R03's types, whose
+  origin x is -2, and 1.5 for R07's chassis, whose origin x is -3.
 
 ## Anchors: where skin seats
 
@@ -75,10 +77,12 @@ Where things are, under `projects/scrap-arena/`:
 - **`p` differs by kind.** A generated anchor's `p` lies on the grid face (or
   edge, or corner), so occupancy stays on the grid and the offset carries the
   relief. A hanger's `p` lies on the surface itself and its `offset` is near 0.
-- An anchor exists only where every probe ray first meets a solid part of its
-  own type: a tube, lamp or port marker in the way leaves a face bare. The
-  centre ray is the seat and must meet a part of the anchor's own type, so a
-  piece never rests on another module, which may come off without it.
+- An anchor exists only where its probe rays first meet a solid part of a body
+  type: a tube, lamp or port marker in the way leaves a face bare. The centre
+  ray is the seat and must meet a part of the anchor's own type, so a piece
+  never rests on another module, which may come off without it. The four
+  outer rays, `FACE_SPREAD` (0.15 m) from the centre, accept a solid part of
+  any body type.
 - Anchors whose `p` or seat lies in a keep-clear volume, at any placement, are
   left out. An edge or corner next to a face dropped this way keeps that face in
   its `faces` list.
@@ -168,7 +172,9 @@ type's own part, rays); keep-clear; occupancy (every sampled point of every
 face); pivots; contact (no floating part); and, for R03 and R07, the wheel
 motion over the game's steer and travel: the moving wheel stays in its
 volumes, linkage ends stay within 0.03 m of it, nothing fixed crosses the tyre.
-Each check has a fixture variant in the pipeline test that makes it fail.
+Each check added in the fix round has a fixture variant in the pipeline test
+that makes it fail. The older ones are covered less: one piece per cube, a
+cell owned twice and the triangle budget have no failing variant.
 
 A change to `art/shared/wheel_linkage.py`, to a keep-clear volume or to an
 occupancy shape is judged by these two commands. Re-run the cut and the check

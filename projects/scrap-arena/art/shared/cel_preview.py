@@ -44,7 +44,7 @@ from mathutils import Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from base_pipeline import (FORWARD, convex_hull, copy_matrix, place_hull, place_point, read_build,  # noqa: E402
-                           split_placements)
+                           run_main, split_placements)
 from modelling import b, bm_box, bm_tube, linear, make_material  # noqa: E402
 
 WIDTH, HEIGHT = 1600, 900
@@ -550,4 +550,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

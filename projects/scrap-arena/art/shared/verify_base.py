@@ -601,6 +601,8 @@ def check_pivots(types):
             if parent == type_id:
                 problems.append("it is its own parent" if len(chain) == 1 else
                                 f"its parents come back to it: {' -> '.join(chain + [parent])}")
+            elif parent in chain:
+                problems.append(f"its parents loop: {' -> '.join(chain + [parent])}")
             elif parent not in types:
                 problems.append(f"parent {parent} is no type of the layout")
             else:
