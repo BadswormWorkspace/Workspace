@@ -59,7 +59,7 @@ import attachments  # noqa: E402
 from attachments import CELL, SurfaceCaster  # noqa: E402
 from base_pipeline import (OCCUPANCY_POINTS, SLOTS, Cutter, convex_hull, core_cubes, cut_type,  # noqa: E402
                            drawn_parts, facing_matrix, hull_planes, islands_of, part_objects, place_cell,
-                           place_point, read_build, unplace_point)
+                           place_point, read_build, run_main, unplace_point)
 from modelling import godot  # noqa: E402
 
 PORT_REACH = 0.02
@@ -511,19 +511,24 @@ def run_checks(layout_path, blend_path):
     return results
 
 
+def summarise(name, results):
+    """The lines verify prints for the checks, ending on `verify <name>: PASS|FAIL`, and whether all passed."""
+    lines = [f"{'PASS' if ok else 'FAIL'} {line}" for ok, line in results]
+    passed = all(ok for ok, _line in results)
+    lines.append(f"verify {name}: {'PASS' if passed else 'FAIL'}")
+    return lines, passed
+
+
 def main():
     args = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     if len(args) != 2:
         print("usage: blender -b --factory-startup -P verify_base.py -- <layout.json> <blend>")
         sys.exit(2)
     name = json.loads(Path(args[0]).read_text(encoding="utf-8")).get("name", Path(args[0]).stem)
-    results = run_checks(args[0], args[1])
-    for passed, line in results:
-        print(f"{'PASS' if passed else 'FAIL'} {line}")
-    passed = all(ok for ok, _line in results)
-    print(f"verify {name}: {'PASS' if passed else 'FAIL'}")
+    lines, passed = summarise(name, run_checks(args[0], args[1]))
+    print("\n".join(lines))
     sys.exit(0 if passed else 1)
 
 
 if __name__ == "__main__":
-    main()
+    run_main(main)

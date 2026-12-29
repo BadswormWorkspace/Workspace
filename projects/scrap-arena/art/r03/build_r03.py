@@ -71,7 +71,7 @@ from mathutils import Vector
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild, bm_points, bm_round, copy_matrix  # noqa: E402
+from base_pipeline import BaseBuild, bm_points, bm_round, copy_matrix, run_main  # noqa: E402
 from cel_preview import render_preview  # noqa: E402
 from modelling import (bm_box, bm_cylinder, bm_lathe, bm_oriented_box, bm_pipe, bm_prism, bm_sweep,  # noqa: E402
                        bm_tube, bolt_heads, box, coil_over, godot, number)
@@ -1566,4 +1566,4 @@ def main():
         print(f"{type_id}: {entry}")
 
 
-main()
+run_main(main)

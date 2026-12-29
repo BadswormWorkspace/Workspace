@@ -85,7 +85,7 @@ from mathutils.kdtree import KDTree
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
 sys.path.insert(0, str(PROJECT / "art" / "shared"))
-from base_pipeline import BaseBuild, bm_points, bm_round, box_corners, inside  # noqa: E402
+from base_pipeline import BaseBuild, bm_points, bm_round, box_corners, inside, run_main  # noqa: E402
 from cel_preview import render_preview, render_views  # noqa: E402
 from modelling import b, bm_box, bm_cylinder, bm_pipe, bm_prism, bolt_heads, box, godot, number  # noqa: E402
 
@@ -1041,4 +1041,4 @@ def main():
         sys.exit(1)
 
 
-main()
+run_main(main)

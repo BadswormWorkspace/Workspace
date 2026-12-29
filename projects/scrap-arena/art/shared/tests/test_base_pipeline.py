@@ -44,6 +44,7 @@ import json
 import math
 import re
 import struct
+import subprocess
 import sys
 import tempfile
 import traceback
@@ -475,6 +476,46 @@ def failing(lines):
     return [line for line in lines if line.startswith("FAIL")]
 
 
+def run_blender(script, *args):
+    """Runs a script in a fresh headless Blender and returns (exit code, its output)."""
+    done = subprocess.run([bpy.app.binary_path, "-b", "--factory-startup", "-P", str(script), "--", *map(str, args)],
+                          capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return done.returncode, done.stdout + done.stderr
+
+
+def check_exit_codes(checks, layout, scratch):
+    """A script run with Blender's -P exits 0 after an uncaught exception, so each one must exit 1 itself."""
+    import verify_base
+
+    blend = scratch / "fixture.blend"
+    layout_path = scratch / "verify_cli.json"
+    layout_path.write_text(json.dumps(layout, indent=1) + "\n", encoding="utf-8", newline="\n")
+    code, out = run_blender(SHARED / "verify_base.py", scratch / "no_such_layout.json", blend)
+    checks.check("verify exits 1 and prints the traceback when the layout path is wrong",
+                 code == 1 and "FileNotFoundError" in out, f"{code}: {out[-300:]}")
+    code, out = run_blender(SHARED / "verify_base.py", layout_path, scratch / "no_such.blend")
+    checks.check("verify exits 1 when the .blend is missing", code == 1, f"{code}: {out[-300:]}")
+    code, out = run_blender(SHARED / "verify_base.py", layout_path, blend)
+    last = out.strip().splitlines()[-1] if out.strip() else ""
+    checks.check("verify exits 1 and ends on `verify fixture: FAIL` for the fixture, which fails lump's dropped check",
+                 code == 1 and last == "verify fixture: FAIL", f"{code}: {last}")
+    lines, passed = verify_base.summarise("fixture", [(True, "one"), (True, "two")])
+    checks.check("verify's summary of passing checks ends on `verify fixture: PASS` and passes",
+                 passed and lines[-1] == "verify fixture: PASS" and lines[0] == "PASS one", f"{lines}")
+    lines, passed = verify_base.summarise("fixture", [(True, "one"), (False, "two")])
+    checks.check("verify's summary with one failing check ends on `verify fixture: FAIL` and fails",
+                 not passed and lines[-1] == "verify fixture: FAIL" and lines[1] == "FAIL two", f"{lines}")
+    crash = scratch / "crash_main.py"
+    crash.write_text(
+        f"import sys\nsys.path.insert(0, {str(SHARED)!r})\nfrom base_pipeline import run_main\n\n\n"
+        "def main():\n    raise ValueError('finish() refused')\n\n\nrun_main(main)\nprint('reached after the crash')\n",
+        encoding="utf-8", newline="\n")
+    code, out = run_blender(crash)
+    checks.check("run_main exits 1 and prints the traceback when a base script's main raises",
+                 code == 1 and "ValueError: finish() refused" in out and "reached after" not in out,
+                 f"{code}: {out[-300:]}")
+
+
 def check_verify(checks, layout, scratch):
     blend = scratch / "fixture.blend"
     base = run_verify(layout, scratch / "verify_base.json", blend)
@@ -704,6 +745,7 @@ def main():
     check_occupancy(checks, layout, scratch)
     check_hull_corners(checks)
     check_verify(checks, layout, scratch)
+    check_exit_codes(checks, layout, scratch)
     check_renders(checks, scratch)
     return checks.failed
 

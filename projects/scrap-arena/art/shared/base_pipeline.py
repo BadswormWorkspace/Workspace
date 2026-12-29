@@ -70,6 +70,7 @@ import math
 import os
 import re
 import sys
+import traceback
 from pathlib import Path
 
 import bmesh
@@ -954,3 +955,14 @@ class BaseBuild:
         self.blend_path.parent.mkdir(parents=True, exist_ok=True)
         bpy.data.libraries.write(str(self.blend_path), {bpy.context.scene, text}, compress=True)
         print(f"saved {self.blend_path}")
+
+
+def run_main(main):
+    """Runs a script's main. Blender's -P exits 0 after an uncaught exception,
+    which lets a `build && verify && import` chain carry on; here the
+    traceback is printed and the exit status is 1. A SystemExit passes."""
+    try:
+        main()
+    except Exception:
+        traceback.print_exc()
+        sys.exit(1)
