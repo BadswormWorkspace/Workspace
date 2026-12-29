@@ -536,6 +536,93 @@ def check_flat_occupancy(checks, scratch):
                  message is not None and "slab" in message and "flat" in message, f"{message}")
 
 
+WHEELED_CORE = sorted((x, y, z) for x in (-1, 0) for y in (1, 2) for z in (-1, 0))
+
+
+def build_wheeled(scratch, name, arm_end=-0.495, fender=False, floating=False):
+    """A body with a link to a wheel's carrier, for the motion and contact
+    checks. The hull is a 1 x 0.5 x 1 m block on cells (-1..0, 0, -1..0); the
+    wheel, on cell (-2, 0, 0), has a tyre and a carrier whose face is at
+    x -0.502, and a keep-clear cylinder that holds them at +-0.15 m of travel and
+    ends between the carrier's face and the hull's wall.
+    The hull's link ends on the carrier at x `arm_end`. A fender is a part of
+    the hull over the tyre, inside the wheel's keep-clear cylinder; a floating
+    part is a hull part 0.1 m from the others. The wheel does not steer."""
+    import bmesh
+    from base_pipeline import BaseBuild
+    from modelling import bm_box, bm_cylinder, bm_tube
+
+    build = BaseBuild(name, scratch / f"{name}_models", f"res://data/models/{name}", scratch / f"{name}_layout.json",
+                      scratch / f"{name}.blend")
+    build.part("hull", "body", bm_box((-0.5, 0.0, -0.5), (0.5, 0.5, 0.5)), "paint")
+    build.part("hull", "arms", bm_tube(bmesh.new(), (-0.30, 0.25, 0.25), (arm_end, 0.25, 0.25), 0.03), "steel")
+    if fender:
+        build.part("hull", "fender", bm_box((-0.5, 0.46, 0.2), (-0.35, 0.50, 0.3)), "panel")
+        build.part("hull", "fender_cap", bm_box((-0.95, 0.46, 0.2), (-0.65, 0.50, 0.3)), "panel")
+        build.part("hull", "fender_web", bm_box((-0.7, 0.46, 0.2), (-0.5, 0.50, 0.3)), "panel")
+    if floating:
+        build.part("hull", "loose", bm_box((-0.1, 0.60, -0.1), (0.1, 0.70, 0.1)), "accent")
+    build.proxy("hull", bm_box((-0.5, 0.0, -0.5), (0.5, 0.5, 0.5)))
+    build.part("wheel", "tyre", bm_cylinder((-0.75, 0.25, 0.25), "x", 0.2, 0.3, segments=24), "steel")
+    build.part("wheel", "carrier", bm_cylinder((-0.561, 0.25, 0.25), "x", 0.249, 0.118, segments=24), "panel")
+    build.proxy("wheel", bm_box((-1.0, 0.0, 0.0), (-0.5, 0.5, 0.5)))
+    build.keep_clear_cylinder("wheel", "spin", (-0.75, 0.25, 0.25), (1, 0, 0), 0.42, 0.249)
+    build.place("hull", (-1, 0, -1), FORWARD)
+    build.place("wheel", (-2, 0, 0), FORWARD)
+    build.finish(["hull", "wheel"], [], WHEELED_CORE, {})
+    return scratch / f"{name}_layout.json"
+
+
+def wheeled_lines(scratch, name, change=None, **options):
+    """verify's contact and wheel motion lines for a wheeled fixture, its
+    layout optionally changed."""
+    import motion_checks
+
+    motion_checks.WHEELED["wheeled"] = {
+        "wheels": ("wheel",), "fixed": ("hull",), "linkage": {"hull": ("arms",)}, "tyre": ("tyre",),
+        "volumes": (), "keep_clear_free": True}
+    path = build_wheeled(scratch, name, **options)
+    layout = json.loads(path.read_text(encoding="utf-8"))
+    layout["name"] = "wheeled"
+    if change:
+        change(layout)
+    lines = run_verify(layout, scratch / f"{name}_verify.json", scratch / f"{name}.blend")
+    return [line for line in lines if line.startswith(("PASS contact:", "FAIL contact:", "PASS wheel motion",
+                                                       "FAIL wheel motion"))]
+
+
+def check_motion(checks, scratch):
+    base = wheeled_lines(scratch, "wheeled")
+    print("  contact and wheel motion on the wheeled fixture:")
+    for line in base:
+        print(f"    {line}")
+    checks.check("verify passes contact and every wheel motion check on the wheeled fixture",
+                 len(base) >= 6 and not failing(base)
+                 and sum(line.startswith("PASS wheel motion") for line in base) == 4, f"{base}")
+
+    def shrink(layout):
+        layout["types"]["wheel"]["keep_clear"][0]["radius"] = 0.30
+
+    lines = wheeled_lines(scratch, "wheeled_small_volume", shrink)
+    checks.check("verify fails wheel motion when the keep-clear cylinder no longer holds the carrier at full travel",
+                 any(line.startswith("FAIL wheel motion") and "outside its keep-clear volumes" in line
+                     for line in lines), f"{failing(lines)}")
+    lines = wheeled_lines(scratch, "wheeled_far_arm", arm_end=-0.46)
+    checks.check("verify fails wheel motion when a linkage end stays 0.04 m from the carrier",
+                 any(line.startswith("FAIL wheel motion") and "linkage ends near it stay within" in line
+                     for line in lines), f"{failing(lines)}")
+    lines = wheeled_lines(scratch, "wheeled_fender", fender=True)
+    checks.check("verify fails wheel motion for a fender inside the keep-clear cylinder, and for one the tyre "
+                 "rises into",
+                 any(line.startswith("FAIL wheel motion") and "other than the linkage" in line for line in lines)
+                 and any(line.startswith("FAIL wheel motion") and "cross the moving tyre" in line for line in lines),
+                 f"{failing(lines)}")
+    lines = wheeled_lines(scratch, "wheeled_floating", floating=True)
+    checks.check("verify fails contact for a hull part 0.1 m from the others, naming it",
+                 any(line.startswith("FAIL contact: hull:") and "hull.loose" in line for line in lines)
+                 and any(line.startswith("FAIL contact: separate group") for line in lines), f"{failing(lines)}")
+
+
 def check_verify(checks, layout, scratch):
     blend = scratch / "fixture.blend"
     base = run_verify(layout, scratch / "verify_base.json", blend)
@@ -545,9 +632,14 @@ def check_verify(checks, layout, scratch):
     checks.check("verify passes a port placed on the surface",
                  any(line.startswith("PASS port box/top:") for line in base))
     base_failing = failing(base)
-    checks.check("verify passes every other check on the fixture and fails only lump's dropped triangles",
-                 len(base_failing) == 1 and base_failing[0].startswith("FAIL lump:") and "dropped" in base_failing[0],
-                 f"{base_failing}")
+    other = [line for line in base_failing if not line.startswith("FAIL contact:")]
+    floating = {part for line in base_failing if line.startswith("FAIL contact:")
+                for part in re.findall(r"\b(?:box|peg)\.\w+", line)}
+    checks.check("verify passes every other check on the fixture and fails only lump's dropped triangles and the "
+                 "contact of the parts that are detached on purpose",
+                 len(other) == 1 and other[0].startswith("FAIL lump:") and "dropped" in other[0]
+                 and floating == {"box.body", "box.pipe", "box.face_pipe", "peg.block", "peg.plate"},
+                 f"{other} {sorted(floating)}")
 
     def variant(name, change):
         changed = copy.deepcopy(layout)
@@ -575,6 +667,49 @@ def check_verify(checks, layout, scratch):
     new = variant("port_tilted", tilt_port)
     checks.check("verify fails a port with normal (0.7, 0, 0.7)",
                  len(new) == 1 and new[0].startswith("FAIL port box/top:") and "axis" in new[0], f"{new}")
+
+    def cell_outside(changed):
+        port_of(changed)["cell"] = [1, 3, 0]
+
+    new = variant("port_cell_no_cube", cell_outside)
+    checks.check("verify fails a port whose cell is no cube of its type",
+                 any(line.startswith("FAIL port cells: box/top:") and "no cube of box" in line for line in new),
+                 f"{new}")
+
+    def turn_inward(changed):
+        port_of(changed)["n"] = [0, -1, 0]
+
+    new = variant("port_points_in", turn_inward)
+    checks.check("verify fails a port whose normal points into a cube of its type",
+                 any(line.startswith("FAIL port cells: box/top:") and "points into it" in line for line in new),
+                 f"{new}")
+
+    def far_from_cell(changed):
+        port_of(changed)["p"] = [0.75, 2.0, 0.25]
+
+    new = variant("port_p_far", far_from_cell)
+    checks.check("verify fails a port whose p is more than a cell from its cell's box",
+                 any(line.startswith("FAIL port cells: box/top:") and "box of its cell" in line for line in new),
+                 f"{new}")
+
+    def beside_the_edge(changed):
+        port = port_of(changed)
+        port["cell"], port["p"] = [3, 1, 0], [2.01, 1.0, 0.25]
+
+    new = variant("port_beside_edge", beside_the_edge)
+    checks.check("verify fails a port 0.01 m beyond the box's edge, where the nearest surface is within reach but "
+                 "none lies under it",
+                 any(line.startswith("FAIL port box/top:") and "no solid surface under it" in line for line in new),
+                 f"{new}")
+
+    def hanger_cell_outside(changed):
+        anchor = next(a for a in changed["types"]["box"]["anchors"] if a["kind"] == "hanger")
+        anchor["cell"] = [3, 3, 1]
+
+    new = variant("hanger_cell_no_cube", hanger_cell_outside)
+    checks.check("verify fails a hanger whose cell is no cube of its type",
+                 any(line.startswith("FAIL hanger cells: box/skirt:") and "no cube of box" in line for line in new),
+                 f"{new}")
 
     def flip_inset_offset(changed):
         anchor = next(a for a in changed["types"]["box"]["anchors"]
@@ -803,6 +938,7 @@ def main():
     check_flat_occupancy(checks, scratch)
     check_verify(checks, layout, scratch)
     check_exit_codes(checks, layout, scratch)
+    check_motion(checks, scratch)
     check_renders(checks, scratch)
     return checks.failed
 

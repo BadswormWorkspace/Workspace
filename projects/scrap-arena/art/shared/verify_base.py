@@ -13,8 +13,12 @@ one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
     exactly the core cells;
   - each type's dropped triangles, cut again from its parts, are at most
     MAX_DROPPED of all its triangles cut: those dropped and those in its glb;
-  - each port lies within PORT_REACH of a solid part of its own type, with n
-    one of +-x, +-y, +-z and u a unit vector perpendicular to it;
+  - each port lies within PORT_REACH of the solid surface of its own type under
+    it (along -n, from PORT_RAY_START above), with n one of +-x, +-y, +-z and u
+    a unit vector perpendicular to it;
+  - each port's and hanger's `cell` is a cube of its type, the cell along its
+    n is not (so n points out of the type), and its p lies within a cell of
+    that cell's box;
   - each anchor's offset, measured again, is within OFFSET_TOLERANCE, and a
     face, roof or hanger anchor's seat, p + offset * n, lies within as much of
     a solid surface of a body type;
@@ -64,8 +68,10 @@ from base_pipeline import (OCCUPANCY_POINTS, SLOTS, Cutter, convex_hull, core_cu
                            drawn_parts, facing_matrix, hull_planes, is_flat, islands_of, part_objects, place_cell,
                            place_point, read_build, run_main, unplace_point)
 from modelling import godot  # noqa: E402
+from motion_checks import check_contact, check_wheel_motion  # noqa: E402
 
 PORT_REACH = 0.02
+PORT_RAY_START = 0.05  # m above p that the ray under a port starts
 OFFSET_TOLERANCE = 0.01
 MAX_DROPPED = 0.01
 TRIANGLE_BUDGET = 120000
@@ -208,11 +214,17 @@ def check_ports(types):
         shift = Vector(entry["origin"]) * CELL
         for port in entry["ports"]:
             problems = []
-            distance = caster.distance_to(Vector(port["p"]) + shift)
-            where = "no solid surface" if distance is None else f"{distance:.3f} m from a solid surface of {type_id}"
+            n, u = port["n"], port["u"]
+            # The surface under p along -n, not the nearest one: a port beside
+            # an edge is not on the face it names.
+            direction = Vector(n).normalized()
+            hit = caster.cast(Vector(port["p"]) + shift + direction * PORT_RAY_START, -direction,
+                              PORT_RAY_START + PORT_REACH)
+            distance = None if hit is None else abs(hit[0] - PORT_RAY_START)
+            where = "no solid surface under it" if distance is None else \
+                f"{distance:.3f} m from the solid surface of {type_id} under it"
             if distance is None or distance > PORT_REACH:
                 problems.append(f"{where} (limit {PORT_REACH:g})")
-            n, u = port["n"], port["u"]
             if not is_axis(n):
                 problems.append(f"n {fmt(n)} is not a unit axis (+-x, +-y or +-z)")
             if not is_unit(u) or abs(Vector(n).dot(Vector(u))) > EPSILON:
@@ -222,6 +234,37 @@ def check_ports(types):
             else:
                 results.append((True, f"port {type_id}/{port['id']}: {where} (limit {PORT_REACH:g}), "
                                       f"n {fmt(n)} on an axis, u {fmt(u)} perpendicular"))
+    return results
+
+
+def check_port_cells(types):
+    """Each port's and hanger's cell is a cube of its type, the cell along its
+    n is not, and p lies within a cell of the cell's box."""
+    results = []
+    for type_id, entry in types.items():
+        cubes = {tuple(c) for c in entry["cubes"]}
+        marks = [("port", port) for port in entry["ports"]] + \
+                [("hanger", a) for a in entry["anchors"] if a["kind"] == "hanger"]
+        for kind, mark in marks:
+            problems = []
+            cell, n = tuple(mark["cell"]), mark["n"]
+            if cell not in cubes:
+                problems.append(f"its cell {list(cell)} is no cube of {type_id}")
+            if is_axis(n):
+                beyond = tuple(cell[i] + int(round(n[i])) for i in range(3))
+                if beyond in cubes:
+                    problems.append(f"the cell along n, {list(beyond)}, is a cube of {type_id}: n points into it")
+            lo, hi = Vector(cell) * CELL, (Vector(cell) + Vector((1, 1, 1))) * CELL
+            p = Vector(mark["p"])
+            away = max(max(lo[i] - p[i], p[i] - hi[i], 0.0) for i in range(3))
+            if away > CELL:
+                problems.append(f"p {fmt(p)} is {away:.3f} m from the box of its cell (limit {CELL:g})")
+            name = f"{kind} cells: {type_id}/{mark['id']}"
+            if problems:
+                results.append((False, f"{name}: " + "; ".join(problems)))
+            else:
+                results.append((True, f"{name}: cell {list(cell)} is a cube, the cell along n is free, "
+                                      f"p is within {CELL:g} m of it"))
     return results
 
 
@@ -555,12 +598,15 @@ def run_checks(layout_path, blend_path):
     results += check_core(design, build["core_cells"])
     results += check_dropped(types, design, build["core_cells"], glbs)
     results += check_ports(types)
+    results += check_port_cells(types)
     results += check_anchors(types, design, build["body_types"])
     results += check_anchor_seats(types, design)
     results += check_keep_clear(types, design)
     results += check_occupancy_present(types)
     results += check_occupancy_contains(types)
     results += check_triangles(types, design, glbs)
+    results += check_contact(types)
+    results += check_wheel_motion(layout.get("name"), types, design)
     return results
 
 
