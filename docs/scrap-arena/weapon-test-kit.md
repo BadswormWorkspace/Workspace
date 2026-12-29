@@ -42,12 +42,38 @@ The original C01 and C04 fixture animations also ran through all 151 and 121 fra
 
 ## Next weapon models · Designer review
 
-**Status — awaiting designer approval.** The owner designated the **mira - designer** chat to receive the work. The next Blender modeling pass starts after the design decision on which concepts can proceed.
+**Status — revised after owner feedback, ready for visual review.** On 2026-12-28,
+the owner requested a visual comparison (“fammeli vedere con le tue
+modifiche”), confirmed the preview (“ok”), assigned Mira the design decision
+(“sei tu il designer”), and authorized the Blender pass (“procedi”). The owner
+asked for a second pass with more realistic models and clearer construction.
 
-| Candidate | Proposed scope | Decision requested |
+| Candidate | Decision | Blender review poses |
 | --- | --- | --- |
-| W09 Impact cannon | Make a weapon mesh for the existing C09 carriage on V04 Recoil Battery. The revision 3 board shows a short, broad muzzle and exposed support. [C09 blockout](carriage-blockout-review.md) · [Vehicle references](vehicle-loadout-renders.md) | Confirm the W09 silhouette and role on V04, or specify changes before modeling. |
-| W37 Door bash shield | Refine the exploratory car-door concept for V05 Breacher and check its placement on the J15 hinge alongside the W32 shovel. [Exploratory W37](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W37.png) · [C37 assembly](module-combinations.md) | Confirm the shield's role and silhouette on V05, or specify changes before modeling. |
-| W17 on V06 Watcher | The catalog has nine cells and the revision 3 board shows six. The portal intercepts some straight paths during the inward part of the current yaw study. [Installed trial](#installed-vehicle-trials) | Choose the face to carry forward and confirm whether Watcher needs an inward aiming range past the portal before its mount is revised. |
+| W09 Impact cannon on V04 Recoil Battery | **Approved design.** Larger cast housing with a short recessed face, separate bolted covers and a braced bracket on the existing [C09 carriage](carriage-blockout-review.md). The T05 presentation shows how the track shoes wrap the wheels and how the deck supports the carriage. | [Neutral](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V04-W09-neutral.png) · [Rear limit at 0.15 m](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V04-W09-limit.png) |
+| W37 Door bash shield on V05 Breacher | **Approved design.** The larger reclaimed door retains its window grid and handle. The rear frame and folded lower edge show how the door is reinforced. The J15 hinge connects it to the arm beside W32. | [Neutral](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V05-W37-neutral.png) · [Shield open and shovel low](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V05-W37-limit.png) · [J15 detail](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V05-W37-hinge.png) |
+| W17 Missile pod on V06 Watcher | **Approved design.** The lower **3×2** face has a separate fastened plate and side covers. The J09 pedestal shows its anchored base and drive casing. Its review arc runs from forward to **30° outward** beside the U10 portal. | [Neutral](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V06-W17-neutral.png) · [Outward limit](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V06-W17-limit.png) · [Six-cell face](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V06-W17-face.png) |
 
-Please mark each item approved, revise, or defer. The proposed next batch is W09 and W37. W17 is a decision on an existing model.
+Open the [editable Blender review](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/Weapon_Model_Review.blend)
+and choose any of the three vehicle scenes or the shared fit bench. Each
+vehicle's markers identify neutral and limit poses at 30 fps. The neutral
+GLBs use the original module IDs and keyed rear input at the local origin.
+The Blender review uses Cycles lighting and procedural surface wear. The
+neutral GLBs carry the base PBR materials for engine import.
+[W09 GLB](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/W09.glb) ·
+[W37 GLB](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/W37.glb) ·
+[W17 3×2 GLB](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/W17.glb)
+
+The [verification record](../../projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/weapon-model-review-verification.json)
+covers fitted port alignment, clean GLB reimports, all 121 V04, 79 V05 and
+55 V06 sampled frames, and six additional W37/W32 pose combinations. The
+six W17 probe paths clear the U10 portal throughout the sampled outward arc.
+Final chassis, continuous sweep, gameplay and A00 retention still need
+validation.
+
+To reproduce from the repository root, run these Blender commands.
+
+```powershell
+blender -b --factory-startup --python-exit-code 1 --python projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/build_weapon_review.py
+blender -b --factory-startup --python-exit-code 1 --python projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/verify_weapons.py -- --review-pass
+```

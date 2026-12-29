@@ -192,7 +192,7 @@ def contact(left, right):
     return np.max(np.maximum(a_min-b_max,b_min-a_max)) <= 2e-5 and bool(a_tree.overlap(b_tree))
 
 
-def audit(scene, hull, mount, root, host, probes, intended=()):
+def audit(scene, hull, mount, root, host, probes, intended=(), *, connector=None):
     """Compare evaluated surfaces at integer frames and optional C01 limit poses."""
     scene.frame_set(scene.frame_start)
     depsgraph = bpy.context.evaluated_depsgraph_get()
@@ -200,6 +200,8 @@ def audit(scene, hull, mount, root, host, probes, intended=()):
     parts = [o for o in mount.children_recursive if o.type=='MESH']
     payload = {o.name for o in root.children_recursive if o.type=='MESH'}
     intended = set(intended)
+    if connector is None:
+        connector = scene['connector']
     rear_port = next(o for o in root.children if o.get('port'))
     contacts, seats, blocked = {}, {}, {}
     floor = (float('inf'), None)
@@ -218,7 +220,7 @@ def audit(scene, hull, mount, root, host, probes, intended=()):
                 matches = seats if (part,body) in intended else contacts
                 matches.setdefault((part,body),[]).append(label)
         for part, body in product(payload,host_parts):
-            if part.startswith(root['module_id']+'_rear_input_wall_') and body.name.startswith(scene['connector']+'_'):
+            if part.startswith(root['module_id']+'_rear_input_wall_') and body.name.startswith(connector+'_'):
                 if body.name.rsplit('.',1)[0].endswith(('_insert','_shoulder')):
                     continue
             if contact(evaluated[part],evaluated[body.name]):
