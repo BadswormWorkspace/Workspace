@@ -30,3 +30,12 @@
   "open until it merges". Once it merges, cite the file and section with the
   merge date. A doc rewrap by script can join lines across a replaced span,
   so check line lengths and the trailing newline after the script.
+- 2026-12-29 #48: PR #49 is merged (after #46) and #48 is closed; its local
+  branch is deleted. A PR into concept/scrap-arena does not auto-close its
+  issue, so close it by hand with the result. Pending in machine-variants.md
+  for its next change: quinn's nit to name R03, T05 and M04 instead of
+  "three machines", and the stale line saying PR #46 is open. Next: mira's
+  assembly issues open after #11, and the producer will tell me.
+- 2026-12-29 #48: When a design cites a PR that is still open, give the
+  commit it is based on. Here #46 merged at that commit (2aa3b2f), so no
+  re-read was needed.
