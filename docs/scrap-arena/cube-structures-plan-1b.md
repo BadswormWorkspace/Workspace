@@ -612,12 +612,18 @@ cube with the health of its material; a destroyed cube flies off as a
 `CubeFragment` and a piece breaks at its last cube; `Building.batch` redraws
 each damaged piece once. `test_cubes_damage.gd` passes, and the whole suite
 after the checks that read a kit piece's whole health or its fragments were
-rewritten to the cube rule (each listed in the evidence). M2 bench p95
-fight 4.571, driven fight 5.055, collapse 3.710 ms, under plan 1a's; the
-fight's slowest frame 11.0 ms against 26.4 and 35.0; the collapse's break
-frame 38.5 to 44.4 ms against 26.1 and 29.5, and one of eight collapse runs
-had a 6.1 s frame 7 s after the break. Evidence: "Damage per cube" in
-`evidence/cubes-stage-2.md`, with the three hole captures.
+rewritten to the cube rule (each listed in the evidence). M2 bench p95:
+fight 4.571 and driven fight 5.055 ms, under plan 1a's two runs; collapse
+3.650 to 4.065 ms over eight runs, against plan 1a's 3.972 and 4.053, so
+some runs under and some over. The fight's slowest frame 11.0 ms against
+26.4 and 35.0. The collapse's break frame was 38.5 to 44.4 ms (plan 1a 26.1
+and 29.5), and one of those eight runs had a 6.1 s frame 7 s after the
+break. Fix round 1 added a fragment budget shared across a physics frame
+(an implementation choice beside D14) and breaks the bench's ground floor in
+one batch: break frame 19.4 to 21.8 ms after it, against 38.9 to 41.1 ms
+for the code before it run in turn on the same machine state. Evidence:
+"Damage per cube" in `evidence/cubes-stage-2.md`, with the three hole
+captures.
 
 ---
 

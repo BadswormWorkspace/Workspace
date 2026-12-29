@@ -38,7 +38,9 @@ graybox pieces keep their whole health and their rubble (D12).
   cube, then the nearest standing cubes by `HoleRule.distance`, ties broken
   by `TIE` and the order of `standing_cells()`), `fly_off` and `throw` (one
   `CubeFragment` per cube, every k-th past `CubeFragment.MAX_ALIVE`, D14, its
-  wear pinned where the cube was).
+  wear pinned where the cube was). Since fix round 1, also a spawn budget
+  shared across one physics frame (`budget_left`, `share_budget`; see "Fix
+  round 1" below).
 - **`BuildingPiece`**: whole `health` and `max_health` are 0 for a piece with
   cubes; `damage_cell(cell, amount, push)`, `show_cubes()`, and
   `crack_amount()` from `cubes.health_share()`. `take_hit` and `crush` of a
@@ -150,8 +152,9 @@ constructor` (its shots by `max_health` left no crack uniform set).
 After the rewrites, each file in its own process, one after the other, 590 s
 in all: no `FAIL <file>` line, every test's log ends in its summary `PASS`
 line, no log has a `FAIL` line, and `check_physics_engine` prints
-`physics_engine setting: Jolt Physics`. `test_stage6.gd` and
-`test_debug_hangar_scene.gd`, the known flakes, passed. The only error and
+`physics_engine setting: Jolt Physics`. `test_stage6.gd`, the plan's known
+flake, passed; `test_debug_hangar_scene.gd` passed too, as in every full run
+of this task (it never failed in them). The only error and
 warning lines are the earlier runs' own: the Jolt pin joint warning, the two
 `Unknown module type 'no_such_module'` errors and the two debug hangar save
 warnings the tests provoke on purpose.
@@ -190,15 +193,17 @@ The collapse again, seven runs:
 | 7 | 1926 | 2.209 | 3.818 | 38.501 | 4.25 s | 38.5 ms at 0.04 s, 8.8 ms at 0.05 s |
 | 8 | 1957 | 2.174 | 4.065 | 40.100 | 4.25 s | 40.1 ms at 0.04 s, 8.5 ms at 0.05 s |
 
-Every p95 stays under the 16.7 ms target and under plan 1a's: the fight 0.9
-to 1.1 ms under, the driven fight 1.1 to 1.4 ms under, the collapse 0.3 ms
-under to 0.1 ms over. The fight's slowest frame is 11.0 ms against plan
+Every p95 stays under the 16.7 ms target. The fight's (4.571) is 0.9 to 1.1
+ms under plan 1a's two runs, the driven fight's (5.055) 1.1 to 1.4 ms under.
+The collapse's eight runs measure 3.650 to 4.065 against plan 1a's 3.972 and
+4.053: runs 1, 2, 4, 5, 6 and 7 are under both, run 3 (4.042) is over 3.972
+and under 4.053, and run 8 (4.065) is over both. The fight's slowest frame is 11.0 ms against plan
 1a's 26.4 and 35.0 ms. The collapse is no longer the same collapse: its
 ground floor goes as cubes that fly off, not as fragments that fall and
 settle, so at most 30 bodies fall at once against 170, and it settles in
 4.25 s against 5.70 s. Its break frame, at 0.04 s, is 38.5 to 44.4 ms
 against plan 1a's 26.1 and 29.5 ms: the 16 ground pieces throw their cube
-fragments in that frame. One run of eight (run 2) also had one frame of
+fragments in that frame (fixed in fix round 1, below). One run of eight (run 2) also had one frame of
 6114.8 ms, 7 s after the break, with nothing of the bench happening then
 (the fragments were gone 4.6 s after the break, the pieces settled at 4.25
 s); the wall-clock settle time of 10.22 s is that frame added to 4.25 s. The
@@ -259,3 +264,109 @@ it saves its capture (`spring arm hit length 7.00 of 7.00`) from the robot's
 camera, which is too far for a close-up. `kit-cracked`, changed above, run
 the same way, shows the annex's front left pillar and window wall cracked
 and the wall beside them clean.
+
+### Fix round 1: a spawn budget per physics frame
+
+The task review found the collapse's break frame came from the fragment cap
+being per piece only: the bench's 16 ground pieces broke one after another
+outside any batch, each spawned every one of its cubes as a body (D14's
+every k-th past `CubeFragment.MAX_ALIVE`), and `CubeFragment`'s cap on
+fragments alive freed all but the last 160 in the same frame, so which
+fragments stayed also hung on the order the pieces broke in. Under the
+controller's ruling, the following is an implementation choice made beside
+D14, not a change of it: D14's rule per piece stays as it was.
+
+- **A budget shared across one physics frame.** `CubeHits.budget_left()`:
+  at most `CubeFragment.MAX_ALIVE` fragments spawned in one physics frame,
+  across every piece and holder, counted afresh when
+  `Engine.get_physics_frames()` changes. Cubes past the budget vanish
+  without a fragment.
+- **Shared in a batch's order.** At a batch's end, `Building._end_batch`
+  asks `CubeHits.share_budget` for each held piece's share, in the batch's
+  order (building, then `piece_id`): each piece gets all the fragments D14
+  lets it throw when they fit in the budget left, else its part of the
+  budget in proportion to them, rounded down, what rounding leaves going one
+  each to the first pieces short. Within its share a piece throws every k-th
+  of those fragments. Outside a batch the budget goes first come, first
+  served within the frame.
+- **The bench breaks in one batch.** `DevRunOptions._track_collapse` breaks
+  the ground floor inside one `Building.batch`, and so does the copy of it
+  in `test_m2_stage4.gd` (`GroundBreaker._physics_process`).
+- Every k-th within a share can throw fewer than the share: the test below
+  throws 114 of a budget of 160 (shares 64, 63 and 33 give steps of 3).
+
+Also in this round: `PieceType.cube_max_health` asserts
+`cube_health_problem(cell) == ""`, through `PieceType.health_problem(type
+id, cell, material, health)`, which reports a cube whose health as built
+would be 0 or less, as one of a material `CUBE_HEALTH` does not list, on a
+surface it does not list either, would be (`material_health` gives 0.0
+then). Before, such a cube took 0 health, and the first hit hid it with no
+fragment, no redraw and no `note_changed`.
+
+New and changed checks:
+
+- `test_cubes_damage.gd`, `_check_pieces_broken_at_once_share_the_frames_budget`
+  (new): `PASS  two floor slabs and a brick wall (872 cubes) broken in one
+  physics frame, in one batch, spawn 114 fragments (at most 160: { "SlabA":
+  45, "SlabB": 45, "Wall": 24 }), and broken again the same 114 of the same
+  cells (same)`.
+- `test_cubes_damage.gd`, `_check_cube_health_comes_from_the_material`
+  (added to): `PASS  no kit cube has a health problem []; a cube of a
+  material CUBE_HEALTH does not list, on a surface it does not list, is
+  reported ("test_type: cube (1, 2, 3) of material plastic would have health
+  0.0; give the material a health in CUBE_HEALTH"), as is a health of 0, and
+  one on a listed surface takes its health`.
+- `test_cubes_damage.gd`, `_check_break_piece_destroys_every_cube`: now waits
+  a physics frame first, so its slab has the frame's whole budget (the
+  checks before it spend some in the same frame); still 134 fragments.
+- `test_m2_stage4.gd`, `_check_fragments`: each piece breaks in a physics
+  frame of its own, so each has the whole budget (it broke them all in one
+  frame before); the layers are checked on each fragment as it is thrown,
+  as the global cap now frees earlier pieces' fragments before the end.
+
+Covering tests, each `godot --headless --path . -s res://tests/<test>.gd`:
+`test_cubes_damage` (`cubes damage: PASS`), `test_m2_stage4` (`m2 stage 4:
+PASS`), `test_m2_stage3` (`m2 stage 3: PASS`), `test_m2_stage5` (`m2 stage
+5: PASS`), `test_m2_stage6` (`m2 stage 6: PASS`), `test_m2_stage7_support`
+(`m2 stage 7 support: PASS`), each exiting 0 with no `FAIL` line. The first
+`test_m2_stage4` run also passed but printed one `Error calling method from
+'filter'` from the old end-of-check layer filter meeting freed fragments;
+the check was changed as above and the second run printed none. Then the
+whole suite: no `FAIL <file>` line, 517 s, every log ending in its `PASS`
+line, Jolt confirmed, and only the error and warning lines listed above.
+
+The collapse bench, three runs after the fix, from 13:07 (same command as
+above, no other Godot or Blender process, the machine at 6% CPU):
+
+| Run | Frames | Mean | p95 | Max | Settled | Break frame | Slowest frames |
+|---|---|---|---|---|---|---|---|
+| F1 | 1464 | 3.010 | 4.627 | 20.302 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 6.5, 5.9 ms |
+| F2 | 1647 | 2.675 | 4.080 | 31.912 | 4.40 s | 19.6 ms at 0.02 s | 31.9 ms at 1.69 s, 31.2 at 1.76 s, 30.9 at 1.73 s, then the break |
+| F3 | 1465 | 3.014 | 4.668 | 20.315 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 7.6, 6.3 ms |
+
+Beside the eight runs before the fix (break frame 38.5 to 44.4 ms, p95 3.650
+to 4.065), the break frame halves, to 19.6 to 20.3 ms. The p95 and the mean
+are higher, but the machine was slower then than at 12:30 to 12:33: the
+fight bench, run at 13:07 on the same code, measured mean 3.488 and p95
+5.515 against 2.704 and 4.571 at 12:30. To separate the fix from the
+machine, the code before the fix (`eef223f`, exported with `git archive`
+into `<scratch>` with this checkout's import cache) and after it were run
+in turn, three times each, from 13:09:
+
+| Run | Code | Frames | Mean | p95 | Max | Settled | Break frame |
+|---|---|---|---|---|---|---|---|
+| 1 | before | 1334 | 3.193 | 4.878 | 38.872 | 4.25 s | 38.9 ms at 0.04 s |
+| 1 | after | 1458 | 3.028 | 4.780 | 19.380 | 4.40 s | 19.4 ms at 0.02 s |
+| 2 | before | 1335 | 3.190 | 4.974 | 41.012 | 4.25 s | 41.0 ms at 0.04 s |
+| 2 | after | 1455 | 3.036 | 4.825 | 20.402 | 4.40 s | 20.4 ms at 0.02 s |
+| 3 | before | 1333 | 3.198 | 5.128 | 41.056 | 4.25 s | 41.1 ms at 0.04 s |
+| 3 | after | 1451 | 3.043 | 4.681 | 32.075 | 4.40 s | 21.8 ms at 0.02 s |
+
+Side by side on the same machine state, the fix lowers the break frame from
+38.9 to 41.1 ms to 19.4 to 21.8 ms, and the p95 by 0.1 to 0.45 ms. Every run
+exits with code 0, prints the window line above and no error or warning.
+The batch changes the fall a little: it settles in 4.40 s against 4.25 s,
+the same 30 pieces falling at most. Two runs after the fix had frames near
+32 ms in the fall itself (F2 three at 1.69 to 1.76 s; run 3 one at 4.00 s,
+its slowest), which no run before it had; they are recorded as measured,
+over the 16.7 ms target, and not explained here.
