@@ -26,6 +26,11 @@ func remove(id: int) -> void:
 	_boxes.erase(id)
 
 
+## The box a piece was added with, or an empty box.
+func box_of(id: int) -> AABB:
+	return _boxes.get(id, AABB())
+
+
 func has(id: int) -> bool:
 	return _boxes.has(id)
 

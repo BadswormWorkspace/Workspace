@@ -691,7 +691,7 @@ Task 3 reads it on cubes.
       box and each part's box, as `SupportGraph.add` does today. Then
       `piece_split`, then the support pass.
 
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_split.gd`:
+- [x] **Step 1: Write the failing test** `tests/test_cubes_split.gd`:
 
   ```gdscript
   # A brick_wall with a hole shot through its middle (cubes destroyed by
@@ -754,19 +754,30 @@ Task 3 reads it on cubes.
   func _check_each_weapon_cuts_a_column() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `origin_id`, or FAIL on the missing split.
-- [ ] **Step 3: Implement** the interfaces above.
-- [ ] **Step 4: Run the test** (`cubes split: PASS`), then the whole suite.
-- [ ] **Step 5: Captures.** In the district, the workshop's front pillar cut
+- [x] **Step 3: Implement** the interfaces above.
+- [x] **Step 4: Run the test** (`cubes split: PASS`), then the whole suite.
+- [x] **Step 5: Captures.** In the district, the workshop's front pillar cut
   through by focused fire, at the frame it splits and once what it held has
   settled: `cubes-stage-2-cut-pillar-*.png`.
-- [ ] **Step 6: Evidence and commit.** Section "Pieces split", with the cut
+- [x] **Step 6: Evidence and commit.** Section "Pieces split", with the cut
   times of `_check_each_weapon_cuts_a_column` in a table per weapon and
   column, beside D11's lower bounds and target bands; Result line; commit
   "Split Scrap Arena pieces whose cubes come apart (cube structures 1b, task 2)".
 
-**Result:**
+**Result:** done on 2026-12-29 on branch `31-cube-splits`. At a batch's end a
+changed piece splits into the face-connected groups of its standing cubes:
+the first keeps the piece, each later group of more than `CRUMBLE_CUBES`
+cubes becomes a part of the same type and origin (`<origin name>Part<n>`),
+each smaller one crumbles into fragments, then `piece_split` and the support
+pass on today's box graph. `test_cubes_split.gd` passes, and the whole
+suite. The stage-4 framed wall and workshop checks are restored to a wall
+and a ground floor cut along their bottom row (evidence, "Pieces split").
+Cut times: the concrete pillar, the water tower leg and the steel column at
+D11's lower bounds for both guns and the ram; the vehicle gun cuts the
+concrete pillar in 1.80 s, under its band; the catwalk leg takes 5 cannon
+shots, 20 gun shots and 7 blows. Captures `cubes-stage-2-cut-pillar-*.png`.
 
 ---
 

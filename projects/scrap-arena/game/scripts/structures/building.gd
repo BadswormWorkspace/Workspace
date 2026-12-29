@@ -10,7 +10,9 @@ extends Node3D
 ## as a FallingPiece, crushes what is below it and settles as static debris.
 ## A piece can also be knocked over whole (knock_over), as a vehicle knocks
 ## over a light prop. Many hits can be dealt as one batch (batch), whose
-## consequences run once at its end. The M1 arena's house is built of boxes
+## consequences run once at its end. A piece whose standing cubes come apart
+## splits into parts (piece_split), each a piece of the same type, which stand
+## or fall as any piece does. The M1 arena's house is built of boxes
 ## (build_house); the district's buildings are built from the kit's pieces
 ## (build_from).
 
@@ -18,6 +20,10 @@ signal piece_broken(piece: BuildingPiece)
 ## Emitted once per collapse, with the pieces that started to fall.
 signal pieces_fell(pieces: Array[FallingPiece])
 signal piece_settled(piece: FallingPiece)
+## Emitted when a piece's cubes came apart, with the parts made of them: the
+## piece keeps the group of its first cube (D4), and each part, a new piece of
+## its type, holds another group. Before the support pass that follows.
+signal piece_split(piece: BuildingPiece, parts: Array[BuildingPiece])
 
 ## The graybox piece types of the arena house, by path. They load when a house
 ## is built, not with this script: PieceType's script reaches this one through
@@ -51,6 +57,10 @@ const FRAGMENT_TOPPLE := 2.5
 ## A piece whose middle is this close to the building's, in metres along the
 ## way it falls over, stands on the building's middle (see _fall_way).
 const ON_MIDDLE := 0.05
+## A group of a piece's cubes this small or smaller, come apart from the rest,
+## makes no part: it crumbles, its cubes destroyed and thrown as fragments
+## (D5), so the bodies stay few.
+const CRUMBLE_CUBES := 2
 
 ## Inside a batch (see batch): how deep its calls are nested, the pieces whose
 ## cubes changed, and the fragments of the cubes destroyed, each by the
@@ -63,6 +73,11 @@ var _graph := SupportGraph.new()
 var _pieces := {}
 var _falling: Array[FallingPiece] = []
 var _next_id := 0
+## The name of each piece as built, and how many parts were made of it so
+## far, by its piece_id (BuildingPiece.origin_id): the parts' names count on
+## from these (D4).
+var _origin_names := {}
+var _parts_made := {}
 ## The box round every piece the building was built with, standing or not:
 ## its middle is the one a broken piece falls away from (see _fall_way).
 var _built_box := AABB()
@@ -135,6 +150,8 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	var piece := BuildingPiece.new()
 	piece.name = piece_name
 	piece.piece_id = _next_id
+	piece.origin_id = piece.piece_id
+	_origin_names[piece.piece_id] = piece_name
 	_next_id += 1
 	piece.building = self
 	piece.setup(type, piece_size, yaw_quarters)
@@ -201,8 +218,11 @@ func get_falling() -> Array[FallingPiece]:
 ## so a batch spawns no more than CubeFragment.MAX_ALIVE), is drawn once and
 ## has its colliders rebuilt once (see BuildingPiece.show_cubes), and then
 ## what follows runs: a piece with no standing cube breaks (piece_broken,
-## then the support pass). A batch called inside another joins the outermost.
-## Outside a batch all this runs at once, after each hit.
+## then the support pass); a standing piece whose cubes came apart splits
+## (see _after_change: piece_split, then the support pass), and one whose box
+## changed has the support pass run on its new box. A batch called inside
+## another joins the outermost. Outside a batch all this runs at once, after
+## each hit.
 static func batch(action: Callable) -> void:
 	_batch_depth += 1
 	action.call()
@@ -240,8 +260,8 @@ static func hold_fragments(holder: Node3D, view: PieceView, cells: Array[Vector3
 
 ## Runs what follows the hits of a batch, piece by piece in batch order (see
 ## batch), until nothing is left noted. What it runs is a batch of its own, so
-## anything it changes waits for the next round. A piece freed meanwhile is
-## dropped.
+## anything it changes waits for the next round. A piece freed meanwhile, or
+## about to be with its building or level (a restart), is dropped.
 static func _end_batch() -> void:
 	_batch_depth += 1
 	while not _changed.is_empty() or not _held.is_empty():
@@ -260,13 +280,24 @@ static func _end_batch() -> void:
 		for piece: BuildingPiece in pieces:
 			if piece.building and piece.cubes.standing_count() == 0:
 				piece.building._break_emptied(piece)
+			elif piece.building and piece.building._pieces.get(piece.piece_id) == piece:
+				piece.building._after_change(piece)
 			else:
 				piece.show_cubes()
 	_batch_depth -= 1
 
 
+## Whether a node is still there and not about to go: neither it nor any
+## node above it is queued for deletion, as a level is on a restart.
 static func _is_live(node: Variant) -> bool:
-	return is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
+	if not is_instance_valid(node):
+		return false
+	var at := node as Node
+	while at:
+		if at.is_queued_for_deletion():
+			return false
+		at = at.get_parent()
+	return true
 
 
 ## The order a batch visits pieces in: by building, its path in the tree,
@@ -307,6 +338,65 @@ func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 	else:
 		_scatter_rubble(piece, push)
 	_broken(piece)
+
+
+## What follows a change to a standing piece's cubes. A piece whose standing
+## cubes form more than one face-connected group (PieceView.groups) keeps the
+## group of its first cube (D4); each other group of more than CRUMBLE_CUBES
+## cubes becomes a part (_add_part), and each smaller one crumbles, its cubes
+## destroyed and thrown as fragments within the frame's budget (D5). The
+## piece and its parts are drawn as they are now. When it split or its box
+## changed, the support graph takes its new box and each part's, then
+## piece_split is emitted for the parts, then the support pass lets fall
+## whatever no longer stands.
+func _after_change(piece: BuildingPiece) -> void:
+	var groups := piece.cubes.groups()
+	var parts: Array[BuildingPiece] = []
+	if groups.size() > 1:
+		var crumbs: Array[Vector3i] = []
+		for group: Array[Vector3i] in groups.slice(1):
+			if group.size() > CRUMBLE_CUBES:
+				parts.append(_add_part(piece, group))
+				continue
+			for cell in group:
+				piece.cubes.damage(cell, INF)
+				crumbs.append(cell)
+		CubeHits.fly_off(piece, piece.cubes, crumbs, Vector3.ZERO)
+	piece.show_cubes()
+	for part in parts:
+		part.show_cubes()
+	var box := piece.box()
+	if parts.is_empty() and box.is_equal_approx(_graph.box_of(piece.piece_id)):
+		return
+	_graph.add(piece.piece_id, box)
+	for part in parts:
+		_graph.add(part.piece_id, part.box())
+	if not parts.is_empty():
+		piece_split.emit(piece, parts)
+	_collapse([])
+
+
+## A new part of a piece, holding its cubes at cells: of the piece's type,
+## turn, transform and rest frame, its wear pinned there, with the piece's
+## origin_id, the next piece_id, and the next name of its origin's parts,
+## <origin name>Part<n> (D4). It is in the building, not yet in its support
+## graph.
+func _add_part(piece: BuildingPiece, cells: Array[Vector3i]) -> BuildingPiece:
+	var part := BuildingPiece.new()
+	var made: int = _parts_made.get(piece.origin_id, 0) + 1
+	_parts_made[piece.origin_id] = made
+	part.name = "%sPart%d" % [_origin_names.get(piece.origin_id, piece.name), made]
+	part.piece_id = _next_id
+	_next_id += 1
+	part.origin_id = piece.origin_id
+	part.building = self
+	part.setup_part(piece, cells)
+	add_child(part)
+	part.global_transform = piece.global_transform
+	part.rest_frame = piece.rest_frame
+	BuildingPiece.pin_wear(part.view, part.rest_frame * part.view.transform)
+	_pieces[part.piece_id] = part
+	return part
 
 
 ## A standing piece with cubes lost its last one: it breaks, and whatever no

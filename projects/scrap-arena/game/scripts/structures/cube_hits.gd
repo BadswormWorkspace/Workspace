@@ -196,9 +196,11 @@ static func _parent_of(holder: Node3D) -> Node:
 	return holder.get_parent()
 
 
+## The holder's mass as built: a piece's or part's whole piece's (its mass()
+## shrinks as its cubes go, D6), so each fragment weighs one cube's share.
 static func _mass_of(holder: Node3D) -> float:
 	if holder is BuildingPiece:
-		return (holder as BuildingPiece).mass()
+		return (holder as BuildingPiece).type.density * (holder as BuildingPiece).volume()
 	if holder is RigidBody3D:
 		return (holder as RigidBody3D).mass
 	return 0.0
