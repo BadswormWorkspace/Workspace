@@ -19,4 +19,5 @@ muzzle_offset = Vector3(-0.25, 0, 0)
 fire_interval = 0.2
 projectile_speed = 70.0
 arc_degrees = 120.0
+max_pitch_degrees = 85.0
 grime = 0.55

@@ -2,9 +2,10 @@ extends SceneTree
 
 ## Checks for issue #28, two play-feel fixes from the plan 1a gate play test:
 ## - under a structure the view looks up past its usual limit, so from under
-##   the water tower's legs the crosshair reaches the tank; away from
-##   structures the limit is unchanged, and a view raised under cover comes
-##   back down to it once out of cover;
+##   the water tower's legs the crosshair reaches the tank, and the vehicle,
+##   its gun now firing up to 85 deg, hits it there; away from structures the
+##   limit is unchanged, and a view raised under cover comes back down to it
+##   once out of cover;
 ## - a click shorter than a physics frame fires once, the click that captures
 ##   the mouse again after R or Esc included. Headless the mouse is never
 ##   captured, so every click here takes the camera rig's recapture path.
@@ -14,6 +15,8 @@ extends SceneTree
 
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
+const VEHICLE_GUN := "res://data/modules/vehicle_gun.tres"
+const HEAVY_CANNON := "res://data/modules/heavy_cannon.tres"
 ## A mouse move up, in pixels, far larger than any limit needs.
 const LOOK_FULLY_UP := Vector2(0.0, -100000.0)
 ## Open ground south of the yard, nothing overhead.
@@ -35,6 +38,7 @@ func _run() -> void:
 	root.add_child(arena)
 	await _frames(10)
 	await _check_the_tank_is_aimable_from_under_the_legs(arena)
+	await _check_the_vehicle_hits_the_tank_from_under_the_legs(arena)
 	await _check_the_limit_away_from_structures(arena)
 	await _check_the_view_comes_down_out_of_cover(arena)
 	await _check_a_quick_click_fires_once(arena)
@@ -64,6 +68,32 @@ func _check_the_tank_is_aimable_from_under_the_legs(arena: Arena) -> void:
 	_expect(not at_old_limit, "up to the usual limit (%.0f deg) the crosshair stays off the tank there, as in the play test" % rig.max_pitch_degrees)
 	_expect(reached and is_equal_approx(highest, deg_to_rad(rig.max_pitch_under_cover_degrees)),
 		"raising the view there reaches the tank under the crosshair, up to %.0f deg" % rad_to_deg(highest))
+
+
+## The vehicle, its view raised as far as it goes, fires at the tank and hits
+## it: between the legs, by a leg, and just outside them, facing the middle.
+func _check_the_vehicle_hits_the_tank_from_under_the_legs(arena: Arena) -> void:
+	var rig := arena.camera_rig
+	var gun := load(VEHICLE_GUN) as ModuleType
+	var cannon := load(HEAVY_CANNON) as ModuleType
+	_expect(is_equal_approx(gun.max_pitch_degrees, 85.0) and is_equal_approx(cannon.max_pitch_degrees, 20.0),
+		"the vehicle gun fires up to 85 deg (was 45), the tank's heavy cannon still up to 20 deg")
+	var tank: BuildingPiece = arena.get_node("WaterTower").find_child("Tank", true, false)
+	rig.force_aim = true
+	for distance in [1.5, 3.0, 4.5]:
+		await _place(arena, DistrictBuildings.WATER_TOWER_BASE + Vector3(0.0, 0.6, distance), 0.0, deg_to_rad(-15.0))
+		rig.turn_by(LOOK_FULLY_UP)
+		await _frames(30)
+		var health := tank.health
+		var shots := arena.player.shots_fired
+		Input.action_press(InputActions.FIRE)
+		await _frames(60)
+		Input.action_release(InputActions.FIRE)
+		await _frames(30)
+		_expect(arena.player.shots_fired > shots and tank.health < health,
+			"%.1f m from the middle, the view fully up (%.0f deg), 1 s of fire hits the tank (%d shots, health %.0f to %.0f)" % [
+				distance, rad_to_deg(rig.pitch), arena.player.shots_fired - shots, health, tank.health])
+	rig.force_aim = false
 
 
 func _check_the_limit_away_from_structures(arena: Arena) -> void:

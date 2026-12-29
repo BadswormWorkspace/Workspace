@@ -12,11 +12,13 @@ extends Node3D
 ## arm puts it, and the aim ignores the shake, so the crosshair's point is the
 ## same with it as without.
 ##
-## The view looks up at most max_pitch_degrees, except under a structure (a
-## world body within cover_height straight above the pivot, such as the water
-## tower's tank between its legs): there it looks up to
-## max_pitch_under_cover_degrees, so the crosshair can reach what stands over
-## the robot. Leaving cover with the view raised past max_pitch_degrees brings
+## The view looks up at most max_pitch_degrees, except under a structure: a
+## world body within cover_height of the pivot, straight above it or along the
+## view raised to max_pitch_under_cover_degrees, such as the water tower's tank
+## from between its legs or just outside them. There it looks up to that
+## limit, so the crosshair can reach what stands over the robot. The limit is
+## as high as the vehicle gun can still use: higher, the crosshair point lies
+## above or behind its muzzle and its arc refuses the shot. Leaving cover with the view raised past max_pitch_degrees brings
 ## it down to that limit at COVER_RELEASE_DEGREES_PER_SECOND.
 
 ## How far the view moves at the shake's strongest, in metres; it moves as the
@@ -34,7 +36,7 @@ const COVER_RELEASE_DEGREES_PER_SECOND := 120.0
 @export var min_pitch_degrees := -55.0
 @export var max_pitch_degrees := 25.0
 ## The upward limit while a structure is overhead (see the class notes).
-@export var max_pitch_under_cover_degrees := 80.0
+@export var max_pitch_under_cover_degrees := 65.0
 ## How far above the pivot a structure still counts as overhead, in metres.
 @export var cover_height := 20.0
 @export var spring_length := 7.0
@@ -179,14 +181,20 @@ func get_aim_point(exclude: Array[RID]) -> Vector3:
 	return position_hit
 
 
-## A world body straight above the pivot, within cover_height. Robots,
-## props and debris are on other layers, so only structures count.
+## A world body within cover_height of the pivot, straight above it or along
+## the view raised to max_pitch_under_cover_degrees. Robots, props and debris
+## are on other layers, so only structures count.
 func _structure_overhead() -> bool:
 	if not is_inside_tree():
 		return false
-	var query := PhysicsRayQueryParameters3D.create(global_position, global_position + Vector3.UP * cover_height,
-		Layers.WORLD)
-	return not get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+	var space := get_world_3d().direct_space_state
+	var raised := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(max_pitch_under_cover_degrees)) * Vector3.FORWARD
+	for direction: Vector3 in [Vector3.UP, raised]:
+		var query := PhysicsRayQueryParameters3D.create(global_position, global_position + direction * cover_height,
+			Layers.WORLD)
+		if not space.intersect_ray(query).is_empty():
+			return true
+	return false
 
 
 ## Brings a view the mouse raised under cover down to max_pitch_degrees once
