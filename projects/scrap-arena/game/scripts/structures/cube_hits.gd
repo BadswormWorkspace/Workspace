@@ -5,7 +5,8 @@ extends RefCounted
 ## damages the cube it enters, and what is left goes on to the standing cubes
 ## nearest the entry point, until it runs out. Each cube destroyed flies off
 ## as a CubeFragment where it was. The holder is the node the cubes are drawn
-## and collided under (a BuildingPiece), its model space the cubes' space.
+## and collided under (a BuildingPiece, or the FallingPiece it fell as), its
+## model space the cubes' space.
 
 ## Weighted distances (HoleRule.distance) closer than this are a tie, and the
 ## cube first in cube_cells order is the nearer: the same hit digs the same
@@ -77,7 +78,11 @@ static func throw(holder: Node3D, view: PieceView, cells: Array[Vector3i], pushe
 	var allowed := budget_left() if share < 0 else mini(share, budget_left())
 	var order := _every_kth(flying(cells), allowed)
 	var per_cube := _mass_of(holder) / maxf(view.type.cube_pieces().size(), 1.0)
-	var frame := (holder as BuildingPiece).rest_frame if holder is BuildingPiece else holder.global_transform
+	var frame := holder.global_transform
+	if holder is BuildingPiece:
+		frame = (holder as BuildingPiece).rest_frame
+	elif holder is FallingPiece:
+		frame = (holder as FallingPiece).rest_frame
 	for i: int in order:
 		var mesh := view.cube_mesh(cells[i])
 		if mesh == null:
@@ -193,14 +198,20 @@ static func _parent_of(holder: Node3D) -> Node:
 	var piece := holder as BuildingPiece
 	if piece and piece.building:
 		return piece.building.get_parent()
+	var body := holder as FallingPiece
+	if body and body.building:
+		return body.building.get_parent()
 	return holder.get_parent()
 
 
-## The holder's mass as built: a piece's or part's whole piece's (its mass()
-## shrinks as its cubes go, D6), so each fragment weighs one cube's share.
+## The holder's mass as built: a piece's or part's whole piece's, standing or
+## falling (its mass shrinks as its cubes go, D6), so each fragment weighs one
+## cube's share.
 static func _mass_of(holder: Node3D) -> float:
 	if holder is BuildingPiece:
-		return (holder as BuildingPiece).type.density * (holder as BuildingPiece).volume()
+		return (holder as BuildingPiece).built_mass()
+	if holder is FallingPiece:
+		return (holder as FallingPiece).built_mass()
 	if holder is RigidBody3D:
 		return (holder as RigidBody3D).mass
 	return 0.0

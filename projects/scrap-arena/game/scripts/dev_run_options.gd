@@ -105,6 +105,18 @@ extends Node
 ##       capture is of the frame it splits; cut-pillar-settled: of the frame
 ##       CUT_PILLAR_DUST_FRAMES after everything that fell has settled, once
 ##       the dust of the cut has cleared.
+##   --capture=<absolute path.png> --scenario=workshop-down-cut|workshop-down-falling|workshop-down-settled
+##       The workshop's bay 0, open on the ground floor, brought down by
+##       cutting its ground pillars with the vehicle gun (cube structures 1b,
+##       task 4), at its own rate of fire, seen as WORKSHOP_DOWN_VIEW says by
+##       a camera that stands free of the robot. The robot, standing in the
+##       yard south of the bay, turns to each pillar of WORKSHOP_DOWN_PILLARS
+##       in turn and fires at the standing cube of the pillar's middle layer
+##       nearest its face towards the yard, until it splits, and stops once the
+##       bay's floor falls (at most CUT_PILLAR_FRAMES a pillar). The capture is
+##       of the frame the floor falls (cut), WORKSHOP_DOWN_FALL_FRAMES later
+##       (falling), or CUT_PILLAR_DUST_FRAMES after everything that fell has
+##       settled (settled).
 ##   --capture=<absolute path.png> --scenario=ram|ram-pole|ram-wall [--capture-frames=<n>]
 ##       The vehicle in the district rams (see RamRule): from standing, W held
 ##       for n physics frames, followed by a camera from its rear left, more
@@ -207,7 +219,7 @@ const KIT_VIEWS := {
 const KIT_WORN_TO := 0.2
 ## The effects scenarios, which need the district.
 const EFFECT_SCENARIOS: Array[String] = ["effects-wall", "effects-glass", "effects-pillar", "effects-sparks", "effects-telegraph-dust",
-	"cut-pillar-split", "cut-pillar-settled"]
+	"cut-pillar-split", "cut-pillar-settled", "workshop-down-cut", "workshop-down-falling", "workshop-down-settled"]
 ## What the robot shoots at in the effects scenarios that shoot a piece: where
 ## it stands, its heading in degrees, the building and the piece, and the
 ## point shot at, as a share of the piece's size from its middle, in the
@@ -228,6 +240,18 @@ const CUT_PILLAR_FRAMES := 1800
 ## the workshop's front left pillar and the bay it holds, from the yard's
 ## south-east, the robot to its left.
 const CUT_PILLAR_VIEW: Array = [Vector3(-27.0, 3.5, -33.0), 35.0, -8.0, 15.0]
+## The workshop-down scenarios: where the robot stands and its heading in
+## degrees, the pillars it cuts, in order, and the piece whose fall ends the
+## firing; what the camera looks at, as KIT_VIEWS says, the whole bay from the
+## yard's south-east, from a point in front of it; and how long after the
+## floor falls the falling capture
+## is taken, in physics frames.
+const WORKSHOP_DOWN_SPOT: Array = [Vector3(-23.0, 0.05, -24.0), 0.0]
+const WORKSHOP_DOWN_PILLARS: Array[String] = ["Bay0GroundPillarFrontLeft", "Bay0GroundPillarFrontRight",
+	"Bay0GroundPillarBackLeft", "Bay0GroundPillarBackRight"]
+const WORKSHOP_DOWN_FLOOR := "Bay0Floor"
+const WORKSHOP_DOWN_VIEW: Array = [Vector3(-21.0, 3.0, -31.0), 30.0, -12.0, 22.0]
+const WORKSHOP_DOWN_FALL_FRAMES := 30
 ## How long cut-pillar-settled waits after everything has settled, for the
 ## dust of the cut to clear, in physics frames.
 const CUT_PILLAR_DUST_FRAMES := 180
@@ -586,6 +610,9 @@ func _run_capture() -> void:
 			capture_frames = 0
 		"cut-pillar-split", "cut-pillar-settled":
 			await _run_cut_pillar_scenario(scenario == "cut-pillar-settled")
+			capture_frames = 0
+		"workshop-down-cut", "workshop-down-falling", "workshop-down-settled":
+			await _run_workshop_down_scenario()
 			capture_frames = 0
 		"ram", "ram-pole", "ram-wall":
 			await _run_ram_scenario()
@@ -1079,6 +1106,99 @@ func _run_cut_pillar_scenario(settled: bool) -> void:
 	print("cut-pillar: settled %d physics frames after the split" % waited)
 	for j in CUT_PILLAR_DUST_FRAMES:
 		await get_tree().physics_frame
+
+
+## The robot cuts the workshop's bay 0 down, as the workshop-down scenarios
+## say: it fires at each pillar of WORKSHOP_DOWN_PILLARS still standing in
+## turn, at the standing cube of the layer at the middle of its height
+## nearest the middle of its face towards the yard, each weapon at its own rate
+## of fire, until the bay's floor falls; then it waits as the scenario says.
+func _run_workshop_down_scenario() -> void:
+	_silence_dummy()
+	arena.teleport_player(WORKSHOP_DOWN_SPOT[0], deg_to_rad(WORKSHOP_DOWN_SPOT[1]))
+	var middle_of_view := Node3D.new()
+	middle_of_view.name = "WorkshopDownTarget"
+	middle_of_view.position = WORKSHOP_DOWN_VIEW[0]
+	arena.add_child(middle_of_view)
+	var rig := arena.camera_rig
+	rig.force_aim = false
+	rig.target = middle_of_view
+	rig.pivot_height = 0.0
+	rig.yaw = deg_to_rad(WORKSHOP_DOWN_VIEW[1])
+	rig.pitch = deg_to_rad(WORKSHOP_DOWN_VIEW[2])
+	rig.spring_length = WORKSHOP_DOWN_VIEW[3]
+	rig.spring_arm.spring_length = WORKSHOP_DOWN_VIEW[3]
+	var building := arena.get_node("Workshop") as Building
+	var floor_as_built := building.find_piece(WORKSHOP_DOWN_FLOOR).global_transform
+	var down := [false]
+	var start := Engine.get_physics_frames()
+	building.piece_split.connect(func(cut: BuildingPiece, _parts: Array[BuildingPiece]) -> void:
+		print("workshop-down: %s split %d physics frames in" % [cut.name, Engine.get_physics_frames() - start]))
+	building.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void:
+		var names := bodies.map(func(body: FallingPiece) -> String: return String(body.name))
+		print("workshop-down: fell %d physics frames in: %s" % [Engine.get_physics_frames() - start, ", ".join(names)])
+		if names.has(WORKSHOP_DOWN_FLOOR):
+			down[0] = true)
+	for pillar_name in WORKSHOP_DOWN_PILLARS:
+		var piece := building.find_piece(pillar_name)
+		if down[0] or piece == null:
+			continue
+		var middle := Vector3(0.0, 0.0, 0.5) * piece.type.size
+		var layer := PieceType.cell_at(middle - Vector3(0.0, 0.0, PieceType.CELL * 0.5), piece.type.size).y
+		# The robot turns where it stands to face the pillar, so it is in the
+		# gun's arc.
+		var to_pillar := piece.global_position - arena.player.global_position
+		arena.teleport_player(arena.player.global_position, atan2(-to_pillar.x, -to_pillar.z))
+		rig.yaw = deg_to_rad(WORKSHOP_DOWN_VIEW[1])
+		var cut := [false]
+		var on_split := func(split: BuildingPiece, _parts: Array[BuildingPiece]) -> void:
+			if split == piece:
+				cut[0] = true
+		building.piece_split.connect(on_split)
+		var i := 0
+		while not cut[0] and not down[0] and i < EFFECT_AIM_FRAMES + CUT_PILLAR_FRAMES:
+			var point := piece.global_transform * _nearest_in_layer(piece, middle, layer)
+			arena.player.aim_joints_at(point, get_physics_process_delta_time())
+			if i >= EFFECT_AIM_FRAMES:
+				arena.player.fire_weapons_at(point, Layers.PLAYER_SHOTS)
+			await get_tree().physics_frame
+			i += 1
+		building.piece_split.disconnect(on_split)
+	print("workshop-down: %s %d physics frames in" % ["the floor fell" if down[0] else "the floor stands",
+		Engine.get_physics_frames() - start])
+	if scenario == "workshop-down-falling":
+		for i in WORKSHOP_DOWN_FALL_FRAMES:
+			await get_tree().physics_frame
+	elif scenario == "workshop-down-settled":
+		var waited := 0
+		while not building.get_falling().is_empty() and waited < CUT_PILLAR_FRAMES:
+			await get_tree().physics_frame
+			waited += 1
+		print("workshop-down: settled %d physics frames after the floor fell" % waited)
+		for i in CUT_PILLAR_DUST_FRAMES:
+			await get_tree().physics_frame
+	var fallen := building.get_node_or_null(NodePath(WORKSHOP_DOWN_FLOOR)) as FallingPiece
+	if fallen:
+		var now := fallen.global_transform
+		print("workshop-down: the floor's middle %.2f m lower than built, tilted %.1f degrees, settled %s" % [
+			floor_as_built.origin.y - now.origin.y,
+			rad_to_deg(floor_as_built.basis.y.angle_to(now.basis.y)), fallen.is_settled])
+
+
+## The point a weapon aims at on a pillar, in its own frame: the centre of
+## the standing cube of the layer nearest the middle of the face given, as a
+## shot from aside meets the cubes in front of it first; the middle itself
+## with none.
+static func _nearest_in_layer(piece: BuildingPiece, middle: Vector3, layer: int) -> Vector3:
+	var best := INF
+	var at := middle
+	for cell in piece.cubes.standing_cells():
+		var centre := PieceType.cell_center(cell, piece.type.size)
+		var away := Vector2(centre.x - middle.x, centre.z - middle.z).length()
+		if cell.y == layer and away < best - 1e-4:
+			best = away
+			at = centre
+	return at
 
 
 ## Turns the camera so its view ray passes through a point.
