@@ -4,7 +4,8 @@ T05 is the long armoured two-track hull with an empty turret ring of
 art/studies/chassis-candidates/tracks-01.png, the tank of the three-machine
 study (docs/scrap-arena/machine-variants.md, "T05, the tank"). The hull carries
 the core under its deck, between two tall tracks; its turret ring is empty, for
-a yaw joint to take. Nothing of the variants is on it.
+a yaw joint to take. Nothing of the variants is on it. Its detail follows docs/scrap-arena/detail-target.md:
+patchwork plates, spikes, a winch, antennas, guards over the tracks.
 
   blender -b --factory-startup -P art/t05/build_t05.py
       builds the base through art/shared/base_pipeline.py: the glbs in
@@ -188,8 +189,8 @@ def build_track(s, side):
         bm_oriented_box(horns, Vector((side * 1.25, y, z)) - normal * (SHOE_THICK / 2 + 0.028),
                         (Vector((0.025, 0.0, 0.0)), normal * 0.03, tangent * 0.03))
     s.part(type_id, "shoes", shoes, "track", bevel=0.004)
-    s.part(type_id, "cleats", cleats, "steel", bevel=0.003)
-    s.part(type_id, "guide_horns", horns, "steel", bevel=0.002)
+    s.part(type_id, "cleats", cleats, "steel")
+    s.part(type_id, "guide_horns", horns, "steel")
     # The side frame, against the tub's wall, and twin road wheels on it.
     frame = bmesh.new()
     box(frame, (side * TRACK_IN, 0.2, -2.25), (side * 1.10, 1.3, 2.25))
@@ -223,6 +224,24 @@ def build_track(s, side):
         for lo, hi in RIM_X:
             bm_cylinder((side * (lo + hi) / 2, 1.25, z), "x", 0.12, hi - lo, segments=14, bm=rollers)
     s.part(type_id, "return_rollers", rollers, "steel")
+    # Armour guards over the top run, outside the shoes, in pieces of different lengths.
+    guards, guard_bolts = bmesh.new(), bmesh.new()
+    for z0, z1, y0 in ((-2.05, -1.2, 1.16), (-1.05, -0.2, 1.22), (0.1, 1.0, 1.16), (1.2, 2.1, 1.22)):
+        a, c = side * 1.44, side * 1.49
+        box(guards, (min(a, c), y0, z0), (max(a, c), 1.40, z1))
+        bolt_heads(guard_bolts, [(side * 1.497, y, z) for y in (y0 + 0.05, 1.33) for z in (z0 + 0.06, z1 - 0.06)], "x",
+                   radius=0.016, length=0.012)
+    s.part(type_id, "track_guards", guards, "paint", bevel=0.005)
+    s.part(type_id, "track_guard_bolts", guard_bolts, "steel")
+    # A shock absorber from each road wheel's cap up to a bracket on the frame.
+    shocks, brackets = bmesh.new(), bmesh.new()
+    for z in ROAD_ZS:
+        top = (side * 1.465, 1.02, z + 0.26)
+        bm_tube(shocks, (side * 1.465, 0.432, z), top, 0.022, segments=8)
+        bm_tube(shocks, (side * 1.465, 0.62, z + 0.07), (side * 1.465, 0.9, z + 0.19), 0.034, segments=8)
+        box(brackets, (min(side * 1.44, side * 1.5), 0.98, z + 0.2), (max(side * 1.44, side * 1.5), 1.1, z + 0.32))
+    s.part(type_id, "shock_absorbers", shocks, "steel", solid=False)
+    s.part(type_id, "shock_brackets", brackets, "accent", bevel=0.003)
     # The track's envelope claims its cubes.
     lo, hi = sorted((side * TRACK_IN, side * TRACK_OUT))
     s.proxy(type_id, bm_box((lo, 0.0, -TRACK_Z), (hi, TUB_TOP, TRACK_Z)))
@@ -240,6 +259,12 @@ def build_hull(s):
     build_engine_deck(s)
     build_stowage(s)
     build_rear(s)
+    build_side_plates(s)
+    build_upper_glacis(s)
+    build_front_gear(s)
+    build_deck_detail(s)
+    build_engine_detail(s)
+    build_rear_detail(s)
     proxy_hull(s)
     occupy_hull(s)
 
@@ -305,8 +330,7 @@ def build_sponson(s):
     bolts = bmesh.new()
     zs = [-1.2 + 0.2 * k for k in range(21)]
     for side in SIDES:
-        bolt_heads(bolts, [(side * (HALF + 0.007), 1.93, z) for z in zs]
-                   + [(side * (HALF + 0.007), 1.56, z) for z in zs], "x", radius=0.016, length=0.014)
+        bolt_heads(bolts, [(side * (HALF + 0.007), 1.56, z) for z in zs], "x", radius=0.016, length=0.014)
     s.part(HULL, "sponson_bolts", bolts, "steel")
     stripes = bmesh.new()
     for side in SIDES:
@@ -337,7 +361,7 @@ def build_deck(s):
         tangent = Vector((-math.sin(t), 0.0, math.cos(t)))
         bm_oriented_box(teeth, Vector((cx, DECK + 0.03, cz)) + radial * (RING_INNER - 0.018),
                         (tangent * 0.025, Vector((0.0, 0.03, 0.0)), radial * 0.02))
-    s.part(HULL, "ring_teeth", teeth, "steel", bevel=0.002)
+    s.part(HULL, "ring_teeth", teeth, "steel")
     s.part(HULL, "ring_well", bm_cylinder((cx, DECK + 0.006, cz), "y", RING_INNER - 0.03, 0.012, segments=32),
            "track")
     clamps = bmesh.new()
@@ -367,7 +391,7 @@ def build_engine_deck(s):
         for side in SIDES:
             bm_oriented_box(slats, Vector((side * 0.5, ENGINE_TOP + 0.015, z)),
                             (Vector((0.38, 0.0, 0.0)), Vector((0.0, 0.015, 0.0)), Vector((0.0, 0.0, 0.05))))
-    s.part(HULL, "louvres", slats, "steel", bevel=0.002)
+    s.part(HULL, "louvres", slats, "steel")
 
 
 def build_stowage(s):
@@ -408,6 +432,215 @@ def build_rear(s):
     s.part(HULL, "rear_bolts", bolts, "steel")
 
 
+# --- The detail pass: what makes the hull read as welded scrap ---------------------
+# (docs/scrap-arena/detail-target.md). Every added part rests on a surface of the
+# hull, sunk 0.005 m into it, so the parts stay joined.
+
+UP_NORMAL = Vector((0.0, 1.3, -0.5)).normalized()   # the upper glacis' outward normal.
+SINK = 0.005
+
+
+def upper_y(z):
+    """The upper glacis' height at z, between its foot and its head."""
+    return TUB_TOP + (DECK - TUB_TOP) * (z - GLACIS_FOOT) / (GLACIS_HEAD - GLACIS_FOOT)
+
+
+def upper_point(x, z, lift=0.0):
+    """A point `lift` above the upper glacis at (x, z)."""
+    return Vector((x, upper_y(z) + UP_NORMAL.y * lift, z + UP_NORMAL.z * lift))
+
+
+def side_plate(bm, side, z0, z1, y0, y1, thick):
+    """A plate on the sponson's outer face."""
+    a, c = side * (HALF - SINK), side * (HALF + thick)
+    box(bm, (min(a, c), y0, z0), (max(a, c), y1, z1))
+
+
+# The plates on each side of the sponson: (z0, z1, y0, y1, thickness). The gap
+# at z -0.2 .. 0.6 is the side port's; the band under y 1.7 is the hangers'.
+SIDE_PLATES = ((-1.4, -0.25, 1.76, 1.97, 0.04), (0.62, 1.38, 1.74, 1.97, 0.035), (1.5, 2.6, 1.68, 1.95, 0.045))
+
+
+def build_side_plates(s):
+    """Patchwork armour on the sponson's sides: plates of different sizes and
+    thicknesses welded over it, a second plate over one of them, bolts at the
+    corners, a plate that follows the upper glacis' slope in front."""
+    plates, patches, bolts = bmesh.new(), bmesh.new(), bmesh.new()
+    for side in SIDES:
+        for z0, z1, y0, y1, t in SIDE_PLATES:
+            side_plate(plates, side, z0, z1, y0, y1, t)
+            x = side * (HALF + t + 0.007)
+            bolt_heads(bolts, [(x, y, z) for y in (y0 + 0.04, y1 - 0.04) for z in (z0 + 0.05, (z0 + z1) / 2, z1 - 0.05)],
+                       "x", radius=0.016, length=0.014)
+        side_plate(patches, side, -1.15, -0.5, 1.84, 1.93, 0.07)       # a patch over the first plate
+        side_plate(patches, side, 0.8, 1.2, 1.8, 1.9, 0.065)           # and one over the second
+        slope = [(-2.3, 1.52), (-1.95, 1.52), (-1.95, 1.72), (-2.3, 1.58)]
+        a, c = side * (HALF - SINK), side * (HALF + 0.035)
+        bm_prism(slope, "x", min(a, c), max(a, c), bm=plates)
+        bolt_heads(bolts, [(side * (HALF + 0.042), y, z) for y, z in ((1.56, -2.2), (1.64, -2.05))],
+                   "x", radius=0.016, length=0.014)
+    s.part(HULL, "side_plates", plates, "steel", bevel=0.006)
+    s.part(HULL, "side_patches", patches, "panel", bevel=0.006)
+    s.part(HULL, "side_plate_bolts", bolts, "steel")
+
+
+def build_upper_glacis(s):
+    """The shallow upper glacis: an applique plate with ribs and bolt rows, a
+    recovery winch on it with brackets, flanges, wound cable and a hook, and
+    the two forward horns at its corners."""
+    z0, z1 = -2.45, -1.45
+    corners = [upper_point(x, z, -SINK) for x, z in ((-1.2, z0), (1.2, z0), (1.2, z1), (-1.2, z1))]
+    s.part(HULL, "upper_plate", slab(bmesh.new(), corners, UP_NORMAL, 0.04 + SINK), "paint", bevel=0.006)
+    ribs, bolts = bmesh.new(), bmesh.new()
+    tangent = Vector((0.0, UP_NORMAL.z * -1.0, UP_NORMAL.y * -1.0)).normalized()
+    tangent = Vector((0.0, 0.5, 1.3)).normalized()
+    for x in (-0.95, 0.95):
+        c = upper_point(x, (z0 + z1) / 2, 0.055)
+        bm_oriented_box(ribs, c, (Vector((0.03, 0.0, 0.0)), UP_NORMAL * 0.02, tangent * 0.5))
+    for x in (-1.12, -0.56, 0.56, 1.12):
+        for z in (z0 + 0.06, z1 - 0.06):
+            p = upper_point(x, z, 0.04)
+            bm_tube(bolts, tuple(p), tuple(p + UP_NORMAL * 0.014), 0.016, segments=6)
+    s.part(HULL, "upper_ribs", ribs, "steel", bevel=0.003)
+    s.part(HULL, "upper_bolts", bolts, "steel")
+    # The winch.
+    zc = -1.95
+    drum = upper_point(0.0, zc, 0.135)
+    winch, brackets, cable = bmesh.new(), bmesh.new(), bmesh.new()
+    bm_cylinder(tuple(drum), "x", 0.085, 0.62, segments=16, bm=winch)
+    for sx in (-1, 1):
+        bm_cylinder((sx * 0.33, drum.y, drum.z), "x", 0.125, 0.03, segments=16, bm=winch)
+        bm_oriented_box(brackets, upper_point(sx * 0.36, zc, 0.075),
+                        (Vector((0.025, 0.0, 0.0)), UP_NORMAL * 0.06, tangent * 0.07))
+    for x in (-0.24, -0.12, 0.0, 0.12, 0.24):
+        bm_cylinder((x, drum.y, drum.z), "x", 0.1, 0.05, segments=16, bm=cable)
+    end = upper_point(0.0, -2.52, 0.07)
+    bm_tube(cable, tuple(drum), tuple(end), 0.013, segments=6)
+    bm_oriented_box(cable, end, (Vector((0.02, 0.0, 0.0)), UP_NORMAL * 0.04, tangent * 0.03))
+    s.part(HULL, "winch_drum", winch, "steel", bevel=0.003)
+    s.part(HULL, "winch_brackets", brackets, "accent", bevel=0.003)
+    s.part(HULL, "winch_cable", cable, "steel", solid=False)
+    # Horns at the plate's corners, leaning out and forward.
+    horns = bmesh.new()
+    for side in SIDES:
+        base = upper_point(side * 1.36, -2.4, -0.01)
+        bm_tube(horns, tuple(base), (side * 1.47, base.y + 0.02, -3.0), 0.075, segments=8, radius_end=0.006)
+        bm_tube(horns, tuple(base + Vector((side * -0.14, 0.0, 0.1))), (side * 1.12, base.y + 0.05, -3.0), 0.045,
+                segments=8, radius_end=0.005)
+    s.part(HULL, "front_horns", horns, "steel", solid=False)
+
+
+def build_front_gear(s):
+    """The nose: a ram beam under the lower glacis with its teeth on it, and
+    bars that cage each headlamp."""
+    beam = bmesh.new()
+    box(beam, (-0.95, 0.42, -2.99), (0.95, 0.54, -2.83))
+    s.part(HULL, "ram_beam", beam, "paint", bevel=0.006)
+    normal, up = glacis_normal()
+    cages = bmesh.new()
+    for side in SIDES:
+        c = glacis_point(side * 0.62, 0.5) + normal * 0.03
+        for dx in (-0.09, 0.0, 0.09):
+            top = c + Vector((dx, 0.0, 0.0)) + up * 0.12 + normal * 0.046
+            low = c + Vector((dx, 0.0, 0.0)) - up * 0.12 + normal * 0.046
+            bm_tube(cages, tuple(top), tuple(low), 0.011, segments=6)
+    s.part(HULL, "lamp_cages", cages, "steel", solid=False)
+
+
+def build_deck_detail(s):
+    """The flat deck: weld seams, gussets round the ring, hatch frames with
+    periscopes and hinges, a pipe run to the engine, and a row of spikes along
+    each edge. The ports' neighbourhoods and the ring's zone stay clear."""
+    cx, cz = RING
+    seams = bmesh.new()
+    for z in (-1.15, 1.2):
+        box(seams, (-1.44, DECK - SINK, z - 0.014), (1.44, DECK + 0.012, z + 0.014))
+    s.part(HULL, "deck_seams", seams, "steel", bevel=0.003)
+    gussets = bmesh.new()
+    for k in range(12):
+        t = 2 * math.pi * (k + 0.5) / 12
+        radial = Vector((math.cos(t), 0.0, math.sin(t)))
+        tangent = Vector((-math.sin(t), 0.0, math.cos(t)))
+        bm_oriented_box(gussets, Vector((cx, DECK + 0.025, cz)) + radial * 0.795,
+                        (tangent * 0.04, Vector((0.0, 0.03, 0.0)), radial * 0.047))
+    s.part(HULL, "ring_gussets", gussets, "accent", bevel=0.004)
+    frames, scopes, hinges = bmesh.new(), bmesh.new(), bmesh.new()
+    for side in SIDES:
+        lo, hi = sorted((side * 0.92, side * 1.41))
+        for a, c in (((lo, DECK - SINK, -0.03), (hi, DECK + 0.035, 0.0)), ((lo, DECK - SINK, 0.5), (hi, DECK + 0.035, 0.53)),
+                     ((lo, DECK - SINK, 0.0), (lo + 0.03, DECK + 0.035, 0.5)), ((hi - 0.03, DECK - SINK, 0.0), (hi, DECK + 0.035, 0.5))):
+            box(frames, a, c)
+        px = side * 1.0
+        box(scopes, (px - 0.06, DECK + 0.03, 0.06), (px + 0.06, DECK + 0.12, 0.2))
+        box(scopes, (px - 0.05, DECK + 0.12, 0.08), (px + 0.05, DECK + 0.135, 0.18))
+        for z in (0.1, 0.4):
+            bm_cylinder((side * 1.405, DECK + 0.045, z), "z", 0.022, 0.07, segments=8, bm=hinges)
+    s.part(HULL, "hatch_frames", frames, "steel", bevel=0.003)
+    s.part(HULL, "periscopes", scopes, "panel", bevel=0.004)
+    s.part(HULL, "hatch_hinges", hinges, "steel")
+    pipes = bmesh.new()
+    for side in SIDES:
+        bm_tube(pipes, (side * 0.55, DECK + 0.03, ENGINE[0] + SINK), (side * 0.55, DECK + 0.03, 1.05), 0.03, segments=8)
+        bm_tube(pipes, (side * 0.62, DECK + 0.03, ENGINE[0] + SINK), (side * 0.62, DECK + 0.03, 1.1), 0.03, segments=8)
+    s.part(HULL, "deck_pipes", pipes, "steel", solid=False)
+    spikes = bmesh.new()
+    for side in SIDES:
+        for z in (-1.15 + 0.4 * k for k in range(7)):
+            bm_tube(spikes, (side * 1.43, DECK - SINK, z), (side * 1.43, DECK + 0.2, z), 0.034, segments=6, radius_end=0.004)
+    s.part(HULL, "deck_spikes", spikes, "steel", solid=False)
+
+
+def build_engine_detail(s):
+    """The engine deck's gussets, the stacks' flanges and heat shields, and
+    the pipes that join the stacks to the engine block; ribs on the stowage
+    boxes' lids."""
+    z0, z1 = ENGINE
+    gussets, flanges, shields, pipes, ribs = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    for side in SIDES:
+        a, c = side * (0.95 - SINK), side * 1.02
+        for k in range(4):
+            z = z0 + 0.2 + 0.33 * k
+            bm_prism([(min(a, c), DECK - SINK), (max(a, c), DECK - SINK), (a if abs(a) < abs(c) else c, DECK + 0.17)],
+                     "z", z - 0.03, z + 0.03, bm=gussets)
+        bm_cylinder((side * 1.25, DECK + 0.015, 2.45), "y", 0.11, 0.03 + 2 * SINK, segments=12, bm=flanges)
+        for y in (0.14, 0.26, 0.38):
+            bm_cylinder((side * 1.25, DECK + y, 2.45), "y", 0.098, 0.03, segments=12, bm=shields)
+        bm_tube(pipes, (side * (0.95 - SINK), DECK + 0.12, 2.5), (side * 1.22, DECK + 0.12, 2.5), 0.03, segments=8)
+        lo, hi = sorted((side * 1.05, side * 1.45))
+        for z in (1.58, 1.75, 1.92):
+            box(ribs, (lo + 0.03, DECK + 0.28 - SINK, z - 0.012), (hi - 0.03, DECK + 0.295, z + 0.012))
+    masts, flags = bmesh.new(), bmesh.new()
+    for side in SIDES:
+        x = side * 1.42
+        bm_cylinder((x, DECK + 0.02 - SINK / 2, 2.25), "y", 0.035, 0.05 + SINK, segments=8, bm=masts)
+        bm_tube(masts, (x, DECK + 0.03, 2.25), (x, 2.96, 2.25), 0.009, segments=6)
+        # a pennant torn into two tails, blowing forward
+        bm_prism([(2.25, 2.9), (1.95, 2.86), (2.04, 2.8), (1.93, 2.74), (2.25, 2.72)], "x", x - 0.004, x + 0.004, bm=flags)
+    s.part(HULL, "antenna_masts", masts, "steel", solid=False)
+    s.part(HULL, "antenna_flags", flags, "accent", solid=False)
+    s.part(HULL, "engine_gussets", gussets, "panel", bevel=0.003)
+    s.part(HULL, "stack_flanges", flanges, "steel")
+    s.part(HULL, "stack_shields", shields, "accent", solid=False)
+    s.part(HULL, "stack_pipes", pipes, "steel", solid=False)
+    s.part(HULL, "lid_ribs", ribs, "steel", bevel=0.002)
+
+
+def build_rear_detail(s):
+    """The rear plate: a stack of spare track links held by a strap on each
+    side, and a rim round the plate."""
+    links, straps, rim = bmesh.new(), bmesh.new(), bmesh.new()
+    for side in SIDES:
+        for k in range(5):
+            x = side * 0.62
+            box(links, (x - 0.2, 1.02 + 0.062 * k, REAR + 0.03 - SINK), (x + 0.2, 1.02 + 0.062 * k + 0.052, REAR + 0.1))
+        box(straps, (side * 0.62 - 0.2, 1.0, REAR + 0.1 - SINK), (side * 0.62 - 0.17, 1.37, REAR + 0.115))
+        box(straps, (side * 0.62 + 0.17, 1.0, REAR + 0.1 - SINK), (side * 0.62 + 0.2, 1.37, REAR + 0.115))
+    box(rim, (-0.93, 1.4 - SINK, REAR - 0.01), (0.93, 1.45, REAR + 0.06))
+    s.part(HULL, "spare_links", links, "track", bevel=0.003)
+    s.part(HULL, "link_straps", straps, "accent", bevel=0.002)
+    s.part(HULL, "rear_rim", rim, "paint", bevel=0.004)
+
+
 def proxy_hull(s):
     """Boxes on the cell grid: the tub from the belly to its top, the sponson over it."""
     s.proxy(HULL, bm_box((-TUB, 0.25, NOSE), (TUB, TUB_TOP, REAR)))
@@ -427,14 +660,28 @@ def occupy_hull(s):
     s.occupancy(HULL, prism_points(tub, -TUB - 0.01, TUB + 0.01), "tub")
     sponson = [(GLACIS_FOOT - 0.05, TUB_TOP - 0.02), (GLACIS_HEAD - 0.02, DECK + 0.085), (REAR + 0.01, DECK + 0.085),
                (REAR + 0.01, TUB_TOP - 0.02)]
-    s.occupancy(HULL, prism_points(sponson, -HALF - 0.02, HALF + 0.02), "sponson")
-    s.occupancy(HULL, bm_box((-0.97, DECK - 0.01, ENGINE[0] - 0.02), (0.97, ENGINE_TOP + 0.04, ENGINE[1] + 0.02)),
+    s.occupancy(HULL, prism_points(sponson, -HALF - 0.07, HALF + 0.07), "sponson")
+    s.occupancy(HULL, bm_box((-1.0, DECK - 0.01, ENGINE[0] - 0.02), (1.0, ENGINE_TOP + 0.04, ENGINE[1] + 0.02)),
                 "engine_deck")
     s.occupancy(HULL, bm_box((-0.95, 0.5, REAR), (0.95, 1.45, REAR + 0.2)), "rear_gear")
     for side in SIDES:
         lo, hi = sorted((side * 1.03, side * 1.47))
         name = "left" if side < 0 else "right"
         s.occupancy(HULL, bm_box((lo, DECK - 0.01, 1.43), (hi, DECK + 0.64, 2.57)), f"stowage_{name}")
+        # The deck's edge: the spikes, the hatch frames and the periscopes.
+        lo, hi = sorted((side * 0.9, side * 1.48))
+        s.occupancy(HULL, bm_box((lo, DECK - 0.01, -1.22), (hi, DECK + 0.21, 1.43)), f"deck_edge_{name}")
+        # The horn at the upper glacis' corner.
+        horn = [Vector((x, y, z)) for x in sorted((side * 1.05, side * 1.5)) for y in (1.5, 1.74)
+                for z in (-3.0, -2.35)]
+        s.occupancy(HULL, bm_points(horn), f"horn_{name}")
+        # The antenna and its flag.
+        lo, hi = sorted((side * 1.38, side * 1.46))
+        s.occupancy(HULL, bm_box((lo, DECK - 0.01, 1.9), (hi, 2.97, 2.3)), f"antenna_{name}")
+    # The upper glacis' plate and winch.
+    kit = [Vector((x, upper_y(z) + UP_NORMAL.y * lift, z + UP_NORMAL.z * lift))
+           for x in (-1.25, 1.25) for z, lift in ((-2.62, 0.0), (-2.62, 0.12), (-1.4, 0.0), (-1.4, 0.3), (-2.05, 0.3))]
+    s.occupancy(HULL, bm_points(kit), "upper_kit")
 
 
 # --- Ports, hangers and keep-clear volumes -----------------------------------------

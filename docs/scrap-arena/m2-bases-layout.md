@@ -272,12 +272,19 @@ y 1.62 over the tracks' top run (skirts hang from them).
   x ±1.5. A chain that hangs below y 1.5 must stay outboard of x ±1.5; no
   chain needs an outrigger to clear the track, only to reach beyond the
   track's width.
-- **The hull's aggression:** a steep lower glacis with two recessed lamps and
-  two towing lugs on it and a row of ram teeth under it; a shallow upper glacis
-  that leaves 0.5 m of deck at the ring; bolt rows and hazard stripes on the
-  sponson's sides; shoes with cleats and horns on both tracks; the engine deck
-  with louvres, a stowage box and an exhaust stack on each side behind it, and
-  a rear plate with tow lugs.
+- **The hull's aggression,** after the detail pass of
+  `detail-target.md`: a steep lower glacis with two recessed lamps behind
+  bar cages, two towing lugs and a ram beam with its teeth under it; a shallow
+  upper glacis with an applique plate, ribs, a recovery winch with wound cable
+  and a hook, and two pairs of forward horns at its corners; patchwork plates
+  (steel, with tan patches over them) and bolt rows on the sponson's sides; a
+  row of spikes along each edge of the deck; hatches in frames with periscopes
+  and hinges; gussets round the ring; pipes to the engine deck, whose block
+  has gussets; stowage boxes with ribbed lids and exhaust stacks with flanges
+  and heat shields; an antenna with a torn pennant on each side at the back; the
+  rear plate with spare track links under straps and tow lugs. On the tracks:
+  shoes with cleats and horns, armour guards over the top run and shock
+  absorbers on the road wheels.
 
 **Carries for the variants and the stage plans:**
 - The upper glacis is 22° from horizontal, so its anchors are `roof` anchors,
@@ -288,14 +295,21 @@ y 1.62 over the tracks' top run (skirts hang from them).
   `run` volumes are the only attachments of their types.
 - The tracks' shoes reach 0.045 m past the hull's nose and tail (their
   envelope is z ±2.95 against the hull's ±2.9).
-- Four of the hull's parts (`exhaust_stacks`, `headlamps`, `tow_pins`,
-  `rear_pins`) are not solid: a skin piece never rests on them.
-- The build reports triangles dropped on `t05_hull`. They belong to `tub`,
-  the one solid part that reaches into the core's cells, under the deck, and
-  are never seen. Find them with a script that lists each part's triangles
-  whose centre lies in a cell that is no cube of the hull (the pipeline
-  counts them in the build's last lines). The verify check of triangles
-  passes with them.
+- The tubes, spikes, cages, cables, masts, flags and lamps are not solid: a
+  skin piece never rests on them. List them with
+  `grep -n "solid=False" art/t05/build_t05.py`.
+- The detail keeps the ports' and hangers' neighbourhoods clear: no plate
+  covers the gap on each side at z -0.25 to 0.62 (the side ports) or the band
+  under y 1.7 (the hangers'), nothing stands within 0.3 m of `deck_front` or
+  `deck_rear`, and nothing above y 2.1 stands inside the ring's zone. A
+  payload on one of those ports meets the base's plain surface.
+- The sponson's occupancy reaches 0.07 m past each side face, for the plates
+  and their bolts, and the base has occupancy shapes of its own for the deck's
+  edge, the horns, the upper glacis' kit and the antennas.
+- The build reports triangles dropped on `t05_hull`. A scan by triangle
+  centre finds them in `tub` only, the one solid part that reaches into the
+  core's cells, under the deck; the pipeline counts cut pieces, so its figure
+  is larger than the scan's. They are never seen.
 - T05 is the base nearest the triangle budget: `verify` prints the count
   against `TRIANGLE_BUDGET` in its `triangles:` line. The tracks' shoes and
   wheels are most of it; a variant's modules are not in that count.

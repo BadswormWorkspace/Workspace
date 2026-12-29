@@ -40,11 +40,36 @@ In the cel-wasteland look the owner chose, from the saved `t05.blend`:
 - with the ports (orange), the skin anchors (cyan), the keep-clear volumes
   (red) and the occupancy hulls (green): `.../t05-hull-overlay.png`
 
+## The detail pass
+
+The owner asked for the level of detail of the Tankhead mech art and the war
+vehicles of their reference board (`docs/scrap-arena/detail-target.md`). The
+first hull above was too plain next to it. The pass added, on the same ports
+and volumes: patchwork side plates, a winch and an applique plate on the upper
+glacis, forward horns, a ram beam and lamp cages, deck spikes, hatch frames and
+periscopes, ring gussets, pipes and gussets on the engine deck, ribbed
+stowage lids, heat shields on the stacks, antennas with pennants, spare links
+on the rear plate, and on the tracks armour guards and shock absorbers. The
+cleats and guide horns lost their bevels, which paid for part of it.
+
+Before the pass the base weighed 102 612 triangles; after it, the count is in
+`verify`'s `triangles:` line. The budget is unchanged.
+
+| View | Before | After |
+| --- | --- | --- |
+| three-quarter | `.../t05-hull-three_quarter.png` | `.../t05-hull-detail-three_quarter.png` |
+| side | `.../t05-hull-side.png` | `.../t05-hull-detail-side.png` |
+| front | `.../t05-hull-front.png` | `.../t05-hull-detail-front.png` |
+| from above | `.../t05-hull-top.png` | `.../t05-hull-detail-top.png` |
+| overlay | `.../t05-hull-overlay.png` | `.../t05-hull-detail-overlay.png` |
+
+All in `workspace/2026-12-25_scrap-arena/captures/`. Run the pass's render with
+the command above, `t05-hull-detail` as the prefix.
+
 ## Open
 
-- The owner approves the hull's look as they approved R03 and M04. The
-  hull is plainer than the brief's "aggressive" on its flanks and deck: what
-  it has is the ram teeth, the lamps in bezels, the towing lugs, the cleated
-  tracks, the stacks and the stowage. Say what to add before the variants.
+- The owner approves the hull's look after the detail pass, as they approved
+  R03 and M04. The big hull faces are still plain next to the references; say
+  what to add, or if the direction is right, before R03 is revised.
 - The game does not read T05: the plan that brings the chosen machines into
   the game is later.
