@@ -1,0 +1,70 @@
+{
+  "kit_sha256": "7baed7be3663d84ebd378885957059979ee6d479df7c7c5155434368e372faf9",
+  "individual_reimports": {
+    "U18": {
+      "mesh_count": 10,
+      "sha256": "777ce2cd52295e497bfcac0fa8816aff008fcdf8835764619fc3437fbeb619e1"
+    },
+    "U20": {
+      "mesh_count": 8,
+      "sha256": "7d6597dd1b37897ab4638ce9566b80c477e15ae8695ab68635c03173f6f504db"
+    },
+    "U27": {
+      "mesh_count": 14,
+      "sha256": "9811d0731127c410f241a2fcc92be0bc95ece1a42c604b57f47b3899b57d7703"
+    },
+    "U29": {
+      "mesh_count": 14,
+      "sha256": "19363ee6d70c54912b1c48703ba91783c4815015abdbb6b1f53d05be8fe956ff"
+    }
+  },
+  "mount_tests": [
+    {
+      "module": "U29",
+      "file": "C01-U29-test.blend",
+      "sha256": "49d983a49f27a2bf0422bd5e239ca057beb1c562ecbf64c82d2816f9686873e6",
+      "combined_sample_poses": 12,
+      "attachment_error_m": 2.634178031930877e-08,
+      "tested_pairs_per_pose": 550,
+      "unexpected_contacts": []
+    },
+    {
+      "module": "U27",
+      "file": "C01-U27-test.blend",
+      "sha256": "1442805cc9aff62a8fa37a00555f52d9424792424960a7d214eb1e5ad9cdb6d8",
+      "combined_sample_poses": 12,
+      "attachment_error_m": 2.634178031930877e-08,
+      "tested_pairs_per_pose": 550,
+      "unexpected_contacts": []
+    }
+  ],
+  "pick_and_place": {
+    "file": "C49-pick-and-place.blend",
+    "sha256": "1e8ff04efedbbada39557ceef618661561212264a0da2d9b5b5e07ea7d24fb81",
+    "timeline_frames_checked": 151,
+    "fixtures_and_cargo": 20,
+    "checked_mesh_pairs_per_frame": 1430,
+    "pickup_frame": 26,
+    "seated_frame": 116,
+    "release_frame": 123,
+    "lift_m": 0.7862251996994019,
+    "relocation_m": 2.00063732284323,
+    "attached_pose_error_m": 0.0,
+    "unexpected_contacts": [],
+    "intended_contacts": [
+      [
+        "crate_bottom",
+        "bin_interior_floor"
+      ],
+      [
+        "crate_bottom",
+        "pickup_stand"
+      ],
+      [
+        "crate_pickup_plate",
+        "magnet_working_face"
+      ]
+    ]
+  },
+  "scope": "kinematic demonstrations on local fixtures; no loads, continuous clearance or engine integration"
+}

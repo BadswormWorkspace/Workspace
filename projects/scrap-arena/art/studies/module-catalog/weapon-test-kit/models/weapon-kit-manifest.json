@@ -1,0 +1,326 @@
+{
+  "weapon_ids": [
+    "W17",
+    "W05",
+    "W01",
+    "W25",
+    "W04",
+    "W32"
+  ],
+  "frame": "+X right, +Y up, -Z forward, meters",
+  "rear_input_at_local_origin": true,
+  "module_ports": [
+    {
+      "id": "W17_rear_input",
+      "owner": "W17_Missile_Pod",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W05_rear_input",
+      "owner": "W05_Cluster_Mortar",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W01_rear_input",
+      "owner": "W01_Rivet_Repeater",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W25_rear_input",
+      "owner": "W25_Cutting_Beam",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W04_rear_input",
+      "owner": "W04_Disc_Launcher",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W32_rear_input",
+      "owner": "W32_Shovel_Axe",
+      "position": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    }
+  ],
+  "bench_ports": [
+    {
+      "id": "W17_fixture_output",
+      "owner": "W17_test_stand",
+      "position": [
+        0.0,
+        0.0,
+        0.03999999910593033
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W05_fixture_output",
+      "owner": "W05_test_stand",
+      "position": [
+        0.0,
+        0.0,
+        0.03999999910593033
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W01_fixture_output",
+      "owner": "W01_test_stand",
+      "position": [
+        0.0,
+        0.0,
+        0.03999999910593033
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W25_fixture_output",
+      "owner": "W25_test_stand",
+      "position": [
+        0.0,
+        0.0,
+        0.03999999910593033
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W04_fixture_output",
+      "owner": "W04_test_stand",
+      "position": [
+        0.0,
+        0.0,
+        0.03999999910593033
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "W32_fixture_output",
+      "owner": "W32_test_stand",
+      "position": [
+        0.0,
+        0.0,
+        0.03999999910593033
+      ],
+      "normal": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    }
+  ],
+  "fixture_couplings": [
+    {
+      "id": "W17_A00_preview",
+      "host": "W17_fixture_output",
+      "guest": "W17_rear_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "W05_A00_preview",
+      "host": "W05_fixture_output",
+      "guest": "W05_rear_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "W01_A00_preview",
+      "host": "W01_fixture_output",
+      "guest": "W01_rear_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "W25_A00_preview",
+      "host": "W25_fixture_output",
+      "guest": "W25_rear_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "W04_A00_preview",
+      "host": "W04_fixture_output",
+      "guest": "W04_rear_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "W32_A00_preview",
+      "host": "W32_fixture_output",
+      "guest": "W32_rear_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    }
+  ],
+  "selection_rationale": {
+    "W17": "Three banks of large capped cells give the missile module its own silhouette.",
+    "W05": "Four upward-facing cells in a raised block distinguish the mortar.",
+    "W01": "Small sealed face cluster and offset side cover distinguish it from a rocket pod.",
+    "W25": "One wide rectangular optic and side accents identify the laser.",
+    "W04": "Low open disc tray makes the visible disc and magazine read immediately.",
+    "W32": "Curved snow shovel with a continuous cutting strip and visible handle."
+  }
+}

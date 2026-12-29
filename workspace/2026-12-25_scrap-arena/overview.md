@@ -2,6 +2,14 @@
 
 Working title.
 
+## Vehicle designs in review
+
+Revision 3 shows six Normal-tier loadouts across wheeled, tracked and walking chassis. V02 Salvager has the clearest role. V05 Breacher and V06 Watcher show the largest improvements, with a curved shovel and door shield on V05 and an open sensor gantry on V06. V03 Disc Runner still needs a lower mount. The designs are open for visual review.
+
+![V01–V06 revision 3 with six modular vehicles, including the recovery truck, shovel-and-door-shield loader, and six-legged sensor carrier](media/vehicle-loadouts/v01-v06-normal-r3.png)
+
+Compare the original and revised boards in [Vehicle renders](#/scrap-arena/6). Browse the component catalog and assembly studies in [Module review](#/scrap-arena/2).
+
 **Status:** M1 done. The owner played it on 2026-12-26, found breaking
 enemies in combat and rebuilding between fights fun, and accepted it. It is a
 third-person arena with robots defined by data, and a target dummy that fires

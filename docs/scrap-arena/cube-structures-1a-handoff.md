@@ -103,6 +103,9 @@ the task named.
   solo locale". Ask whether to push and open a PR or merge locally into
   `concept/scrap-arena`. *Settled since by issue #8: a pull request to
   `concept/scrap-arena`.*
+  **Superseded on 2026-12-28:** the owner lifted this rule; push the branch and
+  open a pull request against `concept/scrap-arena`, see "Publishing" in
+  `projects/scrap-arena/direction.md`.
 
 Task 1's review findings, all minor, left for whoever continues:
 

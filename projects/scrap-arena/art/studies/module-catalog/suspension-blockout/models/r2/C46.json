@@ -1,0 +1,157 @@
+{
+  "id": "C46",
+  "status": "experimental kinematic blockout",
+  "frame": "+X right, +Y up, -Z forward; meters",
+  "pivot": [
+    0,
+    0.5,
+    -0.35
+  ],
+  "arm_limits_deg": [
+    -15,
+    15
+  ],
+  "wheel_axis": [
+    1,
+    0,
+    0
+  ],
+  "wheel_center_arm_local": [
+    0.45,
+    0,
+    0.55
+  ],
+  "spring_fixed": [
+    0,
+    1.0,
+    -0.1
+  ],
+  "spring_moving_arm_local": [
+    0,
+    0.1,
+    0.4
+  ],
+  "ports": [
+    {
+      "id": "J25_input",
+      "owner": "J25_fixed",
+      "position": [
+        -0.20000000298023224,
+        0.5,
+        -0.550000011920929
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "chassis_output",
+      "owner": "chassis_fixture",
+      "position": [
+        -0.23999999463558197,
+        0.5,
+        -0.550000011920929
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "J25_output",
+      "owner": "J25_arm",
+      "position": [
+        0.14000000059604645,
+        0.0,
+        0.550000011920929
+      ],
+      "normal": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    },
+    {
+      "id": "U24_input",
+      "owner": "U24_carrier",
+      "position": [
+        0.18000000715255737,
+        0.0,
+        0.550000011920929
+      ],
+      "normal": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "up": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "bore_m": 0.104,
+      "depth_m": 0.08
+    }
+  ],
+  "couplings": [
+    {
+      "id": "A00_fixture",
+      "host": "chassis_output",
+      "guest": "J25_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    },
+    {
+      "id": "A00_wheel_carrier",
+      "host": "J25_output",
+      "guest": "U24_input",
+      "gap_m": 0.04,
+      "engagement_each_end_m": 0.07,
+      "retention": "unmodeled; proposal only"
+    }
+  ],
+  "timeline": {
+    "fps": 30,
+    "frames": [
+      1,
+      121
+    ],
+    "duration_s": 4
+  },
+  "collision_status": "See the separate C46 R2 cross-body clearance receipt.",
+  "omitted": [
+    "loads",
+    "spring forces",
+    "damper",
+    "retention hardware",
+    "tire deformation",
+    "ground contact simulation",
+    "game integration"
+  ],
+  "revision": "r2"
+}

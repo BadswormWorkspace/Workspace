@@ -1,0 +1,144 @@
+{
+  "source": "Weapon_Model_Review.blend",
+  "source_sha256": "ee6b30a4f96f080a11196fddca95a1e55b3b79ce9dd5357831c920659fa3a6f1",
+  "fixture_tests": {
+    "W09": {
+      "fitted_alignment_error_m": 0.0,
+      "unexpected_contacts": [],
+      "mesh_count": 43
+    },
+    "W37": {
+      "fitted_alignment_error_m": 0.0,
+      "unexpected_contacts": [],
+      "mesh_count": 42
+    },
+    "W17": {
+      "fitted_alignment_error_m": 0.0,
+      "unexpected_contacts": [],
+      "mesh_count": 37
+    }
+  },
+  "installed_trials": [
+    {
+      "vehicle": "V04 Recoil Battery",
+      "module": "W09",
+      "body_basis": "T05 tracked chassis proxy",
+      "range": [
+        1,
+        121
+      ],
+      "frames": 121,
+      "limit_poses": 0,
+      "chassis_meshes": 286,
+      "mount_and_payload_meshes": 96,
+      "max_port_error_m": 7.450580596923828e-09,
+      "payload_min_z_m": 1.4734998941421509,
+      "min_z_pose": 1,
+      "surface_contacts": [],
+      "intentional_seats": [],
+      "modeled_path_obstructions": []
+    },
+    {
+      "vehicle": "V05 Breacher",
+      "module": "W37",
+      "body_basis": "M06 loader and shoulder proxy",
+      "range": [
+        1,
+        79
+      ],
+      "frames": 79,
+      "limit_poses": 0,
+      "chassis_meshes": 52,
+      "mount_and_payload_meshes": 54,
+      "max_port_error_m": 9.55774755080603e-08,
+      "payload_min_z_m": 0.7770000696182251,
+      "min_z_pose": 1,
+      "surface_contacts": [],
+      "intentional_seats": [
+        {
+          "parts": [
+            "J15 fixed leaf",
+            "shield_arm"
+          ],
+          "samples": 79
+        }
+      ],
+      "modeled_path_obstructions": [],
+      "shield_yaw_range_deg": [
+        0,
+        25
+      ],
+      "shield_shovel_corners": 6,
+      "shield_shovel_contacts": [],
+      "companion_w32": {
+        "vehicle": "V05 Breacher",
+        "module": "W32",
+        "body_basis": "M06 loader and shoulder proxy",
+        "range": [
+          1,
+          79
+        ],
+        "frames": 79,
+        "limit_poses": 0,
+        "chassis_meshes": 52,
+        "mount_and_payload_meshes": 31,
+        "max_port_error_m": 1.2282517131611217e-07,
+        "payload_min_z_m": 0.12383662164211273,
+        "min_z_pose": 55,
+        "surface_contacts": [],
+        "intentional_seats": [
+          {
+            "parts": [
+              "J16 shoulder hinge",
+              "shovel_upper_arm"
+            ],
+            "samples": 79
+          }
+        ],
+        "modeled_path_obstructions": []
+      }
+    },
+    {
+      "vehicle": "V06 Watcher",
+      "module": "W17",
+      "body_basis": "M10 chassis and U10 sensor portal proxy",
+      "range": [
+        1,
+        55
+      ],
+      "frames": 55,
+      "limit_poses": 0,
+      "chassis_meshes": 94,
+      "mount_and_payload_meshes": 54,
+      "max_port_error_m": 3.1828894262453654e-08,
+      "payload_min_z_m": 0.971500039100647,
+      "min_z_pose": 1,
+      "surface_contacts": [],
+      "intentional_seats": [],
+      "modeled_path_obstructions": [],
+      "face_cells": 6,
+      "yaw_range_deg": [
+        -30,
+        0
+      ]
+    }
+  ],
+  "glb_reimports": {
+    "W09": {
+      "mesh_count": 43,
+      "file": "W09.glb",
+      "sha256": "8e02c300cbda8169a21ee5d3d7730f62abec832e209022bd0f8a9fc94963b715"
+    },
+    "W37": {
+      "mesh_count": 42,
+      "file": "W37.glb",
+      "sha256": "0fd4855226e74e37ec5f911d906199440bb4adeb7311bfef620fb8e226f17236"
+    },
+    "W17": {
+      "mesh_count": 37,
+      "file": "W17.glb",
+      "sha256": "f4efddef27b3be7d627eae167c17c7dad51eff8c73bdca5ca5975e56b588bdd1"
+    }
+  },
+  "scope": "Integer-frame surface contacts and W17 straight path probes on fixed chassis proxies. Includes six W37/W32 pose combinations. No continuous sweep or in-game tests."
+}

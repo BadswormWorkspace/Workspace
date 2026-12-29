@@ -1,0 +1,22 @@
+{
+  "id": "C01",
+  "result": "pass",
+  "source_sha256": "786e43b4e23816ef6d7634725c5b9f19b15105d5b6e388a76698a1b3437e3f12",
+  "glb_sha256": "5847e460de8222fc1dcc7b851d5c51dffc0f08c6646214fd7e5107cde89b8871",
+  "timeline_frames": 151,
+  "combined_sample_poses": 12,
+  "cross_body_mesh_pairs": 1292,
+  "sampled_intersections": [],
+  "minimum_sampled_height_above_fixture_m": 0.22200001776218414,
+  "modeled_radial_gaps_m": {
+    "pitch_pin/pitch_bearing_left": 0.008759236333609845,
+    "pitch_pin/pitch_bearing_right": 0.008759236333609845,
+    "J08_rotor_core/J08_stationary_base": 0.0198180084752813
+  },
+  "guide": null,
+  "max_pose_error": 2.8115454709698567e-07,
+  "max_timeline_pose_error": 6.198883426734996e-05,
+  "max_mating_error": 1.0060008329444212e-07,
+  "max_neutral_glb_error_m": 0.0,
+  "scope": "sampled surface intersections and kinematic transforms; no continuous collision, dynamics, retention or installed vehicle check"
+}

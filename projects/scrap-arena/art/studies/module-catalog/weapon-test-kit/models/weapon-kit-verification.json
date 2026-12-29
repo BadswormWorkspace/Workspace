@@ -1,0 +1,84 @@
+{
+  "kit_sha256": "55094ddf03ff76d73928a33d2c9d99570e3eef14b5e1c0554a00f00a331ad999",
+  "fixture_tests": {
+    "W17": {
+      "fitted_alignment_error_m": 2.2351741790771484e-08,
+      "unexpected_contacts": [],
+      "mesh_count": 32
+    },
+    "W05": {
+      "fitted_alignment_error_m": 2.2351741790771484e-08,
+      "unexpected_contacts": [],
+      "mesh_count": 19
+    },
+    "W01": {
+      "fitted_alignment_error_m": 2.2351741790771484e-08,
+      "unexpected_contacts": [],
+      "mesh_count": 26
+    },
+    "W25": {
+      "fitted_alignment_error_m": 2.2351741790771484e-08,
+      "unexpected_contacts": [],
+      "mesh_count": 19
+    },
+    "W04": {
+      "fitted_alignment_error_m": 2.2351741790771484e-08,
+      "unexpected_contacts": [],
+      "mesh_count": 19
+    },
+    "W32": {
+      "fitted_alignment_error_m": 2.2351741790771484e-08,
+      "unexpected_contacts": [],
+      "mesh_count": 22
+    }
+  },
+  "installed_tests": [
+    {
+      "file": "C01-W01-test.blend",
+      "sha256": "3955c25314f118910d32ed000036a0629ee2591d1f051b1252d44dd4bfe6ceea",
+      "pose_count": 12,
+      "fitted_alignment_error_m": 2.634178031930877e-08,
+      "unexpected_contacts": []
+    },
+    {
+      "file": "C04-W04-test.blend",
+      "sha256": "4409a3ea1d958e0251b1719e033f17c5e12249b32f4808bae93c1807fa8abb7c",
+      "pose_count": 121,
+      "fitted_alignment_error_m": 0.0,
+      "unexpected_contacts": []
+    }
+  ],
+  "glb_reimports": {
+    "W17": {
+      "mesh_count": 32,
+      "file": "W17.glb",
+      "sha256": "0f3a722b9f3492c031b8fb24d181ea603baeee5077e9ab81589f3edac1c660b5"
+    },
+    "W05": {
+      "mesh_count": 19,
+      "file": "W05.glb",
+      "sha256": "6bbb84cb16ea089cfc6acf8982737bf05dc53343022bb3034882351d9d6f7197"
+    },
+    "W01": {
+      "mesh_count": 26,
+      "file": "W01.glb",
+      "sha256": "d8039331c25e56df4b581b50257d704d4e6e9ec8e8dcd294b3143a2bf5324551"
+    },
+    "W25": {
+      "mesh_count": 19,
+      "file": "W25.glb",
+      "sha256": "0d036bbcf5981ea7a7cf1dd77d60f0d5d972c3268203b3fc4475f87a14739db2"
+    },
+    "W04": {
+      "mesh_count": 19,
+      "file": "W04.glb",
+      "sha256": "85764d1f724f0109cf12b38d04c0e89c4e1601f253feed66ffea1013ce5a1c05"
+    },
+    "W32": {
+      "mesh_count": 22,
+      "file": "W32.glb",
+      "sha256": "fef085a96e385d9597b304900d35935bfbad3bfea6ab58183bd7a24903f38e2f"
+    }
+  },
+  "scope": "static fixture and sampled kinematic checks on fictional visual props"
+}

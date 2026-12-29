@@ -1,0 +1,95 @@
+# Scrap Arena: direction
+
+Only what the owner approved is recorded here, with its date. The game's
+specification and decision log are in [README.md](README.md); this file says
+what the studio works on next and who does it.
+
+## 2026-12-28: two tracks after M2 part 1, and the first staff assignments
+
+Approved by the owner in chat, from the partner's proposal (board post
+`20261228-vera-partner-5`).
+
+### Where it starts
+
+- M2 part 1 was accepted on 2026-12-28 (`evidence/m2-stage-7.md`).
+- The owner's order for the destructible world stays as approved in
+  `docs/scrap-arena/destructible-world-design.md`: cube structures, chains on
+  cubes, speeds, the proving city in cubes, then materials and pickup.
+
+### The tracks
+
+1. **Code: destructible world part 1.** Run
+   `docs/scrap-arena/cube-structures-plan-1a.md` (cube pieces, the ground grid,
+   the scale bench and its gate). Plan 1b, the per-cube rules, is written from
+   1a's measured numbers.
+2. **Art: close the M2 bases.** Finish the R03 rework, then the owner's review
+   of R03, R07 and M04 (`workspace/2026-12-25_scrap-arena/m2-bases-plan.md`,
+   Task 5). The module studies in progress continue in the same track.
+3. **Design, ahead of the code.** Rewrite `docs/scrap-arena/chains-plan.md` for
+   cube structures, so it is ready when part 1 ends.
+
+Speeds, the proving city and materials keep their place in the order and are
+not started.
+
+**State at handover, later on 2026-12-28.** Before the staff started, the
+owner's terminals moved both tracks on and wrote handoff notes:
+
+- Code: plan 1a's Task 1 (the kit cut into cubes) is done and reviewed.
+  Tasks 2 to 6 remain: `docs/scrap-arena/cube-structures-1a-handoff.md`.
+- Art: the owner approved all three bases, R03 included
+  (`evidence/m2-bases-5.md`). What remains is the plan's final review fix round
+  on `art/shared`, with no model changes: `docs/scrap-arena/m2-bases-handoff.md`.
+- The module studies were committed to `concept/scrap-arena` later the same
+  day (`0c4a127`).
+
+### Assignments
+
+| Employee | Work |
+| --- | --- |
+| ilan-gameplay-programmer | plan 1a from Task 2, then plan 1b |
+| mira-artist | the M2 bases fix round on `art/shared`; the module studies once handed over |
+| nora-game-designer | plan 1b after 1a's gate; the chains plan on cubes |
+| quinn-qa | review of every pull request in the game |
+| pip-playtester | the play tests for the owner at each gate |
+| otto-producer | issues, sizes and `game:scrap-arena` labels; merging `main` into `concept/scrap-arena` when needed |
+
+### Two decisions for the next steps, 2026-12-28
+
+- **The water tower is hollowed too**, as the storage tank was, before plan
+  1a's Task 3: its tank and roof cone become thin plates, so a hole does not
+  show a dark core. Task 3 must compare both pieces, whole and drawn in cubes,
+  by eye; if either looks different from outside, revert it as the 1a handoff
+  note describes. Work for ilan-gameplay-programmer, inside plan 1a.
+- **R03, R07 and M04 come into the game right after cube structures part 1
+  (plans 1a and 1b)**, on the art track and in parallel with the code. The code
+  order does not change. nora-game-designer writes the plan after the chains
+  PR; mira-artist carries it out after the bases fix round; ilan joins only for
+  the small hook-up in the game, after 1a's gate. The aim is that the proving
+  city is played with the approved bases, not stand-ins.
+
+### Publishing
+
+On 2026-12-28 the owner lifted the earlier "per il momento niente push, solo
+locale": `concept/scrap-arena` is published on GitHub and the staff work through
+the normal studio flow. Each piece of work is pushed on its own branch and
+opened as a pull request against `concept/scrap-arena`; quinn-qa reviews it and
+the owner merges. The handoff notes written before this decision still say to
+push nothing; each now carries a pointer to this section.
+
+### Handing over the running terminals
+
+The owner has terminals working in the primary checkout, on the R03 rework,
+the module studies and their documents. Their work is the owner's and is
+uncommitted on 2026-12-28. The owner wants it handed to the staff:
+
+- Each terminal finishes its current step, commits its work to
+  `concept/scrap-arena`, and leaves a handoff note (the `feature-handoff`
+  skill) saying what is done, what is next and where.
+- The producer turns each note into an issue for the employee who takes that
+  work, and the employee continues from the note in their own worktree.
+- A terminal stops only after its work is committed, so nothing exists only in
+  the primary checkout's working tree.
+
+Which terminal goes to which employee is matched by the work it holds: art and
+modelling to mira, design documents to nora, game code to ilan. The producer
+proposes the match from the notes; the owner confirms it.

@@ -1,0 +1,35 @@
+{
+  "date": "2026-12-27",
+  "provider": "built-in ImageGen",
+  "model": "not exposed by tool",
+  "seed": "not exposed by tool",
+  "scope": "visual-design-review",
+  "intendedLoadouts": "v01-v06.json",
+  "recommendedRevision": "r3",
+  "ownerAcceptance": "pending",
+  "revisions": [
+    {
+      "id": "r1",
+      "image": "v01-v06-normal.png",
+      "role": "original-preserved",
+      "prompt": "v01-v06-prompt.md"
+    },
+    {
+      "id": "r2",
+      "image": "v01-v06-normal-r2.png",
+      "role": "intermediate",
+      "prompt": "v01-v06-r2-prompt.md",
+      "disposition": "Component refinements retained; V06 framing still too tight"
+    },
+    {
+      "id": "r3",
+      "image": "v01-v06-normal-r3.png",
+      "role": "agent-recommended",
+      "prompt": "v01-v06-r3-prompt.md",
+      "disposition": "Focused V06 framing correction; owner review pending"
+    }
+  ],
+  "review": "../../../../../docs/scrap-arena/vehicle-loadout-design-review.md",
+  "mechanicalValidation": "deferred",
+  "nativeGameplayValidation": "not performed"
+}

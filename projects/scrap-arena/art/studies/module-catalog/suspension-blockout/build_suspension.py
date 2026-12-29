@@ -2,11 +2,15 @@
 import importlib.util
 import json
 import math
+import sys
 from pathlib import Path
 import bpy
 from mathutils import Vector
 
 HERE=Path(__file__).resolve().parent
+revision=sys.argv[sys.argv.index('--')+1] if '--' in sys.argv else 'r1'
+if revision not in ('r1','r2'):
+    raise ValueError(f'Unsupported C46 revision: {revision}')
 spec=importlib.util.spec_from_file_location('parts',HERE.parent/'carriage-blockouts/build_blockouts.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -16,8 +20,15 @@ root=m.group('C46');fixed=m.group('J25_fixed',root)
 arm=m.group('J25_arm',root);arm.location=m.b((0,.50,-.35))
 carrier=m.group('U24_carrier',arm)
 wheel=m.group('U24_wheel',carrier);wheel.location=m.b((.45,0,.55))
-for name,p,size in [('fixed_column',(0,.79,-.55),(.12,.68,.12)),('pivot_backing',(0,.50,-.45),(.16,.14,.24)),('upper_spring_beam',(0,1.10,-.31),(.14,.10,.50))]:m.box(name,p,size,fixed)
-m.tube('pivot_bearing',(-.14,.50,-.35),(.14,.50,-.35),.10,.046,fixed)
+for name,p,size in [('fixed_column',(0,.79,-.55),(.12,.68,.12)),('upper_spring_beam',(0,1.10,-.31),(.14,.10,.50))]:m.box(name,p,size,fixed)
+if revision=='r2':
+    # Leave an open center channel for the complete moving arm root.
+    m.box('pivot_backing',(0,.50,-.486),(.24,.14,.168),fixed)
+    m.tube('pivot_bearing_inboard',(-.14,.50,-.35),(-.07,.50,-.35),.10,.046,fixed)
+    m.tube('pivot_bearing_outboard',(.07,.50,-.35),(.14,.50,-.35),.10,.046,fixed)
+else:
+    m.box('pivot_backing',(0,.50,-.45),(.16,.14,.24),fixed)
+    m.tube('pivot_bearing',(-.14,.50,-.35),(.14,.50,-.35),.10,.046,fixed)
 m.tube('arm_pivot',(-.16,0,0),(.16,0,0),.04,0,arm,'steel')
 m.box('trailing_arm',(0,0,.275),(.12,.10,.55),arm,'moving')
 a=m.port('J25_input',(-.20,.50,-.55),(-1,0,0),(0,1,0),fixed)
@@ -80,9 +91,14 @@ for screen in bpy.data.screens:
             area.spaces.active.region_3d.view_distance=2.8
             area.spaces.active.region_3d.view_location=m.b((0,.6,-.1))
             area.spaces.active.shading.type='MATERIAL'
-output=HERE/'models';output.mkdir(exist_ok=True,parents=True)
+output=HERE/'models' if revision=='r1' else HERE/'models/r2'
+output.mkdir(exist_ok=True,parents=True)
+if revision=='r2':
+    bpy.context.preferences.filepaths.save_version=0
 bpy.ops.wm.save_as_mainfile(filepath=str(output/'C46.blend'))
 bpy.ops.export_scene.gltf(filepath=str(output/'C46.glb'),export_format='GLB',export_animations=False,export_morph=True,export_extras=True)
 manifest={'id':'C46','status':'experimental kinematic blockout','frame':'+X right, +Y up, -Z forward; meters','pivot':[0,.50,-.35],'arm_limits_deg':[-15,15],'wheel_axis':[1,0,0],'wheel_center_arm_local':[.45,0,.55],'spring_fixed':[0,1.00,-.10],'spring_moving_arm_local':[0,.10,.40],'ports':m.PORTS,'couplings':m.PAIRS,'timeline':{'fps':30,'frames':[1,121],'duration_s':4},'collision_status':'not validated; no swept-clearance claim','omitted':['loads','spring forces','damper','retention hardware','tire deformation','ground contact simulation','game integration']}
+if revision=='r2':
+    manifest.update(revision='r2',collision_status='See the separate C46 R2 cross-body clearance receipt.')
 (output/'C46.json').write_text(json.dumps(manifest,indent=2)+'\n')
 print('Saved C46 source, neutral GLB and port manifest.')

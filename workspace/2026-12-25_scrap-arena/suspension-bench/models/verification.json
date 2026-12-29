@@ -6,6 +6,6 @@
   "tolerance_m": 1e-05,
   "spring_anchors": "fixed upper and exact rotating lower at all evaluated frames",
   "wheel": "independent rotation; carrier local transform unchanged",
-  "collision_validation": "not performed",
+  "collision_validation": "evaluated separately in the R2 cross-body clearance receipt",
   "physics": "not simulated"
 }

@@ -1,0 +1,391 @@
+{
+  "file": "Vehicle_Weapon_Trials.blend",
+  "sha256": "4ff8053d236eaf6cea4f5ae99414cdd0bcdfd7fd5343e0720e1ccb8c9000ad02",
+  "scope": "Sampled evaluated mesh surface overlap and straight visual path probes. Static chassis, no containment or between-frame guarantees, and no engine validation.",
+  "fixture_baselines": [
+    {
+      "file": "C01-W01-test.blend",
+      "sha256": "3955c25314f118910d32ed000036a0629ee2591d1f051b1252d44dd4bfe6ceea",
+      "pose_count": 151,
+      "fitted_alignment_error_m": 1.0060008329444212e-07,
+      "unexpected_contacts": []
+    },
+    {
+      "file": "C04-W04-test.blend",
+      "sha256": "4409a3ea1d958e0251b1719e033f17c5e12249b32f4808bae93c1807fa8abb7c",
+      "pose_count": 121,
+      "fitted_alignment_error_m": 0.0,
+      "unexpected_contacts": []
+    }
+  ],
+  "trials": [
+    {
+      "vehicle": "V01 Scout",
+      "module": "W01",
+      "body_basis": "Editable R03 shell and wheels with proposed roof adapter",
+      "range": [
+        1,
+        151
+      ],
+      "frames": 151,
+      "limit_poses": 12,
+      "chassis_meshes": 164,
+      "mount_and_payload_meshes": 70,
+      "max_port_error_m": 2.3700515586549726e-07,
+      "payload_min_z_m": 2.5675771236419678,
+      "min_z_pose": 31,
+      "surface_contacts": [],
+      "intentional_seats": [
+        {
+          "parts": [
+            "Roof adapter foot",
+            "r03_helm.port_top_plate"
+          ],
+          "samples": 163
+        },
+        {
+          "parts": [
+            "Roof adapter foot.001",
+            "r03_helm.port_top_plate"
+          ],
+          "samples": 163
+        }
+      ],
+      "modeled_path_obstructions": []
+    },
+    {
+      "vehicle": "V03 Disc Runner",
+      "module": "W04",
+      "body_basis": "T01 low wedge and U01 armor proxy from revision 3",
+      "range": [
+        1,
+        121
+      ],
+      "frames": 121,
+      "limit_poses": 0,
+      "chassis_meshes": 42,
+      "mount_and_payload_meshes": 63,
+      "max_port_error_m": 7.450580596923828e-09,
+      "payload_min_z_m": 1.5145000219345093,
+      "min_z_pose": 1,
+      "surface_contacts": [],
+      "intentional_seats": [
+        {
+          "parts": [
+            "Proposed left deck outrigger",
+            "wedge_hull"
+          ],
+          "samples": 121
+        }
+      ],
+      "modeled_path_obstructions": []
+    },
+    {
+      "vehicle": "V06 Watcher",
+      "module": "W17",
+      "body_basis": "M10 six-leg body and U10/J29/U30 envelope proxy from revision 3",
+      "range": [
+        1,
+        55
+      ],
+      "frames": 55,
+      "limit_poses": 0,
+      "chassis_meshes": 24,
+      "mount_and_payload_meshes": 42,
+      "max_port_error_m": 3.095859687513609e-08,
+      "payload_min_z_m": 0.9195000529289246,
+      "min_z_pose": 1,
+      "surface_contacts": [],
+      "intentional_seats": [],
+      "modeled_path_obstructions": [
+        {
+          "probe": "cell 1,1",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            29,
+            30,
+            47,
+            48,
+            49,
+            50
+          ]
+        },
+        {
+          "probe": "cell 1,2",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            29,
+            30,
+            47,
+            48,
+            49,
+            50
+          ]
+        },
+        {
+          "probe": "cell 1,3",
+          "part": "U10_crossbar_envelope",
+          "samples": [
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47,
+            48,
+            49,
+            50
+          ]
+        },
+        {
+          "probe": "cell 1,3",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            29,
+            30,
+            47,
+            48,
+            49,
+            50
+          ]
+        },
+        {
+          "probe": "cell 2,1",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            31,
+            32,
+            44,
+            45,
+            46,
+            47
+          ]
+        },
+        {
+          "probe": "cell 2,2",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            31,
+            32,
+            44,
+            45,
+            46,
+            47
+          ]
+        },
+        {
+          "probe": "cell 2,3",
+          "part": "U10_crossbar_envelope",
+          "samples": [
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44,
+            45,
+            46,
+            47
+          ]
+        },
+        {
+          "probe": "cell 2,3",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            31,
+            32,
+            44,
+            45,
+            46,
+            47
+          ]
+        },
+        {
+          "probe": "cell 3,1",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            32,
+            33,
+            34,
+            41,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "probe": "cell 3,2",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            32,
+            33,
+            34,
+            41,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "probe": "cell 3,3",
+          "part": "U10_crossbar_envelope",
+          "samples": [
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40,
+            41,
+            42,
+            43,
+            44
+          ]
+        },
+        {
+          "probe": "cell 3,3",
+          "part": "U10_upright_envelope.001",
+          "samples": [
+            32,
+            33,
+            34,
+            41,
+            42,
+            43,
+            44
+          ]
+        }
+      ],
+      "obstructed_yaw_by_frame_deg": {
+        "29": 4.98,
+        "30": 9.84,
+        "31": 14.44,
+        "32": 18.68,
+        "33": 22.43,
+        "34": 25.56,
+        "35": 27.94,
+        "36": 29.47,
+        "37": 30.0,
+        "38": 29.73,
+        "39": 28.97,
+        "40": 27.78,
+        "41": 26.21,
+        "42": 24.34,
+        "43": 22.22,
+        "44": 19.92,
+        "45": 17.49,
+        "46": 15.0,
+        "47": 12.51,
+        "48": 10.08,
+        "49": 7.78,
+        "50": 5.66
+      },
+      "catalog_face_cells": 9,
+      "reference_face_openings": 6
+    },
+    {
+      "vehicle": "V05 Breacher",
+      "module": "W32",
+      "body_basis": "M06 loader, shoulder and W37 shield envelope proxy from revision 3",
+      "range": [
+        1,
+        79
+      ],
+      "frames": 79,
+      "limit_poses": 0,
+      "chassis_meshes": 12,
+      "mount_and_payload_meshes": 30,
+      "max_port_error_m": 1.2282517131611217e-07,
+      "payload_min_z_m": 0.12383662164211273,
+      "min_z_pose": 55,
+      "surface_contacts": [],
+      "intentional_seats": [
+        {
+          "parts": [
+            "shoulder hinge",
+            "shovel_upper_arm"
+          ],
+          "samples": 79
+        }
+      ],
+      "modeled_path_obstructions": []
+    },
+    {
+      "vehicle": "V04 Recoil Battery alternate",
+      "module": "W05",
+      "body_basis": "T05 long tracked hull and rear radiator proxy from revision 3",
+      "range": [
+        1,
+        1
+      ],
+      "frames": 1,
+      "limit_poses": 0,
+      "chassis_meshes": 59,
+      "mount_and_payload_meshes": 26,
+      "max_port_error_m": 7.450580596923828e-09,
+      "payload_min_z_m": 0.9829999208450317,
+      "min_z_pose": 1,
+      "surface_contacts": [],
+      "intentional_seats": [],
+      "modeled_path_obstructions": []
+    },
+    {
+      "vehicle": "V01 Scout",
+      "module": "W25",
+      "body_basis": "Editable R03 shell and wheels with proposed roof adapter",
+      "range": [
+        1,
+        151
+      ],
+      "frames": 151,
+      "limit_poses": 12,
+      "chassis_meshes": 164,
+      "mount_and_payload_meshes": 63,
+      "max_port_error_m": 2.3700515586549726e-07,
+      "payload_min_z_m": 2.5455949306488037,
+      "min_z_pose": 31,
+      "surface_contacts": [],
+      "intentional_seats": [
+        {
+          "parts": [
+            "Roof adapter foot.002",
+            "r03_helm.port_top_plate.001"
+          ],
+          "samples": 163
+        },
+        {
+          "parts": [
+            "Roof adapter foot.003",
+            "r03_helm.port_top_plate.001"
+          ],
+          "samples": 163
+        }
+      ],
+      "modeled_path_obstructions": []
+    }
+  ]
+}
