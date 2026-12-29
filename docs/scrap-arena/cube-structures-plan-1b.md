@@ -170,7 +170,8 @@ names the command that measures it.
 | Jolt's `max_contact_constraints` and `max_body_pairs` are at their defaults | not yet measured with splits | 6: raised only if a run reports them | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: no Jolt error line; the peak of falling parts reported |
 | The split's flood fill and the support pass | not yet measured | 2, 3 | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: the `dig` phase's piece rebuild time, which now includes them; the M2 `--bench-collapse` in Tasks 3 and 4 |
 | Contacts found by geometry at build | not yet measured | 3 | Task 6, `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`: the load line, under 20 s (6.72 to 6.97 s before) |
-| The unexplained stalls of one run (1.34 s in the drive, 3.51 s in the collapse) | seen once, before the T-junction fix | 6: frames over 100 ms logged with their counters, five runs | Task 6's evidence |
+| The unexplained stalls of one run (1.34 s in the drive, 3.51 s in the collapse) | seen once, before the T-junction fix | 6: frames over `SLOW_FRAME_MS` logged with their counters, five runs | Task 6's evidence |
+| Single slow frames under the stalls: in the scale bench, drive max 56.2 and 73.3 ms and collapse max 25.8 and 28.2 ms over two runs, p95 under 9.6 ms throughout; in `--bench-collapse`, one 29.1 ms frame 0.03 s after the pillars break | pip's play test (issue #19, the note in PR #21); plan 1a's `--bench-collapse` had its slowest frame at the same moment (26.1 ms at 0.02 s, 29.5 ms at 0.03 s) | 6: the same log, from 25 ms, in the scale bench and in `--bench-collapse` | Task 6's evidence, each such frame named with its counters |
 | A heavily dug chunk: one `remove_cell` about 15 ms at about 1500 cells removed | measured in plan 1a's Task 4 | not in this plan: the ground is dug in play from part 3 on | part 3's plan; measured by `godot --headless --path . -s res://tests/test_ground_grid.gd` with a chunk dug that deep |
 | Seams between chunk bodies under a vehicle | untested | not in this plan: part 3 | part 3's plan |
 
@@ -1010,6 +1011,8 @@ is the gate of this plan.
 
 **Files:**
 - Modify: `game/scripts/bench/scale_bench.gd`
+- Modify: `game/scripts/dev_run_options.gd` (`--log-slow-frames` for
+  `--bench-collapse`)
 - Modify: `game/tests/test_scale_bench.gd`
 - Modify: `game/project.godot` (Jolt's limits, only if a run reports them)
 - Create: `workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-scale-*.png`
@@ -1029,10 +1032,14 @@ is the gate of this plan.
     and slowest time in µs;
   - the report adds, per phase, the peak count of falling parts and the
     slowest frame's index;
-  - `-- --log-slow-frames` logs every frame over 100 ms, with its index, its
-    time into the phase, `Performance.TIME_PROCESS`, `TIME_PHYSICS_PROCESS`,
-    the physics steps of that frame, the viewport's CPU and GPU render times
-    and the pipeline compilation counters (the evidence's own proposal);
+  - `-- --log-slow-frames` logs every frame over `SLOW_FRAME_MS = 25.0`, with
+    its index, its time into the phase, `Performance.TIME_PROCESS`,
+    `TIME_PHYSICS_PROCESS`, the physics steps of that frame, the viewport's
+    CPU and GPU render times and the pipeline compilation counters (the
+    evidence's own proposal, for frames over 100 ms). The threshold is 25 ms,
+    not 100, so the single slow frames of pip's play test (issue #19) are
+    caught too. The same option logs `--bench-collapse`'s frames the same
+    way;
   - a guard that `city_size` is at least `STREET + LOT`; the chunk count is
     asked of the ground, not recomputed; the test's `_box_of` uses the
     bench's.
@@ -1049,7 +1056,8 @@ is the gate of this plan.
   Before them, record what else runs on the machine, overlays included (the
   NVIDIA overlay was left out of plan 1a's record).
 - [ ] **Step 4: Run it five more times** with `-- --log-slow-frames`, for the
-  stalls.
+  stalls and the single slow frames, and `--bench-collapse` three times with
+  the same option, for its slow frame just after the pillars break.
 - [ ] **Step 5: Captures**, a fourth separate run with `-- --capture-dir=<captures>`:
   `cubes-stage-2-scale-<phase>.png` for each phase.
 - [ ] **Step 6: The gate.**
@@ -1066,7 +1074,10 @@ is the gate of this plan.
   the runs in full, the table against plan 1a's runs (p95 drive 10.143 to
   10.304 ms, collapse 10.434 to 10.942 ms, dig 7.813 to 8.125 ms; load 6.72
   to 6.97 s), the burst against the 38 ms of 20 single hides, the memory
-  after each phase, the slow frames' log, and the gate's outcome. Result line;
+  after each phase, the slow frames' log, and the gate's outcome. Name every
+  logged frame over 25 ms, beside pip's (drive 56.2 and 73.3 ms, collapse
+  25.8 and 28.2 ms, `--bench-collapse` 29.1 ms at 0.03 s), with what its
+  counters show. Result line;
   commit "Measure the Scrap Arena city with the cube rules running (cube structures 1b, task 6)".
 
 **Result:**
