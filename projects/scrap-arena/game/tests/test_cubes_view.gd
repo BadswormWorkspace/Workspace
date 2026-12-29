@@ -32,6 +32,7 @@ func _run() -> void:
 	_check_a_painted_type_draws_with_its_paint()
 	await _check_colliders_are_rebuilt_under_the_falling_body()
 	_check_hiding_every_cube()
+	_check_merge_problems_are_reported()
 
 	print("cubes view: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -58,19 +59,13 @@ func _check_a_new_view_draws_and_collides_every_cube() -> void:
 		"the colliders together are the piece's box, narrowed by the joint on x and z, centred (%s, wanted %s)" % [union.size, narrow])
 	_expect(view.colliders.size() == 1, "a solid wall is covered by one box (%d)" % view.colliders.size())
 
-	var materials := {}
-	for mesh: Mesh in WALL.cube_pieces().values():
-		for i in mesh.get_surface_count():
-			materials[mesh.surface_get_material(i)] = true
+	var materials := _materials_of(WALL)
 	var drawn := view.mesh.mesh as ArrayMesh
 	_expect(drawn.get_surface_count() == materials.size(),
 		"the mesh has a surface for each of the %d materials of the cubes (%d)" % [materials.size(), drawn.get_surface_count()])
 	_expect(range(drawn.get_surface_count()).all(func(i: int) -> bool: return materials.has(drawn.surface_get_material(i))),
 		"each surface draws with a material of the type's cubes, not a copy")
-	var triangles := 0
-	for mesh: Mesh in WALL.cube_pieces().values():
-		for i in mesh.get_surface_count():
-			triangles += (mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	var triangles := _triangle_count(WALL.cube_pieces().values())
 	_expect(_triangles_of(drawn).size() == triangles, "the mesh has the triangles of every cube (%d)" % triangles)
 	var cell := Vector3i(4, 4, 0)
 	var expected := Transform3D(Basis.IDENTITY, PieceType.cell_center(cell, WALL.size))
@@ -89,9 +84,7 @@ func _check_hiding_a_cube() -> void:
 	_expect(not _ray_along_z(body, centre).is_empty(), "a ray along z through the middle of the wall hits it")
 	var before := _triangles_inside(view.mesh.mesh as ArrayMesh, cell)
 	var drawn_before := _triangles_of(view.mesh.mesh as ArrayMesh).size()
-	var cube_triangles := 0
-	for i in WALL.cube_pieces()[cell].get_surface_count():
-		cube_triangles += (WALL.cube_pieces()[cell].surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	var cube_triangles := _triangle_count([WALL.cube_pieces()[cell]])
 
 	var collider_nodes := view.colliders.duplicate()
 	view.hide_cell(cell)
@@ -117,6 +110,17 @@ func _check_hiding_a_cube() -> void:
 			return _box_of(box).has_point(PieceType.cell_center(c, WALL.size))).size()
 		return inside == (1 if view.is_standing(c) else 0))
 	_expect(alone, "each standing cube's centre is in exactly one collider, the hidden one's in none")
+	var overlap := 0.0
+	for i in view.colliders.size():
+		for j in range(i + 1, view.colliders.size()):
+			overlap += _volume(_box_of(view.colliders[i]).intersection(_box_of(view.colliders[j])))
+	var covered := 0.0
+	for collider in view.colliders:
+		covered += _volume(_box_of(collider))
+	var standing := _standing_volume(view, WALL)
+	_expect(view.colliders.size() > 1 and overlap <= TOLERANCE and absf(covered - standing) <= TOLERANCE,
+		"after a hide, %d boxes that do not overlap cover the standing cubes, joint left out (%.4f m3, wanted %.4f)"
+			% [view.colliders.size(), covered, standing])
 	body.free()
 
 
@@ -159,12 +163,21 @@ func _check_a_painted_type_draws_with_its_paint() -> void:
 	_expect(plain.mesh.mesh != view.mesh.mesh and not range((plain.mesh.mesh as ArrayMesh).get_surface_count()).any(
 		func(i: int) -> bool: return (plain.mesh.mesh as ArrayMesh).surface_get_material(i) == paint),
 		"the unpainted container has a mesh of its own and does not draw with the paint")
-	var materials := {}
-	for mesh: Mesh in container.cube_pieces().values():
-		for i in mesh.get_surface_count():
-			materials[mesh.surface_get_material(i)] = true
+	var materials := _materials_of(container)
 	_expect(drawn.get_surface_count() == materials.size(),
 		"its mesh has a surface for each of the %d materials of its cubes (%d)" % [materials.size(), drawn.get_surface_count()])
+	var plain_drawn := plain.mesh.mesh as ArrayMesh
+	var main := DistrictLevel.CONTAINER.material if DistrictLevel.CONTAINER.material else Look.material(DistrictLevel.CONTAINER.surface)
+	var same_elsewhere := plain_drawn.get_surface_count() == drawn.get_surface_count()
+	for i in drawn.get_surface_count() if same_elsewhere else 0:
+		var plain_material := plain_drawn.surface_get_material(i)
+		if plain_material == main:
+			same_elsewhere = same_elsewhere and drawn.surface_get_material(i) == paint
+		else:
+			same_elsewhere = same_elsewhere and drawn.surface_get_material(i) == plain_material
+	_expect(not painted.is_empty() and plain_drawn.surface_get_material(painted[0]) == main and same_elsewhere,
+		"the paint takes the place of the main surface's material, %s, and every other surface is as on the unpainted container"
+			% DistrictLevel.CONTAINER.surface)
 	body.free()
 
 
@@ -198,6 +211,29 @@ func _check_hiding_every_cube() -> void:
 	_expect(view.standing_count() == 0 and view.colliders.is_empty() and (view.mesh.mesh as ArrayMesh).get_surface_count() == 0,
 		"a piece with no cube left draws and collides with nothing")
 	body.free()
+
+
+## The merge of cubes reports what it would get wrong: a custom array, which it
+## does not merge, and cubes that do not all have the same arrays.
+func _check_merge_problems_are_reported() -> void:
+	var source: Array = (WALL.cube_pieces()[Vector3i(4, 4, 0)] as Mesh).surface_get_arrays(0)
+	_expect(PieceView.Surface.source_problem(source) == "", "a cube of the kit has no array the merge would drop")
+	var custom: Array = source.duplicate()
+	custom[Mesh.ARRAY_CUSTOM0] = PackedByteArray()
+	custom[Mesh.ARRAY_CUSTOM0].resize((source[Mesh.ARRAY_VERTEX] as PackedVector3Array).size() * 4)
+	_expect(PieceView.Surface.source_problem(custom) != "", "a cube with a custom array is reported (%s)" % PieceView.Surface.source_problem(custom))
+
+	var surface := PieceView.Surface.new(null)
+	surface.add_cube(Vector3i.ZERO, Vector3.ZERO, source)
+	surface.add_cube(Vector3i.ONE, Vector3.ONE, source)
+	_expect(surface.length_problem() == "", "two cubes with the same arrays merge to arrays of one length")
+	var without_normals: Array = source.duplicate()
+	without_normals[Mesh.ARRAY_NORMAL] = null
+	var uneven := PieceView.Surface.new(null)
+	uneven.add_cube(Vector3i.ZERO, Vector3.ZERO, source)
+	uneven.add_cube(Vector3i.ONE, Vector3.ONE, without_normals)
+	_expect(source[Mesh.ARRAY_NORMAL] != null and uneven.length_problem() != "",
+		"a cube missing an array the one before had is reported (%s)" % uneven.length_problem())
 
 
 ## A static body in the tree on the world's layer, at the origin.
@@ -253,6 +289,41 @@ func _triangles_inside(mesh: ArrayMesh, cell: Vector3i) -> int:
 		if area > MIN_AREA and box.has_point((triangle[0] + triangle[1] + triangle[2]) / 3.0):
 			count += 1
 	return count
+
+
+## The materials of a type's cubes, as keys.
+func _materials_of(type: PieceType) -> Dictionary:
+	var materials := {}
+	for mesh: Mesh in type.cube_pieces().values():
+		for i in mesh.get_surface_count():
+			materials[mesh.surface_get_material(i)] = true
+	return materials
+
+
+## How many triangles meshes have, over all their surfaces.
+func _triangle_count(meshes: Array) -> int:
+	var triangles := 0
+	for mesh: Mesh in meshes:
+		for i in mesh.get_surface_count():
+			triangles += (mesh.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	return triangles
+
+
+## The volume of the standing cubes of a view, each cut to the piece's box
+## narrowed by the joint on x and z, as the colliders are.
+func _standing_volume(view: PieceView, type: PieceType) -> float:
+	var narrow := type.size - Vector3(BuildingPiece.JOINT, 0.0, BuildingPiece.JOINT)
+	var piece_box := AABB(-narrow / 2.0, narrow)
+	var volume := 0.0
+	for cell in type.cube_cells():
+		if view.is_standing(cell):
+			var centre := PieceType.cell_center(cell, type.size)
+			volume += _volume(AABB(centre - Vector3.ONE * PieceType.CELL / 2.0, Vector3.ONE * PieceType.CELL).intersection(piece_box))
+	return volume
+
+
+static func _volume(box: AABB) -> float:
+	return box.size.x * box.size.y * box.size.z
 
 
 static func _largest(v: Vector3) -> float:
