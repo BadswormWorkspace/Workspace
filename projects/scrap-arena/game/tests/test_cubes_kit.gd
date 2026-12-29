@@ -25,6 +25,8 @@ func _run() -> void:
 	for type in types:
 		_check_type(type)
 	_check_the_storage_tank_is_hollow()
+	_check_the_water_tower_tank_is_hollow()
+	_check_the_water_tower_roof_is_hollow()
 	_check_the_window_wall_has_glass_cubes()
 
 	print("cubes kit: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
@@ -98,6 +100,42 @@ func _check_the_storage_tank_is_hollow() -> void:
 	var middle := Vector3i((type.size / PieceType.CELL / 2.0).round())
 	_expect(not type.cube_cells().is_empty() and middle not in type.cube_cells(),
 		"storage_tank: the cell at the middle of its grid, %s, is not a cube (it is hollow)" % middle)
+
+
+## The water tower's tank is a steel plate round an empty drum, closed by a
+## funnel below and a lid above, so the cells of its middle column between
+## the two (the funnel's top is 1.1 m and its lid 4.9 m up its box) are no
+## cubes, and its wall, 3 m out from the axis, is.
+func _check_the_water_tower_tank_is_hollow() -> void:
+	var type := load("%s/water_tower_tank.tres" % STRUCTURES) as PieceType
+	var cells := type.cube_cells()
+	var middle := Vector3i((type.size / PieceType.CELL / 2.0).round())
+	var drum: Array[Vector3i] = []
+	for height in range(3, 9):
+		drum.append(Vector3i(middle.x, height, middle.z))
+	var filled := drum.filter(func(cell: Vector3i) -> bool: return cell in cells)
+	var wall := Vector3i(middle.x + 6, middle.y, middle.z)
+	_expect(wall in cells and filled.is_empty(),
+		"water_tower_tank: its wall cell %s is a cube, the cells of its middle column %s to %s are not (filled: %s)" % [
+			wall, drum.front(), drum.back(), filled])
+
+
+## The water tower's roof is a steel plate cone round an empty inside, closed
+## by a disc at its base, so the four cells round its axis just above that
+## disc are no cubes, and the cone's plate, 2 m out from the axis, is.
+func _check_the_water_tower_roof_is_hollow() -> void:
+	var type := load("%s/water_tower_roof.tres" % STRUCTURES) as PieceType
+	var cells := type.cube_cells()
+	var middle := Vector3i((type.size / PieceType.CELL / 2.0).round())
+	var axis: Array[Vector3i] = []
+	for dx in [-1, 0]:
+		for dz in [-1, 0]:
+			axis.append(Vector3i(middle.x + dx, 1, middle.z + dz))
+	var filled := axis.filter(func(cell: Vector3i) -> bool: return cell in cells)
+	var plate := Vector3i(middle.x + 3, 1, middle.z)
+	_expect(plate in cells and filled.is_empty(),
+		"water_tower_roof: its plate cell %s is a cube, the cells round its axis %s are not (filled: %s)" % [
+			plate, axis, filled])
 
 
 func _check_the_window_wall_has_glass_cubes() -> void:

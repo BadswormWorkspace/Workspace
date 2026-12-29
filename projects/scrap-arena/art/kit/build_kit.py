@@ -26,7 +26,10 @@ the kit out in a grid. Then, for each piece:
     piece near it (an exact boolean), the cut faces taking a dark material
     named cut. A cell is a cube when the piece fills at least MIN_CUBE_VOLUME
     of it; smaller scraps, and what reaches past the box, join the nearest
-    cube. The cubes are exported to game/data/models/kit/<piece>_cubes.glb as
+    cube. The piece is cut triangulated as its export is, and every corner of
+    a face of the model keeps the whole model's shading normal at its point,
+    interpolated in the triangle it lies in, so the cubes shade as the whole
+    piece does across the cells' cuts; the cut faces are flat. The cubes are exported to game/data/models/kit/<piece>_cubes.glb as
     meshes cell_i_j_k, each centred on its cell and placed there. Cell
     (i, j, k) spans -size / 2 + (i, j, k) * 0.5 to
     -size / 2 + (i + 1, j + 1, k + 1) * 0.5 in Godot's axes, so its indices
@@ -46,8 +49,9 @@ game draws them with (concrete, brick, steel, glass, and cut for the cubes'
 cut faces); the first material of each piece is its main surface, which the
 game paints in a district colour where it asks to. A model may reach past its
 box where the box is only what robots and shots meet: the light pole's arm and
-head, the stairs' handrails. The storage tank's shell is a plate round an
-empty inside, so its cubes are its walls, not a solid drum.
+head, the stairs' handrails. The storage tank's shell, the water tower's tank
+and its roof cone are plates round an empty inside, so their cubes are their
+walls, not solid drums.
 
 Coordinates in this file are Godot's: x right, y up, -z forward, in metres.
 """
@@ -60,7 +64,7 @@ from pathlib import Path
 
 import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, geometry
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shared"))
@@ -92,6 +96,19 @@ CUT_GROW = 1e-4
 # so that none runs along the kit's edges.
 INSIDE_RAYS = (Vector((0.31, 0.83, 0.46)).normalized(), Vector((-0.67, 0.22, 0.71)).normalized(),
                Vector((0.54, -0.61, -0.58)).normalized())
+# A cube's corner is looked up in the whole model this far into its face
+# from the corner, in metres, so the face it lies in is found and not a
+# neighbour across an edge.
+NORMAL_NUDGE = 1e-3
+# How far from a cube's corner, so nudged, the whole model's face it lies in
+# may be, in metres.
+NORMAL_REACH = 2e-3
+# A face of the whole model is the one a cube's face lies in only when their
+# normals are this close (the cosine of the angle between them): closer than
+# two sides of the tanks' 32-sided shells.
+COPLANAR = 0.995
+# The thickness of the steel plate of a piece that is hollow, in metres.
+PLATE = 0.03
 # The colours the materials preview with in Blender, as the game's surfaces;
 # cut is the cubes' cut faces.
 SURFACES = {
@@ -129,6 +146,53 @@ def bm_ring(bm, y0, y1, inner, outer, segments=32):
             faces.append(bm.faces.new([a[i], a[j], c[j], c[i]]))
     bmesh.ops.recalc_face_normals(bm, faces=faces)
     return bm
+
+
+def bm_lathe(bm, profile, segments=32):
+    """A closed shell turned round the y axis from a profile of (radius, y)
+    corners in order, the last joined to the first. A corner on the axis (radius
+    0) has no points of its own: the flat cap between it and the next corner is
+    one face. Sloping and upright sides are smooth, level rims and caps flat, as
+    a cylinder's are."""
+    rings = []
+    for radius, y in profile:
+        if radius > 0.0:
+            rings.append([bm.verts.new(b(radius * math.cos(t), y, radius * math.sin(t)))
+                          for t in (2 * math.pi * k / segments for k in range(segments))])
+        else:
+            rings.append(None)
+    faces = []
+    for i, (_, y0) in enumerate(profile):
+        j = (i + 1) % len(profile)
+        y1 = profile[j][1]
+        if rings[i] is None and rings[j] is None:
+            continue
+        if rings[i] is None or rings[j] is None:
+            if y0 != y1:
+                raise ValueError("a cap on the axis must be level")
+            faces.append(bm.faces.new(rings[j] if rings[i] is None else rings[i]))
+            faces[-1].smooth = False
+            continue
+        for k in range(segments):
+            n = (k + 1) % segments
+            faces.append(bm.faces.new([rings[i][k], rings[j][k], rings[j][n], rings[i][n]]))
+            faces[-1].smooth = y0 != y1
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    return bm
+
+
+def bm_cone_plate(bm, y0, y1, radius0, radius1, thickness, segments=32):
+    """A cone, or its frustum, of plate between two heights: its outside is the
+    solid cone's, from radius0 at y0 to radius1 at y1, its plate `thickness`
+    thick across the slope, with level cuts at both heights. It is closed at y0
+    by a floor of the same thickness and open at y1."""
+    # Across the slope a plate is thinner than it is wide at a level cut: the
+    # inner surface lies this much nearer the axis at a given height.
+    inset = thickness * math.hypot(radius1 - radius0, y1 - y0) / (y1 - y0)
+    floor = y0 + thickness
+    inner = radius0 - inset + (radius1 - radius0) * thickness / (y1 - y0)
+    return bm_lathe(bm, [(0.0, y0), (radius0, y0), (radius1, y1), (radius1 - inset, y1), (inner, floor),
+                         (0.0, floor)], segments)
 
 
 def h_column(bm, x, z, y0, y1, width, flanges_across="x"):
@@ -707,9 +771,14 @@ def build_water_tower_tank(s, piece, size):
     box((-0.2, -hy + 0.05, -hz + 0.5), (0.2, girder_top, hz - 0.5), bm)
     s.part(piece, "girder", bm, "steel", bevel=0.01)
     bottom = girder_top + 0.7
-    bm = bm_cylinder((0.0, (girder_top + bottom) / 2, 0.0), "y", 0.6, bottom - girder_top, segments=32, radius_end=radius)
     shell_top = hy - 0.1
-    bm_cylinder((0.0, (bottom + shell_top) / 2, 0.0), "y", radius, shell_top - bottom, segments=32, bm=bm)
+    # The tank is a plate round an empty drum, as the storage tank's shell is,
+    # so its cubes are its walls: a funnel closed at its foot and a wall closed
+    # by a lid. Their 32 sides and radii are the solid funnel's and drum's, so
+    # the tank looks the same from outside.
+    bm = bm_cone_plate(bmesh.new(), girder_top, bottom, 0.6, radius, PLATE)
+    bm_lathe(bm, [(radius - PLATE, bottom), (radius, bottom), (radius, shell_top), (0.0, shell_top),
+                  (0.0, shell_top - PLATE), (radius - PLATE, shell_top - PLATE)])
     s.part(piece, "shell", bm, "steel")
     bm = bmesh.new()
     for y in (bottom + 1.2, bottom + 2.4):
@@ -745,8 +814,10 @@ def build_water_tower_roof(s, piece, size):
     hx, hy, hz = half(size)
     radius = 3.35
     apex = hy - 0.4
-    bm = bm_cylinder((0.0, (-hy + apex) / 2, 0.0), "y", radius, apex + hy, segments=32, radius_end=0.35)
-    s.part(piece, "cone", bm, "steel")
+    # The cone is a plate round an empty inside, closed at its base by a disc,
+    # with the solid cone's 32 sides, radii and height; the trim's collar
+    # covers its open top.
+    s.part(piece, "cone", bm_cone_plate(bmesh.new(), -hy, apex, radius, 0.35, PLATE), "steel")
     bm = bmesh.new()
     bm_ring(bm, -hy, -hy + 0.1, radius - 0.2, radius + 0.08)
     for k in range(12):
@@ -1123,6 +1194,22 @@ def islands_of(mesh):
     return islands
 
 
+def triangulated(mesh):
+    """A copy of a mesh whose faces are its loop triangles, the triangles the
+    glTF export draws it with, each keeping its face's material and shading.
+    A cube cut from it has no face that crosses one of the whole model's
+    triangles, so the normals its corners take from the whole model
+    (shade_as_whole) interpolate inside each of its faces as the whole
+    model's do."""
+    mesh.calc_loop_triangles()
+    result = bpy.data.meshes.new(f"{mesh.name}.triangulated")
+    result.from_pydata([v.co.copy() for v in mesh.vertices], [],
+                       [tuple(tri.vertices) for tri in mesh.loop_triangles])
+    result.polygons.foreach_set("material_index", [tri.material_index for tri in mesh.loop_triangles])
+    result.polygons.foreach_set("use_smooth", [tri.use_smooth for tri in mesh.loop_triangles])
+    return result
+
+
 def cut_cell(cutter, islands, slots, size, cell):
     """The piece's geometry in a cell, as a bmesh in piece space whose cut
     faces take the last of the slots, cut from the islands whose faces cross
@@ -1165,14 +1252,17 @@ def cut_cell(cutter, islands, slots, size, cell):
 
 def cubes_of(piece_id, mesh, slots, cutter):
     """The piece cut into cubes: maps each cube's cell (i, j, k), in Godot's
-    axes, to a bmesh in piece space, the piece's mesh intersected with the
-    cell. The slots end with the cut material, which the cut faces take. A
-    cell of the piece's box is a cube when the piece fills MIN_CUBE_VOLUME of
-    it; smaller scraps, and the geometry in cells outside the box, join the
-    nearest cube, by the distance between cell centres."""
+    axes, to a bmesh in piece space, the piece's mesh, triangulated as its
+    export is (triangulated), intersected with the cell. The slots end with
+    the cut material, which the cut faces take. A cell of the piece's box is a
+    cube when the piece fills MIN_CUBE_VOLUME of it; smaller scraps, and the
+    geometry in cells outside the box, join the nearest cube, by the distance
+    between cell centres."""
     size = PIECES[piece_id].size
     grid = [round(size[n] / CELL) for n in range(3)]
-    islands = islands_of(mesh)
+    triangles_only = triangulated(mesh)
+    islands = islands_of(triangles_only)
+    bpy.data.meshes.remove(triangles_only)
     cubes, scraps = {}, {}
     for cell in cells_touching(size, *bounds_of(mesh)):
         bm = cut_cell(cutter, islands, slots, size, cell)
@@ -1242,11 +1332,71 @@ def export_piece(piece_id, mesh, fragments, slots, collection):
     return extents
 
 
-def export_cubes(piece_id, cubes, slots, collection):
+class SurfaceNormals:
+    """The shading normals of a piece's whole mesh, for its cubes. A cube's
+    corner on a cell's cut lies inside a face of the model, where the whole
+    model interpolates its normal between the face's corners; the cube
+    itself, with a flat cut face beside it, would smooth it only over its own
+    faces, and give a side of a round shell its flat normal."""
+
+    def __init__(self, mesh):
+        normals = [n.vector.copy() for n in mesh.corner_normals]
+        points = [v.co.copy() for v in mesh.vertices]
+        mesh.calc_loop_triangles()
+        self.triangles = [([points[i] for i in tri.vertices], [normals[i] for i in tri.loops], tri.normal.copy())
+                          for tri in mesh.loop_triangles]
+        self.tree = BVHTree.FromPolygons(points, [tri.vertices for tri in mesh.loop_triangles], all_triangles=True)
+
+    def at(self, point, face_normal):
+        """The whole mesh's normal at a point of a face with that normal, in
+        the nearest of its faces that lies in the same plane within
+        NORMAL_REACH; None where there is none."""
+        best = None
+        for location, _normal, index, distance in self.tree.find_nearest_range(point, NORMAL_REACH):
+            if self.triangles[index][2].dot(face_normal) >= COPLANAR and (best is None or distance < best[2]):
+                best = (location, index, distance)
+        if best is None:
+            return None
+        corners, normals, _plane = self.triangles[best[1]]
+        weights = geometry.barycentric_transform(best[0], *corners, Vector((1, 0, 0)), Vector((0, 1, 0)),
+                                                 Vector((0, 0, 1)))
+        return (normals[0] * weights[0] + normals[1] * weights[1] + normals[2] * weights[2]).normalized()
+
+
+def shade_as_whole(mesh, offset, surface, cut_slot):
+    """Gives each corner of a cube's mesh, placed at offset in the piece, the
+    whole piece's normal at its point, and each corner of a cut face the
+    face's own; returns how many corners of the model's faces found no face
+    of the whole mesh, and keep the cube's own normal."""
+    normals = [n.vector.copy() for n in mesh.corner_normals]
+    missed = 0
+    for face in mesh.polygons:
+        if face.material_index == cut_slot:
+            for corner in face.loop_indices:
+                normals[corner] = face.normal.copy()
+            continue
+        centre = face.center
+        for corner in face.loop_indices:
+            point = mesh.vertices[mesh.loops[corner].vertex_index].co
+            toward = centre - point
+            nudged = point + toward * min(1.0, NORMAL_NUDGE / max(toward.length, 1e-9))
+            normal = surface.at(nudged + offset, face.normal)
+            if normal is None:
+                missed += 1
+            else:
+                normals[corner] = normal
+    mesh.shade_smooth()
+    mesh.normals_split_custom_set(normals)
+    return missed
+
+
+def export_cubes(piece_id, cubes, slots, collection, surface):
     """Exports the piece's cubes, each as a mesh cell_i_j_k centred on its
-    cell and placed there; returns their triangles."""
+    cell and placed there, shaded as the whole piece (shade_as_whole);
+    returns their triangles and the corners that kept their own normal."""
     size = PIECES[piece_id].size
     objects = []
+    missed = 0
     for cell in sorted(cubes):
         bm = cubes[cell]
         centre = b(*cell_centre(size, cell))
@@ -1260,6 +1410,7 @@ def export_cubes(piece_id, cubes, slots, collection):
             print(f"{piece_id}: {name} had invalid geometry, removed")
         for material in slots:
             mesh.materials.append(material)
+        missed += shade_as_whole(mesh, centre, surface, len(slots) - 1)
         obj = bpy.data.objects.new(name, mesh)
         obj.location = centre
         collection.objects.link(obj)
@@ -1271,7 +1422,7 @@ def export_cubes(piece_id, cubes, slots, collection):
         mesh = obj.data
         bpy.data.objects.remove(obj)
         bpy.data.meshes.remove(mesh)
-    return count
+    return count, missed
 
 
 # --- Preview ---------------------------------------------------------------------------
@@ -1377,13 +1528,15 @@ def main():
 
         started = time.perf_counter()
         cube_slots = slots + [materials["cut"]]
+        surface = SurfaceNormals(source)
         cubes = cubes_of(piece_id, source, cube_slots, cutter)
         cutter.set_piece(placeholder, [])
         bpy.data.meshes.remove(source)
-        cube_triangles = export_cubes(piece_id, cubes, cube_slots, exports)
+        cube_triangles, missed = export_cubes(piece_id, cubes, cube_slots, exports, surface)
         seconds = time.perf_counter() - started
         cube_seconds += seconds
-        print(f"{piece_id}: {len(cubes)} cubes ({cube_triangles} triangles), cut in {seconds:.1f} s")
+        print(f"{piece_id}: {len(cubes)} cubes ({cube_triangles} triangles), cut in {seconds:.1f} s; "
+              f"{missed} corners kept their own normal")
     print(f"kit: cut into cubes in {cube_seconds:.1f} s")
 
 

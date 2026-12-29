@@ -2,10 +2,12 @@ class_name BuildingPiece
 extends StaticBody3D
 
 ## One standing piece of a building: a box of some kind (pillar, floor, wall)
-## with its own health, drawn as its type's model where it has one. Shots wear
-## it down and darken it, or crack it where it is drawn with its type's
-## surface material; at zero it breaks into its type's fragments, or into
-## rubble without them, and its building works out what no longer stands.
+## with its own health, drawn and collided as its type's 0.5 m cubes where it
+## has a cube model (see PieceView), else drawn as its type's model where it
+## has one. Shots wear it down and darken it, or crack it where it is drawn
+## with its type's surface material; at zero it breaks into its type's
+## fragments, or into rubble without them, and its building works out what no
+## longer stands.
 
 ## Colour a piece fades towards as it loses health.
 const WORN := Color(0.16, 0.14, 0.12)
@@ -38,8 +40,11 @@ var building: Building
 ## is pinned to `rest_frame * local`.
 var rest_frame := Transform3D.IDENTITY
 
-## Its mesh: its type's model, or its box.
+## Its mesh: its cubes' mesh, its type's model, or its box.
 var view: MeshInstance3D
+## Its cubes, which draw and collide it, where its type has a cube model;
+## null otherwise.
+var cubes: PieceView
 
 ## Its own graybox material, darkened as it loses health; null when it is
 ## drawn with its type's shared surface material.
@@ -47,7 +52,8 @@ var _material: StandardMaterial3D
 
 
 ## Sets the piece up as a piece of a type, piece_size being the size of its
-## model, turned by yaw quarters about y.
+## model, turned by yaw quarters about y. A piece drawn from cubes has its
+## type's size, as its cubes do.
 func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 	type = piece_type
 	yaw_quarters = posmod(yaw, 4)
@@ -57,6 +63,10 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 	health = max_health
 	collision_layer = Layers.WORLD
 	collision_mask = 0
+	if not type.cube_pieces().is_empty():
+		cubes = PieceView.new(type, self)
+		view = cubes.mesh
+		return
 	var narrow := piece_size - Vector3(JOINT, 0.0, JOINT)
 	if type.model_mesh():
 		view = MeshInstance3D.new()

@@ -6,6 +6,16 @@ committed on `concept/scrap-arena`, and to pass to staff.
 
 ## Where things stand
 
+Update after the plan's run: **Tasks 1 to 6 and task 3a are done** on branch
+`8-cube-structures-1a` (issue #8), each reviewed, with a whole-branch review
+and its fixes after them, and **the gate passed**: every phase's p95 under
+16.7 ms and the load under 20 s in all three runs of the scale bench. The
+evidence is `projects/scrap-arena/evidence/cubes-stage-1.md`, section "Scale
+bench", and the plan's Result line. The push and pull request question below
+(Task 6) was settled by issue #8: the branch goes to a pull request to
+`concept/scrap-arena`. What follows this paragraph is the note as handed
+over after Task 1, kept as history.
+
 - **Done and reviewed: Task 1, the kit cut into cubes.** Every kit piece's
   model is cut into 0.5 m cubes. Each piece type of `data/structures/` with a
   model now carries its `cube_model`, and `PieceType` can read the cubes.
@@ -21,9 +31,9 @@ committed on `concept/scrap-arena`, and to pass to staff.
 |---|---|
 | Spec | `docs/scrap-arena/destructible-world-design.md`, part 1, approved by the owner on 2026-12-28 |
 | Plan | `docs/scrap-arena/cube-structures-plan-1a.md`, subagent-driven, chosen by the owner |
-| Implemented | Task 1 (commit "Cut the Scrap Arena kit into cubes (cube structures 1a, task 1)") |
-| Agent verification | `tests/test_cubes_kit.gd` passes; the full suite passed on Task 1's commit; task review approved, with minor findings only (below) |
-| Owner acceptance | none yet for any cube work |
+| Implemented | Tasks 1 to 6 and task 3a, on branch `8-cube-structures-1a` (issue #8); after Task 1 this row read Task 1 only |
+| Agent verification | each task's tests and the full suite; each task reviewed, then the whole branch, its findings fixed; the gate passed (evidence, "Scale bench") |
+| Owner acceptance | none yet for any cube work: the pull request to `concept/scrap-arena` waits for the owner to see the numbers and the captures |
 
 ## Where it is
 
@@ -91,7 +101,8 @@ the task named.
 - **Task 6, push and pull request.** Push nothing and open no pull request
   without asking the owner, because they said "per il momento niente push,
   solo locale". Ask whether to push and open a PR or merge locally into
-  `concept/scrap-arena`.
+  `concept/scrap-arena`. *Settled since by issue #8: a pull request to
+  `concept/scrap-arena`.*
   **Superseded on 2026-12-28:** the owner lifted this rule; push the branch and
   open a pull request against `concept/scrap-arena`, see "Publishing" in
   `projects/scrap-arena/direction.md`.
