@@ -86,6 +86,8 @@ from attachments import CELL, SurfaceCaster  # noqa: E402
 from modelling import Builder, b, bm_box, bm_cylinder, bm_oriented_box, godot, make_material  # noqa: E402
 
 FORWARD = (0, 0, -1)
+BACKWARD = (0, 0, 1)
+SIDES = (-1, 1)
 # Proxy samples per cell along each axis.
 SAMPLES = 4
 # The cutting box is this much larger (or smaller) than its cell, so that no
@@ -718,12 +720,14 @@ class BaseBuild:
         self.keep_clear.append({"module": module, "id": id, "shape": "cylinder", "center": Vector(center),
                                 "axis": Vector(axis).normalized(), "radius": radius, "half_length": half_length})
 
-    def pivot(self, module, p, axis, min_deg, max_deg):
-        """Records the joint a module type turns about, and its range."""
+    def pivot(self, module, p, axis, min_deg, max_deg, parent=None):
+        """Records the joint a module type turns about, and its range. The
+        parent is the module type it hangs from, which turns it along (a
+        shin's is its thigh, a thigh's the torso); the layout keeps it."""
         if module in self.pivots:
             raise ValueError(f"{module} has a pivot already")
         self.pivots[module] = {"p": Vector(p), "axis": Vector(axis).normalized(), "min_deg": min_deg,
-                               "max_deg": max_deg}
+                               "max_deg": max_deg, "parent": parent}
 
     def place(self, type_id, cell, facing, mount=None):
         """Adds a module to the design, as in art/vehicle/vehicle_layout.json:
@@ -913,6 +917,9 @@ class BaseBuild:
                     | set(body_types) | modules | set(self._occupancy_count))
         if declared - known:
             raise ValueError(f"types missing from the build order: {sorted(declared - known)}")
+        parents = {pivot["parent"] for pivot in self.pivots.values() if pivot["parent"] is not None}
+        if parents - known:
+            raise ValueError(f"pivot parents missing from the build order: {sorted(parents - known)}")
         placed = {entry["type"] for entry in self.design} - {"core"}
         if placed - known:
             raise ValueError(f"types placed in the design but missing from the build order: {sorted(placed - known)}")
@@ -947,6 +954,8 @@ class BaseBuild:
             pivot = self.pivots[type_id]
             entry["pivot"] = {"p": vec(pivot["p"] - shift), "axis": vec(pivot["axis"]),
                               "min_deg": num(pivot["min_deg"]), "max_deg": num(pivot["max_deg"])}
+            if pivot["parent"] is not None:
+                entry["pivot"]["parent"] = pivot["parent"]
         entry["occupancy"] = occupancy
         return entry
 

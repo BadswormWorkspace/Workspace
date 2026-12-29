@@ -26,7 +26,7 @@ gets a wasteland colour here; the game's own shader draws the slots in play.
 A .blend without the pipeline's build data (the vehicle's, the tank's) renders
 too, as it was modelled, without copies or overlay.
 
-  render_preview(design, folder, prefix, copied_type, copied_cell, target, eyes) -> [paths]
+  render_preview(design, folder, prefix, copied, target, eyes) -> [paths]
 
 is the base scripts' quick look while modelling (their --preview option): it
 renders the uncut model a base script holds in the scene before
@@ -487,14 +487,14 @@ def render_views(blend, out_dir, prefix, overlay=False, pose=None, views=VIEWS):
     return paths
 
 
-def render_preview(design, folder, prefix, copied_type, copied_cell, target, eyes):
+def render_preview(design, folder, prefix, copied, target, eyes):
     """Renders the uncut model a base script holds in the scene, before
     BaseBuild.finish, with Eevee under a plain sky and sun on a grey floor, for
     review while modelling: <folder>/<prefix>-<name>.png for each (name, eye)
-    in eyes, looking from eye at target (Godot points). The copied type (a
-    wheeled base's wheel) is modelled once, at copied_cell facing -z; its other
-    placements in design are drawn as copies. With copied_type None nothing is
-    copied: every type is drawn where it is modelled. The folder is made
+    in eyes, looking from eye at target (Godot points). Each copied type, given
+    as (type, cell) pairs (a wheeled base's wheels), is modelled once, at its
+    cell facing -z; its other placements in design are drawn as copies. With
+    none copied every type is drawn where it is modelled. The folder is made
     absolute first: Blender reads a relative output path its own way. Returns
     the paths of the PNGs."""
     folder = Path(folder).resolve()
@@ -516,13 +516,13 @@ def render_preview(design, folder, prefix, copied_type, copied_cell, target, eye
     floor_bm.free()
     floor.data.materials.append(make_material("floor", (0.36, 0.37, 0.38), 0.0, 0.8))
     scene.collection.objects.link(floor)
-    copied_cell = None if copied_type is None else tuple(copied_cell)
+    modelled = {type_id: tuple(cell) for type_id, cell in copied}
     for placement in design:
-        if placement["type"] != copied_type or (tuple(placement["cell"]) == copied_cell
-                                                and tuple(placement["facing"]) == FORWARD):
+        cell = modelled.get(placement["type"])
+        if cell is None or (tuple(placement["cell"]) == cell and tuple(placement["facing"]) == FORWARD):
             continue
-        matrix = copy_matrix(copied_cell, placement)
-        for obj in list(bpy.data.collections[copied_type].objects):
+        matrix = copy_matrix(cell, placement)
+        for obj in list(bpy.data.collections[placement["type"]].objects):
             copy = obj.copy()
             copy.matrix_world = matrix @ obj.matrix_world
             scene.collection.objects.link(copy)

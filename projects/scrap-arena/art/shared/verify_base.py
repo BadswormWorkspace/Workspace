@@ -33,6 +33,8 @@ one PASS or FAIL line per check, then `verify <name>: PASS` and exits 0, or
     rests on another module, which may come off without it;
   - no port or anchor lies inside a keep-clear volume: neither its p nor the
     point it seats a piece at, p moved out by its offset along its faces;
+  - a pivot's parent, when it has one, is another type of the layout and the
+    parents never lead back to the type;
   - occupancy present: every type has at least one occupancy shape, each of 4
     to OCCUPANCY_POINTS points that are not flat (a flat shape has no volume,
     and hull_planes would read it as an infinite slab);
@@ -585,6 +587,32 @@ def check_design(types, design):
     return [(True, f"design: all {len(design)} placements name a type of the layout or the core")]
 
 
+def check_pivots(types):
+    """A pivot's parent, when it names one, is another type of the layout, and
+    following the parents from a pivot never comes back to it."""
+    results = []
+    for type_id, entry in types.items():
+        pivot = entry.get("pivot")
+        if pivot is None or pivot.get("parent") is None:
+            continue
+        parent, chain = pivot["parent"], [type_id]
+        problems = []
+        while parent is not None and not problems:
+            if parent == type_id:
+                problems.append("it is its own parent" if len(chain) == 1 else
+                                f"its parents come back to it: {' -> '.join(chain + [parent])}")
+            elif parent not in types:
+                problems.append(f"parent {parent} is no type of the layout")
+            else:
+                chain.append(parent)
+                parent = (types[parent].get("pivot") or {}).get("parent")
+        if problems:
+            results.append((False, f"pivots: {type_id}: " + "; ".join(problems)))
+        else:
+            results.append((True, f"pivots: {type_id}: hangs from {' -> '.join(chain[1:])}"))
+    return results
+
+
 def check_triangles(types, design, glbs):
     total = sum(sum(sum(found) for found in glbs.get(p["type"], {}).values()) for p in design if p["type"] in types)
     return [(total <= TRIANGLE_BUDGET, f"triangles: the base is drawn with {total} triangles "
@@ -607,6 +635,7 @@ def run_checks(layout_path, blend_path):
             glbs[type_id] = read_glb(path)
     results += check_pieces(types, glbs)
     results += check_design(types, design)
+    results += check_pivots(types)
     results += check_cubes(types, design, build["core_cells"])
     results += check_core(design, build["core_cells"])
     results += check_dropped(types, design, build["core_cells"], glbs)

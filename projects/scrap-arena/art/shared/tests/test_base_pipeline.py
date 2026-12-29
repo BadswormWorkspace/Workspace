@@ -158,7 +158,7 @@ def build_fixture(scratch):
     build.proxy("lump", bm_box(*LUMP_PROXY))
     build.occupancy("lump", bm_points(sorted(box_corners(*LUMP_SHAPE)) + LUMP_NON_CORNERS))
     build.keep_clear_box("lump", "swing", (0.75, 1.75, 0.75), (0.3, 0.2, 0.3))
-    build.pivot("lump", (0.75, 1.0, 0.75), (1, 0, 0), -30.0, 30.0)
+    build.pivot("lump", (0.75, 1.0, 0.75), (1, 0, 0), -30.0, 30.0, parent="box")
     # peg: a block left of box with a plate in front of box's left face.
     build.part("peg", "block", bm_box((-0.95, 0.05, 0.05), (-0.55, 0.45, 0.45)), "track")
     build.part("peg", "plate", bm_box((-0.20, 0.10, 0.10), (-0.12, 0.40, 0.40)), "panel")
@@ -378,7 +378,7 @@ def keys_ok(layout):
             if set(volume) != shape:
                 return False
     pivot = layout["types"]["lump"]["pivot"]
-    if set(pivot) != {"p", "axis", "min_deg", "max_deg"}:
+    if set(pivot) != {"p", "axis", "min_deg", "max_deg", "parent"}:
         return False
     if any(not {"type", "cell", "facing"} <= set(e) for e in layout["design"]):
         return False
@@ -693,6 +693,41 @@ def check_relative_render(checks, scratch):
                  made.exists() and all(Path(p).is_absolute() for p in paths), f"{made.exists()} {paths}")
 
 
+def check_shared_helpers(checks):
+    """The helpers the base scripts share: the wheel's mirrored cell and
+    occupancy prism, and the occupancy tools of R03's script."""
+    from base_pipeline import BACKWARD, SIDES, bm_round, within_hull
+    from mathutils import Vector
+    from occupancy_tools import dop, prism_points, seam_points
+    from wheel_linkage import SEAM_X, mirrored_cell, wheel_occupancy
+
+    checks.check("a left wheel's cell mirrored across x = 0: R03's front (two cells deep), R07's front (three)",
+                 mirrored_cell((-2, 0, -4), 2) == (1, 0, -3) and mirrored_cell((-2, 0, -6), 3) == (1, 0, -4),
+                 f"{mirrored_cell((-2, 0, -4), 2)} {mirrored_cell((-2, 0, -6), 3)}")
+    checks.check("the shared constants: backward is +z and the sides are -1 and 1",
+                 BACKWARD == (0, 0, 1) and SIDES == (-1, 1) and SEAM_X == 0.5)
+    outer = -1.125
+    old = bm_round(((outer - 0.5) / 2, 0.5, -1.5), "x", 0.45, abs(outer + 0.5))
+    new = wheel_occupancy(outer, 0.5, -1.5, 0.45)
+    same = sorted(tuple(v.co) for v in old.verts) == sorted(tuple(v.co) for v in new.verts)
+    old.free()
+    new.free()
+    checks.check("wheel_occupancy is the round prism from the outer wall to the seam that both wheeled bases drew",
+                 same)
+    points = [Vector(p) for p in ((0.0, 0.0, 0.0), (1.0, 0.2, 0.1), (0.5, 0.9, 0.3), (0.2, 0.4, 0.8),
+                                  (0.7, 0.5, 1.0))]
+    corners = prism_points(points, "x")
+    checks.check("a prism along x holds every point it was made from, as does one along z",
+                 all(within_hull(corners, p) for p in points)
+                 and all(within_hull(prism_points(points, "z"), p) for p in points))
+    polygon = dop([(0.0, 0.0), (1.0, 0.0), (0.5, 0.8)], k=16, pad=0.003)
+    checks.check("a DOP holds every point it bounds", len(polygon) == 16 and max(abs(c) for q in polygon for c in q) < 2.0)
+    crossings = seam_points([(Vector((0, 0, -1)), Vector((0, 0, 1))), (Vector((0, 0, 1)), Vector((0, 0, 2)))],
+                            ("z", 0.0))
+    checks.check("seam_points finds where an edge crosses a z seam, and only that edge",
+                 len(crossings) == 1 and abs(crossings[0].z) < 1e-9, f"{crossings}")
+
+
 def check_verify(checks, layout, scratch):
     blend = scratch / "fixture.blend"
     base = run_verify(layout, scratch / "verify_base.json", blend)
@@ -796,6 +831,23 @@ def check_verify(checks, layout, scratch):
     checks.check("verify fails occupancy present for two shapes of a type with the same id",
                  any(line.startswith("FAIL occupancy present: box:") and "same id" in line for line in new),
                  f"{new}")
+
+    checks.check("the layout keeps a pivot's parent type",
+                 layout["types"]["lump"]["pivot"].get("parent") == "box", f"{layout['types']['lump']['pivot']}")
+
+    def parent_unknown(changed):
+        changed["types"]["lump"]["pivot"]["parent"] = "no_such_type"
+
+    new = variant("pivot_parent_unknown", parent_unknown)
+    checks.check("verify fails a pivot whose parent is no type of the layout, naming it",
+                 any(line.startswith("FAIL pivots: lump:") and "no_such_type" in line for line in new), f"{new}")
+
+    def parent_loop(changed):
+        changed["types"]["lump"]["pivot"]["parent"] = "lump"
+
+    new = variant("pivot_parent_self", parent_loop)
+    checks.check("verify fails a pivot that is its own parent",
+                 any(line.startswith("FAIL pivots: lump:") and "its own" in line for line in new), f"{new}")
 
     def flip_inset_offset(changed):
         anchor = next(a for a in changed["types"]["box"]["anchors"]
@@ -1023,6 +1075,7 @@ def main():
     check_hull_corners(checks)
     check_flat_occupancy(checks, scratch)
     check_bad_inputs(checks, scratch)
+    check_shared_helpers(checks)
     check_verify(checks, layout, scratch)
     check_exit_codes(checks, layout, scratch)
     check_motion(checks, scratch)

@@ -3132,7 +3132,8 @@
      0.0
     ],
     "min_deg": -35.0,
-    "max_deg": 35.0
+    "max_deg": 35.0,
+    "parent": "m04_torso"
    },
    "occupancy": [
     {
@@ -3541,7 +3542,8 @@
      0.0
     ],
     "min_deg": -15.0,
-    "max_deg": 45.0
+    "max_deg": 45.0,
+    "parent": "m04_thigh_l"
    },
    "occupancy": [
     {
@@ -3960,7 +3962,8 @@
      0.0
     ],
     "min_deg": -25.0,
-    "max_deg": 25.0
+    "max_deg": 25.0,
+    "parent": "m04_shin_l"
    },
    "occupancy": [
     {
@@ -4359,7 +4362,8 @@
      0.0
     ],
     "min_deg": -35.0,
-    "max_deg": 35.0
+    "max_deg": 35.0,
+    "parent": "m04_torso"
    },
    "occupancy": [
     {
@@ -4768,7 +4772,8 @@
      0.0
     ],
     "min_deg": -15.0,
-    "max_deg": 45.0
+    "max_deg": 45.0,
+    "parent": "m04_thigh_r"
    },
    "occupancy": [
     {
@@ -5187,7 +5192,8 @@
      0.0
     ],
     "min_deg": -25.0,
-    "max_deg": 25.0
+    "max_deg": 25.0,
+    "parent": "m04_shin_r"
    },
    "occupancy": [
     {

@@ -22,8 +22,10 @@ between the wheel's cubes and the body's, at |x| 0.5:
 Coordinates are Godot's: x right, y up, -z forward, in metres.
 """
 
+from base_pipeline import bm_round
 from modelling import bm_cylinder, bm_tube
 
+SEAM_X = 0.5  # |x| of the grid seam between a wheel's cubes and the body's
 LINK_END = 0.495
 CARRIER_FACE = 0.502
 CARRIER_RADIUS = 0.25
@@ -59,3 +61,19 @@ def carrier_profile(hub_x):
     return [(0.03, face), (r - 0.03, face), (r, face + 0.028), (r, face + 0.06), (r - 0.018, face + 0.064),
             (r - 0.018, face + 0.072), (r, face + 0.076), (r, face + 0.084), (r - 0.06, face + 0.098),
             (0.03, face + 0.098)]
+
+
+def wheel_occupancy(outer_x, cy, cz, radius):
+    """A wheel's occupancy shape for BaseBuild.occupancy: a round prism about
+    the axle at height cy and depth cz, from the wheel's outermost point at
+    x `outer_x` (the tyre's wall, or the bead ring's bolts) to the seam, where
+    the carrier ends."""
+    return bm_round(((outer_x - SEAM_X) / 2, cy, cz), "x", radius, abs(outer_x + SEAM_X))
+
+
+def mirrored_cell(cell, depth):
+    """The cell of a right wheel, turned around, from the left one's: the
+    wheel's cubes span one cell in x and `depth` in z, and the hub lies at the
+    middle of those, so turning it round its origin cube's centre and moving it
+    to x = -x - 1, z + depth - 1 mirrors it across x = 0."""
+    return (-cell[0] - 1, cell[1], cell[2] + depth - 1)
