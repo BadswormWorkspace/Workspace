@@ -68,8 +68,8 @@ from mathutils import Matrix, Vector, geometry
 from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "shared"))
-from modelling import (Builder, b, bm_box, bm_box_between, bm_cylinder, bm_prism, bm_tube, bolts,  # noqa: E402
-                       godot, make_material)
+from modelling import (  # noqa: E402
+    Builder, b, bm_box, bm_box_between, bm_cylinder, bm_prism, bm_tube, bolts, godot, make_material)
 
 HERE = Path(__file__).resolve().parent
 PROJECT = HERE.parents[1]
@@ -107,7 +107,8 @@ NORMAL_REACH = 2e-3
 # normals are this close (the cosine of the angle between them): closer than
 # two sides of the tanks' 32-sided shells.
 COPLANAR = 0.995
-# The thickness of the steel plate of a piece that is hollow, in metres.
+# The thickness of the water tower's steel plates (its tank and its roof), in
+# metres. The storage tank's shell is as thick but keeps its own literal.
 PLATE = 0.03
 # The colours the materials preview with in Blender, as the game's surfaces;
 # cut is the cubes' cut faces.
@@ -151,11 +152,13 @@ def bm_ring(bm, y0, y1, inner, outer, segments=32):
 def bm_lathe(bm, profile, segments=32):
     """A closed shell turned round the y axis from a profile of (radius, y)
     corners in order, the last joined to the first. A corner on the axis (radius
-    0) has no points of its own: the flat cap between it and the next corner is
-    one face. Sloping and upright sides are smooth, level rims and caps flat, as
-    a cylinder's are."""
+    exactly 0) has no points of its own: the flat cap between it and the next
+    corner is one face. A negative radius is an error. Sloping and upright sides
+    are smooth, level rims and caps flat, as a cylinder's are."""
     rings = []
     for radius, y in profile:
+        if radius < 0.0:
+            raise ValueError("a lathe profile's radius must not be negative (%s at y %s)" % (radius, y))
         if radius > 0.0:
             rings.append([bm.verts.new(b(radius * math.cos(t), y, radius * math.sin(t)))
                           for t in (2 * math.pi * k / segments for k in range(segments))])
