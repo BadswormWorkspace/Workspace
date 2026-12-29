@@ -117,8 +117,23 @@ the look reviews or the play test.
   - R07's cab `roof`;
   - M04's torso `top`.
 
-  The turret's square footprint is centred on x = 0, where the centre-line
-  ports keep their `p`. The gun sits on the turret as on the vehicle, one cell
+  The turret's square footprint is centred on the robot's centre line,
+  x = 0 in robot space, where the centre-line ports' `p` lies. A layout gives
+  `p` in the type's module space instead: in metres from the corner of the
+  type's cube (0, 0, 0), as the anchors show (`face_0_1_4_-x` of
+  `r03_chassis` has `p` x = 0 on its cell's -x face). So at `5bce0ba` the
+  three top ports read x = 1 m in their layouts:
+  - `r03_helm` `top`, `p` (1, 1.38, 1.11);
+  - `r07_cab` `roof`, `p` (1, 1.55, 0.75);
+  - `m04_torso` `top`, `p` (1, 1.85, 0.75).
+
+  Each type's `origin`, its design cell, has x = -2, which is -1 m. Adding it
+  gives robot space, where each of these ports is at x = 1 - 1 = 0. That is
+  the frame of the handoff's ruling 8. Its "quarter cell to the side" is the
+  port's cell, x = 2, whose face centre is at 1.25 m in module space, against
+  `p`'s 1 m. The vehicle's turret, four cells wide and placed at x = -2, is
+  centred on x = 0 the same way, so it keeps that cell (Task 2's sweep
+  checks it there). The gun sits on the turret as on the vehicle, one cell
   up and offset by (1, 1, -3) from the turret's cell, mounted on it. If the
   turret's full turn meets the base (Task 2's sweep), or its footprint
   overhangs the roof so that it would float, the artist tries the next
@@ -178,11 +193,11 @@ the look reviews or the play test.
 |---|---|
 | Skirts must hang outboard of R07's steering reach | Nothing here: no skin (stage 1). It stays a carry for stage 1. |
 | Skin: anchor bands, whole-face footprints, R03's 24° roof, edge anchors beside dropped faces, R03's six chassis anchors | Nothing here: no skin (stage 1). They stay carries for stage 1. |
-| Ports: centre-line ports keep `p` on x = 0, a quarter cell to the side of their cell's face centre | D3 centres the turret on x = 0, where `p` is. The game reads no port (D1). |
+| Ports: centre-line ports keep `p` on x = 0, a quarter cell to the side of their cell's face centre | D3 centres the turret on x = 0 in robot space, where `p` is. The layouts give `p` in module space, where the three top ports read x = 1 m; their types' origin, x = -1 m, brings each to x = 0 (D3, L6). The game reads no port (D1). |
 | Keep-clear: the front ball joints sit inside the carrier's keep-clear, so the game-side check needs a linkage exception | The game gets no keep-clear check here (D1). Task 2's turret sweep tests the turret against the bases' keep-clear volumes and never one wheel part against another, so the exception does not arise. It stays a carry for stages 1 and 7. |
 | Wheels: tyres stand 0.05 m off the floor; R03's radii are 0.45 m and 0.70 m; R03 measures 4.76 × 2.60 m | D5, `_check_each_tyre_touches_the_ground`. The size is checked by the turret sweep and by Task 4's spawn check. |
 | Steering: R07 steers only its front axle, and the game steers the wheels ahead of the centre of mass | `_check_r07_steers_only_its_front_axle`. With D4's masses, a uniform estimate puts the centre of mass well ahead of the middle axle; the test measures it with the real masses. If it fails, Task 2 changes a mass, as the carry says. |
-| Occupancy: cavities are not seen, M04's tub encloses the core, R03's wing band must be re-cut on any `WING_*` change | The game reads no occupancy (D1), and this plan changes no model. If a fix does change a model, its build, `verify` and the face check run again (Global Constraints). |
+| Occupancy: cavities are not seen, M04's tub encloses the core, R03's wing band must be re-cut on any `WING_*` change | The game reads no occupancy (D1), and this plan changes no model. If a fix does change a model, its build, `verify <base>` and the face check run again (Global Constraints). |
 | The owner's limits on R03 (window above the rear tyres, large rear guards, no hub spikes) | Accepted with the approval. They are not reopened. |
 | Ruling 8 (centre-line ports) | As the ports row above. |
 | Ruling 9 (front axle only) | As the steering row above. |
@@ -233,7 +248,10 @@ stand at `5bce0ba`. Task 0 checks each point against
   is thigh, then shin, then foot. If #11 adds `"parent"`, Tasks 3 and 5 read
   the chain from it. If not, they take it from `PARENT` in `build_m04.py`.
 - **L6. Ports:** `id`, `cell`, `p`, `n` and `u`. Here only the top ports'
-  `cell` and `n`, and `p`'s x, are used (D3).
+  `cell` and `n`, and `p`'s x, are used (D3). `p` is in the type's module
+  space, in metres from the corner of its cube (0, 0, 0). The handoff's
+  "keep `p` on x = 0" holds only in robot space, once the type's origin is
+  added. The values are in D3.
 - **L7. Occupancy** is given as hull corners (`points`), in module space.
   Only Task 2's turret sweep uses it.
 - **L8. Keep-clear volumes** are in the type's rest frame. R03's front
@@ -265,7 +283,7 @@ before any other task runs.
   (Task 3). After every art task,
   `git diff --stat <task start> -- projects/scrap-arena/game/data/models/r03 projects/scrap-arena/game/data/models/r07 projects/scrap-arena/game/data/models/m04`
   shows only the new `m04_gait.json`. If a fix needs a model change, it goes
-  back to the owner first, and then its build, `verify` and the face check run
+  back to the owner first, and then its build, `verify <base>` and the face check run
   again.
 - **The art tasks change no GDScript.** Their files are under `art/`,
   `game/data/modules/`, `game/data/robots/` and `game/data/models/m04/`.
@@ -296,6 +314,11 @@ before any other task runs.
   - A Blender check runs as
     `blender -b --factory-startup --python-exit-code 1 -P ../art/<path>.py`.
     It prints `<name>: PASS` as its last line and exits 1 on any failure.
+  - **`verify <base>`** stands for
+    `blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/<base>/<base>_layout.json ../art/<base>/<base>.blend`
+    (`m2-bases-handoff.md`, "Checks"). It passes when its last line is
+    `verify <base>: PASS`. Until #11's fix I1 is merged, judge it by that
+    line, not by its exit status.
   - A Godot test runs as `godot --headless --path . -s res://tests/<test>.gd`
     and exits 0 only when every check passes.
   - **The whole suite** (Git Bash):
@@ -360,7 +383,14 @@ layout the wrong way.
 
 - [ ] **Step 1:** Read the merged layout contract and #11's pull request. For
   each of L1 to L8, write under it "holds", with the contract's section, or
-  what the contract says instead.
+  what the contract says instead. For L6, check which frame the contract
+  gives `p` in. The handoff's ruling 8 says centre-line ports keep `p` on
+  x = 0, yet at `5bce0ba` the three top ports read x = 1 m in their layouts
+  (`r03_helm` `top` (1, 1.38, 1.11), `r07_cab` `roof` (1, 1.55, 0.75),
+  `m04_torso` `top` (1, 1.85, 0.75)). This plan reads them in module space,
+  where they are at x = 0 once the origin, x = -1 m, is added (D3). If the
+  contract gives `p` in another frame, D3's turret cell and Task 2's sweep
+  follow it.
 - [ ] **Step 2:** Where a point does not hold, change the tasks that read it,
   as long as no test of the coverage table loses what it checks. If a
   coverage test can no longer be written as it stands, stop and ask the game
