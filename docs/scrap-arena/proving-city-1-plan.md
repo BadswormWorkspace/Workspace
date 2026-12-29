@@ -9,8 +9,11 @@
 > - **Carried over, building cube structures:** the generator (Tasks 3 and 4)
 >   and the commands and measures (Task 5).
 > - **New order:** the city comes after cube structures, chains on cubes and
->   the speeds. This plan is rewritten for cubes when its turn comes, and is
->   kept as the record of the piece-based plan.
+>   the speeds. Since 2026-12-29 the order is cube structures, the damage
+>   kinds, chains on cubes, the ammunition, then speeds (the owner's;
+>   `projects/scrap-arena/direction.md` records it under "The code order",
+>   pull request #40, merged on 2026-12-29). This plan is rewritten for cubes
+>   when its turn comes, and is kept as the record of the piece-based plan.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -35,9 +38,12 @@ measured and made to hold the frame target before any set piece is built.
 
 **Spec:** `docs/scrap-arena/proving-city-design.md` (approved on 2026-12-28).
 
-**Execution:** subagent-driven, confirmed by the owner on 2026-12-28 ("si"). It starts after the chains plan
-(`docs/scrap-arena/chains-plan.md`, part 1) and the speeds plan
-(`docs/scrap-arena/speeds-plan.md`) are done, from `concept/scrap-arena` as
+**Execution:** subagent-driven, confirmed by the owner on 2026-12-28 ("si").
+It starts after the chains plan (`docs/scrap-arena/chains-plan.md`, part 1),
+the ammunition plan and the speeds plan (`docs/scrap-arena/speeds-plan.md`)
+are done, in the owner's order of 2026-12-29, which
+`projects/scrap-arena/direction.md` records under "The code order" (pull
+request #40, merged on 2026-12-29). It starts from `concept/scrap-arena` as
 it then stands.
 
 **This is part 1 of 3.**
