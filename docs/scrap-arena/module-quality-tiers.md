@@ -2,8 +2,9 @@
 
 > **The game's levels are L1 scrap, L2 clean industrial and L3 painted** in the
 > colours of whoever built the module: the owner's decision of 2026-12-26 in
-> `projects/scrap-arena/README.md`, which the owner kept over these sheets'
-> names on 2026-12-29 (`projects/scrap-arena/direction.md`, "How the machines
+> `projects/scrap-arena/README.md`. Asked on 2026-12-29 whether those names or
+> these sheets' names hold, the owner answered "Vale il README" in the
+> partner's chat (`projects/scrap-arena/direction.md`, "How the machines
 > should look"). These sheets are an earlier study with other names:
 > **Scrap** is L1 and **Industrial** is L2. **Normal** is the sheets' unsuffixed
 > middle column, "the original workshop finish" in the paragraph below; it is

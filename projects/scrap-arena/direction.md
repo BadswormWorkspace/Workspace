@@ -36,9 +36,11 @@ Decided by the owner with the partner on 2026-12-29:
 - **The look stays cel shaded.** "Realistic" is the models, not the rendering:
   the machines are drawn in the "wasteland" cel shading the owner chose on
   2026-12-26 (`projects/scrap-arena/README.md`). The finishes by level stay
-  (L1 scrap, L2 clean industrial, L3 painted); the owner confirmed these names
-  over the study sheets' Scrap, Normal and Industrial on 2026-12-29
-  (`docs/scrap-arena/module-quality-tiers.md`).
+  (L1 scrap, L2 clean industrial, L3 painted). On 2026-12-29, in the
+  partner's chat, the partner asked the owner which names hold: the README's
+  L1 scrap, L2 clean industrial and L3 painted, or the study sheets' Scrap,
+  Normal and Industrial (`docs/scrap-arena/module-quality-tiers.md`). The
+  owner chose the option "Vale il README" (the README holds).
 
 Who does what is for the producer to propose: the combinations of modules
 for each machine are design work (nora-game-designer), the T05 model and the
