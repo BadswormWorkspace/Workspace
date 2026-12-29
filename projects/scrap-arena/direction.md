@@ -26,6 +26,18 @@ Decided by the owner with the partner on 2026-12-29:
 - **In parallel with the code.** This is art and design work beside the code;
   the code order ("The code order", below) does not change.
 
+**How the machines should look**, the owner on 2026-12-29:
+
+- **Many variants**, to explore: many different combinations of modules for
+  each machine, not a few close to the final game.
+- **Detailed machines and weapons.** Shapes, mechanics and details are
+  realistic and believable.
+- **Aggressive machines.**
+- **The look stays cel shaded.** "Realistic" is the models, not the rendering:
+  the machines are drawn in the "wasteland" cel shading the owner chose on
+  2026-12-26 (`projects/scrap-arena/README.md`). The finishes by level stay
+  (L1 scrap, L2 clean industrial, L3 painted).
+
 Who does what is for the producer to propose: the combinations of modules
 for each machine are design work (nora-game-designer), the T05 model and the
 assemblies are art work (mira-artist), after the bases fix round (#11).
