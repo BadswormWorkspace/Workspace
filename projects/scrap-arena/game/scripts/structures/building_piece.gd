@@ -1,13 +1,15 @@
 class_name BuildingPiece
 extends StaticBody3D
 
-## One standing piece of a building: a box of some kind (pillar, floor, wall)
-## with its own health, drawn and collided as its type's 0.5 m cubes where it
-## has a cube model (see PieceView), else drawn as its type's model where it
-## has one. Shots wear it down and darken it, or crack it where it is drawn
-## with its type's surface material; at zero it breaks into its type's
-## fragments, or into rubble without them, and its building works out what no
-## longer stands.
+## One standing piece of a building: a box of some kind (pillar, floor, wall).
+## Where its type has a cube model it is drawn and collided as its type's
+## 0.5 m cubes (see PieceView), each with its own health: a hit damages the
+## cubes it reaches (CubeHits), a destroyed cube flies off, cracks show the
+## health it has lost, and once its last cube goes it breaks. Otherwise, as
+## the M1 arena's boxes, it has one health for the whole piece and is drawn as
+## its type's model or box: shots wear it down and darken it, or crack it
+## where it is drawn with its type's surface material, and at zero it breaks
+## into rubble. Either way its building then works out what no longer stands.
 
 ## Colour a piece fades towards as it loses health.
 const WORN := Color(0.16, 0.14, 0.12)
@@ -28,6 +30,8 @@ var type: PieceType
 var size := Vector3.ONE
 ## How many quarter turns about y its model is turned.
 var yaw_quarters := 0
+## Its whole health, for a piece without cubes; a piece with cubes keeps its
+## health in them (PieceView.health), and these stay 0.
 var health := 0.0
 var max_health := 0.0
 var piece_id := -1
@@ -67,6 +71,8 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0) -> void:
 		assert(size_problem(type, piece_size) == "", size_problem(type, piece_size))
 		cubes = PieceView.new(type, self)
 		view = cubes.mesh
+		max_health = 0.0
+		health = 0.0
 		return
 	var narrow := piece_size - Vector3(JOINT, 0.0, JOINT)
 	if type.model_mesh():
@@ -127,13 +133,48 @@ func current_color() -> Color:
 
 
 ## How cracked it is drawn: 0 down to CRACK_FROM of its health, rising to 1
-## as it loses the rest.
+## as it loses the rest. A piece with cubes counts the health left in them
+## over their health as built (D3).
 func crack_amount() -> float:
-	return clampf((CRACK_FROM - health / max_health) / CRACK_FROM, 0.0, 1.0)
+	var share := cubes.health_share() if cubes else health / max_health
+	return clampf((CRACK_FROM - share) / CRACK_FROM, 0.0, 1.0)
 
 
-## Called by the projectile system and by falling pieces.
-func take_hit(damage: float, _hit_position: Vector3, velocity: Vector3) -> void:
+## Takes up to amount of the health of its cube at a cell, and returns how
+## much it took. A cube it destroys flies off, pushed by push; its building
+## then runs what follows (Building.batch).
+func damage_cell(cell: Vector3i, amount: float, push := Vector3.ZERO) -> float:
+	if cubes == null:
+		return 0.0
+	var used := cubes.damage(cell, amount)
+	if used <= 0.0:
+		return 0.0
+	if not cubes.is_standing(cell):
+		CubeHits.fly_off(self, cubes, [cell], push)
+	_cubes_changed()
+	return used
+
+
+## Draws its cubes as they are now: its mesh drawn again and its colliders
+## rebuilt if a cube went since, its cracks as its health share gives them.
+## Its building calls it once a batch of hits is over (Building.batch).
+func show_cubes() -> void:
+	var redraws := cubes.redraws
+	cubes.refresh()
+	if cubes.redraws != redraws:
+		cubes.rebuild_colliders()
+	view.set_instance_shader_parameter(&"crack", crack_amount())
+
+
+## Called by the projectile system, by falling pieces and by a robot ramming
+## it. A piece with cubes takes it in its cubes (CubeHits).
+func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
+	if cubes:
+		if damage <= 0.0 or cubes.standing_count() == 0:
+			return
+		CubeHits.take_hit(self, cubes, damage, hit_position, velocity)
+		_cubes_changed()
+		return
 	if health <= 0.0:
 		return
 	health = maxf(health - damage, 0.0)
@@ -143,3 +184,12 @@ func take_hit(damage: float, _hit_position: Vector3, velocity: Vector3) -> void:
 		view.set_instance_shader_parameter(&"crack", crack_amount())
 	if health <= 0.0 and building:
 		building.break_piece(self, velocity)
+
+
+## Its cubes changed: its building runs what follows, at the end of the batch
+## or at once (Building.note_changed); a piece in no building only shows them.
+func _cubes_changed() -> void:
+	if building:
+		Building.note_changed(self)
+	else:
+		show_cubes()

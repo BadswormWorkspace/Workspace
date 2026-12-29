@@ -1,14 +1,18 @@
 class_name Building
 extends Node3D
 
-## A building made of pieces: pillars, floors and walls, each a box with its
-## own health. Each piece knows what it rests on, back to the ground (see
-## SupportGraph). When a piece breaks, it splits into its type's fragments, or
-## into rubble without them, and every piece that no longer stands falls as a
-## FallingPiece, crushes what is below it and settles as static debris. A piece
-## can also be knocked over whole (knock_over), as a vehicle knocks over a
-## light prop. The M1 arena's house is built of boxes (build_house); the
-## district's buildings are built from the kit's pieces (build_from).
+## A building made of pieces: pillars, floors and walls. Each piece knows what
+## it rests on, back to the ground (see SupportGraph). A kit piece is made of
+## cubes, each with its own health: hits destroy them one by one (see
+## BuildingPiece.take_hit), and the piece breaks when its last cube goes. A
+## piece without cubes, as the M1 arena's boxes, has one health and breaks
+## into rubble. When a piece breaks, every piece that no longer stands falls
+## as a FallingPiece, crushes what is below it and settles as static debris.
+## A piece can also be knocked over whole (knock_over), as a vehicle knocks
+## over a light prop. Many hits can be dealt as one batch (batch), whose
+## consequences run once at its end. The M1 arena's house is built of boxes
+## (build_house); the district's buildings are built from the kit's pieces
+## (build_from).
 
 signal piece_broken(piece: BuildingPiece)
 ## Emitted once per collapse, with the pieces that started to fall.
@@ -47,6 +51,13 @@ const FRAGMENT_TOPPLE := 2.5
 ## A piece whose middle is this close to the building's, in metres along the
 ## way it falls over, stands on the building's middle (see _fall_way).
 const ON_MIDDLE := 0.05
+
+## Inside a batch (see batch): how deep its calls are nested, the pieces whose
+## cubes changed, and the fragments of the cubes destroyed, each by the
+## instance id of its piece, held for its end.
+static var _batch_depth := 0
+static var _changed := {}
+static var _held := {}
 
 var _graph := SupportGraph.new()
 var _pieces := {}
@@ -127,9 +138,13 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	_next_id += 1
 	piece.building = self
 	piece.setup(type, piece_size, yaw_quarters)
-	# Its fragments and their hulls are made now, once per type, rather than
-	# in the frame it breaks.
-	type.fragment_parts()
+	# Made now, once per type, rather than in the frame it is first hit or
+	# breaks: its cubes' materials and health, or its fragments and their
+	# hulls for a type without cubes.
+	if piece.cubes:
+		type.built_health()
+	else:
+		type.fragment_parts()
 	add_child(piece)
 	piece.global_position = center
 	piece.record_rest_frame()
@@ -178,10 +193,112 @@ func get_falling() -> Array[FallingPiece]:
 	return moving
 
 
-## Breaks a standing piece into its fragments, or into rubble, then lets
-## fall whatever no longer stands.
+## Runs action as one batch of hits, on pieces of any building. Inside it a
+## piece whose cubes change is only noted, and the fragments of the cubes it
+## loses are held. At its end each noted piece, by building and then by
+## piece_id, throws its fragments (at most CubeFragment.MAX_ALIVE of them,
+## D14, and its share of the physics frame's budget, CubeHits.share_budget,
+## so a batch spawns no more than CubeFragment.MAX_ALIVE), is drawn once and
+## has its colliders rebuilt once (see BuildingPiece.show_cubes), and then
+## what follows runs: a piece with no standing cube breaks (piece_broken,
+## then the support pass). A batch called inside another joins the outermost.
+## Outside a batch all this runs at once, after each hit.
+static func batch(action: Callable) -> void:
+	_batch_depth += 1
+	action.call()
+	_batch_depth -= 1
+	if _batch_depth == 0:
+		_end_batch()
+
+
+## Whether a batch is running (see batch).
+static func is_batching() -> bool:
+	return _batch_depth > 0
+
+
+## Notes that a piece's cubes changed: what follows runs at the end of the
+## batch, or at once outside one (see batch).
+static func note_changed(piece: BuildingPiece) -> void:
+	_changed[piece.get_instance_id()] = piece
+	if _batch_depth == 0:
+		_end_batch()
+
+
+## Holds the fragments of cubes destroyed in a batch, under holder, each
+## pushed by push, to be thrown at the batch's end (see CubeHits.fly_off).
+static func hold_fragments(holder: Node3D, view: PieceView, cells: Array[Vector3i], push: Vector3) -> void:
+	var key := holder.get_instance_id()
+	if not _held.has(key):
+		var held_cells: Array[Vector3i] = []
+		var held_pushes: Array[Vector3] = []
+		_held[key] = [holder, view, held_cells, held_pushes]
+	var held: Array = _held[key]
+	for cell in cells:
+		(held[2] as Array[Vector3i]).append(cell)
+		(held[3] as Array[Vector3]).append(push)
+
+
+## Runs what follows the hits of a batch, piece by piece in batch order (see
+## batch), until nothing is left noted. What it runs is a batch of its own, so
+## anything it changes waits for the next round. A piece freed meanwhile is
+## dropped.
+static func _end_batch() -> void:
+	_batch_depth += 1
+	while not _changed.is_empty() or not _held.is_empty():
+		var held := _held.values().filter(func(entry: Array) -> bool: return _is_live(entry[0]))
+		_held = {}
+		held.sort_custom(func(a: Array, b: Array) -> bool: return _in_batch_order(a[0], b[0]))
+		var counts: Array[int] = []
+		for entry: Array in held:
+			counts.append(CubeHits.flying(entry[2]).size())
+		var shares := CubeHits.share_budget(counts)
+		for i in held.size():
+			CubeHits.throw(held[i][0], held[i][1], held[i][2], held[i][3], shares[i])
+		var pieces := _changed.values().filter(_is_live)
+		_changed = {}
+		pieces.sort_custom(_in_batch_order)
+		for piece: BuildingPiece in pieces:
+			if piece.building and piece.cubes.standing_count() == 0:
+				piece.building._break_emptied(piece)
+			else:
+				piece.show_cubes()
+	_batch_depth -= 1
+
+
+static func _is_live(node: Variant) -> bool:
+	return is_instance_valid(node) and not (node as Node).is_queued_for_deletion()
+
+
+## The order a batch visits pieces in: by building, its path in the tree,
+## then by piece_id; anything else after the pieces, by its path.
+static func _in_batch_order(a: Node3D, b: Node3D) -> bool:
+	var key_a := _batch_key(a)
+	var key_b := _batch_key(b)
+	if key_a[0] != key_b[0]:
+		return key_a[0] < key_b[0]
+	return key_a[1] < key_b[1]
+
+
+static func _batch_key(node: Node3D) -> Array:
+	var piece := node as BuildingPiece
+	var owner_node: Node = piece.building if piece and piece.building else node
+	var path := str(owner_node.get_path()) if owner_node.is_inside_tree() else String(owner_node.name)
+	return [path, piece.piece_id if piece else -1]
+
+
+## Breaks a standing piece, then lets fall whatever no longer stands. A piece
+## with cubes loses every one of them, which fly off pushed by push (at most
+## CubeFragment.MAX_ALIVE, D14), and breaks once they are gone (see batch);
+## a piece without cubes breaks into rubble at once.
 func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 	if not _pieces.has(piece.piece_id):
+		return
+	if piece.cubes:
+		var cells := piece.cubes.standing_cells()
+		for cell in cells:
+			piece.cubes.damage(cell, INF)
+		CubeHits.fly_off(piece, piece.cubes, cells, push)
+		note_changed(piece)
 		return
 	_pieces.erase(piece.piece_id)
 	_graph.remove(piece.piece_id)
@@ -189,6 +306,22 @@ func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 		_scatter_fragments(piece, push)
 	else:
 		_scatter_rubble(piece, push)
+	_broken(piece)
+
+
+## A standing piece with cubes lost its last one: it breaks, and whatever no
+## longer stands falls.
+func _break_emptied(piece: BuildingPiece) -> void:
+	if not _pieces.has(piece.piece_id):
+		return
+	_pieces.erase(piece.piece_id)
+	_graph.remove(piece.piece_id)
+	_broken(piece)
+
+
+## A piece, already out of the building, is broken: it says so, goes, and
+## whatever no longer stands falls.
+func _broken(piece: BuildingPiece) -> void:
 	piece_broken.emit(piece)
 	# Out of the way at once, so nothing lands on it before it is freed.
 	piece.collision_layer = 0

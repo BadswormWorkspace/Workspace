@@ -2,14 +2,17 @@ class_name PieceView
 extends RefCounted
 
 ## How a building piece is drawn and hit, from the 0.5 m cubes of its type's
-## cube model. The cubes are one mesh with a surface for each material, the
-## type's own, so the wear and cracks of the surface shader and the outline
-## pass work as on a whole piece. The colliders are the fewest boxes that
-## cover the standing cubes: far fewer shapes than one for each cube.
+## cube model, and what is left of each cube. The cubes are one mesh with a
+## surface for each material, the type's own, so the wear and cracks of the
+## surface shader and the outline pass work as on a whole piece. The colliders
+## are the fewest boxes that cover the standing cubes: far fewer shapes than
+## one for each cube.
 ##
 ## Pieces of a type are the same until one loses a cube, so they share the
 ## mesh and the boxes, made once. A piece that hides a cube gets a mesh of its
-## own, drawn from the shared arrays without the cubes that are gone.
+## own, drawn from the shared arrays without the cubes that are gone. Health
+## is kept only for the cubes that lost some, so the memory grows with the
+## damage, not with the city.
 
 ## The arrays that merge the cubes' surfaces of a material (the ones a vertex
 ## has, apart from its position).
@@ -24,11 +27,28 @@ static var _shared_by_type := {}
 var mesh: MeshInstance3D
 ## The boxes that cover the standing cubes, in the piece's model space.
 var colliders: Array[CollisionShape3D] = []
+## The piece type whose cubes these are.
+var type: PieceType:
+	get:
+		return _type
+## How many times the mesh has been drawn again, and the colliders built
+## again, since the view was made: counters for tests.
+var redraws := 0
+var collider_rebuilds := 0
 
 var _type: PieceType
 var _shared: Shared
 ## The cells of the cubes that are gone.
 var _hidden := {}
+## The health of each standing cube that has lost some, by cell.
+var _health := {}
+## The health lost so far, over every cube.
+var _lost := 0.0
+## Whether a cube has gone since the mesh was last drawn.
+var _stale := false
+## The surface lookup of the mesh as drawn now, made when first asked for
+## (surface_lookup); empty until then.
+var _lookup := []
 
 
 ## Builds the mesh and colliders of a piece of a type as children of a node,
@@ -53,26 +73,116 @@ func standing_count() -> int:
 	return _type.cube_pieces().size() - _hidden.size()
 
 
-## Stops drawing the cube at a cell, and counts it as gone. The colliders stay
-## as they are until rebuild_colliders, so many cubes can go at once.
-func hide_cell(cell: Vector3i) -> void:
+## The cells of the standing cubes, in cube_cells order.
+func standing_cells() -> Array[Vector3i]:
+	var standing: Array[Vector3i] = []
+	for cell in _type.cube_cells():
+		if not _hidden.has(cell):
+			standing.append(cell)
+	return standing
+
+
+## The health a cube has left: its type's cube_max_health until it is hit, 0
+## once it is gone or where there is none.
+func health(cell: Vector3i) -> float:
 	if not is_standing(cell):
+		return 0.0
+	return _health.get(cell, _type.cube_max_health(cell))
+
+
+## Takes up to amount of a cube's health and returns how much it took. A cube
+## left at zero is gone: no longer standing, though it is drawn until refresh.
+func damage(cell: Vector3i, amount: float) -> float:
+	if amount <= 0.0 or not is_standing(cell):
+		return 0.0
+	var left := health(cell)
+	var used := minf(amount, left)
+	_lost += used
+	if left - used <= 0.0:
+		_health.erase(cell)
+		_hidden[cell] = true
+		_stale = true
+	else:
+		_health[cell] = left - used
+	return used
+
+
+## The health the cubes have left over their health as built (see
+## PieceType.built_health): 1 for an untouched piece, 0 with every cube gone.
+func health_share() -> float:
+	var built := _type.built_health()
+	return clampf((built - _lost) / built, 0.0, 1.0) if built > 0.0 else 0.0
+
+
+## Stops drawing the cube at a cell, and counts it as gone (hide_cells).
+func hide_cell(cell: Vector3i) -> void:
+	hide_cells([cell])
+
+
+## Stops drawing the cubes at cells, with one redraw, and counts them as gone,
+## with the health they had. The colliders stay as they are until
+## rebuild_colliders, so many cubes can go at once.
+func hide_cells(cells: Array[Vector3i]) -> void:
+	for cell in cells:
+		if is_standing(cell):
+			_lost += health(cell)
+			_health.erase(cell)
+			_hidden[cell] = true
+			_stale = true
+	refresh()
+
+
+## Draws the mesh again, once, if a cube has gone since it was last drawn:
+## from the shared arrays without the cubes that are gone, its box
+## (custom_aabb) the standing cubes' (standing_bounds). Its surface lookup is
+## made again when next asked for.
+func refresh() -> void:
+	if not _stale:
 		return
-	_hidden[cell] = true
+	_stale = false
+	redraws += 1
 	if mesh.mesh == _shared.mesh:
 		mesh.mesh = ArrayMesh.new()
+		mesh.mesh.set_meta(&"surface_lookup_source", surface_lookup)
 	_shared.draw_into(mesh.mesh as ArrayMesh, _hidden)
+	mesh.custom_aabb = standing_bounds()
+	_lookup = []
+
+
+## The box round the standing cubes' meshes, in the piece's model space; an
+## empty box with none.
+func standing_bounds() -> AABB:
+	var box := AABB()
+	var first := true
+	for cell in _type.cube_cells():
+		if _hidden.has(cell):
+			continue
+		var cube: AABB = _shared.cube_boxes[cell]
+		box = cube if first else box.merge(cube)
+		first = false
+	return box
+
+
+## What ImpactEffects casts a shot against to find the surface it hit, for the
+## mesh as drawn now: [the TriangleMesh of its faces, surface by surface,
+## where each surface's faces end in it, the box of each surface]. Made from
+## the shared arrays on the CPU, the cubes that are gone left out, and kept
+## until the next redraw; an untouched piece's is its type's, made once. The
+## view's meshes carry it as their &"surface_lookup_source" meta.
+func surface_lookup() -> Array:
+	if mesh.mesh == _shared.mesh:
+		return _shared.lookup()
+	if _lookup.is_empty():
+		_lookup = _shared.lookup_without(_hidden)
+	return _lookup
 
 
 ## Covers the standing cubes with boxes again, children of the node the
 ## colliders are children of now, which after a fall is the falling body.
 func rebuild_colliders() -> void:
 	var parent := colliders[0].get_parent() if not colliders.is_empty() else mesh.get_parent()
-	var standing: Array[Vector3i] = []
-	for cell in _type.cube_cells():
-		if not _hidden.has(cell):
-			standing.append(cell)
-	_place_colliders(_collider_boxes(standing, _type.size), parent)
+	collider_rebuilds += 1
+	_place_colliders(_collider_boxes(standing_cells(), _type.size), parent)
 
 
 ## The mesh that draws one cube on its own, centred on the cube, for a fragment
@@ -141,6 +251,11 @@ class Shared:
 	## The merged surfaces, in the order the materials first appear in the
 	## cubes, listed by y, then z, then x.
 	var surfaces: Array[Surface] = []
+	## The box of each cube's mesh, placed at its cell, by cell.
+	var cube_boxes := {}
+	## The surface lookup of the mesh with every cube (see
+	## PieceView.surface_lookup), made when first asked for.
+	var _lookup := []
 
 
 	func _init(type: PieceType) -> void:
@@ -149,6 +264,8 @@ class Shared:
 		for cell in type.cube_cells():
 			var piece: Mesh = pieces[cell]
 			var centre := PieceType.cell_center(cell, type.size)
+			var box := piece.get_aabb()
+			cube_boxes[cell] = AABB(box.position + centre, box.size)
 			for i in piece.get_surface_count():
 				var material := piece.surface_get_material(i)
 				if not by_material.has(material):
@@ -158,7 +275,41 @@ class Shared:
 		for surface in surfaces:
 			assert(surface.length_problem() == "", "%s: %s" % [type.id, surface.length_problem()])
 		draw_into(mesh, {})
+		mesh.set_meta(&"surface_lookup_source", lookup)
 		boxes = PieceView._collider_boxes(type.cube_cells(), type.size)
+
+
+	## The surface lookup of the mesh with every cube, made once.
+	func lookup() -> Array:
+		if _lookup.is_empty():
+			_lookup = lookup_without({})
+		return _lookup
+
+
+	## The surface lookup of the mesh draw_into draws without the cubes at the
+	## cells given: its surfaces are the same, in the same order.
+	func lookup_without(hidden: Dictionary) -> Array:
+		var faces := PackedVector3Array()
+		var ends := PackedInt32Array()
+		var surface_boxes: Array[AABB] = []
+		for surface in surfaces:
+			var start := faces.size()
+			var box := AABB()
+			var any := false
+			for cell: Vector3i in surface.cube_faces:
+				if hidden.has(cell):
+					continue
+				faces.append_array(surface.cube_faces[cell])
+				box = box.merge(cube_boxes[cell]) if any else cube_boxes[cell]
+				any = true
+			if faces.size() == start:
+				continue
+			ends.append(faces.size() / 3)
+			surface_boxes.append(box)
+		var triangles := TriangleMesh.new()
+		if not faces.is_empty():
+			triangles.create_from_faces(faces)
+		return [triangles, ends, surface_boxes]
 
 
 	## Replaces the surfaces of a mesh with the merged ones, leaving out the
@@ -182,6 +333,9 @@ class Surface:
 	var arrays := []
 	## The indices of each cube into the arrays above, by cell.
 	var cube_indices := {}
+	## The corners of each cube's triangles, three to a triangle, placed in the
+	## piece, by cell: what a surface lookup casts against.
+	var cube_faces := {}
 
 
 	func _init(surface_material: Material) -> void:
@@ -233,16 +387,21 @@ class Surface:
 				merged.append_array(source[key])
 				arrays[key] = merged
 		var indices := PackedInt32Array()
+		var faces := PackedVector3Array()
 		if source[Mesh.ARRAY_INDEX] == null:
 			indices.resize(placed.size())
 			for i in placed.size():
 				indices[i] = first + i
+			faces = placed
 		else:
 			var source_indices: PackedInt32Array = source[Mesh.ARRAY_INDEX]
 			indices.resize(source_indices.size())
+			faces.resize(source_indices.size())
 			for i in source_indices.size():
 				indices[i] = first + source_indices[i]
+				faces[i] = placed[source_indices[i]]
 		cube_indices[cell] = indices
+		cube_faces[cell] = faces
 
 
 	## The arrays of the surface with the cubes at the cells given left out.

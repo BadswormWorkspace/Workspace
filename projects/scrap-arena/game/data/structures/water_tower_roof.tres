@@ -10,7 +10,6 @@
 script = ExtResource("1_piece")
 id = &"water_tower_roof"
 display_name = "Water tower roof"
-health_per_cubic_metre = 1.5
 density = 1.5
 color = Color(0.34, 0.34, 0.35, 1)
 surface = &"steel"

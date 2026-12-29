@@ -315,6 +315,10 @@ func _add_face_of(faces: Faces, cell: Vector3i, normal: Vector3i, tops: PackedIn
 func _draw(faces: Faces, data: Chunk, casts_shadow: bool) -> void:
 	var mesh := data.mesh.mesh as ArrayMesh
 	mesh.clear_surfaces()
+	# The surface lookup a shot cast against (ImpactEffects._lookup_of) is of
+	# the faces before, so it goes with them.
+	if mesh.has_meta(&"surface_lookup"):
+		mesh.remove_meta(&"surface_lookup")
 	var ids := faces.surfaces.keys()
 	ids.sort()
 	for id: int in ids:

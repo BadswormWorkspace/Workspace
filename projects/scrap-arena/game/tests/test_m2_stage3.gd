@@ -123,8 +123,9 @@ func _check_district_pieces_have_surfaces() -> void:
 ## Wear is drawn in the frame a piece stood in, not where its mesh is now: a
 ## standing piece is pinned where it stands, a falling piece keeps the frame
 ## of the piece it was however it turns, and a fragment keeps the place in the
-## piece it came from (since M2 stage 4 a district piece breaks into its kit
-## fragments, not into chunks of rubble).
+## piece it came from (since cube structures 1b, task 1, a district piece
+## breaks into its cubes, which fly off as cube fragments; from M2 stage 4 to
+## then, into its kit fragments).
 func _check_wear_stays_with_the_pieces() -> void:
 	var code := (load(SURFACE_SHADER) as Shader).code
 	var undeclared := REST_UNIFORMS.filter(func(uniform: StringName) -> bool:
@@ -149,19 +150,22 @@ func _check_wear_stays_with_the_pieces() -> void:
 	for piece in workshop.get_pieces():
 		frames[String(piece.name)] = piece.rest_frame
 	var pillar := workshop.find_piece(FRONT_LEFT_PILLARS[0])
+	var thrown: Array[CubeFragment] = []
+	var on_spawn := func(node: Node) -> void:
+		if node is CubeFragment:
+			thrown.append(node)
+	arena.child_entered_tree.connect(on_spawn)
 	workshop.break_piece(pillar)
+	arena.child_entered_tree.disconnect(on_spawn)
 	var stray := PackedStringArray()
-	var chunks := 0
-	# The pillar's fragments, just spawned; nothing else falls yet.
-	for fragment in workshop.get_falling():
-		chunks += 1
+	# The pillar's cube fragments, just thrown, where its cubes stood.
+	for fragment in thrown:
 		var frame: Variant = _pinned_frame(fragment.view)
-		if not fragment.is_fragment or not _same_frame(frame, fragment.global_transform) \
-				or not pillar.box().grow(0.001).has_point(fragment.global_position):
+		if not _same_frame(frame, fragment.global_transform) or not pillar.box().grow(0.001).has_point(fragment.global_position):
 			stray.append(str(frame))
-	_expect(chunks > 0 and stray.is_empty(),
-		"each fragment of a broken pillar is pinned to where it came from in the pillar (%d fragments, wrong: %s)" % [
-			chunks, ", ".join(stray) if not stray.is_empty() else "none"])
+	_expect(thrown.size() == pillar.type.cube_cells().size() and workshop.get_falling().is_empty() and stray.is_empty(),
+		"each cube of a broken pillar flies off pinned to where it was in the pillar, and nothing falls (%d of %d cubes, wrong: %s)" % [
+			thrown.size(), pillar.type.cube_cells().size(), ", ".join(stray) if not stray.is_empty() else "none"])
 
 	var fallen: Array[FallingPiece] = []
 	workshop.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void: fallen.append_array(bodies))

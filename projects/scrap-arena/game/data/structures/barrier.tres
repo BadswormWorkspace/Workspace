@@ -10,7 +10,6 @@
 script = ExtResource("1_piece")
 id = &"barrier"
 display_name = "Concrete barrier"
-health_per_cubic_metre = 60.0
 color = Color(0.58, 0.56, 0.52, 1)
 surface = &"concrete"
 material = ExtResource("2_material")

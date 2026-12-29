@@ -162,11 +162,18 @@ func _check_bursts_end_on_their_timers() -> void:
 
 
 ## A broken brick wall throws a dust cloud; a broken window wall shards too.
-## The fragments and the pieces that fall report their strikes to the effects.
+## The pieces that fall report their strikes to the effects. Since cube
+## structures 1b, task 1, a broken wall goes as its cubes, which fly off as
+## cube fragments that strike nothing (before, its fragments fell and
+## reported their strikes).
 func _check_breaks_throw_dust_clouds() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var effects := arena.effects
 	var workshop := arena.get_node("Workshop") as Building
+	var thrown := [0]
+	arena.child_entered_tree.connect(func(node: Node) -> void:
+		if node is CubeFragment:
+			thrown[0] += 1)
 	var before := _counts(effects)
 	workshop.break_piece(workshop.find_piece("Bay1GroundWallRight0"))
 	var brick := _raised(before, _counts(effects))
@@ -179,9 +186,10 @@ func _check_breaks_throw_dust_clouds() -> void:
 	_expect(brick.has(&"dust_cloud"), "breaking a brick wall of the workshop throws a dust cloud (%s)" % [brick])
 	_expect(window.has(&"dust_cloud") and window.has(&"shards"),
 		"breaking a window wall of the annex throws a dust cloud and its glass as shards (%s)" % [window])
-	_expect(unwatched == 0 and not workshop.get_falling().is_empty() and not annex.get_falling().is_empty(),
-		"every fragment of the two walls reports its strikes to the effects (%d of %d do not)" % [
-			unwatched, workshop.get_falling().size() + annex.get_falling().size()])
+	var fragments := (workshop.get_falling() + annex.get_falling()).filter(func(body: FallingPiece) -> bool: return body.is_fragment)
+	_expect(unwatched == 0 and thrown[0] > 0 and fragments.is_empty(),
+		"the two walls go as %d cube fragments, no fragment falls (%d), and whatever falls reports its strikes to the effects (%d of %d do not)" % [
+			thrown[0], fragments.size(), unwatched, workshop.get_falling().size() + annex.get_falling().size()])
 	arena.free()
 	await _physics_frames(2)
 

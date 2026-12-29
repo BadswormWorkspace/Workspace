@@ -24,13 +24,10 @@ signal destroyed
 const WORN := Color(0.12, 0.1, 0.09)
 ## Brightness of a damaged module's cubes.
 const DAMAGED_BRIGHTNESS := 0.55
-## How far a hit point is pushed along the shot to find the cube it entered.
-const HIT_PROBE := 0.05
-## Leftover damage goes to the standing cubes nearest the hit, measuring
-## distance along the shot at this share, so a hole is twice as deep as wide.
-const DEPTH_WEIGHT := 0.5
-## How far from the hit, so measured, leftover damage can reach.
-const HOLE_REACH := 1.5
+## How far a hit point is pushed along the shot to find the cube it entered:
+## the hole rule's (HoleRule.PROBE), which digs robots and building pieces
+## alike. Named here too for the robots' suites, which probe as take_hit does.
+const HIT_PROBE := HoleRule.PROBE
 ## Speed at which a destroyed cube's fragment leaves along the shot.
 const FRAGMENT_SPEED := 3.0
 ## How a robot moves before it has a locomotion module, and after it loses its
@@ -259,7 +256,7 @@ func count_states() -> Dictionary:
 ## sides, until it runs out: a strong shot digs a hole, a weak one a dent.
 func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
 	var direction := (global_basis.inverse() * velocity).normalized()
-	var entry := to_local(hit_position) + direction * HIT_PROBE
+	var entry := to_local(hit_position) + direction * HoleRule.PROBE
 	var left := damage
 	var found := find_cube_at_point(entry)
 	if not found.is_empty():
@@ -284,21 +281,16 @@ func _deal(module: RobotModule, cube: RobotModule.Cube, amount: float, push: Vec
 	return taken / factor
 
 
-## The standing cubes within reach of a hit, nearest first, as
-## [distance, module, cube], with distance along the shot counted at
-## DEPTH_WEIGHT and nothing behind the surface.
+## The standing cubes within reach of a hit (HoleRule.REACH), nearest first
+## by HoleRule.distance, as [distance, module, cube]: distance along the shot
+## counted at HoleRule.DEPTH_WEIGHT and nothing behind the surface.
 func _cubes_near(entry: Vector3, direction: Vector3) -> Array:
 	var near := []
 	for module in _modules:
 		var pose := module.pose()
 		for cube in module.cubes:
-			var offset := pose * RobotModule.cell_center(cube.cell) - entry
-			var along := offset.dot(direction)
-			if along < -RobotModule.CELL_SIZE * 0.5:
-				continue
-			var across := offset - direction * along
-			var distance := sqrt(across.length_squared() + pow(along * DEPTH_WEIGHT, 2.0))
-			if distance <= HOLE_REACH:
+			var distance := HoleRule.distance(pose * RobotModule.cell_center(cube.cell) - entry, direction, RobotModule.CELL_SIZE)
+			if distance <= HoleRule.REACH:
 				near.append([distance, module, cube])
 	near.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	return near

@@ -187,6 +187,24 @@ their letter.
   than `CubeFragment.MAX_ALIVE` throws fragments for that many of them, every
   k-th in `cube_cells` order. The others vanish. A floor slab is 400 cubes, and
   the cap already frees the oldest fragment beyond it.
+  - **D14a, amendment of 2026-12-29 (Task 1's fix round, QA of PR #36): a
+    budget per physics frame.** Besides the cap per piece, at most
+    `CubeFragment.MAX_ALIVE` fragments are spawned in one physics frame across
+    every piece and part (`CubeHits.budget_left`, counted afresh when
+    `Engine.get_physics_frames()` changes). At a batch's end, if what the cap
+    per piece lets every piece of the batch throw fits in the budget left,
+    each piece throws that. Otherwise each piece gets a share of the budget in
+    proportion to what its cap lets it throw, rounded down, and what rounding
+    leaves goes one each to the first pieces in the batch's order (building,
+    then `piece_id`) still short of what their cap lets them throw. Within its
+    share a piece throws every k-th cube. Outside a batch the budget goes first come, first
+    served within the frame. Cubes past the budget vanish without a fragment.
+    Why: with the cap per piece only, 16 pieces broken in one frame spawned
+    every cube and freed all but the last `MAX_ALIVE` in that frame (the
+    `--bench-collapse` break frame 38.5 to 44.4 ms; 19.4 to 21.8 ms with the
+    budget), and which fragments stayed hung on the order the pieces broke
+    in. Cost: fewer flying cubes in a large collapse. The owner can change it
+    at the play test (Task 7).
 
 ## Known costs and where they go
 
@@ -483,7 +501,7 @@ then.
       throwing fragments as D14 says, then breaks it as above. A piece
       without cubes breaks into rubble as today.
 
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_damage.gd`, in a
+- [x] **Step 1: Write the failing test** `tests/test_cubes_damage.gd`, in a
   bare world (a `Node3D` with a `StaticBody3D` floor, a 100 x 1 x 100 m box
   on `Layers.WORLD`, top at y = 0):
 
@@ -564,24 +582,24 @@ then.
   func _check_the_m1_house_keeps_whole_health() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails:**
+- [x] **Step 2: Run it to verify it fails:**
   `godot --headless --path . -s res://tests/test_cubes_damage.gd`.
   Expected: a parse error on `HoleRule`.
-- [ ] **Step 3: `HoleRule`**, and `RobotBody` on it. Run `test_stage2d.gd`,
+- [x] **Step 3: `HoleRule`**, and `RobotBody` on it. Run `test_stage2d.gd`,
   `test_m2_stage3b.gd` and `test_debug_hangar_loop.gd`: they pass unchanged.
-- [ ] **Step 4: `PieceType` and `PieceView`** with the interfaces above.
+- [x] **Step 4: `PieceType` and `PieceView`** with the interfaces above.
   `cube_mesh`'s doc comment says the mesh is shared and must not be modified.
   `Shared` asserts that every per-vertex array it merges has one entry per
   vertex, and names any `ARRAY_CUSTOM` array it drops. Extend
   `tests/test_cubes_view.gd` with the review's gaps: the box layout after a
   hide, the identity of the main surface, and its two duplicated loops made
   one.
-- [ ] **Step 5: `CubeHits`, `BuildingPiece` and `Building.batch`.**
+- [x] **Step 5: `CubeHits`, `BuildingPiece` and `Building.batch`.**
   `ImpactEffects._lookup_of` and the ground chunk's redraw as above.
-- [ ] **Step 6: Remove `health_per_cubic_metre`** from every `.tres` that has
+- [x] **Step 6: Remove `health_per_cubic_metre`** from every `.tres` that has
   a `cube_model`. Leave `pillar.tres`, `floor.tres` and `wall.tres` as they
   are.
-- [ ] **Step 7: Run the test** (`cubes damage: PASS`), then the whole suite.
+- [x] **Step 7: Run the test** (`cubes damage: PASS`), then the whole suite.
   From this task on, a kit piece breaks into its cubes and never into its
   pre-cut fragments, so the checks that read a kit piece's whole health or
   its fragments fail here. Rewrite each to the cube rule it stands for, and
@@ -595,18 +613,35 @@ then.
   frame (after Task 2, which splits it; until then the check breaks the wall
   and expects no fragment) falls and settles below where it stood. The grep
   of the Global Constraints lists the files to read.
-- [ ] **Step 8: Run the M2 benches.** Record them against plan 1a's numbers,
+- [x] **Step 8: Run the M2 benches.** Record them against plan 1a's numbers,
   with the fight bench's slowest frame (26.4 and 35.0 ms in plan 1a's runs)
   beside the new one.
-- [ ] **Step 9: Captures.** A brick wall, a concrete pillar and a window wall
+- [x] **Step 9: Captures.** A brick wall, a concrete pillar and a window wall
   in the district, each shot until it has a hole, close up at 1600 x 900:
   `cubes-stage-2-hole-<piece>.png`. The hole shows the cut faces round it, in
   the cel bands, with outlines on its edge.
-- [ ] **Step 10: Evidence and commit.** Section "Damage per cube" of
+- [x] **Step 10: Evidence and commit.** Section "Damage per cube" of
   `evidence/cubes-stage-2.md`; Result line; commit
   "Damage Scrap Arena pieces cube by cube (cube structures 1b, task 1)".
 
-**Result:**
+**Result:** done on 2026-12-29 on branch `31-damage-per-cube`. A kit piece
+is damaged cube by cube by the robots' hole rule (`HoleRule`, shared), each
+cube with the health of its material; a destroyed cube flies off as a
+`CubeFragment` and a piece breaks at its last cube; `Building.batch` redraws
+each damaged piece once. `test_cubes_damage.gd` passes, and the whole suite
+after the checks that read a kit piece's whole health or its fragments were
+rewritten to the cube rule (each listed in the evidence). M2 bench p95:
+fight 4.571 and driven fight 5.055 ms, under plan 1a's two runs; collapse
+3.650 to 4.065 ms over eight runs, against plan 1a's 3.972 and 4.053, so
+some runs under and some over. The fight's slowest frame 11.0 ms against
+26.4 and 35.0. The collapse's break frame was 38.5 to 44.4 ms (plan 1a 26.1
+and 29.5), and one of those eight runs had a 6.1 s frame 7 s after the
+break. Fix round 1 added a fragment budget shared across a physics frame
+(D14a, the amendment of D14) and breaks the bench's ground floor in
+one batch: break frame 19.4 to 21.8 ms after it, against 38.9 to 41.1 ms
+for the code before it run in turn on the same machine state. Evidence:
+"Damage per cube" in `evidence/cubes-stage-2.md`, with the three hole
+captures.
 
 ---
 

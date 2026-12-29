@@ -72,6 +72,8 @@ func _check_the_tank_is_aimable_from_under_the_legs(arena: Arena) -> void:
 
 ## The vehicle, its view raised as far as it goes, fires at the tank and hits
 ## it: between the legs, by a leg, and just outside them, facing the middle.
+## A hit damages the tank's cubes (cube structures 1b, task 1), so their
+## health share falls.
 func _check_the_vehicle_hits_the_tank_from_under_the_legs(arena: Arena) -> void:
 	var rig := arena.camera_rig
 	var gun := load(VEHICLE_GUN) as ModuleType
@@ -84,15 +86,15 @@ func _check_the_vehicle_hits_the_tank_from_under_the_legs(arena: Arena) -> void:
 		await _place(arena, DistrictBuildings.WATER_TOWER_BASE + Vector3(0.0, 0.6, distance), 0.0, deg_to_rad(-15.0))
 		rig.turn_by(LOOK_FULLY_UP)
 		await _frames(30)
-		var health := tank.health
+		var health := tank.cubes.health_share()
 		var shots := arena.player.shots_fired
 		Input.action_press(InputActions.FIRE)
 		await _frames(60)
 		Input.action_release(InputActions.FIRE)
 		await _frames(30)
-		_expect(arena.player.shots_fired > shots and tank.health < health,
-			"%.1f m from the middle, the view fully up (%.0f deg), 1 s of fire hits the tank (%d shots, health %.0f to %.0f)" % [
-				distance, rad_to_deg(rig.pitch), arena.player.shots_fired - shots, health, tank.health])
+		_expect(arena.player.shots_fired > shots and tank.cubes.health_share() < health,
+			"%.1f m from the middle, the view fully up (%.0f deg), 1 s of fire hits the tank (%d shots, its cubes' health share %.4f to %.4f)" % [
+				distance, rad_to_deg(rig.pitch), arena.player.shots_fired - shots, health, tank.cubes.health_share()])
 	rig.force_aim = false
 
 
