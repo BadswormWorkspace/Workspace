@@ -129,6 +129,7 @@ stands for:
 | `test_m2_stage6.gd`, `_check_heavy_pieces` | Rammed at full speed, a brick wall's whole health drops and stays above 0, and it stands | The blow is taken in its cubes: their health share 1.000 to 0.955, and it stands |
 | `test_debug_hangar_loop.gd`, `_check_targets_are_whole_again`, `_targets`, `_walls` | The loop breaks a target (fewer light pieces standing); a piece is worn when `health < max_health` | The loop damages a target (a piece broken, fallen or worn); a cube piece is worn when its cubes' health share is under 1 (`_worn`): `{pieces: 17, worn: 1}`, whole again after the restart and after `start_test` |
 | `test_debug_hangar_loop.gd`, `_check_a_whole_copy_is_reset` | Halves a light target's whole health (no effect on a cube piece now) | Damages one of its cubes by 1 |
+| `test_aim_and_recapture.gd`, `_check_the_vehicle_hits_the_tank_from_under_the_legs` (from #28, on the base after the rebase onto `5c7acb9`) | From 1.5, 3.0 and 4.5 m, 1 s of fire is fired and the water tower's `Tank` piece's whole health drops (it printed "health 0 to 0" once Task 1 set it to 0) | The same shots, and the tank's cubes' health share drops: 1.0000 to 0.9985, 0.9985 to 0.9967, 0.9967 to 0.9948, 5 shots each |
 
 `test_m2_stage7_support.gd`, `_check_a_fragment_riding_a_tank_does_not_crush_it`,
 named by the plan, passes unchanged and is not rewritten: its rider is a
