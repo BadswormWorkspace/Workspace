@@ -166,7 +166,8 @@ exit=0
 ### 1.5 Tests
 
 Written before the code. The first run failed because the modules did not
-exist yet:
+exist yet. In the output below and later in this file, `<python-3.12-dir>`
+stands for the Python 3.12 install folder, removed from a user-profile path:
 
 ```text
 EEE

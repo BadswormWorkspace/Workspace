@@ -349,7 +349,7 @@ Frames with no hand 110 (95.7%), one hand 5 (4.3%), two hands 0 (0.0%)
 Hands: Right in 5 (4.3%), Left in 0 (0.0%)
 Brief detections (a hand in fewer than 3 frames in a row): 5
 Raises: none (a raise needs 0.5 s without hands first)
-Recorded: <scratchpad>\stage1_sessions\live_view_headless.jsonl (115 frames, landmarks only)
+Recorded: <scratch>/stage1_sessions/live_view_headless.jsonl (115 frames, landmarks only)
 Result: OK
 exit=0
 $ .venv\Scripts\python replay.py <scratch>/stage1_sessions/live_view_headless.jsonl --no-window
