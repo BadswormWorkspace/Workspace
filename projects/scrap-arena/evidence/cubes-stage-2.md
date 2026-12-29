@@ -402,7 +402,10 @@ branch `31-cube-splits` from `cc36737` (`31-damage-per-cube`, Task 1), rebased o
   is whole, but the light pole's, whose cubes stop 0.5 m short of its type's
   9 m); `mass()` is the mass as built times its standing cubes over its cubes
   as built (D6). A cube fragment still weighs a cube's share of the mass as
-  built (`CubeHits._mass_of`).
+  built (`CubeHits._mass_of`). `built_box()` is its box as made, whatever
+  cubes it has lost: a piece's as built, its model's box where it stands
+  (the old `box()`), a part's the box of the cubes it was split off with. A
+  broken piece's dust cloud is as big as that box (fix round 1, below).
 - `Building.batch`, at its end, after the held fragments are thrown, splits
   each changed piece (D4): the first group keeps the piece, each later group
   of more than `CRUMBLE_CUBES` (2) cubes becomes a part named
@@ -534,7 +537,7 @@ its two collapses. One check of `test_m2_stage3.gd` is rewritten for the new
 
 | Test, check | Task 1 | Now |
 |---|---|---|
-| `test_m2_stage4.gd`, `_check_a_framed_wall_falls_out` | The window wall broken goes as its 72 cubes, no falling body, the rest of the annex standing (13 of 14) | **Restored.** The annex's window wall, framed by a pillar, a wall and the roof, cut through along its bottom row (8 cubes) by shots from the yard in one batch: it falls out of its frame whole (one body falling, no fragment) and settles 0.51 m below where it stood (at least a cube, 0.5 m, less 0.05, is asked), 0.85 s later, before `MAX_FALL_SECONDS`; 13 of the annex's 14 pieces stand |
+| `test_m2_stage4.gd`, `_check_a_framed_wall_falls_out` | The window wall broken goes as its 72 cubes, no falling body, the rest of the annex standing (13 of 14), nothing left falling | **Restored.** The annex's window wall, framed by a pillar, a wall and the roof, cut through along its bottom row: its 8 bottom cubes destroyed in one batch (`damage_cell`, unbounded damage, each pushed away from the yard). Asserted: it alone falls (one body falling, it, not a fragment), out of its frame whole, and settles 0.51 m below where it stood (at least a cube, 0.5 m, less 0.05), 0.85 s later, before `MAX_FALL_SECONDS`; the rest of the annex stands (13 of its 14 pieces) and nothing is left falling (fix round 1 added the last three to the assertion; the first version only printed them) |
 | `test_m2_stage4.gd`, `_check_the_workshop_falls_the_same_way_every_time` | Unpushed, the ground floor broken as its cubes, the same 30 pieces fall in two collapses, none a fragment; both rest before the cap | **Restored.** Unpushed, the ground floor cut through along its bottom row in one batch from a physics frame, in two collapses: the whole workshop falls whole, the same 46 of 46 pieces in both, none a fragment, each of its 16 ground pieces dropped by the cut; each body comes to rest the same way in both, at most 0.07 m from where it rested the other time (`SAME_WAY`, 0.30 m) and its lean at most 1.0 degrees from it (`SAME_LEAN`, 10 degrees); both at rest before the cap, 1.97 s and 1.28 s after the cut. Before Task 1 the same way was a wall falling away from the middle, read from its fragments (`Building._fall_way`), which a piece cut whole does not use |
 | `test_m2_stage4.gd`, `_check_a_jammed_fragment_comes_to_rest` | With the two sets of pushes, 30 pieces fall, none a fragment, all at rest before the cap | The same, 4.42 s and 4.75 s, and it now also asks that the same pieces fall in both collapses whichever way the walls' cubes are pushed (30 and 30): Task 1 checked that unpushed in the workshop check, which now cuts the ground floor instead. The unused `_box_of` of the file was removed |
 | `test_m2_stage3.gd`, `_check_wear_stays_with_the_pieces` | Read `pillar.box()` after breaking the pillar to place its cubes | Reads the pillar's box before breaking it: a broken piece has no standing cubes, so its `box()` is now empty. The same 36 of 36 cubes fly off pinned to where they were, nothing falls |
@@ -588,3 +591,64 @@ physics frames later for the dust to clear. Copied to
 Under today's box graph the slab is held by any supported piece it touches,
 so a cut front pillar brings down only its own upper part; reading support
 on cubes is Task 3.
+
+### Fix round 1
+
+Rebased by the coordinator onto the merged Task 1 (`9802c68`). The review
+found two issues, both fixed:
+
+1. **Every broken kit piece threw the smallest dust cloud.** A piece is
+   broken once its cubes are gone, and `ImpactEffects.on_piece_broken` read
+   `box()`, now the box of its standing cubes: empty, so the cloud's scale
+   clamped to `CLOUD_SCALES.x` (0.5) for a pillar and a floor slab alike. It
+   now reads `BuildingPiece.built_box()`, the box as made: a piece's is the
+   old `box()` to the bit, so a broken piece's cloud is as before Task 2; a
+   part's is the box of the cubes it was split off with. A crumbled group
+   throws cube fragments and no cloud, and a split throws none, as in Task
+   1; a part that falls throws its foot cloud from its own mesh's box
+   (`on_pieces_fell`), as any falling piece.
+2. **`_check_a_framed_wall_falls_out` asserted less than it printed.** It now
+   also asserts that only the wall fell (`fell.size() == 1`), that the rest
+   of the annex stands (`get_pieces().size() == standing - 1`) and that
+   nothing is left falling; its doc and message say what it does
+   (`damage_cell` on the bottom row in one batch), not shots from the yard.
+
+New assertions:
+
+- `test_m2_stage5.gd`, `_check_breaks_throw_dust_clouds`: each broken
+  piece's cloud, read from its particles' scale over a cloud's of scale 1,
+  rises from the middle of its box as built and is as big as that box says,
+  for the brick wall and the window wall it already broke and a floor slab
+  and a concrete pillar it now breaks too, a physics frame apart; the
+  pillar's is 1.125, as before `box()` changed, the brick wall's the same
+  (both are 4.5 m at the longest), and the slab's larger. A wall is not
+  larger than a pillar in this kit, so the slab stands for the larger piece.
+- `test_cubes_split.gd`, `_check_a_cut_column_becomes_two_parts`: the cut
+  pillar's `built_box()` is still its type's box where it stands, and each
+  part's, when it is made, is its own cubes' box.
+
+With the old `box()` read for the cloud, the new stage-5 check fails:
+
+```text
+FAIL  each broken piece's dust cloud rises from the middle of its box as built, as big as that box says (wrong: Bay1GroundWallRight0 0.500 at (-8.5, 2.25, -39.0), WallFront1 0.500 at (15.0, 2.25, -32.5), Bay0Floor 0.500 at (-23.0, 4.75, -37.0), PillarFrontLeft 0.500 at (8.5, 2.25, -32.5)): the concrete pillar's 0.500 (1.125 before the box of its cubes), the brick wall's 0.500, the window wall's 0.500, the floor slab's 0.500, larger
+m2 stage 5: FAIL (1 failed)
+```
+
+With the fix, each exiting 0:
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage5.gd
+PASS  each broken piece's dust cloud rises from the middle of its box as built, as big as that box says (wrong: none): the concrete pillar's 1.125 (1.125 before the box of its cubes), the brick wall's 1.125, the window wall's 1.125, the floor slab's 2.500, larger
+m2 stage 5: PASS
+> godot --headless --path . -s res://tests/test_m2_stage4.gd
+PASS  the annex's front window wall, framed by a pillar, a wall and the roof, its 8 bottom cubes destroyed in one batch, alone falls out of its frame whole (bodies falling: 1, it the only one, not a fragment) and settles 0.51 m below where it stood, 0.85 s later; the rest of the annex stands (13 of its 14 pieces) and nothing is left falling (0)
+m2 stage 4: PASS
+> godot --headless --path . -s res://tests/test_cubes_split.gd
+PASS  the cut pillar's box as built is still its type's box where it stands ([P: (-0.5, 0.0, -0.5), S: (1.0, 4.5, 1.0)]), and the part's, when it is made, the box of its own cubes ([true])
+cubes split: PASS
+> godot --headless --path . -s res://tests/test_cubes_damage.gd
+cubes damage: PASS
+```
+
+Only `impact_effects.gd`, `building_piece.gd` and these tests changed, so
+the whole suite was not run again.

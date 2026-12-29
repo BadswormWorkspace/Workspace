@@ -471,12 +471,14 @@ func _check_the_catwalk_falls_on_an_enemy() -> void:
 
 
 ## A wall between a pillar and another wall, under a roof, cut through along
-## its bottom row of cubes by shots from the yard, in one batch: what is left
-## of it no longer stands on the ground, and falls out of its frame whole,
-## with no fragment among the falling bodies, and settles below where it
-## stood, before MAX_FALL_SECONDS (cube structures 1b, task 2; before task 1
-## it was broken into its fragments, and those from above its middle came
-## down below it; in task 1 it went as its cubes).
+## its bottom row: each of its bottom cubes destroyed in one batch
+## (BuildingPiece.damage_cell, unbounded damage, the cube pushed away from the
+## yard). What is left of it no longer stands on the ground: it alone falls,
+## out of its frame and whole, as one body and no fragment, and settles below
+## where it stood, before MAX_FALL_SECONDS; the rest of the annex stands and
+## nothing is left falling (cube structures 1b, task 2; before task 1 it was
+## broken into its fragments, and those from above its middle came down below
+## it; in task 1 it went as its cubes).
 func _check_a_framed_wall_falls_out() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var annex := arena.get_node("Annex") as Building
@@ -493,10 +495,11 @@ func _check_a_framed_wall_falls_out() -> void:
 	var body: FallingPiece = bodies.front() if not bodies.is_empty() else null
 	var seconds := await _wait_for_rest([annex])
 	var drop := stood.y - body.global_position.y if body else 0.0
-	_expect(body != null and fell.all(func(falling: FallingPiece) -> bool: return not falling.is_fragment) and body.is_settled
-		and body._age < FallingPiece.MAX_FALL_SECONDS - 0.001 and drop >= PieceType.CELL - 0.05,
-		"the annex's front window wall, framed by a pillar, a wall and the roof, cut through along its bottom row (%d cubes) by shots from the yard, falls out of its frame whole (bodies falling: %d, none a fragment) and settles %.2f m below where it stood, %.2f s later; %d of the annex's %d pieces stand" % [
-			bottom.size(), fell.size(), drop, seconds, annex.get_pieces().size(), standing])
+	_expect(body != null and fell.size() == 1 and not body.is_fragment and body.is_settled
+		and body._age < FallingPiece.MAX_FALL_SECONDS - 0.001 and drop >= PieceType.CELL - 0.05
+		and annex.get_pieces().size() == standing - 1 and annex.get_falling().is_empty(),
+		"the annex's front window wall, framed by a pillar, a wall and the roof, its %d bottom cubes destroyed in one batch, alone falls out of its frame whole (bodies falling: %d, it the only one, not a fragment) and settles %.2f m below where it stood, %.2f s later; the rest of the annex stands (%d of its %d pieces) and nothing is left falling (%d)" % [
+			bottom.size(), fell.size(), drop, seconds, annex.get_pieces().size(), standing, annex.get_falling().size()])
 	arena.free()
 	await _physics_frames(2)
 

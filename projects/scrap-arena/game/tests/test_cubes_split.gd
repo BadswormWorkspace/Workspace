@@ -95,7 +95,10 @@ func _check_a_hole_leaves_one_part() -> void:
 # centred (cube_health high, so the crush destroys nothing): destroy every
 # cube of its fifth layer of cells (y index 4) in one batch. One piece_split
 # with one part; the pillar keeps cells below the cut, the part holds those
-# above, and both have the pillar's type and origin_id.
+# above, and both have the pillar's type and origin_id. The pillar's box as
+# built (built_box, what its dust cloud is as big as when it breaks) stays
+# its type's box where it stands; the part's, when it is made, is the box of
+# its own cubes.
 func _check_a_cut_column_becomes_two_parts() -> void:
 	var staged := _cut_column()
 	var pillar: BuildingPiece = staged["pillar"]
@@ -103,6 +106,10 @@ func _check_a_cut_column_becomes_two_parts() -> void:
 	var part: BuildingPiece = splits[0][1][0] if splits.size() == 1 and (splits[0][1] as Array).size() == 1 else null
 	var below := pillar.type.cube_cells().filter(func(cell: Vector3i) -> bool: return cell.y < 4)
 	var above := pillar.type.cube_cells().filter(func(cell: Vector3i) -> bool: return cell.y > 4)
+	var whole := AABB(pillar.global_position - pillar.size * 0.5, pillar.size)
+	_expect(part != null and pillar.built_box() == whole and splits[0][4] == [true],
+		"the cut pillar's box as built is still its type's box where it stands (%s), and the part's, when it is made, the box of its own cubes (%s)"
+			% [pillar.built_box(), splits[0][4] if not splits.is_empty() else []])
 	_expect(part != null and splits[0][0] == pillar and pillar.cubes.standing_cells() == below
 		and splits[0][2] == [above] and part.type == pillar.type and part.origin_id == pillar.origin_id
 		and pillar.origin_id == pillar.piece_id and part.piece_id != pillar.piece_id,
@@ -603,13 +610,15 @@ func _cut_column() -> Dictionary:
 
 
 ## Records each piece_split of a building as [piece, parts, the standing
-## cells of each part, the name of each part], read when the signal comes
-## (a part that falls after is renamed, see FallingPiece.replace).
+## cells of each part, the name of each part, whether each part's box as
+## made (built_box) is its box], read when the signal comes (a part that
+## falls after is renamed, see FallingPiece.replace).
 func _record_splits(building: Building) -> Array:
 	var splits := []
 	building.piece_split.connect(func(piece: BuildingPiece, parts: Array[BuildingPiece]) -> void:
 		splits.append([piece, parts, parts.map(func(part: BuildingPiece) -> Array[Vector3i]: return part.cubes.standing_cells()),
-			parts.map(func(part: BuildingPiece) -> String: return String(part.name))]))
+			parts.map(func(part: BuildingPiece) -> String: return String(part.name)),
+			parts.map(func(part: BuildingPiece) -> bool: return part.built_box().is_equal_approx(part.box()))]))
 	return splits
 
 

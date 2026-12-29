@@ -59,6 +59,9 @@ var cubes: PieceView
 ## Its own graybox material, darkened as it loses health; null when it is
 ## drawn with its type's shared surface material.
 var _material: StandardMaterial3D
+## A part's box as it was made, in the piece's own frame: the box of the
+## cells it was split off with (see built_box); empty for a piece as built.
+var _made_box := AABB()
 
 
 ## Sets the piece up as a piece of a type, piece_size being the size of its
@@ -106,6 +109,7 @@ func setup_part(piece: BuildingPiece, cells: Array[Vector3i]) -> void:
 	collision_mask = 0
 	cubes = piece.cubes.split_off(cells, self)
 	view = cubes.mesh
+	_made_box = PieceView.Shared.cells_box(cells, type.size)
 
 
 ## What is wrong with a piece's size for its type, or "" when nothing is: a
@@ -156,9 +160,24 @@ func mass() -> float:
 func box() -> AABB:
 	if cubes == null:
 		return AABB(global_position - size * 0.5, size)
-	var local := cubes.cell_bounds()
-	# The quarter turns, with exact entries, so a whole piece's box is the
-	# same to the last bit as its type's box placed where it stands.
+	return _placed(cubes.cell_bounds())
+
+
+## Its box as it was made, in the world, whatever cubes it has lost since: a
+## piece's as built, its model's box where it stands (as box() was before its
+## cubes counted, cube structures 1b, task 2); a part's, the box of the cubes
+## it was split off with. What a broken piece throws is as big as this
+## (ImpactEffects.on_piece_broken), as its cubes are gone by then.
+func built_box() -> AABB:
+	if _made_box.size == Vector3.ZERO:
+		return AABB(global_position - size * 0.5, size)
+	return _placed(_made_box)
+
+
+## A box in the piece's own frame placed where the piece stands, turned by its
+## quarter turns, with exact entries, so a whole piece's box is the same to the
+## last bit as its type's box placed where it stands.
+func _placed(local: AABB) -> AABB:
 	var turn := Basis(Vector3.UP, yaw_quarters * PI * 0.5)
 	turn = Basis(turn.x.round(), turn.y.round(), turn.z.round())
 	var a := turn * local.position

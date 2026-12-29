@@ -165,11 +165,26 @@ func _check_bursts_end_on_their_timers() -> void:
 ## The pieces that fall report their strikes to the effects. Since cube
 ## structures 1b, task 1, a broken wall goes as its cubes, which fly off as
 ## cube fragments that strike nothing (before, its fragments fell and
-## reported their strikes).
+## reported their strikes). Each broken piece's cloud rises from the middle
+## of its box as built and is as big as that box says, as before a piece's
+## box() became its standing cubes' box (cube structures 1b, task 2, fix
+## round 1: a broken piece has none, and every cloud was the smallest): a
+## concrete pillar's and a brick wall's, both 4.5 m at the longest, 1.125;
+## a floor slab's, 10 m across, larger.
 func _check_breaks_throw_dust_clouds() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var effects := arena.effects
 	var workshop := arena.get_node("Workshop") as Building
+	var clouds := {}
+	var claimed := {}
+	var stood := {}
+	for building: Building in [workshop, arena.get_node("Annex") as Building]:
+		for piece in building.get_pieces():
+			stood[String(piece.name)] = AABB(piece.global_position - piece.size * 0.5, piece.size)
+		# Connected after the effects, so the newest cloud is the broken piece's,
+		# before any cloud of what its break brings down.
+		building.piece_broken.connect(func(piece: BuildingPiece) -> void:
+			clouds[String(piece.name)] = _newest_cloud(effects, claimed))
 	var thrown := [0]
 	arena.child_entered_tree.connect(func(node: Node) -> void:
 		if node is CubeFragment:
@@ -190,8 +205,43 @@ func _check_breaks_throw_dust_clouds() -> void:
 	_expect(unwatched == 0 and thrown[0] > 0 and fragments.is_empty(),
 		"the two walls go as %d cube fragments, no fragment falls (%d), and whatever falls reports its strikes to the effects (%d of %d do not)" % [
 			thrown[0], fragments.size(), unwatched, workshop.get_falling().size() + annex.get_falling().size()])
+	# A physics frame before each break, so its cloud starts after every other.
+	await _physics_frames(1)
+	workshop.break_piece(workshop.find_piece("Bay0Floor"))
+	await _physics_frames(1)
+	annex.break_piece(annex.find_piece("PillarFrontLeft"))
+	var wrong := PackedStringArray()
+	for piece_name: String in ["Bay1GroundWallRight0", "WallFront1", "Bay0Floor", "PillarFrontLeft"]:
+		var cloud: Array = clouds.get(piece_name, [0.0, Vector3.INF])
+		var box: AABB = stood[piece_name]
+		if not is_equal_approx(cloud[0], ImpactEffects._cloud_scale(box.size)) or not (cloud[1] as Vector3).is_equal_approx(box.get_center()):
+			wrong.append("%s %.3f at %s" % [piece_name, cloud[0], cloud[1]])
+	var pillar: float = clouds.get("PillarFrontLeft", [0.0])[0]
+	var wall: float = clouds.get("Bay1GroundWallRight0", [0.0])[0]
+	var slab: float = clouds.get("Bay0Floor", [0.0])[0]
+	_expect(wrong.is_empty() and is_equal_approx(pillar, 1.125) and is_equal_approx(wall, pillar) and slab > pillar,
+		"each broken piece's dust cloud rises from the middle of its box as built, as big as that box says (wrong: %s): the concrete pillar's %.3f (1.125 before the box of its cubes), the brick wall's %.3f, the window wall's %.3f, the floor slab's %.3f, larger" % [
+			", ".join(wrong) if not wrong.is_empty() else "none", pillar, wall, clouds.get("WallFront1", [0.0])[0], slab])
 	arena.free()
 	await _physics_frames(2)
+
+
+## The scale and the place of the dust cloud started last, of those not
+## claimed (by their slot and start; clouds started in one physics frame start
+## at the same time): its size over a cloud's of scale 1, and where it is. It
+## is claimed.
+static func _newest_cloud(effects: ImpactEffects, claimed: Dictionary) -> Array:
+	var newest: ImpactEffects.Slot = null
+	for slot: ImpactEffects.Slot in effects._slots[&"dust_cloud"]:
+		if claimed.has([slot, slot.started]) or slot.started == -INF:
+			continue
+		if newest == null or slot.started >= newest.started:
+			newest = slot
+	if newest == null:
+		return [0.0, Vector3.INF]
+	claimed[[newest, newest.started]] = true
+	var base := effects._base[&"dust_cloud"] as ParticleProcessMaterial
+	return [(newest.node.process_material as ParticleProcessMaterial).scale_min / base.scale_min, newest.node.global_position]
 
 
 ## add_shake(1.0) shakes the camera at once and is over within a second; the
