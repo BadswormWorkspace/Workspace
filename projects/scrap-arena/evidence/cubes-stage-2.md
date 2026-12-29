@@ -678,9 +678,12 @@ branch `31-cube-support`. The work was done on `659109b` (`31-cube-splits`,
 Task 2 with its fix round 1) in three local commits, named below as
 "local commit 1" (the work with the grid check open) and "local commit 3"
 (after the grid decision); they were never pushed. The controller squashed
-them into `820b405`, replayed onto `ce81e4f` (Task 2 with the QA of PR
-#43). Each run below names the tree it ran on. The grid check was rewritten after a
-decision by nora-game-designer ("Off the grid by design", below), and the
+them into one commit, "the squashed commit" below, replayed onto `ce81e4f`
+(Task 2 with the QA of PR #43). After #43 merged, the task's commits were
+rebased onto the merge, `9605de9`: the game files are byte for byte the
+same (the merge adds documents only), so the runs below stand for this
+history. Each run below names the tree it ran on. The grid check was
+rewritten after a decision by nora-game-designer ("Off the grid by design", below), and the
 contact rule was corrected in fix round 1 ("Fix round 1", below).
 
 ### What changed
@@ -923,7 +926,7 @@ had one FAIL, `tests/test_cubes_support.gd`, on the grid check alone, in
 building built out of the tree was removed as dead code (see "What changed")
 after that run, and before local commit 1 and the 580 s run.
 
-The controller's run on `820b405`, the three commits squashed onto
+The controller's run on the squashed commit, the three commits squashed onto
 `ce81e4f`: 37 files, no FAIL, 590 s. The run after fix round 1 is in "Fix
 round 1".
 
@@ -994,7 +997,7 @@ Two checks in `test_cubes_support.gd`:
   way, each sunk in a static block so it is on the ground; after a support
   pass it stands, and it falls when the higher pillar is cut.
 
-On `820b405` with the fix undone (`cube_contacts.gd` as committed there), the
+On the squashed commit with the fix undone (`cube_contacts.gd` as committed there), the
 new checks fail:
 
 ```text
@@ -1014,12 +1017,12 @@ PASS  each of the district's 127 pieces rests on the same pieces, and is on the 
 cubes support: PASS
 ```
 
-Every other line of `test_cubes_support.gd` is as before. On `820b405` with
+Every other line of `test_cubes_support.gd` is as before. On the squashed commit with
 the fix, `test_stage3.gd` (`stage 3: PASS`), `test_cubes_district.gd`
 (`cubes district: PASS`) and `test_m2_stage4.gd` (`m2 stage 4: PASS`) pass,
 each with exit code 0.
 
-The whole suite on `820b405` with the fix:
+The whole suite on the squashed commit with the fix:
 
 ```text
 > for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
