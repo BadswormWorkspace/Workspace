@@ -69,7 +69,7 @@ owner's terminals moved both tracks on and wrote handoff notes:
 
 ### Decisions of 2026-12-29
 
-Confirmed by the owner to the partner on 2026-12-29:
+Confirmed by the owner on 2026-12-29, to the producer and to the partner:
 
 - **Cut time per weapon.** The time to cut a load-bearing column depends on
   the weapon. The bands in cube structures plan 1b's D11 are the targets its

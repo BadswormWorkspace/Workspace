@@ -205,9 +205,11 @@ grid stays aligned with the world.
   dipendere dall'arma che si usa"). Each weapon has its own target band, set
   by how it fights: the vehicle gun (10 a shot, 5 shots a second) cuts one in
   2 to 4 seconds of focused fire, a weapon of heavy single shots such as the
-  tank's cannon or W09 in 2 to 4 shots, a ram such as the vehicle's or W37 in
-  2 to 3 blows at top speed, and one burst of W17 cuts a one-cube steel
-  member it hits (two or three cut a concrete pillar). These bands are the
+  tank's cannon in 2 to 4 shots, and the vehicle's ram in 2 to 3 blows at top
+  speed. W09 cuts one in 2 to 4 shots, as the heavy cannon, if W09 is built as
+  a heavy single-shot weapon; W37 in 2 to 3 blows at top speed, if it is
+  built as a ram module (`ram = true`); and one burst of W17 cuts a one-cube
+  steel member it hits (two or three cut a concrete pillar). These bands are the
   targets that cube structures plan 1b's play test judges (D11, confirmed by
   the owner on 2026-12-29). A blast cuts thin members outright near its
   centre and digs the near face of thick ones.
