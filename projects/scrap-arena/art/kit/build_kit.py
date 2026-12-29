@@ -29,8 +29,8 @@ the kit out in a grid. Then, for each piece:
     cube. The piece is cut triangulated as its export is, and every corner of
     a face of the model keeps the whole model's shading normal at its point,
     interpolated in the triangle it lies in, so the cubes shade as the whole
-    piece does across the cells' cuts; the cut faces are flat. The cubes are exported to game/data/models/kit/<piece>_cubes.glb as
-    meshes cell_i_j_k, each centred on its cell and placed there. Cell
+    piece does across the cells' cuts; the cut faces are flat. The cubes are
+    exported to game/data/models/kit/<piece>_cubes.glb as meshes cell_i_j_k, each centred on its cell and placed there. Cell
     (i, j, k) spans -size / 2 + (i, j, k) * 0.5 to
     -size / 2 + (i + 1, j + 1, k + 1) * 0.5 in Godot's axes, so its indices
     and its name are Godot's, as the game reads them.
