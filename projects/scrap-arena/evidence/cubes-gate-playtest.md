@@ -193,10 +193,16 @@ frame time.
   tank or the water tower's tank and look in. No capture of either interior
   exists.
 
-**Limits of how I aimed.** The mouse is sent as relative moves; Windows
-pointer acceleration makes small steps turn the camera about 0.7 screen pixel
-per mouse pixel and large steps turn it far more, so fine aiming took many
-tries. A person on the mouse will aim better than I did.
+**Limits of how I aimed.** The mouse is sent as relative moves, and fine aiming
+took many tries. One measurement: in the tank design, 20 mouse pixels sent in
+4 steps of 5 pixels moved the scene 14 screen pixels (found by matching a
+strip of the workshop wall between the two captures), about 0.7 screen pixel
+per mouse pixel. The other claim is only an observation by eye, not measured:
+a move of 180 mouse pixels in 8 steps turned the view roughly a quarter turn,
+much more than 0.7 screen pixel per mouse pixel would give. I suspect Windows
+pointer acceleration is why the two differ; I did not test that (for example
+with the acceleration setting off). A person on the mouse will aim better than
+I did.
 
 **Finding 8, close range.** With the tank's muzzle beside a pillar, 30 s of fire
 at the pillar left it intact. It may be that the pillar's health is high or
