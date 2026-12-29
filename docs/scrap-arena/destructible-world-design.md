@@ -126,28 +126,41 @@ stage 2d moved the tank to 0.5 m cubes.
 
 ## Parts and order
 
-The owner's order (option 1). Each step has its own plan, its agent checks
-and the owner's play test, and is playable when it ends:
+The owner's order, as changed on 2026-12-29: the owner placed the damage kinds
+after cube structures and the ammunition before speeds
+(`docs/scrap-arena/weapons-and-damage-design.md`, "The owner's answers to this
+design"). `projects/scrap-arena/direction.md` records it under "The code
+order" (pull request #40, merged on 2026-12-29). It started as option 1 ("The
+owner's decisions" above). Each step has its own plan, its agent checks and
+the owner's play test, and is playable when it ends:
 
 1. **Cube structures** (part 1 below). The kit is cut into cubes, damage is
    per cube, pieces split, and parts stand or fall. The first stage measures
    the scale of the proving city before anything is built on it.
-2. **Chains on cubes** (part 2). The chains design's part 1 (explosives, the
+2. **The damage kinds** (`docs/scrap-arena/weapons-and-damage-design.md`,
+   its section 6, step 1; plan `docs/scrap-arena/damage-kinds-plan.md`).
+   Shots, blades and impacts, and what each material resists, on cube
+   structures. It comes before the chains so their blast deals impacts from
+   the start.
+3. **Chains on cubes** (part 2). The chains design's part 1 (explosives, the
    fuse, fire, links that know their chain), on cube structures. It comes
    before the city so the owner gets explosions as soon as possible: the
    owner has not tried any yet, and they are what brings cube buildings down
    fast.
-3. **Speeds** (`docs/scrap-arena/speeds-design.md`, unchanged). They touch
-   handling, collision, the camera and enemies, not buildings, and keep the
-   place the owner gave them, after the chains.
-4. **The proving city, in cubes** (`docs/scrap-arena/proving-city-design.md`).
+4. **Ammunition** (`docs/scrap-arena/weapons-and-damage-design.md`, its
+   section 6, step 2). Limited stocks, the ammunition types and where they
+   come from. Its special types need the chains' fire and blast.
+5. **Speeds** (`docs/scrap-arena/speeds-design.md`, its content unchanged).
+   They touch handling, collision, the camera and enemies, not buildings, and
+   come after the chains and the ammunition.
+6. **The proving city, in cubes** (`docs/scrap-arena/proving-city-design.md`).
    The city is built from cube structures. It holds the destructible ground
    and tunnels (part 3) and the networks (part 4) as parts of its districts:
    ground and tunnels first, then the networks. Its tunnel is part 3's
    tunnel, its fuel depot in the industrial zone is part 4's oil depot, and
    its power lines and gas mains are part 4's. One of each is designed and
    built, not one for the district and another for the city.
-5. **Materials and pickup** (part 5), together with the city design's third
+7. **Materials and pickup** (part 5), together with the city design's third
    piece of work, the technological and electrical materials.
 
 ## Part 1: cube structures
@@ -199,10 +212,20 @@ grid stays aligned with the world.
   | steel | 40 |
 
   Steel members are thin, so a cut through one is a few cubes of steel: the
-  owner's "hitting one point of steel" cuts it with focused fire. The target
-  for tuning is that the vehicle gun (10 a shot, 5 shots a second) cuts a
-  load-bearing column in 2 to 4 seconds of focused fire, and a blast does
-  more.
+  owner's "hitting one point of steel" cuts it with focused fire. The time to
+  cut a load-bearing column depends on the weapon used (the owner,
+  2026-12-29: "il tempo per distruggere una colonna di acciaio dovrebbe
+  dipendere dall'arma che si usa"). Each weapon has its own target band, set
+  by how it fights: the vehicle gun (10 a shot, 5 shots a second) cuts one in
+  2 to 4 seconds of focused fire, a weapon of heavy single shots such as the
+  tank's cannon in 2 to 4 shots, and the vehicle's ram in 2 to 3 blows at top
+  speed. W09 cuts one in 2 to 4 shots, as the heavy cannon, if W09 is built as
+  a heavy single-shot weapon; W37 in 2 to 3 blows at top speed, if it is
+  built as a ram module (`ram = true`); and one burst of W17 cuts a one-cube
+  steel member it hits (two or three cut a concrete pillar). These bands are the
+  targets that cube structures plan 1b's play test judges (D11, confirmed by
+  the owner on 2026-12-29). A blast cuts thin members outright near its
+  centre and digs the near face of thick ones.
 - A destroyed cube's mesh flies off as a fragment, as a robot's does, and
   disappears after a few seconds. Fragments no longer settle as debris. What
   settles is the parts that fell. Part 5 decides what a destroyed cube
@@ -273,7 +296,7 @@ The chains design's part 1 applies as approved, with these changes:
 
 ## Part 3: destructible ground and tunnels
 
-Built in the proving city (step 4 of the order), before the networks. The
+Built in the proving city (step 6 of the order), before the networks. The
 100 x 90 m district's ground becomes cubes in the same step, as a smaller
 grid of the same system.
 
@@ -391,7 +414,7 @@ grid of the same system.
 
 ### Where the networks are
 
-They are built in the proving city's districts (step 4 of the order). The
+They are built in the proving city's districts (step 6 of the order). The
 oil depot is the industrial zone's fuel depot, with its huge tanks, and its
 pipelines run into the centre. Pylons cross the city, gas mains run under its
 streets and through part 3's tunnels, and the electric plaza draws its power
@@ -475,12 +498,13 @@ repair in the field), with these changes:
   - "Building pieces are larger than robot blocks (README)";
   - "with the kit's fragments";
   - its order after the chains plan part 1 as written. The city now comes
-    after steps 1 to 3 here.
+    after steps 1 to 5 here.
   Its tunnel, fuel depot and power are parts 3 and 4 here. Its extended
   support rule (free angles, slopes, several ground heights) is built in
   part 1 here, on cubes. Its "measure first" stage is part 1's scale test.
   The city design is revised to say so once this design is approved.
-- **The speeds design** keeps its content and its place, after the chains.
+- **The speeds design** keeps its content. Its place is after the chains and
+  the ammunition ("Parts and order").
 - **The kit pipeline** (`art/kit/build_kit.py`) cuts cubes instead of
   fragments. The M2 part 1 checks of fragments are replaced by checks of
   cubes, each change named in the stage's evidence.

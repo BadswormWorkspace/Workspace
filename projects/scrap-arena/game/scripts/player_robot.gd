@@ -227,6 +227,10 @@ func _ram(wanted: Vector3, delta: float) -> void:
 				(collider as RobotBody).take_hit(blow, at, -normal * closing)
 			elif piece:
 				piece.take_hit(blow, at, -normal * closing)
+			elif collider is FallingPiece:
+				# A settled part (only a frozen one can be rammed) takes the
+				# blow at the contact, on its cubes, as a standing piece does.
+				(collider as FallingPiece).take_hit(blow, at, -normal * closing)
 		rammed.emit(collider, at, normal, relative, blow)
 		var inward := global_basis.inverse() * normal
 		var struck := _module_struck(to_local(at), inward)
@@ -324,11 +328,16 @@ func _is_aiming() -> bool:
 	return camera_rig != null and camera_rig.is_aim_active()
 
 
-## Whether the robot fires, once it aims: the controls say so, or FIRE is held.
+## Whether the robot fires, once it aims: the controls say so, or FIRE is held
+## or was pressed since the last physics frame. A click shorter than a physics
+## frame is pressed and released between two of them, so it is no longer held
+## when they look; it still fires once. That includes the click that captures
+## the mouse again (CameraRig), which the rig consumes as an event: the press
+## still reaches Input, which this reads.
 func _is_firing() -> bool:
 	if controls:
 		return controls.fire
-	return Input.is_action_pressed(InputActions.FIRE)
+	return Input.is_action_pressed(InputActions.FIRE) or Input.is_action_just_pressed(InputActions.FIRE)
 
 
 ## The world point it aims at: the controls', or where the camera rig looks.

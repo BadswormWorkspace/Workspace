@@ -2,17 +2,27 @@ class_name PieceType
 extends Resource
 
 ## A kind of building piece, such as a pillar, a floor or a wall. A piece's
-## health and mass grow with its volume, so a tall pillar takes more shots and
-## a wide floor crushes harder. The M1 arena's pieces are boxes; the
-## district's are the kit's pieces, modelled in art/kit/build_kit.py, each with
-## its model, the fragments it breaks into and its model cut into cubes.
+## mass grows with its volume, so a wide floor crushes harder. The M1 arena's
+## pieces are boxes, whose health grows with their volume too; the district's
+## are the kit's pieces, modelled in art/kit/build_kit.py, each with its model,
+## the fragments it breaks into and its model cut into cubes, each cube with
+## the health of its material (cube_max_health).
 
 ## A cube's edge, in metres: a piece's box is a grid of cells this size.
 const CELL := 0.5
+## The health of a cube by its material (cube_material): a pane breaks at any
+## hit, a steel member takes the most.
+const CUBE_HEALTH := {&"glass": 1.0, &"wood": 10.0, &"brick": 15.0, &"concrete": 25.0, &"steel": 40.0, &"asphalt": 20.0}
 
 @export var id: StringName
 @export var display_name := ""
+## The whole health of a piece per cubic metre of its box, for the M1 arena's
+## boxes only (D12): a type with a cube model keeps its health in its cubes
+## (cube_max_health), so the kit's types leave this unset.
 @export var health_per_cubic_metre := 10.0
+## When over zero, the health of every cube in place of its material's, for
+## tests and tuning.
+@export var cube_health := 0.0
 ## Mass per cubic metre.
 @export var density := 8.0
 @export var color := Color(0.6, 0.6, 0.6)
@@ -49,6 +59,13 @@ var _model_mesh: Mesh
 var _fragment_parts: Array = []
 var _cube_pieces := {}
 var _cube_cells: Array[Vector3i] = []
+## The surface each cube mesh's surfaces were named after, by cell; the
+## material of each cube, by cell, measured once (cube_material); and the sum
+## of the cubes' health for the cube_health it was summed with.
+var _cube_surfaces := {}
+var _cube_materials := {}
+var _built_health := -1.0
+var _built_for := 0.0
 
 
 ## The model's mesh, its surfaces drawn with this type's materials: those
@@ -106,14 +123,125 @@ func cube_pieces() -> Dictionary:
 			var parts := String(view.name).split("_")
 			var cell := Vector3i(parts[1].to_int(), parts[2].to_int(), parts[3].to_int())
 			_cube_pieces[cell] = _with_materials(view.mesh)
+			_cube_surfaces[cell] = _surface_names(view.mesh)
 		scene.free()
 	return _cube_pieces
+
+
+## What a cube is made of (D1): the surface of its largest faces, by area,
+## that are not cut; its type's surface where all its faces are cut, as for a
+## cube inside a solid part. Measured once for every cube of the type, from
+## the cube meshes' surface areas; empty where the type has no cube there.
+func cube_material(cell: Vector3i) -> StringName:
+	if _cube_materials.is_empty():
+		_measure_cubes()
+	return _cube_materials.get(cell, &"")
+
+
+## A cube's health as built: cube_health when it is set, else its
+## material's (CUBE_HEALTH), its type's surface's for a material not listed.
+## A cube must have some (cube_health_problem): one with none would be hidden
+## by the first hit with no fragment and no redraw.
+func cube_max_health(cell: Vector3i) -> float:
+	assert(cube_health_problem(cell) == "", cube_health_problem(cell))
+	return _health_of(cell)
+
+
+## What is wrong with a cube's health as built, or "" when nothing is (see
+## health_problem).
+func cube_health_problem(cell: Vector3i) -> String:
+	return health_problem(id, cell, cube_material(cell), _health_of(cell))
+
+
+## What is wrong with the health a cube of a type would have, or "" when
+## nothing is: it must be over zero, so a kit material CUBE_HEALTH does not
+## list, on a type whose surface it does not list either, fails loudly.
+static func health_problem(type_id: StringName, cell: Vector3i, material: StringName, health: float) -> String:
+	if health > 0.0:
+		return ""
+	return "%s: cube %s of material %s would have health %s; give the material a health in CUBE_HEALTH" % [
+		type_id, cell, material, health]
+
+
+## The health CUBE_HEALTH gives a material, or the fallback material's when it
+## lists no such material, or 0.0 when it lists neither.
+static func material_health(material: StringName, fallback: StringName) -> float:
+	return CUBE_HEALTH.get(material, CUBE_HEALTH.get(fallback, 0.0))
+
+
+func _health_of(cell: Vector3i) -> float:
+	if cube_health > 0.0:
+		return cube_health
+	return material_health(cube_material(cell), surface)
+
+
+## The health of every cube as built, summed.
+func built_health() -> float:
+	if _built_health < 0.0 or _built_for != cube_health:
+		_built_for = cube_health
+		_built_health = 0.0
+		for cell: Vector3i in cube_pieces():
+			_built_health += cube_max_health(cell)
+	return _built_health
+
+
+## The cell of a piece's box that holds a point of its model space: cell
+## (i, j, k) spans cell_center's cell. It may lie outside the grid, where the
+## point lies outside the box.
+static func cell_at(point: Vector3, piece_size: Vector3) -> Vector3i:
+	var grid := (point + piece_size / 2.0) / CELL
+	return Vector3i(floori(grid.x), floori(grid.y), floori(grid.z))
 
 
 ## The centre of a cell of a piece's box, in the piece's model space: cell
 ## (i, j, k) spans -piece_size / 2 + (i, j, k) * CELL to one CELL more.
 static func cell_center(cell: Vector3i, piece_size: Vector3) -> Vector3:
 	return -piece_size / 2.0 + (Vector3(cell) + Vector3.ONE * 0.5) * CELL
+
+
+## Finds each cube's material (cube_material): the surface whose triangles
+## cover the most of the cube, cut faces left out.
+func _measure_cubes() -> void:
+	for cell: Vector3i in cube_pieces():
+		var mesh: Mesh = _cube_pieces[cell]
+		var names: Array = _cube_surfaces[cell]
+		var areas := {}
+		for i in mesh.get_surface_count():
+			if names[i] == &"cut":
+				continue
+			areas[names[i]] = areas.get(names[i], 0.0) + _area_of(mesh.surface_get_arrays(i))
+		var largest := surface
+		var most := 0.0
+		for name: StringName in areas:
+			if areas[name] > most:
+				most = areas[name]
+				largest = name
+		_cube_materials[cell] = largest
+
+
+## The area of a surface's triangles, from its arrays.
+static func _area_of(arrays: Array) -> float:
+	var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+	var area := 0.0
+	if arrays[Mesh.ARRAY_INDEX] == null:
+		for i in range(0, vertices.size() - 2, 3):
+			area += (vertices[i + 1] - vertices[i]).cross(vertices[i + 2] - vertices[i]).length()
+		return area * 0.5
+	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+	for i in range(0, indices.size() - 2, 3):
+		var a := vertices[indices[i]]
+		area += (vertices[indices[i + 1]] - a).cross(vertices[indices[i + 2]] - a).length()
+	return area * 0.5
+
+
+## The surface each surface of an imported mesh is named after, in order:
+## its material's name, or this type's surface where it has none.
+func _surface_names(source: Mesh) -> Array[StringName]:
+	var names: Array[StringName] = []
+	for i in source.get_surface_count():
+		var imported := source.surface_get_material(i)
+		names.append(StringName(imported.resource_name) if imported else surface)
+	return names
 
 
 ## A copy of an imported mesh whose surfaces draw with this type's materials.

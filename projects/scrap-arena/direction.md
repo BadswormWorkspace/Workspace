@@ -4,6 +4,48 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-29: three machines with modules, to choose the road
+
+The owner wants to focus on three machines, a fast car, a tank and a mech,
+each with different modules attached, to get an idea of the road to take.
+Decided by the owner with the partner on 2026-12-29:
+
+- **The chassis.** The fast car is R03, the dune buggy, already modelled and
+  approved. The tank is T05, the long armoured two-track hull with an empty
+  turret ring (`docs/scrap-arena/chassis-candidates.md`), not modelled yet.
+  The mech is M04, the reverse-knee biped, already modelled and approved.
+- **Visual first, then the game.** Each machine is assembled in Blender with
+  a few combinations of real modules from `docs/scrap-arena/module-catalog.md`,
+  and the owner chooses from the renders. What the owner chooses then comes
+  into the game in a later plan. The earlier loadout boards
+  (`docs/scrap-arena/vehicle-loadout-renders.md`, V01 and V04 among them) are
+  a starting point, not the result: they are generated images, not
+  assemblies.
+- **R07 stays in the plan.** The bases plan still brings R03, R07 and M04
+  into the game; the three machines do not replace it.
+- **In parallel with the code.** This is art and design work beside the code;
+  the code order ("The code order", below) does not change.
+
+**How the machines should look**, the owner on 2026-12-29:
+
+- **Many variants**, to explore: many different combinations of modules for
+  each machine, not a few close to the final game.
+- **Detailed machines and weapons.** Shapes, mechanics and details are
+  realistic and believable.
+- **Aggressive machines.**
+- **The look stays cel shaded.** "Realistic" is the models, not the rendering:
+  the machines are drawn in the "wasteland" cel shading the owner chose on
+  2026-12-26 (`projects/scrap-arena/README.md`). The finishes by level stay
+  (L1 scrap, L2 clean industrial, L3 painted). On 2026-12-29, in the
+  partner's chat, the partner asked the owner which names hold: the README's
+  L1 scrap, L2 clean industrial and L3 painted, or the study sheets' Scrap,
+  Normal and Industrial (`docs/scrap-arena/module-quality-tiers.md`). The
+  owner chose the option "Vale il README" (the README holds).
+
+Who does what is for the producer to propose: the combinations of modules
+for each machine are design work (nora-game-designer), the T05 model and the
+assemblies are art work (mira-artist), after the bases fix round (#11).
+
 ## 2026-12-28: two tracks after M2 part 1, and the first staff assignments
 
 Approved by the owner in chat, from the partner's proposal (board post
@@ -15,6 +57,7 @@ Approved by the owner in chat, from the partner's proposal (board post
 - The owner's order for the destructible world stays as approved in
   `docs/scrap-arena/destructible-world-design.md`: cube structures, chains on
   cubes, speeds, the proving city in cubes, then materials and pickup.
+  *Changed on 2026-12-29: see "The code order" below.*
 
 ### The tracks
 
@@ -66,6 +109,62 @@ owner's terminals moved both tracks on and wrote handoff notes:
   PR; mira-artist carries it out after the bases fix round; ilan joins only for
   the small hook-up in the game, after 1a's gate. The aim is that the proving
   city is played with the approved bases, not stand-ins.
+  *Changed on 2026-12-29: see "The code order" below.*
+
+### Decisions of 2026-12-29
+
+Confirmed by the owner on 2026-12-29, to the producer and to the partner:
+
+- **Cut time per weapon.** The time to cut a load-bearing column depends on
+  the weapon. The bands in cube structures plan 1b's D11 are the targets its
+  play test judges; `docs/scrap-arena/destructible-world-design.md`
+  ("Damage is per cube") carries them. The one-cube steel column falls under
+  every band with today's cube health; whether to raise steel's health,
+  thicken the column or keep it as a weak point is the owner's call at that
+  play test.
+- **Plan 1b** (PR #22) is merged; ilan-gameplay-programmer carries it out
+  (issue #31).
+- **The bases into the game.** The plan (PR #30) is merged, and M04 comes into
+  the game walking (its D2).
+- `main` is merged into `concept/scrap-arena` (PR #32), so the game line has
+  the Windows `test:preview` fix and no macOS job.
+
+### Weapons, ammunition and damage kinds, 2026-12-29
+
+Confirmed by the owner on 2026-12-29, to the producer and to the partner:
+
+- **The damage kinds apply to structures too.** The kinds of
+  `workspace/2026-12-25_scrap-arena/m2-machines-design.md` (shots, blades,
+  impacts) hit buildings as well as robots, so a structure's cubes take
+  damage by kind, not only by material.
+- **Ammunition is limited** ("scorta limitata").
+- **The damage kind belongs to the weapon, and some weapons allow several
+  ammunition types.**
+- **An ammunition type may carry a blast**, for example a high-explosive
+  shell for the cannon.
+- **Ammunition comes before speeds.**
+
+**The code order.** Confirmed by the owner on 2026-12-29, to the producer and
+to the partner, following nora-game-designer's recommendation in
+`docs/scrap-arena/weapons-and-damage-design.md`. It replaces the order of
+`docs/scrap-arena/destructible-world-design.md` ("Parts and order"):
+
+1. cube structures (plan 1b);
+2. the damage kinds;
+3. chains on cubes;
+4. ammunition;
+5. speeds;
+6. the proving city in cubes;
+7. materials and pickup.
+
+The damage kinds come before the chains so the chains carry damage by kind
+from the start rather than being rebuilt for it.
+
+Still open, for nora-game-designer to design: where ammunition comes from and
+how it is picked up, what each material resists, the ammunition types, and
+which weapons allow more than one. The per-weapon cut-time bands of plan 1b's
+D11 were set against one damage number, so they are checked again per weapon
+once the kinds exist.
 
 ### Publishing
 

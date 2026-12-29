@@ -1,0 +1,1412 @@
+# Cube structures stage 2 evidence
+
+Date: 2026-12-29. Machine: Windows 11 Pro, Intel Core i7-12700K (20 threads),
+NVIDIA GeForce RTX 4070. Engine: Godot 4.8.stable.official.6b1d9928d. Plan:
+`docs/scrap-arena/cube-structures-plan-1b.md`, on branch `31-damage-per-cube`
+from `929ff37` (`concept/scrap-arena`).
+
+Commands run from `projects/scrap-arena/game/`, with `godot` standing for
+`<godot-4.8-console-exe>` (`Godot_v4.8-stable_win64_console.exe`) and
+`<scratch>` for a folder outside the repository.
+
+## Damage per cube
+
+Task 1 of the plan. A shot, a crush or a ram on a kit piece damages the
+piece's cubes near the hit, by the robots' hole rule, now shared as
+`HoleRule`; a cube with no health left is hidden and flies off as a
+`CubeFragment`; a piece breaks once its last cube is gone. The M1 arena's
+graybox pieces keep their whole health and their rubble (D12).
+
+### What changed
+
+- **`HoleRule`** (`scripts/robots/hole_rule.gd`): `PROBE`, `DEPTH_WEIGHT`,
+  `REACH` and `distance(offset, direction, cell)`, taken out of `RobotBody`,
+  whose `_cubes_near` and `take_hit` now use them. `RobotBody.HIT_PROBE` is
+  kept as an alias of `HoleRule.PROBE`: `test_stage2c.gd` and
+  `PlayerRobot` read it.
+- **`PieceType`**: `CUBE_HEALTH` by material (glass 1, wood 10, brick 15,
+  concrete 25, steel 40, asphalt 20), `cube_health` (0 = by material),
+  `cube_material(cell)` (the material of the cube's largest face that is not
+  `cut`, D1), `cube_max_health(cell)`, `built_health()` and the static
+  `cell_at(point, size)`. `health_per_cubic_metre` is for the M1 boxes only.
+- **`PieceView`**: `standing_cells()`, `health(cell)`, `damage(cell,
+  amount)`, `health_share()` (D3), `hide_cells(cells)`, `refresh()` (one
+  redraw for any number of hidden cubes), `standing_bounds()` (the mesh's
+  `custom_aabb` after a redraw) and `surface_lookup()`, built from the cubes'
+  CPU arrays, on the mesh as the `surface_lookup_source` meta.
+- **`CubeHits`** (`scripts/structures/cube_hits.gd`): `take_hit` (the entry
+  cube, then the nearest standing cubes by `HoleRule.distance`, ties broken
+  by `TIE` and the order of `standing_cells()`), `fly_off` and `throw` (one
+  `CubeFragment` per cube, every k-th past `CubeFragment.MAX_ALIVE`, D14, its
+  wear pinned where the cube was). Since fix round 1, also a spawn budget
+  shared across one physics frame (`budget_left`, `share_budget`; see "Fix
+  round 1" below).
+- **`BuildingPiece`**: whole `health` and `max_health` are 0 for a piece with
+  cubes; `damage_cell(cell, amount, push)`, `show_cubes()`, and
+  `crack_amount()` from `cubes.health_share()`. `take_hit` and `crush` of a
+  cube piece go through `CubeHits`.
+- **`Building.batch(action)`**, nestable: inside it, damaged pieces are only
+  noted and their fragments held; at the outermost end each noted piece is
+  redrawn once and its colliders rebuilt once, in the order (building path,
+  piece id), and the held fragments thrown. `break_piece` of a cube piece
+  destroys every standing cube.
+- **`ImpactEffects._lookup_of`** asks the mesh's `surface_lookup_source`
+  first; the ground chunk removes its stale `surface_lookup` meta when it
+  redraws.
+- **`health_per_cubic_metre`** removed from every `.tres` with a
+  `cube_model`; `pillar.tres`, `floor.tres` and `wall.tres` keep theirs.
+- **`DevRunOptions`**: `kit-cracked` wears every cube of its two pieces to
+  `KIT_WORN_TO` of its health in one batch (it took a whole-health hit
+  before); a new `effects-pillar` scenario shoots the annex's front left
+  pillar, for the captures below.
+
+### The test
+
+`tests/test_cubes_damage.gd`, written first.
+
+RED, before any code of the task (`godot --headless --path . -s
+res://tests/test_cubes_damage.gd`):
+
+```text
+SCRIPT ERROR: Parse Error: Cannot find member "CUBE_HEALTH" in base "PieceType".
+SCRIPT ERROR: Parse Error: Identifier "CubeHits" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Identifier "HoleRule" not declared in the current scope.
+ERROR: Failed to load script "res://tests/test_cubes_damage.gd" with error "Parse error".
+```
+
+GREEN, same command:
+
+```text
+PASS  every cube of the 20 kit types has a material of CUBE_HEALTH and that health, and built_health is their sum []
+PASS  a brick_wall copy with cube_health 7 gives each of its 72 cubes 7
+PASS  window_wall: each cube's material is its largest face that is not cut; its 12 pane cubes are glass of health 1 and its 60 frame cubes are not []
+PASS  one shot of 1 damage on the pane cube (4, 5, 0) destroys it, and only it
+PASS  25 damage square on (4, 4, 0) destroys [(4, 4, 0), (4, 3, 0)], as the robots' rule does ([(4, 4, 0), (4, 3, 0)]), and leaves each cube the health the rule gives
+PASS  the wall keeps its built health less the 25 the shot dealt (695.0 of 720.0)
+PASS  35 damage along -z through (0, 4, 1) destroys it, then the cube behind it, (0, 4, 0) (0.350 away), before the one beside it, (1, 4, 1) (0.510), which stands: [(0, 4, 1), (0, 4, 0), (0, 3, 1)]
+PASS  a shot of 15 at (2.75, 3.25, 2.25) on the wall turned a quarter destroys the cube of its own grid there, (1, 6, 0), not (3, 6, 3): [(1, 6, 0)]
+PASS  40 damage destroys 2 cubes, and each flies off as one CubeFragment showing its mesh where it was, along the shot (2 fragments, 0 falling pieces)
+PASS  4.6 s later, none of the 2 fragments is left (0)
+PASS  destroying the wall's 72 cubes one at a time breaks it once, at the last ([72]), takes its built health 1240 (1240), and it leaves get_pieces
+PASS  break_piece on a floor slab of 400 cubes destroys them all, throws 134 fragments (at most 160), no falling piece, and breaks it once (1)
+PASS  20 cubes of a container destroyed in a batch: no redraw inside it, even after a nested batch ([0]), then one redraw (1) and one collider rebuild (1)
+PASS  with its top rows gone the wall's mesh box is its standing cubes' [P: (-2.0, -2.25, -0.25), S: (4.0, 2.5001, 0.5)] ([P: (-2.0, -2.25, -0.25), S: (4.0, 2.5001, 0.5)]), not its whole box [P: (-2.0, -2.25, -0.25), S: (4.0, 4.5, 0.5)]
+PASS  a shot through the middle of the front wall hits it, and once a hole is dug there it hits the wall behind (Front, then Back)
+PASS  the front wall's surface lookup, made before the hole, finds a surface there (0) and none after (-1); the back wall's finds one where the shot hits it (0)
+PASS  a ground chunk's surface lookup made before a cell is dug is not the one given after (228 faces, then 278)
+PASS  as the wall loses health in its cubes, its cracks are 0 down to 60% of its built health and rise to 1 below, and its view draws them: ["0.00 lost: crack 0.00, drawn 0.00", "0.30 lost: crack 0.00, drawn 0.00", "0.40 lost: crack 0.00, drawn 0.00", "0.70 lost: crack 0.50, drawn 0.50", "0.90 lost: crack 0.90, drawn 0.90"]
+PASS  none of the 20 kit types sets health_per_cubic_metre []
+PASS  a wall whose max_health is set to 1 takes a shot of 5 in its cube (10 left) and stands, uncracked
+PASS  the M1 house's 26 pieces have no cubes and their whole health, health_per_cubic_metre by their volume
+PASS  a shot of half its health halves an M1 wall's health, a second breaks it, into 6 chunks of rubble (6) and no fragment (0)
+cubes damage: PASS
+```
+
+After `HoleRule` alone (step 3), `test_stage2d.gd`, `test_m2_stage3b.gd` and
+`test_debug_hangar_loop.gd` pass: the robots' holes are dug as before.
+
+### Checks rewritten to the cube rule
+
+From this task a kit piece breaks into its cubes, never into its pre-cut
+fragments, and has no whole health. The first whole suite after the code
+failed in `test_debug_hangar_loop.gd`, `test_m2_stage3.gd`,
+`test_m2_stage4.gd`, `test_m2_stage5.gd` and `test_m2_stage6.gd`. Each
+failing check, and each the plan names, is rewritten to the cube rule it
+stands for:
+
+| Test, check | Before | Now |
+|---|---|---|
+| `test_m2_stage4.gd`, `_check_fragments` | Breaking each kit and landmark piece spawns one `FallingPiece` per `frag_*` child of its fragments scene, each pinned to its place in the piece; settled fragments under 1 m on DEBRIS, the others on WORLD, falling pieces collide with DEBRIS | Breaking each kit and landmark piece throws one `CubeFragment` per cube, every k-th past `CubeFragment.MAX_ALIVE`, and no falling body; each shows a cube of its piece, its wear pinned where the cube was in the piece's rest frame, drawn by the surface shader; every one is on no layer and meets only the world; none is left after its lifetime. DEBRIS stays bit 16, touched by no shot or aim |
+| `test_m2_stage4.gd`, `_check_cracks` | Shots of shares of `max_health` on a brick wall: no cracks at 70%, cracks from 50%, the uniform following | The same shares dealt to each of the wall's cubes in a batch (`damage_cell` by `cube_max_health`): no cracks at 70%, 0.17 at 50% (uniform 0.17), 0.83 at 10%, no cube lost |
+| `test_m2_stage4.gd`, `_check_small_debris_never_blocks` | A pile of the kit's small fragments, on DEBRIS, does not stop the vehicle or the starter | A pile of 60 cube fragments of the kit's cubes, on no layer and meeting only the world, does not stop them: 14.1 m and 17.1 m in 2 s |
+| `test_m2_stage4.gd`, `_check_a_framed_wall_falls_out` | The annex's window wall, broken, falls out: its fragments from above its middle all come down below it | Until task 2 splits a cut piece, the wall broken goes as its cubes (72 cube fragments), no falling body, the rest of the annex standing (13 of 14). "No falling body" is task 1's interim rule; the check's comment says task 2 restores the fall check |
+| `test_m2_stage4.gd`, `_check_a_jammed_fragment_comes_to_rest` | With the two sets of fall ways that once jammed a pillar's fragment, every piece and fragment comes to rest before `MAX_FALL_SECONDS` | The ground floor broken with the same pushes: 30 pieces fall, none a fragment, all at rest before the cap (4.42 s and 4.75 s with the ground floor broken in one batch, fix round 1) |
+| `test_m2_stage4.gd`, `_check_the_workshop_falls_the_same_way_every_time` | Unpushed, each wall with room both ways falls away from the workshop's middle (read from its first fragment's spin), the same way in two collapses; both rest before the cap | Unpushed, the ground floor goes as its cubes and the same 30 pieces fall in two collapses, none of them broken nor a fragment; both rest before the cap (4.28 s and 4.77 s with the ground floor broken in one batch, fix round 1). Two collapses in one process are not the same frame for frame, the physics engine's state carrying over from the first district to the next, so the times differ |
+| `test_m2_stage4.gd`, `_check_spawns_stay_clear_after_the_workshop_falls` | A floor slab's largest fragment dropped on the first enemy spawn; the spawn refused; every wave 1 spot clear of the settled fragments on WORLD | A barrier, a kit piece, knocked over whole on the spawn and settled on WORLD; the spawn refused; every wave 1 spot clear of the 31 bodies settled on WORLD. A broken piece's cubes do not stay, so the collapse's debris is the pieces that fell whole. Cube fragments do not block a spawn: one is on no layer and meets only the world, so a robot is not stopped by it, and it leaves after `CubeFragment.LIFETIME` and `SHRINK_SECONDS`. After QA (PR #36) the check waits that long from the break and asserts no cube fragment is left in the arena before it asks for the spots: 0 left, 5.4 s after the break |
+| `test_m2_stage4.gd`, `_check_the_m1_rule` (message only) | Breaking both pillars drops the slab and the wall "through the pillars' fragments" | The same, "the pillars gone as their cubes" |
+| `test_m2_stage3.gd`, `_check_wear_stays_with_the_pieces` | Each fragment of a broken pillar is pinned to where it came from in the pillar | Each of the pillar's 36 cubes flies off pinned to where it was in the pillar, and nothing falls |
+| `test_m2_stage5.gd`, `_check_breaks_throw_dust_clouds` | Every fragment of the two broken walls reports its strikes to the effects, and some fall | The two walls go as 144 cube fragments, no fragment falls, and whatever falls reports its strikes; the dust and shards are checked as before |
+| `test_m2_stage6.gd`, `_check_heavy_pieces` | Rammed at full speed, a brick wall's whole health drops and stays above 0, and it stands | The blow is taken in its cubes: their health share 1.000 to 0.955, and it stands |
+| `test_debug_hangar_loop.gd`, `_check_targets_are_whole_again`, `_targets`, `_walls` | The loop breaks a target (fewer light pieces standing); a piece is worn when `health < max_health` | The loop damages a target (a piece broken, fallen or worn); a cube piece is worn when its cubes' health share is under 1 (`_worn`): `{pieces: 17, worn: 1}`, whole again after the restart and after `start_test` |
+| `test_debug_hangar_loop.gd`, `_check_a_whole_copy_is_reset` | Halves a light target's whole health (no effect on a cube piece now) | Damages one of its cubes by 1 |
+| `test_aim_and_recapture.gd`, `_check_the_vehicle_hits_the_tank_from_under_the_legs` (from #28, on the base after the rebase onto `5c7acb9`) | From 1.5, 3.0 and 4.5 m, 1 s of fire is fired and the water tower's `Tank` piece's whole health drops (it printed "health 0 to 0" once Task 1 set it to 0) | The same shots, and the tank's cubes' health share drops: 1.0000 to 0.9985, 0.9985 to 0.9967, 0.9967 to 0.9948, 5 shots each |
+
+`test_m2_stage7_support.gd`, `_check_a_fragment_riding_a_tank_does_not_crush_it`,
+named by the plan, passes unchanged and is not rewritten: its rider is a
+`FallingPiece.spawn_fragment` of a `BoxMesh` it makes itself, not a kit
+fragment, and it checks the falling body's crush rule, which this task does
+not change. `test_m2_stage4.gd`, `_check_the_kit`, still reads each type's
+`fragment_parts()` and passes: the fragment code goes in task 5.
+
+### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > /dev/null || echo "FAIL $t"; done
+```
+
+Before any change of the task the loop printed no `FAIL` line. After the
+code, before the rewrites, it printed `FAIL` for the five files of the table
+above, and the log of each held the failing checks the table lists; besides
+them, `_check_cracks` stopped on `Invalid call. Nonexistent 'float'
+constructor` (its shots by `max_health` left no crack uniform set).
+
+After the rewrites, each file in its own process, one after the other, 590 s
+in all: no `FAIL <file>` line, every test's log ends in its summary `PASS`
+line, no log has a `FAIL` line, and `check_physics_engine` prints
+`physics_engine setting: Jolt Physics`. `test_stage6.gd`, the plan's known
+flake, passed; `test_debug_hangar_scene.gd` passed too, as in every full run
+of this task (it never failed in them). The only error and
+warning lines are the earlier runs' own: the Jolt pin joint warning, the two
+`Unknown module type 'no_such_module'` errors and the two debug hangar save
+warnings the tests provoke on purpose.
+
+### The M2 benches against plan 1a
+
+```text
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --bench-drive
+> godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+Native, windowed, from 12:30 to 12:31, then the collapse seven times more
+from 12:33. Before the runs no other Godot or Blender process was running
+and the machine was at 6% CPU. Every run exits with code 0 and prints
+`window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s`, with no
+error or warning line. Times in ms; plan 1a's from "The M2 benches against
+stage 7" of `cubes-stage-1.md` (its two runs, task 1's cubes and the fixed
+ones).
+
+| Bench | Frames | Mean | p50 | p95 | Max | The bench's own lines | Plan 1a p95 | Plan 1a max |
+|---|---|---|---|---|---|---|---|---|
+| fight | 12000 | 2.704 | 2.372 | **4.571** | 11.034 | effects 88/120; projectile tick mean 0.702, p95 0.874; 19 attacks in 32.5 s | 5.626, 5.461 | 26.411, 34.994 |
+| driven fight | 12000 | 2.623 | 2.224 | **5.055** | 8.871 | effects 89/120; projectile tick mean 0.684, p95 0.857; 12 attacks in 31.5 s; rams robot 10, piece 0, knocked 0, other 0; vehicle alive at the end | 6.142, 6.463 | 11.214, 11.424 |
+| collapse | 1971 | 2.162 | 2.027 | **3.710** | 41.194 | effects 49/120; most falling 30, all settled 4.25 s; slowest 41.2 ms at 0.04 s | 4.053, 3.972 | 26.064, 29.451 |
+
+The collapse again, seven runs:
+
+| Run | Frames | Mean | p95 | Max | Settled | Slowest frames |
+|---|---|---|---|---|---|---|
+| 2 | 1767 | 5.787 | 3.774 | 6114.801 | 10.22 s | 6114.8 ms at 7.04 s, 44.4 ms at 0.04 s |
+| 3 | 1951 | 2.185 | 4.042 | 42.251 | 4.25 s | 42.3 ms at 0.04 s, 8.8 ms at 0.05 s |
+| 4 | 1972 | 2.157 | 3.650 | 40.540 | 4.25 s | 40.5 ms at 0.04 s, 8.5 ms at 0.05 s |
+| 5 | 1975 | 2.157 | 3.659 | 39.901 | 4.25 s | 39.9 ms at 0.04 s, 9.1 ms at 0.05 s |
+| 6 | 1936 | 2.200 | 3.800 | 42.270 | 4.25 s | 42.3 ms at 0.04 s, 9.1 ms at 0.05 s |
+| 7 | 1926 | 2.209 | 3.818 | 38.501 | 4.25 s | 38.5 ms at 0.04 s, 8.8 ms at 0.05 s |
+| 8 | 1957 | 2.174 | 4.065 | 40.100 | 4.25 s | 40.1 ms at 0.04 s, 8.5 ms at 0.05 s |
+
+Every p95 stays under the 16.7 ms target. The fight's (4.571) is 0.9 to 1.1
+ms under plan 1a's two runs, the driven fight's (5.055) 1.1 to 1.4 ms under.
+The collapse's eight runs measure 3.650 to 4.065 against plan 1a's 3.972 and
+4.053: runs 1, 2, 4, 5, 6 and 7 are under both, run 3 (4.042) is over 3.972
+and under 4.053, and run 8 (4.065) is over both. The fight's slowest frame is 11.0 ms against plan
+1a's 26.4 and 35.0 ms. The collapse is no longer the same collapse: its
+ground floor goes as cubes that fly off, not as fragments that fall and
+settle, so at most 30 bodies fall at once against 170, and it settles in
+4.25 s against 5.70 s. Its break frame, at 0.04 s, is 38.5 to 44.4 ms
+against plan 1a's 26.1 and 29.5 ms: the 16 ground pieces throw their cube
+fragments in that frame (fixed in fix round 1, below). One run of eight (run 2) also had one frame of
+6114.8 ms, 7 s after the break, with nothing of the bench happening then
+(the fragments were gone 4.6 s after the break, the pieces settled at 4.25
+s); the wall-clock settle time of 10.22 s is that frame added to 4.25 s. The
+other seven runs show nothing like it. It is recorded as measured; one run
+does not say whether it is the bench or the machine.
+
+### Captures
+
+Taken with a scratch script, `<scratch>/hole_capture.gd`, run as
+
+```text
+> godot --path . --resolution 1600x900 -s <scratch>/hole_capture.gd -- effects-wall 20 <out>.png 2.5
+> godot --path . --resolution 1600x900 -s <scratch>/hole_capture.gd -- effects-pillar 30 <out>.png 2.5
+> godot --path . --resolution 1600x900 -s <scratch>/hole_capture.gd -- effects-glass 8 <out>.png 2.5
+```
+
+It does what `DevRunOptions`'s effects scenarios do, with the targets of
+`EFFECT_TARGETS`: the district with no enemies, the player's vehicle where
+the target says, the camera turned each physics frame to the point shot at,
+and `fire_once()` every 6 physics frames after 30, for the shots given; then
+150 physics frames for the last shots to land and the cubes to fly off,
+then a camera 2.5 m out from the point shot at, a little to its side and
+above, the HUD hidden, and the viewport saved. Copied to
+`workspace/2026-12-25_scrap-arena/captures/`:
+
+| Capture | Piece | Shots | Cubes standing | Health share |
+|---|---|---|---|---|
+| `cubes-stage-2-hole-brick-wall.png` | Workshop `Bay1GroundWallRight0`, brick wall | 20 | 72 to 69 | 0.960 |
+| `cubes-stage-2-hole-concrete-pillar.png` | Annex `PillarFrontLeft`, concrete pillar | 30 | 36 to 33 | 0.911 |
+| `cubes-stage-2-hole-window-wall.png` | Annex `WallFront1`, window wall | 8 | 72 to 61 | 0.972 |
+
+Looked at, each:
+
+- **Brick wall.** A hole three cubes big through the wall, an L of two cubes
+  over one, the yard seen through it. Round it the neighbouring cubes' cut
+  faces, dark (the `cut` material is dark and unworn by design), in two
+  bands: the darkest where the hole's own edges shadow them, a lighter one
+  on the face the sun reaches near the front. A dark outline runs along the
+  hole's edges, against the bricks and against the yard behind. No flying
+  cube is left in the shot.
+- **Concrete pillar.** Three cubes gone from the pillar's corner towards the
+  window wall, open on its front and its side; the cut faces dark, the brick
+  end of the window wall beside it seen through. On the pillar's side in
+  shadow, where the hole meets the pillar's bevelled corner, the outline is
+  drawn as a stepped line round the cut: the edges of the cut cubes and of
+  the model's bevel, not a gap. It reads busier than the front's straight
+  edges.
+- **Window wall.** Eleven cubes gone round the point shot at: the window's
+  middle panes with the bars that crossed them, leaving short stubs of the
+  bars at the sill and the top corners' panes standing, and on the left a
+  row of brick and frame cubes, whose cut faces show dark and outlined. The
+  annex's inside is seen through. Glass goes first, at 1 health a cube, so
+  the hole is the window's before it is the wall's.
+
+`effects-pillar` was added to `DevRunOptions` for the record; run as
+`godot --path . --resolution 1600x900 -- --capture=<out>.png --scenario=effects-pillar --capture-frames=180`
+it saves its capture (`spring arm hit length 7.00 of 7.00`) from the robot's
+camera, which is too far for a close-up. `kit-cracked`, changed above, run
+the same way, shows the annex's front left pillar and window wall cracked
+and the wall beside them clean.
+
+### Fix round 1: a spawn budget per physics frame
+
+The task review found the collapse's break frame came from the fragment cap
+being per piece only: the bench's 16 ground pieces broke one after another
+outside any batch, each spawned every one of its cubes as a body (D14's
+every k-th past `CubeFragment.MAX_ALIVE`), and `CubeFragment`'s cap on
+fragments alive freed all but the last 160 in the same frame, so which
+fragments stayed also hung on the order the pieces broke in. Under the
+controller's ruling, the following was made beside D14, D14's rule per piece
+staying as it was; after QA (PR #36) it is recorded in the plan's decisions as
+D14a, the amendment of D14.
+
+- **A budget shared across one physics frame.** `CubeHits.budget_left()`:
+  at most `CubeFragment.MAX_ALIVE` fragments spawned in one physics frame,
+  across every piece and holder, counted afresh when
+  `Engine.get_physics_frames()` changes. Cubes past the budget vanish
+  without a fragment.
+- **Shared in a batch's order.** At a batch's end, `Building._end_batch`
+  asks `CubeHits.share_budget` for each held piece's share, in the batch's
+  order (building, then `piece_id`), all or nothing for the whole batch: if
+  what D14's cap lets every piece of the batch throw fits in the budget
+  left, each piece throws that; otherwise each piece gets a share of the
+  budget in proportion to what its cap lets it throw, rounded down, and what
+  rounding leaves goes one each to the first pieces in the batch's order
+  still short of their cap (D14a in the plan). Within its share a piece
+  throws every k-th cube. Outside a batch the budget goes first come, first
+  served within the frame.
+- **The bench breaks in one batch.** `DevRunOptions._track_collapse` breaks
+  the ground floor inside one `Building.batch`, and so does the copy of it
+  in `test_m2_stage4.gd` (`GroundBreaker._physics_process`).
+- Every k-th within a share can throw fewer than the share: the test below
+  throws 114 of a budget of 160 (shares 64, 63 and 33 give steps of 3).
+
+Also in this round: `PieceType.cube_max_health` asserts
+`cube_health_problem(cell) == ""`, through `PieceType.health_problem(type
+id, cell, material, health)`, which reports a cube whose health as built
+would be 0 or less, as one of a material `CUBE_HEALTH` does not list, on a
+surface it does not list either, would be (`material_health` gives 0.0
+then). Before, such a cube took 0 health, and the first hit hid it with no
+fragment, no redraw and no `note_changed`.
+
+New and changed checks:
+
+- `test_cubes_damage.gd`, `_check_pieces_broken_at_once_share_the_frames_budget`
+  (new): `PASS  two floor slabs and a brick wall (872 cubes) broken in one
+  physics frame, in one batch, spawn 114 fragments (at most 160: { "SlabA":
+  45, "SlabB": 45, "Wall": 24 }), and broken again the same 114 of the same
+  cells (same)`.
+- `test_cubes_damage.gd`, `_check_cube_health_comes_from_the_material`
+  (added to): `PASS  no kit cube has a health problem []; a cube of a
+  material CUBE_HEALTH does not list, on a surface it does not list, is
+  reported ("test_type: cube (1, 2, 3) of material plastic would have health
+  0.0; give the material a health in CUBE_HEALTH"), as is a health of 0, and
+  one on a listed surface takes its health`.
+- `test_cubes_damage.gd`, `_check_break_piece_destroys_every_cube`: now waits
+  a physics frame first, so its slab has the frame's whole budget (the
+  checks before it spend some in the same frame); still 134 fragments.
+- `test_m2_stage4.gd`, `_check_fragments`: each piece breaks in a physics
+  frame of its own, so each has the whole budget (it broke them all in one
+  frame before); the layers are checked on each fragment as it is thrown,
+  as the global cap now frees earlier pieces' fragments before the end.
+
+Covering tests, each `godot --headless --path . -s res://tests/<test>.gd`:
+`test_cubes_damage` (`cubes damage: PASS`), `test_m2_stage4` (`m2 stage 4:
+PASS`), `test_m2_stage3` (`m2 stage 3: PASS`), `test_m2_stage5` (`m2 stage
+5: PASS`), `test_m2_stage6` (`m2 stage 6: PASS`), `test_m2_stage7_support`
+(`m2 stage 7 support: PASS`), each exiting 0 with no `FAIL` line. The first
+`test_m2_stage4` run also passed but printed one `Error calling method from
+'filter'` from the old end-of-check layer filter meeting freed fragments;
+the check was changed as above and the second run printed none. Then the
+whole suite: no `FAIL <file>` line, 517 s, every log ending in its `PASS`
+line, Jolt confirmed, and only the error and warning lines listed above.
+
+The collapse bench, three runs after the fix, from 13:07 (same command as
+above, no other Godot or Blender process, the machine at 6% CPU):
+
+| Run | Frames | Mean | p95 | Max | Most falling | Settled | Break frame | Slowest frames |
+|---|---|---|---|---|---|---|---|---|
+| F1 | 1464 | 3.010 | 4.627 | 20.302 | 30 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 6.5, 5.9 ms |
+| F2 | 1647 | 2.675 | 4.080 | 31.912 | 30 | 4.40 s | 19.6 ms at 0.02 s | 31.9 ms at 1.69 s, 31.2 at 1.76 s, 30.9 at 1.73 s, then the break |
+| F3 | 1465 | 3.014 | 4.668 | 20.315 | 30 | 4.40 s | 20.3 ms at 0.02 s | 20.3, 7.6, 6.3 ms |
+
+Beside the eight runs before the fix (break frame 38.5 to 44.4 ms, p95 3.650
+to 4.065), the break frame halves, to 19.6 to 20.3 ms. The p95 and the mean
+are higher, but the machine was slower then than at 12:30 to 12:33: the
+fight bench, run at 13:07 on the same code, measured mean 3.488 and p95
+5.515 against 2.704 and 4.571 at 12:30. To separate the fix from the
+machine, the code before the fix (`eef223f`, exported with `git archive`
+into `<scratch>` with this checkout's import cache) and after it were run
+in turn, three times each, from 13:09:
+
+| Run | Code | Frames | Mean | p95 | Max | Most falling | Settled | Break frame |
+|---|---|---|---|---|---|---|---|---|
+| 1 | before | 1334 | 3.193 | 4.878 | 38.872 | 30 | 4.25 s | 38.9 ms at 0.04 s |
+| 1 | after | 1458 | 3.028 | 4.780 | 19.380 | 30 | 4.40 s | 19.4 ms at 0.02 s |
+| 2 | before | 1335 | 3.190 | 4.974 | 41.012 | 30 | 4.25 s | 41.0 ms at 0.04 s |
+| 2 | after | 1455 | 3.036 | 4.825 | 20.402 | 30 | 4.40 s | 20.4 ms at 0.02 s |
+| 3 | before | 1333 | 3.198 | 5.128 | 41.056 | 30 | 4.25 s | 41.1 ms at 0.04 s |
+| 3 | after | 1451 | 3.043 | 4.681 | 32.075 | 30 | 4.40 s | 21.8 ms at 0.02 s |
+
+Side by side on the same machine state, the fix lowers the break frame from
+38.9 to 41.1 ms to 19.4 to 21.8 ms, and the p95 by 0.1 to 0.45 ms. Every run
+exits with code 0, prints the window line above and no error or warning.
+The batch changes the fall a little: it settles in 4.40 s against 4.25 s,
+30 bodies falling at most in every run, before and after (the tables' "Most falling"). Two runs after the fix had frames near
+32 ms in the fall itself (F2 three at 1.69 to 1.76 s; run 3 one at 4.00 s,
+its slowest), which no run before it had; they are recorded as measured,
+over the 16.7 ms target, and not explained here.
+
+### Known costs
+
+- **The collapse's break frame is still a single frame over 16.7 ms**: 19.4
+  to 21.8 ms after fix round 1 (38.5 to 44.4 ms before). The gate is the p95
+  of every phase, which stays under 16.7 ms in every run here, so this is not
+  a miss of the gate; it is recorded as a cost, and Task 6 logs every frame
+  over `SLOW_FRAME_MS` with its counters.
+
+## Pieces split
+
+Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 2, on
+branch `31-cube-splits` from `cc36737` (`31-damage-per-cube`, Task 1), rebased onto `9802c68` (PR #36 merged into `concept/scrap-arena`).
+
+### What changed
+
+- `PieceView.groups()` gives the face-connected groups of a piece's standing
+  cubes (six neighbours; cubes meeting only at an edge or a corner are apart),
+  each in `cube_cells` order, the groups in the order of their first cells.
+  `PieceView.split_off(cells, parent)` makes the view of a part: the type's
+  shared mesh data, the cubes given standing with their health, every other
+  cube hidden; the cubes leave this view, and their health as built goes with
+  them, so neither view counts them as lost.
+- `BuildingPiece.origin_id` is the piece id of the piece it was built as;
+  `box()` is the box of its standing cubes (bit for bit the old box while it
+  is whole, but the light pole's, whose cubes stop 0.5 m short of its type's
+  9 m); `mass()` is the mass as built times its standing cubes over its cubes
+  as built (D6). A cube fragment still weighs a cube's share of the mass as
+  built (`CubeHits._mass_of`). `built_box()` is its box as made, whatever
+  cubes it has lost: a piece's as built, its model's box where it stands
+  (the old `box()`), a part's the box of the cubes it was split off with. A
+  broken piece's dust cloud is as big as that box (fix round 1, below).
+- `Building.batch`, at its end, after the held fragments are thrown, splits
+  each changed piece (D4): the first group keeps the piece, each later group
+  of more than `CRUMBLE_CUBES` (2) cubes becomes a part named
+  `<origin name>Part<n>`, n counted per origin, and each smaller group
+  crumbles: its cubes are destroyed and fly off as fragments through the same
+  per-frame budget (D5). Then `piece_split(piece, parts)` is emitted, when a
+  part was made, and the support pass runs on today's box graph with the new
+  boxes (`SupportGraph.box_of` was added to compare a piece's box with the
+  graph's). The pass also runs when a piece's box changed with no split, as
+  when its bottom row is cut; a piece whose box is unchanged and which made
+  no part costs no pass.
+- `DevRunOptions` gained `cut-pillar-split` and `cut-pillar-settled` for the
+  captures below.
+
+### The test
+
+`tests/test_cubes_split.gd`. RED, before the code (the expected parse error):
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_split.gd
+SCRIPT ERROR: Parse Error: Cannot find member "CRUMBLE_CUBES" in base "Building".
+   at: GDScript::reload (res://tests/test_cubes_split.gd:221)
+(the same at :234 and :245)
+ERROR: Failed to load script "res://tests/test_cubes_split.gd" with error "Parse error".
+```
+
+GREEN, from the whole-suite run below (cut-time lines in the next table):
+
+```text
+PASS  a hole of 12 cubes through the middle of a brick wall leaves it one piece (1 groups, 1 pieces, 0 piece_split)
+PASS  a concrete pillar cut through at its fifth layer splits once into one part (1 piece_split, 1 parts): the pillar keeps the 16 cubes below the cut, the part holds the 16 above (16), both of type concrete_pillar and origin 0 (concrete_pillar, 0)
+PASS  the part above the cut, PillarPart1, and the slab it held fall in the same collapse (["PillarPart1", "Slab"]), and the pillar's lower part stands (["Pillar"])
+PASS  a brick wall cut along its diagonal (i, i, 0) splits into its two sides, which meet only at edges: the wall keeps the 28 cubes right of the cut, a part holds the 36 left of it (1 piece_split)
+PASS  a brick wall cut through at x = 2 and x = 5 keeps its left group and makes WallPart1 of the middle and WallPart2 of the right, in the order of their first cells, each of its type and its origin 0 (["Wall", "WallPart1", "WallPart2"])
+PASS  the same cuts dealt in the reverse order in one batch give the same parts, names and cells, each batch with one piece_split and one redraw of the wall (1 and 1 piece_split, 1 and 1 redraws)
+PASS  cut through again, WallPart2 keeps its lower cubes and makes WallPart3 of its upper ones, of origin 0
+PASS  a light pole cut below its top 1 cube: it crumbles into fragments (2 thrown with the cut cube), no part is made (0 piece_split, 1 pieces), and its box now ends at the cut (7.50 m)
+PASS  a light pole cut below its top 2 cubes: they crumble into fragments (3 thrown with the cut cube), no part is made (0 piece_split, 1 pieces), and its box now ends at the cut (7.00 m)
+PASS  cut below its top 3 cubes, more than CRUMBLE_CUBES (2), the pole makes them a part (1 piece_split, 1 fragment thrown)
+PASS  splitting a brick wall adds no shared data by type (6 types, 6 before), and its part draws from the type's shared arrays (yes)
+PASS  an intact kit piece weighs its type's density times its box's volume, as before (off: []), and its box() is its type's box (off: []), but the light pole's, whose cubes stop 0.5 m short (8.50 m high)
+PASS  cut through, the pillar of 36.0 as built weighs 16.00 for its 16 cubes of 36, and its part 16.00, which it falls with (16.00)
+PASS  a part of a wall turned a quarter keeps the wall's rest frame and transform and its wear pinned there (yes), the cube gone before the split hidden, the worn one's health (10), draws only its 35 cubes (4028 triangles), and its mesh box is its own cubes' [...]
+PASS  a pillar cut through in a batch whose building is queued for deletion with its level before the batch ends: the batch ends with nothing left noted (0), no part made (0 piece_split) and nothing thrown (0 nodes added)
+PASS  a pillar cut through in a batch whose building is freed at once before the batch ends: the batch ends with nothing left noted (0), no part made (0 piece_split) and nothing thrown (0 nodes added)
+PASS  the weapon types with data, vehicle_gun and heavy_cannon among them, are [&"heavy_cannon", &"vehicle_gun"]
+PASS  the vehicle (320 kg) rams at 14 m/s for 56.0
+cubes split: PASS
+```
+
+### Cut times (D11)
+
+`_check_each_weapon_cuts_a_column` cuts each column type of the kit, standing
+alone, with each weapon type that has data and with the ram, until it splits.
+A gun fires from 4 m at its own interval, the cannon at 1.5 s and the vehicle
+gun at 0.2 s (`DesignStats`), with real projectiles; the ram is
+`RamRule.damage` of the vehicle (320 kg) at its top speed of 14 m/s, 56.0 per
+blow, dealt through the robots' ram path every `RamRule.COOLDOWN` (0.5 s).
+Each column is aimed at the layer of its middle, at the middle of the face
+towards the weapon. While a ray at the middle still meets the column the aim
+stays there; once the middle is shot through, the aim moves to the face in
+front of the standing cube of that layer nearest the middle. **With the aim
+fixed at the exact middle, the gun and the cannon did not cut the concrete
+pillar nor the catwalk leg in 10 s:** the shots dig a channel through the
+middle and the later shots pass through it, and the cubes on either side of
+it stand (to reproduce: `godot --headless --path . -s res://tests/test_cubes_split.gd -- --fixed-aim`, whose four lines `heavy_cannon` and `vehicle_gun` on `concrete_pillar` and `catwalk_leg` print "no split" and fail: 11 shots in 15.00 s and 50 shots in 9.80 s). The policy above is how a player keeps a crosshair on what is left,
+and it is the test's choice, not a rule of the game. "Of fire" is the
+weapon's interval times the shots after the first; "elapsed" is from the
+first shot to the split; the formula is D11's: the layer's health as built
+over a shot's damage, rounded up.
+
+| Weapon | Column | Shots or blows | Of fire | Elapsed | D11's formula | D11's lower bound | D11's band |
+|---|---|---|---|---|---|---|---|
+| heavy_cannon | concrete_pillar | 3 | 3.00 s | 3.03 s | 3, 3.00 s | 3 shots, 3.0 s | 2 to 4 shots |
+| heavy_cannon | water_tower_leg | 4 | 4.50 s | 4.53 s | 4, 4.50 s | 4 shots, 4.5 s | 2 to 4 shots |
+| heavy_cannon | catwalk_leg | 5 | 6.00 s | 6.03 s | 6, 7.50 s | not in D11 | 2 to 4 shots |
+| heavy_cannon | steel_column | 1 | 0.00 s | 0.03 s | 1, 0.00 s | 1 shot | 2 to 4 shots |
+| vehicle_gun | concrete_pillar | 10 | 1.80 s | 1.85 s | 10, 1.80 s | 10 shots, 1.8 s | 2 to 4 s |
+| vehicle_gun | water_tower_leg | 16 | 3.00 s | 3.05 s | 16, 3.00 s | 16 shots, 3.0 s | 2 to 4 s |
+| vehicle_gun | catwalk_leg | 20 | 3.80 s | 3.85 s | 24, 4.60 s | not in D11 | 2 to 4 s |
+| vehicle_gun | steel_column | 4 | 0.60 s | 0.65 s | 4, 0.60 s | 4 shots, 0.6 s | 2 to 4 s |
+| ram | concrete_pillar | 2 | 0.50 s | 0.50 s | 2, 0.50 s | 2 blows | 2 to 3 blows |
+| ram | water_tower_leg | 3 | 1.00 s | 1.00 s | 3, 1.00 s | 3 blows | 2 to 3 blows |
+| ram | catwalk_leg | 7 | 3.00 s | 3.00 s | 5, 2.00 s | not in D11 | 2 to 3 blows |
+| ram | steel_column | 1 | 0.00 s | 0.00 s | 1, 0.00 s | 1 blow | 2 to 3 blows |
+
+Each cut is of the whole layer aimed at. The concrete pillar, the water
+tower leg and the steel column come in at D11's lower bounds. Against the
+bands: the vehicle gun cuts the concrete pillar in 1.80 s, under its 2 to 4
+s; the steel column, which D11 sets at one cannon shot and one blow, is
+under every band; the catwalk leg, not in D11, takes 5 cannon shots and 7
+blows, over the bands. No data was changed to meet a band; D11 leaves the
+judgement to the owner at the play test.
+
+The catwalk leg differs from the formula both ways. Its cells, one cube
+thick in x (`#` standing, z from 0 to 5, layer 8 at the top):
+
+```text
+8 ######
+7 ##..##
+6 #.##.#
+5 ##..##
+4 ######
+3 ##..##
+2 #.##.#
+1 ##..##
+0 #....#
+```
+
+Layer 4, aimed at, is a full row, but its two middle cubes touch no cube
+above or below: the part above is joined to the part below only through the
+four post cubes of the layer, 160 of the 240 the formula counts. Once those
+are cut, the middle two are a group of two and crumble (D5), which is why
+the guns take fewer shots than the formula. The ram's 7 blows, more than
+its formula's 5, were not traced further. The X braces cross in pairs of
+cubes (layers 2 and 6) that meet the rest of the leg only at edges, so
+`groups()` on the intact leg gives three groups, of 34, 2 and 2 cubes: the
+only kit type in `data/structures/` that is not one group as built
+(`_check_each_kit_type_is_one_group_as_built` in `test_cubes_split.gd`, after
+QA of PR #43, asserts it with `SPLIT_AS_BUILT`, so a change to the cube model
+shows). The first cube the leg loses, wherever it is,
+crumbles both pairs.
+
+### Checks restored and rewritten
+
+Task 1 rewrote three checks of `test_m2_stage4.gd` to the cube rule (the
+table "Checks rewritten to the cube rule" above). With splits, two are
+restored to what they stood for, and the third gains back the comparison of
+its two collapses. One check of `test_m2_stage3.gd` is rewritten for the new
+`box()`.
+
+| Test, check | Task 1 | Now |
+|---|---|---|
+| `test_m2_stage4.gd`, `_check_a_framed_wall_falls_out` | The window wall broken goes as its 72 cubes, no falling body, the rest of the annex standing (13 of 14), nothing left falling | **Restored.** The annex's window wall, framed by a pillar, a wall and the roof, cut through along its bottom row: its 8 bottom cubes destroyed in one batch (`damage_cell`, unbounded damage, each pushed away from the yard). Asserted: it alone falls (one body falling, it, not a fragment), out of its frame whole, and settles 0.51 m below where it stood (at least a cube, 0.5 m, less 0.05), 0.85 s later, before `MAX_FALL_SECONDS`; the rest of the annex stands (13 of its 14 pieces) and nothing is left falling (fix round 1 added the last three to the assertion; the first version only printed them) |
+| `test_m2_stage4.gd`, `_check_the_workshop_falls_the_same_way_every_time` | Unpushed, the ground floor broken as its cubes, the same 30 pieces fall in two collapses, none a fragment; both rest before the cap | **Restored.** Unpushed, the ground floor cut through along its bottom row in one batch from a physics frame, in two collapses: the whole workshop falls whole, the same 46 of 46 pieces in both, none a fragment, each of its 16 ground pieces dropped by the cut; each body comes to rest the same way in both, at most 0.07 m from where it rested the other time (`SAME_WAY`, 0.30 m) and its lean at most 1.0 degrees from it (`SAME_LEAN`, 10 degrees); both at rest before the cap, 1.97 s and 1.28 s after the cut. Before Task 1 the same way was a wall falling away from the middle, read from its fragments (`Building._fall_way`), which a piece cut whole does not use |
+| `test_m2_stage4.gd`, `_check_a_jammed_fragment_comes_to_rest` | With the two sets of pushes, 30 pieces fall, none a fragment, all at rest before the cap | The same, 4.42 s and 4.75 s, and it now also asks that the same pieces fall in both collapses whichever way the walls' cubes are pushed (30 and 30): Task 1 checked that unpushed in the workshop check, which now cuts the ground floor instead. The unused `_box_of` of the file was removed |
+| `test_m2_stage3.gd`, `_check_wear_stays_with_the_pieces` | Read `pillar.box()` after breaking the pillar to place its cubes | Reads the pillar's box before breaking it: a broken piece has no standing cubes, so its `box()` is now empty. The same 36 of 36 cubes fly off pinned to where they were, nothing falls |
+
+The SAME_WAY and SAME_LEAN tolerances are not fitted to the measures: two
+runs in one process carry the physics engine's state over from one district
+to the next, so the collapse is not frame for frame the same (Task 1 above);
+a scratch run of three collapses measured at most 0.15 m and 4.0 degrees
+apart, and the limits leave room above that.
+
+### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 573 s
+```
+
+No `FAIL <file>` line; every log ends in its `PASS` line;
+`check_physics_engine` printed `physics_engine setting: Jolt Physics`. The
+error and warning lines, all known: `ERROR: Unknown module type
+'no_such_module'` (twice, the hangar's test of an unknown module), the
+hangar's save that does not build (twice, its test of it), and the Jolt pin
+joint bias warning (once).
+
+### Captures
+
+Native gameplay, windowed at 1600 x 900, the game's camera, lighting and
+materials at normal speed, from the new dev scenarios:
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<out>/cubes-stage-2-cut-pillar-split.png --scenario=cut-pillar-split
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<out>/cubes-stage-2-cut-pillar-settled.png --scenario=cut-pillar-settled
+```
+
+The vehicle stands in the yard 7 m south of the workshop's
+`Bay0GroundPillarFrontLeft` and, aiming as its own physics frame does,
+fires its gun every 6 physics frames at the pillar's face, at its middle
+layer, kept on the standing cube of that layer nearest the middle; the
+camera stands free at the yard's south-east. Both runs printed `split after
+58 physics frames of fire`, `Bay0GroundPillarFrontLeft split, parts
+Bay0GroundPillarFrontLeftPart1` and `fell Bay0GroundPillarFrontLeftPart1`;
+the second, `settled 50 physics frames after the split`, and was taken 180
+physics frames later for the dust to clear. Copied to
+`workspace/2026-12-25_scrap-arena/captures/`:
+
+| Capture | Seen |
+|---|---|
+| `cubes-stage-2-cut-pillar-split.png` | The frame of the split: the pillar cut through at its middle, its cubes flying off towards the vehicle, the dust of the hits round the cut; the slab and the upper floor stand |
+| `cubes-stage-2-cut-pillar-settled.png` | The part above the cut has dropped one layer, 0.5 m, onto the pillar's lower part and stands there, upright; a gap shows between its top and the floor slab, which stays up on the bay's other three pillars. Nothing else fell |
+
+Under today's box graph the slab is held by any supported piece it touches,
+so a cut front pillar brings down only its own upper part; reading support
+on cubes is Task 3.
+
+### Fix round 1
+
+Rebased by the coordinator onto the merged Task 1 (`9802c68`). The review
+found two issues, both fixed:
+
+1. **Every broken kit piece threw the smallest dust cloud.** A piece is
+   broken once its cubes are gone, and `ImpactEffects.on_piece_broken` read
+   `box()`, now the box of its standing cubes: empty, so the cloud's scale
+   clamped to `CLOUD_SCALES.x` (0.5) for a pillar and a floor slab alike. It
+   now reads `BuildingPiece.built_box()`, the box as made: a piece's is the
+   old `box()` to the bit, so a broken piece's cloud is as before Task 2; a
+   part's is the box of the cubes it was split off with. A crumbled group
+   throws cube fragments and no cloud, and a split throws none, as in Task
+   1; a part that falls throws its foot cloud from its own mesh's box
+   (`on_pieces_fell`), as any falling piece.
+2. **`_check_a_framed_wall_falls_out` asserted less than it printed.** It now
+   also asserts that only the wall fell (`fell.size() == 1`), that the rest
+   of the annex stands (`get_pieces().size() == standing - 1`) and that
+   nothing is left falling; its doc and message say what it does
+   (`damage_cell` on the bottom row in one batch), not shots from the yard.
+
+New assertions:
+
+- `test_m2_stage5.gd`, `_check_breaks_throw_dust_clouds`: each broken
+  piece's cloud, read from its particles' scale over a cloud's of scale 1,
+  rises from the middle of its box as built and is as big as that box says,
+  for the brick wall and the window wall it already broke and a floor slab
+  and a concrete pillar it now breaks too, a physics frame apart; the
+  pillar's is 1.125, as before `box()` changed, the brick wall's the same
+  (both are 4.5 m at the longest), and the slab's larger. A wall is not
+  larger than a pillar in this kit, so the slab stands for the larger piece.
+- `test_cubes_split.gd`, `_check_a_cut_column_becomes_two_parts`: the cut
+  pillar's `built_box()` is still its type's box where it stands, and each
+  part's, when it is made, is its own cubes' box.
+
+With the old `box()` read for the cloud, the new stage-5 check fails:
+
+```text
+FAIL  each broken piece's dust cloud rises from the middle of its box as built, as big as that box says (wrong: Bay1GroundWallRight0 0.500 at (-8.5, 2.25, -39.0), WallFront1 0.500 at (15.0, 2.25, -32.5), Bay0Floor 0.500 at (-23.0, 4.75, -37.0), PillarFrontLeft 0.500 at (8.5, 2.25, -32.5)): the concrete pillar's 0.500 (1.125 before the box of its cubes), the brick wall's 0.500, the window wall's 0.500, the floor slab's 0.500, larger
+m2 stage 5: FAIL (1 failed)
+```
+
+With the fix, each exiting 0:
+
+```text
+> godot --headless --path . -s res://tests/test_m2_stage5.gd
+PASS  each broken piece's dust cloud rises from the middle of its box as built, as big as that box says (wrong: none): the concrete pillar's 1.125 (1.125 before the box of its cubes), the brick wall's 1.125, the window wall's 1.125, the floor slab's 2.500, larger
+m2 stage 5: PASS
+> godot --headless --path . -s res://tests/test_m2_stage4.gd
+PASS  the annex's front window wall, framed by a pillar, a wall and the roof, its 8 bottom cubes destroyed in one batch, alone falls out of its frame whole (bodies falling: 1, it the only one, not a fragment) and settles 0.51 m below where it stood, 0.85 s later; the rest of the annex stands (13 of its 14 pieces) and nothing is left falling (0)
+m2 stage 4: PASS
+> godot --headless --path . -s res://tests/test_cubes_split.gd
+PASS  the cut pillar's box as built is still its type's box where it stands ([P: (-0.5, 0.0, -0.5), S: (1.0, 4.5, 1.0)]), and the part's, when it is made, the box of its own cubes ([true])
+cubes split: PASS
+> godot --headless --path . -s res://tests/test_cubes_damage.gd
+cubes damage: PASS
+```
+
+Only `impact_effects.gd`, `building_piece.gd` and these tests changed, so
+the whole suite was not run again.
+
+### QA of PR #43
+
+- `_check_the_workshop_falls_the_same_way_every_time` compared a fallen body
+  missing from the transforms recorded before the cut with itself, so a part
+  would have passed the same-way check whatever it did. It now records each
+  part's transform when it is made (`piece_split`), and fails when a body
+  that falls has none: `PASS  every body that falls in both collapses has
+  the transform it stood at, a part's recorded when it was split off (parts
+  made 0 and 0; bodies without one: none; second none)`. Today the cut along
+  the bottom row makes no part, so the check's other numbers are unchanged
+  (46 of 46 fall, at most 0.07 m and 1.0 degrees apart, 1.97 s and 1.28 s).
+- The two claims of the cut times without a command now have one:
+  `-- --fixed-aim` on `test_cubes_split.gd` for the fixed aim, and
+  `_check_each_kit_type_is_one_group_as_built` for the catwalk leg's groups:
+  `PASS  every one of the 20 kit types with a cube model is one group as built but { &"catwalk_leg": [34, 2, 2] } (more than one: { &"catwalk_leg": [34, 2, 2] }; problems: none)`.
+
+## Parts stand or fall
+
+Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 3, on
+branch `31-cube-support`. The work was done on `659109b` (`31-cube-splits`,
+Task 2 with its fix round 1) in three local commits, named below as
+"local commit 1" (the work with the grid check open) and "local commit 3"
+(after the grid decision); they were never pushed. The controller squashed
+them into one commit, "the squashed commit" below, replayed onto `ce81e4f`
+(Task 2 with the QA of PR #43). After #43 merged, the task's commits were
+rebased onto the merge, `9605de9`: the game files are byte for byte the
+same (the merge adds documents only), so the runs below stand for this
+history. Each run below names the tree it ran on. The grid check was
+rewritten after a decision by nora-game-designer ("Off the grid by design", below), and the
+contact rule was corrected in fix round 1 ("Fix round 1", below).
+
+### What changed
+
+- `CubeContacts` (new) reads support by geometry, on cubes:
+  - `between(top, below)`: where the lowest face of a cube of `top` lies on
+    the highest face of a cube of `below`, as
+    `[top_cell, below_cell, points]`. A cube's lowest face is the face of its
+    cell whose normal points most nearly down in the world; it counts only
+    where the piece has no standing cube beyond it. Only the cells in the box
+    where the two pieces' boxes meet are read, and the lower piece's faces
+    are put in 0.5 m squares of plan view, so a face is compared only with
+    those near it. A piece without cubes (D12) is one face, cell
+    `Vector3i.ZERO`, its box's bottom or top.
+  - `face_contact(upper, lower)`: the two faces' overlap in plan view
+    (clipped convex polygons), then clipped again to the part where the
+    upper face is within `SupportGraph.EPSILON` of the lower. Level faces
+    meet over the whole overlap or nowhere. A tilted face on an edge meets
+    over the strip along that edge, `EPSILON / tan(a)` wide for an angle `a`
+    between the faces: 0.04 m on the 14.0 degree slab below. A plan-view
+    overlap less than `EPSILON` across, before that clip, is no contact, as
+    in the box graph; the strip is kept however thin (fix round 1).
+    `box_contact` gives the same for two boxes.
+  - `ground_cells(piece)`: a ray straight down through the middle of each
+    bottom cube's lowest face, from `EPSILON` above to `EPSILON` below. It
+    passes through building pieces and stops on a `StaticBody3D` that is not
+    a `BuildingPiece`. First, one shape query over the piece's box skips the
+    rays where no such body is near, as under a slab on pillars.
+- `SupportGraph` holds ground cells, contacts and centres of mass instead of
+  boxes: `add(id, ground_cells, centre, bottom := 0.0)`, `add_contacts`,
+  `drop_cells`, `split`, `set_centre`, plus `set_bottom` and `cells_of`.
+  `rests_on`, `on_ground`, `remove`, `has`, `size` and `settle` keep their
+  meaning.
+  - A piece stands on a ground cell, or with its centre of mass inside the
+    convex hull of its contacts with standing pieces, further than `EPSILON`
+    from the edge.
+  - `settle` reads pieces lowest first by their lowest standing cube, then
+    by id. The pieces not yet standing are read again after each pass that
+    added one, so a piece lower than what holds it still stands.
+  - `ground_y` and `box_of` are gone.
+- `BuildingPiece`:
+  - `turn` is a basis of any angle; `setup` takes it, and the piece's basis
+    is `turn * quarter turns`. With a turn, `box()` and `built_box()` are the
+    boxes round the turned cells. A piece on the grid keeps the old exact
+    formula to the bit.
+  - `plan_centre()` is the mean of the standing cubes' centres (D7).
+  - `lowest()` is the height of the lowest standing cube.
+- `Building`:
+  - `add_piece(type, piece_name, center, piece_size, yaw_quarters := 0, turn := Basis.IDENTITY)`,
+    and `build_from` reads an optional `"turn"`. Each new piece's contacts
+    with the pieces already built whose boxes touch its own, both ways, and
+    its ground cells, are found once there (D8).
+  - After a change, `_after_change` moves each new part's cells to it
+    (`split`). It drops the cells the graph holds that are no longer standing
+    (`drop_cells`), sets the new centres and lowest cubes, and settles. The
+    pass is left out only when it can change nothing: no part made, no
+    contact or ground lost, and the piece still on the ground.
+  - Where the box graph ran no pass when the box was unchanged, a hole now
+    moves the centre and can drop a piece (the test's
+    `_check_the_centre_of_mass_is_the_parts`).
+- `DistrictLevel`: each container placement moved by 0.25 m where its box's
+  edges lay off the 0.5 m grid (table below).
+- The ground query needs no physics frame after the build. Measured with a
+  scratch script: a ray query sees a static body added to the tree in the
+  same frame, but not one moved after it entered the tree, until the next
+  physics frame. `add_piece` already needs the tree (`global_position`), so
+  the ground is found at once. The level must have placed its ground before
+  it builds; the district, the M1 arena, the scale bench and every test
+  already do.
+
+### The district's support as the box graph had it (Step 0)
+
+Before any change of this task, a scratch script (outside the repository)
+loaded the district, waited 10 physics frames and wrote every piece's
+`<building>/<piece>` name, `rests_on` and `on_ground` to
+`tests/fixtures/district_support.json`. It wrote 127 pieces, 45 of them not
+on the ground. The test compares the district read on cubes with that file.
+
+### The test
+
+`tests/test_cubes_support.gd`. RED, before the code (the expected parse
+error):
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_support.gd
+SCRIPT ERROR: Parse Error: Identifier "CubeContacts" not declared in the current scope.
+SCRIPT ERROR: Parse Error: Too many arguments for "add_piece()" call. Expected at most 5 but received 6.
+(the same at each call)
+```
+
+With the code, before the grid decision (exit code 1, the one check the
+decision rewrote):
+
+```text
+PASS  a concrete pillar on the floor has its 4 bottom cubes on the ground, [(0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1)]; one on a static box 1 m high has them too, [(0, 0, 0), (1, 0, 0), (0, 0, 1), (1, 0, 1)]; one 1 m up in the air none, []
+PASS  the building counts both among its ground pieces (["OnFloor", "Lifted"])
+PASS  both stand
+PASS  a floor slab on four pillars rests on all four (["PillarMM", "PillarMP", "PillarPM", "PillarPP"])
+PASS  with its 2 x 2 cubes over the pillar at (+3, +3) destroyed, an inner hole, the slab is still one part with its box unchanged, rests on the other three (["PillarMM", "PillarMP", "PillarPM"]) and stands (the box graph would have kept all four)
+PASS  with those over (-3, -3) destroyed too, it stands on the two at opposite corners (["PillarMP", "PillarPM"])
+PASS  with those over (+3, -3) destroyed too, it falls, left on one pillar (fell: ["Slab"])
+PASS  a slab on one pillar under its middle stands; with its cubes at x > 0.5 destroyed but for its +x and +z edges (152 gone, 248 left, one part), it falls (fell: ["Slab"]): its box is still the whole slab's, centred over the pillar, but its centre of mass is at x -1.53, z 0.15, off the pillar
+PASS  a brick wall turned 30 degrees about the vertical stands on the floor on its 8 bottom cubes
+PASS  a floor slab turned 30 degrees on four pillars turned with it rests on all four (["PillarMM", "PillarMP", "PillarPM", "PillarPP"]) and stands
+PASS  with one pillar gone it stands on three; with the two of its +x side gone it falls (fell: ["Slab"])
+PASS  a shot of 15 at (1.390544, 2.25, -1.091506) on the turned wall destroys the cube of its own grid there, (7, 4, 0), not the unturned grid's (6, 4, -2), and the wall stands
+PASS  a floor slab tilted 14.0 degrees about x rests on a pillar on the floor and one on a block 2 m high, their tops at 4.50 and 6.50 (["High", "Low"]), and stands
+PASS  cutting the higher pillar through drops its upper part and the slab (fell: ["HighPart1", "Slab"])
+PASS  20 rays straight down onto the tilted slab hit it at most 0.0000 m from the plane of its top face (0.02 allowed): a slope, not stairs (missed: [])
+PASS  a pillar on the floor and one on a static box 2 m high, each under a slab, both stand on their own ground (bottoms at 0.00 and 2.00) and so do their slabs, after a support pass
+FAIL  every district piece's box, the 11 containers' among them, has its corners on the 0.5 m grid in x and z (off: Workshop/Bay0UpperWallBack0 [P: (-27.0, 5.0, -41.75), S: (4.0, 4.5, 0.5)], ... (the pieces listed below))
+PASS  each of the district's 127 pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: none)
+cubes support: FAIL (1 failed)
+```
+
+After the decision, every other line is the same, the grid check's line is
+the `PASS` in "Off the grid by design", and the run ends
+`cubes support: PASS` with exit code 0.
+
+The first run of the turned wall's shot picked cell `(3, 4, 0)`, which lies
+in the same cell of an unturned grid at 30 degrees. That made the check
+vacuous, so the test now picks `(7, 4, 0)`, near the wall's end.
+
+### The containers onto the grid (Step 5)
+
+A container is 2.5 m across, so a base on whole metres put its long edges
+0.25 m off the 0.5 m grid. Each container placement moved 0.25 m on the axis
+across it: a container along z away from the yard, towards the perimeter
+wall; a container along x towards +z. With these moves, `test_m2_stage4.gd`'s
+`_check_the_district_is_built_from_the_kit` (no overlaps, everything stands)
+and `_check_spawns_stay_clear_after_the_workshop_falls` pass unchanged.
+
+| Placement | Base before | Base now |
+|---|---|---|
+| `ContainerW0` | (-44, 0, -28) | (-44.25, 0, -28) |
+| `ContainerW1` (two stacked) | (-44, 0, -14) | (-44.25, 0, -14) |
+| `ContainerW3` | (-44, 0, 0) | (-44.25, 0, 0) |
+| `ContainerW4` (along x, two stacked) | (-36, 0, 18) | (-36, 0, 18.25) |
+| `ContainerE0` (two stacked) | (44, 0, 22) | (44.25, 0, 22) |
+| `ContainerE2` | (44, 0, 36) | (44.25, 0, 36) |
+| `ContainerS0` (along x) | (-30, 0, 38) | (-30, 0, 38.25) |
+| `ContainerS1` (along x) | (30, 0, 38) | (30, 0, 38.25) |
+
+### Off the grid by design: thin pieces centred on lines
+
+With the containers moved, the brief's check, "every piece on the grid",
+still failed. Only the containers were named as off the grid, but these
+pieces are off it too, by design. Each is 0.5 m thick and centred on a
+whole-metre line, so it lies 0.25 m off the grid across its thickness:
+
+| Type | Off on | Pieces |
+|---|---|---|
+| `brick_wall` | x | 5 |
+| `brick_wall` | z | 1 |
+| `concrete_wall` | x | 3 |
+| `concrete_wall` | z | 2 |
+| `window_wall` | x | 1 |
+| `window_wall` | z | 9 |
+| `steel_beam` (the workshop's roof beams) | x | 4 |
+| `fence_panel` | x | 16 |
+| `fence_panel` | z | 8 |
+| `barrier` | z | 6 |
+| `light_pole` | x and z | 6 |
+
+The walls are the workshop's and the annex's, centred on their pillars'
+middle lines. A light pole is a post 0.5 m thick on both axes, centred on a
+whole-metre point.
+
+The decision is nora-game-designer's, who wrote the plan: option 3 of the
+three put to her. The other two were to move these pieces as well, or to
+move the walls and beams in `DistrictBuildings` too. Her reason: a piece's
+cubes live in its own grid, and support is read by geometry, so a piece off
+the world's 0.5 m grid stands and falls as any other.
+
+`_check_the_district_lies_on_the_grid` now asserts:
+
+- **Containers, told by their type:** every corner of the box is on the grid
+  in x and z.
+- **Every other piece, per axis:** its box may be off the grid by exactly
+  0.25 m, within 1e-3, in x, in z, or in both, only on an axis on which it
+  is 0.5 m thick.
+- **Anything else fails:** off by another amount on an axis, or off on an
+  axis where the piece is not 0.5 m thick, so a wall or a slab off on both
+  axes fails.
+- **What it prints:** the pieces that are off, counted by type and axis.
+
+The light poles, posts 0.5 m thick on both axes, are off in both, and stay
+where they are. nora-game-designer confirmed the rule per axis for them the
+same day.
+
+It hard-codes no name. In a throwaway change, not committed, two placements
+were set wrong: `ContainerW0` with its Step 5 move undone, and `FenceW0`
+moved by 0.1 m in x. The check failed:
+
+```text
+FAIL  every one of the district's 11 containers has its box's corners on the 0.5 m grid in x and z, and every other piece is on it or, 0.5 m thick, centred on a line 0.25 m off it, only on an axis where it is that thin (barrier off on z: 6, brick_wall off on x: 5, brick_wall off on z: 1, concrete_wall off on x: 3, concrete_wall off on z: 2, fence_panel off on x: 12, fence_panel off on z: 8, light_pole off on x and z: 6, steel_beam off on x: 4, window_wall off on x: 1, window_wall off on z: 9; wrong: ContainerW0/Container0 [P: (-45.25, 0.0, -34.0), S: (2.5, 2.5, 12.0)], a container off the grid, FenceW0/Panel0 [P: (-27.35, 0.0, -22.0), S: (0.5, 2.0, 3.0)], FenceW0/Panel1 [P: (-27.35, 0.0, -19.0), S: (0.5, 2.0, 3.0)], FenceW0/Panel2 [P: (-27.35, 0.0, -16.0), S: (0.5, 2.0, 3.0)], FenceW0/Panel3 [P: (-27.35, 0.0, -13.0), S: (0.5, 2.0, 3.0)])
+cubes support: FAIL (1 failed)
+```
+
+With the district as committed:
+
+```text
+PASS  every one of the district's 11 containers has its box's corners on the 0.5 m grid in x and z, and every other piece is on it or, 0.5 m thick, centred on a line 0.25 m off it, only on an axis where it is that thin (barrier off on z: 6, brick_wall off on x: 5, brick_wall off on z: 1, concrete_wall off on x: 3, concrete_wall off on z: 2, fence_panel off on x: 16, fence_panel off on z: 8, light_pole off on x and z: 6, steel_beam off on x: 4, window_wall off on x: 1, window_wall off on z: 9; wrong: none)
+cubes support: PASS
+```
+
+### Checks rewritten and strengthened
+
+No M2 collapse check changed. `test_m2_stage3.gd`, `test_m2_stage4.gd`
+(including the two checks Task 2 restored), `test_m2_stage7_support.gd` and
+the house collapses of `test_stage3.gd` pass with their checks as they were.
+
+| Test, check | Before | Now |
+|---|---|---|
+| `test_stage3.gd`, `_bay`, `_check_a_collapse_reaches_everything_above`, `_check_resting_needs_meeting_faces` | Called `SupportGraph.add(id, box)`, which no longer exists | **Rewritten to the new API**, same cases and assertions. The helper `_add_box` adds each box as a building adds a piece without cubes (D12): one cube, ground when its bottom is at y = 0, its box's centre, and its contacts with the boxes added before, both ways, from `CubeContacts.box_contact`. The brief's `add` signature makes the old call impossible, so "`test_stage3.gd` unchanged" holds for its house checks only |
+| `test_cubes_district.gd`, `_check_the_district_is_drawn_from_cubes` | The union of a piece's colliders is its box narrowed by the joint, and their volume, without overlap, is its cubes' | The same, and also **each box one by one**: it is the box of the cells whose centres it holds, all of them cubes of the piece, narrowed by half the joint only on the piece's outer x and z faces, and each cube is in one box. 412 boxes, none off |
+| `test_cubes_district.gd`, `_check_the_m1_house_is_drawn_whole` | One `BoxShape3D` of the piece's own `size` narrowed (in place since `b76c006`; the plan's "only `view != null`" predates it) | One box whose size in the world is that of the piece's **place in the house**, from `Building`'s layout constants (`_house_size`: outer pillars a pillar wide, shared ones half, walls between pillars, floors over the bay), narrowed by the joint: 26 pieces, none wrong |
+
+### Every suite
+
+On local commit 3's tree (on `659109b`), after the grid decision, with the check
+rewritten:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 580 s
+```
+
+No file failed, and every log ends in its `PASS` line. `check_physics_engine`
+printed `physics_engine setting: Jolt Physics`. `test_stage6` passed (no
+flake). The error and warning lines are the known ones:
+
+- `ERROR: Unknown module type 'no_such_module'`, twice;
+- `WARNING: The debug hangar's save ... does not build`, twice;
+- `WARNING: Pin joint bias is not supported when using Jolt Physics`, once.
+
+The run before the decision, on `659109b` with the work not yet committed,
+had one FAIL, `tests/test_cubes_support.gd`, on the grid check alone, in
+588 s, with the same known lines. The deferral of the ground query for a
+building built out of the tree was removed as dead code (see "What changed")
+after that run, and before local commit 1 and the 580 s run.
+
+The controller's run on the squashed commit, the three commits squashed onto
+`ce81e4f`: 37 files, no FAIL, 590 s. The run after fix round 1 is in "Fix
+round 1".
+
+### `--bench-collapse` against plan 1a (Step 8)
+
+```text
+> godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+On the scripts of local commit 1 (on `659109b`), after the deferral
+was removed. Native, windowed, three runs one after the other from 15:34.
+Fix round 1 changes no contact between level faces, and the bench has no
+tilted piece, so it was not run again. Before the runs
+no other Godot or Blender process was running. Every run exits with code 0
+and prints `window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s`,
+with no error or warning line. Times in ms.
+
+| Run | Frames | Mean | p50 | p95 | Max | Most falling | Settled | Slowest frames |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1708 | 2.393 | 2.222 | 3.862 | 22.785 | 30 | 4.08 s | 22.8 ms at 0.02 s, 8.0 at 0.03 s, 5.6 at 0.03 s |
+| 2 | 1710 | 2.393 | 2.126 | 4.498 | 26.259 | 30 | 4.08 s | 26.3 ms at 0.02 s, 7.1 at 0.03 s, 6.5 at 0.97 s |
+| 3 | 1762 | 2.326 | 2.130 | 3.833 | 21.995 | 30 | 4.08 s | 22.0 ms at 0.02 s, 9.5 at 0.03 s, 6.4 at 0.04 s |
+
+Against plan 1a's p95 3.972 and 4.053 ms, runs 1 and 3 are under both and
+run 2 (4.498) is over both. All are under the 16.7 ms target. Every run
+settles in 4.08 s, against plan 1a's 5.70 s, with at most 30 pieces falling
+at once against 170: the ground floor goes as cubes, not as fragments, as
+in Tasks 1 and 2. The break frame, at 0.02 s, is 22.0 to 26.3 ms, against
+Task 1's fix round 1 at 19.6 to 20.3 ms. The support passes of that frame,
+one for each of the 16 ground pieces broken, now read cube contacts. These
+three runs do not separate their share from the machine's.
+
+### Fix round 1: an edge contact at any angle
+
+The task review found that a face resting on an edge got no contact past 45
+degrees between the faces. `face_contact` tested the `EPSILON` width after
+the gap clip, and the strip that clip leaves along an edge is
+`EPSILON / tan(a)` wide, under `EPSILON` from `a` = 45 degrees. The cutoff
+is a slope of 1:1, not about 2:1 as first estimated during the task.
+
+The fix tests the width on the plan-view overlap, before the gap clip, where
+the box graph tested it. Faces side by side are still no contact. After the
+clip only `size() >= 3` is asked, so an edge's strip is kept however thin.
+
+The limit near vertical: a face less than `EPSILON` across in plan view is
+no contact, as a face beside another is. For a 0.5 m cell face that is
+`0.5 cos(a) < EPSILON`, past `acos(0.02)` = 88.85 degrees. Measured with a
+scratch script (not committed) on a 1 m face, at the origin and at
+(40.25, 5, -33.75): every angle from 14 to 89 degrees gives the strip
+expected within about 2e-6 m (0.000175 m at 89), and 89.5 degrees gives none, a
+1 m face there being 0.0087 m across.
+
+What a piece presents: its lowest face is the face of its cells whose normal
+points most nearly down, at most 45 degrees from level for a turn about one
+axis and 54.7 for any turn, and its highest the same. So a single face past
+45 degrees comes only from a turn about two axes, but the angle between two
+faces is what counts: a slab tilted 30 degrees on a pillar tilted 30 degrees
+the other way meets it at 60 degrees, and before the fix fell at the first
+support pass.
+
+Two checks in `test_cubes_support.gd`:
+
+- `_check_steep_faces_meet_on_an_edge`: `face_contact` on a 0.5 m face tilted
+  60, 75 and 88 degrees on the edge of a level one, and at 89 degrees, past
+  the limit, and a level face overlapping by 0.005 m beside it;
+- `_check_a_slab_on_ridges_tilted_the_other_way`: a floor slab tilted 30
+  degrees on the ridges of two concrete pillars tilted 30 degrees the other
+  way, each sunk in a static block so it is on the ground; after a support
+  pass it stands, and it falls when the higher pillar is cut.
+
+On the squashed commit with the fix undone (`cube_contacts.gd` as committed there), the
+new checks fail:
+
+```text
+FAIL  a 0.5 m face tilted 60, 75 and 88 degrees on the edge of a level one meets it along that edge, over EPSILON / tan(a) across (60: 0.00000, 75: 0.00000, 88: 0.00000 m); at 89 degrees, under EPSILON across in plan view, it does not (0 points), nor does a level face overlapping by 0.005 m beside it (0 points)
+FAIL  a floor slab tilted 30 degrees on the ridges of two pillars tilted 30 degrees the other way, each on the ground in a block, rests on both ([]) over strips  m across, EPSILON / (2 tan 30) = 0.00866, and stands after a support pass (fell: ["Slab"])
+FAIL  cutting the higher ridge pillar through drops the slab that stood (fell: ["RidgeHighPart1", "Slab"])
+cubes support: FAIL (3 failed)
+```
+
+With the fix:
+
+```text
+PASS  a 0.5 m face tilted 60, 75 and 88 degrees on the edge of a level one meets it along that edge, over EPSILON / tan(a) across (60: 0.00577, 75: 0.00268, 88: 0.00035 m); at 89 degrees, under EPSILON across in plan view, it does not (0 points), nor does a level face overlapping by 0.005 m beside it (0 points)
+PASS  a floor slab tilted 30 degrees on the ridges of two pillars tilted 30 degrees the other way, each on the ground in a block, rests on both (["RidgeHigh", "RidgeLow"]) over strips 0.00866 and 0.00866 m across, EPSILON / (2 tan 30) = 0.00866, and stands after a support pass (fell: [])
+PASS  cutting the higher ridge pillar through drops the slab that stood (fell: ["RidgeHighPart1", "Slab"])
+PASS  each of the district's 127 pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: none)
+cubes support: PASS
+```
+
+Every other line of `test_cubes_support.gd` is as before. On the squashed commit with
+the fix, `test_stage3.gd` (`stage 3: PASS`), `test_cubes_district.gd`
+(`cubes district: PASS`) and `test_m2_stage4.gd` (`m2 stage 4: PASS`) pass,
+each with exit code 0.
+
+The whole suite on the squashed commit with the fix:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 582 s
+```
+
+No file failed, each of the 37 logs ends in its `PASS` line, and
+`check_physics_engine` printed `physics_engine setting: Jolt Physics`.
+`test_stage6` passed. The error and warning lines are the known ones, as in
+"Every suite".
+
+## Parts that fall
+
+Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 4, on
+branch `31-falling-cubes` from `e7005bf` (`31-cube-support`, Task 3). Every
+run below is on the working tree of that branch before the task's commit,
+whose scripts are the ones committed.
+
+### What changed
+
+- **A falling piece keeps its cubes.** `FallingPiece.replace` hands the
+  piece's `PieceView` to the body (`cubes`), with `origin_id`, `building`
+  and `rest_frame`, beside the mesh and colliders it took over already. A
+  fragment and an M1 box (D12) have no cubes, and take no hit, as before.
+  `extent` is the longest side of the box round the standing cubes' cells
+  (the light pole's 8.5 m, against its type's 9 m), taken again whenever
+  its cubes change.
+- **Shots dig it.** `FallingPiece.take_hit(damage, hit_position, velocity)`
+  goes through `CubeHits.take_hit`, falling or settled, and
+  `FallingPiece.damage_cell(cell, amount, push)` is B1's per-cube damage. The
+  fragments go through the same batch hold and D14a budget as a standing
+  piece's, pinned at its `rest_frame`, under its building's parent.
+- **What follows runs at the batch's end.** `Building.note_changed` takes a
+  `BuildingPiece` or a `FallingPiece`. For a falling one
+  `Building._after_fall_change` runs:
+  - with no standing cube it emits `part_broken(body)` (B7), takes it off
+    the falling list and its layers, hides it and frees it;
+  - with more than one group, the body keeps the group of its first cube
+    (D4); each later group of more than `CRUMBLE_CUBES` cubes becomes a new
+    `FallingPiece` (`FallingPiece.split_off`), named `<origin name>Part<n>`
+    on the same count as standing parts, and smaller groups crumble (D5);
+  - each new body is at the body's transform, wear pinned at the same rest
+    frame, moving as its cubes' centre did (the body's linear velocity plus
+    its spin crossed with the offset from its centre of mass, read from the
+    physics state) with the same spin; the body itself is given its own
+    cubes' centre velocity too, as its centre of mass moves with its
+    colliders;
+  - every body is drawn and collided anew (`FallingPiece.show_cubes`), weighs
+    its share of the mass as built (D6) and takes its new `extent`; a settled
+    one that split wakes (`FallingPiece.wake`, D10) and the new bodies are
+    reported in `pieces_fell`, which the arena's effects already listen to
+    (`ImpactEffects.on_pieces_fell`).
+- **The crush reaches standing pieces and robots only (D9).**
+  `FallingPiece._integrate_forces` deals its damage to a collider only when
+  it is a `BuildingPiece` or a `RobotBody`. Those were the only bodies with
+  `take_hit` in `scripts/` before this task (`grep -rn "func take_hit"
+  scripts`), so no crush changes; a falling piece, which
+  now has `take_hit`, is never crushed. A standing piece's crush already
+  went through `BuildingPiece.take_hit` at each contact point, so it digs at
+  the contact (B6).
+- **The ram reaches a settled part.** `PlayerRobot._ram` already dealt its
+  blow to a standing piece through `take_hit` at the contact point. As first
+  committed this task left the ram as it was, and a settled part, which
+  `_can_ram` accepts (it is frozen), blocked the vehicle and took no damage;
+  fix round 1 (below) adds the `FallingPiece` branch. A light prop is
+  knocked over whole and now falls with every cube.
+- **A piece on its way out takes no hit.** `BuildingPiece.take_hit` and
+  `damage_cell` do nothing once the piece is queued for deletion: a piece
+  that fell hands its cubes to its body, and a crush dealt in the same frame
+  would otherwise reach them.
+- **Two of Task 2's deferred minors, on lines this task touches:**
+  - the mass as built is written once, `BuildingPiece.built_mass()`, which
+    `mass()`, `CubeHits._mass_of` and the falling body (which keeps it) read;
+    the share is `BuildingPiece.share_of(built, view)`;
+  - a new part, standing (`Building._add_part`) or falling
+    (`FallingPiece.split_off`), calls `reset_physics_interpolation()` once
+    placed.
+- `BuildingPiece.crack_of(share)` is the crack rule (D3), shared with the
+  falling body.
+- The batch visits a building's falling bodies after its standing pieces,
+  by their path, which is their name under the building (`_batch_key` was
+  already so; its comment says it now).
+- `DevRunOptions` gained `workshop-down-cut`, `workshop-down-falling` and
+  `workshop-down-settled` for the captures below.
+
+### The test
+
+`tests/test_cubes_falling.gd`. RED, before the code: the test parses (its
+variables are typed) and every check that reads a falling body's cubes
+stops on the missing member (the GDScript backtraces left out; the line
+numbers are those of the test as it was then, before two fixes to the test
+noted under GREEN):
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_falling.gd
+SCRIPT ERROR: Invalid access to property or key 'cubes' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _check_a_falling_part_keeps_its_cubes (res://tests/test_cubes_falling.gd:85)
+SCRIPT ERROR: Invalid access to property or key 'cubes' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _check_shots_dig_a_fallen_part (res://tests/test_cubes_falling.gd:106)
+SCRIPT ERROR: Invalid access to property or key 'cubes' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _check_a_fallen_part_splits_again (res://tests/test_cubes_falling.gd:160)
+SCRIPT ERROR: Invalid access to property or key 'origin_id' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _check_a_crush_digs_at_the_contact (res://tests/test_cubes_falling.gd:219)
+PASS  the vehicle rams a concrete wall at 12.0 m/s (closing 12.0, a blow of 47.8): the wall loses 1 cubes ([(7, 1, 0)]) and 2 are damaged, all within 1.5 m of the contact at (1.5, 0.55, -9.775) (farther: []), and stands
+SCRIPT ERROR: Invalid access to property or key 'cubes' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _check_a_ram_digs_at_the_contact (res://tests/test_cubes_falling.gd:290)
+SCRIPT ERROR: Invalid access to property or key 'part_broken' on a base object of type 'Node3D (Building)'.
+   at: _check_the_last_cube_of_a_falling_part (res://tests/test_cubes_falling.gd:308)
+SCRIPT ERROR: Invalid access to property or key 'cubes' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _colliders_on (res://tests/test_cubes_falling.gd:458)
+SCRIPT ERROR: Invalid access to property or key 'cubes' on a base object of type 'RigidBody3D (FallingPiece)'.
+   at: _check_a_falling_part_carries_its_look (res://tests/test_cubes_falling.gd:356)
+cubes falling: PASS
+```
+
+The last line shows a limit of the suites' pattern: a check that stops on a
+script error neither passes nor fails, so the file's verdict reads `PASS`
+(as first committed; since fix round 1, below, the file fails unless every
+check line ran).
+The RED is the script errors; the GREEN run below has none (`grep -c
+"SCRIPT ERROR"` on its log gives 0). The ram on the concrete wall passed
+before the code: the ram already dug at the contact.
+
+GREEN, from the whole-suite run below:
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_falling.gd
+PASS  the upper part of a cut pillar, PillarPart1, falls as a FallingPiece holding its cubes (yes): the same 16 standing cells, each with the health it had (the worn one 99993 of 100000), and the origin 0 (0)
+PASS  a shot of 20 at the settled upper part of a cut pillar (settled: yes) hits it (yes) and destroys the cube it reaches, (0, 7, 0), and only that one ([(0, 7, 0)] gone, 15 of 16 left); the part weighs its share, 15.00 (15.00)
+PASS  a floor slab part (SlabPart1) settled across two blocks 3 m apart (yes, its cubes' middle 1.25 m up), shot through across its width in its middle, splits into its left 6 cubes and a new part SlabPart2 of its right 8 (yes); it wakes ([true]) and both fall between the blocks (their cubes' middles at (-0.80007, 0.749995, -0.000149) and (0.933579, 0.837206, -0.000004), between x = -1.5 and 1.5 and under the blocks' top at 1.0) and settle again (yes)
+PASS  a floor slab falling from 4 m onto a brick wall of cube health 15 strikes its top (yes; strikes ["300 at y 4.50"]) and destroys 20 of its cubes there: 6 in its top row, the deepest in row 4 of 9, none deeper than the hole rule reaches from the top (3.0 m), none at its foot (0); the slab loses none (400 of 400 standing, health share 1.000) and settles (yes)
+PASS  the vehicle rams a concrete wall at 12.0 m/s (closing 12.0, a blow of 47.8): the wall loses 1 cubes ([(7, 1, 0)]) and 2 are damaged, all within 1.5 m of the contact at (1.5, 0.548958, -9.775) (farther: []), and stands
+PASS  rammed the same way, a light pole is knocked over whole (yes), a FallingPiece with every cube (17 of 17 standing, health share 1.000) and its origin 0
+PASS  a falling part (yes) whose 16 cubes are all destroyed in one batch emits part_broken once (1), is no longer among the falling (no) and is freed (yes), with nothing left noted (0)
+PASS  a falling part keeps its wear pinned where its pillar stood and its colliders on its body (yes); split mid-air, it keeps its lower 4 cubes and a new part PillarPart2 holds the upper 8, at its transform (yes), each with its wear pinned there, its colliders on its own body, only its own cubes drawn and its mesh box theirs (yes), its share of mass (4.00 and 8.00, yes), the new one moving as its cubes' centre did ((0.0, -2.0, 0.5), (0.0, -2.0, 0.5) expected) with the same spin
+cubes falling: PASS
+```
+
+Two fixes to the test itself came between RED and GREEN, neither to what a
+check asks: the crush and ram checks read the origin's `piece_id` before the
+piece falls (a fallen piece is freed, its id unreadable after), and the
+split-again check reads where each part ends on its cubes' middle, not on
+its origin.
+
+How each check is staged, beyond the brief:
+
+- the falling part is the upper part of Task 2's cut pillar (a
+  `concrete_pillar` copy of cube health 100000, a slab on it); one of its
+  cubes is worn by 7 before the cut, so the health carried is not only the
+  built health;
+- the shot and the last-cube checks use a copy of cube health 20 and no
+  slab, the shot's damage 20 (one cube, nothing left over), fired by a
+  `ProjectileSystem`; the cell it should destroy is worked out from the hit
+  point and the shot's direction as `CubeHits` does;
+- the split-again check makes a real part: a `floor_slab` copy (cube health
+  20) built 0.1 m above two 2 x 1 x 2 m static blocks whose inner faces are
+  3 m apart, cut in one batch to a strip of 8 x 2 cells across the blocks
+  and a stub of three cells at its first corner, which keeps the slab (D4);
+  the strip falls as `SlabPart1` onto the blocks, settles, and two shots
+  straight down through its middle column of cells cut it across its width;
+  where each part ends is read on the middle of its standing cubes, as a
+  part's origin is its piece's, far from its cubes;
+- the crush check lets the slab fall with `Building.knock_over(slab,
+  Vector3.ZERO)`, the slab built 4 m above the wall's top; the wall's
+  destroyed cubes are its cells held by no piece or body of its origin, so a
+  split would not hide a loss; the real `floor_slab` falls, so losing a cube
+  would show;
+- the ram check stages a `PlayerRobot` of `vehicle.tres` in the bare world
+  driven by `RobotControls` (no key held), 0.05 m short of the piece's face,
+  its car speed set to 12 m/s, as `test_m2_stage6.gd` stages its rams;
+- the look check splits the falling part mid-air, a physics frame after it
+  fell, with its velocity and spin set to (1, -2, 0.5) and (0, 0, 2), and
+  checks the new body's velocity against the rule above.
+
+### Checks rewritten
+
+None. No M2 collapse check, nor any other, failed with falling parts keeping
+their cubes (the whole suite, below): a falling body collides with the
+colliders it had, weighs what it weighed, and its crush reaches what it
+reached.
+
+### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 627 s
+```
+
+No `FAIL <file>` line; every log ends in its `PASS` line, `test_stage6`'s
+too; `check_physics_engine` printed `physics_engine setting: Jolt Physics`;
+no log has a `SCRIPT ERROR` line. The error and warning lines are the known
+ones, as in "Every suite": `ERROR: Unknown module type 'no_such_module'`
+(twice), the hangar's save that does not build (twice) and the Jolt pin
+joint bias warning (once). `test_m2_stage7_support.gd`'s rider check is
+among the passes.
+
+After the suite and the benches, the workshop scenario gained the line that
+reports where the floor came to rest (below). It runs only under
+`--scenario=workshop-down-*`; the three tests that load `DevRunOptions`
+were run again on it, `test_m2_stage4.gd`, `test_m2_stage4b.gd` and
+`test_m2_stage7_hold_fire.gd`, each ending in its `PASS` line with exit code
+0 and no `SCRIPT ERROR`.
+
+### The M2 benches against plan 1a and Task 1
+
+```text
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --enemies
+> godot --path . --resolution 1600x900 -- --bench=500 --bench-frames=12000 --bench-drive
+> godot --path . --resolution 1600x900 -- --bench-collapse
+```
+
+Native, windowed, from 16:56 to 16:58, the collapse three times. Before the
+runs no other Godot or Blender process was running. Every run exits with
+code 0 and prints `window: (1600.0, 900.0) | vsync: disabled | physics
+ticks: 60/s`, with no error or warning line. Times in ms. Plan 1a's from
+`cubes-stage-1.md`, Task 1's from "The M2 benches against plan 1a" and its
+fix round 1 above.
+
+| Bench | Frames | Mean | p50 | p95 | Max | The bench's own lines | Task 1 p95 | Plan 1a p95 |
+|---|---|---|---|---|---|---|---|---|
+| fight | 12000 | 2.831 | 2.433 | **4.860** | 8.819 | effects 86/120; projectile tick mean 0.744, p95 1.033; 21 attacks in 34.0 s | 4.571 | 5.626, 5.461 |
+| driven fight | 12000 | 2.720 | 2.243 | **5.377** | 13.209 | effects 84/120; projectile tick mean 0.746, p95 1.079; 12 attacks in 32.6 s; rams robot 11, piece 0, knocked 0, other 0; vehicle alive at the end | 5.055 | 6.142, 6.463 |
+
+| Collapse run | Frames | Mean | p50 | p95 | Max | Most falling | Settled | Slowest frames |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 1984 | 2.064 | 1.886 | 3.617 | 22.049 | 30 | 4.08 s | 22.0 ms at 0.02 s, 6.4 at 0.03 s, 5.9 at 1.20 s |
+| 2 | 1996 | 2.051 | 1.876 | 3.548 | 19.737 | 30 | 4.08 s | 19.7 ms at 0.02 s, 6.6 at 0.09 s, 6.5 at 0.02 s |
+| 3 | 2057 | 1.991 | 1.814 | 3.561 | 19.529 | 30 | 4.08 s | 19.5 ms at 0.02 s, 7.5 at 1.62 s, 6.7 at 0.02 s |
+
+Every p95 stays under the 16.7 ms target. The fight's 4.860 is 0.3 ms over
+Task 1's 4.571 and 0.6 to 0.8 ms under plan 1a's; the driven fight's 5.377
+is 0.3 ms over Task 1's 5.055 and 0.8 to 1.1 ms under plan 1a's. One run
+each does not separate the machine from the code: in these benches no
+falling piece is shot (the fight has no collapse), so the task's code runs
+only where a shot meets settled debris. The collapse's three p95 (3.548 to
+3.617) are under plan 1a's 3.972 and 4.053, under Task 1's fix round 1
+(4.080 to 4.668) and under Task 3's three runs (3.833 to 4.498); it settles
+in 4.08 s with at most 30 bodies falling, as in Task 3. Its break frame, at
+0.02 s, is 19.5 to 22.0 ms, against Task 3's 22.0 to 26.3 ms and Task 1's fix
+round 1's 19.6 to 20.3 ms.
+
+### Captures
+
+Native gameplay, windowed at 1600 x 900, the game's camera, lighting and
+materials at normal speed, from the new dev scenarios:
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<out>/cubes-stage-2-workshop-cut.png --scenario=workshop-down-cut
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<out>/cubes-stage-2-workshop-falling.png --scenario=workshop-down-falling
+> godot --path . --resolution 1600x900 res://scenes/district.tscn -- --capture=<out>/cubes-stage-2-workshop-settled.png --scenario=workshop-down-settled
+```
+
+The workshop's bay 0 is the bay open on its ground floor, held by its four
+ground pillars alone (bay 1's ground floor has walls, which pillars cut
+would not bring down). The vehicle stands in the yard at (-23, 0.05, -24),
+turns to each of `Bay0GroundPillarFrontLeft`, `Bay0GroundPillarFrontRight`,
+`Bay0GroundPillarBackLeft` and `Bay0GroundPillarBackRight` in turn, and
+fires its gun at its own rate of fire (0.2 s) at the standing cube of the
+pillar's middle layer nearest its face towards the yard, until the pillar
+splits; it stops once `Bay0Floor` falls. The camera stands free at the
+yard's south-east. Each run printed the same events:
+
+```text
+workshop-down: Bay0GroundPillarFrontLeft split 152 physics frames in
+workshop-down: fell 152 physics frames in: Bay0GroundPillarFrontLeftPart1
+workshop-down: Bay0GroundPillarFrontRight split 305 physics frames in
+workshop-down: fell 305 physics frames in: Bay0GroundPillarFrontRightPart1, Bay0Floor, Bay0UpperPillarBackLeft, Bay0UpperPillarBackRight, Bay0UpperPillarFrontLeft, Bay0UpperPillarFrontRight, Bay0UpperWallBack0, Bay0UpperWallBack1, Bay0UpperWallLeft0, Bay0UpperWallLeft1, Bay0RoofBeamLeft, Bay0RoofBeamRight, Bay0RoofBack, Bay0RoofFront
+workshop-down: the floor fell 306 physics frames in
+```
+
+and, last, where `Bay0Floor` is against where it was built: in the cut run
+`the floor's middle 0.00 m lower than built, tilted 0.0 degrees, settled
+false`; in the falling run `0.23 m lower ..., tilted 3.3 degrees, settled
+false`; in the settled run `settled 199 physics frames after the floor
+fell`, then `0.23 m lower ..., tilted 3.3 degrees, settled true`. The
+two front pillars were enough: with them cut the floor stands on its back
+pillars alone, and its centre of mass is not inside their contacts. Copied
+to `workspace/2026-12-25_scrap-arena/captures/`:
+
+| Capture | Seen |
+|---|---|
+| `cubes-stage-2-workshop-cut.png` | The frame the floor falls: the front right pillar cut through at its middle, cube fragments flying towards the vehicle and dust round the cut; the front left pillar already cut, its stub under its upper part; bay 0 still in place above |
+| `cubes-stage-2-workshop-falling.png` | 30 physics frames later (0.5 s): dust clouds along bay 0's floor and roof, where its pieces fell; the floor has already come down as far as it will (0.23 m at its middle, tilted 3.3 degrees); bay 1 stands |
+| `cubes-stage-2-workshop-settled.png` | 180 physics frames after everything settled, the dust gone: bay 0's floor, upper storey and roof rest a little lower at the front, tilted, on the upper parts of the cut front pillars, which stand on their stubs; nothing of bay 0 lies on the ground |
+
+**What the capture shows of the rule.** A gun's cut removes one layer of
+cubes, so the upper part of a cut pillar drops about a layer straight onto
+its stub and stands there, as in Task 2's `cut-pillar-settled`; the floor
+that fell comes to rest on those upper parts, its middle 0.23 m down and
+tilted 3.3 degrees, which over its 10 m depth is about one layer at its
+front. So cutting the ground pillars with the
+gun sags the bay rather than bringing it to the ground. That is the cube
+rule as specified (a falling part is held by the physics, D8), not a change
+of this task; whether a cut column should drop further or topple is the
+owner's call at the play test.
+
+Plainly: the scenario stops firing once `Bay0Floor` falls, so the back
+pillars are never cut. The result is a sag of bay 0, its floor 0.23 m lower
+at its middle and tilted 3.3 degrees, not the workshop brought down. The
+captures are for the owner's play test; the scenario was left as it is.
+
+### Fix round 1
+
+The task review found two important issues, both fixed, and asked for the
+known behaviours below to be recorded here.
+
+**A ram on a settled part took no damage.** `PlayerRobot._can_ram` accepts
+a frozen `RigidBody3D`, so a settled `FallingPiece` blocked the vehicle,
+which took its own share of the blow and emitted `rammed`, but `_ram` dealt
+the blow only to a `RobotBody` or a `BuildingPiece`. `_ram` now has a
+`FallingPiece` branch, `take_hit(blow, at, -normal * closing)`, the same
+call as the others. `_check_a_ram_digs_at_the_contact` gained a third case:
+a `concrete_wall` copy knocked over where it stands (`Building.knock_over(piece,
+Vector3.ZERO)`) settles upright, whole, and the vehicle rams it as it rams
+the standing wall (the staging moved into `_ram_from_south`); its cubes must
+lose health within `HoleRule.REACH` of the contact and nowhere else, and it
+must stay settled. Without the branch (`player_robot.gd` as committed in
+`dbff75b`), the file fails on that line, exit code 1:
+
+```text
+FAIL  a concrete wall knocked over where it stands settles whole (yes, 72 cubes, health share 1) and, rammed the same way as a settled part (yes), loses health on 0 cubes, all within 1.5 m of the contact at (1.5, 0.55, -9.774959) (farther: []), and stays settled (yes)
+cubes falling: FAIL (1 failed)
+```
+
+With it:
+
+```text
+PASS  a concrete wall knocked over where it stands settles whole (yes, 72 cubes, health share 1) and, rammed the same way as a settled part (yes), loses health on 2 cubes, all within 1.5 m of the contact at (1.5, 0.55, -9.774959) (farther: []), and stays settled (yes)
+```
+
+**A check stopped by a script error counted as passing.** Each check calls
+`_expect` once at its end, and the suite loop reads only exit codes, so a
+check that stopped on a script error left the file at `PASS`, exit code 0.
+`_expect` now counts the lines it prints, and at the end the file fails
+unless the count is `EXPECTED_CHECKS` (9: one per check, three for the
+ram's). Shown with a throwaway change, reverted after: with
+`body.cubes = piece.cubes` taken out of `FallingPiece.replace`, the file
+exits with code 1 and ends (script errors' backtraces left out, long lines
+cut):
+
+```text
+SCRIPT ERROR: Invalid call. Nonexistent function 'standing_cells' in base 'Nil'.
+   at: _check_a_fallen_part_splits_again (res://tests/test_cubes_falling.gd:171)
+SCRIPT ERROR: Invalid call. Nonexistent function 'standing_cells' in base 'Nil'.
+   at: _check_a_ram_digs_at_the_contact (res://tests/test_cubes_falling.gd:301)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+   at: _check_the_last_cube_of_a_falling_part (res://tests/test_cubes_falling.gd:367)
+SCRIPT ERROR: Invalid access to property or key 'type' on a base object of type 'Nil'.
+   at: _centre_of (res://tests/test_cubes_falling.gd:526)
+FAIL  6 check lines ran of 9: a check stopped before its line, as on a script error
+cubes falling: FAIL (6 failed)
+```
+
+Five check lines fail on their own conditions; the three checks stopped by
+script errors print no line, and the count is what fails for them.
+
+**Known behaviours**, as built, not changed by this task:
+
+- A settled part dug without splitting stays frozen, and so does whatever
+  rests on it: only a split wakes a settled part (D10).
+- A part split off a falling body does not take on the body's collision
+  exceptions. A light pole knocked over by the vehicle keeps its exception
+  with the vehicle while it falls, but shot mid-fall, the part it splits
+  into can hit the vehicle that knocked it.
+- A batch takes a building's falling bodies after its standing pieces, in
+  the order of their paths, that is, their names. The order is
+  lexicographic, so `Part10` comes before `Part2`; it is stable from run to
+  run.
+
+The rams' tests on the fix (each exit code 0, its `PASS` line, no
+`SCRIPT ERROR`): `test_cubes_falling.gd`, `test_cubes_split.gd`,
+`test_debug_hangar_editor.gd`, `test_debug_hangar_loop.gd`,
+`test_debug_hangar_stats.gd`, `test_m2_stage2.gd`, `test_m2_stage3.gd` and
+`test_m2_stage6.gd` (the test files that name `_ram` or `rammed`).
+
+The whole suite on the fix, `player_robot.gd` being shared:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 659 s
+```
+
+No `FAIL <file>` line; every log ends in its `PASS` line, `test_stage6`'s
+too; `check_physics_engine` printed `physics_engine setting: Jolt Physics`;
+no log has a `SCRIPT ERROR` line; `test_cubes_falling.gd` printed its 9
+`PASS` lines. The error and warning lines are the known ones, as in "Every
+suite".

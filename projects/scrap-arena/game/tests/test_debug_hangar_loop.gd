@@ -135,7 +135,7 @@ func _check_a_whole_copy_is_reset() -> void:
 	for target in _target_buildings(arena):
 		for piece in target.get_pieces():
 			if piece.type.light:
-				piece.health *= 0.5
+				piece.damage_cell(piece.cubes.standing_cells()[0], 1.0)
 				break
 	arena.projectiles.spawn(copy.global_position + Vector3.UP * 2.0, Vector3.FORWARD * 10.0, Layers.PLAYER_SHOTS, 1.0)
 	var restarts := _restarts_seen(hangar)
@@ -266,29 +266,32 @@ func _check_an_edit_in_the_air() -> void:
 	await _physics_frames(2)
 
 
-## Review Focus 2: a target the loop breaks is whole after the loop starts
-## again, and after start_test.
+## Review Focus 2: a target the loop damages is whole after the loop starts
+## again, and after start_test. Since cube structures 1b, task 1, a shot
+## damages a target's cubes and a target breaks only once all of them are
+## gone, so damaged is a target broken, fallen, or worn in its cubes (before,
+## the loop's shots broke a target whole).
 func _check_targets_are_whole_again() -> void:
 	var arena := await _hangar()
 	var hangar := arena.debug_hangar
 	var whole := _targets(arena)
 	await _follow_loop(arena, true)
-	var broken: Dictionary = _last_targets
+	var damaged: Dictionary = _last_targets
 	var again := _targets(arena)
-	_expect(broken["pieces"] < whole["pieces"], "the loop breaks a target (%s of %s)" % [broken, whole])
+	_expect(whole["worn"] == 0 and damaged != whole, "the loop damages a target (%s of %s)" % [damaged, whole])
 	_expect(again == whole, "after the loop starts again every target is whole (%s)" % [again])
-	# Again, up to the first target the loop breaks, then the test starts.
+	# Again, up to the first target the loop damages, then the test starts.
 	hangar.respawn_copy()
 	var ticks := 0
-	while _targets(arena)["pieces"] == whole["pieces"] and ticks < int(PreviewLoop.length() * Engine.physics_ticks_per_second) - 2:
+	while _targets(arena) == whole and ticks < int(PreviewLoop.length() * Engine.physics_ticks_per_second) - 2:
 		await physics_frame
 		ticks += 1
 	var before_test := _targets(arena)
 	hangar.start_test()
 	await physics_frame
-	_expect(before_test["pieces"] < whole["pieces"] and _targets(arena) == whole
+	_expect(before_test != whole and _targets(arena) == whole
 		and _left_behind(arena).values().all(func(count: int) -> bool: return count == 0),
-		"a target broken %.2f s into the loop is whole after start_test, the yard clear (%s, then %s)" % [
+		"a target damaged %.2f s into the loop is whole after start_test, the yard clear (%s, then %s)" % [
 			float(ticks) / Engine.physics_ticks_per_second, before_test, _targets(arena)])
 	hangar.end_test()
 	arena.free()
@@ -317,13 +320,13 @@ func _check_walls_are_whole_after_a_test() -> void:
 	await _physics_frames(2)
 
 
-## The hangar's wall pieces standing, how many have lost health, and how many
-## of them are falling.
+## The hangar's wall pieces standing, how many have lost health (see _worn),
+## and how many of them are falling.
 func _walls(arena: Arena) -> Dictionary:
 	var building := arena.get_node("Hangar") as Building
 	var worn := 0
 	for piece in building.get_pieces():
-		if piece.health < piece.max_health:
+		if _worn(piece):
 			worn += 1
 	return {"pieces": building.get_pieces().size(), "worn": worn, "falling": building.get_falling().size()}
 
@@ -460,7 +463,7 @@ static func _target_buildings(arena: Arena) -> Array[Building]:
 
 
 ## The light pieces of the yard's targets standing, and how many of them have
-## lost health.
+## lost health (see _worn).
 func _targets(arena: Arena) -> Dictionary:
 	var pieces := 0
 	var worn := 0
@@ -471,9 +474,17 @@ func _targets(arena: Arena) -> Dictionary:
 		for piece in building.get_pieces():
 			if piece.type.light:
 				pieces += 1
-				if piece.health < piece.max_health:
+				if _worn(piece):
 					worn += 1
 	return {"pieces": pieces, "worn": worn}
+
+
+## Whether a piece has lost health: in its cubes, for a kit piece (cube
+## structures 1b, task 1), or its whole health, for one without cubes.
+static func _worn(piece: BuildingPiece) -> bool:
+	if piece.cubes:
+		return piece.cubes.health_share() < 1.0
+	return piece.health < piece.max_health
 
 
 ## What a copy can leave in the yard: cube fragments and fallen pieces of the

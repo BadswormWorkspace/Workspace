@@ -22,7 +22,18 @@ extends RigidBody3D
 ##
 ## It reports each strike on anything, the ground and other debris too, with
 ## struck, for the dust and the camera shake of a heavy fall (see
-## ImpactEffects.on_struck); only what has take_hit takes the damage.
+## ImpactEffects.on_struck); only a standing piece or a robot takes the
+## damage, never another falling or settled piece (D9).
+##
+## A piece with cubes keeps them as it falls (cubes), with their health and
+## its origin_id: a shot digs it, falling or settled, as it digs a standing
+## piece (take_hit, CubeHits), and its own landing never does (D9). Its
+## building runs what follows a change to its cubes (Building.batch): with
+## none left it is freed (Building.part_broken); come apart, it splits, each
+## group after the first a new FallingPiece (split_off), and a settled one
+## wakes to fall again (wake, D10). It weighs its share of its piece as built
+## (D6). A fragment, and a piece without cubes (the M1 boxes, D12), has none,
+## and takes no hit.
 
 signal settled(piece: FallingPiece)
 ## It struck something at a point with that much damage, as a robot or a
@@ -105,6 +116,23 @@ var view: MeshInstance3D
 var extent := 0.0
 ## Whether it is a fragment of a broken piece rather than a whole piece.
 var is_fragment := false
+## Its cubes, taken over from the piece it fell as (replace) or split off
+## from another falling piece (split_off); null for a fragment, and for a
+## piece without cubes (D12).
+var cubes: PieceView
+## The piece_id of the piece as built it comes from (BuildingPiece.origin_id),
+## shared by every part of it; -1 for a fragment.
+var origin_id := -1
+## Its building, which runs what follows a change to its cubes; null for a
+## fragment.
+var building: Building
+## Where its piece stood (BuildingPiece.rest_frame): its wear is pinned
+## there, and so is a fragment's that flies off it.
+var rest_frame := Transform3D.IDENTITY
+
+## Its piece's mass as built (BuildingPiece.built_mass), whatever cubes it has
+## lost since: it weighs its standing cubes' share of it.
+var _built_mass := 0.0
 
 ## Where a fragment was when its latest REST_SECONDS began, and how long ago.
 var _window_start := Transform3D.IDENTITY
@@ -136,15 +164,21 @@ var _touched_robot := false
 
 
 ## A falling body in place of a standing piece, taking over its mesh and
-## collider. The piece itself is left to free.
+## colliders, its cubes, origin_id, building and rest frame. The piece itself
+## is left to free.
 static func replace(piece: BuildingPiece) -> FallingPiece:
 	var body := FallingPiece.new()
 	var piece_name := piece.name
 	piece.name = "%sStanding" % piece_name
 	body.name = piece_name
 	body.kind = piece.type.id
+	body.cubes = piece.cubes
+	body.origin_id = piece.origin_id
+	body.building = piece.building
+	body.rest_frame = piece.rest_frame
+	body._built_mass = piece.built_mass()
 	body.mass = piece.mass()
-	body.extent = maxf(piece.size.x, maxf(piece.size.y, piece.size.z))
+	body.extent = body._cubes_extent() if body.cubes else maxf(piece.size.x, maxf(piece.size.y, piece.size.z))
 	body.view = piece.view
 	body._fall_on_layers()
 	piece.get_parent().add_child(body)
@@ -178,6 +212,142 @@ static func spawn_fragment(parent: Node, mesh: Mesh, place: Transform3D, fragmen
 	body.linear_velocity = velocity
 	body.reset_physics_interpolation()
 	return body
+
+
+## A new falling piece of the standing cubes of this one at cells, named
+## part_name, beside it: it holds them with the health each has left, and
+## this one stops holding them (PieceView.split_off). It has this one's kind,
+## origin_id, building, rest frame, wear and transform, and moves as its
+## cubes' centre did: this one's linear velocity plus its spin crossed with
+## the offset of that centre from its centre of mass, with the same spin.
+## Neither is drawn again, nor collided anew, until show_cubes.
+func split_off(cells: Array[Vector3i], part_name: String) -> FallingPiece:
+	var velocity := point_velocity(global_transform * _centre_of(cells))
+	var part := FallingPiece.new()
+	part.name = part_name
+	part.kind = kind
+	part.origin_id = origin_id
+	part.building = building
+	part.rest_frame = rest_frame
+	part._built_mass = _built_mass
+	part.cubes = cubes.split_off(cells, part)
+	part.view = part.cubes.mesh
+	part.extent = part._cubes_extent()
+	part._fall_on_layers()
+	get_parent().add_child(part)
+	part.global_transform = global_transform
+	part._window_start = global_transform
+	BuildingPiece.pin_wear(part.view, rest_frame * part.view.transform)
+	part.linear_velocity = velocity
+	part.angular_velocity = angular_velocity
+	part.reset_physics_interpolation()
+	return part
+
+
+## How fast a point of it, in the world, moves now: its linear velocity plus
+## its spin crossed with the point's offset from its centre of mass.
+func point_velocity(point: Vector3) -> Vector3:
+	var centre := global_position
+	var state := PhysicsServer3D.body_get_direct_state(get_rid())
+	if state:
+		centre += state.center_of_mass
+	return linear_velocity + angular_velocity.cross(point - centre)
+
+
+## Takes a hit of damage at hit_position, in the world, travelling at
+## velocity, in its cubes, by the hole rule (CubeHits.take_hit), as a shot
+## does: falling or settled. A body without cubes takes none, nor one on its
+## way out.
+func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
+	if cubes == null or damage <= 0.0 or cubes.standing_count() == 0 or is_queued_for_deletion():
+		return
+	CubeHits.take_hit(self, cubes, damage, hit_position, velocity)
+	_cubes_changed()
+
+
+## Takes up to amount of the health of its cube at a cell, and returns how
+## much it took (B1). A cube it destroys flies off, pushed by push; its
+## building then runs what follows (Building.batch).
+func damage_cell(cell: Vector3i, amount: float, push := Vector3.ZERO) -> float:
+	if cubes == null or is_queued_for_deletion():
+		return 0.0
+	var used := cubes.damage(cell, amount)
+	if used <= 0.0:
+		return 0.0
+	if not cubes.is_standing(cell):
+		CubeHits.fly_off(self, cubes, [cell], push)
+	_cubes_changed()
+	return used
+
+
+## Draws its cubes as they are now, as a standing piece does
+## (BuildingPiece.show_cubes): its mesh drawn again and its colliders rebuilt
+## if a cube went since, its cracks as its health share gives them. It then
+## weighs its standing cubes' share (D6), and its extent is theirs: settled,
+## it rests on the layer that extent gives.
+func show_cubes() -> void:
+	var redraws := cubes.redraws
+	cubes.refresh()
+	if cubes.redraws != redraws and cubes.standing_count() > 0:
+		cubes.rebuild_colliders()
+	view.set_instance_shader_parameter(&"crack", BuildingPiece.crack_of(cubes.health_share()))
+	if cubes.standing_count() == 0:
+		return
+	mass = BuildingPiece.share_of(_built_mass, cubes)
+	extent = _cubes_extent()
+	if is_settled:
+		collision_layer = _settled_layer()
+
+
+## Its piece's mass as built: what CubeHits gives each fragment a cube's
+## share of.
+func built_mass() -> float:
+	return _built_mass
+
+
+## Undoes settle: a settled piece that split falls again (D10), under every
+## rest rule afresh, from where it lies.
+func wake() -> void:
+	if not is_settled:
+		return
+	is_settled = false
+	freeze = false
+	_fall_on_layers()
+	_fall_again()
+	_under.clear()
+	_previous_velocity = Vector3.ZERO
+	_previous_spin = Vector3.ZERO
+
+
+## Its cubes changed: its building runs what follows, at the end of the batch
+## or at once (Building.note_changed); a body in no building only shows them,
+## and goes with its last cube.
+func _cubes_changed() -> void:
+	if building:
+		Building.note_changed(self)
+		return
+	show_cubes()
+	if cubes.standing_count() == 0:
+		queue_free()
+
+
+## The longest side of the box round its standing cubes' cells.
+func _cubes_extent() -> float:
+	return cubes.cell_bounds().get_longest_axis_size()
+
+
+## The mean of the centres of its cubes at cells, in its own space.
+func _centre_of(cells: Array[Vector3i]) -> Vector3:
+	var sum := Vector3.ZERO
+	for cell in cells:
+		sum += PieceType.cell_center(cell, cubes.type.size)
+	return sum / maxf(cells.size(), 1.0)
+
+
+## The layer it rests on once settled: DEBRIS for small debris, WORLD
+## otherwise.
+func _settled_layer() -> int:
+	return Layers.DEBRIS if extent < SMALL_DEBRIS else Layers.WORLD
 
 
 ## The convex hull a fragment collides as, made once per mesh and kept on it.
@@ -251,7 +421,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			middle += point
 		_strikes.append([middle / points.size(), damage])
 		var collider: Object = touched[key]["collider"]
-		if not collider.has_method(&"take_hit"):
+		if not (collider is BuildingPiece or collider is RobotBody):
 			continue
 		for point: Vector3 in points:
 			_pending.append([collider, damage / points.size(), point, fastest])
@@ -541,6 +711,6 @@ func settle() -> void:
 	_supports.clear()
 	freeze_mode = RigidBody3D.FREEZE_MODE_STATIC
 	freeze = true
-	collision_layer = Layers.DEBRIS if extent < SMALL_DEBRIS else Layers.WORLD
+	collision_layer = _settled_layer()
 	contact_monitor = false
 	settled.emit(self)

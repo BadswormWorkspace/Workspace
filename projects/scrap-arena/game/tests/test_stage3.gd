@@ -44,10 +44,31 @@ func _bay() -> SupportGraph:
 	var corner := 0
 	for x: float in [0.0, 10.0]:
 		for z: float in [0.0, 10.0]:
-			graph.add(corner, AABB(Vector3(x - 0.5, 0.0, z - 0.5), Vector3(1.0, 4.0, 1.0)))
+			_add_box(graph, corner, AABB(Vector3(x - 0.5, 0.0, z - 0.5), Vector3(1.0, 4.0, 1.0)))
 			corner += 1
-	graph.add(10, AABB(Vector3(-0.5, 4.0, -0.5), Vector3(11.0, 0.5, 11.0)))
+	_add_box(graph, 10, AABB(Vector3(-0.5, 4.0, -0.5), Vector3(11.0, 0.5, 11.0)))
 	return graph
+
+
+## Adds a box to a graph as a building adds a piece without cubes (D12): one
+## cube, cell Vector3i.ZERO, its box; on the ground when its bottom is at
+## y = 0, its centre its box's, and its contacts with the boxes added before,
+## both ways, found as CubeContacts finds them (cube structures 1b, task 3;
+## the graph took the box itself before).
+func _add_box(graph: SupportGraph, id: int, box: AABB) -> void:
+	if not graph.has_meta(&"boxes"):
+		graph.set_meta(&"boxes", {})
+	var boxes: Dictionary = graph.get_meta(&"boxes")
+	var ground: Array[Vector3i] = []
+	if absf(box.position.y) < SupportGraph.EPSILON:
+		ground.append(Vector3i.ZERO)
+	graph.add(id, ground, Vector2(box.get_center().x, box.get_center().z), box.position.y)
+	for other: int in boxes:
+		for pair: Array in [[id, box, other, boxes[other]], [other, boxes[other], id, box]]:
+			var points := CubeContacts.box_contact(pair[1], pair[3])
+			if not points.is_empty():
+				graph.add_contacts(pair[0], pair[2], [[Vector3i.ZERO, Vector3i.ZERO, points]])
+	boxes[id] = box
 
 
 ## Corners: 0 at (0, 0), 1 at (0, 10), 2 at (10, 0), 3 at (10, 10).
@@ -76,9 +97,9 @@ func _check_a_collapse_reaches_everything_above() -> void:
 	var upper := 20
 	for x: float in [0.0, 10.0]:
 		for z: float in [0.0, 10.0]:
-			graph.add(upper, AABB(Vector3(x - 0.5, 4.5, z - 0.5), Vector3(1.0, 3.0, 1.0)))
+			_add_box(graph, upper, AABB(Vector3(x - 0.5, 4.5, z - 0.5), Vector3(1.0, 3.0, 1.0)))
 			upper += 1
-	graph.add(30, AABB(Vector3(-0.5, 7.5, -0.5), Vector3(11.0, 0.5, 11.0)))
+	_add_box(graph, 30, AABB(Vector3(-0.5, 7.5, -0.5), Vector3(11.0, 0.5, 11.0)))
 	_expect(graph.settle().is_empty() and graph.rests_on(30).size() == 4,
 		"a two-storey bay stands, its roof resting on its four upper pillars")
 	graph.remove(0)
@@ -96,11 +117,11 @@ func _check_a_collapse_reaches_everything_above() -> void:
 ## stands; one half on it, its centre on the edge, falls.
 func _check_resting_needs_meeting_faces() -> void:
 	var graph := SupportGraph.new()
-	graph.add(0, AABB(Vector3(0, 0, 0), Vector3(1, 2, 1)))
-	graph.add(1, AABB(Vector3(0, 2.05, 0), Vector3(1, 1, 1)))
-	graph.add(2, AABB(Vector3(1, 0.5, 0), Vector3(1, 1, 1)))
-	graph.add(3, AABB(Vector3(0, 2, 0.25), Vector3(1, 1, 1)))
-	graph.add(4, AABB(Vector3(0.5, 2, 0), Vector3(1, 1, 1)))
+	_add_box(graph, 0, AABB(Vector3(0, 0, 0), Vector3(1, 2, 1)))
+	_add_box(graph, 1, AABB(Vector3(0, 2.05, 0), Vector3(1, 1, 1)))
+	_add_box(graph, 2, AABB(Vector3(1, 0.5, 0), Vector3(1, 1, 1)))
+	_add_box(graph, 3, AABB(Vector3(0, 2, 0.25), Vector3(1, 1, 1)))
+	_add_box(graph, 4, AABB(Vector3(0.5, 2, 0), Vector3(1, 1, 1)))
 	var fallen := graph.settle()
 	fallen.sort()
 	var expected: Array[int] = [1, 2, 4]

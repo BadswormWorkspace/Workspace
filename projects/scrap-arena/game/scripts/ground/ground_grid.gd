@@ -127,9 +127,10 @@ func remove_cell(cell: Vector3i) -> bool:
 	return true
 
 
-## The cell that holds a point of the world. The grid must be in the tree.
+## The cell that holds a point of the world. Outside the tree the grid has no
+## place in a world, so the point is read in its parent's space.
 func cell_at(point: Vector3) -> Vector3i:
-	var local := to_local(point)
+	var local := to_local(point) if is_inside_tree() else transform.affine_inverse() * point
 	return Vector3i(floori(local.x / CELL), floori(local.y / CELL), floori(local.z / CELL))
 
 
@@ -138,9 +139,22 @@ func chunk_of(cell: Vector3i) -> Vector2i:
 	return Vector2i(floori(float(cell.x) / CHUNK), floori(float(cell.z) / CHUNK))
 
 
+## How many chunks the grid is drawn and collided in.
+func chunk_count() -> int:
+	return _chunks.size()
+
+
 ## How many cells have been removed.
 func removed_count() -> int:
 	return _removed_count
+
+
+## What is wrong with a top material that top_material gave, or "" when nothing
+## is: it must be a key of Look.MATERIALS, as the chunks are drawn with it.
+static func top_problem(material: StringName) -> String:
+	if Look.MATERIALS.has(material):
+		return ""
+	return "top_material gave %s, which is not a key of Look.MATERIALS" % [material]
 
 
 ## The id of a material in the arrays of meshes, new for a name not met yet.
@@ -238,7 +252,10 @@ func _read_tops(origin: Vector2i, size: Vector2i) -> PackedInt32Array:
 		for x in size.x:
 			var material: StringName = _top_material.call(origin.x + x, origin.y + z)
 			var id: int = _material_ids.get(material, -1)
-			tops[i] = id if id >= 0 else _id_of(material)
+			if id < 0:
+				assert(top_problem(material) == "", top_problem(material))
+				id = _id_of(material)
+			tops[i] = id
 			i += 1
 	return tops
 
@@ -298,6 +315,10 @@ func _add_face_of(faces: Faces, cell: Vector3i, normal: Vector3i, tops: PackedIn
 func _draw(faces: Faces, data: Chunk, casts_shadow: bool) -> void:
 	var mesh := data.mesh.mesh as ArrayMesh
 	mesh.clear_surfaces()
+	# The surface lookup a shot cast against (ImpactEffects._lookup_of) is of
+	# the faces before, so it goes with them.
+	if mesh.has_meta(&"surface_lookup"):
+		mesh.remove_meta(&"surface_lookup")
 	var ids := faces.surfaces.keys()
 	ids.sort()
 	for id: int in ids:

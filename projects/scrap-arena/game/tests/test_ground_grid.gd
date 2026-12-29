@@ -57,6 +57,8 @@ func _run() -> void:
 	_check_runs_of_a_material_are_drawn_as_rectangles()
 	_check_faces_meet_vertex_to_vertex()
 	_check_a_grid_in_a_moved_node_is_read_in_the_world()
+	await _check_removing_cells_on_the_other_borders()
+	_check_top_materials_are_checked()
 	await _check_a_huge_grid()
 
 	print("ground grid: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
@@ -76,6 +78,7 @@ func _check_a_new_grid_is_solid_through_and_through(ground: GroundGrid) -> void:
 					wrong += 1
 	_expect(wrong == 0, "every cell of every layer of the %d x %d grid is solid, its top follows the callable (concrete where x < %d, asphalt elsewhere) and the layers below are dirt (%d wrong)" % [SIDE, SIDE, CHUNK, wrong])
 	_expect(ground.removed_count() == 0, "no cell is removed")
+	_expect(ground.chunk_count() == 4, "the %d x %d grid is drawn in 4 chunks of %d x %d columns (%d)" % [SIDE, SIDE, CHUNK, CHUNK, ground.chunk_count()])
 
 	var outside: Array[Vector3i] = [Vector3i(0, 0, 0), Vector3i(5, -DEPTH - 1, 5), Vector3i(-1, -1, 5),
 		Vector3i(SIDE, -1, 5), Vector3i(5, -1, -1), Vector3i(5, -1, SIDE)]
@@ -272,6 +275,46 @@ func _check_a_grid_in_a_moved_node_is_read_in_the_world() -> void:
 	_expect(ground.cell_at(Vector3(10.25, -0.25, -19.75)) == Vector3i(0, -1, 0) and ground.cell_at(Vector3(11.9, -2.9, -18.1)) == Vector3i(3, -6, 3),
 		"a grid whose node is moved reads a point of the world: cell_at takes the node's place into account")
 	ground.free()
+	var outside := GroundGrid.new()
+	outside.position = Vector3(10.0, 0.0, -20.0)
+	_expect(outside.cell_at(Vector3(10.25, -0.25, -19.75)) == Vector3i(0, -1, 0), "and so does one outside the tree, in its parent's space")
+	outside.free()
+
+
+## The other borders of a chunk than its +x one: the -x and -z sides, the +z
+## side, and a corner, where a cell is on the border of three chunks but the
+## one across the corner shares no face with it.
+func _check_removing_cells_on_the_other_borders() -> void:
+	var ground := _grid(Vector2i(SIDE, SIDE), _concrete_then_asphalt)
+	ground.chunk_rebuilt.connect(func(chunk: Vector2i) -> void: _rebuilt.append(chunk))
+	var cases := [
+		[Vector3i(CHUNK, -1, 10), [Vector2i(0, 0), Vector2i(1, 0)], "on the -x side of chunk (1, 0)"],
+		[Vector3i(10, -1, CHUNK - 1), [Vector2i(0, 0), Vector2i(0, 1)], "on the +z side of chunk (0, 0)"],
+		[Vector3i(10, -1, CHUNK), [Vector2i(0, 0), Vector2i(0, 1)], "on the -z side of chunk (0, 1)"],
+		[Vector3i(CHUNK - 1, -1, CHUNK - 1), [Vector2i(0, 0), Vector2i(0, 1), Vector2i(1, 0)], "at the corner of chunk (0, 0)"],
+		[Vector3i(CHUNK, -1, CHUNK), [Vector2i(0, 1), Vector2i(1, 0), Vector2i(1, 1)], "at the corner of chunk (1, 1)"],
+	]
+	for case: Array in cases:
+		_rebuilt.clear()
+		var removed := ground.remove_cell(case[0])
+		var sorted := _rebuilt.duplicate()
+		sorted.sort()
+		_expect(removed and sorted == case[1], "removing the top cell %s, %s, rebuilds %s (%s)" % [case[0], case[2], case[1], sorted])
+	var right := true
+	for chunk: Vector2i in [Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1)]:
+		right = right and _faces_are_between_solid_and_empty(ground, Vector2i(SIDE, SIDE), chunk)
+	_expect(right, "and every face of the four chunks is between a solid cell and an empty one")
+	await _physics_frames(2)
+	_expect(is_equal_approx(_top_at(ground, CHUNK, CHUNK), -CELL) and is_equal_approx(_top_at(ground, CHUNK + 1, CHUNK), 0.0),
+		"a ray hits at y = %.1f through the corner cell, and at y = 0 through the one beside it" % -CELL)
+	ground.free()
+
+
+## A top material that is not one Look draws is reported; the grid's own are not.
+func _check_top_materials_are_checked() -> void:
+	_expect(GroundGrid.top_problem(&"asphalt") == "" and GroundGrid.top_problem(&"concrete") == "",
+		"asphalt and concrete are top materials the ground draws")
+	_expect(GroundGrid.top_problem(&"lava") != "", "a top material Look does not have is reported (%s)" % GroundGrid.top_problem(&"lava"))
 
 
 func _check_a_huge_grid() -> void:
