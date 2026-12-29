@@ -70,6 +70,7 @@ var _cells_by_type := {}
 ## Builds the city: its ground, a building on each lot and the tower, and the
 ## look and the camera.
 func build() -> void:
+	assert(size_problem(city_size) == "", size_problem(city_size))
 	_lots_per_side = floori((city_size - STREET) / (LOT + STREET))
 	_build_look()
 	ground = GroundGrid.new()
@@ -384,7 +385,7 @@ static func _on_square(corners: Array[Vector3], side: float, distance: float) ->
 ## Puts the camera COLLAPSE_DISTANCE south of the tower's middle, looking at
 ## it, and breaks every piece of the tower that stands on the ground.
 func _start_collapse() -> void:
-	var middle := _box_of(tower).get_center()
+	var middle := box_of(tower).get_center()
 	camera.global_position = middle + Vector3.BACK * COLLAPSE_DISTANCE
 	camera.look_at(middle)
 	for piece in tower.ground_pieces():
@@ -493,12 +494,20 @@ func _cube_count() -> int:
 
 
 func _chunk_count() -> int:
-	var per_side := ceili(roundi(city_size / GroundGrid.CELL) / float(GroundGrid.CHUNK))
-	return per_side * per_side
+	return ground.chunk_count()
+
+
+## What is wrong with a city's side, in metres, or "" when nothing is: the city
+## needs a lot, so a street, a lot and the street after it at least, and the
+## tower stands on a lot.
+static func size_problem(side: float) -> String:
+	if floori((side - STREET) / (LOT + STREET)) >= 1:
+		return ""
+	return "a city %.1f m wide has no lot: it needs %.1f m at least (a lot between two streets)" % [side, LOT + 2.0 * STREET]
 
 
 ## The box round every standing piece of a building.
-static func _box_of(building: Building) -> AABB:
+static func box_of(building: Building) -> AABB:
 	var pieces := building.get_pieces()
 	var box := pieces[0].box()
 	for piece in pieces:

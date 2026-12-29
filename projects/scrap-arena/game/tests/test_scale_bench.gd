@@ -49,6 +49,14 @@ func _check_the_city(bench: ScaleBench) -> void:
 		"the ground's corner is at (-city_size / 2, 0, -city_size / 2), so the city is centred on the origin (at %s)" % bench.ground.position)
 	_expect(bench.ground.is_solid(Vector3i(columns - 1, -1, columns - 1)) and not bench.ground.is_solid(Vector3i(columns, -1, 0)),
 		"the ground spans the city's %d columns along each side" % columns)
+	var per_side := ceili(float(columns) / GroundGrid.CHUNK)
+	_expect(bench.ground.chunk_count() == per_side * per_side,
+		"the ground is %d chunks, %d along each side (%d)" % [per_side * per_side, per_side, bench.ground.chunk_count()])
+	var least := ScaleBench.LOT + 2.0 * ScaleBench.STREET
+	_expect(ScaleBench.size_problem(CITY_SIZE) == "" and ScaleBench.size_problem(least) == "",
+		"a city of %.0f m, or of the least side with a lot, %.0f m, can be built" % [CITY_SIZE, least])
+	_expect(ScaleBench.size_problem(least - 1.0) != "" and ScaleBench.size_problem(ScaleBench.STREET + ScaleBench.LOT) != "",
+		"a city too small for a lot between two streets is reported (%s)" % ScaleBench.size_problem(least - 1.0))
 	var street := bench.ground.cell_at(Vector3(-CITY_SIZE / 2.0 + ScaleBench.STREET / 2.0, -0.25, 0.0))
 	var lot := bench.ground.cell_at(Vector3(_lot_centre(0), -0.25, _lot_centre(0)))
 	_expect(bench.ground.material_at(street) == &"asphalt" and bench.ground.material_at(lot) == &"concrete",
@@ -57,7 +65,7 @@ func _check_the_city(bench: ScaleBench) -> void:
 	_expect(bench.buildings.size() == LOTS, "one building on each of the %d lots (%d built)" % [LOTS, bench.buildings.size()])
 	var off := PackedStringArray()
 	for building in bench.buildings:
-		var box := _box_of(building)
+		var box := ScaleBench.box_of(building)
 		var centre := Vector2(box.get_center().x, box.get_center().z)
 		var nearest := Vector2(_nearest_lot_centre(centre.x), _nearest_lot_centre(centre.y))
 		if centre.distance_to(nearest) > TOLERANCE or box.position.y < -TOLERANCE:
@@ -65,7 +73,7 @@ func _check_the_city(bench: ScaleBench) -> void:
 	_expect(off.is_empty(), "every building's bounds centre on its lot, standing on the ground (off: %s)" % ", ".join(off))
 
 	_expect(bench.tower != null and bench.tower in bench.buildings, "the tower is one of the city's buildings")
-	var tower_box := _box_of(bench.tower)
+	var tower_box := ScaleBench.box_of(bench.tower)
 	# The lots' centres are at -28 and 24 m: (24, 24) is the nearest to the origin.
 	var tower_centre := Vector2(tower_box.get_center().x, tower_box.get_center().z)
 	_expect(tower_centre.distance_to(Vector2(_lot_centre(1), _lot_centre(1))) < TOLERANCE,
@@ -179,15 +187,6 @@ static func _nearest_lot_centre(along: float) -> float:
 	var first := _lot_centre(0)
 	var index := roundi((along - first) / (ScaleBench.LOT + ScaleBench.STREET))
 	return _lot_centre(index)
-
-
-## The box round every piece of a building.
-static func _box_of(building: Building) -> AABB:
-	var pieces := building.get_pieces()
-	var box := pieces[0].box()
-	for piece in pieces:
-		box = box.merge(piece.box())
-	return box
 
 
 func _expect(condition: bool, description: String) -> void:

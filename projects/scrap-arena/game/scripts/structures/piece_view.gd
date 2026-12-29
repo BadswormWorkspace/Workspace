@@ -76,7 +76,8 @@ func rebuild_colliders() -> void:
 
 
 ## The mesh that draws one cube on its own, centred on the cube, for a fragment
-## that flies off; null where the type has no cube.
+## that flies off; null where the type has no cube. Every piece of the type
+## shares it (PieceType.cube_pieces), so it must not be modified: copy it first.
 func cube_mesh(cell: Vector3i) -> Mesh:
 	return _type.cube_pieces().get(cell) as Mesh
 
@@ -154,6 +155,8 @@ class Shared:
 					by_material[material] = Surface.new(material)
 					surfaces.append(by_material[material])
 				(by_material[material] as Surface).add_cube(cell, centre, piece.surface_get_arrays(i))
+		for surface in surfaces:
+			assert(surface.length_problem() == "", "%s: %s" % [type.id, surface.length_problem()])
 		draw_into(mesh, {})
 		boxes = PieceView._collider_boxes(type.cube_cells(), type.size)
 
@@ -187,9 +190,34 @@ class Surface:
 		arrays[Mesh.ARRAY_VERTEX] = PackedVector3Array()
 
 
+	## What is wrong with a cube's surface arrays for merging, or "" when
+	## nothing is: only the arrays in _PER_VERTEX are merged, so a custom
+	## array, or bones and weights, would be dropped without a word.
+	static func source_problem(source: Array) -> String:
+		for key: int in [Mesh.ARRAY_CUSTOM0, Mesh.ARRAY_CUSTOM1, Mesh.ARRAY_CUSTOM2, Mesh.ARRAY_CUSTOM3, Mesh.ARRAY_BONES, Mesh.ARRAY_WEIGHTS]:
+			if source[key] != null:
+				return "the array %d of a cube would be dropped" % key
+		return ""
+
+
+	## What is wrong with the merged arrays, or "" when nothing is: each array
+	## in _PER_VERTEX has an entry for every vertex (a tangent is four floats).
+	## Cubes that do not all have the same arrays break it.
+	func length_problem() -> String:
+		var count := (arrays[Mesh.ARRAY_VERTEX] as PackedVector3Array).size()
+		for key: int in _PER_VERTEX:
+			if arrays[key] == null:
+				continue
+			var entries: int = arrays[key].size() / (4 if key == Mesh.ARRAY_TANGENT else 1)
+			if entries != count:
+				return "the array %d has %d entries for %d vertices" % [key, entries, count]
+		return ""
+
+
 	## Adds a cube's surface, its mesh centred on the cube, placed at the
 	## cube's centre in the piece.
 	func add_cube(cell: Vector3i, centre: Vector3, source: Array) -> void:
+		assert(Surface.source_problem(source) == "", Surface.source_problem(source))
 		var vertices: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 		var first := vertices.size()
 		var placed: PackedVector3Array = Transform3D(Basis.IDENTITY, centre) * (source[Mesh.ARRAY_VERTEX] as PackedVector3Array)
