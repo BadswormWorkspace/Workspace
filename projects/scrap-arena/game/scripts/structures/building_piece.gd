@@ -53,8 +53,8 @@ var building: Building
 ## Its wear is drawn in this frame (see pin_wear), so a falling piece keeps
 ## its patches, rust and brick courses: it takes over the piece's mesh, and
 ## with it the frame. Anything else drawn from the piece copies this value: a
-## mesh placed at `local` in the piece, as a chunk of rubble or a fragment,
-## is pinned to `rest_frame * local`.
+## mesh placed at `local` in the piece, as a chunk of rubble or a cube that
+## flies off it, is pinned to `rest_frame * local`.
 var rest_frame := Transform3D.IDENTITY
 
 ## Its mesh: its cubes' mesh, its type's model, or its box.

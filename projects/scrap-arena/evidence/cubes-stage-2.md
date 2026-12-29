@@ -1410,3 +1410,333 @@ too; `check_physics_engine` printed `physics_engine setting: Jolt Physics`;
 no log has a `SCRIPT ERROR` line; `test_cubes_falling.gd` printed its 9
 `PASS` lines. The error and warning lines are the known ones, as in "Every
 suite".
+
+## Fragments retired
+
+Date: 2026-12-29, same machine and engine as above. Plan 1b, Task 5, on
+branch `31-cubes-closed` from `377aae9` (`31-falling-cubes`, Task 4 and its
+fix round 1). Every run below is on the working tree of that branch before
+the task's commit, whose scripts are the ones committed. Blender commands
+use `blender` for `<blender-5.3-exe>` (Blender 5.3.1).
+
+### What changed
+
+- **The kit build cuts no fragments.** `art/kit/build_kit.py` loses the
+  fragment pass and what only it used: `plan_cells`, `fragments_of`, the
+  `Cell` class (its `bounds`, `extent` and `split`), the constants `CRUMB`,
+  `SLIVER` and `CUT_MARGIN`, the `random` import, the fragment columns of
+  `PIECES` (`big`, `crumble`, `tilt`, `seed`) and the fragment half of
+  `export_piece`, which now exports the whole piece alone. `Cutter` stays for
+  the cube pass; `cut(shape, material)` takes the cutting box as a bmesh, and
+  its loop over the material slots is named `slot`, no longer shadowing
+  `material`.
+- **Each cube is closed.** After the scraps join their cubes, `close_holes`
+  groups each cube's edges that have a face on one side only into connected
+  sets. A set whose corners all lie within `GAP` (0.3 mm) of one line is a
+  T-junction and covers itself; any other set is a hole, and
+  `bmesh.ops.holes_fill` gives it a face, wound as the faces beside it, with
+  the material and shading of the neighbour that lies most nearly in its
+  plane. No vertex moves and no face is removed. The build prints the holes
+  filled per piece.
+- **The review's findings.** `Island.add_to` returns the faces bmesh refuses,
+  and `cut_cell` prints each, with the piece, the cell, the face's index and
+  its centre; none was printed in the full build. The module docstring's line
+  of 124 characters is wrapped and its fragment bullet replaced. The `PLATE`
+  comment ("The storage tank's shell is as thick but keeps its own literal")
+  and `bm_lathe`'s refusal of a negative radius, a radius of 0 being a point
+  on the axis, were already in place from #18 (`a70c071`, `76b12d0`); checked,
+  not changed.
+- **The fragment files are gone.** Every `game/data/models/kit/*_fragments.glb`
+  and its `.import` file is deleted, and the `fragments` line and its
+  `ext_resource` are removed from every `game/data/structures/*.tres` that
+  had them (the kit's types).
+- **The game's fragment code is gone.** Each symbol was grepped first:
+  - `PieceType`: `fragments`, `fragment_parts`, `_fragment_parts` and
+    `_transform_in` (used only by `fragment_parts`).
+  - `Building`: `_scatter_fragments`, `_hemming`, `_fall_way`,
+    `_has_room_beside`, `FRAGMENT_SPREAD`, `FRAGMENT_TOPPLE`, `ON_MIDDLE` and
+    `_built_box`, all used only by the fragment path. `break_piece` scatters
+    rubble for a piece without cubes, as it did for one without fragments.
+    `add_piece` no longer makes a type's fragment parts.
+  - `FallingPiece`: `spawn_fragment`, `is_fragment`, `MIN_FRAGMENT_MASS`,
+    `hull_of` (its only other user was `fragment_parts`), the fragment branch
+    of `_fall_on_layers`, the `is_fragment` tests in `_physics_process` and
+    `_ride_robots`, and the fragment rest rule: `_trembles_in_place`,
+    `STILL_WINDOWS`, `JAMMED_SPIN` and the `_window_*` fields, which only a
+    fragment read.
+  - `Layers.FRAGMENTS` (bit 32), which only `FallingPiece` used, and the
+    other layers' docs that named it (`layers.gd`, outside the plan's Files
+    list).
+  - Doc lines that named the pre-cut fragments, also outside the Files list:
+    `district_level.gd`, `impact_effects.gd`, `building_piece.gd` and
+    `dev_run_options.gd`.
+- **Kept, and why.** `CubeFragment` and everything named for the fragments of
+  destroyed cubes (`Building.hold_fragments`, `CubeHits`), which are the
+  cube rule's; `BuildingPiece.built_box()`, a different method from
+  `Building._built_box`; `_scatter_rubble`, `RUBBLE_CHUNKS` and
+  `RUBBLE_SIZE`, which break an M1 box (D12); `Layers.DEBRIS`, where falling
+  pieces under `SMALL_DEBRIS` settle; `SurfaceNormals` and the `geometry`
+  import in the build. Nothing used `hull_of` once `fragment_parts` was
+  gone, so it went.
+- **Dev scenarios.** `closed-tank`, `closed-water-tower` and
+  `closed-container` join `EFFECT_TARGETS` and run as `effects-wall` does,
+  for the captures below.
+
+### The test
+
+`tests/test_cubes_kit.gd` gains `_check_no_kit_type_has_fragments()` (two
+lines: no `.tres` of `data/structures` names fragments; no
+`*_fragments.glb` is left in `data/models/kit`) and
+`_check_every_cube_is_closed()` (one line per piece). Its two-claim line on
+the cube meshes is split into "there is a mesh for every cube" and "there is
+no mesh for anything but a cube".
+
+The closure check welds each cube's corners within `WELD` (0.1 mm), as the
+plan says, leaves out triangles whose corners weld into fewer than three,
+and asks that every stretch of every triangle's edge be covered by edges of
+other triangles of the cube lying along it, an edge split by a T-junction
+counting as covered. "Along it" and "a stretch" take a second allowance,
+`GAP` (0.3 mm), the one the build closes the cubes with. With 0.1 mm for
+all three the check reads the cut's own margin as holes: the cutting boxes
+are grown by `CUT_GROW` (0.1 mm), so the cubes hold faces and slivers 0.1 mm
+across, which a 0.1 mm weld half collapses, and the import moves corners by
+a few thousandths of a millimetre (compression over each cube's box). A
+sweep of the single allowance from 0.0001 mm to 0.5 mm found thousands of
+open stretches from the import at the smallest, a shifting set of
+0.1 mm artefacts in between, and one hole that stayed at every allowance from
+0.03 mm up: the storage tank's `cell_0_3_6`. Each line also prints, as a
+record, the edges shared by more than two triangles, which close a cube too.
+
+The file has the count guard of Task 4's `test_cubes_falling.gd`: `CHECKS`
+lines for the kit and `CHECKS_PER_TYPE` per type must all run. With a
+throwaway copy that calls a method on `null` at the top of
+`_check_no_kit_type_has_fragments`:
+
+```text
+SCRIPT ERROR: Invalid call. Nonexistent function 'no_such_method (via call)' in base 'Nil'.
+   at: _check_no_kit_type_has_fragments (res://tests/_guard_demo.gd:184)
+FAIL  249 check lines ran of 251: a check stopped before its line, as on a script error
+cubes kit: FAIL (1 failed)
+```
+
+(exit code 1; the copy was deleted).
+
+RED, before the build and the deletions, exit code 1:
+
+```text
+> godot --headless --path . -s res://tests/test_cubes_kit.gd
+FAIL  no piece type of res://data/structures names fragments (naming them: barrier.tres, brick_wall.tres, ... window_wall.tres)
+FAIL  no *_fragments.glb is left in res://data/models/kit (left: barrier_fragments.glb, barrier_fragments.glb.import, ...)
+FAIL  storage_tank: every cube is closed (open stretches: 5 in 1 of 840 cubes, 1.0523 m; most in cell_0_3_6 5; edges in more than two triangles: 30 in 21 cubes)
+cubes kit: FAIL (3 failed)
+```
+
+The plan expected `water_tower_tank` `cell_2_2_10` among the open cubes. It
+is not open: its two surfaces (42 and 58 triangles) cover every edge, and two
+of its edges are shared by four triangles each, so it is closed but not
+manifold. With the 0.1 mm allowance for everything, the first RED run of the
+check, before `GAP`, printed these instead (exit code 1):
+
+| Piece | Open stretches | Cubes | Length | Most in |
+|---|---|---|---|---|
+| barrier | 25 | 2 of 12 | 0.0649 m | `cell_0_0_5` 16, `cell_0_0_0` 9 |
+| concrete_wall | 74 | 6 of 72 | 1.5321 m | |
+| floor_slab | 154 | 16 of 400 | 28.0029 m | |
+| stairs | 2 | 2 of 94 | 0.0002 m | |
+| storage_tank | 20 | 4 of 840 | 1.6992 m | `cell_11_0_6` 9, `cell_6_0_11` 5, `cell_0_3_6` 5, `cell_11_10_6` 1 |
+| water_tower_tank | 11 | 4 of 672 | 2.2212 m | `cell_7_4_13` 4, `cell_7_2_0` 3, `cell_7_4_0` 3, `cell_13_9_7` 1 |
+
+Every one of those but the storage tank's `cell_0_3_6` is gone at 0.03 mm and
+above, with no change to the kit.
+
+**The hole.** `cell_0_3_6` of the storage tank lies where the manhole's cap
+meets the shell: the cap's inner face is the plane x = -2.8 m of the piece,
+and the shell's line of vertices at angle pi lies in it. The exact boolean
+dropped a flat five-sided face there, about 0.32 m by 0.38 m, four of its
+edges steel and one on the cut face. The build's `close_holes` found that
+hole and three smaller ones beside it, under `GAP` across but not along one
+line, in `cell_0_1_5`, `cell_0_1_6` and `cell_0_3_5`.
+
+GREEN, after the build, the import and the deletions, exit code 0 in 3.7 s:
+
+```text
+PASS  no piece type of res://data/structures names fragments (naming them: none)
+PASS  no *_fragments.glb is left in res://data/models/kit (left: none)
+PASS  storage_tank: every cube is closed (open stretches: 0 in 0 of 840 cubes, 0.0000 m; most in none; edges in more than two triangles: 32 in 21 cubes)
+cubes kit: PASS
+```
+
+Open stretches per piece, at the committed allowances (`WELD` 0.1 mm, `GAP`
+0.3 mm), with the edges shared by more than two triangles:
+
+| Piece | Cubes | Open before | Open after | Edges in more than two triangles, before / after |
+|---|---|---|---|---|
+| barrier | 12 | 0 | 0 | 18 in 1 cube / same |
+| brick_wall | 72 | 0 | 0 | 0 / 0 |
+| catwalk_deck | 192 | 0 | 0 | 0 / 0 |
+| catwalk_leg | 38 | 0 | 0 | 0 / 0 |
+| concrete_pillar | 36 | 0 | 0 | 0 / 0 |
+| concrete_wall | 72 | 0 | 0 | 32 in 5 cubes / same |
+| container | 402 | 0 | 0 | 0 / 0 |
+| corrugated_roof | 200 | 0 | 0 | 0 / 0 |
+| fence_panel | 24 | 0 | 0 | 0 / 0 |
+| floor_slab | 400 | 0 | 0 | 97 in 17 cubes / same |
+| light_pole | 17 | 0 | 0 | 8 in 1 cube / same |
+| railing | 16 | 0 | 0 | 0 / 0 |
+| stairs | 94 | 0 | 0 | 0 / 0 |
+| steel_beam | 20 | 0 | 0 | 0 / 0 |
+| steel_column | 9 | 0 | 0 | 0 / 0 |
+| storage_tank | 840 | **5 in `cell_0_3_6`, 1.0523 m** | 0 | 30 in 21 cubes / 32 in 21 cubes |
+| water_tower_leg | 96 | 0 | 0 | 0 / 0 |
+| water_tower_roof | 272 | 0 | 0 | 0 / 0 |
+| water_tower_tank | 672 | 0 | 0 | 16 in 5 cubes / same |
+| window_wall | 72 | 0 | 0 | 0 / 0 |
+
+### The kit build
+
+```text
+> blender -b --factory-startup -P ../art/kit/build_kit.py
+real	9m41.218s
+```
+
+The cube pass took 579.4 s (`kit: cut into cubes in 579.4 s`), against the
+plan's 6 to 8 min. One line per piece, as printed:
+
+```text
+brick_wall: 72 cubes (6348 triangles), cut in 3.5 s; 0 corners kept their own normal; holes filled: none
+window_wall: 72 cubes (11960 triangles), cut in 4.1 s; 7 corners kept their own normal; holes filled: none
+concrete_wall: 72 cubes (10832 triangles), cut in 3.7 s; 26 corners kept their own normal; holes filled: none
+floor_slab: 400 cubes (24638 triangles), cut in 20.2 s; 204 corners kept their own normal; holes filled: none
+concrete_pillar: 36 cubes (5604 triangles), cut in 2.4 s; 0 corners kept their own normal; holes filled: none
+steel_beam: 20 cubes (9828 triangles), cut in 2.0 s; 0 corners kept their own normal; holes filled: none
+steel_column: 9 cubes (4292 triangles), cut in 0.9 s; 0 corners kept their own normal; holes filled: none
+stairs: 94 cubes (18498 triangles), cut in 12.8 s; 201 corners kept their own normal; holes filled: none
+corrugated_roof: 200 cubes (50886 triangles), cut in 57.5 s; 54 corners kept their own normal; holes filled: none
+railing: 16 cubes (4192 triangles), cut in 1.2 s; 14 corners kept their own normal; holes filled: none
+fence_panel: 24 cubes (4618 triangles), cut in 1.5 s; 0 corners kept their own normal; holes filled: none
+light_pole: cell_0_16_0 had invalid geometry, removed
+light_pole: 17 cubes (4062 triangles), cut in 1.2 s; 176 corners kept their own normal; holes filled: none
+barrier: 12 cubes (2144 triangles), cut in 0.9 s; 0 corners kept their own normal; holes filled: none
+container: 402 cubes (69168 triangles), cut in 89.2 s; 77 corners kept their own normal; holes filled: none
+storage_tank: 840 cubes (45370 triangles), cut in 118.1 s; 191 corners kept their own normal; holes filled: cell_0_1_5 1, cell_0_1_6 1, cell_0_3_5 1, cell_0_3_6 1
+catwalk_deck: 192 cubes (48940 triangles), cut in 23.7 s; 68 corners kept their own normal; holes filled: none
+catwalk_leg: 38 cubes (13398 triangles), cut in 6.2 s; 18 corners kept their own normal; holes filled: none
+water_tower_leg: 96 cubes (26636 triangles), cut in 13.1 s; 19 corners kept their own normal; holes filled: none
+water_tower_tank: 672 cubes (54652 triangles), cut in 155.2 s; 111 corners kept their own normal; holes filled: none
+water_tower_roof: 272 cubes (21424 triangles), cut in 61.9 s; 120 corners kept their own normal; holes filled: none
+```
+
+No line named a face `Island.add_to` left out. The light pole's invalid
+geometry line is the one `export_cubes` printed in plan 1a
+(`cubes-stage-1.md`). After
+`godot --headless --path . --import` (exit code 0, no error line), the only
+model whose bytes changed is `storage_tank_cubes.glb`: every whole model and
+every other cube model came out byte for byte as committed. The build also
+rewrites `art/kit/kit.blend`, which it saves before cutting, so it holds the
+modelled scene only; its bytes differ on every save, and it was restored
+from the repository rather than committed.
+
+### Files removed
+
+- `game/data/models/kit/<piece>_fragments.glb` and
+  `<piece>_fragments.glb.import` for each of the kit's pieces:
+  `barrier`, `brick_wall`, `catwalk_deck`, `catwalk_leg`, `concrete_pillar`,
+  `concrete_wall`, `container`, `corrugated_roof`, `fence_panel`,
+  `floor_slab`, `light_pole`, `railing`, `stairs`, `steel_beam`,
+  `steel_column`, `storage_tank`, `water_tower_leg`, `water_tower_roof`,
+  `water_tower_tank` and `window_wall`.
+
+### Checks rewritten
+
+Each read code this task removed. None was weakened; each now asks the cube
+rule's version of what it asked.
+
+| Check | Before | After |
+|---|---|---|
+| `test_m2_stage4.gd` `GroundBreaker` (used by the workshop's collapse checks) | counted the falling bodies that were fragments (`body.is_fragment`) and asked for none | counts the falling bodies without cubes, or with none standing, and asks for none |
+| `test_m2_stage4.gd` `_check_the_kit` | every kit and landmark type had a model and fragments, at least two, as many as the scene's `frag_*` meshes, all inside its box | every kit and landmark type has a model and a cube model, at least two cubes, all in its grid; the helper `_fragment_children` is gone |
+| `test_m2_stage4.gd`, the district's pieces are the kit's, and the M1 house is not | `type.fragments == null` / `!= null` | `type.cube_model == null` / `!= null` |
+| `test_m2_stage4.gd` `_check_a_framed_wall_falls_out_of_its_frame` | the one falling body was not a fragment | the one falling body holds every cube the cut left (64 of 72) |
+| `test_m2_stage5.gd`, the two walls go as cube fragments | no falling body was a fragment | every falling body falls with its cubes |
+| `test_m2_stage6.gd` `_check_light_props` | the rammed prop fell whole, not a fragment | the rammed prop falls with all its type's cubes, counted the frame it starts to fall (fence panel 24, light pole 17) |
+| `test_m2_stage6.gd`, the catwalk leg knocked over | the leg fell whole, not a fragment | the leg falls with all its 38 cubes, counted right after `knock_over` |
+| `test_m2_stage7_support.gd` `_check_a_fragment_riding_a_tank_does_not_crush_it`, now `_check_a_falling_piece_riding_a_tank_does_not_crush_it` | a 1.2 x 0.4 x 1.2 m box of 200 kg spawned with `FallingPiece.spawn_fragment` over the tank, on the fragments' layer: `PASS  a 200 kg fragment dropped on the tank's top is held there true (0.73 s), and the tank drives at the player for 5 s, 22.2 m: the fragment deals 0 (none), the tank's health goes 5280 to 5280 (unchanged), and the fragment ends 2.99 m up, held true, on layer 32` (`m2-stage-7.md`) | a piece of the M1 floor type, the same size and 200 kg, built alone in a building of its own over the tank and knocked over whole at once (`Building.knock_over`), falling as falling pieces do: `PASS  a falling piece of 200 kg (RIDER_MASS 200) dropped on the tank's top is held there true (0.82 s), and the tank drives at the player for 5 s, 22.2 m: the piece deals 0 (none), the tank's health goes 5280 to 5280 (unchanged), and the piece ends 3.00 m up, held true, on layer 64` |
+
+The rider check keeps its rule, a falling body riding a driving tank does
+not crush it, on the only falling bodies left. It no longer exercises the
+fragments' layer, which is gone; the body moves to `ON_ROBOTS` (64) as soon
+as it touches the tank, as every falling piece does.
+
+### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 602 s
+```
+
+No `FAIL <file>` line; every log ends in its `PASS` line, `test_stage6`'s
+too; `check_physics_engine` printed `physics_engine setting: Jolt Physics`;
+no log has a `SCRIPT ERROR` line. The error and warning lines are the known
+ones, as in "Every suite": `ERROR: Unknown module type 'no_such_module'`
+(twice), the hangar's save that does not build (twice) and the Jolt pin
+joint bias warning (once). During the run the `closed-container` target was
+retuned (below) and the rider check's line reworded; the tests that load
+`DevRunOptions` (`test_m2_stage4.gd`, `test_m2_stage4b.gd`,
+`test_m2_stage7_hold_fire.gd`) and `test_m2_stage7_support.gd` were run
+again on the final scripts, each ending in its `PASS` line with exit code 0
+and no `SCRIPT ERROR`.
+
+### Captures
+
+Taken with the scratch script of "Damage per cube", `<scratch>/hole_capture.gd`,
+reading its targets from `DevRunOptions.EFFECT_TARGETS` and turning its
+close camera out from the face shot at:
+
+```text
+> godot --path . --resolution 1600x900 -s <scratch>/closed_capture.gd -- closed-tank 30 <out>.png 2.5
+> godot --path . --resolution 1600x900 -s <scratch>/closed_capture.gd -- closed-water-tower 30 <out>.png 3.0
+> godot --path . --resolution 1600x900 -s <scratch>/closed_capture.gd -- closed-container 30 <out>.png 2.5
+```
+
+Native gameplay rendering, windowed at 1600 x 900, the game's lighting and
+materials, the district without enemies: the player's vehicle stands where
+the target says, fires every 6 physics frames after 30, the camera turned to
+the point shot at; 150 physics frames later a camera 2.5 or 3 m out from the
+point, a little to its side and above, takes the capture, the HUD hidden.
+The container's target first aimed at the middle of its side, under the
+vehicle gun's arc, which fired nothing; it aims 0.3 of the container's
+height higher. Copied to `workspace/2026-12-25_scrap-arena/captures/`:
+
+| Capture | Piece | Shots | Cubes standing | Cubes gone |
+|---|---|---|---|---|
+| `cubes-stage-2-closed-storage-tank.png` | `TankW0` `Tank`, storage tank | 30 | 840 to 833 | (2, 6, 10), (3, 6, 10), (3, 6, 11), (4, 6, 11), (5, 6, 11) on the near side; (2, 5, 1), (2, 5, 2) on the far side |
+| `cubes-stage-2-closed-water-tower-tank.png` | `WaterTower` `Tank` | 30 | 672 to 667 | (6, 2, 12), (6, 2, 13), (6, 3, 13); (5, 9, 6), (5, 9, 7) inside, on its top |
+| `cubes-stage-2-closed-container.png` | `ContainerW3` `Container0` | 30 | 402 to 395 | (4, 3, 12), (4, 3, 13), (4, 4, 12), (4, 4, 13), (3, 4, 14), (4, 4, 14) on the near side; (0, 2, 13) on the far side |
+
+The water tower's run is not exactly repeatable: a first run left 668 of its
+cubes standing, the one kept 667.
+
+Looked at, each, for a slit or a speck of sky along a cube's edge:
+
+- **Storage tank.** A band five cubes long through the shell beside the
+  ladder, the tank's inside seen through it, lit violet. Its edges are the
+  cubes' cut faces, dark, outlined, straight; no light shows along them. On
+  the far side, the two far cubes gone make a square opening onto the yard,
+  a cube's size, with the far shell's cut faces round it. A dashed outline
+  runs level round the shell above the hole, at a layer of cells; it is
+  drawn, not a gap: no sky shows in it, and the build filled holes only in
+  cells at x index 0, on the tank's other side.
+- **Water tower's tank.** A doorway three cubes high through the tank's wall
+  over the gallery, the tank's floor and back wall seen inside; its edges
+  dark and straight, with no light along them. The same dashed level outline
+  runs round the tank above the gallery's rail. The sky shows only round the
+  tower, not through any cube's edge.
+- **Container.** A hole of six cubes at the top of the yard side, through
+  the top rail, the corrugated inner face of the far side seen through it;
+  in that far side, one cube gone (0, 2, 13) shows the district's wall and
+  the ground behind as a square, a whole cube, with its cut faces round it.
+  No slit along the corrugations or the rail's cut.
+
+No slit or speck of sky shows through a cube's edge in any of the three.
+The dashed level outlines are a matter for the owner's look at the play
+test, not a hole; they were not compared with a capture before this task.

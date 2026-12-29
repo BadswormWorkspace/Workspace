@@ -1101,7 +1101,7 @@ shows, so each cube is checked closed and fixed where it is not.
 - Produces: no new interface. `PieceType.fragments`, `fragment_parts`,
   `FallingPiece.spawn_fragment` and `hull_of`'s use for fragments are gone.
 
-- [ ] **Step 1: Write the failing checks** in `tests/test_cubes_kit.gd`:
+- [x] **Step 1: Write the failing checks** in `tests/test_cubes_kit.gd`:
 
   ```gdscript
   # No .tres of data/structures names fragments, and no *_fragments.glb is
@@ -1116,9 +1116,9 @@ shows, so each cube is checked closed and fixed where it is not.
   ```
 
   Split the file's two-claim `_expect` lines into one claim each.
-- [ ] **Step 2: Run it to verify it fails.** Expected: FAIL on both, with
+- [x] **Step 2: Run it to verify it fails.** Expected: FAIL on both, with
   `water_tower_tank` `cell_2_2_10` among the open cubes.
-- [ ] **Step 3: `build_kit.py`.** Remove the fragment pass and what only it
+- [x] **Step 3: `build_kit.py`.** Remove the fragment pass and what only it
   uses. Close the cubes the check finds open (for example by welding and
   splitting edges at T-junctions after the cut), without moving any face.
   Fix the review's findings: the `PLATE` comment (the storage tank keeps its
@@ -1126,24 +1126,40 @@ shows, so each cube is checked closed and fixed where it is not.
   means a point on the axis, the long docstring line at `build_kit.py:71`,
   `Cutter.cut`'s loop shadowing `material`, and `Island.add_to` naming the
   faces it skips.
-- [ ] **Step 4: Run the kit build**,
+- [x] **Step 4: Run the kit build**,
   `blender -b --factory-startup -P ../art/kit/build_kit.py` (6 to 8 min for the
   cube pass in plan 1a), then `godot --headless --path . --import`. Delete the
   fragments' files and remove `fragments` from the `.tres` files.
-- [ ] **Step 5: Remove the game's fragment code** as listed under Files.
-- [ ] **Step 6: Run the test** (`cubes kit: PASS`), then the whole suite. The
+- [x] **Step 5: Remove the game's fragment code** as listed under Files.
+- [x] **Step 6: Run the test** (`cubes kit: PASS`), then the whole suite. The
   checks that read fragments were rewritten in Task 1, so a suite that fails
   here still reads code this task removed: rewrite it the same way, and list
   it in the evidence.
-- [ ] **Step 7: Captures.** Close-ups of holes in the storage tank, the water
+- [x] **Step 7: Captures.** Close-ups of holes in the storage tank, the water
   tower's tank and a container, where cubes meet: `cubes-stage-2-closed-*.png`.
   No slit or speck of sky shows through a cube's edge.
-- [ ] **Step 8: Evidence and commit.** Section "Fragments retired", with the
+- [x] **Step 8: Evidence and commit.** Section "Fragments retired", with the
   open stretches before and after per piece and the files removed; Result
   line; commit
   "Retire the Scrap Arena kit's pre-cut fragments and close its cubes (cube structures 1b, task 5)".
 
-**Result:**
+**Result:** done on 2026-12-29 on branch `31-cubes-closed`. The kit build
+cuts no fragments; every `*_fragments.glb`, its `.import` and the types'
+`fragments` are gone, with `PieceType.fragments`/`fragment_parts`,
+`Building._scatter_fragments` and the fall-way code only it used,
+`FallingPiece.spawn_fragment`/`is_fragment`/`hull_of`, the fragment rest
+rule and `Layers.FRAGMENTS`. The build closes each cube (`close_holes`:
+holes filled, no face moved): only the storage tank had any, its manhole's
+`cell_0_3_6` and three smaller beside it. `water_tower_tank` `cell_2_2_10`
+was closed, not open as expected (two edges in four triangles each). The
+closure check welds at 0.1 mm and takes edges along one another, and open
+stretches, at 0.3 mm (`GAP`), as the cut's 0.1 mm margin reads as holes at
+0.1 mm. `test_cubes_kit.gd` passes with a count guard; the whole suite
+passes, with the M2 checks that read fragments rewritten to cubes and the
+stage 7 rider made a knocked-over M1 box. Kit build 9 min 41 s (cubes
+579.4 s); only `storage_tank_cubes.glb` changed. Captures of holes in the
+storage tank, the water tower's tank and a container show no slit or sky
+along a cube's edge. Evidence: `cubes-stage-2.md`, "Fragments retired".
 
 ---
 

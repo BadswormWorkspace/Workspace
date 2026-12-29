@@ -11,7 +11,9 @@ extends SceneTree
 ## the floor still freezes. Since the fix's first review round: the tank also
 ## drives from two stagings where a piece sliding off it once stopped it; a
 ## shot and the aim stop on the deck lying on the tank; and nothing lying on
-## a driving tank crushes it. Run headless from the game folder:
+## a driving tank crushes it (a pre-cut fragment until cube structures 1b,
+## task 5, a box of the M1 floor type knocked over whole since). Run headless
+## from the game folder:
 ##   godot --headless --path . -s res://tests/test_m2_stage7_support.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -31,14 +33,17 @@ const CAPTURE_STAGING := Vector2(0.0, PI * 0.5)
 ## from the third in some runs, and nearly all of it in others.
 const DRIVE_STAGINGS: Array[Vector2] = [CAPTURE_STAGING, Vector2(2.5, PI * 0.5), Vector2(0.0, 0.0)]
 ## The box a driving tank carries on its top, in metres, and its mass, in
-## kilograms: a fragment, as it is over FallingPiece.SMALL_DEBRIS and so meets
-## robots. Before the review round, carried at the tank's top speed, it
-## struck the tank for min(200 x 5.6 x 0.1, 300) = 112 every
-## FallingPiece.STRIKE_COOLDOWN.
+## kilograms: a piece of the M1 floor type, without cubes, knocked over whole
+## (Building.knock_over), as big as the pre-cut fragment the check dropped
+## before cube structures 1b, task 5; over FallingPiece.SMALL_DEBRIS, as that
+## one was, so it meets robots. Before the review round, carried at the
+## tank's top speed, the fragment struck the tank for
+## min(200 x 5.6 x 0.1, 300) = 112 every FallingPiece.STRIKE_COOLDOWN.
 const RIDER_SIZE := Vector3(1.2, 0.4, 1.2)
 const RIDER_MASS := 200.0
-## How long a fragment dropped on the tank's top may take to come to rest
-## there, in seconds.
+const RIDER_TYPE := "res://data/structures/floor.tres"
+## How long a body dropped on the tank's top may take to come to rest there,
+## in seconds.
 const RIDER_REST_SECONDS := 3.0
 ## How far from the deck the shots and the aim start, in metres: level with
 ## its middle, on the open side, towards TARGET_SPOT, over the tank's top.
@@ -77,7 +82,7 @@ func _run() -> void:
 	for staging in DRIVE_STAGINGS:
 		await _check_the_deck_does_not_pin_a_driving_tank(staging)
 	await _check_shots_and_the_aim_stop_on_the_deck_on_the_tank()
-	await _check_a_fragment_riding_a_tank_does_not_crush_it()
+	await _check_a_falling_piece_riding_a_tank_does_not_crush_it()
 	await _check_a_deck_on_the_floor_still_freezes()
 	Arena.enemies_enabled = true
 
@@ -246,23 +251,32 @@ func _check_shots_and_the_aim_stop_on_the_deck_on_the_tank() -> void:
 	await _physics_frames(2)
 
 
-## A fragment dropped on the top of the tank, staged under the standing
+## A falling piece dropped on the top of the tank, staged under the standing
 ## catwalk, comes to rest there, held, and the tank drives at the player for
-## DRIVE_SECONDS: the fragment deals no damage and the tank loses no health,
+## DRIVE_SECONDS: the piece deals no damage and the tank loses no health,
 ## whether it stays on the tank or slides off (see
-## FallingPiece.CRUSH_PER_MASS_SPEED).
-func _check_a_fragment_riding_a_tank_does_not_crush_it() -> void:
+## FallingPiece.CRUSH_PER_MASS_SPEED). The piece is a RIDER_SIZE box of the
+## M1 floor type, weighing RIDER_MASS, built alone in a building of its own
+## over the tank and knocked over whole at once; until cube structures 1b,
+## task 5, it was a pre-cut fragment of that size and mass, which fell on the
+## fragments' layer.
+func _check_a_falling_piece_riding_a_tank_does_not_crush_it() -> void:
 	var staged := await _staged_tank()
 	if staged.is_empty():
-		_expect(false, "a fragment riding a driving tank does not crush it (not staged)")
+		_expect(false, "a falling piece riding a driving tank does not crush it (not staged)")
 		return
 	var arena: Arena = staged["arena"]
 	var tank: EnemyRobot = staged["tank"]
-	var box := BoxMesh.new()
-	box.size = RIDER_SIZE
 	var top := tank.global_position.y + tank.get_bounds().end.y
-	var place := Transform3D(Basis.IDENTITY, Vector3(tank.global_position.x, top + RIDER_SIZE.y, tank.global_position.z))
-	var rider := FallingPiece.spawn_fragment(arena, box, place, RIDER_MASS, Vector3.ZERO, &"test_rider")
+	var type := (load(RIDER_TYPE) as PieceType).duplicate() as PieceType
+	type.density = RIDER_MASS / (RIDER_SIZE.x * RIDER_SIZE.y * RIDER_SIZE.z)
+	var holder := Building.new()
+	holder.name = "RiderBuilding"
+	arena.add_child(holder)
+	var piece := holder.add_piece(type, "Rider", Vector3(tank.global_position.x, top + RIDER_SIZE.y, tank.global_position.z),
+		RIDER_SIZE)
+	holder.knock_over(piece, Vector3.ZERO)
+	var rider := holder.get_node("Rider") as FallingPiece
 	var ticks := 0
 	while not rider.is_held and ticks < int(RIDER_REST_SECONDS * Engine.physics_ticks_per_second):
 		await physics_frame
@@ -273,8 +287,8 @@ func _check_a_fragment_riding_a_tank_does_not_crush_it() -> void:
 	var run: Dictionary = await _drive(arena, tank, rider)
 	var after := _total_health(tank) if is_instance_valid(tank) else 0.0
 	_expect(held and is_equal_approx(rider.damage_dealt, dealt) and is_equal_approx(after, health) and run["metres"] > 0.0,
-		"a %.0f kg fragment dropped on the tank's top is held there %s (%.2f s), and the tank drives at the player for %.0f s, %.1f m: the fragment deals %.0f (none), the tank's health goes %.0f to %.0f (unchanged), and the fragment ends %.2f m up, held %s, on layer %d" % [
-			RIDER_MASS, held, float(ticks) / Engine.physics_ticks_per_second, DRIVE_SECONDS, run["metres"], rider.damage_dealt - dealt, health, after,
+		"a falling piece of %.0f kg (RIDER_MASS %.0f) dropped on the tank's top is held there %s (%.2f s), and the tank drives at the player for %.0f s, %.1f m: the piece deals %.0f (none), the tank's health goes %.0f to %.0f (unchanged), and the piece ends %.2f m up, held %s, on layer %d" % [
+			rider.mass, RIDER_MASS, held, float(ticks) / Engine.physics_ticks_per_second, DRIVE_SECONDS, run["metres"], rider.damage_dealt - dealt, health, after,
 			_lowest(rider), rider.is_held, rider.collision_layer])
 	arena.free()
 	await _physics_frames(2)

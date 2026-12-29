@@ -1,8 +1,8 @@
 class_name FallingPiece
 extends RigidBody3D
 
-## A building piece that lost its support, or a fragment of a broken one. It
-## falls as a physics body and crushes what it lands on: a robot or a standing
+## A building piece that lost its support, or a part of one. It falls as a
+## physics body and crushes what it lands on: a robot or a standing
 ## piece takes damage in proportion to the falling piece's mass and the speed
 ## of the point that strikes (see CRUSH_PER_MASS_SPEED), through the same
 ## take_hit a shot uses. A floor swinging down on its back pillars strikes
@@ -14,11 +14,10 @@ extends RigidBody3D
 ## or drives away, and never hangs frozen over a robot (see SUPPORT_SHIFT). A
 ## whole piece found lying on a live robot, or on a piece lying so, moves to
 ## Layers.ON_ROBOTS until it freezes, so robots drive out from under it and
-## through it, while shots still stop on it (see _ride_robots). A fragment
-## falls on FRAGMENTS, which falling whole pieces pass through; one smaller
-## than SMALL_DEBRIS rests on DEBRIS instead of WORLD, where only falling
-## pieces meet it: small rubble never traps a robot, and it neither crushes
-## robots nor stops shots.
+## through it, while shots still stop on it (see _ride_robots). One smaller
+## than SMALL_DEBRIS rests on DEBRIS instead of WORLD once settled, where only
+## falling pieces meet it: small debris never traps a robot, and it stops no
+## shot.
 ##
 ## It reports each strike on anything, the ground and other debris too, with
 ## struck, for the dust and the camera shake of a heavy fall (see
@@ -32,8 +31,10 @@ extends RigidBody3D
 ## none left it is freed (Building.part_broken); come apart, it splits, each
 ## group after the first a new FallingPiece (split_off), and a settled one
 ## wakes to fall again (wake, D10). It weighs its share of its piece as built
-## (D6). A fragment, and a piece without cubes (the M1 boxes, D12), has none,
-## and takes no hit.
+## (D6). A piece without cubes (the M1 boxes, D12) has none, and takes no hit.
+## Nothing falls as a pre-cut fragment any more (cube structures 1b, task 5):
+## a broken kit piece's cubes fly off as CubeFragments, which touch only the
+## world.
 
 signal settled(piece: FallingPiece)
 ## It struck something at a point with that much damage, as a robot or a
@@ -55,23 +56,9 @@ const MAX_CRUSH := 300.0
 ## The same body is struck again only after this long, and only if the piece
 ## has gathered speed again.
 const STRIKE_COOLDOWN := 0.5
-## Below this speed and spin for REST_SECONDS, a piece is at rest. A
-## fragment is at rest too once it has moved and turned less than
-## REST_SPEED * REST_SECONDS, in metres and radians, in REST_SECONDS: one
-## that only trembles where it lies, on the rounded edge of another, is going
-## nowhere. So is one that has stayed in place for STILL_WINDOWS such windows
-## in a row, whatever its pose turned: in each it moved less than that, its
-## spin averaged under JAMMED_SPIN radians per second, and it was slower than
-## REST_SPEED at the end, so it was not passing back through where it was.
-## That is a fragment jammed in debris, which the solver flips between two
-## poses every tick while it corrects the overlap: its pose turns far more
-## than its spin, which stays about REST_SPEED, above it on one tick and
-## below it on another. A fragment at the foot of a wall still toppling over
-## moves as little, but spins about twice as fast.
+## Below this speed and spin for REST_SECONDS, a piece is at rest.
 const REST_SPEED := 0.2
 const REST_SECONDS := 0.5
-const STILL_WINDOWS := 2
-const JAMMED_SPIN := 0.25
 ## A piece still moving after this long freezes where it is, unless it rests
 ## on something that can move away; a held piece counts this from when it fell
 ## again.
@@ -100,8 +87,6 @@ const SUPPORT_SHIFT := 0.02
 const HEAP_WALK := 16
 ## A body whose largest extent, in metres, is under this is small debris.
 const SMALL_DEBRIS := 1.0
-## A fragment weighs at least this, so a crumb does not jitter on its hull.
-const MIN_FRAGMENT_MASS := 1.0
 
 var kind: StringName
 var is_settled := false
@@ -114,33 +99,24 @@ var damage_dealt := 0.0
 var view: MeshInstance3D
 ## Its largest extent, in metres.
 var extent := 0.0
-## Whether it is a fragment of a broken piece rather than a whole piece.
-var is_fragment := false
 ## Its cubes, taken over from the piece it fell as (replace) or split off
-## from another falling piece (split_off); null for a fragment, and for a
-## piece without cubes (D12).
+## from another falling piece (split_off); null for a piece without cubes
+## (D12).
 var cubes: PieceView
 ## The piece_id of the piece as built it comes from (BuildingPiece.origin_id),
-## shared by every part of it; -1 for a fragment.
+## shared by every part of it; -1 until it is set.
 var origin_id := -1
 ## Its building, which runs what follows a change to its cubes; null for a
-## fragment.
+## body that no building made.
 var building: Building
 ## Where its piece stood (BuildingPiece.rest_frame): its wear is pinned
-## there, and so is a fragment's that flies off it.
+## there, and so is that of a cube that flies off it.
 var rest_frame := Transform3D.IDENTITY
 
 ## Its piece's mass as built (BuildingPiece.built_mass), whatever cubes it has
 ## lost since: it weighs its standing cubes' share of it.
 var _built_mass := 0.0
 
-## Where a fragment was when its latest REST_SECONDS began, and how long ago.
-var _window_start := Transform3D.IDENTITY
-var _window_time := 0.0
-## How far its spin has turned it since its latest REST_SECONDS began, in
-## radians, and how many windows in a row, up to the latest, it stayed in place.
-var _window_spin := 0.0
-var _windows_in_place := 0
 var _previous_velocity := Vector3.ZERO
 var _previous_spin := Vector3.ZERO
 var _last_strike := {}
@@ -189,31 +165,6 @@ static func replace(piece: BuildingPiece) -> FallingPiece:
 	return body
 
 
-## A fragment of a broken piece: a falling body drawn by mesh, which collides
-## as its convex hull (hull_of), placed at place under parent and moving at
-## velocity. kind is its piece's type.
-static func spawn_fragment(parent: Node, mesh: Mesh, place: Transform3D, fragment_mass: float, velocity: Vector3,
-		piece_kind: StringName) -> FallingPiece:
-	var body := FallingPiece.new()
-	body.kind = piece_kind
-	body.is_fragment = true
-	body.mass = maxf(fragment_mass, MIN_FRAGMENT_MASS)
-	body.extent = mesh.get_aabb().get_longest_axis_size()
-	body.view = MeshInstance3D.new()
-	body.view.mesh = mesh
-	body.add_child(body.view)
-	var collider := CollisionShape3D.new()
-	collider.shape = hull_of(mesh)
-	body.add_child(collider)
-	body._fall_on_layers()
-	parent.add_child(body)
-	body.global_transform = place
-	body._window_start = place
-	body.linear_velocity = velocity
-	body.reset_physics_interpolation()
-	return body
-
-
 ## A new falling piece of the standing cubes of this one at cells, named
 ## part_name, beside it: it holds them with the health each has left, and
 ## this one stops holding them (PieceView.split_off). It has this one's kind,
@@ -236,7 +187,6 @@ func split_off(cells: Array[Vector3i], part_name: String) -> FallingPiece:
 	part._fall_on_layers()
 	get_parent().add_child(part)
 	part.global_transform = global_transform
-	part._window_start = global_transform
 	BuildingPiece.pin_wear(part.view, rest_frame * part.view.transform)
 	part.linear_velocity = velocity
 	part.angular_velocity = angular_velocity
@@ -350,30 +300,13 @@ func _settled_layer() -> int:
 	return Layers.DEBRIS if extent < SMALL_DEBRIS else Layers.WORLD
 
 
-## The convex hull a fragment collides as, made once per mesh and kept on it.
-## The hull keeps every point of it (Mesh.create_convex_shape's simplify is
-## off), which takes milliseconds where simplifying takes seconds.
-static func hull_of(mesh: Mesh) -> Shape3D:
-	if not mesh.has_meta(&"hull"):
-		mesh.set_meta(&"hull", mesh.create_convex_shape(true, false))
-	return mesh.get_meta(&"hull")
-
-
-## A whole piece falls among the props and meets robots, props, debris and
-## pieces on robots, but no falling fragment. A fragment falls on FRAGMENTS and
-## meets the world, debris, other fragments and pieces on robots, and robots
-## too unless it is small debris.
+## A falling piece falls among the props and meets the world, robots,
+## props, debris and pieces on robots.
 func _fall_on_layers() -> void:
 	contact_monitor = true
 	max_contacts_reported = 8
-	if not is_fragment:
-		collision_layer = Layers.PROPS
-		collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.DEBRIS | Layers.ON_ROBOTS
-	else:
-		collision_layer = Layers.FRAGMENTS
-		collision_mask = Layers.WORLD | Layers.DEBRIS | Layers.FRAGMENTS | Layers.ON_ROBOTS
-		if extent >= SMALL_DEBRIS:
-			collision_mask |= Layers.PLAYER | Layers.ENEMIES
+	collision_layer = Layers.PROPS
+	collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.DEBRIS | Layers.ON_ROBOTS
 
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
@@ -447,7 +380,7 @@ func _physics_process(delta: float) -> void:
 	if is_settled:
 		return
 	# Asleep, nothing under it has moved, or it would be awake.
-	if not sleeping and (is_held or _touched_robot and collision_layer != Layers.ON_ROBOTS and not is_fragment):
+	if not sleeping and (is_held or _touched_robot and collision_layer != Layers.ON_ROBOTS):
 		_find_under()
 		_ride_robots()
 	if is_held:
@@ -475,8 +408,7 @@ func _physics_process(delta: float) -> void:
 		_rest_time += delta
 	else:
 		_rest_time = 0.0
-	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age - _fall_start >= MAX_FALL_SECONDS \
-			or _trembles_in_place(delta):
+	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age - _fall_start >= MAX_FALL_SECONDS:
 		_find_under()
 		_ride_robots()
 		if _rests_on_something_moving():
@@ -520,7 +452,7 @@ func _hold() -> void:
 	_watch_supports()
 
 
-## A whole piece moves to Layers.ON_ROBOTS once a live robot, or a piece
+## A falling piece moves to Layers.ON_ROBOTS once a live robot, or a piece
 ## already there, is among what it rests on (see _find_under), and stays there
 ## until it freezes: while it rests on the robot, and while it slides or falls
 ## off it, or lies against it, at rest or not. It still rests on the robot,
@@ -529,10 +461,9 @@ func _hold() -> void:
 ## than stopping against it, and through the pieces lying on it too; shots and
 ## the aim still stop on it. It looks under it for that, while awake, when it
 ## is held, when it comes to rest, and in any physics step in which it touched
-## a live robot. A fragment stays on FRAGMENTS, which robots' moves pass
-## already.
+## a live robot.
 func _ride_robots() -> void:
-	if is_fragment or collision_layer == Layers.ON_ROBOTS:
+	if collision_layer == Layers.ON_ROBOTS:
 		return
 	for id: int in _under:
 		var body := instance_from_id(id)
@@ -540,28 +471,6 @@ func _ride_robots() -> void:
 				or body is FallingPiece and (body as FallingPiece).collision_layer == Layers.ON_ROBOTS:
 			collision_layer = Layers.ON_ROBOTS
 			return
-
-
-## Whether a fragment has just spent REST_SECONDS hardly moving or turning,
-## or STILL_WINDOWS of them in a row in place (see REST_SPEED).
-func _trembles_in_place(delta: float) -> bool:
-	if not is_fragment:
-		return false
-	_window_time += delta
-	_window_spin += angular_velocity.length() * delta
-	if _window_time < REST_SECONDS:
-		return false
-	var limit := REST_SPEED * REST_SECONDS
-	var moved := global_position.distance_to(_window_start.origin)
-	var turned := (global_basis.get_rotation_quaternion() * _window_start.basis.get_rotation_quaternion().inverse()).get_angle()
-	var still := moved < limit and turned < limit and _age > REST_SECONDS
-	var in_place := moved < limit and _window_spin < JAMMED_SPIN * REST_SECONDS and linear_velocity.length() < REST_SPEED \
-		and _age > REST_SECONDS
-	_windows_in_place = _windows_in_place + 1 if in_place else 0
-	_window_start = global_transform
-	_window_time = 0.0
-	_window_spin = 0.0
-	return still or _windows_in_place >= STILL_WINDOWS
 
 
 ## Freezes it, and every piece under it that is at rest itself, held or not,
@@ -697,10 +606,6 @@ func _fall_again() -> void:
 	_supports.clear()
 	_fall_start = _age
 	_rest_time = 0.0
-	_window_start = global_transform
-	_window_time = 0.0
-	_window_spin = 0.0
-	_windows_in_place = 0
 
 
 func settle() -> void:

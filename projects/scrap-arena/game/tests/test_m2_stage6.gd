@@ -411,10 +411,15 @@ func _check_light_props() -> void:
 		_stage(arena, prop[2], prop[3], top)
 		Input.action_press(InputActions.MOVE_FORWARD)
 		var body: FallingPiece
+		var cubes := piece.type.cube_cells().size()
+		# Whole: with every cube of the piece, as it starts to fall (before
+		# cube structures 1b, task 5: not a pre-cut fragment).
+		var whole := false
 		for i in int(CONTACT_SECONDS * Engine.physics_ticks_per_second):
 			await physics_frame
 			body = building.get_node_or_null(NodePath(String(prop[1]))) as FallingPiece
 			if body:
+				whole = body.cubes != null and body.cubes.standing_count() == cubes
 				break
 		var slowest := INF
 		for i in int(KEEP_SECONDS * Engine.physics_ticks_per_second):
@@ -424,10 +429,10 @@ func _check_light_props() -> void:
 		var away := Vector3.FORWARD.rotated(Vector3.UP, heading)
 		var went := (body.global_position - standing).dot(away) if body else 0.0
 		var still := others.all(func(other: BuildingPiece) -> bool: return building.get_pieces().has(other))
-		_expect(body != null and not body.is_fragment and building.find_piece(prop[1]) == null and still and went > 0.0
+		_expect(body != null and whole and building.find_piece(prop[1]) == null and still and went > 0.0
 			and slowest > top * 0.5,
-			"rammed at full speed (%.1f m/s), the %s becomes a falling piece, whole (%s), and goes the way the vehicle drove (%.1f m in %.1f s) while the rest of its building stands (%s); the vehicle keeps at least %.1f m/s of its speed meanwhile" % [
-				top, what, "yes" if body and not body.is_fragment else "no", went, KEEP_SECONDS,
+			"rammed at full speed (%.1f m/s), the %s becomes a falling piece, whole (%s, all its %d cubes), and goes the way the vehicle drove (%.1f m in %.1f s) while the rest of its building stands (%s); the vehicle keeps at least %.1f m/s of its speed meanwhile" % [
+				top, what, "yes" if whole else "no", cubes, went, KEEP_SECONDS,
 				"yes" if still else "no", slowest])
 		await _physics_frames(2)
 	arena.free()
@@ -552,8 +557,12 @@ func _check_knock_over() -> void:
 	var push := Vector3(3.0, 0.0, 1.0)
 	var fell: Array[FallingPiece] = []
 	catwalk.pieces_fell.connect(func(pieces: Array[FallingPiece]) -> void: fell.append_array(pieces))
+	var cubes := leg.type.cube_cells().size()
 	catwalk.knock_over(leg, push)
 	var body := catwalk.get_node_or_null("CatwalkLegWest") as FallingPiece
+	# Whole: with every cube of the leg (before cube structures 1b, task 5:
+	# not a pre-cut fragment).
+	var whole := body != null and body.cubes != null and body.cubes.standing_count() == cubes
 	var above := ["CatwalkDeck"]
 	for side: String in ["North", "South"]:
 		for i in 4:
@@ -561,10 +570,11 @@ func _check_knock_over() -> void:
 	var fallen := above.filter(func(piece_name: String) -> bool:
 		return catwalk.find_piece(piece_name) == null and catwalk.get_node_or_null(piece_name) is FallingPiece)
 	var east := catwalk.find_piece("CatwalkLegEast")
-	_expect(body != null and not body.is_fragment and body.linear_velocity.is_equal_approx(push) and fell.has(body)
+	_expect(body != null and whole and body.linear_velocity.is_equal_approx(push) and fell.has(body)
 		and fallen.size() == above.size() and fell.size() == above.size() + 1 and east != null,
-		"the catwalk's west leg knocked over falls whole at %s (%s), and the %d pieces that rested on it fall too (%d fell in all); the east leg stands (%s)" % [
-			push, body.linear_velocity if body else "no falling body", fallen.size(), fell.size(), "yes" if east else "no"])
+		"the catwalk's west leg knocked over falls whole (%s, all its %d cubes) at %s (%s), and the %d pieces that rested on it fall too (%d fell in all); the east leg stands (%s)" % [
+			"yes" if whole else "no", cubes, push, body.linear_velocity if body else "no falling body", fallen.size(), fell.size(),
+			"yes" if east else "no"])
 	arena.free()
 	await _physics_frames(2)
 
