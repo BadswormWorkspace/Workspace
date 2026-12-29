@@ -1,100 +1,240 @@
 class_name SupportGraph
 extends RefCounted
 
-## Which pieces of a structure still stand. A piece stands on the ground, or
-## rests on standing pieces whose tops meet its bottom, with its centre inside
-## the area those contacts span: a floor stands on three of its four corner
-## pillars, or on two at opposite corners, whose contact squares still span its
-## centre, but not on the two of one side. A piece with its centre right on the
-## edge of that area, such as a pillar half on a floor, does not stand. Pieces
-## are axis-aligned boxes; only resting counts, nothing hangs from its side.
-## Pure logic, so tests can drive it without physics.
+## Which pieces of a structure still stand, read on their cubes. A piece
+## stands while it keeps a cube on the ground, or while its centre of mass
+## (D7) lies inside the area spanned by its contacts with standing pieces,
+## further than EPSILON from its edge: a floor stands on three of its four
+## corner pillars, or on two at opposite corners, but not on the two of one
+## side; a piece with its centre right on the edge of that area, such as a
+## pillar half on a floor, does not stand. A contact is where a cube of one
+## piece rests on a cube of another (CubeContacts), found once when the
+## building is built and only lost after (D8): as cubes are destroyed
+## (drop_cells), or move to a part of their piece (split). Only resting
+## counts; nothing hangs from its side. Pure logic, so tests can drive it
+## without physics.
 
 ## Tolerance, in metres, for faces meeting; a centre must be further than this
 ## inside its area.
 const EPSILON := 0.01
 
-var ground_y := 0.0
-var _boxes := {}
+## By piece: its cells on the ground (a set), its centre of mass in plan view,
+## and how high its lowest standing cube is (the order settle reads them in).
+var _ground := {}
+var _centres := {}
+var _bottoms := {}
+## The contacts of each piece resting on another, by the upper piece's id and
+## then the lower's: each [top_cell, below_cell, points]. And, by the lower
+## piece's id, the set of the pieces resting on it.
+var _contacts := {}
+var _above := {}
+## The convex hull of the points of every contact between two pieces, by the
+## upper piece's id and then the lower's: what settle reads.
+var _hulls := {}
 
 
-func add(id: int, box: AABB) -> void:
-	_boxes[id] = box
+## Adds a piece, with its cells on the ground and its centre of mass in plan
+## view, and bottom, the height of its lowest standing cube (the order settle
+## reads pieces in). Adding a piece again sets these anew and keeps its
+## contacts.
+func add(id: int, ground_cells: Array[Vector3i], centre: Vector2, bottom := 0.0) -> void:
+	var ground := {}
+	for cell in ground_cells:
+		ground[cell] = true
+	_ground[id] = ground
+	_centres[id] = centre
+	_bottoms[id] = bottom
+	if not _contacts.has(id):
+		_contacts[id] = {}
+		_hulls[id] = {}
+	if not _above.has(id):
+		_above[id] = {}
 
 
+## Adds the contacts where cubes of top_id rest on cubes of below_id, each
+## [top_cell, below_cell, points] (CubeContacts.between).
+func add_contacts(top_id: int, below_id: int, contacts: Array) -> void:
+	if contacts.is_empty() or not has(top_id) or not has(below_id) or top_id == below_id:
+		return
+	var by_below: Dictionary = _contacts[top_id]
+	if not by_below.has(below_id):
+		by_below[below_id] = []
+	(by_below[below_id] as Array).append_array(contacts)
+	(_above[below_id] as Dictionary)[top_id] = true
+	_rehull(top_id, below_id)
+
+
+## Forgets cells of a piece, its cubes destroyed: their contacts, from above
+## and below, and their ground are gone.
+func drop_cells(id: int, cells: Array[Vector3i]) -> void:
+	if cells.is_empty() or not has(id):
+		return
+	var gone := {}
+	for cell in cells:
+		gone[cell] = true
+		(_ground[id] as Dictionary).erase(cell)
+	for below: int in (_contacts[id] as Dictionary).keys():
+		_keep(id, below, func(contact: Array) -> bool: return not gone.has(contact[0]))
+	for top: int in (_above[id] as Dictionary).keys():
+		_keep(top, id, func(contact: Array) -> bool: return not gone.has(contact[1]))
+
+
+## Moves the contacts and ground of cells of a piece to a part made of them,
+## added if it is not yet in the graph (with the piece's bottom and centre
+## until set_centre and set_bottom give its own).
+func split(id: int, part_id: int, cells: Array[Vector3i]) -> void:
+	if not has(id):
+		return
+	if not has(part_id):
+		add(part_id, [], _centres[id], _bottoms[id])
+	var moving := {}
+	for cell in cells:
+		moving[cell] = true
+		if (_ground[id] as Dictionary).has(cell):
+			(_ground[id] as Dictionary).erase(cell)
+			(_ground[part_id] as Dictionary)[cell] = true
+	for below: int in (_contacts[id] as Dictionary).keys():
+		var moved := _keep(id, below, func(contact: Array) -> bool: return not moving.has(contact[0]))
+		add_contacts(part_id, below, moved)
+	for top: int in (_above[id] as Dictionary).keys():
+		var moved := _keep(top, id, func(contact: Array) -> bool: return not moving.has(contact[1]))
+		add_contacts(top, part_id, moved)
+
+
+## A piece's centre of mass in plan view (D7), in world x and z.
+func set_centre(id: int, centre: Vector2) -> void:
+	if has(id):
+		_centres[id] = centre
+
+
+## How high a piece's lowest standing cube is, in metres.
+func set_bottom(id: int, bottom: float) -> void:
+	if has(id):
+		_bottoms[id] = bottom
+
+
+## Takes a piece out, with every contact from above and below.
 func remove(id: int) -> void:
-	_boxes.erase(id)
-
-
-## The box a piece was added with, or an empty box.
-func box_of(id: int) -> AABB:
-	return _boxes.get(id, AABB())
+	if not has(id):
+		return
+	for below: int in (_contacts[id] as Dictionary):
+		(_above[below] as Dictionary).erase(id)
+	for top: int in (_above[id] as Dictionary):
+		(_contacts[top] as Dictionary).erase(id)
+		(_hulls[top] as Dictionary).erase(id)
+	for table: Dictionary in [_ground, _centres, _bottoms, _contacts, _above, _hulls]:
+		table.erase(id)
 
 
 func has(id: int) -> bool:
-	return _boxes.has(id)
+	return _ground.has(id)
 
 
 func size() -> int:
-	return _boxes.size()
+	return _ground.size()
 
 
-## The pieces a piece rests on, standing or not.
+## The cells of a piece the graph holds: those on the ground and those in its
+## contacts, from above and below, each once.
+func cells_of(id: int) -> Array[Vector3i]:
+	var cells := {}
+	if not has(id):
+		return []
+	for cell: Vector3i in _ground[id]:
+		cells[cell] = true
+	for below: int in _contacts[id]:
+		for contact: Array in _contacts[id][below]:
+			cells[contact[0]] = true
+	for top: int in _above[id]:
+		for contact: Array in _contacts[top][id]:
+			cells[contact[1]] = true
+	var listed: Array[Vector3i] = []
+	listed.assign(cells.keys())
+	return listed
+
+
+## The pieces a piece rests on, standing or not, by id.
 func rests_on(id: int) -> Array[int]:
 	var below: Array[int] = []
-	for other: int in _boxes:
-		if other != id and _contact(_boxes[id], _boxes[other]).has_area():
-			below.append(other)
+	if has(id):
+		below.assign((_contacts[id] as Dictionary).keys())
+		below.sort()
 	return below
 
 
 func on_ground(id: int) -> bool:
-	return absf((_boxes[id] as AABB).position.y - ground_y) < EPSILON
+	return has(id) and not (_ground[id] as Dictionary).is_empty()
 
 
-## Removes the pieces that no longer stand and returns them, lowest first.
+## Removes the pieces that no longer stand and returns them, lowest first, by
+## their lowest standing cubes (then by id). A piece is read once the pieces
+## it might rest on have been, so lowest first; a piece lower than what holds
+## it, as one resting on a pillar that stands on a block, is read again once
+## the rest have been.
 func settle() -> Array[int]:
-	var order := _boxes.keys()
-	order.sort_custom(func(a: int, b: int) -> bool: return (_boxes[a] as AABB).position.y < (_boxes[b] as AABB).position.y)
+	var order: Array[int] = []
+	order.assign(_ground.keys())
+	order.sort_custom(func(a: int, b: int) -> bool:
+		return _bottoms[a] < _bottoms[b] or _bottoms[a] == _bottoms[b] and a < b)
 	var standing := {}
-	var fallen: Array[int] = []
-	for id: int in order:
-		if _stands(id, standing):
-			standing[id] = true
-		else:
-			fallen.append(id)
-	for id in fallen:
-		_boxes.erase(id)
-	return fallen
+	var pending := order
+	while true:
+		var left: Array[int] = []
+		for id in pending:
+			if _stands(id, standing):
+				standing[id] = true
+			else:
+				left.append(id)
+		var done := left.size() == pending.size()
+		pending = left
+		if done or pending.is_empty():
+			break
+	for id in pending:
+		remove(id)
+	return pending
 
 
 func _stands(id: int, standing: Dictionary) -> bool:
 	if on_ground(id):
 		return true
-	var box: AABB = _boxes[id]
-	var corners := PackedVector2Array()
-	for other: int in standing:
-		var contact := _contact(box, _boxes[other])
-		if contact.has_area():
-			corners.append_array([contact.position, contact.position + Vector2(contact.size.x, 0.0),
-				contact.end, contact.position + Vector2(0.0, contact.size.y)])
-	if corners.is_empty():
+	var points := PackedVector2Array()
+	var hulls: Dictionary = _hulls[id]
+	for below: int in hulls:
+		if standing.has(below):
+			points.append_array(hulls[below])
+	if points.is_empty():
 		return false
-	var centre := box.get_center()
-	return _inside_hull(Vector2(centre.x, centre.z), corners)
+	return _inside_hull(_centres[id], points)
 
 
-## Where the bottom of top meets the top of below, as a rectangle in x and z,
-## or an empty one.
-static func _contact(top: AABB, below: AABB) -> Rect2:
-	if absf(top.position.y - below.end.y) > EPSILON:
-		return Rect2()
-	var a := Rect2(top.position.x, top.position.z, top.size.x, top.size.z)
-	var b := Rect2(below.position.x, below.position.z, below.size.x, below.size.z)
-	var overlap := a.intersection(b)
-	if overlap.size.x < EPSILON or overlap.size.y < EPSILON:
-		return Rect2()
-	return overlap
+## Keeps the contacts of top on below that keep says to keep, and returns the
+## others; a pair left with none is forgotten.
+func _keep(top: int, below: int, keep: Callable) -> Array:
+	var by_below: Dictionary = _contacts[top]
+	var kept := []
+	var others := []
+	for contact: Array in by_below.get(below, []):
+		if keep.call(contact):
+			kept.append(contact)
+		else:
+			others.append(contact)
+	if others.is_empty():
+		return others
+	if kept.is_empty():
+		by_below.erase(below)
+		(_hulls[top] as Dictionary).erase(below)
+		(_above[below] as Dictionary).erase(top)
+	else:
+		by_below[below] = kept
+		_rehull(top, below)
+	return others
+
+
+func _rehull(top: int, below: int) -> void:
+	var points := PackedVector2Array()
+	for contact: Array in _contacts[top][below]:
+		points.append_array(contact[2])
+	(_hulls[top] as Dictionary)[below] = Geometry2D.convex_hull(points)
 
 
 static func _inside_hull(point: Vector2, points: PackedVector2Array) -> bool:

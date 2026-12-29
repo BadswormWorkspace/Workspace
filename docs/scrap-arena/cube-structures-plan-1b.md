@@ -289,7 +289,8 @@ batch and the identity, and nothing reactive.
 - The ground as a target of the rules: shots, falls and parts resting on
   ground cubes. That is part 3, in the proving city. The district keeps its
   flat static ground, and `GroundGrid` stays where plan 1a put it, in the
-  scale bench.
+  scale bench. For the proving city, positions of unturned pieces: thin
+  pieces may sit centred on lines (Task 3's amendment of its grid check).
 - Materials left by destroyed cubes, and pickup. That is part 5.
 - Distant stand-ins and levels of detail (D13).
 - Blasts, fire and reactions. That is the chains plan.
@@ -845,11 +846,11 @@ and fall exactly as before.
     - The support pass after a change drops the destroyed cells and moves the
       split cells as above, then settles.
 
-- [ ] **Step 0: Record the district's support as it is.** Before any change
+- [x] **Step 0: Record the district's support as it is.** Before any change
   in this task, a scratch script writes every district piece's name,
   `rests_on` and `on_ground` to `tests/fixtures/district_support.json`, which
   is committed with this task's test.
-- [ ] **Step 1: Write the failing test** `tests/test_cubes_support.gd`, in a
+- [x] **Step 1: Write the failing test** `tests/test_cubes_support.gd`, in a
   bare world:
 
   ```gdscript
@@ -904,30 +905,65 @@ and fall exactly as before.
   func _check_the_district_stands_as_before() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+  - **Amendment of 2026-12-29 (Step 7, nora-game-designer's decision): the
+    grid check.** The design named only the containers as off the grid, and
+    Step 5 moves only them, so the check as written ("every piece's box")
+    could not pass. The workshop's and the annex's walls, the roof beams,
+    the fence panels, the barriers and the light poles are 0.5 m thick and
+    centred on whole-metre lines, 0.25 m off the grid by design. A piece's
+    cubes live in its own grid and support is read by geometry, so they stay
+    where they are. `_check_the_district_lies_on_the_grid` asserts instead
+    that every container, told by its type, has its box's corners on the
+    grid in x and z. The rule for every other piece is per axis: its box may
+    be off the grid by exactly 0.25 m (within 1e-3) in x, in z, or in both,
+    only on an axis on which the box is 0.5 m thick. The light poles, posts
+    0.5 m thick on both axes, are off in both and stay where they are. The
+    check prints the pieces off the grid as counts by type and axis, and
+    names no piece.
+
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `CubeContacts`.
-- [ ] **Step 3: `CubeContacts` and `SupportGraph`** with the interfaces above.
-- [ ] **Step 4: `Building` and `BuildingPiece`.** The free turn and the
+- [x] **Step 3: `CubeContacts` and `SupportGraph`** with the interfaces above.
+- [x] **Step 4: `Building` and `BuildingPiece`.** The free turn and the
   contacts at build.
-- [ ] **Step 5: The containers onto the grid.** Move each container placement
+- [x] **Step 5: The containers onto the grid.** Move each container placement
   in `district_level.gd` by 0.25 m on each axis where its box's edges lie off
   the 0.5 m grid, on the side that keeps the district's clearance checks
   passing (`test_m2_stage4.gd`'s `_check_the_district_is_built_from_the_kit`
   and `_check_spawns_stay_clear_after_the_workshop_falls`). Name each move in
   the evidence.
-- [ ] **Step 6: `test_cubes_district.gd`.** The collider check compares each
+- [x] **Step 6: `test_cubes_district.gd`.** The collider check compares each
   piece's boxes one by one with its cubes, not only their unions; the M1 check
   asserts the house pieces' collider sizes, not only `view != null`.
-- [ ] **Step 7: Run the test** (`cubes support: PASS`), then the whole suite.
+- [x] **Step 7: Run the test** (`cubes support: PASS`), then the whole suite.
   The M2 collapses (`test_m2_stage3.gd`, `test_m2_stage4.gd`,
   `test_m2_stage7_support.gd`, `test_stage3.gd`) pass unchanged.
-- [ ] **Step 8: Run `--bench-collapse`** and record it against plan 1a's
+- [x] **Step 8: Run `--bench-collapse`** and record it against plan 1a's
   (p95 3.972 and 4.053 ms, all settled in 5.70 s, 170 falling at most).
-- [ ] **Step 9: Evidence and commit.** Section "Parts stand or fall"; Result
+- [x] **Step 9: Evidence and commit.** Section "Parts stand or fall"; Result
   line; commit
   "Read the Scrap Arena support rule on cubes, at any angle (cube structures 1b, task 3)".
 
-**Result:**
+**Result:** done on 2026-12-29 on branch `31-cube-support`. Support is read
+on cubes by geometry (`CubeContacts`): a piece's exposed lowest faces against
+the highest faces below, and rays down to the ground. A part stands on its
+ground cells, or with its centre of mass inside the hull of its contacts.
+Pieces take a free turn (`BuildingPiece.turn`). `test_cubes_support.gd`
+passes: a slab on two opposite pillars stands; a slab whose centre of mass
+leaves its one pillar falls; turned and tilted pieces stand and fall; there
+is ground at two heights. The district's pieces each rest on what plan 1a's
+box graph recorded in Step 0, and its containers are on the grid (Step 5,
+each move in the evidence). The grid check follows the amendment above,
+nora-game-designer's decision. The whole suite passes, the M2 collapses
+unchanged. `--bench-collapse`, three rendered runs: p95 3.862, 4.498 and
+3.833 ms, against plan 1a's 3.972 and 4.053, so one run over; all settled in
+4.08 s (plan 1a 5.70 s), 30 falling at most (plan 1a 170). Fix round 1
+(task review): `face_contact` tests the EPSILON width on the plan-view
+overlap, before the gap clip, so an edge contact is kept at any angle
+between the faces, up to where a face is itself under EPSILON across in
+plan view (88.85 degrees for a 0.5 m cell face); covered by
+`_check_steep_faces_meet_on_an_edge` and
+`_check_a_slab_on_ridges_tilted_the_other_way`.
 
 ---
 

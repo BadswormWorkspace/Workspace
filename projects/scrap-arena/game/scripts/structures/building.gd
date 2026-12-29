@@ -2,7 +2,9 @@ class_name Building
 extends Node3D
 
 ## A building made of pieces: pillars, floors and walls. Each piece knows what
-## it rests on, back to the ground (see SupportGraph). A kit piece is made of
+## it rests on, back to the ground, read on its cubes (see SupportGraph and
+## CubeContacts): found once when it is built, and only lost as its cubes go.
+## A piece may be turned by any angle and lie sloped. A kit piece is made of
 ## cubes, each with its own health: hits destroy them one by one (see
 ## BuildingPiece.take_hit), and the piece breaks when its last cube goes. A
 ## piece without cubes, as the M1 arena's boxes, has one health and breaks
@@ -134,19 +136,28 @@ func _add_bay(bay: int, origin: Vector3, left: Vector2, right: Vector2, ground_w
 
 
 ## Builds the pieces of placements, each a dictionary with the piece's type,
-## its name, the centre of its box and how many quarter turns about y its
-## model is turned (yaw_quarters, 0 when left out). The pieces have their
+## its name, the centre of its box, how many quarter turns about y its model
+## is turned (yaw_quarters, 0 when left out) and a turn of any angle on top
+## of them (turn, a Basis, the identity when left out). The pieces have their
 ## type's size.
 func build_from(placements: Array[Dictionary]) -> void:
 	for placement in placements:
 		var type: PieceType = placement["type"]
-		add_piece(type, placement["name"], placement["center"], type.size, placement.get("yaw_quarters", 0))
+		add_piece(type, placement["name"], placement["center"], type.size, placement.get("yaw_quarters", 0),
+			placement.get("turn", Basis.IDENTITY))
 
 
-## Adds a standing piece whose box is centred on center. piece_size is the
-## size of its model, which yaw_quarters turns about y; its box stays aligned
-## with the world, x and z swapped on odd quarters.
-func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size: Vector3, yaw_quarters := 0) -> BuildingPiece:
+## Adds a standing piece placed at center. piece_size is the size of its
+## model, which yaw_quarters turns about y; its box stays aligned with the
+## world, x and z swapped on odd quarters. turn turns it further, by any
+## angle: its basis is turn times its quarter turns (BuildingPiece.turn).
+## Its contacts with the pieces already built whose boxes touch its own, both
+## ways, and its cubes on the ground are found here, once (D8). The ground is
+## found by a physics query, which sees a static body added in the same frame
+## (one moved after it entered the tree only from the next physics frame), so
+## the building is built in the tree, on ground already there.
+func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size: Vector3, yaw_quarters := 0,
+		turn := Basis.IDENTITY) -> BuildingPiece:
 	var piece := BuildingPiece.new()
 	piece.name = piece_name
 	piece.piece_id = _next_id
@@ -154,7 +165,7 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	_origin_names[piece.piece_id] = piece_name
 	_next_id += 1
 	piece.building = self
-	piece.setup(type, piece_size, yaw_quarters)
+	piece.setup(type, piece_size, yaw_quarters, turn)
 	# Made now, once per type, rather than in the frame it is first hit or
 	# breaks: its cubes' materials and health, or its fragments and their
 	# hulls for a type without cubes.
@@ -165,9 +176,18 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	add_child(piece)
 	piece.global_position = center
 	piece.record_rest_frame()
-	_built_box = piece.box() if piece.piece_id == 0 else _built_box.merge(piece.box())
+	var box := piece.box()
+	_built_box = box if piece.piece_id == 0 else _built_box.merge(box)
+	var near := box.grow(SupportGraph.EPSILON)
+	var touching: Array[BuildingPiece] = []
+	for other: BuildingPiece in _pieces.values():
+		if near.intersects(other.box()):
+			touching.append(other)
 	_pieces[piece.piece_id] = piece
-	_graph.add(piece.piece_id, piece.box())
+	_graph.add(piece.piece_id, CubeContacts.ground_cells(piece), piece.plan_centre(), piece.lowest())
+	for other in touching:
+		_graph.add_contacts(piece.piece_id, other.piece_id, CubeContacts.between(piece, other))
+		_graph.add_contacts(other.piece_id, piece.piece_id, CubeContacts.between(other, piece))
 	return piece
 
 
@@ -345,10 +365,13 @@ func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 ## group of its first cube (D4); each other group of more than CRUMBLE_CUBES
 ## cubes becomes a part (_add_part), and each smaller one crumbles, its cubes
 ## destroyed and thrown as fragments within the frame's budget (D5). The
-## piece and its parts are drawn as they are now. When it split or its box
-## changed, the support graph takes its new box and each part's, then
-## piece_split is emitted for the parts, then the support pass lets fall
-## whatever no longer stands.
+## piece and its parts are drawn as they are now. Then the support graph
+## moves the contacts and ground of each part's cells to the part, drops
+## those of the cells destroyed, and takes the new centres of mass and lowest
+## cubes; piece_split is emitted for the parts, and the support pass lets
+## fall whatever no longer stands. The pass is left out when it can change
+## nothing: no part made, no contact or ground lost, and the piece on the
+## ground, where it stands whatever its centre.
 func _after_change(piece: BuildingPiece) -> void:
 	var groups := piece.cubes.groups()
 	var parts: Array[BuildingPiece] = []
@@ -365,12 +388,19 @@ func _after_change(piece: BuildingPiece) -> void:
 	piece.show_cubes()
 	for part in parts:
 		part.show_cubes()
-	var box := piece.box()
-	if parts.is_empty() and box.is_equal_approx(_graph.box_of(piece.piece_id)):
-		return
-	_graph.add(piece.piece_id, box)
 	for part in parts:
-		_graph.add(part.piece_id, part.box())
+		_graph.split(piece.piece_id, part.piece_id, part.cubes.standing_cells())
+		_graph.set_centre(part.piece_id, part.plan_centre())
+		_graph.set_bottom(part.piece_id, part.lowest())
+	var lost: Array[Vector3i] = []
+	for cell in _graph.cells_of(piece.piece_id):
+		if not piece.cubes.is_standing(cell):
+			lost.append(cell)
+	_graph.drop_cells(piece.piece_id, lost)
+	_graph.set_centre(piece.piece_id, piece.plan_centre())
+	_graph.set_bottom(piece.piece_id, piece.lowest())
+	if parts.is_empty() and lost.is_empty() and _graph.on_ground(piece.piece_id):
+		return
 	if not parts.is_empty():
 		piece_split.emit(piece, parts)
 	_collapse([])
