@@ -3,9 +3,9 @@ extends RefCounted
 
 ## The industrial district at the edge of a town, drawn in the cel-shaded look
 ## (see Look). Its buildings, landmarks and props are built from the kit's
-## pieces (art/kit/build_kit.py, data/structures/), each with its model and the
-## fragments it breaks into, and every one of them stands and falls by the M1
-## rule (see Building): the workshop, the annex, the catwalk and the water
+## pieces (art/kit/build_kit.py, data/structures/), each with its model cut
+## into cubes, and every one of them stands and falls by its cubes (see
+## Building): the workshop, the annex, the catwalk and the water
 ## tower are placed by DistrictBuildings; each container stack, tank, fence
 ## line, barrier and light pole here is a building of its own.
 ##

@@ -1,11 +1,12 @@
 extends SceneTree
 
 ## M2 stage 4 checks: the building kit and visible breaking. The kit's pieces
-## are modelled by art/kit/build_kit.py and cut in advance into fragments; the
-## district's buildings and landmarks are assembled from them and still stand
-## and fall by the M1 rule. A broken piece splits into its fragments, which
-## settle as static debris, small ones where no robot touches them; a damaged
-## piece shows cracks. Run headless from the game folder:
+## are modelled by art/kit/build_kit.py and cut into cubes (into pre-cut
+## fragments before cube structures 1b); the district's buildings and
+## landmarks are assembled from them and still stand and fall by the M1 rule.
+## A broken piece's cubes fly off (it split into its fragments before cube
+## structures 1b, task 1); a damaged piece shows cracks. Run headless from the
+## game folder:
 ##   godot --headless --path . -s res://tests/test_m2_stage4.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -63,14 +64,16 @@ var _world: Node3D
 ## pushes gives by its name, or not at all; or, with cut set, cuts each ground
 ## piece through along its bottom row of cubes instead, in the same batch.
 ## Records the physics frame of the break, the names of the pieces that fell,
-## sorted, the bodies that fell, and whether any falling body was a fragment.
+## sorted, the bodies that fell, and how many of them fell without cubes (a
+## pre-cut fragment did, before cube structures 1b, task 5; every kit piece
+## and part falls with its cubes).
 class GroundBreaker extends Node:
 	var building: Building
 	var pushes := {}
 	var cut := false
 	var fell: Array[String] = []
 	var bodies: Array[FallingPiece] = []
-	var fragments := 0
+	var without_cubes := 0
 	var broke_at := -1
 
 	func _ready() -> void:
@@ -78,8 +81,8 @@ class GroundBreaker extends Node:
 			for body in fallen:
 				fell.append(String(body.name))
 				bodies.append(body)
-				if body.is_fragment:
-					fragments += 1
+				if body.cubes == null or body.cubes.standing_count() == 0:
+					without_cubes += 1
 			fell.sort())
 
 	func _physics_process(_delta: float) -> void:
@@ -130,8 +133,11 @@ func _run() -> void:
 	quit(0 if _failures == 0 else 1)
 
 
-## Every kit piece and landmark piece has its model, its fragments placed in
-## piece space, a size on the 0.5 m grid and a surface drawn by its material.
+## Every kit piece and landmark piece has its model, its cube model with
+## cubes, every one in the piece's grid, a size on the 0.5 m grid and a
+## surface drawn by its material. Before cube structures 1b, task 5, the check
+## asked for its pre-cut fragments, at least two and all inside its box, in
+## place of its cubes.
 func _check_the_kit() -> void:
 	var wrong := PackedStringArray()
 	var counts := PackedStringArray()
@@ -143,27 +149,27 @@ func _check_the_kit() -> void:
 		var problem := ""
 		if type.id != id:
 			problem = "id %s" % type.id
-		elif type.model == null or type.fragments == null:
-			problem = "no model or no fragments"
+		elif type.model == null or type.cube_model == null:
+			problem = "no model or no cube model"
 		elif not _on_grid(type.size):
 			problem = "size %s off the 0.5 m grid" % type.size
 		elif type.surface.is_empty() or type.material == null:
 			problem = "no surface or material"
 		else:
-			var parts := type.fragment_parts()
-			# The model may reach past the box, as the light pole's lamp does.
-			var box := AABB(-type.size * 0.5, type.size).merge(type.model_mesh().get_aabb()).grow(0.05)
-			var outside := parts.filter(func(part: Array) -> bool: return not box.has_point((part[1] as Transform3D).origin))
-			if parts.size() < 2 or parts.size() != _fragment_children(type.fragments):
-				problem = "%d fragments for %d frag_* children" % [parts.size(), _fragment_children(type.fragments)]
+			var cells := type.cube_cells()
+			var grid := Vector3i((type.size / PieceType.CELL).round())
+			var outside := cells.filter(func(cell: Vector3i) -> bool:
+				return cell.x < 0 or cell.y < 0 or cell.z < 0 or cell.x >= grid.x or cell.y >= grid.y or cell.z >= grid.z)
+			if cells.size() < 2:
+				problem = "%d cubes" % cells.size()
 			elif not outside.is_empty():
-				problem = "%d fragments outside its box" % outside.size()
+				problem = "%d cubes outside its %s grid" % [outside.size(), grid]
 			else:
-				counts.append("%s %d" % [id, parts.size()])
+				counts.append("%s %d" % [id, cells.size()])
 		if not problem.is_empty():
 			wrong.append("%s: %s" % [id, problem])
 	_expect(wrong.is_empty(),
-		"each kit piece (walls plain, with window and concrete, slab, pillar, beam, column, stairs, roof, railing, fence, light pole, barrier, container, tank) and each landmark piece has a model, fragments inside it and a size on the 0.5 m grid (wrong: %s; fragments: %s)" % [
+		"each kit piece (walls plain, with window and concrete, slab, pillar, beam, column, stairs, roof, railing, fence, light pole, barrier, container, tank) and each landmark piece has a model, cubes in its grid and a size on the 0.5 m grid (wrong: %s; cubes: %s)" % [
 			", ".join(wrong) if not wrong.is_empty() else "none", ", ".join(counts)])
 
 
@@ -350,7 +356,7 @@ func _check_the_district_is_built_from_the_kit() -> void:
 		falling += building.get_falling().size()
 		for piece in building.get_pieces():
 			pieces.append(piece)
-			if piece.type.model == null or piece.type.fragments == null:
+			if piece.type.model == null or piece.type.cube_model == null:
 				not_kit.append(String(piece.name))
 			elif not _same_frame(_pinned_frame(_view_of(piece)), piece.global_transform) or not _drawn_by_surfaces(_view_of(piece)):
 				unpinned.append(String(piece.name))
@@ -474,16 +480,19 @@ func _check_the_catwalk_falls_on_an_enemy() -> void:
 ## its bottom row: each of its bottom cubes destroyed in one batch
 ## (BuildingPiece.damage_cell, unbounded damage, the cube pushed away from the
 ## yard). What is left of it no longer stands on the ground: it alone falls,
-## out of its frame and whole, as one body and no fragment, and settles below
-## where it stood, before MAX_FALL_SECONDS; the rest of the annex stands and
-## nothing is left falling (cube structures 1b, task 2; before task 1 it was
-## broken into its fragments, and those from above its middle came down below
-## it; in task 1 it went as its cubes).
+## out of its frame and whole, as one body with every cube the cut left it,
+## and settles below where it stood, before MAX_FALL_SECONDS; the rest of the
+## annex stands and nothing is left falling (cube structures 1b, task 2;
+## before task 1 it was broken into its fragments, and those from above its
+## middle came down below it; in task 1 it went as its cubes; until task 5 the
+## body was checked not to be a pre-cut fragment, and now it is checked to
+## hold the cubes left).
 func _check_a_framed_wall_falls_out() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var annex := arena.get_node("Annex") as Building
 	var wall := annex.find_piece("WallFront1")
 	var stood := wall.global_position
+	var built := wall.cubes.standing_count()
 	var bottom := wall.cubes.standing_cells().filter(func(cell: Vector3i) -> bool: return cell.y == 0)
 	var fell: Array[FallingPiece] = []
 	annex.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void: fell.append_array(bodies))
@@ -495,11 +504,12 @@ func _check_a_framed_wall_falls_out() -> void:
 	var body: FallingPiece = bodies.front() if not bodies.is_empty() else null
 	var seconds := await _wait_for_rest([annex])
 	var drop := stood.y - body.global_position.y if body else 0.0
-	_expect(body != null and fell.size() == 1 and not body.is_fragment and body.is_settled
+	var kept := body.cubes.standing_count() if body and body.cubes else 0
+	_expect(body != null and fell.size() == 1 and kept == built - bottom.size() and body.is_settled
 		and body._age < FallingPiece.MAX_FALL_SECONDS - 0.001 and drop >= PieceType.CELL - 0.05
 		and annex.get_pieces().size() == standing - 1 and annex.get_falling().is_empty(),
-		"the annex's front window wall, framed by a pillar, a wall and the roof, its %d bottom cubes destroyed in one batch, alone falls out of its frame whole (bodies falling: %d, it the only one, not a fragment) and settles %.2f m below where it stood, %.2f s later; the rest of the annex stands (%d of its %d pieces) and nothing is left falling (%d)" % [
-			bottom.size(), fell.size(), drop, seconds, annex.get_pieces().size(), standing, annex.get_falling().size()])
+		"the annex's front window wall, framed by a pillar, a wall and the roof, its %d bottom cubes destroyed in one batch, alone falls out of its frame whole (bodies falling: %d, it the only one, with %d of its %d cubes, all the cut left) and settles %.2f m below where it stood, %.2f s later; the rest of the annex stands (%d of its %d pieces) and nothing is left falling (%d)" % [
+			bottom.size(), fell.size(), kept, built, drop, seconds, annex.get_pieces().size(), standing, annex.get_falling().size()])
 	arena.free()
 	await _physics_frames(2)
 
@@ -591,7 +601,8 @@ func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 ## pillar's fragment jammed in the fragments of the walls), and the pushes
 ## reach only the cubes thrown: the same pieces fall in both collapses (from
 ## task 2; task 1's _check_the_workshop_falls_the_same_way_every_time checked
-## that unpushed).
+## that unpushed). Since task 5 every body that falls is checked to hold
+## cubes, where it was checked not to be a pre-cut fragment.
 func _check_a_jammed_fragment_comes_to_rest() -> void:
 	var fallen: Array = []
 	for falls: Dictionary in JAMMING_FALLS:
@@ -609,9 +620,9 @@ func _check_a_jammed_fragment_comes_to_rest() -> void:
 		for piece_name: String in BOTH_WAYS:
 			ways.append("%s %s" % [piece_name, falls[piece_name]])
 		_expect(breaker.broke_at >= 0 and workshop.get_pieces().is_empty() and workshop.get_falling().is_empty()
-			and not breaker.fell.is_empty() and breaker.fragments == 0 and slowest["age"] < FallingPiece.MAX_FALL_SECONDS - 0.001,
-			"the workshop's ground floor broken in the bench's order, pushed %s: its %d pieces that fall, none a fragment (%d), all at rest %.2f s later, before the %.0f s cap (the slowest, %s, at %.2f s)" % [
-				", ".join(ways), breaker.fell.size(), breaker.fragments, seconds, FallingPiece.MAX_FALL_SECONDS, slowest["name"], slowest["age"]])
+			and not breaker.fell.is_empty() and breaker.without_cubes == 0 and slowest["age"] < FallingPiece.MAX_FALL_SECONDS - 0.001,
+			"the workshop's ground floor broken in the bench's order, pushed %s: its %d pieces that fall, each with its cubes (without: %d), all at rest %.2f s later, before the %.0f s cap (the slowest, %s, at %.2f s)" % [
+				", ".join(ways), breaker.fell.size(), breaker.without_cubes, seconds, FallingPiece.MAX_FALL_SECONDS, slowest["name"], slowest["age"]])
 		fallen.append(breaker.fell)
 		arena.free()
 		await _physics_frames(2)
@@ -635,6 +646,8 @@ func _check_a_jammed_fragment_comes_to_rest() -> void:
 ## and the check compared the pieces that fell above it. A part split off a
 ## piece by the cut has its transform recorded when it is made (piece_split),
 ## and every body that falls must have one, so none is compared with itself.
+## Since task 5 every body that falls is checked to hold cubes, where it was
+## checked not to be a pre-cut fragment.
 func _check_the_workshop_falls_the_same_way_every_time() -> void:
 	var runs: Array[Dictionary] = []
 	for run in 2:
@@ -671,7 +684,7 @@ func _check_the_workshop_falls_the_same_way_every_time() -> void:
 			ways[String(body.name)] = [body.global_position - was.origin, body.global_basis.y]
 			if ground.has(String(body.name)) and was.origin.y - body.global_position.y >= PieceType.CELL - 0.05:
 				dropped += 1
-		runs.append({"fell": breaker.fell, "total": total, "fragments": breaker.fragments, "ways": ways, "ground": ground.size(),
+		runs.append({"fell": breaker.fell, "total": total, "without_cubes": breaker.without_cubes, "ways": ways, "ground": ground.size(),
 			"dropped": dropped, "seconds": seconds, "slowest": slowest["age"], "unrecorded": unrecorded, "parts": made[0],
 			"rested": workshop.get_pieces().is_empty() and workshop.get_falling().is_empty()})
 		arena.free()
@@ -684,11 +697,11 @@ func _check_the_workshop_falls_the_same_way_every_time() -> void:
 		farthest = maxf(farthest, ((first["ways"][piece_name][0] as Vector3) - (other[0] as Vector3)).length())
 		leaning = maxf(leaning, (first["ways"][piece_name][1] as Vector3).angle_to(other[1]))
 	_expect(runs.all(func(run: Dictionary) -> bool:
-			return (run["fell"] == first["fell"] and (run["fell"] as Array).size() == run["total"] and run["fragments"] == 0
+			return (run["fell"] == first["fell"] and (run["fell"] as Array).size() == run["total"] and run["without_cubes"] == 0
 				and run["dropped"] == run["ground"]))
 		and not (first["fell"] as Array).is_empty(),
-		"unpushed, the workshop's ground floor cut through along its bottom row brings the whole workshop down, the same %d of %d pieces in two collapses, none a fragment, each of its %d ground pieces dropped by the cut (%d and %d; %s; second %d)" % [
-			(first["fell"] as Array).size(), first["total"], first["ground"], first["dropped"], runs[1]["dropped"],
+		"unpushed, the workshop's ground floor cut through along its bottom row brings the whole workshop down, the same %d of %d pieces in two collapses, each with its cubes (without: %d and %d), each of its %d ground pieces dropped by the cut (%d and %d; %s; second %d)" % [
+			(first["fell"] as Array).size(), first["total"], first["without_cubes"], runs[1]["without_cubes"], first["ground"], first["dropped"], runs[1]["dropped"],
 			", ".join(PackedStringArray((first["fell"] as Array).slice(0, 4))), (runs[1]["fell"] as Array).size()])
 	_expect(runs.all(func(run: Dictionary) -> bool: return (run["unrecorded"] as Array).is_empty()),
 		"every body that falls in both collapses has the transform it stood at, a part's recorded when it was split off (parts made %d and %d; bodies without one: %s; second %s)" % [
@@ -723,7 +736,7 @@ func _check_the_m1_house_is_untouched() -> void:
 	var arena := await _arena(M1_SCENE)
 	var house := arena.house
 	var kit := house.get_pieces().filter(func(piece: BuildingPiece) -> bool:
-		return piece.type.model != null or piece.type.fragments != null or piece.type.size != Vector3.ZERO)
+		return piece.type.model != null or piece.type.cube_model != null or piece.type.size != Vector3.ZERO)
 	var rubble_before := arena.get_children().filter(func(node: Node) -> bool: return node is CubeFragment).size()
 	house.break_piece(house.find_piece("Bay0GroundPillarFrontLeft"))
 	var rubble := arena.get_children().filter(func(node: Node) -> bool: return node is CubeFragment).size() - rubble_before
@@ -745,14 +758,6 @@ static func _on_grid(size: Vector3) -> bool:
 		if size[axis] <= 0.0 or not is_zero_approx(fmod(size[axis], 0.5)):
 			return false
 	return true
-
-
-## How many frag_* meshes a fragments scene holds.
-static func _fragment_children(scene: PackedScene) -> int:
-	var instance := scene.instantiate()
-	var count := instance.find_children("frag_*", "MeshInstance3D", true, false).size()
-	instance.free()
-	return count
 
 
 static func _piece_of(arena: Arena, building_name: String, piece_name: String) -> BuildingPiece:

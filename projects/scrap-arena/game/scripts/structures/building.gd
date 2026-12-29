@@ -50,22 +50,9 @@ const GROUND_STOREY := 5.0
 const UPPER_STOREY := 4.0
 const SLAB := 0.5
 const WALL_THICKNESS := 0.5
-## Rubble a broken piece scatters, at most this big.
+## Rubble a broken piece without cubes scatters, at most this big.
 const RUBBLE_CHUNKS := 6
 const RUBBLE_SIZE := 0.8
-## A broken piece's fragments start moving as one body, so no two start
-## moving into each other. A piece that falls over (see _fall_way) turns that
-## way about the foot of its back face, its top moving at FRAGMENT_TOPPLE
-## metres per second; the fragments of any other piece spread level from its
-## middle at FRAGMENT_SPREAD metres per second for each metre away. They pass
-## through the standing pieces above and beside the piece (_hemming), so a
-## wall that filled the room up to the floor above can fall out of its frame;
-## they land on what was below it.
-const FRAGMENT_SPREAD := 0.5
-const FRAGMENT_TOPPLE := 2.5
-## A piece whose middle is this close to the building's, in metres along the
-## way it falls over, stands on the building's middle (see _fall_way).
-const ON_MIDDLE := 0.05
 ## A group of a piece's cubes this small or smaller, come apart from the rest,
 ## makes no part: it crumbles, its cubes destroyed and thrown as fragments
 ## (D5), so the bodies stay few.
@@ -87,9 +74,6 @@ var _next_id := 0
 ## from these (D4).
 var _origin_names := {}
 var _parts_made := {}
-## The box round every piece the building was built with, standing or not:
-## its middle is the one a broken piece falls away from (see _fall_way).
-var _built_box := AABB()
 
 
 ## The arena house: two bays side by side and two storeys. Each bay stands on
@@ -174,17 +158,13 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	piece.building = self
 	piece.setup(type, piece_size, yaw_quarters, turn)
 	# Made now, once per type, rather than in the frame it is first hit or
-	# breaks: its cubes' materials and health, or its fragments and their
-	# hulls for a type without cubes.
+	# breaks: its cubes' materials and health.
 	if piece.cubes:
 		type.built_health()
-	else:
-		type.fragment_parts()
 	add_child(piece)
 	piece.global_position = center
 	piece.record_rest_frame()
 	var box := piece.box()
-	_built_box = box if piece.piece_id == 0 else _built_box.merge(box)
 	var near := box.grow(SupportGraph.EPSILON)
 	var touching: Array[BuildingPiece] = []
 	for other: BuildingPiece in _pieces.values():
@@ -372,10 +352,7 @@ func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 		return
 	_pieces.erase(piece.piece_id)
 	_graph.remove(piece.piece_id)
-	if piece.type.fragments:
-		_scatter_fragments(piece, push)
-	else:
-		_scatter_rubble(piece, push)
+	_scatter_rubble(piece, push)
 	_broken(piece)
 
 
@@ -562,92 +539,9 @@ func _fall(piece: BuildingPiece) -> FallingPiece:
 	return body
 
 
-## The piece's fragments, one falling body each where it lay in the piece,
-## falling over and apart; they share the piece's mass by the size of their
-## boxes, keep the wear of their place in it, and count among the building's
-## falling pieces until they settle.
-func _scatter_fragments(piece: BuildingPiece, push: Vector3) -> void:
-	if not is_inside_tree():
-		return
-	var parts := piece.type.fragment_parts()
-	var volumes: Array[float] = []
-	var total := 0.0
-	for part: Array in parts:
-		volumes.append((part[0] as Mesh).get_aabb().get_volume())
-		total += volumes[-1]
-	var middle := piece.global_position
-	var hemming := _hemming(piece)
-	var way := _fall_way(piece, push, hemming)
-	var half_depth := (absf(way.x) * piece.size.x + absf(way.z) * piece.size.z) * 0.5
-	var pivot := Vector3(middle.x, piece.box().position.y, middle.z) - way * half_depth
-	var spin := Vector3.UP.cross(way) * FRAGMENT_TOPPLE / piece.size.y
-	for i in parts.size():
-		var local: Transform3D = parts[i][1]
-		var place := piece.global_transform * local
-		var velocity := spin.cross(place.origin - pivot)
-		if way == Vector3.ZERO:
-			velocity = (place.origin - middle) * Vector3(1.0, 0.0, 1.0) * FRAGMENT_SPREAD
-		var body := FallingPiece.spawn_fragment(get_parent(), parts[i][0], place, piece.mass() * volumes[i] / total,
-			velocity, piece.type.id)
-		body.name = "%sFragment%d" % [piece.name, i]
-		body.angular_velocity = spin
-		for other in hemming:
-			body.add_collision_exception_with(other)
-		# The fragment keeps the wear of the place in the piece it came from.
-		BuildingPiece.pin_wear(body.view, piece.rest_frame * local)
-		body.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
-		_falling.append(body)
-
-
-## The standing pieces that touch a piece above or beside it, not below.
-func _hemming(piece: BuildingPiece) -> Array[BuildingPiece]:
-	var near := piece.box().grow(BuildingPiece.JOINT)
-	var foot := piece.box().position.y + BuildingPiece.JOINT
-	return get_pieces().filter(func(other: BuildingPiece) -> bool:
-		return other.box().intersects(near) and other.box().end.y > foot)
-
-
-## The way a broken piece falls over, level, or zero when it does not: a
-## piece no taller than it is narrow does not, nor does a square one that was
-## not pushed. Otherwise it falls the way it was pushed, or else across its
-## narrower side to a side with room (_has_room_beside), and not at all when
-## neither has. When both have room it falls away from the middle of the
-## building as built (_built_box), +x or +z before -x or -z when it stands on
-## the middle, so an unpushed collapse falls the same way every time.
-func _fall_way(piece: BuildingPiece, push: Vector3, hemming: Array[BuildingPiece]) -> Vector3:
-	if piece.size.y <= minf(piece.size.x, piece.size.z):
-		return Vector3.ZERO
-	var level := Vector3(push.x, 0.0, push.z)
-	if level.length() > 0.1:
-		return level.normalized()
-	if is_equal_approx(piece.size.x, piece.size.z):
-		return Vector3.ZERO
-	var across := Vector3.RIGHT if piece.size.x < piece.size.z else Vector3.BACK
-	var free := [across, -across].filter(func(way: Vector3) -> bool: return _has_room_beside(piece, way, hemming))
-	if free.size() < 2:
-		return free[0] if not free.is_empty() else Vector3.ZERO
-	var out := (piece.global_position - _built_box.get_center()).dot(across)
-	return -across if out < -ON_MIDDLE else across
-
-
-## Whether the place a piece's own thickness beside it, the way given, is clear
-## of the world, the piece and the pieces hemming it aside: a leg that stands
-## against another building falls away from it.
-func _has_room_beside(piece: BuildingPiece, way: Vector3, hemming: Array[BuildingPiece]) -> bool:
-	var shape := BoxShape3D.new()
-	shape.size = piece.size - Vector3.ONE * BuildingPiece.JOINT * 2.0
-	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = shape
-	var thickness := absf(way.x) * piece.size.x + absf(way.z) * piece.size.z
-	query.transform = Transform3D(Basis.IDENTITY, piece.global_position + way * thickness)
-	query.collision_mask = Layers.WORLD
-	var exclude: Array[RID] = [piece.get_rid()]
-	for other in hemming:
-		exclude.append(other.get_rid())
-	query.exclude = exclude
-	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
-
-
+## A broken piece without cubes, one of the M1 arena's boxes (D12), scatters
+## RUBBLE_CHUNKS chunks of rubble, pushed by push, each keeping the wear of
+## its place in the piece.
 func _scatter_rubble(piece: BuildingPiece, push: Vector3) -> void:
 	if not is_inside_tree():
 		return

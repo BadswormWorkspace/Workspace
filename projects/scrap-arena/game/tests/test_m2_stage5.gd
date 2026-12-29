@@ -201,10 +201,13 @@ func _check_breaks_throw_dust_clouds() -> void:
 	_expect(brick.has(&"dust_cloud"), "breaking a brick wall of the workshop throws a dust cloud (%s)" % [brick])
 	_expect(window.has(&"dust_cloud") and window.has(&"shards"),
 		"breaking a window wall of the annex throws a dust cloud and its glass as shards (%s)" % [window])
-	var fragments := (workshop.get_falling() + annex.get_falling()).filter(func(body: FallingPiece) -> bool: return body.is_fragment)
-	_expect(unwatched == 0 and thrown[0] > 0 and fragments.is_empty(),
-		"the two walls go as %d cube fragments, no fragment falls (%d), and whatever falls reports its strikes to the effects (%d of %d do not)" % [
-			thrown[0], fragments.size(), unwatched, workshop.get_falling().size() + annex.get_falling().size()])
+	# Before cube structures 1b, task 5, this asked that no falling body be a
+	# pre-cut fragment; a body without cubes is what one was.
+	var without_cubes := (workshop.get_falling() + annex.get_falling()).filter(func(body: FallingPiece) -> bool:
+		return body.cubes == null or body.cubes.standing_count() == 0)
+	_expect(unwatched == 0 and thrown[0] > 0 and without_cubes.is_empty(),
+		"the two walls go as %d cube fragments, whatever falls falls with its cubes (without: %d), and reports its strikes to the effects (%d of %d do not)" % [
+			thrown[0], without_cubes.size(), unwatched, workshop.get_falling().size() + annex.get_falling().size()])
 	# A physics frame before each break, so its cloud starts after every other.
 	await _physics_frames(1)
 	workshop.break_piece(workshop.find_piece("Bay0Floor"))

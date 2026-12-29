@@ -4,7 +4,6 @@
 [ext_resource type="PackedScene" path="res://data/models/kit/concrete_wall_cubes.glb" id="1_s717a"]
 [ext_resource type="Material" path="res://data/materials/concrete.tres" id="2_material"]
 [ext_resource type="PackedScene" path="res://data/models/kit/concrete_wall.glb" id="3_model"]
-[ext_resource type="PackedScene" path="res://data/models/kit/concrete_wall_fragments.glb" id="4_fragments"]
 
 [resource]
 script = ExtResource("1_piece")
@@ -14,6 +13,5 @@ color = Color(0.58, 0.56, 0.52, 1)
 surface = &"concrete"
 material = ExtResource("2_material")
 model = ExtResource("3_model")
-fragments = ExtResource("4_fragments")
 cube_model = ExtResource("1_s717a")
 size = Vector3(4, 4.5, 0.5)

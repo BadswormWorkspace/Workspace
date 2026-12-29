@@ -239,7 +239,7 @@ names the command that measures it.
 | `PieceView`: merged per-vertex arrays not checked for equal lengths; `ARRAY_CUSTOM0-3` dropped | Task 1: an assert on the lengths; the custom arrays stay dropped (no kit mesh has them; the assert names them if one does) |
 | `PieceView`: the first build is O(cubes x vertices); load 7 s against 20 s | not changed; Task 6 watches the load |
 | `PieceView` test gaps: the box layout after a hide, the main surface's identity, two duplicated loops | Task 1, in `test_cubes_view.gd` |
-| Kit: non-manifold edges in some cubes (for example `water_tower_tank` `cell_2_2_10`), which matter once cubes are solids | Task 5 |
+| Kit: non-manifold edges in some cubes (for example `water_tower_tank` `cell_2_2_10`), which matter once cubes are solids. Outcome (Task 5; ruled by nora-game-designer, the plan's author): the cubes are closed under Step 1's definition; the only real holes were the storage tank's, in `cell_0_3_6` and beside it in `cell_0_1_5`, `cell_0_1_6` and `cell_0_3_5`, and they are filled; edges in more than two triangles remain, counted per piece in `cubes-stage-2.md`, "Fragments retired"; strictly manifold cubes, every edge in exactly two triangles, are left open until something uses a cube's mesh as a solid (a mesh collision shape, a volume taken from the mesh, or a boolean cut) | Task 5 (open) |
 | Kit: `steel_beam` normal residuals | Task 7, a close-up at the play test |
 | Kit: the two-claim `_expect` lines; the `PLATE` comment; `bm_lathe` with a radius at or under 0 | Task 5 |
 | District: `setup` assumes `piece_size == type.size` for cube types | Task 1: an assert |
@@ -1101,7 +1101,7 @@ shows, so each cube is checked closed and fixed where it is not.
 - Produces: no new interface. `PieceType.fragments`, `fragment_parts`,
   `FallingPiece.spawn_fragment` and `hull_of`'s use for fragments are gone.
 
-- [ ] **Step 1: Write the failing checks** in `tests/test_cubes_kit.gd`:
+- [x] **Step 1: Write the failing checks** in `tests/test_cubes_kit.gd`:
 
   ```gdscript
   # No .tres of data/structures names fragments, and no *_fragments.glb is
@@ -1116,9 +1116,9 @@ shows, so each cube is checked closed and fixed where it is not.
   ```
 
   Split the file's two-claim `_expect` lines into one claim each.
-- [ ] **Step 2: Run it to verify it fails.** Expected: FAIL on both, with
+- [x] **Step 2: Run it to verify it fails.** Expected: FAIL on both, with
   `water_tower_tank` `cell_2_2_10` among the open cubes.
-- [ ] **Step 3: `build_kit.py`.** Remove the fragment pass and what only it
+- [x] **Step 3: `build_kit.py`.** Remove the fragment pass and what only it
   uses. Close the cubes the check finds open (for example by welding and
   splitting edges at T-junctions after the cut), without moving any face.
   Fix the review's findings: the `PLATE` comment (the storage tank keeps its
@@ -1126,24 +1126,41 @@ shows, so each cube is checked closed and fixed where it is not.
   means a point on the axis, the long docstring line at `build_kit.py:71`,
   `Cutter.cut`'s loop shadowing `material`, and `Island.add_to` naming the
   faces it skips.
-- [ ] **Step 4: Run the kit build**,
+- [x] **Step 4: Run the kit build**,
   `blender -b --factory-startup -P ../art/kit/build_kit.py` (6 to 8 min for the
   cube pass in plan 1a), then `godot --headless --path . --import`. Delete the
   fragments' files and remove `fragments` from the `.tres` files.
-- [ ] **Step 5: Remove the game's fragment code** as listed under Files.
-- [ ] **Step 6: Run the test** (`cubes kit: PASS`), then the whole suite. The
+- [x] **Step 5: Remove the game's fragment code** as listed under Files.
+- [x] **Step 6: Run the test** (`cubes kit: PASS`), then the whole suite. The
   checks that read fragments were rewritten in Task 1, so a suite that fails
   here still reads code this task removed: rewrite it the same way, and list
   it in the evidence.
-- [ ] **Step 7: Captures.** Close-ups of holes in the storage tank, the water
+- [x] **Step 7: Captures.** Close-ups of holes in the storage tank, the water
   tower's tank and a container, where cubes meet: `cubes-stage-2-closed-*.png`.
   No slit or speck of sky shows through a cube's edge.
-- [ ] **Step 8: Evidence and commit.** Section "Fragments retired", with the
+- [x] **Step 8: Evidence and commit.** Section "Fragments retired", with the
   open stretches before and after per piece and the files removed; Result
   line; commit
   "Retire the Scrap Arena kit's pre-cut fragments and close its cubes (cube structures 1b, task 5)".
 
-**Result:**
+**Result:** done on 2026-12-29 on branch `31-cubes-closed`. The kit build
+cuts no fragments; every `*_fragments.glb`, its `.import` and the types'
+`fragments` are gone, with `PieceType.fragments`/`fragment_parts`,
+`Building._scatter_fragments` and the fall-way code only it used,
+`FallingPiece.spawn_fragment`/`is_fragment`/`hull_of`, the fragment rest
+rule and `Layers.FRAGMENTS`. The build closes each cube (`close_holes`:
+holes filled, no face moved): only the storage tank had any, its manhole's
+`cell_0_3_6` and three smaller beside it. `water_tower_tank` `cell_2_2_10`
+was closed, not open as expected (two edges in four triangles each). The
+closure check welds at 0.1 mm and takes edges along one another, and open
+stretches, at 0.15 mm (`GAP`, fix round 1; 0.3 mm before), as the cut's
+0.1 mm margin reads as holes at 0.1 mm. Edges in more than two triangles
+remain; strict manifoldness is left open (nora-game-designer, Known costs). `test_cubes_kit.gd` passes with a count guard; the whole suite
+passes, with the M2 checks that read fragments rewritten to cubes and the
+stage 7 rider made a knocked-over M1 box. Kit build 9 min 41 s (cubes
+579.4 s); only `storage_tank_cubes.glb` changed. Captures of holes in the
+storage tank, the water tower's tank and a container show no slit or sky
+along a cube's edge. Evidence: `cubes-stage-2.md`, "Fragments retired".
 
 ---
 

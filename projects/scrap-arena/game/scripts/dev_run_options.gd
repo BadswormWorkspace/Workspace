@@ -19,9 +19,9 @@ extends Node
 ##   --bench-collapse
 ##       Break every ground piece of the level's largest building after the
 ##       warm-up, so the whole building falls: the house in the M1 arena, the
-##       workshop in the district, whose pieces break into their fragments.
-##       Then print frame-time statistics for the rendered frames from the
-##       break until the last piece and fragment is at rest (at most
+##       workshop in the district, whose pieces go as their cubes and bring
+##       the rest down. Then print frame-time statistics for the rendered
+##       frames from the break until the last falling piece is at rest (at most
 ##       COLLAPSE_LIMIT_SECONDS), the most falling at once, when the last one
 ##       settled and the most impact effects alive at once, and quit.
 ##   --capture=<absolute path.png> [--scenario=overview|aerial|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
@@ -95,6 +95,12 @@ extends Node
 ##       and with more the piece breaks. effects-telegraph-dust: the siege tank alone
 ##       attacks, as in enemy-tank, and dust clouds rise between it and the
 ##       robot as its telegraph starts; the capture is taken as its aim locks.
+##   --capture=<absolute path.png> --scenario=closed-tank|closed-water-tower|closed-container [--capture-frames=<n>]
+##       As effects-wall, a hole dug where the kit's cubes meet, to look for a
+##       slit or a speck of sky along a cube's edge (cube structures 1b, task
+##       5): the robot fires at the west storage tank's side towards the yard,
+##       at the water tower's tank from the south, or at the yard side of the
+##       west row's middle container.
 ##   --capture=<absolute path.png> --scenario=cut-pillar-split|cut-pillar-settled
 ##       The workshop's front left pillar cut through by focused fire (cube
 ##       structures 1b, task 2), seen as CUT_PILLAR_VIEW says by a camera that
@@ -219,19 +225,25 @@ const KIT_VIEWS := {
 const KIT_WORN_TO := 0.2
 ## The effects scenarios, which need the district.
 const EFFECT_SCENARIOS: Array[String] = ["effects-wall", "effects-glass", "effects-pillar", "effects-sparks", "effects-telegraph-dust",
-	"cut-pillar-split", "cut-pillar-settled", "workshop-down-cut", "workshop-down-falling", "workshop-down-settled"]
+	"cut-pillar-split", "cut-pillar-settled", "workshop-down-cut", "workshop-down-falling", "workshop-down-settled",
+	"closed-tank", "closed-water-tower", "closed-container"]
 ## What the robot shoots at in the effects scenarios that shoot a piece: where
 ## it stands, its heading in degrees, the building and the piece, and the
 ## point shot at, as a share of the piece's size from its middle, in the
 ## piece's own frame. The wall is lit by the sun; the glass is that of the
 ## window, whose pane is towards the yard; the pillar is shot on its face
-## towards the yard.
+## towards the yard. The closed-* scenarios shoot the storage tank's shell,
+## the water tower's tank below its middle and the container's side, each on
+## the side towards the robot.
 const EFFECT_TARGETS := {
 	"effects-wall": [Vector3(-1.0, 0.05, -39.0), 90.0, "Workshop", "Bay1GroundWallRight0", Vector3(0.0, -0.1, 0.5)],
 	"effects-glass": [Vector3(13.5, 0.05, -27.0), 0.0, "Annex", "WallFront1", Vector3(0.0, 0.1, 0.5)],
 	"effects-pillar": [Vector3(7.0, 0.05, -27.0), 0.0, "Annex", "PillarFrontLeft", Vector3(0.0, 0.1, 0.5)],
 	"cut-pillar-split": [Vector3(-29.0, 0.05, -26.0), 0.0, "Workshop", "Bay0GroundPillarFrontLeft", Vector3(0.0, 0.0, 0.5)],
 	"cut-pillar-settled": [Vector3(-29.0, 0.05, -26.0), 0.0, "Workshop", "Bay0GroundPillarFrontLeft", Vector3(0.0, 0.0, 0.5)],
+	"closed-tank": [Vector3(-34.0, 0.05, 0.0), 0.0, "TankW0", "Tank", Vector3(0.0, -0.1, 0.5)],
+	"closed-water-tower": [Vector3(38.0, 0.05, -20.0), 180.0, "WaterTower", "Tank", Vector3(0.0, -0.2, 0.5)],
+	"closed-container": [Vector3(-37.0, 0.05, 0.0), 90.0, "ContainerW3", "Container0", Vector3(0.5, 0.3, 0.0)],
 }
 ## The most physics frames the cut-pillar scenarios fire for, and wait for
 ## what fell to settle.
@@ -605,7 +617,7 @@ func _run_capture() -> void:
 			_run_look_scenario()
 		"kit-standing", "kit-fragments", "kit-cracked", "kit-catwalk":
 			await _run_kit_scenario()
-		"effects-wall", "effects-glass", "effects-pillar", "effects-sparks":
+		"effects-wall", "effects-glass", "effects-pillar", "effects-sparks", "closed-tank", "closed-water-tower", "closed-container":
 			await _run_effects_scenario()
 			capture_frames = 0
 		"cut-pillar-split", "cut-pillar-settled":

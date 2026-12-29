@@ -4,9 +4,10 @@ extends Resource
 ## A kind of building piece, such as a pillar, a floor or a wall. A piece's
 ## mass grows with its volume, so a wide floor crushes harder. The M1 arena's
 ## pieces are boxes, whose health grows with their volume too; the district's
-## are the kit's pieces, modelled in art/kit/build_kit.py, each with its model,
-## the fragments it breaks into and its model cut into cubes, each cube with
-## the health of its material (cube_max_health).
+## are the kit's pieces, modelled in art/kit/build_kit.py, each with its model
+## and its model cut into cubes, each cube with the health of its material
+## (cube_max_health). A kit piece breaks only by its cubes: the pre-cut
+## fragments it once broke into are gone (cube structures 1b, task 5).
 
 ## A cube's edge, in metres: a piece's box is a grid of cells this size.
 const CELL := 0.5
@@ -36,10 +37,6 @@ const CUBE_HEALTH := {&"glass": 1.0, &"wood": 10.0, &"brick": 15.0, &"concrete":
 ## The piece's model: a scene with one mesh centred on the piece's box, its
 ## materials named after the surfaces they are drawn with. Null draws the box.
 @export var model: PackedScene
-## The fragments the piece breaks into, cut in advance: a scene of meshes
-## frag_0, frag_1..., each centred on itself and placed where it lies in the
-## piece. Null breaks the piece into rubble.
-@export var fragments: PackedScene
 ## The model cut into cubes: a scene of meshes cell_i_j_k, one for each cell
 ## (i, j, k) of the piece's box that the model fills, each centred on its cell
 ## (see cell_center), the cut faces' surface named cut. What the model has
@@ -53,10 +50,9 @@ const CUBE_HEALTH := {&"glass": 1.0, &"wood": 10.0, &"brick": 15.0, &"concrete":
 ## ramming it knocks it over whole rather than damaging it (see RamRule).
 @export var light := false
 
-## The model's mesh, the fragments and the cubes, with their materials, made
-## once; the cubes' cells sorted as cube_cells gives them.
+## The model's mesh and the cubes, with their materials, made once; the
+## cubes' cells sorted as cube_cells gives them.
 var _model_mesh: Mesh
-var _fragment_parts: Array = []
 var _cube_pieces := {}
 var _cube_cells: Array[Vector3i] = []
 ## The surface each cube mesh's surfaces were named after, by cell; the
@@ -79,24 +75,6 @@ func model_mesh() -> Mesh:
 			_model_mesh = _with_materials((views[0] as MeshInstance3D).mesh)
 		scene.free()
 	return _model_mesh
-
-
-## The fragments, each as [mesh, transform in the piece], in the order of
-## their names, their surfaces drawn as the model's are; empty without
-## fragments. Each mesh carries its collision hull (FallingPiece.hull_of),
-## made here once.
-func fragment_parts() -> Array:
-	if _fragment_parts.is_empty() and fragments:
-		var scene := fragments.instantiate()
-		var views := scene.find_children("frag_*", "MeshInstance3D", true, false)
-		views.sort_custom(func(a: Node, b: Node) -> bool:
-			return String(a.name).trim_prefix("frag_").to_int() < String(b.name).trim_prefix("frag_").to_int())
-		for view: MeshInstance3D in views:
-			var mesh := _with_materials(view.mesh)
-			mesh.set_meta(&"hull", FallingPiece.hull_of(view.mesh))
-			_fragment_parts.append([mesh, _transform_in(scene, view)])
-		scene.free()
-	return _fragment_parts
 
 
 ## The cells of the cube model's cubes, sorted by y, then z, then x; a new
@@ -257,13 +235,3 @@ func _with_materials(source: Mesh) -> Mesh:
 		else:
 			push_error("%s: no material for the surface %s of its model" % [id, surface_name])
 	return mesh
-
-
-## A node's transform relative to the root of the scene it is in, outside the tree.
-static func _transform_in(root: Node, node: Node3D) -> Transform3D:
-	var transform := node.transform
-	var parent := node.get_parent()
-	while parent != root and parent is Node3D:
-		transform = (parent as Node3D).transform * transform
-		parent = parent.get_parent()
-	return transform
