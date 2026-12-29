@@ -167,13 +167,44 @@ Each finding says how to reproduce it. None is sized: the producer decides.
    It is the same in `2273711`, so it is not plan 1a's, but it is the first
    thing the aerial view shows.
 
+## Second pass: tank design, a collapse by hand, the hollow tanks
+
+Asked by the owner after the first report. Same build, machine and method.
+The game was started as `godot --path . --resolution 1600x900 -- --hold-fire
+--design=2` (design 2 is the tank in the district). Another employee's
+headless Godot test was running during this pass; nothing here depends on
+frame time.
+
+- **Tank design: played.** It spawns, drives (`W`; `A` and `D` turn the hull,
+  the turret follows the camera) and fires its cannon. Its shell breaks bricks:
+  the ground-floor brick wall under the workshop's front opened into a hole
+  with rubble after about twelve seconds of fire at it, and dust and flying
+  bricks showed at the impact.
+- **Collapse by hand: not achieved.** I fired the tank's cannon at the
+  workshop for roughly two minutes in total. The ground-floor wall broke, the
+  concrete pillars did not, and the building stayed up. I do not conclude
+  that it cannot be done: my aiming was poor (see the limits below), several
+  runs hit the wall or the far arena wall through the hole instead of a
+  pillar, and one 30 s run did nothing because the mouse was released (finding
+  5). What is established is only what the benches show: the workshop falls
+  when every ground piece is broken (`--bench-collapse`, 170 pieces falling at
+  most, all at rest 5.70 s after the break).
+- **Hollow tanks: not seen from inside.** I did not manage to open a storage
+  tank or the water tower's tank and look in. No capture of either interior
+  exists.
+
+**Limits of how I aimed.** The mouse is sent as relative moves; Windows
+pointer acceleration makes small steps turn the camera about 0.7 screen pixel
+per mouse pixel and large steps turn it far more, so fine aiming took many
+tries. A person on the mouse will aim better than I did.
+
+**Finding 8, close range.** With the tank's muzzle beside a pillar, 30 s of fire
+at the pillar left it intact. It may be that the pillar's health is high or
+that the shell hits something else first; I could not tell which.
+
 ## Not covered
 
-- I did not collapse a building by hand: the district collapse was measured
-  only with `--bench-collapse`, and the scale tower from the bench capture.
-- I did not get close to a storage tank to look at its inside or the shot's
-  path through it. The hollow interior of the storage tank and of the tank
-  of the water tower were not seen.
-- The other design (tank, key `2`) and the enemies' own fire (`--hold-fire`
-  was on) were not played.
-- Only the starting weapon was fired.
+- A building collapsed by hand.
+- The inside of the hollow storage tank and of the water tower's tank.
+- The enemies' own fire (`--hold-fire` was on) and any weapon but the starting
+  ones of the vehicle and the tank.
