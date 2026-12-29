@@ -285,11 +285,13 @@ D14a, the amendment of D14.
   without a fragment.
 - **Shared in a batch's order.** At a batch's end, `Building._end_batch`
   asks `CubeHits.share_budget` for each held piece's share, in the batch's
-  order (building, then `piece_id`): each piece gets all the fragments D14
-  lets it throw when they fit in the budget left, else its part of the
-  budget in proportion to them, rounded down, what rounding leaves going one
-  each to the first pieces short. Within its share a piece throws every k-th
-  of those fragments. Outside a batch the budget goes first come, first
+  order (building, then `piece_id`), all or nothing for the whole batch: if
+  what D14's cap lets every piece of the batch throw fits in the budget
+  left, each piece throws that; otherwise each piece gets a share of the
+  budget in proportion to what its cap lets it throw, rounded down, and what
+  rounding leaves goes one each to the first pieces in the batch's order
+  still short of their cap (D14a in the plan). Within its share a piece
+  throws every k-th cube. Outside a batch the budget goes first come, first
   served within the frame.
 - **The bench breaks in one batch.** `DevRunOptions._track_collapse` breaks
   the ground floor inside one `Building.batch`, and so does the copy of it
@@ -372,3 +374,11 @@ The batch changes the fall a little: it settles in 4.40 s against 4.25 s,
 32 ms in the fall itself (F2 three at 1.69 to 1.76 s; run 3 one at 4.00 s,
 its slowest), which no run before it had; they are recorded as measured,
 over the 16.7 ms target, and not explained here.
+
+### Known costs
+
+- **The collapse's break frame is still a single frame over 16.7 ms**: 19.4
+  to 21.8 ms after fix round 1 (38.5 to 44.4 ms before). The gate is the p95
+  of every phase, which stays under 16.7 ms in every run here, so this is not
+  a miss of the gate; it is recorded as a cost, and Task 6 logs every frame
+  over `SLOW_FRAME_MS` with its counters.

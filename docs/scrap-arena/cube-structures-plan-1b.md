@@ -191,12 +191,13 @@ their letter.
     budget per physics frame.** Besides the cap per piece, at most
     `CubeFragment.MAX_ALIVE` fragments are spawned in one physics frame across
     every piece and part (`CubeHits.budget_left`, counted afresh when
-    `Engine.get_physics_frames()` changes). At a batch's end the budget is
-    shared among the batch's pieces in its order (building, then `piece_id`):
-    each piece gets what the cap per piece lets it throw while that fits in
-    the budget left, else its share in proportion, rounded down, what
-    rounding leaves going one each to the first pieces short; within its share
-    it throws every k-th. Outside a batch the budget goes first come, first
+    `Engine.get_physics_frames()` changes). At a batch's end, if what the cap
+    per piece lets every piece of the batch throw fits in the budget left,
+    each piece throws that. Otherwise each piece gets a share of the budget in
+    proportion to what its cap lets it throw, rounded down, and what rounding
+    leaves goes one each to the first pieces in the batch's order (building,
+    then `piece_id`) still short of what their cap lets them throw. Within its
+    share a piece throws every k-th cube. Outside a batch the budget goes first come, first
     served within the frame. Cubes past the budget vanish without a fragment.
     Why: with the cap per piece only, 16 pieces broken in one frame spawned
     every cube and freed all but the last `MAX_ALIVE` in that frame (the
