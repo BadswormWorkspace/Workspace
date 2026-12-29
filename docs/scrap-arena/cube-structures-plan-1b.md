@@ -187,6 +187,23 @@ their letter.
   than `CubeFragment.MAX_ALIVE` throws fragments for that many of them, every
   k-th in `cube_cells` order. The others vanish. A floor slab is 400 cubes, and
   the cap already frees the oldest fragment beyond it.
+  - **D14a, amendment of 2026-12-29 (Task 1's fix round, QA of PR #36): a
+    budget per physics frame.** Besides the cap per piece, at most
+    `CubeFragment.MAX_ALIVE` fragments are spawned in one physics frame across
+    every piece and part (`CubeHits.budget_left`, counted afresh when
+    `Engine.get_physics_frames()` changes). At a batch's end the budget is
+    shared among the batch's pieces in its order (building, then `piece_id`):
+    each piece gets what the cap per piece lets it throw while that fits in
+    the budget left, else its share in proportion, rounded down, what
+    rounding leaves going one each to the first pieces short; within its share
+    it throws every k-th. Outside a batch the budget goes first come, first
+    served within the frame. Cubes past the budget vanish without a fragment.
+    Why: with the cap per piece only, 16 pieces broken in one frame spawned
+    every cube and freed all but the last `MAX_ALIVE` in that frame (the
+    `--bench-collapse` break frame 38.5 to 44.4 ms; 19.4 to 21.8 ms with the
+    budget), and which fragments stayed hung on the order the pieces broke
+    in. Cost: fewer flying cubes in a large collapse. The owner can change it
+    at the play test (Task 7).
 
 ## Known costs and where they go
 
@@ -619,7 +636,7 @@ some runs under and some over. The fight's slowest frame 11.0 ms against
 26.4 and 35.0. The collapse's break frame was 38.5 to 44.4 ms (plan 1a 26.1
 and 29.5), and one of those eight runs had a 6.1 s frame 7 s after the
 break. Fix round 1 added a fragment budget shared across a physics frame
-(an implementation choice beside D14) and breaks the bench's ground floor in
+(D14a, the amendment of D14) and breaks the bench's ground floor in
 one batch: break frame 19.4 to 21.8 ms after it, against 38.9 to 41.1 ms
 for the code before it run in turn on the same machine state. Evidence:
 "Damage per cube" in `evidence/cubes-stage-2.md`, with the three hole

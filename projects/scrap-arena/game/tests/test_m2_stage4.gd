@@ -459,7 +459,10 @@ func _check_the_catwalk_falls_on_an_enemy() -> void:
 ## from the yard. Until a piece cut through splits (cube structures 1b, task
 ## 2), a broken wall goes as its cubes, which fly off (task 1; its fragments
 ## from above its middle came down below it before): it leaves the building
-## and no falling body is made of it.
+## and no falling body is made of it. "No falling body" is the interim rule of
+## task 1 only: task 2, which splits a cut piece, restores the fall check (a
+## wall cut through along its bottom row in its frame falls and settles below
+## where it stood).
 func _check_a_framed_wall_falls_out() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var annex := arena.get_node("Annex") as Building
@@ -489,12 +492,17 @@ func _check_a_framed_wall_falls_out() -> void:
 ## the arena's own room check. Since cube structures 1b, task 1, the debris is
 ## the pieces that fell whole, as a broken kit piece's cubes fly off and do
 ## not stay; before, it was the fragments, and a floor slab's fragment was
-## dropped on the spawn.
+## dropped on the spawn. A cube fragment is on no layer and meets only the
+## world, so a robot spawned on one is not blocked by it; and it leaves after
+## CubeFragment.LIFETIME and SHRINK_SECONDS. The check waits that long from the
+## break and asserts no cube fragment is left anywhere in the arena before it
+## asks for the wave's spots, so none lies on a spawn spot.
 func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var workshop := arena.get_node("Workshop") as Building
 	var total := workshop.get_pieces().size()
 	var ground := workshop.ground_pieces()
+	var broken_at := Engine.get_physics_frames()
 	for piece in ground:
 		workshop.break_piece(piece)
 	var seconds := await _wait_for_rest([workshop])
@@ -518,6 +526,14 @@ func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 	for body: FallingPiece in arena.find_children("*", "FallingPiece", true, false):
 		if body.is_settled and body.collision_layer == Layers.WORLD:
 			boxes.append(body.global_transform * body.view.get_aabb())
+	var fragment_frames := ceili((CubeFragment.LIFETIME + CubeFragment.SHRINK_SECONDS) * Engine.physics_ticks_per_second)
+	while Engine.get_physics_frames() - broken_at <= fragment_frames:
+		await physics_frame
+	await _physics_frames(2)
+	var fragments_left := arena.find_children("*", "CubeFragment", true, false).size()
+	_expect(fragments_left == 0,
+		"%.1f s after the break no cube fragment is left in the arena (%d), so none lies on a spawn spot" % [
+			float(Engine.get_physics_frames() - broken_at) / Engine.physics_ticks_per_second, fragments_left])
 	var first_type: EnemyType = load(arena.wave_types()[0])
 	var debris_box := debris.global_transform * debris.view.get_aabb()
 	var on_spawn := debris.is_settled and debris.collision_layer == Layers.WORLD and debris.extent >= SMALL \
