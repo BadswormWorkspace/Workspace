@@ -1,7 +1,8 @@
 # M2 bases: how to read a layout
 
 For the stage plans that bring R03, R07 and M04 into the game, and for the next
-artist who builds a base. This is the contract of `<base>_layout.json`, the file
+artist who builds a base. T05, the tank's hull, is the fourth base on the same
+pipeline; its own section is at the end. This is the contract of `<base>_layout.json`, the file
 the shared pipeline writes next to each base's `.blend`, and what the game must
 and must not assume about it. It also carries what the bases' reviews found out
 that the layouts do not say.
@@ -14,7 +15,7 @@ Where things are, under `projects/scrap-arena/`:
 
 | What | Path |
 | --- | --- |
-| The layouts | `art/r03/r03_layout.json`, `art/r07/r07_layout.json`, `art/m04/m04_layout.json` |
+| The layouts | `art/r03/r03_layout.json`, `art/r07/r07_layout.json`, `art/m04/m04_layout.json`, `art/t05/t05_layout.json` |
 | The models | `game/data/models/<base>/<type>.glb`, with a `.glb.import` beside each |
 | The editable scenes | `art/<base>/<base>.blend` |
 | The shared pipeline | `art/shared/` (`base_pipeline.py` builds and writes the layout, `verify_base.py` checks it) |
@@ -149,6 +150,7 @@ from another type, `parent`, that type's id. The parent turns the type along.
 | R03, a light four-wheel wasteland raider, 4.76 × 2.60 m | `r03_chassis`, `r03_helm`, `r03_engine` (the body types), `r03_wheel_front`, `r03_wheel_rear` |
 | R07, a six-wheeled flatbed truck | `r07_chassis`, `r07_cab`, `r07_bed` (the body types), `r07_wheel` |
 | M04, a reverse-knee biped | `m04_torso` (the body type), `m04_thigh_l`, `m04_thigh_r`, `m04_shin_l`, `m04_shin_r`, `m04_foot_l`, `m04_foot_r` |
+| T05, a two-track tank hull, 6.0 × 3.0 m, 2.0 m high at the deck | `t05_hull` (the body type), `t05_track_left`, `t05_track_right` |
 
 R03's radii are 0.45 m at the front and 0.70 m at the rear. The tyres stand
 0.05 m off the floor as modelled, as R07's do; the game's wheel motion settles
@@ -218,3 +220,83 @@ What the reviews found that the layouts do not say.
 - **Nothing has been judged in the game.** The game does not read the bases yet.
   The owner approved the look of all three from Blender renders; how the game
   consumes the layouts, and the run times of the checks, are the stage plans'.
+
+## T05, the tank's hull
+
+The hull of the tank of the three-machine study (`machine-variants.md`, "T05,
+the tank"), built by `art/t05/build_t05.py` as R03, R07 and M04 were. Nothing
+of the variants is on it. Check it as the others: `verify_base.py` with
+`../art/t05/t05_layout.json ../art/t05/t05.blend`. T05 has no pivot and no
+wheel motion: `motion_checks.WHEELED` does not list it, and its tracks are
+fixed models.
+
+**The ports** (forward is -z; all on `t05_hull`, positions in design space,
+read the layout for module space):
+
+| Port | Where | `n` |
+| --- | --- | --- |
+| `ring` | the turret ring's centre, on the deck's centre line, at z 0.25, in the well's floor | +y |
+| `glacis` | the lower glacis plate's centre, on the centre line | -z |
+| `deck_front` | the deck between the upper glacis and the ring, at z -0.9 | +y |
+| `deck_rear` | the engine deck's top, 0.2 m above the deck, at z 2.1 | +y |
+| `left`, `right` | the sponson's outer faces at x ∓1.5, y 1.75, z 0.25 | ∓x |
+| `rear` | the rear plate, on the centre line | +z |
+
+Skin: face, roof and edge anchors on the glacis, the sides and the deck, and
+hangers `front_*`, `middle_*` and `rear_*` on each side of the sponson, at
+y 1.62 over the tracks' top run (skirts hang from them).
+
+**The open points, settled:**
+- **The measures.** 6.0 m long (cells z -6 to 5), 3.0 m wide, 2.0 m high at
+  the deck: tracks 0.5 m wide each at the outer sides (x ±1.0 to ±1.5, 1.5 m
+  tall, cells x -3 and 2), the tub between them (2.0 m wide, from 0.3 m off the
+  ground to y 1.5), and the sponson over all three, 0.5 m thick, flush with the
+  tracks' outer faces. The core rides in the tub under the turret ring (cells
+  x -1 and 0, y 1 and 2, z -1 and 0). The earlier proxy was a study at its own
+  scale and is not used.
+- **The ring is a modelled part of the base,** not only a port: a toothed
+  slewing ring, 1.5 m across outside and 1.1 m inside, 0.06 m high, round a
+  dark well, with clamps. The `ring` port seats in the well's floor. A yaw
+  joint (J08 or J09, a one-cell interface) takes the well; the turret above it
+  may overhang the ring.
+- **Keep-clear volumes.** `run` on each track: the belt's envelope, the
+  volume the tracks sweep. `ring_zone` on the hull: a cylinder 0.78 m in
+  radius over the ring, from y 2.1 to 2.8, where the yaw joint's base turns.
+  Both are the base's own and reserve nothing for a payload: a payload on
+  `deck_front` or `deck_rear` stands outside the ring's cylinder (their
+  footprints end at 0.9 m from its axis) and shortens the turret's arc,
+  which the render shows.
+- **The side ports clear the tracks' top run without an outrigger.** They
+  sit on the sponson, over the tracks, flush with their outer faces: anything
+  mounted on `left` or `right` starts above y 1.5 and at or outboard of
+  x ±1.5. A chain that hangs below y 1.5 must stay outboard of x ±1.5; no
+  chain needs an outrigger to clear the track, only to reach beyond the
+  track's width.
+- **The hull's aggression:** a steep lower glacis with two recessed lamps and
+  two towing lugs on it and a row of ram teeth under it; a shallow upper glacis
+  that leaves 0.5 m of deck at the ring; bolt rows and hazard stripes on the
+  sponson's sides; shoes with cleats and horns on both tracks; the engine deck
+  with louvres, a stowage box and an exhaust stack on each side behind it, and
+  a rear plate with tow lugs.
+
+**Carries for the variants and the stage plans:**
+- The upper glacis is 22° from horizontal, so its anchors are `roof` anchors,
+  and the lower glacis' (17° from vertical) are face anchors; no anchor lies
+  on the sponson's flanks forward of z -1.3, where the deck falls below their
+  probe's outer rays.
+- The tracks are not body types: they carry no ports or anchors. Their
+  `run` volumes are the only attachments of their types.
+- The tracks' shoes reach 0.045 m past the hull's nose and tail (their
+  envelope is z ±2.95 against the hull's ±2.9).
+- Four of the hull's parts (`exhaust_stacks`, `headlamps`, `tow_pins`,
+  `rear_pins`) are not solid: a skin piece never rests on them.
+- The build reports triangles dropped on `t05_hull`. They belong to `tub`,
+  the one solid part that reaches into the core's cells, under the deck, and
+  are never seen. Find them with a script that lists each part's triangles
+  whose centre lies in a cell that is no cube of the hull (the pipeline
+  counts them in the build's last lines). The verify check of triangles
+  passes with them.
+- T05 is the base nearest the triangle budget: `verify` prints the count
+  against `TRIANGLE_BUDGET` in its `triangles:` line. The tracks' shoes and
+  wheels are most of it; a variant's modules are not in that count.
+- Nothing has been judged in the game: the game does not read T05 yet.
