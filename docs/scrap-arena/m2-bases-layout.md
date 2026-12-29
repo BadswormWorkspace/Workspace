@@ -1,0 +1,214 @@
+# M2 bases: how to read a layout
+
+For the stage plans that bring R03, R07 and M04 into the game, and for the next
+artist who builds a base. This is the contract of `<base>_layout.json`, the file
+the shared pipeline writes next to each base's `.blend`, and what the game must
+and must not assume about it. It also carries what the bases' reviews found out
+that the layouts do not say.
+
+Counting convention: this note states no volatile totals (cubes, anchors,
+checks). Where a count matters, run the command that produces it. Names are
+given in full.
+
+Where things are, under `projects/scrap-arena/`:
+
+| What | Path |
+| --- | --- |
+| The layouts | `art/r03/r03_layout.json`, `art/r07/r07_layout.json`, `art/m04/m04_layout.json` |
+| The models | `game/data/models/<base>/<type>.glb`, with a `.glb.import` beside each |
+| The editable scenes | `art/<base>/<base>.blend` |
+| The shared pipeline | `art/shared/` (`base_pipeline.py` builds and writes the layout, `verify_base.py` checks it) |
+| The design the layouts serve | `workspace/2026-12-25_scrap-arena/m2-machines-design.md`, `docs/scrap-arena/m2-occupancy-design.md` |
+
+## Spaces and placements
+
+- Everything is in Godot's axes: x right, y up, -z forward, in metres. The
+  grid cell is `cell_size` (0.5 m): cell `(x, y, z)` spans `[x, x + 1] * cell_size`
+  on each axis.
+- A layout has `name`, `cell_size`, `types` and `design`.
+- **A type's module space** is the space its model is drawn in, relative to its
+  origin: `origin` is the type's lowest cell on each axis, and every position a
+  type's entry gives (`p`, `center`, `points`, a pivot's `p`) is the design
+  position minus `origin * cell_size`. Cells (`cubes`, `cell`) are relative to
+  `origin` too. A type is modelled once, at its origin, facing -z.
+- **`design`** lists the placements: `{type, cell, facing}`, the type's origin
+  cell going to `cell`, turned to `facing` about the centre of its origin
+  cube, as `RobotModule.facing_basis` does. A type may be placed more than once:
+  each wheel type of R03 and R07 is placed for the left side, facing -z, and
+  turned round for the right side, facing +z. Whatever a type's entry gives
+  holds at every placement, read through its facing.
+- The design also holds one placement of `core`, the game's own core module
+  (`game/data/modules/core.tres`), on cells no type owns.
+- Each type's `model` is the `res://` path of its glb: one piece per cube,
+  centred on the cube and named `cell_x_y_z` after the cube's cell in module
+  space.
+
+## Types, cubes and ports
+
+- `cubes` are the cells the type owns, in module space. No cube belongs to two
+  types, at any placement.
+- **A port** is `{id, cell, p, n, u}`: an attachment point on a solid surface
+  of its own type. `cell` is a cube of the type, and the cell beyond `n` is not.
+  `n` is one of the six axes and points out of the type. `u` is a unit vector
+  perpendicular to `n`, the reference for the four quarter-turn orientations.
+  `p` lies within a cell of `cell`'s box and within 0.02 m of the solid
+  surface of its type under it along `-n`.
+- Centre-line ports (top, front, rear) keep `p` on x = 0, a quarter cell to the
+  side of their cell's face centre.
+
+## Anchors: where skin seats
+
+`anchors` list the points where the player's skin pieces rest. Each is
+`{id, kind, cell, faces, offset, p, n, u}`.
+
+- `kind` is `face` (one exterior face of a cube), `roof` (a face looking up),
+  `edge` (two faces), `corner` (three) or `hanger` (a hook a skirt hangs from,
+  declared by the base script). `faces` lists the face normals; `n` is their
+  sum, normalised; `u` is perpendicular to it.
+- **The seat of an anchor is `p + (sum of its faces) * offset`.** For an edge or
+  a corner `offset` is that of its outermost face, so the seat is the point on
+  the real surface, not a point on the grid.
+- **`offset` is signed:** positive when the real surface stands outside the grid
+  face, negative when it is inset. As built, the offsets run from about -0.38 m
+  (a deeply inset face of `r03_chassis`) to +0.12 m (a relief on `r07_cab`).
+  A seat can therefore lie well inside its cube.
+- **`p` differs by kind.** A generated anchor's `p` lies on the grid face (or
+  edge, or corner), so occupancy stays on the grid and the offset carries the
+  relief. A hanger's `p` lies on the surface itself and its `offset` is near 0.
+- An anchor exists only where every probe ray first meets a solid part of its
+  own type: a tube, lamp or port marker in the way leaves a face bare. The
+  centre ray is the seat and must meet a part of the anchor's own type, so a
+  piece never rests on another module, which may come off without it.
+- Anchors whose `p` or seat lies in a keep-clear volume, at any placement, are
+  left out. An edge or corner next to a face dropped this way keeps that face in
+  its `faces` list.
+
+## Keep-clear volumes
+
+`keep_clear` is a list of volumes nothing may be mounted in (the machines
+design's rule for the base's own locomotion); `verify` checks that no port or
+anchor lies in one. Each is `{id, shape, center, ...}`, in the owning type's
+module space, **at its rest pose**:
+
+- `box`: `size`, axis-aligned in module space;
+- `cylinder`: `axis`, `radius`, `half_length`.
+
+Read them at every placement of the type, through its facing.
+
+- **R03's front steering volumes sit on the wheel type itself.** They are a set
+  of cylinders that already cover the tyre at its steering angles and travel,
+  and the carrier's sweep about the steering axis. The game must not steer
+  them with the wheel: they are the sweep.
+- **R07's steering volumes sit on `r07_chassis`** (`steer_front_left` and
+  `steer_front_right`, about a vertical axis), and each wheel's own volume
+  covers its spin and travel. R07 steers only its front axle.
+- The volumes stand for the base's own locomotion only. A weapon on a port
+  reserves no space here: its arc is reduced when it is mounted.
+- **R07's wheel volumes are conservative.** Its tool boxes, mud flaps, core ring
+  and bed rails have surface inside the wheel types' cylinders, at a distance
+  from the tyre that `verify` measures instead (`wheel motion … no fixed part
+  crosses the moving tyre`). A game-side check that refuses any of the base's
+  own types inside a wheel's volume would refuse R07 as built. `verify` lists
+  the parts for each wheel. R03 keeps its wheels' volumes free of every part but
+  its linkage.
+
+## Occupancy
+
+`occupancy` is a list of `{id, points}`: convex shapes that hold the type's
+parts, each given as the corners of its convex hull, in module space.
+
+- A shape has solid volume (a flat shape is refused) and its `points` are the
+  hull's corners: the game builds the hull from them. Shape ids are unique
+  within a type.
+- Together the shapes hold every point of the type's parts, vertices and faces,
+  within 0.02 m (`verify`, `occupancy contains`).
+- Overlaps between the shapes of one base's types are not checked.
+- The slack metric cannot see enclosed cavities. M04's tub hull encloses the
+  core's cells.
+
+## Pivots
+
+A type that moves has `pivot`: `{p, axis, min_deg, max_deg}` and, when it hangs
+from another type, `parent`, that type's id. The parent turns the type along.
+
+- M04's leg chain is thigh, then shin, then foot, on each side: `m04_thigh_l`
+  and `m04_thigh_r` hang from `m04_torso`, `m04_shin_l` from `m04_thigh_l`,
+  `m04_foot_l` from `m04_shin_l`, and the same on the right. The ranges are in
+  the layout. The build script of M04 poses the legs at the ends of each range
+  and at 0 to check the joints' hardware.
+- No other base has a pivot.
+
+## The module types
+
+| Base | Types |
+| --- | --- |
+| R03, a light four-wheel wasteland raider, 4.76 × 2.60 m | `r03_chassis`, `r03_helm`, `r03_engine` (the body types), `r03_wheel_front`, `r03_wheel_rear` |
+| R07, a six-wheeled flatbed truck | `r07_chassis`, `r07_cab`, `r07_bed` (the body types), `r07_wheel` |
+| M04, a reverse-knee biped | `m04_torso` (the body type), `m04_thigh_l`, `m04_thigh_r`, `m04_shin_l`, `m04_shin_r`, `m04_foot_l`, `m04_foot_r` |
+
+R03's radii are 0.45 m at the front and 0.70 m at the rear. The tyres stand
+0.05 m off the floor as modelled, as R07's do; the game's wheel motion settles
+them.
+
+## What the build and `verify` guarantee
+
+From `projects/scrap-arena/game/`, with `blender` for Blender 5.3:
+
+```
+blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r03/r03_layout.json ../art/r03/r03.blend
+blender -b --factory-startup -P ../art/shared/tests/test_base_pipeline.py
+```
+
+`verify <base>: PASS` and `base pipeline: PASS` are the last lines; a script that
+raises exits 1. The first run is the check that a base's layout, models and
+`.blend` agree, and covers: one piece per cube; no shared cube; the core;
+dropped triangles; ports (the cell is a cube, the cell beyond `n` is not, `p`
+within a cell, the solid surface under `p`); anchors (offset, seat, seat on the
+type's own part, rays); keep-clear; occupancy (every sampled point of every
+face); pivots; contact (no floating part); and, for R03 and R07, the wheel
+motion over the game's steer and travel: the moving wheel stays in its
+volumes, linkage ends stay within 0.03 m of it, nothing fixed crosses the tyre.
+Each check has a fixture variant in the pipeline test that makes it fail.
+
+A change to `art/shared/wheel_linkage.py`, to a keep-clear volume or to an
+occupancy shape is judged by these two commands. Re-run the cut and the check
+on any `WING_*` change of R03: its front wing band dips a few millimetres under
+the front wheel cube's top.
+
+## Carries for the stage plans
+
+What the reviews found that the layouts do not say.
+
+- **Ports.** If the centre-line ports' quarter-cell offset is wrong, stage 1
+  shifts the guest by 0.25 m or moves the ports.
+- **Keep-clear and linkage.** The front ball joints of R03 and R07 sit up to
+  0.10 m inside the front carrier's keep-clear volume: a joint meets the carrier
+  it moves. The game-side keep-clear check needs a linkage exception for this
+  (stages 1 and 7).
+- **Skirts.** R07's front hangers, at |x| 1.24 and y 1.715, sit above the
+  steering sweep (whose top is 1.62) but inside its reach (|x| up to 1.581), so
+  skirts must hang outboard.
+- **Skin.**
+  - The anchor probe covers only a ±0.15 m cross on each face. R07 has parts in
+    the bands it does not probe: the headboard, in the deck's first-row roof
+    anchor cells; the grab handles, in the cab's side anchor cells; the tool-box
+    latches, in the chassis's anchor cells. A skin piece's footprint must be
+    checked against the whole face.
+  - R03's helm roof anchors seat on a 24° slope. Whether a piece really rests
+    there is unverified.
+  - R03's chassis face anchors are few, and the pair at z -0.25 sits on the
+    raised "03" digits.
+- **Steering.** The game steers the wheels ahead of the centre of mass. R07 steers
+  only its front axle. If the game's masses disagree, stage 3 sets the masses or
+  the axles.
+- **M04's hips.** The keep-clear box of `m04_torso` covers the thigh and the
+  shin, not the foot, and the hip ports sit 0.26 m above the box. A foot box
+  would be a layout-only change; until it is added, the game's check must not
+  assume the foot's sweep is reserved.
+- **What the owner accepted on R03.** A small window shows through above each
+  rear tyre (the core's back half has no side plates there, because the rear
+  wheel owns those cubes); the rear guards stay large, because the 0.70 m tyre
+  sets their size; there are no hub spikes.
+- **Nothing has been judged in the game.** The game does not read the bases yet.
+  The owner approved the look of all three from Blender renders; how the game
+  consumes the layouts, and the run times of the checks, are the stage plans'.

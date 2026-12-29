@@ -8,9 +8,25 @@ in the evidence is `r07/contact_r07.py` here.
 
 They were copied unchanged on 2026-12-28, when the plan was handed over,
 because the scratch folder is temporary. **They are not reviewed, not
-tested and not maintained.** They are kept so that the evidence can be re-run
-and so that the fix round in `docs/scrap-arena/m2-bases-handoff.md` can fold
-them into `art/shared/`. Once that is done, delete this folder.
+tested and not maintained.** They are kept so that the evidence can be re-run.
+
+**Folded, 2026-12-29** (issue #11, the fix round): the checks of the motion,
+the contact and the face occupancy now live in `art/shared/` and run inside
+`verify_base.py`, each with a fixture variant that fails it:
+
+- `r03r/linkage_motion_r03.py`, `r07/linkage_motion_r07.py` are
+  `art/shared/motion_checks.py` (`check_wheel_motion`);
+- `t4b/contact.py`, `r07/contact_r07.py`, `m04/contact_m04.py` are
+  `check_contact` there;
+- `r03f1/face_occupancy.py` is the sampled `occupancy contains` check of
+  `verify_base.py`;
+- from `check_r03.py`, `r07/check_r07.py` and `m04/check_m04.py`: the port
+  and hanger cells (`check_port_cells`). Not folded: the modules next to the
+  core, the measured size, the right legs' glbs against the left legs', and
+  parts outside their cubes.
+
+The scripts stay as the record the evidence cites, and for the checks not
+folded. Delete the folder when nothing cites it.
 
 | Script | Checks | Run from `projects/scrap-arena/game/` as |
 |---|---|---|
