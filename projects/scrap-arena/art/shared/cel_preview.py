@@ -453,7 +453,7 @@ def render_views(blend, out_dir, prefix, overlay=False, pose=None, views=VIEWS):
     attachments. pose, {type: Blender-space 4x4 matrix}, first moves each part
     of a type by its matrix, at every placement. Returns the paths of the
     PNGs."""
-    blend, out_dir = Path(blend), Path(out_dir)
+    blend, out_dir = Path(blend).resolve(), Path(out_dir).resolve()
     bpy.ops.wm.open_mainfile(filepath=str(blend))
     build = read_build()
     if overlay and build is None:

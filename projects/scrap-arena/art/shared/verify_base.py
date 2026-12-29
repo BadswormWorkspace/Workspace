@@ -453,6 +453,10 @@ def check_occupancy_present(types):
         elif bad:
             results.append((False, f"occupancy present: {type_id}: shapes of 4 to {OCCUPANCY_POINTS} points that "
                                    f"are not flat only: " + "; ".join(bad)))
+        elif len({shape.get("id") for shape in shapes}) < len(shapes):
+            twice = sorted(i for i in {shape.get("id") for shape in shapes}
+                           if [s.get("id") for s in shapes].count(i) > 1)
+            results.append((False, f"occupancy present: {type_id}: shapes {twice} share the same id"))
         else:
             listed = ", ".join(f"{shape['id']} {size} points" for shape, size in zip(shapes, sizes))
             results.append((True, f"occupancy present: {type_id}: {counted(len(shapes), 'shape')} ({listed})"))
@@ -573,6 +577,14 @@ def check_occupancy_contains(types):
     return results
 
 
+def check_design(types, design):
+    """Every placement names a type of the layout, or the core."""
+    unknown = sorted({entry["type"] for entry in design} - set(types) - {"core"})
+    if unknown:
+        return [(False, f"design: placements of {unknown}, which the layout has no type for")]
+    return [(True, f"design: all {len(design)} placements name a type of the layout or the core")]
+
+
 def check_triangles(types, design, glbs):
     total = sum(sum(sum(found) for found in glbs.get(p["type"], {}).values()) for p in design if p["type"] in types)
     return [(total <= TRIANGLE_BUDGET, f"triangles: the base is drawn with {total} triangles "
@@ -594,6 +606,7 @@ def run_checks(layout_path, blend_path):
         if path.exists():
             glbs[type_id] = read_glb(path)
     results += check_pieces(types, glbs)
+    results += check_design(types, design)
     results += check_cubes(types, design, build["core_cells"])
     results += check_core(design, build["core_cells"])
     results += check_dropped(types, design, build["core_cells"], glbs)

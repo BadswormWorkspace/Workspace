@@ -23,8 +23,9 @@ and placements, then calls finish(), which:
   4. exports each type's pieces, each centred on its cube and named
      cell_x_y_z after the cube's cell in module space, to <models_dir>/<type>.glb,
      then, once every export has succeeded, removes the other glbs in
-     <models_dir>: those of an earlier run, of a type that is gone or that now
-     has no pieces (a failed export leaves the folder as it was);
+     <models_dir>, and their .import files: those of an earlier run, of a type
+     that is gone or that now has no pieces (a failed export removes none of
+     them, but the types exported before it keep their rewritten glbs);
   5. writes the layout JSON, each type's occupancy shapes in it, and saves the
      editable scene to the .blend.
 
@@ -339,6 +340,7 @@ class Cutter:
 
     def __init__(self, slots):
         self.slots = list(slots)
+        self.unbuilt = 0  # faces cut() could not rebuild (a duplicate or a degenerate one)
         self.operand = bpy.data.objects.new("cut_operand", bpy.data.meshes.new("cut_operand"))
         self.box = bpy.data.objects.new("cut_box", bpy.data.meshes.new("cut_box"))
         self.scratch = bpy.data.collections.new("cutting")
@@ -368,6 +370,7 @@ class Cutter:
                 try:
                     new = operand.faces.new([verts[i] for i in face])
                 except ValueError:
+                    self.unbuilt += 1
                     continue
                 new.material_index = island.material
                 new.smooth = smooth
@@ -763,7 +766,7 @@ class BaseBuild:
         """Claims the cubes, generates the skin anchors, cuts and exports each
         type, writes the layout and saves the .blend (see the module's
         docstring). Returns {type: {"cubes", "pieces", "triangles",
-        "dropped_triangles"}}."""
+        "dropped_triangles", "unbuilt_faces"}}."""
         self._check_types(build_order, body_types)
         core = sorted({tuple(c) for c in core_cells})
         self._place_core(core)
@@ -807,7 +810,8 @@ class BaseBuild:
             offset = attachments.measure_offset(caster, hanger["p"], hanger["n"],
                                                 attachments.seat_types(hanger["module"], body))
             if offset is None:
-                print(f"{hanger['module']}: hanger {hanger['id']} rests on no solid surface of its own body type")
+                raise ValueError(f"{hanger['module']}: hanger {hanger['id']} rests on no solid surface of its own "
+                                 f"body type: its probe at {tuple(round(c, 3) for c in hanger['p'])} meets none")
             anchors[hanger["module"]].append({"kind": "hanger", "id": hanger["id"], "cell": hanger["cell"],
                                               "faces": [tuple(hanger["n"])], "offset": offset, "p": hanger["p"],
                                               "n": hanger["n"], "u": hanger["u"]})
@@ -818,7 +822,9 @@ class BaseBuild:
         report, entries, written = {}, {}, set()
         for type_id in build_order:
             origin = origins[type_id]
+            unbuilt = cutter.unbuilt
             pieces, dropped = cut_type(islands_of(type_id), cubes[type_id], occupied - owned[type_id], cutter)
+            unbuilt = cutter.unbuilt - unbuilt
             collection = bpy.data.collections.new(f"pieces_{type_id}")
             bpy.context.scene.collection.children.link(collection)
             objects = [piece_object(type_id, cell, origin, pieces[cell], collection, slots)
@@ -834,9 +840,9 @@ class BaseBuild:
                 bpy.data.meshes.remove(mesh)
             bpy.data.collections.remove(collection)
             report[type_id] = {"cubes": len(cubes[type_id]), "pieces": len(objects), "triangles": triangles,
-                               "dropped_triangles": dropped}
+                               "dropped_triangles": dropped, "unbuilt_faces": unbuilt}
             print(f"{type_id}: {len(objects)} pieces for {len(cubes[type_id])} cubes, {triangles} triangles, "
-                  f"{dropped} triangles dropped")
+                  f"{dropped} triangles dropped, {unbuilt} faces unbuilt")
             entries[type_id] = self._layout_entry(type_id, cubes[type_id], origin, anchors[type_id],
                                                   occupancy[type_id])
         cutter.remove()
@@ -844,6 +850,10 @@ class BaseBuild:
             if stale.name not in written:
                 stale.unlink()
                 print(f"removed {stale.name}, which this build did not write")
+        for orphan in sorted(self.models_dir.glob("*.glb.import")):
+            if orphan.name[:-len(".import")] not in written:
+                orphan.unlink()
+                print(f"removed {orphan.name}, whose glb this build did not write")
 
         # 5. The layout and the .blend.
         layout = {"name": self.name, "cell_size": CELL, "types": entries, "design": self.design}
@@ -903,6 +913,9 @@ class BaseBuild:
                     | set(body_types) | modules | set(self._occupancy_count))
         if declared - known:
             raise ValueError(f"types missing from the build order: {sorted(declared - known)}")
+        placed = {entry["type"] for entry in self.design} - {"core"}
+        if placed - known:
+            raise ValueError(f"types placed in the design but missing from the build order: {sorted(placed - known)}")
 
     def _layout_entry(self, type_id, cubes, origin, anchors, occupancy):
         shift = Vector(origin) * CELL
@@ -947,6 +960,10 @@ class BaseBuild:
             proxies = numbered(bpy.data.collections[f"{type_id}_proxy"].objects)
             sources = [(f"proxy_{obj.name.rsplit('.', 1)[1]}", obj) for obj in proxies]
         shapes = []
+        names = [shape_id for shape_id, _obj in sources]
+        twice = sorted({n for n in names if names.count(n) > 1})
+        if twice:
+            raise ValueError(f"{type_id}: occupancy shape id {twice} is used twice")
         for shape_id, obj in sources:
             corners = hull_points(godot(obj.matrix_world @ v.co) - shift for v in obj.data.vertices)
             if not 4 <= len(corners) <= OCCUPANCY_POINTS:

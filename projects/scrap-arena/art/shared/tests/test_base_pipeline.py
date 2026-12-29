@@ -83,8 +83,10 @@ VIEWS = ("front", "side", "top", "three_quarter", "overlay")
 # What finish leaves in the models folder: the types' glbs and the file that is
 # no glb; the planted glb of a type that no longer exists is removed.
 STALE_GLB = "gone.glb"
+STALE_IMPORT = "gone.glb.import"
+KEPT_IMPORT = "box.glb.import"
 OTHER_FILE = "notes.txt"
-MODELS_AFTER = ["box.glb", "lump.glb", OTHER_FILE, "peg.glb"]
+MODELS_AFTER = ["box.glb", KEPT_IMPORT, "lump.glb", OTHER_FILE, "peg.glb"]
 # The occupancy shapes, as (low, high) corners of boxes in design space: box's
 # proxies, lump's authored box and peg's two authored boxes.
 BOX_PROXIES = [((-0.05, -0.04, 0.0), (2.0, 1.05, 1.09)), ((2.0, 0.0, 0.18), (2.18, 0.5, 0.32))]
@@ -184,6 +186,8 @@ def check_failed_export(checks, scratch):
     models.mkdir(parents=True, exist_ok=True)
     (models / STALE_GLB).write_bytes(b"glTF of a type that is gone")
     (models / OTHER_FILE).write_text("not a glb\n", encoding="utf-8", newline="\n")
+    (models / STALE_IMPORT).write_text("[remap]\n", encoding="utf-8", newline="\n")
+    (models / KEPT_IMPORT).write_text("[remap]\n", encoding="utf-8", newline="\n")
     before = sorted(path.name for path in models.iterdir())
 
     def failing_export(path, objects):
@@ -205,7 +209,8 @@ def check_failed_export(checks, scratch):
 
 def check_stale_glbs(checks, scratch):
     names = sorted(path.name for path in (scratch / "models").iterdir())
-    checks.check("finish removes the glbs it did not write and keeps its own and the other files",
+    checks.check("finish removes the glbs it did not write and their .import files, and keeps its own glbs, "
+                 "their .import files and the other files",
                  names == MODELS_AFTER, f"{names}")
 
 
@@ -623,6 +628,71 @@ def check_motion(checks, scratch):
                  and any(line.startswith("FAIL contact: separate group") for line in lines), f"{failing(lines)}")
 
 
+def check_bad_inputs(checks, scratch):
+    """Inputs finish must refuse before it writes anything, and the cut's
+    count of faces it cannot rebuild."""
+    from base_pipeline import SLOTS, BaseBuild, Cutter, Island
+    from mathutils import Vector
+    from modelling import bm_box
+
+    def slab(name):
+        build = BaseBuild(name, scratch / f"{name}_models", f"res://data/models/{name}",
+                          scratch / f"{name}_layout.json", scratch / f"{name}.blend")
+        build.part("slab", "body", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)), "paint")
+        build.proxy("slab", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)))
+        build.place("slab", (0, 0, 0), FORWARD)
+        return build
+
+    def refuses(build, what):
+        try:
+            build.finish(["slab"], ["slab"], sorted(CORE_CELLS), {})
+        except ValueError as error:
+            return str(error) if what in str(error) else f"another error: {error}"
+        return None
+
+    build = slab("hanger_miss")
+    build.hanger("slab", "air", (0, 0, 0), (0.5, 3.0, 0.5), (0, 1, 0), (0, 0, -1))
+    message = refuses(build, "air")
+    checks.check("finish raises for a hanger whose probe meets no surface, naming it",
+                 message is not None and "hanger" in message and "no solid surface" in message, f"{message}")
+    build = slab("ghost")
+    build.place("ghost", (4, 0, 0), FORWARD)
+    message = refuses(build, "ghost")
+    checks.check("finish raises for a placement of a type that is not in the build order, naming it",
+                 message is not None and "ghost" in message and "placed" in message, f"{message}")
+    build = slab("twin_ids")
+    build.occupancy("slab", bm_box((0.0, 0.0, 0.0), (1.0, 0.5, 1.0)), name="shell")
+    build.occupancy("slab", bm_box((0.1, 0.0, 0.1), (0.9, 0.5, 0.9)), name="shell")
+    message = refuses(build, "shell")
+    checks.check("finish raises for two occupancy shapes of a type with the same id, naming it",
+                 message is not None and "twice" in message, f"{message}")
+
+    slots = [bpy.data.materials.new(f"slot_{i}") for i in range(len(SLOTS) + 1)]
+    cutter = Cutter(slots)
+    corners = [Vector(c) for c in ((0, 0, 0), (1, 0, 0), (1, 1, 0), (0, 1, 0))]
+    island = Island(corners, [[0, 1, 2, 3], [0, 1, 2, 3]], 0, [False, False])
+    cutter.cut([island], Vector((-1, -1, -1)), Vector((2, 2, 2)))
+    checks.check("the cutter counts a face it cannot rebuild", cutter.unbuilt == 1, f"{cutter.unbuilt}")
+    cutter.remove()
+
+
+def check_relative_render(checks, scratch):
+    """render_views given a relative folder writes inside it, under the
+    working folder, and returns absolute paths."""
+    import os
+    from cel_preview import render_views
+
+    before = os.getcwd()
+    os.chdir(scratch)
+    try:
+        paths = render_views(scratch / "fixture.blend", "relative_renders", "rel", views=("front",))
+    finally:
+        os.chdir(before)
+    made = scratch / "relative_renders" / "rel-front.png"
+    checks.check("render_views resolves a relative folder to the working folder and returns absolute paths",
+                 made.exists() and all(Path(p).is_absolute() for p in paths), f"{made.exists()} {paths}")
+
+
 def check_verify(checks, layout, scratch):
     blend = scratch / "fixture.blend"
     base = run_verify(layout, scratch / "verify_base.json", blend)
@@ -709,6 +779,22 @@ def check_verify(checks, layout, scratch):
     new = variant("hanger_cell_no_cube", hanger_cell_outside)
     checks.check("verify fails a hanger whose cell is no cube of its type",
                  any(line.startswith("FAIL hanger cells: box/skirt:") and "no cube of box" in line for line in new),
+                 f"{new}")
+
+    def place_ghost(changed):
+        changed["design"].append({"type": "ghost", "cell": [9, 0, 0], "facing": [0, 0, -1]})
+
+    new = variant("ghost_placement", place_ghost)
+    checks.check("verify fails a placement of a type the layout does not have, naming it",
+                 any(line.startswith("FAIL design:") and "ghost" in line for line in new), f"{new}")
+
+    def twin_ids(changed):
+        shapes = changed["types"]["box"]["occupancy"]
+        shapes[1]["id"] = shapes[0]["id"]
+
+    new = variant("occupancy_twin_ids", twin_ids)
+    checks.check("verify fails occupancy present for two shapes of a type with the same id",
+                 any(line.startswith("FAIL occupancy present: box:") and "same id" in line for line in new),
                  f"{new}")
 
     def flip_inset_offset(changed):
@@ -936,10 +1022,12 @@ def main():
     check_occupancy(checks, layout, scratch)
     check_hull_corners(checks)
     check_flat_occupancy(checks, scratch)
+    check_bad_inputs(checks, scratch)
     check_verify(checks, layout, scratch)
     check_exit_codes(checks, layout, scratch)
     check_motion(checks, scratch)
     check_renders(checks, scratch)
+    check_relative_render(checks, scratch)
     return checks.failed
 
 
