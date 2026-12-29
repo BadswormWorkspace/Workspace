@@ -3407,15 +3407,78 @@ suite's staging). The error and warning lines are the known ones:
 `ERROR: Unknown module type 'no_such_module'` (twice), the hangar's save
 that does not build (twice) and the Jolt pin joint bias warning (once).
 
-### Measurements: not yet run
+### Measurements
 
-M1, I1 and I2 change measured code, so the three rendered gate runs
-(`godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`) and
-three `godot --path . --resolution 1600x900 -- --bench-collapse --log-slow-frames`
-runs are owed on `c0e09d9`, and three `--bench-collapse --log-slow-frames`
-runs on `63fa92f` for M1's before. None has run: from 20:30 to 23:02 a game
-(`DuneSandbox-Win64-Shipping`) held the GPU, 50 to 78 % busy by
-`nvidia-smi` and 79 to 91 % of the 3D engine by Windows' GPU counters, with
-33 % of the CPU at the last sample; the NVIDIA overlay (five
-`NVIDIA Overlay` processes and `gameoverlayui64`) was running. The runs wait
-for the GPU to be free.
+M1, I1 and I2 change code the gate measures, so the rendered runs were made
+again on the fixed code. They were first blocked: from 20:30 to 23:02 on
+2026-12-29 a game (`DuneSandbox-Win64-Shipping`) held the GPU at 50 to 78 %.
+They ran on 2026-12-30 from 00:07 to 00:11, once the game was closed, one
+after another. Every run was waited on until no other Godot or Blender
+process ran, and the GPU's load was sampled beside each. None was re-rolled.
+
+**The machine.** No game was running. The heaviest processes by CPU time were
+GameManagerService3, Microsoft Defender, Git Bash (other sessions),
+Edge WebView, Discord and node. The NVIDIA overlay (five `NVIDIA` processes)
+was running. The GPU was at 2 to 13 % at the start of each run. None of the
+logs has an `ERROR`, `WARNING`, `SCRIPT ERROR`, Jolt limit or
+`Too many instances using shader instance variables` line.
+
+**M1, the crush hits batched.** Three `--bench-collapse --log-slow-frames` runs
+each, at 1600x900. *Before* is `63fa92f`'s code, in a separate checkout
+imported for the purpose and then removed. *After* is this head's code.
+
+| Run | Frames | Mean | p50 | p95 | Max | Frames over 25 ms |
+|---|---|---|---|---|---|---|
+| before 1 | 970 | 4.222 | 3.879 | 7.200 | 35.668 | 1: the break, 35.7 at 0.03 s |
+| before 2 | 749 | 5.474 | 4.283 | 10.094 | 123.105 | 7: 42.3 at 0.04 s, 40.6 at 0.08 s, 33.2 at 1.87 s, 62.7 at 2.22 s, 123.1 at 2.38 s, 120.7 at 2.52 s, 97.5 at 4.08 s |
+| before 3 | 863 | 4.743 | 4.342 | 7.858 | 29.780 | 1: the break, 29.8 at 0.03 s |
+| after 1 | 1096 | 3.736 | 3.349 | 7.481 | 30.780 | 1: the break, 30.8 at 0.03 s |
+| after 2 | 1805 | 2.271 | 2.014 | 4.502 | 23.805 | none |
+| after 3 | 1631 | 2.507 | 2.223 | 4.873 | 23.534 | none |
+
+- In every run the workshop settles 4.08 or 4.09 s after the break, with at
+  most 30 parts falling at once, the same as before the fix.
+- Before run 2's frames during the fall had physics steps 2 to 6 and render
+  times of 1.3 to 2.5 ms. There were no pipeline compilations after 0.08 s.
+  The counters therefore point at the physics frame, not at rendering. Those
+  frames are the "about 32 ms frames during the fall" carried from Task 1,
+  here larger.
+- None of the after runs has a frame over 25 ms after the break frame. The
+  after runs' p95 is lower in two of three runs.
+- Plainly: the crush batch is consistent with removing the slow frames
+  during the fall, but three runs a side do not separate it from run-to-run
+  noise. The before checkout was freshly imported, and its first run of the
+  three was not the slow one.
+
+**The gate on the fixed code.** Three rendered runs of
+`godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`:
+
+| Run | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 |
+|---|---|---|---|---|---|
+| 1 | 16.15 | 11.121 | 11.145 | 10.106 | 9.112 |
+| 2 | 14.85 | 9.561 | 8.620 | 8.535 | 7.016 |
+| 3 | 14.94 | 9.669 | 8.922 | 9.628 | 8.342 |
+
+- **The gate holds.** Every phase's p95 is under 16.7 ms; the highest is
+  11.145 ms, collapse, run 1. Every load is under 20 s; the longest is
+  16.15 s, run 1. No line reports an error.
+- **Against Task 6's gate runs before the fixes** (drive 9.472 to 9.850,
+  collapse 8.493 to 8.570, dig 7.768 to 12.165, burst 6.856 to 9.714, load
+  14.82 to 17.00 s):
+  - Runs 2 and 3 are within or near those ranges.
+  - Run 1, the first after the import, is higher in drive and collapse.
+  - With one run of each kind, this is not separated from noise.
+- **The cut** is 13.5 to 16.5 ms (240 cubes of 8 pieces, in one batch). The
+  collapse's slowest frame is frame 1 in every run: 37.8, 29.9 and 32.6 ms.
+  That is the cut's own frame, as in Task 6.
+- **The support pass** in dig has a mean of 147 to 172 µs and a maximum of
+  400 µs. In burst it has a mean of 189 to 244 µs and a maximum of 319 µs.
+  This is the same order as Task 6. The I2 wake walk shows no cost there.
+- **Other slowest frames per phase:**
+  - drive: 19.2, 25.8 and 18.3 ms, in frames 7, 2 and 15, at the start of
+    the drive;
+  - dig: 18.9, 13.2 and 13.6 ms;
+  - burst: 31.7 ms in run 1's frame 1099, and 17.2 and 22.5 ms in frame 1
+    of runs 2 and 3.
+  
+  These were not logged runs, so there are no counters for them.
