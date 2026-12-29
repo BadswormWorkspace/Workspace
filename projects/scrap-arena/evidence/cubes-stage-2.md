@@ -1083,9 +1083,12 @@ whose scripts are the ones committed.
   now has `take_hit`, is never crushed. A standing piece's crush already
   went through `BuildingPiece.take_hit` at each contact point, so it digs at
   the contact (B6).
-- **The ram is unchanged.** `PlayerRobot._ram` already deals its blow
-  through `take_hit` at the contact point; no change was needed. A light
-  prop is knocked over whole and now falls with every cube.
+- **The ram reaches a settled part.** `PlayerRobot._ram` already dealt its
+  blow to a standing piece through `take_hit` at the contact point. As first
+  committed this task left the ram as it was, and a settled part, which
+  `_can_ram` accepts (it is frozen), blocked the vehicle and took no damage;
+  fix round 1 (below) adds the `FallingPiece` branch. A light prop is
+  knocked over whole and now falls with every cube.
 - **A piece on its way out takes no hit.** `BuildingPiece.take_hit` and
   `damage_cell` do nothing once the piece is queued for deletion: a piece
   that fell hands its cubes to its body, and a crush dealt in the same frame
@@ -1136,7 +1139,9 @@ cubes falling: PASS
 ```
 
 The last line shows a limit of the suites' pattern: a check that stops on a
-script error neither passes nor fails, so the file's verdict reads `PASS`.
+script error neither passes nor fails, so the file's verdict reads `PASS`
+(as first committed; since fix round 1, below, the file fails unless every
+check line ran).
 The RED is the script errors; the GREEN run below has none (`grep -c
 "SCRIPT ERROR"` on its log gives 0). The ram on the concrete wall passed
 before the code: the ram already dug at the contact.
@@ -1313,3 +1318,95 @@ gun sags the bay rather than bringing it to the ground. That is the cube
 rule as specified (a falling part is held by the physics, D8), not a change
 of this task; whether a cut column should drop further or topple is the
 owner's call at the play test.
+
+Plainly: the scenario stops firing once `Bay0Floor` falls, so the back
+pillars are never cut. The result is a sag of bay 0, its floor 0.23 m lower
+at its middle and tilted 3.3 degrees, not the workshop brought down. The
+captures are for the owner's play test; the scenario was left as it is.
+
+### Fix round 1
+
+The task review found two important issues, both fixed, and asked for the
+known behaviours below to be recorded here.
+
+**A ram on a settled part took no damage.** `PlayerRobot._can_ram` accepts
+a frozen `RigidBody3D`, so a settled `FallingPiece` blocked the vehicle,
+which took its own share of the blow and emitted `rammed`, but `_ram` dealt
+the blow only to a `RobotBody` or a `BuildingPiece`. `_ram` now has a
+`FallingPiece` branch, `take_hit(blow, at, -normal * closing)`, the same
+call as the others. `_check_a_ram_digs_at_the_contact` gained a third case:
+a `concrete_wall` copy knocked over where it stands (`Building.knock_over(piece,
+Vector3.ZERO)`) settles upright, whole, and the vehicle rams it as it rams
+the standing wall (the staging moved into `_ram_from_south`); its cubes must
+lose health within `HoleRule.REACH` of the contact and nowhere else, and it
+must stay settled. Without the branch (`player_robot.gd` as committed in
+`dbff75b`), the file fails on that line, exit code 1:
+
+```text
+FAIL  a concrete wall knocked over where it stands settles whole (yes, 72 cubes, health share 1) and, rammed the same way as a settled part (yes), loses health on 0 cubes, all within 1.5 m of the contact at (1.5, 0.55, -9.774959) (farther: []), and stays settled (yes)
+cubes falling: FAIL (1 failed)
+```
+
+With it:
+
+```text
+PASS  a concrete wall knocked over where it stands settles whole (yes, 72 cubes, health share 1) and, rammed the same way as a settled part (yes), loses health on 2 cubes, all within 1.5 m of the contact at (1.5, 0.55, -9.774959) (farther: []), and stays settled (yes)
+```
+
+**A check stopped by a script error counted as passing.** Each check calls
+`_expect` once at its end, and the suite loop reads only exit codes, so a
+check that stopped on a script error left the file at `PASS`, exit code 0.
+`_expect` now counts the lines it prints, and at the end the file fails
+unless the count is `EXPECTED_CHECKS` (9: one per check, three for the
+ram's). Shown with a throwaway change, reverted after: with
+`body.cubes = piece.cubes` taken out of `FallingPiece.replace`, the file
+exits with code 1 and ends (script errors' backtraces left out, long lines
+cut):
+
+```text
+SCRIPT ERROR: Invalid call. Nonexistent function 'standing_cells' in base 'Nil'.
+   at: _check_a_fallen_part_splits_again (res://tests/test_cubes_falling.gd:171)
+SCRIPT ERROR: Invalid call. Nonexistent function 'standing_cells' in base 'Nil'.
+   at: _check_a_ram_digs_at_the_contact (res://tests/test_cubes_falling.gd:301)
+SCRIPT ERROR: Out of bounds get index '0' (on base: 'Array')
+   at: _check_the_last_cube_of_a_falling_part (res://tests/test_cubes_falling.gd:367)
+SCRIPT ERROR: Invalid access to property or key 'type' on a base object of type 'Nil'.
+   at: _centre_of (res://tests/test_cubes_falling.gd:526)
+FAIL  6 check lines ran of 9: a check stopped before its line, as on a script error
+cubes falling: FAIL (6 failed)
+```
+
+Five check lines fail on their own conditions; the three checks stopped by
+script errors print no line, and the count is what fails for them.
+
+**Known behaviours**, as built, not changed by this task:
+
+- A settled part dug without splitting stays frozen, and so does whatever
+  rests on it: only a split wakes a settled part (D10).
+- A part split off a falling body does not take on the body's collision
+  exceptions. A light pole knocked over by the vehicle keeps its exception
+  with the vehicle while it falls, but shot mid-fall, the part it splits
+  into can hit the vehicle that knocked it.
+- A batch takes a building's falling bodies after its standing pieces, in
+  the order of their paths, that is, their names. The order is
+  lexicographic, so `Part10` comes before `Part2`; it is stable from run to
+  run.
+
+The rams' tests on the fix (each exit code 0, its `PASS` line, no
+`SCRIPT ERROR`): `test_cubes_falling.gd`, `test_cubes_split.gd`,
+`test_debug_hangar_editor.gd`, `test_debug_hangar_loop.gd`,
+`test_debug_hangar_stats.gd`, `test_m2_stage2.gd`, `test_m2_stage3.gd` and
+`test_m2_stage6.gd` (the test files that name `_ram` or `rammed`).
+
+The whole suite on the fix, `player_robot.gd` being shared:
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 659 s
+```
+
+No `FAIL <file>` line; every log ends in its `PASS` line, `test_stage6`'s
+too; `check_physics_engine` printed `physics_engine setting: Jolt Physics`;
+no log has a `SCRIPT ERROR` line; `test_cubes_falling.gd` printed its 9
+`PASS` lines. The error and warning lines are the known ones, as in "Every
+suite".

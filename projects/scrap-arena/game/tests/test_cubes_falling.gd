@@ -7,12 +7,14 @@ extends SceneTree
 ## apart splits again (D4, D5), a settled one waking to fall anew (D10); one
 ## that loses its last cube is freed (Building.part_broken). Its crush digs
 ## the standing pieces and robots it strikes at the contact, and never its
-## own cubes (D9); a ram digs a standing piece at the contact, and a light
-## prop is still knocked over whole. Each check builds its pieces in a bare
+## own cubes (D9); a ram digs a standing piece or a settled part at the
+## contact, and a light prop is still knocked over whole. Each check builds its pieces in a bare
 ## world of its own: a 100 x 1 x 100 m floor on Layers.WORLD, its top at
 ## y = 0. Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_cubes_falling.gd
-## Prints one line per check and exits with code 0 only when all pass.
+## Prints one line per check and exits with code 0 only when all pass and
+## every check line ran: a check stopped by a script error before its line
+## fails the file.
 
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const BRICK_WALL := preload("res://data/structures/brick_wall.tres")
@@ -52,9 +54,14 @@ const RAM_SPEED := 12.0
 const RAM_GAP := 0.05
 const RAM_Z := -10.0
 const RAM_SECONDS := 2.0
+## How many check lines the file prints when every check runs to its end:
+## one for each check, but the ram's three (a wall, a light pole and a
+## settled part).
+const EXPECTED_CHECKS := 9
 const TOLERANCE := 1e-4
 
 var _failures := 0
+var _checks_run := 0
 
 
 func _initialize() -> void:
@@ -70,6 +77,9 @@ func _run() -> void:
 	await _check_the_last_cube_of_a_falling_part()
 	await _check_a_falling_part_carries_its_look()
 
+	if _checks_run != EXPECTED_CHECKS:
+		print("FAIL  %d check lines ran of %d: a check stopped before its line, as on a script error" % [_checks_run, EXPECTED_CHECKS])
+		_failures += 1
 	print("cubes falling: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
 
@@ -249,7 +259,9 @@ func _check_a_crush_digs_at_the_contact() -> void:
 # The vehicle (data/robots/vehicle.tres) rams a concrete_wall at 12 m/s:
 # the wall loses cubes at the contact and nowhere else; a light pole rammed
 # the same way is knocked over whole with every cube (staged as
-# test_m2_stage6.gd stages its ram checks).
+# test_m2_stage6.gd stages its ram checks). A settled part, a concrete wall
+# knocked over where it stands, rammed the same way loses health on its
+# cubes at the contact and nowhere else.
 func _check_a_ram_digs_at_the_contact() -> void:
 	InputActions.ensure()
 	for type: PieceType in [CONCRETE_WALL, LIGHT_POLE]:
@@ -258,30 +270,8 @@ func _check_a_ram_digs_at_the_contact() -> void:
 		var building := _building(world)
 		var piece := building.add_piece(type, "Rammed", Vector3(0.0, type.size.y / 2.0, RAM_Z), type.size)
 		var origin := piece.piece_id
-		var vehicle := PlayerRobot.new()
-		vehicle.name = "Vehicle"
-		vehicle.design = load(VEHICLE_DESIGN)
-		vehicle.controls = RobotControls.new()
-		world.add_child(vehicle)
-		var rams := []
-		vehicle.rammed.connect(func(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3, blow: float) -> void:
-			rams.append([collider, at, velocity.dot(-normal), blow]))
 		var fell := _record_falls(building)
-		await _physics_frames(5)
-		# Facing north (-z), its front the gap short of the piece's south face.
-		var face := RAM_Z + type.size.z / 2.0
-		vehicle.global_position = Vector3(0.0, 0.05, face + RAM_GAP - vehicle.get_bounds().position.z)
-		vehicle.rotation.y = 0.0
-		vehicle.velocity = Vector3.ZERO
-		vehicle.car.forward_speed = RAM_SPEED
-		vehicle.car.lateral_speed = 0.0
-		vehicle.reset_physics_interpolation()
-		var waited := 0
-		while rams.is_empty() and waited < int(RAM_SECONDS * Engine.physics_ticks_per_second):
-			await physics_frame
-			waited += 1
-		await _physics_frames(10)
-		var ram: Array = rams[0] if not rams.is_empty() else [null, Vector3.ZERO, 0.0, 0.0]
+		var ram: Array = await _ram_from_south(world, RAM_Z + type.size.z / 2.0)
 		if type == CONCRETE_WALL:
 			var damaged := type.cube_cells().filter(func(cell: Vector3i) -> bool:
 				return piece.cubes.health(cell) < type.cube_max_health(cell))
@@ -300,6 +290,60 @@ func _check_a_ram_digs_at_the_contact() -> void:
 					% ["yes" if body else "no", body.cubes.standing_count() if whole or (body and body.cubes) else 0, type.cube_cells().size(),
 						body.cubes.health_share() if body and body.cubes else 0.0, body.origin_id if body else -1])
 		world.free()
+	await _physics_frames(1)
+	var world := _world()
+	var building := _building(world)
+	var piece := building.add_piece(CONCRETE_WALL, "Rammed", Vector3(0.0, CONCRETE_WALL.size.y / 2.0, RAM_Z), CONCRETE_WALL.size)
+	var fell := _record_falls(building)
+	building.knock_over(piece, Vector3.ZERO)
+	var body := _body_named(fell, "Rammed")
+	var settled := await _wait_settled([body])
+	var cells: Array[Vector3i] = body.cubes.standing_cells() if settled else ([] as Array[Vector3i])
+	var whole := settled and cells.size() == CONCRETE_WALL.cube_cells().size() and is_equal_approx(body.cubes.health_share(), 1.0)
+	# Its south face where it settled: the farthest south of its cubes' faces.
+	var face := -INF
+	for cell in cells:
+		face = maxf(face, body.to_global(PieceType.cell_center(cell, CONCRETE_WALL.size)).z + PieceType.CELL / 2.0)
+	var ram: Array = await _ram_from_south(world, face)
+	var still := is_instance_valid(body) and body.is_settled and body.freeze
+	var damaged := cells.filter(func(cell: Vector3i) -> bool:
+		return is_instance_valid(body) and body.cubes.health(cell) < CONCRETE_WALL.cube_max_health(cell))
+	var far := damaged.filter(func(cell: Vector3i) -> bool:
+		return body.to_global(PieceType.cell_center(cell, CONCRETE_WALL.size)).distance_to(ram[1]) > HoleRule.REACH)
+	_expect(whole and ram[0] == body and not damaged.is_empty() and far.is_empty() and still,
+		"a concrete wall knocked over where it stands settles whole (%s, %d cubes, health share 1) and, rammed the same way as a settled part (%s), loses health on %d cubes, all within %.1f m of the contact at %s (farther: %s), and stays settled (%s)"
+			% ["yes" if whole else "no", cells.size(), "yes" if ram[0] == body else "no", damaged.size(), HoleRule.REACH, ram[1], far,
+				"yes" if still else "no"])
+	world.free()
+
+
+## Puts the vehicle, driven by RobotControls with no key held, facing north
+## (-z) with its front RAM_GAP short of the face at z, its car at RAM_SPEED,
+## and waits for its first ram, RAM_SECONDS at most, and 10 physics frames
+## more: that ram's [collider, point, closing speed, blow], or [null, origin,
+## 0, 0] with none.
+func _ram_from_south(world: Node3D, face: float) -> Array:
+	var vehicle := PlayerRobot.new()
+	vehicle.name = "Vehicle"
+	vehicle.design = load(VEHICLE_DESIGN)
+	vehicle.controls = RobotControls.new()
+	world.add_child(vehicle)
+	var rams := []
+	vehicle.rammed.connect(func(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3, blow: float) -> void:
+		rams.append([collider, at, velocity.dot(-normal), blow]))
+	await _physics_frames(5)
+	vehicle.global_position = Vector3(0.0, 0.05, face + RAM_GAP - vehicle.get_bounds().position.z)
+	vehicle.rotation.y = 0.0
+	vehicle.velocity = Vector3.ZERO
+	vehicle.car.forward_speed = RAM_SPEED
+	vehicle.car.lateral_speed = 0.0
+	vehicle.reset_physics_interpolation()
+	var waited := 0
+	while rams.is_empty() and waited < int(RAM_SECONDS * Engine.physics_ticks_per_second):
+		await physics_frame
+		waited += 1
+	await _physics_frames(10)
+	return rams[0] if not rams.is_empty() else [null, Vector3.ZERO, 0.0, 0.0]
 
 
 # A falling part that loses its last cube emits part_broken once and is
@@ -524,6 +568,7 @@ func _building(world: Node3D) -> Building:
 
 
 func _expect(condition: bool, description: String) -> void:
+	_checks_run += 1
 	print("%s  %s" % ["PASS" if condition else "FAIL", description])
 	if not condition:
 		_failures += 1

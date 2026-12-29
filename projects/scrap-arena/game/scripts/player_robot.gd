@@ -227,6 +227,10 @@ func _ram(wanted: Vector3, delta: float) -> void:
 				(collider as RobotBody).take_hit(blow, at, -normal * closing)
 			elif piece:
 				piece.take_hit(blow, at, -normal * closing)
+			elif collider is FallingPiece:
+				# A settled part (only a frozen one can be rammed) takes the
+				# blow at the contact, on its cubes, as a standing piece does.
+				(collider as FallingPiece).take_hit(blow, at, -normal * closing)
 		rammed.emit(collider, at, normal, relative, blow)
 		var inward := global_basis.inverse() * normal
 		var struck := _module_struck(to_local(at), inward)

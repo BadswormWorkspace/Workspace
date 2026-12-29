@@ -1058,7 +1058,8 @@ in the same batch and D14a budget; at the batch's end its building frees it
 with no cube left (`part_broken`) or splits it (D4, D5): each new part at its
 transform, moving as its cubes' centre did, weighing its share (D6), reported
 in `pieces_fell`, and a settled one wakes (D10). The crush reaches
-`BuildingPiece`s and `RobotBody`s only (D9); the ram needed no change.
+`BuildingPiece`s and `RobotBody`s only (D9); the ram reaches a settled
+part's cubes at the contact too (`PlayerRobot._ram`, fix round 1).
 `test_cubes_falling.gd` passes its seven checks; the whole suite passes with
 no M2 check rewritten. Benches, rendered, one run each and three of the
 collapse: fight p95 4.860, driven fight 5.377 (Task 1 4.571 and 5.055; plan
