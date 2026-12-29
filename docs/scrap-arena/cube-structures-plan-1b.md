@@ -1205,23 +1205,23 @@ is the gate of this plan.
     asked of the ground, not recomputed; the test's `_box_of` uses the
     bench's.
 
-- [ ] **Step 1: Extend the test.** `test_scale_bench.gd`, with
+- [x] **Step 1: Extend the test.** `test_scale_bench.gd`, with
   `city_size = 120.0`: after `collapse`, the tower has parts whose
   `origin_id` is that of a ground-storey piece; after `dig`, some piece has split or
   lost cubes through `damage_cell`; after `burst`, a piece has lost 20 cubes
   in one batch; a `city_size` under `STREET + LOT` is refused.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it
   (`scale bench: PASS`) and the whole suite.
-- [ ] **Step 3: Run the bench three times**, rendered, one after the other:
+- [x] **Step 3: Run the bench three times**, rendered, one after the other:
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
   Before them, record what else runs on the machine, overlays included (the
   NVIDIA overlay was left out of plan 1a's record).
-- [ ] **Step 4: Run it five more times** with `-- --log-slow-frames`, for the
+- [x] **Step 4: Run it five more times** with `-- --log-slow-frames`, for the
   stalls and the single slow frames, and `--bench-collapse` three times with
   the same option, for its slow frame just after the pillars break.
-- [ ] **Step 5: Captures**, a fourth separate run with `-- --capture-dir=<captures>`:
+- [x] **Step 5: Captures**, a fourth separate run with `-- --capture-dir=<captures>`:
   `cubes-stage-2-scale-<phase>.png` for each phase.
-- [ ] **Step 6: The gate.**
+- [x] **Step 6: The gate.**
   - It holds when, in each of the three runs, every phase's p95 is under
     16.7 ms, the load is under 20 s, and no line reports an error (no Jolt
     limit, no `Too many instances using shader instance variables`).
@@ -1231,7 +1231,7 @@ is the gate of this plan.
     phase, and the next techniques in the design's order: distant stand-ins,
     then lower density, then a smaller fully built area. This goes to the
     owner before the play test, as the design asks.
-- [ ] **Step 7: Evidence and commit.** Section "Scale bench on the rules":
+- [x] **Step 7: Evidence and commit.** Section "Scale bench on the rules":
   the runs in full, the table against plan 1a's runs (p95 drive 10.143 to
   10.304 ms, collapse 10.434 to 10.942 ms, dig 7.813 to 8.125 ms; load 6.72
   to 6.97 s), the burst against the 38 ms of 20 single hides, the memory
@@ -1241,7 +1241,20 @@ is the gate of this plan.
   counters show. Result line;
   commit "Measure the Scrap Arena city with the cube rules running (cube structures 1b, task 6)".
 
-**Result:**
+**Result:** The gate holds. Three rendered runs at 1600x900: every phase's
+p95 under 16.7 ms, the highest 13.914 ms (dig); loads 15.69 to 17.02 s; no
+error, Jolt limit or shader-instance line, `project.godot` unchanged. The
+collapse cuts the ground storey's middle layer (48 cubes of 8 pieces in one
+batch, 15.5 to 25.8 ms); bursts of 20 cubes take 2.7 to 2.8 ms on average,
+6.7 ms at most, against 38 ms for 20 single hides. The load is the thinnest
+margin: the build grew from about 5 s to 13.5 to 14.8 s, about 6.2 s of it
+the contacts read at build, and one logged run outside the three loaded in
+21.98 s. `--bench-collapse` has no frame over 25 ms (break 20.5 to 24.2 ms,
+no stall, no mid-fall frame over 8.3 ms). Fixed on the way: a piece added
+later in a frame met earlier pieces at the origin in its ground query (the
+1 km tower had no ground storey), and each cube's arrays are read from the
+GPU once (356 ms to 8 ms). Evidence: `cubes-stage-2.md`, "Scale bench on the
+rules".
 
 ---
 

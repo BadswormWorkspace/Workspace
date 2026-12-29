@@ -3,11 +3,12 @@ extends Node3D
 
 ## The scale bench: a square city of the proving city's size, its ground a
 ## GroundGrid of 0.5 m cubes and its buildings drawn from their cubes, and the
-## three things part 1 of the destructible world must afford in it, measured
-## frame by frame: a drive along its streets, the collapse of a tower and a
-## dig. Run as its scene (res://scenes/scale_bench.tscn), it builds the city,
-## runs the phases and prints a report; a check builds a smaller city by
-## lowering city_size and runs the phases itself.
+## things part 1 of the destructible world must afford in it, measured frame
+## by frame on the cube rules: a drive along its streets, the collapse of a
+## tower cut through its ground storey, a dig and bursts of many cubes from
+## one piece. Run as its scene (res://scenes/scale_bench.tscn), it builds the
+## city, runs the phases and prints a report (ScaleBenchReport); a check
+## builds a smaller city by lowering city_size and runs the phases itself.
 ##
 ## The city is centred on the origin, north at -Z. Streets STREET wide run
 ## along x and z on a grid of LOT + STREET, the first one along the ground's
@@ -33,7 +34,21 @@ const DIG_PER_SECOND := 60
 ## How many frames the scene runs each phase for.
 const PHASE_FRAMES := 1200
 ## The phases the scene runs, in order.
-const PHASES: Array[StringName] = [&"drive", &"collapse", &"dig"]
+const PHASES: Array[StringName] = [&"drive", &"collapse", &"dig", &"burst"]
+## How often the burst phase takes cubes from a piece, in seconds of the
+## phase, from its first frame.
+const BURST_INTERVAL := 0.5
+## How many cubes a burst takes from one piece, in one batch: the hide burst
+## of plan 1a's evidence, 20 cubes of a container.
+const BURST_CUBES := 20
+## How far from the burst's camera the piece a burst takes cubes from
+## stands, in metres.
+const BURST_RADIUS := 40.0
+## The frames that -- --log-slow-frames logs are those over this, in
+## milliseconds (SlowFrameLog).
+const SLOW_FRAME_MS := SlowFrameLog.SLOW_FRAME_MS
+## The name each phase's capture is saved under, followed by the phase.
+const CAPTURE_PREFIX := "cubes-stage-2-scale-"
 
 ## The height of the camera above the ground at street level, in metres.
 const EYE_HEIGHT := 2.0
@@ -49,9 +64,12 @@ const DIG_TRIES := 16
 ## The side of the city built, in metres; a check may lower it.
 var city_size := CITY_SIZE
 ## The folder run_phase saves a capture of each phase's middle frame to, as
-## cubes-stage-1-scale-<phase>.png; empty, the default, for none. Run as its
-## scene, the bench takes it from a user argument, -- --capture-dir=<folder>.
+## CAPTURE_PREFIX<phase>.png; empty, the default, for none. Run as its scene,
+## the bench takes it from a user argument, -- --capture-dir=<folder>.
 var capture_dir := ""
+## Whether run_phase logs its frames over SLOW_FRAME_MS (SlowFrameLog). Run as
+## its scene, the bench takes it from a user argument, -- --log-slow-frames.
+var log_slow_frames := false
 ## The city's ground, set by build().
 var ground: GroundGrid
 ## Every building of the city, the tower among them, set by build().
@@ -65,6 +83,9 @@ var camera: Camera3D
 var _lots_per_side := 0
 ## The cells of each type's cubes, by type, as PieceType.cube_cells gives them.
 var _cells_by_type := {}
+## The buildings that have let pieces fall, as a set: those whose falling
+## pieces a frame counts.
+var _fallen_in := {}
 
 
 ## Builds the city: its ground, a building on each lot and the tower, and the
@@ -99,6 +120,7 @@ func build() -> void:
 				building.name = "Lot_%d_%d" % [x, z]
 				building.build_from(_centred(layouts[rng.randi_range(0, layouts.size() - 1)], centre))
 			buildings.append(building)
+			building.pieces_fell.connect(func(_bodies: Array[FallingPiece]) -> void: _fallen_in[building] = true)
 
 
 ## The placements of the tower: the workshop's east bay (DistrictBuildings,
@@ -131,32 +153,64 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 
 ## Runs a phase for a number of frames and returns what it measured:
 ## frame_ms, each frame's time in milliseconds; draw_calls, the draw calls of
-## each frame; piece_rebuild_us and chunk_rebuild_us, the time of each piece
-## rebuild (PieceView.hide_cell and rebuild_colliders) and each chunk rebuild
-## (GroundGrid.remove_cell) the phase made, in microseconds; and for the dig,
-## dig_expected, the cubes DIG_PER_SECOND owes over the frames' time, and
-## dig_piece_cubes and dig_ground_cells, the cubes of pieces and the cells of
-## the ground it removed. The phases:
+## each frame; slowest_frame, the index of its slowest frame; falling_peak,
+## the most pieces and parts falling at once at the end of a frame, over
+## every building (Building.get_falling); piece_rebuild_us and
+## chunk_rebuild_us, the time of each piece rebuild (the dig's damage_cell on
+## a piece, with what follows it on the rules: its redraw and colliders, its
+## split and the support pass) and each chunk rebuild (GroundGrid.remove_cell)
+## the phase made, in microseconds; slow_frames, with log_slow_frames, the
+## lines of its frames over SLOW_FRAME_MS (SlowFrameLog). And by phase: for
+## the collapse, cut_us, cut_cubes and cut_pieces, the time of its cut and the
+## cubes and pieces it took; for the dig, dig_expected, the cubes
+## DIG_PER_SECOND owes over the frames' time, and dig_piece_cubes and
+## dig_ground_cells, the cubes of pieces and the cells of the ground it
+## removed; for the burst, burst_us, the time of each burst's batch with what
+## follows it, and bursts, a record of each (see _burst); for the dig and the
+## burst, support_pass_us, the time of each support pass they ran
+## (Building.support_pass_us). The phases:
 ##   - &"drive": the camera EYE_HEIGHT above the streets, moving round a loop
 ##     of them at DRIVE_SPEED, looking ahead along it;
 ##   - &"collapse": the camera COLLAPSE_DISTANCE south of the tower, level
 ##     with its middle; at the first frame every piece of its ground storey
-##     breaks;
+##     loses the middle layer of its cubes (middle_layer), all in one
+##     Building.batch, so each splits there and what is above falls as parts;
 ##   - &"dig": the camera EYE_HEIGHT above the street crossing nearest the
 ##     origin, looking north; DIG_PER_SECOND cubes go a second within
 ##     DIG_RADIUS of it, owed as the frames' time passes, picked by a random
-##     number generator seeded with SEED, a cube of a piece and a cell of the
-##     ground in turn. A cube the dig finds no place for in DIG_TRIES tries is
-##     owed no more and is not counted as removed.
+##     number generator seeded with SEED, a cube of a piece (damage_cell(cell,
+##     INF), so splits and the support pass run) and a cell of the ground in
+##     turn. A cube the dig finds no place for in DIG_TRIES tries is owed no
+##     more and is not counted as removed;
+##   - &"burst": the camera EYE_HEIGHT above the first street crossing east
+##     of the dig's whose BURST_RADIUS circle does not meet the dig's
+##     (_burst_crossing), looking north, so the pieces round it are whole; at
+##     the first frame and every BURST_INTERVAL of the frames' time after, a
+##     standing piece whose middle is within BURST_RADIUS of it, with more
+##     than BURST_CUBES cubes, picked by a random number generator seeded with
+##     SEED, loses BURST_CUBES of them in one Building.batch (see _burst).
 func run_phase(phase: StringName, frames: int) -> Dictionary:
 	assert(phase in PHASES, "no phase %s" % phase)
 	var frame_ms := PackedFloat32Array()
 	var draw_calls := PackedInt32Array()
 	var piece_rebuild_us := PackedFloat32Array()
 	var chunk_rebuild_us := PackedFloat32Array()
+	var result := {}
 	var dig := Dig.new()
 	dig.rng.seed = SEED
+	var burst := Burst.new()
+	burst.rng.seed = SEED
+	var burst_us := PackedFloat32Array()
+	var bursts := []
+	var timing_support := phase in [&"dig", &"burst"]
+	if timing_support:
+		Building.support_pass_us = PackedFloat32Array()
+		Building.timing_support = true
+	var slow := SlowFrameLog.new(get_viewport()) if log_slow_frames else null
 	var travelled := 0.0
+	var phase_seconds := 0.0
+	var falling_peak := 0
+	var slowest := 0
 	var last := Time.get_ticks_usec()
 	for frame in frames:
 		await get_tree().process_frame
@@ -164,29 +218,49 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		var seconds := (now - last) / 1e6
 		last = now
 		frame_ms.append(seconds * 1000.0)
+		phase_seconds += frame_ms[frame] / 1000.0
+		if frame_ms[frame] > frame_ms[slowest]:
+			slowest = frame
 		draw_calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		if slow:
+			slow.note(frame, phase_seconds, frame_ms[frame])
 		match phase:
 			&"drive":
 				travelled += DRIVE_SPEED * seconds
 				_place_on_loop(travelled)
 			&"collapse":
 				if frame == 0:
-					_start_collapse()
+					_start_collapse(result)
 			&"dig":
 				if frame == 0:
 					_start_dig(dig)
 				dig.owed += DIG_PER_SECOND * seconds
 				dig.expected += DIG_PER_SECOND * seconds
 				_dig(dig, piece_rebuild_us, chunk_rebuild_us)
+			&"burst":
+				if frame == 0:
+					_start_burst(burst)
+				if phase_seconds >= burst.next_at:
+					burst.next_at += BURST_INTERVAL
+					_burst(burst, bursts, burst_us)
+		falling_peak = maxi(falling_peak, _falling_count())
 		if not capture_dir.is_empty() and frame == frames / 2:
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png(capture_dir.path_join("cubes-stage-1-scale-%s.png" % phase))
-	var result := {"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
-		"chunk_rebuild_us": chunk_rebuild_us}
+			get_viewport().get_texture().get_image().save_png(capture_dir.path_join("%s%s.png" % [CAPTURE_PREFIX, phase]))
+	if timing_support:
+		Building.timing_support = false
+		result["support_pass_us"] = Building.support_pass_us
+		Building.support_pass_us = PackedFloat32Array()
+	result.merge({"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
+		"chunk_rebuild_us": chunk_rebuild_us, "slowest_frame": slowest, "falling_peak": falling_peak,
+		"slow_frames": slow.lines if slow else PackedStringArray()})
 	if phase == &"dig":
 		result["dig_expected"] = dig.expected
 		result["dig_piece_cubes"] = dig.piece_cubes
 		result["dig_ground_cells"] = dig.ground_cells
+	if phase == &"burst":
+		result["burst_us"] = burst_us
+		result["bursts"] = bursts
 	return result
 
 
@@ -198,11 +272,14 @@ func _ready() -> void:
 ## Builds the city, waits for its first frame to be drawn, runs every phase
 ## for PHASE_FRAMES and prints the report, then quits. The report gives the
 ## machine, the load time, the city's pieces, cubes and chunks, a line for
-## each phase (see report_line) and the memory in use after each.
+## each phase (ScaleBenchReport.line), with -- --log-slow-frames the lines of
+## its slow frames, and the memory in use after each.
 func _run_as_scene() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--capture-dir="):
 			capture_dir = argument.trim_prefix("--capture-dir=")
+		elif argument == "--log-slow-frames":
+			log_slow_frames = true
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var started := Time.get_ticks_usec()
 	build()
@@ -216,52 +293,19 @@ func _run_as_scene() -> void:
 	print("window: %s | vsync: disabled | physics ticks: %d/s" % [str(get_viewport().get_visible_rect().size), Engine.physics_ticks_per_second])
 	if not capture_dir.is_empty():
 		print("captures: the middle frame of each phase, to %s (a capture run: its frame times are not the bench's)" % capture_dir)
+	if log_slow_frames:
+		print("slow frames: each frame over %.1f ms is logged after its phase's line" % SLOW_FRAME_MS)
 	print("load: %.2f s from start to the first frame drawn (before the build %.2f s, build %.2f s, first frame %.2f s)" % [
 		load_seconds, started / 1e6, (built - started) / 1e6, load_seconds - built / 1e6])
 	print("city: %d pieces, %d cubes, %d chunks" % [_piece_count(), _cube_count(), _chunk_count()])
 	for phase in PHASES:
 		var result := await run_phase(phase, PHASE_FRAMES)
-		print(report_line(phase, result))
+		print(ScaleBenchReport.line(phase, result))
+		for line: String in result.slow_frames:
+			print("%s %s" % [phase, line])
 		# The renderer counts its video memory a few frames on, not at the first.
-		print("memory after the %s: %s" % [phase, _memory()])
+		print("memory after the %s: %s" % [phase, ScaleBenchReport.memory()])
 	get_tree().quit(0)
-
-
-## A phase's line of the report: the mean, median, 95th percentile and
-## slowest of its frame times, the 95th percentile of its draw calls, the
-## mean and slowest of its rebuilds, and for the dig the cubes it owed beside
-## those of each kind it removed.
-static func report_line(phase: StringName, result: Dictionary) -> String:
-	var frames: PackedFloat32Array = result.frame_ms
-	var sorted := frames.duplicate()
-	sorted.sort()
-	var draws: PackedInt32Array = result.draw_calls
-	var sorted_draws := draws.duplicate()
-	sorted_draws.sort()
-	return "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f | draw calls p95 %d | piece rebuild us %s | chunk rebuild us %s" % [
-		phase, frames.size(), _mean(frames), _percentile(sorted, 0.5), _percentile(sorted, 0.95), sorted[sorted.size() - 1],
-		sorted_draws[int(sorted_draws.size() * 0.95)], _rebuilds(result.piece_rebuild_us), _rebuilds(result.chunk_rebuild_us)] + _dig_counts(result)
-
-
-## The dig's part of its report line: the cubes it owed, DIG_PER_SECOND over
-## its frames' time, beside the cubes of pieces and the cells of the ground it
-## removed. Empty for the other phases.
-static func _dig_counts(result: Dictionary) -> String:
-	if not result.has("dig_expected"):
-		return ""
-	var seconds := 0.0
-	for ms in result.frame_ms:
-		seconds += ms / 1000.0
-	return " | dig expected %.1f cubes (%d a second over %.2f s), removed %d cubes of pieces and %d cells of the ground" % [
-		result.dig_expected, DIG_PER_SECOND, seconds, result.dig_piece_cubes, result.dig_ground_cells]
-
-
-## The static memory and the video memory in use.
-static func _memory() -> String:
-	return "static %.1f MB, video %.1f MB (textures %.1f MB, buffers %.1f MB)" % [OS.get_static_memory_usage() / 1048576.0,
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0,
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
-		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0]
 
 
 ## The sky, the haze, the sun and the camera with its outlines, as
@@ -383,19 +427,49 @@ static func _on_square(corners: Array[Vector3], side: float, distance: float) ->
 
 
 ## Puts the camera COLLAPSE_DISTANCE south of the tower's middle, looking at
-## it, and breaks every piece of the tower that stands on the ground.
-func _start_collapse() -> void:
+## it, and takes the middle layer of the cubes of every piece of the tower that
+## stands on the ground (middle_layer), by damage_cell, all in one
+## Building.batch. Notes in result the batch's time with what follows it,
+## cut_us, and the cubes and pieces it took, cut_cubes and cut_pieces.
+func _start_collapse(result: Dictionary) -> void:
 	var middle := box_of(tower).get_center()
 	camera.global_position = middle + Vector3.BACK * COLLAPSE_DISTANCE
 	camera.look_at(middle)
-	for piece in tower.ground_pieces():
-		tower.break_piece(piece)
+	var pieces := tower.ground_pieces()
+	var cut := [0]
+	var started := Time.get_ticks_usec()
+	Building.batch(func() -> void:
+		for piece in pieces:
+			var layer := middle_layer(piece.type)
+			for cell in piece.cubes.standing_cells():
+				if cell.y == layer and piece.damage_cell(cell, INF) > 0.0:
+					cut[0] += 1)
+	result["cut_us"] = float(Time.get_ticks_usec() - started)
+	result["cut_cubes"] = cut[0]
+	result["cut_pieces"] = pieces.size()
+
+
+## The middle layer of a type's cubes: the y of the cells halfway between its
+## lowest and its highest, rounded down.
+static func middle_layer(type: PieceType) -> int:
+	var cells := type.cube_cells()
+	return (cells[0].y + cells[cells.size() - 1].y) / 2
 
 
 ## Puts the camera EYE_HEIGHT above the street crossing nearest the origin,
 ## the lowest index (by z, then x) on ties, looking north, and gathers the
 ## standing pieces whose middle is within DIG_RADIUS of it.
 func _start_dig(dig: Dig) -> void:
+	var crossing := _crossing()
+	dig.centre = crossing
+	camera.global_position = crossing + Vector3.UP * EYE_HEIGHT
+	camera.look_at(camera.global_position + Vector3.FORWARD)
+	dig.pieces = _pieces_within(crossing, DIG_RADIUS)
+
+
+## The street crossing nearest the origin, the lowest index (by z, then x) on
+## ties, on the ground.
+func _crossing() -> Vector3:
 	var crossing := Vector3.ZERO
 	var nearest := INF
 	for z in _lots_per_side + 1:
@@ -404,13 +478,92 @@ func _start_dig(dig: Dig) -> void:
 			if point.length() < nearest - 1e-6:
 				nearest = point.length()
 				crossing = point
-	dig.centre = crossing
-	camera.global_position = crossing + Vector3.UP * EYE_HEIGHT
-	camera.look_at(camera.global_position + Vector3.FORWARD)
+	return crossing
+
+
+## The burst's street crossing, on the ground: the first east of the dig's
+## (_crossing) along its street whose BURST_RADIUS circle does not meet the
+## dig's DIG_RADIUS circle, so the pieces round it are whole, or the last
+## crossing of that street in a city too small for one.
+func _burst_crossing() -> Vector3:
+	var dig := _crossing()
+	var along := roundi((dig.x - _street_centre(0)) / (LOT + STREET))
+	for x in range(along + 1, _lots_per_side + 1):
+		if _street_centre(x) - dig.x >= DIG_RADIUS + BURST_RADIUS:
+			return Vector3(_street_centre(x), 0.0, dig.z)
+	return Vector3(_street_centre(_lots_per_side), 0.0, dig.z)
+
+
+## The standing pieces with cubes whose middle is within a distance of a
+## point, in plan view: by building, then in the order of get_pieces.
+func _pieces_within(point: Vector3, reach: float) -> Array:
+	var near := []
 	for building in buildings:
 		for piece in building.get_pieces():
-			if piece.cubes and _flat_distance(piece.global_position, crossing) <= DIG_RADIUS:
-				dig.pieces.append(piece)
+			if piece.cubes and _flat_distance(piece.global_position, point) <= reach:
+				near.append(piece)
+	return near
+
+
+## Puts the camera EYE_HEIGHT above the burst's street crossing
+## (_burst_crossing), looking north, and gathers the buildings with a standing
+## piece whose middle is within BURST_RADIUS of it: those whose pieces and
+## parts each burst picks from.
+func _start_burst(burst: Burst) -> void:
+	var crossing := _burst_crossing()
+	camera.global_position = crossing + Vector3.UP * EYE_HEIGHT
+	camera.look_at(camera.global_position + Vector3.FORWARD)
+	burst.centre = crossing
+	burst.buildings = []
+	for piece: BuildingPiece in _pieces_within(crossing, BURST_RADIUS):
+		if not burst.buildings.has(piece.building):
+			burst.buildings.append(piece.building)
+
+
+## Takes BURST_CUBES cubes of one piece in one Building.batch, by
+## damage_cell(cell, INF): of a piece or part standing now in a building
+## gathered by _start_burst, its middle within BURST_RADIUS of the burst's
+## centre and more than BURST_CUBES cubes standing, picked by the burst's
+## random number generator (by building, then in the order of get_pieces),
+## the BURST_CUBES standing cubes nearest one of its standing cubes picked by
+## the same generator (nearest by their cells, then in cube_cells order), as a
+## blast would. Appends the batch's time with what follows it, redraws,
+## splits, the support pass and falls, to times, and to bursts a record: name,
+## the piece's; piece; cells, those taken; middle, the piece's middle in the
+## world; at, the world centre of the cube picked; standing_before; and the
+## piece's PieceView.redraws before and after the batch, redraws_before and
+## redraws_after. Does nothing when no piece is left to take from.
+func _burst(burst: Burst, bursts: Array, times: PackedFloat32Array) -> void:
+	var candidates: Array[BuildingPiece] = []
+	for building: Building in burst.buildings:
+		for held in building.get_pieces():
+			if held.cubes and held.cubes.standing_count() > BURST_CUBES and not held.is_queued_for_deletion() \
+					and _flat_distance(held.global_position, burst.centre) <= BURST_RADIUS:
+				candidates.append(held)
+	if candidates.is_empty():
+		return
+	var piece: BuildingPiece = candidates[burst.rng.randi_range(0, candidates.size() - 1)]
+	var standing := piece.cubes.standing_cells()
+	var picked: Vector3i = standing[burst.rng.randi_range(0, standing.size() - 1)]
+	var order := range(standing.size())
+	order.sort_custom(func(a: int, b: int) -> bool:
+		var to_a := (standing[a] - picked).length_squared()
+		var to_b := (standing[b] - picked).length_squared()
+		return to_a < to_b or to_a == to_b and a < b)
+	var cells: Array[Vector3i] = []
+	for i: int in order.slice(0, BURST_CUBES):
+		cells.append(standing[i])
+	var record := {"name": String(piece.name), "piece": piece, "cells": cells, "middle": piece.global_position,
+		"at": piece.global_transform * PieceType.cell_center(picked, piece.type.size), "standing_before": standing.size(),
+		"redraws_before": piece.cubes.redraws}
+	var view := piece.cubes
+	var started := Time.get_ticks_usec()
+	Building.batch(func() -> void:
+		for cell in cells:
+			piece.damage_cell(cell, INF))
+	times.append(Time.get_ticks_usec() - started)
+	record["redraws_after"] = view.redraws
+	bursts.append(record)
 
 
 ## Removes the cubes the dig owes, one of a piece and one of the ground in
@@ -428,25 +581,28 @@ func _dig(dig: Dig, piece_times: PackedFloat32Array, chunk_times: PackedFloat32A
 			dig.ground_cells += 1
 
 
-## Hides a standing cube within DIG_RADIUS of the dig's centre, of a piece
-## picked at random, and rebuilds that piece's colliders. Returns whether it
-## found one in DIG_TRIES tries.
+## Destroys a standing cube within DIG_RADIUS of the dig's centre, of a piece
+## picked at random that still stands, by damage_cell(cell, INF), so what
+## follows on the rules runs: its redraw and colliders, a split, the support
+## pass and what falls. Returns whether it found one in DIG_TRIES tries.
 func _dig_piece(dig: Dig, times: PackedFloat32Array) -> bool:
 	for attempt in DIG_TRIES:
 		if dig.pieces.is_empty():
 			return false
-		var piece: BuildingPiece = dig.pieces[dig.rng.randi_range(0, dig.pieces.size() - 1)]
-		if piece.cubes.standing_count() == 0:
-			dig.pieces.erase(piece)
+		var index := dig.rng.randi_range(0, dig.pieces.size() - 1)
+		var held: Variant = dig.pieces[index]
+		if not is_instance_valid(held) or (held as BuildingPiece).is_queued_for_deletion() \
+				or (held as BuildingPiece).cubes.standing_count() == 0:
+			dig.pieces.remove_at(index)
 			continue
+		var piece := held as BuildingPiece
 		var cells := _cells_of(piece.type)
 		var cell: Vector3i = cells[dig.rng.randi_range(0, cells.size() - 1)]
 		var at := piece.global_transform * PieceType.cell_center(cell, piece.type.size)
 		if not piece.cubes.is_standing(cell) or _flat_distance(at, dig.centre) > DIG_RADIUS:
 			continue
 		var started := Time.get_ticks_usec()
-		piece.cubes.hide_cell(cell)
-		piece.cubes.rebuild_colliders()
+		piece.damage_cell(cell, INF)
 		times.append(Time.get_ticks_usec() - started)
 		return true
 	return false
@@ -497,6 +653,16 @@ func _chunk_count() -> int:
 	return ground.chunk_count()
 
 
+## How many pieces and parts are falling now, over every building that has
+## let some fall.
+func _falling_count() -> int:
+	var count := 0
+	for building: Building in _fallen_in:
+		if is_instance_valid(building):
+			count += building.get_falling().size()
+	return count
+
+
 ## What is wrong with a city's side, in metres, or "" when nothing is: the city
 ## needs a lot, so a street, a lot and the street after it at least, and the
 ## tower stands on a lot.
@@ -519,36 +685,26 @@ static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
 
 
-static func _mean(values: PackedFloat32Array) -> float:
-	var total := 0.0
-	for value in values:
-		total += value
-	return total / values.size() if not values.is_empty() else 0.0
-
-
-static func _percentile(sorted: PackedFloat32Array, share: float) -> float:
-	return sorted[mini(int(sorted.size() * share), sorted.size() - 1)]
-
-
-## The mean and the slowest of rebuild times, with how many there were.
-static func _rebuilds(times: PackedFloat32Array) -> String:
-	if times.is_empty():
-		return "none"
-	var slowest := 0.0
-	for time in times:
-		slowest = maxf(slowest, time)
-	return "mean %.0f | max %.0f (%d)" % [_mean(times), slowest, times.size()]
-
-
 ## What a dig keeps between frames: where it digs, the pieces it may dig
 ## into, its random numbers, the cubes it owes now and has owed in all, how
 ## many it has tried and how many of each kind it has removed.
 class Dig:
 	var centre := Vector3.ZERO
-	var pieces: Array[BuildingPiece] = []
+	## BuildingPiece, those that fell or broke dropped when next picked.
+	var pieces := []
 	var rng := RandomNumberGenerator.new()
 	var owed := 0.0
 	var expected := 0.0
 	var turns := 0
 	var piece_cubes := 0
 	var ground_cells := 0
+
+
+## What the burst phase keeps between frames: where it takes cubes round,
+## the buildings whose pieces it may take them from, its random numbers, and
+## when in the phase the next burst is due, in seconds.
+class Burst:
+	var centre := Vector3.ZERO
+	var buildings: Array[Building] = []
+	var rng := RandomNumberGenerator.new()
+	var next_at := 0.0
