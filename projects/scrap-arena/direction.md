@@ -4,6 +4,44 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-29: three machines with modules, to choose the road
+
+The owner wants to focus on three machines, a fast car, a tank and a mech,
+each with different modules attached, to get an idea of the road to take.
+Decided by the owner with the partner on 2026-12-29:
+
+- **The chassis.** The fast car is R03, the dune buggy, already modelled and
+  approved. The tank is T05, the long armoured two-track hull with an empty
+  turret ring (`docs/scrap-arena/chassis-candidates.md`), not modelled yet.
+  The mech is M04, the reverse-knee biped, already modelled and approved.
+- **Visual first, then the game.** Each machine is assembled in Blender with
+  a few combinations of real modules from `docs/scrap-arena/module-catalog.md`,
+  and the owner chooses from the renders. What the owner chooses then comes
+  into the game in a later plan. The earlier loadout boards
+  (`docs/scrap-arena/vehicle-loadout-renders.md`, V01 and V04 among them) are
+  a starting point, not the result: they are generated images, not
+  assemblies.
+- **R07 stays in the plan.** The bases plan still brings R03, R07 and M04
+  into the game; the three machines do not replace it.
+- **In parallel with the code.** This is art and design work beside the code;
+  the code order ("The code order", below) does not change.
+
+**How the machines should look**, the owner on 2026-12-29:
+
+- **Many variants**, to explore: many different combinations of modules for
+  each machine, not a few close to the final game.
+- **Detailed machines and weapons.** Shapes, mechanics and details are
+  realistic and believable.
+- **Aggressive machines.**
+- **The look stays cel shaded.** "Realistic" is the models, not the rendering:
+  the machines are drawn in the "wasteland" cel shading the owner chose on
+  2026-12-26 (`projects/scrap-arena/README.md`). The finishes by level stay
+  (L1 scrap, L2 clean industrial, L3 painted).
+
+Who does what is for the producer to propose: the combinations of modules
+for each machine are design work (nora-game-designer), the T05 model and the
+assemblies are art work (mira-artist), after the bases fix round (#11).
+
 ## 2026-12-28: two tracks after M2 part 1, and the first staff assignments
 
 Approved by the owner in chat, from the partner's proposal (board post
