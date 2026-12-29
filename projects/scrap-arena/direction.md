@@ -67,6 +67,24 @@ owner's terminals moved both tracks on and wrote handoff notes:
   the small hook-up in the game, after 1a's gate. The aim is that the proving
   city is played with the approved bases, not stand-ins.
 
+### Decisions of 2026-12-29
+
+Confirmed by the owner to the partner on 2026-12-29:
+
+- **Cut time per weapon.** The time to cut a load-bearing column depends on
+  the weapon. The bands in cube structures plan 1b's D11 are the targets its
+  play test judges; `docs/scrap-arena/destructible-world-design.md`
+  ("Damage is per cube") carries them. The one-cube steel column falls under
+  every band with today's cube health; whether to raise steel's health,
+  thicken the column or keep it as a weak point is the owner's call at that
+  play test.
+- **Plan 1b** (PR #22) is merged; ilan-gameplay-programmer carries it out
+  (issue #31).
+- **The bases into the game.** The plan (PR #30) is merged, and M04 comes into
+  the game walking (its D2).
+- `main` is merged into `concept/scrap-arena` (PR #32), so the game line has
+  the Windows `test:preview` fix and no macOS job.
+
 ### Publishing
 
 On 2026-12-28 the owner lifted the earlier "per il momento niente push, solo

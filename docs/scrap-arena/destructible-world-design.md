@@ -199,10 +199,18 @@ grid stays aligned with the world.
   | steel | 40 |
 
   Steel members are thin, so a cut through one is a few cubes of steel: the
-  owner's "hitting one point of steel" cuts it with focused fire. The target
-  for tuning is that the vehicle gun (10 a shot, 5 shots a second) cuts a
-  load-bearing column in 2 to 4 seconds of focused fire, and a blast does
-  more.
+  owner's "hitting one point of steel" cuts it with focused fire. The time to
+  cut a load-bearing column depends on the weapon used (the owner,
+  2026-12-29: "il tempo per distruggere una colonna di acciaio dovrebbe
+  dipendere dall'arma che si usa"). Each weapon has its own target band, set
+  by how it fights: the vehicle gun (10 a shot, 5 shots a second) cuts one in
+  2 to 4 seconds of focused fire, a weapon of heavy single shots such as the
+  tank's cannon or W09 in 2 to 4 shots, a ram such as the vehicle's or W37 in
+  2 to 3 blows at top speed, and one burst of W17 cuts a one-cube steel
+  member it hits (two or three cut a concrete pillar). These bands are the
+  targets that cube structures plan 1b's play test judges (D11, confirmed by
+  the owner on 2026-12-29). A blast cuts thin members outright near its
+  centre and digs the near face of thick ones.
 - A destroyed cube's mesh flies off as a fragment, as a robot's does, and
   disappears after a few seconds. Fragments no longer settle as debris. What
   settles is the parts that fell. Part 5 decides what a destroyed cube
