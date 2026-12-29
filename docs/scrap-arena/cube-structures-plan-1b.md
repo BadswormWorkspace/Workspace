@@ -1184,6 +1184,20 @@ is the gate of this plan.
   - `collapse`: at its first frame, every piece of the tower's ground storey
     loses its middle layer of cubes, all in one `Building.batch`, in place of
     `break_piece`. What is above falls as parts;
+    - **Amendment of 2026-12-29 (fix round 1, nora-game-designer's
+      decision): the cut.** The text above, "loses its middle layer of
+      cubes", left each piece's lower half standing on the ground: the
+      grounded stubs held the tower up, it dropped 0.52 m (one layer of
+      cubes) and stood whole, so the phase measured a settle, not a
+      collapse. At the first frame each piece of the tower's ground storey
+      now loses its middle layer and every layer below it, all in one
+      `Building.batch`, by `damage_cell(cell, INF)`. The middle layer is
+      computed on each piece; a piece one layer high loses every cube. What
+      stays above falls as parts with their `origin_id`, and the tower falls
+      into its lot. Step 1's test adds a check that after `collapse` no
+      ground-storey piece of the tower, standing or falling, has a cube
+      standing at its middle layer or below. The literal cut's runs stay in
+      the evidence as "settle", outside the gate;
   - `dig`: each piece cube is taken by `damage_cell(cell, INF)`, so splits and
     the support pass run;
   - `burst`, a new phase after `dig`: every `BURST_INTERVAL = 0.5` s, a piece
@@ -1241,20 +1255,28 @@ is the gate of this plan.
   counters show. Result line;
   commit "Measure the Scrap Arena city with the cube rules running (cube structures 1b, task 6)".
 
-**Result:** The gate holds. Three rendered runs at 1600x900: every phase's
-p95 under 16.7 ms, the highest 13.914 ms (dig); loads 15.69 to 17.02 s; no
-error, Jolt limit or shader-instance line, `project.godot` unchanged. The
-collapse cuts the ground storey's middle layer (48 cubes of 8 pieces in one
-batch, 15.5 to 25.8 ms); bursts of 20 cubes take 2.7 to 2.8 ms on average,
-6.7 ms at most, against 38 ms for 20 single hides. The load is the thinnest
-margin: the build grew from about 5 s to 13.5 to 14.8 s, about 6.2 s of it
-the contacts read at build, and one logged run outside the three loaded in
-21.98 s. `--bench-collapse` has no frame over 25 ms (break 20.5 to 24.2 ms,
-no stall, no mid-fall frame over 8.3 ms). Fixed on the way: a piece added
-later in a frame met earlier pieces at the origin in its ground query (the
-1 km tower had no ground storey), and each cube's arrays are read from the
-GPU once (356 ms to 8 ms). Evidence: `cubes-stage-2.md`, "Scale bench on the
-rules".
+**Result:** The gate holds, on the cut of fix round 1's amendment (each
+ground-storey piece cut from its middle layer down). The first three rendered
+runs after it, at 1600x900: every phase's p95 under 16.7 ms, the highest
+12.165 ms (dig); loads 14.82 to 17.00 s; no error, Jolt limit or
+shader-instance line, `project.godot` unchanged. The cut takes 240 cubes of 8
+pieces in one batch, 13.1 to 13.8 ms in the three gate runs (13.2 to 25.5 ms
+in the five logged runs); the tower drops 2.45 m straight down into its lot
+and lands upright, without toppling. Round 0's runs on the literal cut (48
+cubes, 16.0 to 19.6 ms in its gate runs, 15.5 to 25.8 ms in its logged
+runs; collapse p95 8.772 to 13.878 ms) stay in the evidence as the
+"settle", outside the gate. Bursts of 20 cubes take 2.5 to 2.9 ms on
+average, 4.6 ms at most in the gate runs, against 38 ms for 20 single hides.
+The load is the thinnest margin: the build is about 13 to 14.5 s, about
+6.2 s of it the contacts read at build, and one round-0 logged run loaded in
+21.98 s. `--bench-collapse` (unchanged district): eight of nine runs, six
+in round 0 and three in fix round 1, had no frame over 25 ms (break 19.6 to
+24.2 ms); one run of fix round 1 ran slow throughout, with a 134 ms stall and frames of 25 to
+36 ms mid-fall, cause unknown. Fixed on the way: a piece added later in a
+frame met earlier pieces at the origin in its ground query (the 1 km tower
+had no ground storey), and each cube's arrays are read from the GPU once
+(356 ms to 8 ms). Evidence: `cubes-stage-2.md`, "Scale bench on the rules"
+and its "Fix round 1: the tower cut to the ground".
 
 ---
 

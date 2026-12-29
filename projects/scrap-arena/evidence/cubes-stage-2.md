@@ -2228,7 +2228,10 @@ What the table shows:
   split and the support pass, where plan 1a hid it. Its p95 rises from 7.813
   to 8.125 ms to 10.459 to 13.914 ms. Its piece rebuild rises from a mean of
   845 µs to 1441 to 1539 µs, its slowest from 2.7 to 3.0 ms to 5.2 to
-  7.0 ms.
+  7.0 ms. Run 1's dig max, 59.265 ms at frame 8, came in the dig's first
+  frames, just after the camera moved from the tower to the dig's crossing;
+  the gate's runs do not log their counters, and no logged run had a dig
+  frame over 25 ms in its first second, so what held it is not known.
 - **Burst** is new; its p95 is 7.925 to 9.298 ms, its max the first burst's
   frame (frame 1), 17.3 to 18.7 ms.
 - **The load** rises from 6.72 to 6.97 s to 15.69 to 17.02 s, nearly all of
@@ -2385,7 +2388,7 @@ The logged frames over 25 ms, beside pip's (issue #19: drive 56.2 and
 
 | Phase | Frames | Time | What the counters show |
 |---|---|---|---|
-| drive | 2 to 6, at 0.05 to 0.45 s, in each run (frame 2 alone in runs 2 and 5) | 31.1 to 93.9 ms, the first the slowest | GPU-bound: the GPU's render time is within 1 ms of the frame's (28.7 to 92.4 ms), the CPU's 4.7 to 11.4 ms, no pipeline compiled, 2 to 6 physics steps (the frame's length caught up at 60 a second). The drive's first frames draw the whole city's view for the first time; nothing of the cube rules runs in them. The same frames as pip's 56.2 and 73.3 ms and plan 1a's drive maxima (67.6 to 97.2 ms). |
+| drive | 2 to 6, at 0.05 to 0.45 s, in each run (frame 2 alone in runs 2 and 5) | 31.1 to 93.9 ms, the first the slowest | GPU-bound, as far as the counters tell: the GPU render time last measured (that of the frame before or an older one, not this frame's own) is 28.7 to 92.4 ms, close to the frame's time, the CPU's 4.7 to 11.4 ms, no pipeline compiled, 2 to 6 physics steps (the frame's length caught up at 60 a second). The drive's first frames draw the whole city's view for the first time; nothing of the cube rules runs in them. The same frames as pip's 56.2 and 73.3 ms and plan 1a's drive maxima (67.6 to 97.2 ms). |
 | drive | 0, at 0.12 s, run 3 | 117.3 ms | The first frame after the build: 8 physics steps, no render time measured yet; the last second's most is the build's (process 450.92 ms, physics process 14065.49 ms, the build run inside one physics frame). |
 | drive | 369 and 555, at 3.43 and 5.26 s, run 5 | 25.5 and 25.8 ms | Render CPU 4.0 to 4.6 ms, GPU 7.4 to 8.6 ms, 1 or 2 physics steps, no compiles: the counters do not account for them. |
 | collapse | 1, at 0.03 to 0.04 s, in every run | 30.1 to 38.6 ms | The cut's frame: the cut itself took 16.7 to 20.7 ms of it (`cut us`); 4 surface pipelines and 3 specialization pipelines compiled, the only frames of the runs with any (the parts' and fragments' first draw); render CPU 2.6 to 4.0 ms, GPU 4.5 to 5.2 ms; 2 physics steps. Pip's 25.8 and 28.2 ms were this frame with plan 1a's `break_piece`. |
@@ -2513,14 +2516,34 @@ memory after the burst: static 542.2 MB, video 249.2 MB (textures 135.4 MB, buff
 ```
 
 What the first set adds to the final one: the same drive frames at the
-start (92.3, 86.4 and 63.3 ms in run 1, 107.6 ms in run 5, GPU-bound, no
-compiles) and the same cut frame (27.8 to 49.5 ms, 4 surface and 3
-specialization pipelines compiled, in all six); and in runs 1 to 3 (run 3
-with the Blender job), frames in the dig (25.5 to 62.4 ms) and in run 1 the
-burst (29.5 and 64.3 ms), late in the phase, with 1 to 4 physics steps,
-render CPU 3.5 to 13.7 ms, GPU 5.5 to 6.6 ms and no compiles. The frames of 50 to 64 ms ran 3 or 4 physics steps:
-the frame before was long and the physics caught up, but which work held
-that frame before is not in the counters.
+start (92.3, 86.4 and 63.3 ms in run 1, 107.6 ms in run 5, GPU-bound as far
+as the counters tell, no compiles) and the same cut frame (27.8 to 49.5 ms,
+4 surface and 3 specialization pipelines compiled, in all six); and frames
+in the dig and the burst, each named here (the render times are the last
+measured, the frame before's or older; "last second's most" is the
+engine's maximum over the second before, the same for frames within one
+second):
+
+| Run | Phase | Frame | At | Time | Last second's most: process, physics process | Physics steps | Render CPU, GPU | Pipelines compiled |
+|---|---|---|---|---|---|---|---|---|
+| 1 | dig | 1065 | 9.51 s | 29.3 ms | 17.22 ms, 2.35 ms | 2 | 11.63 ms, 5.97 ms | none |
+| 1 | burst | 970 | 8.04 s | 29.5 ms | 16.85 ms, 1.65 ms | 2 | 9.19 ms, 5.46 ms | none |
+| 1 | burst | 1123 | 9.45 s | 64.3 ms | 27.10 ms, 1.63 ms | 4 | 4.72 ms, 5.45 ms | none |
+| 2 | dig | 305 | 3.27 s | 25.5 ms | 20.94 ms, 1.59 ms | 1 | 11.48 ms, 5.66 ms | none |
+| 2 | dig | 306 | 3.30 s | 27.0 ms | 20.94 ms, 1.59 ms | 2 | 13.66 ms, 6.36 ms | none |
+| 2 | dig | 403 | 4.48 s | 26.2 ms | 24.03 ms, 1.76 ms | 2 | 9.48 ms, 6.38 ms | none |
+| 2 | dig | 423 | 4.80 s | 50.9 ms | 24.03 ms, 1.76 ms | 3 | 6.38 ms, 5.64 ms | none |
+| 2 | dig | 1055 | 11.32 s | 62.4 ms | 15.40 ms, 1.87 ms | 4 | 4.13 ms, 5.66 ms | none |
+| 2 | dig | 1105 | 11.86 s | 50.7 ms | 15.40 ms, 1.87 ms | 3 | 3.48 ms, 5.65 ms | none |
+| 3 (Blender job running) | dig | 1045 | 8.75 s | 27.4 ms | 10.79 ms, 1.35 ms | 2 | 9.98 ms, 6.14 ms | none |
+| 3 (Blender job running) | dig | 1047 | 8.79 s | 27.8 ms | 10.79 ms, 1.35 ms | 2 | 9.76 ms, 5.89 ms | none |
+| 3 (Blender job running) | dig | 1121 | 9.54 s | 26.1 ms | 10.79 ms, 1.35 ms | 2 | 12.98 ms, 6.55 ms | none |
+
+None compiled a pipeline and none shows a GPU render time over 6.6 ms. The
+frames of 25 to 30 ms show a render CPU time of 9.5 to 13.7 ms; the frames
+of 50 to 64 ms ran 3 or 4 physics steps, so the frame before them was long
+and the physics caught up, but which work held that frame before is not in
+the counters. Runs 4, 5 and 6 of this set logged no dig or burst frame.
 
 ### `--bench-collapse`
 
@@ -2638,7 +2661,11 @@ break with no piece standing and at most 30 falling at once.
 
 ### The gate
 
-**The gate holds.** In each of the three runs every phase's p95 is under
+This is round 0's gate, on the literal cut. Fix round 1 (below) replaced
+that cut, and these runs stand as the **settle**, outside the gate; the
+gate is the one under "Fix round 1: the tower cut to the ground".
+
+**The gate held on these runs.** In each of the three runs every phase's p95 is under
 16.7 ms, the highest 13.914 ms (the dig, run 1), 2.786 ms inside; the load
 is under 20 s, the longest 17.02 s (run 1), 2.98 s inside; no line reports
 an error, a Jolt limit or `Too many instances using shader instance
@@ -2669,7 +2696,8 @@ and looked at, each:
 - **`cubes-stage-2-scale-drive.png`.** The street ahead at eye height, a
   brick annex on the left and a water tower on the right, more lots in the
   haze down the street. Whole pieces; no hole, no fragment.
-- **`cubes-stage-2-scale-collapse.png`.** The tower from 60 m, about 4.5 s
+- **`cubes-stage-2-scale-settle.png`** (this run's collapse capture, named
+  `cubes-stage-2-scale-collapse.png` until fix round 1). The tower from 60 m, about 4.5 s
   after the cut, standing whole and straight: its upper storeys came down onto
   their ground storey's lower halves. A headless check at the same frame
   (`<scratch>/collapse_look.gd`): the tower's top from 50.25 m to 49.73 m,
@@ -2689,3 +2717,452 @@ and looked at, each:
   to a stub with fragments round its foot and a small gap low in a brick
   wall; on the right the upper brick wall with a stepped hole and a cluster
   of loose cubes caught in it, fragments at the foot of the building. The rest of the lots whole.
+
+### Fix round 1: the tower cut to the ground
+
+Date: 2026-12-29, same machine and engine. The task's commit was rebased by
+the coordinator onto `1e63907` as `65ca428`, with no game file changed;
+every run below is on the working tree of that commit with this round's
+changes, which are the scripts committed.
+
+The task review found that the collapse as the plan wrote it ("loses its
+middle layer of cubes") left each ground-storey piece's lower half standing
+on the ground: the stubs held the tower up, it dropped 0.52 m and stood
+whole, so the phase measured a settle, not a collapse. nora-game-designer,
+the plan's author, ruled (the plan's amendment under Task 6): at the first
+frame each piece of the tower's ground storey loses its middle layer **and
+every layer below it**, in one `Building.batch`, by `damage_cell(cell, INF)`;
+the middle layer is computed on each piece, and a piece one layer high loses
+every cube. The runs above are kept as the **settle**, outside the gate.
+
+#### What changed
+
+- `ScaleBench._start_collapse` takes the cells with `y <= middle_layer(type)`
+  (it took `y == middle_layer(type)`). The tower's 8 ground-storey pieces now
+  lose 240 cubes in the batch (48 before).
+- `test_scale_bench.gd`: the collapse check is rewritten for a cut that
+  leaves nothing on the ground. Each ground-storey piece falls at the first
+  frame, what is left of it, or breaks if one layer high, and none breaks
+  otherwise (it split, before: the remainder is now one connected body,
+  which falls whole rather than splitting); **new:** no ground-storey piece
+  of the tower, standing or falling, has a cube standing at its middle layer
+  or below; **new:** no piece of the tower stands on the ground (plan 1a's
+  check had this; round 0 dropped it because the stubs stood); the
+  `origin_id` check stays, now counting the falling bodies of each
+  ground-storey piece (the remainder keeps its piece's `origin_id`).
+  `EXPECTED_CHECKS` goes from 42 to 43. The dig check iterates its pieces
+  untyped: with the tower falling, the test's small city frees a piece the
+  dig had listed, and assigning a freed instance to a typed loop variable is
+  a script error.
+- The burst's 40 m (`BURST_RADIUS`) is measured **in plan view** from the
+  burst's street crossing to the piece's middle (`_flat_distance`), not in
+  3D from the camera, which stands `EYE_HEIGHT` above that crossing. Its doc
+  comments and the test's line now say so; the behaviour is unchanged.
+- The settle's capture is renamed with `git mv` to
+  `cubes-stage-2-scale-settle.png`; the new collapse capture takes
+  `cubes-stage-2-scale-collapse.png`.
+
+#### The test
+
+RED, with the cut put back to `y == middle_layer(type)` for the run and
+restored after (the two new checks fail):
+
+```text
+> godot --headless --path . -s res://tests/test_scale_bench.gd
+FAIL  after the collapse no piece of the tower's ground storey, standing or falling, has a cube standing at its middle layer or below (kept: Storey0PillarBackLeft (0, 0, 0), Storey0PillarBackLeft (1, 0, 0), Storey0PillarBackLeft (0, 0, 1), Storey0PillarBackLeft (1, 0, 1), Storey0PillarBackLeft (0, 1, 0), …)
+FAIL  after the collapse no piece of the tower stands on the ground (8 do)
+scale bench: FAIL (2 failed)
+exit 1
+```
+
+GREEN, on the scripts committed (the collapse's lines; every one of the 43
+lines is `PASS`):
+
+```text
+> godot --headless --path . -s res://tests/test_scale_bench.gd
+…
+PASS  collapse returns a time and a count of draw calls for each of its 30 frames (30 and 30)
+PASS  collapse returns its rebuild times
+PASS  collapse returns the index of its slowest frame (1, expected 1) and its peak of falling parts (102)
+PASS  at the collapse's first frame every piece of the tower's ground storey falls, what is left of it, or breaks if one layer high (8 pieces; not then: )
+PASS  after the collapse no piece of the tower's ground storey, standing or falling, has a cube standing at its middle layer or below (kept: )
+PASS  after the collapse no piece of the tower stands on the ground (0 do)
+PASS  after the collapse the tower has falling bodies whose origin_id is a ground-storey piece's, for each of them more than one layer high (8 of 8)
+PASS  during the collapse the camera is 60 m from the tower (60.00 m)
+PASS  after the collapse the tower has falling pieces, which the phase's peak of falling parts counts (102 falling, peak 102, 0 of 102 standing)
+…
+scale bench: PASS
+exit 0
+```
+
+The guard with the new count, a throwaway copy (`tests/_guard_demo.gd`,
+deleted with its `.uid` after) calling a null `Callable` at the top of
+`_check_the_report`:
+
+```text
+SCRIPT ERROR: Attempt to call function 'null::null (Callable)' on a null instance.
+   at: _check_the_report (res://tests/_guard_demo.gd:311)
+FAIL  42 check lines ran of 43: a check stopped before its line, as on a script error
+scale bench: FAIL (1 failed)
+exit 1
+```
+
+`test_cubes_support.gd`: `cubes support: PASS`, exit 0.
+
+#### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > <scratch>/suite/<name>.log 2>&1 || echo "FAIL $t"; done
+suite took 582 s
+```
+
+No `FAIL <file>` line; every log ends in its `PASS` line, `test_stage6`'s
+too; `check_physics_engine` printed `physics_engine setting: Jolt Physics`;
+no log has a `SCRIPT ERROR` line. The error and warning lines are the known
+ones: `ERROR: Unknown module type 'no_such_module'` (twice), the hangar's
+save that does not build (twice) and the Jolt pin joint bias warning (once).
+The suite ran after the bench runs, on the scripts committed.
+
+#### The three runs (the gate)
+
+The first three rendered runs after the change, 20:18:09 to 20:20:43, each
+straight after the one before; no other Godot or Blender process ran. Same
+header as above.
+
+Run 1:
+
+```text
+load: 14.83 s from start to the first frame drawn (before the build 1.47 s, build 12.96 s, first frame 0.40 s)
+drive: frame ms (1200 frames) mean 7.585 | p50 7.411 | p95 9.584 | max 107.517 (frame 2) | draw calls p95 3835 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.438 | p50 7.430 | p95 8.570 | max 28.537 (frame 1) | draw calls p95 3266 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13415 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.3 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 7.759 | p50 7.081 | p95 12.165 | max 15.886 (frame 947) | draw calls p95 3457 | falling parts at most 17 | piece rebuild us mean 1704 | max 5984 (279) | chunk rebuild us mean 1384 | max 3803 (279) | dig expected 558.7 cubes (60 a second over 9.31 s), removed 279 cubes of pieces and 279 cells of the ground | support pass us mean 157 | max 383 (244)
+memory after the dig: static 540.6 MB, video 241.2 MB (textures 135.4 MB, buffers 90.7 MB)
+burst: frame ms (1200 frames) mean 7.048 | p50 6.702 | p95 9.714 | max 24.205 (frame 1) | draw calls p95 3655 | falling parts at most 17 | piece rebuild us none | chunk rebuild us none | bursts us mean 2879 | max 4546 (17) | support pass us mean 180 | max 344 (27)
+memory after the burst: static 542.6 MB, video 246.4 MB (textures 135.4 MB, buffers 95.9 MB)
+```
+
+Run 2:
+
+```text
+load: 17.00 s from start to the first frame drawn (before the build 2.12 s, build 14.48 s, first frame 0.40 s)
+drive: frame ms (1200 frames) mean 7.453 | p50 7.221 | p95 9.850 | max 85.395 (frame 2) | draw calls p95 3830 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.191 | p50 7.081 | p95 8.555 | max 31.652 (frame 1) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13773 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.4 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 6.392 | p50 6.224 | p95 8.762 | max 13.210 (frame 1) | draw calls p95 3436 | falling parts at most 16 | piece rebuild us mean 1459 | max 3558 (230) | chunk rebuild us mean 1141 | max 2540 (230) | dig expected 460.2 cubes (60 a second over 7.67 s), removed 230 cubes of pieces and 230 cells of the ground | support pass us mean 148 | max 278 (201)
+memory after the dig: static 539.8 MB, video 240.2 MB (textures 135.4 MB, buffers 89.8 MB)
+burst: frame ms (1200 frames) mean 5.949 | p50 5.767 | p95 6.945 | max 16.764 (frame 1) | draw calls p95 3617 | falling parts at most 8 | piece rebuild us none | chunk rebuild us none | bursts us mean 2504 | max 4395 (15) | support pass us mean 177 | max 225 (20)
+memory after the burst: static 541.7 MB, video 245.2 MB (textures 135.4 MB, buffers 94.7 MB)
+```
+
+Run 3:
+
+```text
+load: 14.82 s from start to the first frame drawn (before the build 1.50 s, build 12.92 s, first frame 0.40 s)
+drive: frame ms (1200 frames) mean 7.465 | p50 7.127 | p95 9.472 | max 93.392 (frame 2) | draw calls p95 3800 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.120 | p50 7.054 | p95 8.493 | max 29.572 (frame 1) | draw calls p95 3265 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13065 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.3 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 6.286 | p50 6.220 | p95 7.768 | max 13.373 (frame 1) | draw calls p95 3436 | falling parts at most 16 | piece rebuild us mean 1416 | max 3460 (226) | chunk rebuild us mean 1127 | max 2586 (226) | dig expected 452.6 cubes (60 a second over 7.54 s), removed 226 cubes of pieces and 226 cells of the ground | support pass us mean 145 | max 271 (197)
+memory after the dig: static 539.7 MB, video 240.2 MB (textures 135.4 MB, buffers 89.7 MB)
+burst: frame ms (1200 frames) mean 5.950 | p50 5.768 | p95 6.856 | max 16.921 (frame 1) | draw calls p95 3618 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2488 | max 4555 (15) | support pass us mean 182 | max 317 (21)
+memory after the burst: static 541.6 MB, video 245.1 MB (textures 135.4 MB, buffers 94.6 MB)
+```
+
+No line in any run reports an error: no Jolt limit, no
+`Too many instances using shader instance variables`, no `ERROR` or
+`WARNING` line.
+
+| Run | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 | Drive max | Collapse max | Dig max | Burst max |
+|---|---|---|---|---|---|---|---|---|---|
+| plan 1a, 1 | 6.97 | 10.304 | 10.887 | 8.125 | | 97.153 | 41.831 | 13.581 | |
+| plan 1a, 2 | 6.81 | 10.143 | 10.434 | 7.813 | | 67.605 | 29.507 | 15.563 | |
+| plan 1a, 3 | 6.72 | 10.194 | 10.942 | 7.947 | | 72.435 | 26.978 | 13.023 | |
+| settle, 1 | 17.02 | 11.154 | 13.878 | 13.914 | 8.714 | 102.327 (2) | 37.519 (1) | 59.265 (8) | 18.668 (1) |
+| settle, 2 | 16.24 | 10.355 | 8.772 | 11.297 | 9.298 | 16.862 (2) | 42.716 (238) | 16.830 (1062) | 17.358 (1) |
+| settle, 3 | 15.69 | 9.697 | 10.453 | 10.459 | 7.925 | 93.747 (2) | 32.397 (1) | 24.049 (1) | 17.330 (1) |
+| cut to the ground, 1 | 14.83 | 9.584 | 8.570 | 12.165 | 9.714 | 107.517 (2) | 28.537 (1) | 15.886 (947) | 24.205 (1) |
+| cut to the ground, 2 | 17.00 | 9.850 | 8.555 | 8.762 | 6.945 | 85.395 (2) | 31.652 (1) | 13.210 (1) | 16.764 (1) |
+| cut to the ground, 3 | 14.82 | 9.472 | 8.493 | 7.768 | 6.856 | 93.392 (2) | 29.572 (1) | 13.373 (1) | 16.921 (1) |
+
+The "settle" rows are the round-0 runs above, with the literal cut: outside
+the gate. Their collapse p95 was 8.772 to 13.878 ms; the cut to the ground
+gives 8.493 to 8.570 ms.
+
+The slowest frames of the three runs:
+
+- **Drive, frame 2** in every run, 85.4 to 107.5 ms: the drive's first
+  frames, as in round 0 and plan 1a, GPU-bound as far as the logged runs'
+  counters tell (below).
+- **Collapse, frame 1**, 28.5 to 31.7 ms: the cut's frame, the cut itself
+  13.1 to 13.8 ms of it (`cut us`), with the parts' and fragments' first
+  pipelines compiled in the logged runs.
+- **Dig**: run 1's slowest is frame 947, 15.9 ms, 7 s in; runs 2 and 3's is
+  frame 1, 13.2 and 13.4 ms, the frame after the camera moves to the dig's
+  crossing. No dig frame passes 16 ms in the three runs (round 0's run 1
+  had 59.3 ms at frame 8).
+- **Burst, frame 1**, 16.8 to 24.2 ms: the first burst's frame, just after
+  the camera moves to the burst's crossing.
+
+Against round 0: the collapse is lighter and steadier (in the gate's runs
+the cut takes 13.1 to 13.8 ms for 240 cubes, against round 0's 16.0 to
+19.6 ms for 48: the batch splits nothing now, each piece's remainder falls
+whole); the dig's p95 is 7.768 to 12.165 ms (round 0
+10.459 to 13.914); the burst's 6.856 to 9.714 ms (7.925 to 9.298); bursts
+take 2488 to 2879 µs on average, 4395 to 4555 µs at most, against the 38 ms
+of 20 single hides. The support pass, per call: dig mean 145 to 157 µs,
+slowest 271 to 383 µs; burst mean 177 to 182 µs, slowest 225 to 344 µs.
+Loads 14.82 to 17.00 s (build 12.92 to 14.48 s).
+
+Memory after each phase:
+
+| After | Settle (round 0) static | Settle video (buffers) | Cut to the ground static | Cut to the ground video (buffers) |
+|---|---|---|---|---|
+| drive | 531.7 MB | 223.8 MB (73.3 MB) | 531.7 MB | 223.8 MB (73.3 MB) |
+| collapse | 532.3 MB | 227.1 MB (76.7 MB) | 532.3 to 532.4 MB | 225.5 MB (75.0 MB) |
+| dig | 540.4 to 540.9 MB | 244.4 to 244.5 MB (93.9 to 94.1 MB) | 539.7 to 540.6 MB | 240.2 to 241.2 MB (89.7 to 90.7 MB) |
+| burst | 542.3 to 542.9 MB | 249.8 to 249.9 MB (99.3 to 99.4 MB) | 541.6 to 542.6 MB | 245.1 to 246.4 MB (94.6 to 95.9 MB) |
+
+#### Slow frames
+
+Five runs with `-- --log-slow-frames`, 20:20:44 to 20:25:08, straight after
+the gate's. Another session's Blender job showed in the sampler at 20:24:05
+and 20:24:09, during run 4 (20:23:21 to 20:24:14), late in its dig; no
+other Godot or Blender process during the others.
+
+Run 1:
+
+```text
+load: 14.80 s from start to the first frame drawn (before the build 1.46 s, build 12.94 s, first frame 0.40 s)
+drive: frame ms (1200 frames) mean 7.501 | p50 7.228 | p95 9.519 | max 80.638 (frame 3) | draw calls p95 3814 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+drive slow frame 2 at 0.09 s: 74.9 ms | last second's most: process 13.58 ms, physics process 0.03 ms | physics steps 5 | render cpu 10.41 ms, gpu 74.20 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+drive slow frame 3 at 0.17 s: 80.6 ms | last second's most: process 13.58 ms, physics process 0.03 ms | physics steps 5 | render cpu 6.06 ms, gpu 79.46 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+drive slow frame 4 at 0.22 s: 47.2 ms | last second's most: process 80.48 ms, physics process 0.04 ms | physics steps 3 | render cpu 6.57 ms, gpu 45.81 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.261 | p50 7.201 | p95 8.579 | max 29.556 (frame 1) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13390 (240 cubes of 8 pieces, in one batch)
+collapse slow frame 1 at 0.03 s: 29.6 ms | last second's most: process 6.95 ms, physics process 0.06 ms | physics steps 2 | render cpu 2.73 ms, gpu 5.00 ms | pipelines compiled canvas 0, mesh 0, surface 4, draw 0, specialization 3
+memory after the collapse: static 532.4 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 6.278 | p50 6.234 | p95 7.893 | max 12.860 (frame 1) | draw calls p95 3428 | falling parts at most 16 | piece rebuild us mean 1430 | max 3641 (226) | chunk rebuild us mean 1120 | max 2594 (226) | dig expected 452.0 cubes (60 a second over 7.53 s), removed 226 cubes of pieces and 226 cells of the ground | support pass us mean 145 | max 300 (197)
+memory after the dig: static 539.7 MB, video 240.2 MB (textures 135.4 MB, buffers 89.7 MB)
+burst: frame ms (1200 frames) mean 5.980 | p50 5.805 | p95 6.797 | max 16.831 (frame 1) | draw calls p95 3612 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2420 | max 4104 (15) | support pass us mean 169 | max 216 (21)
+memory after the burst: static 541.6 MB, video 245.1 MB (textures 135.4 MB, buffers 94.6 MB)
+```
+
+Run 2:
+
+```text
+load: 14.88 s from start to the first frame drawn (before the build 1.47 s, build 12.94 s, first frame 0.46 s)
+drive: frame ms (1200 frames) mean 7.527 | p50 7.441 | p95 9.617 | max 17.971 (frame 9) | draw calls p95 3849 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.728 | p50 7.417 | p95 10.391 | max 42.708 (frame 63) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13297 (240 cubes of 8 pieces, in one batch)
+collapse slow frame 1 at 0.03 s: 30.2 ms | last second's most: process 7.47 ms, physics process 0.07 ms | physics steps 2 | render cpu 3.04 ms, gpu 4.94 ms | pipelines compiled canvas 0, mesh 0, surface 4, draw 0, specialization 3
+collapse slow frame 63 at 0.52 s: 42.7 ms | last second's most: process 26.50 ms, physics process 2.15 ms | physics steps 2 | render cpu 3.58 ms, gpu 7.17 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+collapse slow frame 980 at 7.71 s: 38.6 ms | last second's most: process 7.79 ms, physics process 0.49 ms | physics steps 2 | render cpu 3.49 ms, gpu 6.80 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+memory after the collapse: static 532.4 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 7.817 | p50 7.119 | p95 12.859 | max 18.423 (frame 1174) | draw calls p95 3464 | falling parts at most 17 | piece rebuild us mean 1807 | max 5727 (281) | chunk rebuild us mean 1546 | max 6292 (281) | dig expected 562.8 cubes (60 a second over 9.38 s), removed 281 cubes of pieces and 281 cells of the ground | support pass us mean 167 | max 491 (245)
+memory after the dig: static 540.6 MB, video 241.1 MB (textures 135.4 MB, buffers 90.6 MB)
+burst: frame ms (1200 frames) mean 6.564 | p50 6.273 | p95 9.059 | max 20.637 (frame 1) | draw calls p95 3652 | falling parts at most 17 | piece rebuild us none | chunk rebuild us none | bursts us mean 2784 | max 6084 (16) | support pass us mean 178 | max 327 (26)
+memory after the burst: static 542.5 MB, video 246.3 MB (textures 135.4 MB, buffers 95.8 MB)
+```
+
+Run 3:
+
+```text
+load: 15.02 s from start to the first frame drawn (before the build 1.48 s, build 13.10 s, first frame 0.44 s)
+drive: frame ms (1200 frames) mean 7.797 | p50 7.616 | p95 9.872 | max 17.022 (frame 8) | draw calls p95 3852 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 8.858 | p50 8.486 | p95 12.449 | max 40.136 (frame 1) | draw calls p95 3261 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 18037 (240 cubes of 8 pieces, in one batch)
+collapse slow frame 1 at 0.05 s: 40.1 ms | last second's most: process 10.86 ms, physics process 0.09 ms | physics steps 2 | render cpu 3.52 ms, gpu 4.70 ms | pipelines compiled canvas 0, mesh 0, surface 4, draw 0, specialization 3
+memory after the collapse: static 532.3 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 9.409 | p50 8.577 | p95 15.591 | max 58.717 (frame 520) | draw calls p95 3458 | falling parts at most 17 | piece rebuild us mean 2038 | max 7638 (324) | chunk rebuild us mean 1747 | max 4209 (338) | dig expected 677.5 cubes (60 a second over 11.29 s), removed 324 cubes of pieces and 338 cells of the ground | support pass us mean 178 | max 597 (280)
+dig slow frame 520 at 4.45 s: 58.7 ms | last second's most: process 16.65 ms, physics process 1.67 ms | physics steps 3 | render cpu 3.86 ms, gpu 5.62 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+memory after the dig: static 540.8 MB, video 241.5 MB (textures 135.4 MB, buffers 91.0 MB)
+burst: frame ms (1200 frames) mean 7.196 | p50 6.590 | p95 11.472 | max 23.515 (frame 1) | draw calls p95 3660 | falling parts at most 10 | piece rebuild us none | chunk rebuild us none | bursts us mean 2971 | max 4831 (18) | support pass us mean 191 | max 346 (28)
+memory after the burst: static 543.1 MB, video 247.1 MB (textures 135.4 MB, buffers 96.6 MB)
+```
+
+Run 4:
+
+```text
+load: 15.26 s from start to the first frame drawn (before the build 1.48 s, build 13.36 s, first frame 0.42 s)
+drive: frame ms (1200 frames) mean 7.763 | p50 7.630 | p95 9.927 | max 16.915 (frame 8) | draw calls p95 3849 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 8.027 | p50 7.623 | p95 11.023 | max 58.211 (frame 1) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 25541 (240 cubes of 8 pieces, in one batch)
+collapse slow frame 1 at 0.07 s: 58.2 ms | last second's most: process 9.51 ms, physics process 0.10 ms | physics steps 3 | render cpu 6.15 ms, gpu 4.70 ms | pipelines compiled canvas 0, mesh 0, surface 4, draw 0, specialization 3
+memory after the collapse: static 532.4 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 8.768 | p50 7.710 | p95 14.943 | max 39.591 (frame 733) | draw calls p95 3461 | falling parts at most 17 | piece rebuild us mean 1929 | max 6453 (313) | chunk rebuild us mean 1698 | max 5050 (315) | dig expected 631.3 cubes (60 a second over 10.52 s), removed 313 cubes of pieces and 315 cells of the ground | support pass us mean 171 | max 682 (270)
+dig slow frame 733 at 6.02 s: 39.6 ms | last second's most: process 17.86 ms, physics process 1.68 ms | physics steps 2 | render cpu 3.66 ms, gpu 6.03 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+memory after the dig: static 540.9 MB, video 240.6 MB (textures 135.4 MB, buffers 90.1 MB)
+burst: frame ms (1200 frames) mean 6.511 | p50 6.256 | p95 8.642 | max 17.261 (frame 80) | draw calls p95 3621 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2491 | max 4435 (16) | support pass us mean 169 | max 264 (26)
+memory after the burst: static 542.8 MB, video 245.9 MB (textures 135.4 MB, buffers 95.4 MB)
+```
+
+Run 5:
+
+```text
+load: 15.25 s from start to the first frame drawn (before the build 1.48 s, build 13.36 s, first frame 0.42 s)
+drive: frame ms (1200 frames) mean 7.556 | p50 7.431 | p95 9.746 | max 48.871 (frame 2) | draw calls p95 3845 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+drive slow frame 2 at 0.07 s: 48.9 ms | last second's most: process 17.80 ms, physics process 0.07 ms | physics steps 3 | render cpu 13.42 ms, gpu 48.20 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.369 | p50 7.150 | p95 8.929 | max 30.120 (frame 1) | draw calls p95 3263 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13195 (240 cubes of 8 pieces, in one batch)
+collapse slow frame 1 at 0.03 s: 30.1 ms | last second's most: process 6.37 ms, physics process 0.05 ms | physics steps 2 | render cpu 2.61 ms, gpu 4.90 ms | pipelines compiled canvas 0, mesh 0, surface 4, draw 0, specialization 3
+memory after the collapse: static 532.3 MB, video 225.5 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 8.042 | p50 7.415 | p95 12.718 | max 17.639 (frame 926) | draw calls p95 3457 | falling parts at most 17 | piece rebuild us mean 1694 | max 5355 (289) | chunk rebuild us mean 1422 | max 4252 (289) | dig expected 579.0 cubes (60 a second over 9.65 s), removed 289 cubes of pieces and 289 cells of the ground | support pass us mean 164 | max 350 (251)
+memory after the dig: static 540.7 MB, video 241.1 MB (textures 135.4 MB, buffers 90.6 MB)
+burst: frame ms (1200 frames) mean 7.196 | p50 6.776 | p95 10.721 | max 18.411 (frame 469) | draw calls p95 3657 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2887 | max 5892 (18) | support pass us mean 190 | max 344 (28)
+memory after the burst: static 542.7 MB, video 246.7 MB (textures 135.4 MB, buffers 96.3 MB)
+```
+
+Every logged frame, beside pip's (drive 56.2 and 73.3 ms, collapse 25.8 and
+28.2 ms). The render times are the last measured, the frame before's or
+older; "last second's most" is the engine's maximum over the second
+before:
+
+| Run | Phase | Frame | At | Time | Last second's most: process, physics process | Physics steps | Render CPU, GPU | Pipelines compiled | Reading |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | drive | 2 | 0.09 s | 74.9 ms | 13.58 ms, 0.03 ms | 5 | 10.41 ms, 74.20 ms | none | the drive's start; GPU-bound as far as the counters tell |
+| 1 | drive | 3 | 0.17 s | 80.6 ms | 13.58 ms, 0.03 ms | 5 | 6.06 ms, 79.46 ms | none | the drive's start; GPU-bound as far as the counters tell |
+| 1 | drive | 4 | 0.22 s | 47.2 ms | 80.48 ms, 0.04 ms | 3 | 6.57 ms, 45.81 ms | none | the drive's start; GPU-bound as far as the counters tell |
+| 1 | collapse | 1 | 0.03 s | 29.6 ms | 6.95 ms, 0.06 ms | 2 | 2.73 ms, 5.00 ms | surface 4, specialization 3 | the cut's frame; the cut 13.4 ms of it |
+| 2 | collapse | 1 | 0.03 s | 30.2 ms | 7.47 ms, 0.07 ms | 2 | 3.04 ms, 4.94 ms | surface 4, specialization 3 | the cut's frame; the cut 13.3 ms of it |
+| 2 | collapse | 63 | 0.52 s | 42.7 ms | 26.50 ms, 2.15 ms | 2 | 3.58 ms, 7.17 ms | none | not accounted for by the counters |
+| 2 | collapse | 980 | 7.71 s | 38.6 ms | 7.79 ms, 0.49 ms | 2 | 3.49 ms, 6.80 ms | none | not accounted for by the counters |
+| 3 | collapse | 1 | 0.05 s | 40.1 ms | 10.86 ms, 0.09 ms | 2 | 3.52 ms, 4.70 ms | surface 4, specialization 3 | the cut's frame; the cut 18.0 ms of it |
+| 3 | dig | 520 | 4.45 s | 58.7 ms | 16.65 ms, 1.67 ms | 3 | 3.86 ms, 5.62 ms | none | not accounted for by the counters |
+| 4 | collapse | 1 | 0.07 s | 58.2 ms | 9.51 ms, 0.10 ms | 3 | 6.15 ms, 4.70 ms | surface 4, specialization 3 | the cut's frame; the cut 25.5 ms of it |
+| 4 | dig | 733 | 6.02 s | 39.6 ms | 17.86 ms, 1.68 ms | 2 | 3.66 ms, 6.03 ms | none | not accounted for by the counters |
+| 5 | drive | 2 | 0.07 s | 48.9 ms | 17.80 ms, 0.07 ms | 3 | 13.42 ms, 48.20 ms | none | the drive's start; GPU-bound as far as the counters tell |
+| 5 | collapse | 1 | 0.03 s | 30.1 ms | 6.37 ms, 0.05 ms | 2 | 2.61 ms, 4.90 ms | surface 4, specialization 3 | the cut's frame; the cut 13.2 ms of it |
+
+The drive's frames at its start are as in round 0: the GPU render time last
+measured is close to the frame's own and nothing compiles. The cut's frame,
+29.6 to 58.2 ms (the cut 13.2 to 25.5 ms of it), is the only frame with
+pipelines compiled (4 surface, 3 specialization) in every run; it is
+heavier than pip's 25.8 and 28.2 ms and within round 0's 27.8 to 49.5 ms,
+but for run 4's 58.2 ms, whose cut took 25.5 ms; that frame came about 20 s
+before the Blender job showed, and the sampler saw nothing else then. Run
+4's dig frame 733 came about when the Blender job showed. The other frames over 25 ms (collapse 63 and 980 in run 2, dig 520
+in run 3 and 733 in run 4) show 2 or 3 physics steps, render times under
+7.2 ms and no compiles: the counters do not account for them.
+
+#### `--bench-collapse`
+
+Three runs with `--log-slow-frames`, 20:25:10 to 20:25:46. No other Godot or
+Blender process showed in the sampler. The district is unchanged by this
+round; the runs are a repeat of round 0's.
+
+Run 1:
+
+```text
+projectiles alive at end: 0
+frame time ms (1576 frames): mean 2.593 | p50 2.305 | p95 4.939 | max 23.250
+impact effects alive at once, at most: 49 of 120
+workshop: 0 pieces standing at end | most falling at once: 30 | all settled 4.08 s after the pillars broke
+slowest frames: 23.3 ms at 0.02 s, 8.4 ms at 1.65 s, 7.8 ms at 0.92 s, 7.3 ms at 0.03 s, 7.3 ms at 1.35 s
+slow frames: each recorded frame over 25.0 ms, its index among the recorded frames and its end after the break
+```
+
+Run 2, its first report, then the frame-time line of each report it printed after:
+
+```text
+projectiles alive at end: 0
+frame time ms (644 frames): mean 6.374 | p50 2.087 | p95 16.547 | max 134.098
+impact effects alive at once, at most: 49 of 120
+workshop: 0 pieces standing at end | most falling at once: 30 | all settled 4.09 s after the pillars broke
+slowest frames: 134.1 ms at 1.05 s, 32.1 ms at 3.26 s, 31.8 ms at 3.16 s, 31.3 ms at 3.30 s, 30.6 ms at 3.08 s
+slow frames: each recorded frame over 25.0 ms, its index among the recorded frames and its end after the break
+slow frame 452 at 1.05 s: 134.1 ms | last second's most: process 7.65 ms, physics process 18.44 ms | physics steps 8 | render cpu 0.63 ms, gpu 1.02 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+slow frame 453 at 1.08 s: 27.9 ms | last second's most: process 7.65 ms, physics process 18.44 ms | physics steps 2 | render cpu 0.78 ms, gpu 1.31 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+slow frame 581 at 3.08 s: 30.6 ms | last second's most: process 2.82 ms, physics process 2.40 ms | physics steps 1 | render cpu 0.74 ms, gpu 2.23 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+slow frame 585 at 3.16 s: 31.8 ms | last second's most: process 2.82 ms, physics process 2.40 ms | physics steps 2 | render cpu 0.70 ms, gpu 2.28 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+slow frame 590 at 3.26 s: 32.1 ms | last second's most: process 4.32 ms, physics process 1.93 ms | physics steps 2 | render cpu 0.68 ms, gpu 2.30 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+slow frame 592 at 3.30 s: 31.3 ms | last second's most: process 4.32 ms, physics process 1.93 ms | physics steps 1 | render cpu 0.69 ms, gpu 2.30 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+slow frame 596 at 3.36 s: 25.3 ms | last second's most: process 4.32 ms, physics process 1.93 ms | physics steps 1 | render cpu 0.69 ms, gpu 2.97 ms | pipelines compiled canvas 0, mesh 0, surface 0, draw 0, specialization 0
+```
+
+```text
+frame time ms (645 frames): mean 6.419 | p50 2.087 | p95 16.549 | max 134.098
+frame time ms (646 frames): mean 6.427 | p50 2.087 | p95 16.549 | max 134.098
+frame time ms (647 frames): mean 6.440 | p50 2.087 | p95 16.549 | max 134.098
+frame time ms (648 frames): mean 6.454 | p50 2.091 | p95 16.549 | max 134.098
+frame time ms (649 frames): mean 6.468 | p50 2.091 | p95 16.549 | max 134.098
+frame time ms (650 frames): mean 6.482 | p50 2.094 | p95 16.549 | max 134.098
+frame time ms (651 frames): mean 6.496 | p50 2.094 | p95 16.549 | max 134.098
+frame time ms (652 frames): mean 6.510 | p50 2.094 | p95 16.549 | max 134.098
+frame time ms (653 frames): mean 6.522 | p50 2.094 | p95 16.549 | max 134.098
+frame time ms (654 frames): mean 6.537 | p50 2.096 | p95 16.549 | max 134.098
+frame time ms (655 frames): mean 6.552 | p50 2.096 | p95 16.549 | max 134.098
+frame time ms (656 frames): mean 6.565 | p50 2.101 | p95 16.549 | max 134.098
+frame time ms (657 frames): mean 6.579 | p50 2.101 | p95 16.549 | max 134.098
+frame time ms (658 frames): mean 6.592 | p50 2.106 | p95 16.549 | max 134.098
+frame time ms (659 frames): mean 6.606 | p50 2.106 | p95 16.549 | max 134.098
+```
+
+Run 3:
+
+```text
+projectiles alive at end: 0
+frame time ms (2168 frames): mean 1.890 | p50 1.702 | p95 3.192 | max 19.617
+impact effects alive at once, at most: 49 of 120
+workshop: 0 pieces standing at end | most falling at once: 30 | all settled 4.08 s after the pillars broke
+slowest frames: 19.6 ms at 0.02 s, 6.0 ms at 0.02 s, 5.1 ms at 0.22 s, 5.0 ms at 0.92 s, 4.8 ms at 0.24 s
+slow frames: each recorded frame over 25.0 ms, its index among the recorded frames and its end after the break
+```
+
+Run 3 is like round 0's six: the break's frame the slowest, 19.6 ms at
+0.02 s, nothing over 25 ms, settled at 4.08 s. Run 1 too in its slowest
+frames (23.3 ms at 0.02 s, then 8.4 ms), though it recorded 1576 frames,
+mean 2.6 ms, where round 0's recorded 1994 to 2192, mean 1.9 to 2.1 ms.
+**Run 2 was not**: it recorded 644 frames in 4.09 s, its mean frame 6.4 ms,
+and its first report logged seven frames over 25 ms: 134.1 ms at 1.05 s
+with 8 physics steps and render times of 0.6 and 1.0 ms, the next frame
+27.9 ms, and five frames of 25.3 to 32.1 ms at 3.08 to 3.36 s, 1 or 2
+physics steps each, render CPU under 0.8 ms, GPU 2.2 to 3.0 ms, no
+compiles. These are the "about 32 ms mid-fall" frames of carried
+item 2, back in this run only, together with a stall. After its report the
+run printed the report 15 times more, one frame longer each (the last 659
+frames, adding an eighth logged frame, 35.5 ms at 4.13 s), before the quit
+took effect:
+`DevRunOptions._process` reports and calls `quit` each frame it finds the
+collapse settled, and a quit takes effect only after the frame. No other
+`--bench-collapse` run of this task did this. The sampler saw no other Godot
+or Blender process; the cause is not known.
+
+#### The gate
+
+**The gate holds**, on the first three rendered runs after the change, as
+written: every phase's p95 under 16.7 ms, the highest 12.165 ms (the dig,
+run 1), 4.535 ms inside; every load under 20 s, the longest 17.00 s (run 2),
+3.00 s inside; no error, Jolt limit or `Too many instances using shader
+instance variables` line. No Jolt limit raised; `project.godot` unchanged.
+The round-0 gate above stands as the settle's record, outside the gate.
+
+#### Captures
+
+```text
+> godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn -- --capture-dir=<scratch>/caps
+```
+
+A run separate from the others, 20:25:46 to 20:26:38, no other Godot or
+Blender process showing; load 15.13 s, no error line. Its collapse capture
+is copied to `workspace/2026-12-25_scrap-arena/captures/` as
+`cubes-stage-2-scale-collapse.png`; the drive, dig and burst captures in the
+folder stay those of round 0 (the dig and burst there followed the settle;
+this run's dig and burst captures show the same streets with like damage).
+
+- **`cubes-stage-2-scale-collapse.png`**, the cut to the ground, the
+  phase's middle frame (frame 600): the tower from 60 m, upright and whole
+  to the eye but for its top two storeys, where a wall panel stands out of
+  line and a gap shows by the top-right corner. Its ground storey is gone
+  from under it and the storey above stands on the ground. A headless check
+  at the same frame (`<scratch>/collapse_look.gd`): the top from 50.25 m to
+  47.80 m, 2.45 m lower, the height of the ground storey's cubes from the
+  middle layer down; no piece of the tower standing as a building piece; 102
+  bodies, 8 still falling at that frame headless. **The tower drops straight
+  down into its lot and lands upright; it does not topple.** The cut is even
+  on all four sides, so nothing tips it.
+- **`cubes-stage-2-scale-settle.png`** (renamed from round 0's
+  `cubes-stage-2-scale-collapse.png`, described above under "Captures"):
+  the settle, the tower 0.52 m lower and whole.

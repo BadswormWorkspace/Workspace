@@ -41,8 +41,10 @@ const BURST_INTERVAL := 0.5
 ## How many cubes a burst takes from one piece, in one batch: the hide burst
 ## of plan 1a's evidence, 20 cubes of a container.
 const BURST_CUBES := 20
-## How far from the burst's camera the piece a burst takes cubes from
-## stands, in metres.
+## How far the middle of the piece a burst takes cubes from may be from the
+## burst's street crossing, in metres, in plan view (_flat_distance, height
+## left out): not a distance in 3D from the camera, which stands EYE_HEIGHT
+## above that crossing.
 const BURST_RADIUS := 40.0
 ## The frames that -- --log-slow-frames logs are those over this, in
 ## milliseconds (SlowFrameLog).
@@ -173,8 +175,9 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ##     of them at DRIVE_SPEED, looking ahead along it;
 ##   - &"collapse": the camera COLLAPSE_DISTANCE south of the tower, level
 ##     with its middle; at the first frame every piece of its ground storey
-##     loses the middle layer of its cubes (middle_layer), all in one
-##     Building.batch, so each splits there and what is above falls as parts;
+##     loses the middle layer of its cubes (middle_layer) and every layer
+##     below it, all in one Building.batch, so nothing of it stands on the
+##     ground and what is above falls, as parts, into the tower's lot;
 ##   - &"dig": the camera EYE_HEIGHT above the street crossing nearest the
 ##     origin, looking north; DIG_PER_SECOND cubes go a second within
 ##     DIG_RADIUS of it, owed as the frames' time passes, picked by a random
@@ -428,8 +431,9 @@ static func _on_square(corners: Array[Vector3], side: float, distance: float) ->
 
 ## Puts the camera COLLAPSE_DISTANCE south of the tower's middle, looking at
 ## it, and takes the middle layer of the cubes of every piece of the tower that
-## stands on the ground (middle_layer), by damage_cell, all in one
-## Building.batch. Notes in result the batch's time with what follows it,
+## stands on the ground (middle_layer, of each piece's type) and every layer
+## below it, by damage_cell, all in one Building.batch: a piece one layer high
+## loses every cube. Notes in result the batch's time with what follows it,
 ## cut_us, and the cubes and pieces it took, cut_cubes and cut_pieces.
 func _start_collapse(result: Dictionary) -> void:
 	var middle := box_of(tower).get_center()
@@ -442,7 +446,7 @@ func _start_collapse(result: Dictionary) -> void:
 		for piece in pieces:
 			var layer := middle_layer(piece.type)
 			for cell in piece.cubes.standing_cells():
-				if cell.y == layer and piece.damage_cell(cell, INF) > 0.0:
+				if cell.y <= layer and piece.damage_cell(cell, INF) > 0.0:
 					cut[0] += 1)
 	result["cut_us"] = float(Time.get_ticks_usec() - started)
 	result["cut_cubes"] = cut[0]
@@ -523,7 +527,8 @@ func _start_burst(burst: Burst) -> void:
 ## Takes BURST_CUBES cubes of one piece in one Building.batch, by
 ## damage_cell(cell, INF): of a piece or part standing now in a building
 ## gathered by _start_burst, its middle within BURST_RADIUS of the burst's
-## centre and more than BURST_CUBES cubes standing, picked by the burst's
+## centre, the street crossing, in plan view (not in 3D from the camera), and
+## more than BURST_CUBES cubes standing, picked by the burst's
 ## random number generator (by building, then in the order of get_pieces),
 ## the BURST_CUBES standing cubes nearest one of its standing cubes picked by
 ## the same generator (nearest by their cells, then in cube_cells order), as a

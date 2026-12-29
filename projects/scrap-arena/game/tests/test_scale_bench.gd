@@ -3,8 +3,8 @@ extends SceneTree
 ## Cube structures 1a, task 5, and 1b, task 6: the scale bench. A ScaleBench
 ## lays a cube ground over a square city, puts a district building on each lot
 ## and a tower on the lot at the centre, and runs four phases on the cube
-## rules: a drive along the streets, the tower's collapse by cutting the
-## middle layer of its ground storey's cubes, a dig through damage_cell and
+## rules: a drive along the streets, the tower's collapse by cutting its
+## ground storey's cubes from the middle layer down, a dig through damage_cell and
 ## bursts of many cubes from one piece in one batch. This checks a small city
 ## of the bench over a few frames of each phase; the bench itself, run as its
 ## scene, measures the city at full size. Run headless from the game folder:
@@ -23,7 +23,7 @@ const TOLERANCE := 1e-3
 ## put it, which are kept as 32-bit floats.
 const DRIVE_TOLERANCE := 0.01
 ## How many check lines the file prints when every check runs to its end.
-const EXPECTED_CHECKS := 42
+const EXPECTED_CHECKS := 43
 
 var _failures := 0
 var _checks_run := 0
@@ -126,61 +126,78 @@ func _check_the_drive(bench: ScaleBench) -> void:
 			travelled, bench.camera.global_position, expected])
 
 
-# The collapse cuts the middle layer of every ground-storey piece's cubes in
-# one batch at its first frame: each splits there, keeping its cubes below
-# the cut, and its cubes above become a part, which falls with what rests on
-# it.
+# The collapse takes the middle layer of every ground-storey piece's cubes and
+# every layer below it, in one batch at its first frame: nothing of the
+# ground storey is left on the ground, so what remains of each piece, its
+# cubes above the cut, falls with what rests on it, and the tower falls into
+# its lot. A piece one layer high loses every cube.
 func _check_the_collapse(bench: ScaleBench) -> void:
 	var built := bench.tower.get_pieces().size()
 	var ground_ids := {}
+	var ground_types := {}
 	for piece in bench.tower.ground_pieces():
 		ground_ids[piece.piece_id] = String(piece.name)
-	# By the piece_id of each ground-storey piece that split: the process frame
-	# it split in, and whether its cut was its middle layer, with only cubes
-	# below it kept and only cubes above it in its parts.
-	var split_in := {}
-	var cut_right := {}
-	var parts_of_origin := {}
-	var note_split := func(piece: BuildingPiece, parts: Array[BuildingPiece]) -> void:
-		if not ground_ids.has(piece.piece_id) or split_in.has(piece.piece_id):
-			return
-		split_in[piece.piece_id] = Engine.get_process_frames()
-		var middle := _middle_layer(piece.type)
-		var right := not parts.is_empty()
-		for cell in piece.cubes.standing_cells():
-			right = right and cell.y < middle
-		for part in parts:
-			right = right and part.origin_id == piece.piece_id
-			for cell in part.cubes.standing_cells():
-				right = right and cell.y > middle
-		cut_right[piece.piece_id] = right
-	# The process frame each piece of the tower broke in, by name.
-	var broke_in := {}
-	var note_break := func(piece: BuildingPiece) -> void: broke_in[String(piece.name)] = Engine.get_process_frames()
+		ground_types[piece.piece_id] = piece.type
+	# By the origin_id of each ground-storey piece: the process frame a body of
+	# it first fell in, and every body of it that fell; the process frame each
+	# piece of the tower broke in, by name.
+	var fell_in := {}
+	var bodies_of := {}
 	var note_fall := func(bodies: Array[FallingPiece]) -> void:
 		for body in bodies:
-			if ground_ids.has(body.origin_id) and body.name != ground_ids[body.origin_id]:
-				parts_of_origin[body.origin_id] = parts_of_origin.get(body.origin_id, 0) + 1
-	bench.tower.piece_split.connect(note_split)
+			if ground_ids.has(body.origin_id):
+				if not fell_in.has(body.origin_id):
+					fell_in[body.origin_id] = Engine.get_process_frames()
+				bodies_of[body.origin_id] = bodies_of.get(body.origin_id, []) + [body]
+	var broke_in := {}
+	var note_break := func(piece: BuildingPiece) -> void: broke_in[String(piece.name)] = Engine.get_process_frames()
 	bench.tower.piece_broken.connect(note_break)
 	bench.tower.pieces_fell.connect(note_fall)
 	var first_frame := Engine.get_process_frames() + 1
 	var result: Dictionary = await bench.run_phase(&"collapse", FRAMES)
-	bench.tower.piece_split.disconnect(note_split)
 	bench.tower.piece_broken.disconnect(note_break)
 	bench.tower.pieces_fell.disconnect(note_fall)
 	_expect_frames(result, "collapse")
-	var at_first := split_in.keys().filter(func(id: int) -> bool: return split_in[id] == first_frame)
-	var broke_first := broke_in.keys().filter(func(piece_name: String) -> bool: return broke_in[piece_name] == first_frame)
-	_expect(not ground_ids.is_empty() and at_first.size() == ground_ids.size() and broke_first.is_empty(),
-		"every piece of the tower's ground storey splits at the collapse's first frame, and none breaks then (%d of %d split then; broke: %s)" % [
-			at_first.size(), ground_ids.size(), ", ".join(broke_first)])
-	var wrong := ground_ids.keys().filter(func(id: int) -> bool: return not cut_right.get(id, false))
-	_expect(wrong.is_empty(), "each is cut at its middle layer of cubes: it keeps only cubes below it, and its parts, of its origin_id, only cubes above (wrong: %s)" % [
-		", ".join(wrong.map(func(id: int) -> String: return ground_ids[id]))])
-	_expect(parts_of_origin.size() == ground_ids.size(),
-		"after the collapse the tower has falling parts whose origin_id is a ground-storey piece's, for each of them (%d of %d)" % [
-			parts_of_origin.size(), ground_ids.size()])
+	# A piece more than one layer high keeps its cubes above the cut and falls
+	# at the first frame; one a single layer high loses every cube, and breaks.
+	var late := []
+	for id: int in ground_ids:
+		var type: PieceType = ground_types[id]
+		var single := type.cube_cells()[0].y == type.cube_cells()[type.cube_cells().size() - 1].y
+		var on_time: bool = broke_in.get(ground_ids[id], -1) == first_frame if single \
+			else fell_in.get(id, -1) == first_frame and not broke_in.has(ground_ids[id])
+		if not on_time:
+			late.append(ground_ids[id])
+	_expect(not ground_ids.is_empty() and late.is_empty(),
+		"at the collapse's first frame every piece of the tower's ground storey falls, what is left of it, or breaks if one layer high (%d pieces; not then: %s)" % [
+			ground_ids.size(), ", ".join(late)])
+	# No ground-storey piece, standing or fallen, nor any part of one, keeps a
+	# cube at its middle layer or below: a cut that leaves stubs on the ground
+	# fails here.
+	var kept := []
+	for piece in bench.tower.get_pieces():
+		if ground_ids.has(piece.origin_id):
+			for cell in piece.cubes.standing_cells():
+				if cell.y <= _middle_layer(piece.type):
+					kept.append("%s %s" % [piece.name, cell])
+	for id: int in bodies_of:
+		for body: FallingPiece in bodies_of[id]:
+			if is_instance_valid(body) and body.cubes:
+				for cell in body.cubes.standing_cells():
+					if cell.y <= _middle_layer(ground_types[id]):
+						kept.append("%s %s" % [body.name, cell])
+	_expect(kept.is_empty(),
+		"after the collapse no piece of the tower's ground storey, standing or falling, has a cube standing at its middle layer or below (kept: %s)" % ", ".join(kept))
+	_expect(bench.tower.ground_pieces().is_empty(),
+		"after the collapse no piece of the tower stands on the ground (%d do)" % bench.tower.ground_pieces().size())
+	var falling_of := bodies_of.keys().filter(func(id: int) -> bool:
+		return (bodies_of[id] as Array).any(func(body: FallingPiece) -> bool: return is_instance_valid(body) and body.origin_id == id))
+	var multi_layer := ground_ids.keys().filter(func(id: int) -> bool:
+		var cells: Array[Vector3i] = (ground_types[id] as PieceType).cube_cells()
+		return cells[0].y != cells[cells.size() - 1].y)
+	_expect(not multi_layer.is_empty() and falling_of.size() == multi_layer.size(),
+		"after the collapse the tower has falling bodies whose origin_id is a ground-storey piece's, for each of them more than one layer high (%d of %d)" % [
+			falling_of.size(), multi_layer.size()])
 	var distance := Vector2(bench.camera.global_position.x, bench.camera.global_position.z).distance_to(
 		Vector2(_lot_centre(1), _lot_centre(1)))
 	_expect(is_equal_approx(distance, 60.0), "during the collapse the camera is 60 m from the tower (%.2f m)" % distance)
@@ -214,10 +231,13 @@ func _check_the_dig(bench: ScaleBench) -> void:
 	_expect_frames(result, "dig")
 	var dug := 0
 	var lost_thrown := 0
-	for piece: BuildingPiece in before:
-		if not is_instance_valid(piece) or piece.is_queued_for_deletion():
+	# Untyped: a piece freed since, crushed or dug away, cannot be assigned to
+	# a typed variable.
+	for key in before:
+		if not is_instance_valid(key) or (key as Node).is_queued_for_deletion():
 			dug += 1
 			continue
+		var piece: BuildingPiece = key
 		var lost := false
 		for cell: Vector3i in before[piece]:
 			if not piece.cubes.is_standing(cell):
@@ -249,7 +269,8 @@ func _check_the_dig(bench: ScaleBench) -> void:
 
 
 # Every BURST_INTERVAL of the phase's time, from its first frame, a standing
-# piece whose middle is within BURST_RADIUS of the camera loses BURST_CUBES
+# piece whose middle is within BURST_RADIUS of the camera's crossing, in plan
+# view (the camera stands over it), loses BURST_CUBES
 # cubes in one batch: one redraw of its mesh for them all.
 func _check_the_burst(bench: ScaleBench) -> void:
 	var result: Dictionary = await bench.run_phase(&"burst", FRAMES)
@@ -280,7 +301,7 @@ func _check_the_burst(bench: ScaleBench) -> void:
 		if not ok:
 			wrong.append(str(burst.name))
 	_expect(checked > 0 and wrong.is_empty(),
-		"each burst takes %d cubes of one piece within %.0f m of the camera, which loses them in one batch, one redraw (%d bursts, %d pieces looked at; wrong: %s)" % [
+		"each burst takes %d cubes of one piece whose middle is within %.0f m of the camera in plan view, which loses them in one batch, one redraw (%d bursts, %d pieces looked at; wrong: %s)" % [
 			ScaleBench.BURST_CUBES, ScaleBench.BURST_RADIUS, bursts.size(), checked, ", ".join(wrong)])
 
 
