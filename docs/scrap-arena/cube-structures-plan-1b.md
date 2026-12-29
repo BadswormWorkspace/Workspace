@@ -131,8 +131,10 @@ their letter.
   depend on the weapon used). The cube health table is kept, and each weapon
   gets its own target band, set by how it fights: a weapon of sustained fire
   in seconds, a weapon of heavy single shots in shots, a ram in blows. **The
-  bands below are proposals, for the owner to confirm at the play test
-  (Task 7).** The lower bounds come from each weapon's data and the cubes of
+  bands below are the targets the play test judges (Task 7):** the owner
+  confirmed them as such on 2026-12-29, in chat with the producer, as
+  targets to judge at the play test. The owner may still change any band
+  there. The lower bounds come from each weapon's data and the cubes of
   a column's cross-section: `n = ceil(H / d)` shots of damage `d` against the
   cross-section's health `H`, the first shot at once and the next at each
   fire interval, so `(n - 1) x interval` seconds. They count no damage spread
@@ -141,14 +143,14 @@ their letter.
   `concrete_pillar` 2 x 2 concrete cubes (`H` 100), `water_tower_leg` 2 x 2
   steel (160), `steel_column` one steel cube (40).
 
-  | Weapon (data) | `concrete_pillar` | `water_tower_leg` | `steel_column` | Proposed band |
+  | Weapon (data) | `concrete_pillar` | `water_tower_leg` | `steel_column` | Target band |
   |---|---|---|---|---|
-  | Turret gun, `vehicle_gun`, on the vehicle, the default design: 10 a shot (`ModuleType.damage`'s default), every 0.2 s | 10 shots, 1.8 s | 16 shots, 3.0 s | 4 shots, 0.6 s | 2 to 4 s of focused fire (the design's target, kept) |
+  | Turret gun, `vehicle_gun`, on the vehicle, the default design: 10 a shot (`ModuleType.damage`'s default), every 0.2 s | 10 shots, 1.8 s | 16 shots, 3.0 s | 4 shots, 0.6 s | 2 to 4 s of focused fire (the design's target, kept). The concrete pillar's 1.8 s is a lower bound, under the band on purpose: it leaves out the damage spread to the layers above and below, so the real time is longer, and Task 2 measures it. If Task 2 measures it under 2 s, the owner judges it at the play test |
   | Heavy cannon, `heavy_cannon`, on the tank, which the player can also choose: 45 a shot, every 1.5 s | 3 shots, 3.0 s | 4 shots, 4.5 s | 1 shot | 2 to 4 shots |
   | Ram, `vehicle_ram`, the vehicle at its top speed: a blow of 56 (`RamRule`: 320 of mass at 14 m/s) | 2 blows | 3 blows | 1 blow | 2 to 3 blows at top speed |
-  | W09 Impact cannon | no damage or interval yet | | | 2 to 4 shots, as the heavy cannon: it is a siege cannon too |
-  | W17 Burst rocket pod | no damage or interval yet | | | one burst cuts a one-cube steel member it hits; two or three cut a concrete pillar |
-  | W37 Door bash shield | no data yet; a ram module, so its blows go through `RamRule` | | | 2 to 3 blows at top speed, as the vehicle's ram |
+  | W09 Impact cannon | no damage or interval yet | | | 2 to 4 shots, as the heavy cannon, if W09 is built as a heavy single-shot weapon. No document gives its rate; the basis is its mount, a recoil carriage (C09 in `docs/scrap-arena/module-combinations.md`). If it is built to fire otherwise, its band follows how it fires, as the split above says |
+  | W17 Burst rocket pod (the catalog's name, `docs/scrap-arena/module-catalog.md`, which gives the IDs; `docs/scrap-arena/weapon-test-kit.md` calls the same W17 "Missile pod") | no damage or interval yet | | | one burst cuts a one-cube steel member it hits; two or three cut a concrete pillar |
+  | W37 Door bash shield | no data yet; if it is built as a ram module (`ram = true`), its blows go through `RamRule` | | | 2 to 3 blows at top speed, as the vehicle's ram |
 
   W09, W17 and W37 are modelled (`docs/scrap-arena/weapon-test-kit.md`) but
   have no game data, so no lower bound can be derived for them. Their bands
@@ -712,7 +714,7 @@ Task 3 reads it on cubes.
   # (RamRule.damage with the vehicle design's mass at 14 m/s), dealt through
   # take_hit at the column's face every RamRule.COOLDOWN, until it splits.
   # Prints, per weapon and column, the shots or blows and the seconds, beside
-  # D11's lower bound and proposed band; expects each column to split within
+  # D11's lower bound and target band; expects each column to split within
   # 10 s or 10 shots or blows. A weapon given data later joins the list.
   func _check_each_weapon_cuts_a_column() -> void
   ```
@@ -726,7 +728,7 @@ Task 3 reads it on cubes.
   settled: `cubes-stage-2-cut-pillar-*.png`.
 - [ ] **Step 6: Evidence and commit.** Section "Pieces split", with the cut
   times of `_check_each_weapon_cuts_a_column` in a table per weapon and
-  column, beside D11's lower bounds and proposed bands; Result line; commit
+  column, beside D11's lower bounds and target bands; Result line; commit
   "Split Scrap Arena pieces whose cubes come apart (cube structures 1b, task 2)".
 
 **Result:**
@@ -1135,8 +1137,9 @@ owner's verdict and the numbers set, and does not change the design.
   - a hole shot in a wall, and whether it reads as a hole in that wall;
   - a load-bearing column cut with each weapon the player can field (the
     vehicle's gun and ram, the tank's cannon): how long it takes against
-    D11's proposed band for that weapon, with Task 2's times beside it. The
-    owner confirms or sets each band, and decides on the steel column (D11);
+    D11's target band for that weapon, with Task 2's times beside it. The
+    owner judges each band and may change it, and decides on the steel
+    column (D11);
   - the workshop brought down by cutting its pillars, and the catwalk by
     cutting its legs;
   - a fallen part shot through and split (D10);
