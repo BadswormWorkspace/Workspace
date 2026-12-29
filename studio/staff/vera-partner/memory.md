@@ -28,3 +28,7 @@
   merge its tip into your branch first, check that no dirty file overlaps, then
   fast-forward only. Get the owner's explicit go-ahead every time, because the
   default rule is that the owner merges.
+
+- 2026-12-28: the owner said "pubblichiamo su github". `concept/scrap-arena` was already on GitHub (pushed by the staff); the no-push rule is lifted and staff work through PRs to `concept/scrap-arena`. Recorded in direction.md via PR #13. Before acting on a "publish" request, check `git ls-remote` first: the work may already be done.
+- 2026-12-28: asked "consigliami tu", the owner took both recommendations: hollow the water tower (consistency, no dark core, with a revert path), and bring the bases into the game after cube part 1 on the art track, without changing the code order. The owner accepts a clear recommendation with its reason and a condition to undo it.
+- 2026-12-29: "esegui i merge delle pr concluse" = merge the PRs with `qa: approved` on their current head. Merge commits, as on main. Issues merged into a non-default branch do not auto-close: close them with a pointer to the PR. Leave the primary checkout alone if its dirty files overlap the update (workspace/workspace.json did).
