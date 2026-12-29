@@ -19,10 +19,11 @@ https://github.com/BadswormWorkspace/Workspace/pull/63#issuecomment-8203080020),
 run 1 loaded in 22.11 s, with a build of 19.77 s against 13.11 and 13.19 s in
 runs 2 and 3. Every p95 was under 16.7 ms, the highest 12.743 ms. It was
 the second first run of a set over 20 s: one logged run of Task 6's round 0
-loaded in 21.98 s. Step 6 sent it to the owner. The owner's answers, as the producer quotes them in issue #66:
-"Ilan indaga il caricamento (Recommended)", then "Sì, segnaposto lontani".
-That is the design's first technique: `docs/scrap-arena/proving-city-design.md`,
-"When the city is too heavy: stand-ins". Task 6's evidence puts about 6.2 s
+loaded in 21.98 s. Step 6 sent it to the owner. The owner's answers, as the
+producer quotes them in issue #66: "Ilan indaga il caricamento
+(Recommended)", then "Sì, segnaposto lontani". That is the design's first
+technique: `docs/scrap-arena/proving-city-design.md`, "When the city is too
+heavy: stand-ins". Task 6's evidence puts about 6.2 s
 of the build in the contacts read at build. A stand-in does not read them.
 
 **Architecture:** a `StandIn` is the description of a building (the
