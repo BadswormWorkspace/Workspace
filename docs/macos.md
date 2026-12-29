@@ -4,7 +4,12 @@ The desktop app was built for Windows (and Linux). This document covers the macO
 what changed, how to build and run it, how it was verified, and what is still open.
 The contributor reports native Apple Silicon operation and the checks below
 for PR #25. The combined 0.5.1 update adds CI verification and a bounded login-shell
-probe; its build status is tracked by the repository's Checks workflow.
+probe. The repository's Checks workflow no longer builds or tests on macOS: GitHub
+never assigned a hosted macOS runner to its `macos` job, so the owner removed the job
+on 2026-12-29 (issue #27). Until it is put back, macOS is checked only by hand, with
+the steps below. The job ran the same steps as the Windows and Linux ones, then
+built, signed, verified and uploaded the app and ran the UI suites in WebKit; it can
+be restored from the commit that removed it.
 
 ## Build and run
 
@@ -114,7 +119,7 @@ Development: `./node_modules/.bin/tauri dev -- -- --repo "$PWD"`. Without `--rep
 
 The UI tests now run in the engine of each platform's app (WebView2/Edge on Windows,
 WKWebView/WebKit on macOS); `MRMAK_TEST_BROWSER=chromium|webkit|msedge` overrides.
-Run `npx playwright install webkit` once after `npm ci` (as the macOS CI job does) before
+Run `npx playwright install webkit` once after `npm ci` (as the removed macOS CI job did) before
 `npm run desktop:test:ui`, `npm run test:preview` or the template UI check; `chromium`
 needs `npx playwright install chromium`. Several tests needed engine-aware fixes (platform
 copy keys, WebKit clipboard permissions, a prototype-level microphone stub, server-side
