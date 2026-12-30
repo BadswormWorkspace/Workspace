@@ -15,8 +15,9 @@ and the joints, in the shape of the layout contract
 (`docs/scrap-arena/m2-bases-layout.md`), and what each part is for in play.
 No code and no model.
 
-**The id.** `M31` continues the mechs of `docs/scrap-arena/chassis-candidates.md`,
-which end at M30. The module types take the prefix `m31_`.
+**The id.** `M31` continues the mechs of
+`docs/scrap-arena/chassis-candidates.md`, which end at M30. The module types
+take the prefix `m31_`.
 
 **Marks.** **Data** is a value the game or a layout holds, cited. **First
 value** is a designer's choice, to be changed by the model's checks or the
