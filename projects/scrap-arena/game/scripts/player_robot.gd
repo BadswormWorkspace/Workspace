@@ -94,6 +94,7 @@ func put_back(at: Transform3D) -> void:
 		module.steer = 0.0
 		module.cooldown = 0.0
 		module.view.motion = Transform3D.IDENTITY
+		module.view.lean = Transform3D.IDENTITY
 		module.view.place()
 	reset_physics_interpolation()
 
@@ -101,7 +102,8 @@ func put_back(at: Transform3D) -> void:
 func _drive_free(input: Vector2, view_yaw: float, delta: float) -> void:
 	var wish := Basis(Vector3.UP, view_yaw) * Vector3(input.x, 0.0, input.y)
 	drive(wish, delta)
-	if not alive:
+	# With no thrust it cannot turn on the spot either.
+	if not alive or get_mobility() <= 0.0:
 		return
 	var heading := view_yaw if get_joints().is_empty() else _heading_with_joint(wish, view_yaw)
 	rotation.y = lerp_angle(rotation.y, heading, 1.0 - exp(-turn_rate * delta))

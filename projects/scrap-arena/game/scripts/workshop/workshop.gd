@@ -359,12 +359,31 @@ func _rebuild() -> void:
 	preview.collision_mask = 0
 	preview.transform = place
 	add_child(preview)
+	if not sandbox:
+		_stand_on_its_wheels()
 	_place_camera()
 	if _pointing and hovered >= design.modules.size():
 		hovered = -1
 	_stats_now = DesignStats.of(design)
 	_stats_for = {}
 	_refresh_candidate()
+
+
+## Stands the model as the robot stands in a fight: leaning to the corners it
+## has no wheel at, or lying on the ground when nothing carries it. The whole
+## model leans, so that what is pointed at is what is seen; the wheels are
+## drawn upright.
+func _stand_on_its_wheels() -> void:
+	if preview.get_modules().is_empty():
+		return
+	if not RobotBody.locomotion_of(preview.get_modules())["has_locomotion"]:
+		preview.transform = place.translated_local(Vector3.DOWN * preview.get_bounds().position.y)
+		return
+	var lean := WheelMotion.lean_transform(WheelMotion.lean_of(preview))
+	preview.transform = place * lean
+	for wheel in WheelMotion.wheels_of(preview):
+		wheel.view.lean = lean.affine_inverse()
+		wheel.view.place()
 
 
 func _point_at_nothing() -> void:
@@ -439,7 +458,7 @@ func _show_ghost() -> void:
 		multimesh.instance_count = module.footprint.size()
 	multimesh.visible_instance_count = module.footprint.size()
 	for i in module.footprint.size():
-		multimesh.set_instance_transform(i, Transform3D(place.basis, place * RobotModule.cell_center(module.footprint[i])))
+		multimesh.set_instance_transform(i, Transform3D(preview.basis, preview.transform * RobotModule.cell_center(module.footprint[i])))
 	_ghost_material.albedo_color = GHOST_OK if candidate_reason == DesignRules.OK else GHOST_REFUSED
 
 
