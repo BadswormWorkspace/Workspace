@@ -229,7 +229,8 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   modules leave today counts as metal, upgrades cost metal (12 for level 2, 24
   for level 3, as today), and scrapping a module in the workshop gives metal.
   One kind of currency replaces scrap instead of running next to it.
-- Whole modules shot off a robot stay salvage, as today.
+- Whole modules shot off a robot stay salvage, as today. What an explosion or
+  a fire tears off may be only metal ("How a machine dies").
 
 ### Rubble
 
@@ -366,6 +367,47 @@ numbers".
   left, such as `CHAIN x2.4 · 14 · +17 · 6 s`. The interface's final look
   stays out, as for the multiplier.
 
+### How a machine dies
+
+The owner approved this in the partner's chat on 2026-12-29, with the chain
+bounty: "3 e 2 possono coesistere e mi piacciono entrambe". The partner's
+text, option 2 (issue #84, issuecomment-8217541415): a blow that takes a
+module off whole leaves it as salvage; an explosion or a fire that reduces it
+to scrap leaves only metal. "Così la mira e la scelta dell'arma diventano la
+ricompensa" (so aim and the choice of weapon become the reward). The text does
+not say when a module counts as reduced to scrap. The rule below is a first
+value.
+
+- **Torn off by a shot, a blade, a ram or a falling piece:** the module is
+  salvage, whatever cubes it has lost, as today (data, `robot_body.gd`,
+  `_detach_modules`).
+- **Torn off by an explosion or a fire:** the module is salvage only if every
+  one of its cubes still stands (first value; the game's own
+  `RobotModule.State.INTACT`). Otherwise it falls as metal, its cubes left
+  counted as a destroyed module's are today.
+- **Modules that come off together** fall as one `Debris`, as today, and the
+  rule applies to each of them. That `Debris` can then hold modules and metal
+  at once, and collecting it gives both.
+- **When the core goes,** every module still mounted comes off (data,
+  `_destroy`), and the same rule applies by what destroyed the core. A tank
+  shot in the core leaves all its modules. One blown up leaves the modules the
+  blast did not touch, and metal.
+- **A destroyed module** is metal whatever destroyed it, as today.
+- It holds for every enemy. The player's own lost modules stay salvage as
+  today (first value), so an explosion never costs the player a module that
+  was still mounted.
+- **With the chain bounty:** only a module that falls as salvage adds its
+  scrap value to the bounty. So a chain that spares modules pays more than
+  one that shreds them.
+- The markers already tell the two apart: green for a `Debris` with at least
+  one module, yellow for one with only scrap (data, `salvage_marker.gd`).
+- **For the builder:** the damage kind is not enough to tell what tore a
+  module off. A ram deals impacts as an explosion does, and a fire has no
+  kind. The blast and the fire have to say so themselves.
+
+The partner named the risk: if the difference is small, nobody notices it. The
+play test asks whether the player sees why a wreck left modules or metal.
+
 ### The owner's answers on rubble and the bounty
 
 Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
@@ -383,11 +425,8 @@ partner's chat, and is under "Chain bounty".
 6. An unbanked bounty is lost when the player's machine is destroyed
    ("Si perde").
 
-Still open for the owner:
-
-7. Option 2 of the partner's proposal (board post `20261229-vera-partner-11`,
-   "intact-module salvage"): this design does not carry its rule, because its
-   text is not in the repository. The producer has asked the partner for it.
+The seventh question asked for the text of the partner's option 2. It is in
+issue #84, and its rule is under "How a machine dies". No question is open.
 
 ### Repair in the field
 
@@ -556,6 +595,10 @@ Part 2:
   2026-12-30 and answers 5 and 6).
 - Rubble cubes left on the floor when the workshop opens are lost (owner,
   answer 4).
+- A module torn off a siege tank by a shot is salvage, even with cubes
+  missing. The same module torn off by an explosion or a fire is metal, unless
+  every cube of it still stands. Only the ones that fall as salvage add to a
+  chain's bounty. The player's own modules stay salvage in both cases.
 - A piece brought down while the multiplier stands at x2 (ten links) gives
   twice its base material; one in an enemy's chain gives its base. Two of the
   player's setups set off together raise one multiplier. It drops to x1 3 s
