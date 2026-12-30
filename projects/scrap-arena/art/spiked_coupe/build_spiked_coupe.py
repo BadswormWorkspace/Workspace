@@ -165,12 +165,12 @@ def build_hull(s):
     # up again into the taller rear haunch and out to the lip.
     flank = [(-3.46, 0.8), (-2.76, 1.02), (-2.5, 1.2), (-1.5, 1.2), (-1.24, 1.02), (-1.08, 0.56), (0.96, 0.56),
              (1.24, 1.02), (1.5, 1.2), (2.5, 1.2), (2.78, 1.02), (3.08, 1.02), (3.16, 1.66), (2.9, 1.6), (2.45, 1.72),
-             (1.9, 1.74), (1.3, 1.56), (0.5, 1.4), (-0.6, 1.4), (-1.2, 1.5), (-1.75, 1.63), (-2.3, 1.6),
+             (1.9, 1.74), (1.3, 1.56), (0.5, 1.498), (-0.6, 1.498), (-1.2, 1.5), (-1.75, 1.63), (-2.3, 1.6),
              (-2.9, 1.3), (-3.46, 0.9)]
     skin = bm_prism(flank, "x", 0.975, 1.09)
     bm_prism(flank, "x", -1.09, -0.975, bm=skin)
     put(s, HULL, "sides", "flanks", skin, "paint", 0.045)
-    cores = both(lambda x, bm: span(bm, x * 0.503, x * 0.98, 0.558, 1.3, -0.6, 0.6))
+    cores = both(lambda x, bm: span(bm, x * 0.503, x * 0.98, 0.558, 1.497, -1.08, 0.96))
     put(s, HULL, "sides", "inner_sides", cores, "track", 0.02)
     # The flares: the haunches' tops widened over the wheels, with lips and studs.
     for name, z in (("front", FRONT_Z), ("rear", REAR_Z)):
