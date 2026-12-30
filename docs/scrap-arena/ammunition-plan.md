@@ -721,9 +721,9 @@ the `game-ui-workflow` skill.
   special type. If one does, raise that type's stock in D1, say so, and run
   that design again.
 - [ ] **Step 2: Frame time.** The M2 benches, the chains plan's
-  `--bench-chain`, and the player holding FIRE with each special type for its full
-  stock. The gate is p95 under 16.7 ms in each. Compare with the numbers of
-  the chains plan's last task. A rise over 0.5 ms in a p95 is explained
+  `--bench-chain`, and the player holding FIRE with each special type for its
+  full stock. The gate is p95 under 16.7 ms in each. Compare with the numbers
+  of the chains plan's last task. A rise over 0.5 ms in a p95 is explained
   before the task ends.
 - [ ] **Step 3:** The whole suite, green.
 - [ ] **Step 4: The play test.** Prepare a build and its command lines, for
