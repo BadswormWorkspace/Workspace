@@ -44,6 +44,7 @@ MAX_STEER = 34.0
 TRAVEL = 0.15
 GAP_LIMIT = 0.03
 SAMPLE = 0.02  # m between surface samples of a fixed part
+AXLE_LIMIT = 0.01  # m an axle's end may stand off the hub's axis
 NEAR = 0.6  # m round a wheel's cubes in which a fixed part counts as near it
 STEERS = [-MAX_STEER + 2 * MAX_STEER * i / 8 for i in range(9)]
 RISES = [-TRAVEL + 2 * TRAVEL * i / 4 for i in range(5)]
@@ -84,7 +85,8 @@ WHEELED = {
     "turbine_truck": {
         "wheels": ("turbine_wheel",),
         "fixed": ("turbine_chassis", "turbine_cab", "turbine_hold"),
-        "linkage": {"turbine_chassis": (), "turbine_cab": (), "turbine_hold": ()},
+        "linkage": {"turbine_chassis": ("axle_front", "axle_rear"), "turbine_cab": (), "turbine_hold": ()},
+        "axles": ("axle_front", "axle_rear"),
         "tyre": ("tyre", "tread"),
         "volumes": (),
         "keep_clear_free": False,
@@ -443,6 +445,11 @@ def wheel_surroundings_checks(label, config, placement, centre, base, poses, own
                         f"its rim {worst_rim:.3f} m"))
     elif config["linkage"] and any(config["linkage"].values()):
         results.append((False, f"wheel motion: {label}: no linkage end lies near the wheel"))
+    if "axles" in config:
+        off = [math.hypot(p.y - centre.y, p.z - centre.z) for _t, part, p, _rim in near_ends if part in config["axles"]]
+        results.append((bool(off) and max(off) <= AXLE_LIMIT,
+                        f"wheel motion: {label}: {len(off)} axle ends near it; the farthest from the hub's axis, "
+                        f"{max(off, default=9.0):.3f} m (limit {AXLE_LIMIT:g} m)"))
     if entered:
         results.append((False, f"wheel motion: {label}: fixed parts cross the moving tyre: {sorted(entered)}"))
     else:
