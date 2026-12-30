@@ -274,7 +274,7 @@ core (E-core) is not excluded. No fix; no cold run (no restart in the task's tim
 - `StandInField.real_radius() -> float` (static), D2;
   `StandInField.BLAST_AND_FIRE_MARGIN`.
 
-- [ ] **Step 1: Write the test** (`stand ins: PASS`):
+- [x] **Step 1: Write the test** (`stand ins: PASS`):
   - `real_radius()` equals the sum computed in the test from
     `ModuleCatalog.all_types()`, the files of `res://data/enemies/`,
     `ProjectileSystem.LIFETIME` and the margin;
@@ -287,12 +287,15 @@ core (E-core) is not excluded. No fix; no cold run (no restart in the task's tim
     and no `CollisionShape3D` under it;
   - its `box()` equals `ScaleBench.box_of` of a `Building` built from the
     same placements.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it and
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it and
   the whole suite.
-- [ ] **Step 3: Commit** "Add the Scrap Arena stand-in and its real radius
+- [x] **Step 3: Commit** "Add the Scrap Arena stand-in and its real radius
   (cube structures 1c, task 2)".
 
-**Result:**
+**Result:** done. `real_radius()` is 325.5 m with today's data (90 m/s for
+3.0 s, plus 45 m, plus 10.5 m), computed at each call; a stand-in draws each
+piece with `PieceView.shared_mesh`, the real piece's transform and `rest_*`,
+`crack = 0`, no collider. Test: `tests/test_stand_ins.gd`.
 
 ---
 

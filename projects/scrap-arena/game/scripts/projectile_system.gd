@@ -8,8 +8,13 @@ extends Node3D
 ## Emitted when a projectile hits something.
 signal hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, projectile_velocity: Vector3)
 
+## How long a projectile flies before it is dropped, in seconds: the default
+## of lifetime, a constant so the stand-in field can read it without a node
+## (StandInField.real_radius, plan 1c, D2).
+const LIFETIME := 3.0
+
 @export var max_projectiles := 4096
-@export var lifetime := 3.0
+@export var lifetime := LIFETIME
 ## Impulse applied to a rigid body per hit, per m/s of projectile speed.
 @export var impulse_per_speed := 0.15
 @export var radius := 0.12
