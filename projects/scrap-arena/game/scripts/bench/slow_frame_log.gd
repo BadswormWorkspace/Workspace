@@ -50,8 +50,10 @@ func _init(viewport: Viewport) -> void:
 ## process and physics process times of the last whole second
 ## (Performance.TIME_PROCESS and TIME_PHYSICS_PROCESS), the physics steps since
 ## the frame before, the viewport's CPU and GPU render times last measured and
-## the pipelines compiled since the frame before, by kind.
-func note(index: int, seconds: float, frame_ms: float) -> void:
+## the pipelines compiled since the frame before, by kind. also, when not
+## empty, ends the line: what a bench knows of the frame beside the engine's
+## counters.
+func note(index: int, seconds: float, frame_ms: float, also := "") -> void:
 	var physics := Engine.get_physics_frames()
 	var steps := physics - _physics_frames
 	_physics_frames = physics
@@ -66,7 +68,7 @@ func note(index: int, seconds: float, frame_ms: float) -> void:
 		index, seconds, frame_ms, Performance.get_monitor(Performance.TIME_PROCESS) * 1000.0,
 		Performance.get_monitor(Performance.TIME_PHYSICS_PROCESS) * 1000.0, steps,
 		RenderingServer.viewport_get_measured_render_time_cpu(_viewport), RenderingServer.viewport_get_measured_render_time_gpu(_viewport),
-		", ".join(compiled)])
+		", ".join(compiled)] + (" | " + also if not also.is_empty() else ""))
 
 
 static func _pipeline_counts() -> Dictionary:

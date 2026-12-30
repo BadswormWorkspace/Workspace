@@ -41,7 +41,7 @@ const DRIVE_TOLERANCE := 0.01
 ## of it (plan 1c, Task 1).
 const PARTS_SHARE := 0.01
 ## How many check lines the file prints when every check runs to its end.
-const EXPECTED_CHECKS := 64
+const EXPECTED_CHECKS := 67
 
 var _failures := 0
 var _checks_run := 0
@@ -223,12 +223,29 @@ func _check_the_drive(bench: ScaleBench) -> void:
 			if distance <= RADIUS:
 				within.append("%s at %.1f m" % [stand_in.name, distance]))
 	root.add_child(probe)
+	# When each frame ended, noted before run_phase notes it, and the field's
+	# work in between, noted when it is over, for the slow frames' lines.
+	var ends := PackedInt64Array()
+	var note_end := func() -> void: ends.append(Time.get_ticks_usec())
+	process_frame.connect(note_end)
+	var works := []
+	var note_work := Probe.new(func() -> void:
+		var field := bench.field
+		works.append({"at": Time.get_ticks_usec(), "pieces": field.last_frame_pieces, "text": "%d us, pieces added %d" % [field.last_frame_us, field.last_frame_pieces] + (
+			"" if field.last_frame_pieces == 0 else ", the slowest %d us: %s's %s (%s)" % [field.slowest_piece_us,
+				field.slowest_piece_building, field.slowest_piece["name"], (field.slowest_piece["type"] as PieceType).id])}))
+	root.add_child(note_work)
+	bench.log_slow_frames = true
 	var max_fps := Engine.max_fps
 	Engine.max_fps = DRIVE_FPS
 	var real_before := bench.buildings.size()
 	var result: Dictionary = await bench.run_phase(&"drive", FRAMES)
 	Engine.max_fps = max_fps
+	bench.log_slow_frames = false
+	process_frame.disconnect(note_end)
+	note_work.free()
 	probe.free()
+	_check_the_slow_frames_work(result, ends, works)
 	_expect_frames(result, "drive")
 	_expect_field(bench, result, "drive", real_before)
 	_expect(within.is_empty() and seen.frames >= FRAMES - 1 and seen.least_left > 0,
@@ -251,6 +268,32 @@ func _check_the_drive(bench: ScaleBench) -> void:
 	_expect(travelled < _street_centre(2) - _street_centre(0) and bench.camera.global_position.distance_to(expected) < DRIVE_TOLERANCE,
 		"the drive moves east along the loop's north side at DRIVE_SPEED over the frames' time (%.2f m, at %s, expected %s)" % [
 			travelled, bench.camera.global_position, expected])
+
+
+# A slow frame's line names the field's work inside the frame's time: a
+# frame's time runs from the end of the one before to its own, so that is the
+# work done after the one before was noted. The drive is held to DRIVE_FPS, so
+# nearly every frame of it is slow. works has the field's own notes of each,
+# with when it was over; ends, when each frame ended.
+func _check_the_slow_frames_work(result: Dictionary, ends: PackedInt64Array, works: Array) -> void:
+	var lines: PackedStringArray = result.slow_frames
+	var slow := Array(result.frame_ms).filter(func(ms: float) -> bool: return ms > ScaleBench.SLOW_FRAME_MS)
+	var wrong := PackedStringArray()
+	var with_pieces := 0
+	var sample := ""
+	for line in lines:
+		var frame := int(line.trim_prefix("slow frame ").get_slice(" ", 0))
+		var from := ends[frame - 1] if frame > 0 else 0
+		var inside := works.filter(func(work: Dictionary) -> bool: return work.at > from and work.at <= ends[frame])
+		var expected: String = inside[0].text if inside.size() == 1 else "0 us, pieces added 0"
+		if inside.size() > 1 or not line.ends_with(" | field's work " + expected):
+			wrong.append("%s, expected %s" % [line, expected])
+		elif not inside.is_empty() and inside[0].pieces > 0:
+			with_pieces += 1
+			sample = line
+	_expect(lines.size() == slow.size() and with_pieces > 0 and wrong.is_empty(),
+		"with log_slow_frames each frame over %.0f ms has a line, which ends with the field's work inside that frame's time: its time, the pieces added and the slowest of them (%d lines, %d with pieces, as: %s; wrong: %s)" % [
+			ScaleBench.SLOW_FRAME_MS, lines.size(), with_pieces, sample, "; ".join(wrong)])
 
 
 # The collapse takes the middle layer of every ground-storey piece's cubes and
@@ -524,6 +567,12 @@ func _check_the_slow_frame_log() -> void:
 		and line.contains("render cpu ") and line.contains("gpu ") and line.contains("pipelines compiled "),
 		"a frame over %.0f ms is logged with its index, its time, the process and physics times, the physics steps, the render times and the pipeline compilations, and one under it is not (%s)" % [
 			ScaleBench.SLOW_FRAME_MS, line])
+	var bare := RegEx.create_from_string("specialization \\d+$")
+	_expect(bare.search(line) != null, "a line ends with the pipelines compiled when nothing else is given, as --bench-collapse's do (%s)" % line)
+	slow_log.note(5, 0.3, ScaleBench.SLOW_FRAME_MS + 1.0, "field's work 5 us")
+	var also := slow_log.lines[slow_log.lines.size() - 1]
+	_expect(bare.search(also.trim_suffix(" | field's work 5 us")) != null and also.ends_with(" | field's work 5 us"),
+		"what a bench gives beside ends the line (%s)" % also)
 
 
 # D7, D8: what every phase gives of the field: its jump's time, the real

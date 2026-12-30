@@ -92,6 +92,42 @@ static func _dig_counts(result: Dictionary) -> String:
 		result.dig_expected, ScaleBench.DIG_PER_SECOND, seconds, result.dig_piece_cubes, result.dig_ground_cells]
 
 
+## The field's work in its last frame, for the line of a slow frame
+## (SlowFrameLog): its time, the pieces it added, and the slowest of them, its
+## time, its building and name, and its type.
+static func field_work(field: StandInField) -> String:
+	var text := "field's work %d us, pieces added %d" % [field.last_frame_us, field.last_frame_pieces]
+	if field.last_frame_pieces > 0:
+		text += ", the slowest %d us: %s's %s (%s)" % [field.slowest_piece_us, field.slowest_piece_building, field.slowest_piece["name"],
+			(field.slowest_piece["type"] as PieceType).id]
+	return text
+
+
+## The line of the switch's two captures (SwitchPair.capture): the building,
+## its distance, where on the drive's loop it is seen from and what it covers
+## of the screen, by its pieces' boxes; what differs between the frame before
+## the switch and the frame of it; beside it, what differs between the two
+## frames before the switch, where nothing should; and the other buildings made
+## real in the same frame, whose change would be in the difference too.
+static func switch_line(result: Dictionary) -> String:
+	return "switch pair: %s, %d pieces, %.1f m from the camera, %d m along the drive's loop, %d pixels of the screen's %d (%.4f %%), %.0f %% of those its pieces' boxes cover, the rest hidden by other buildings, in %s | before and after the switch: %s | the two frames before it: %s | also made real in that frame: %s" % [
+		result.name, result.pieces, result.distance, result.along, result.shown, result.screen, 100.0 * result.shown / result.screen,
+		100.0 * result.shown / result.covered, _pixels(result.rect), _difference(result.differ), _difference(result.noise),
+		", ".join(result.also_real) if not result.also_real.is_empty() else "none"]
+
+
+## What differs between two images (SwitchPair.compare), in words.
+static func _difference(differ: Dictionary) -> String:
+	if differ.pixels == 0:
+		return "0 pixels differ"
+	return "%d pixels differ, by %d of 255 at most, in %s" % [differ.pixels, differ.most, _pixels(differ.box)]
+
+
+## The first and last column and row of a rectangle of pixels.
+static func _pixels(rect: Rect2i) -> String:
+	return "x %d to %d, y %d to %d" % [rect.position.x, rect.end.x - 1, rect.position.y, rect.end.y - 1]
+
+
 ## The static memory and the video memory in use.
 static func memory() -> String:
 	return "static %.1f MB, video %.1f MB (textures %.1f MB, buffers %.1f MB)" % [OS.get_static_memory_usage() / 1048576.0,

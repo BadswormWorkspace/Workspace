@@ -67,6 +67,13 @@ var last_frame_us := 0
 var last_frame_pieces := 0
 var last_piece_at_us := 0
 var last_piece_us := 0
+## The piece the last frame took longest to add, not always its last: how long
+## it took, in microseconds, 0 with none; the name of its building; and its
+## placement, with its name and type (StandIn.placements), which stays the last
+## one's in a frame that adds none.
+var slowest_piece_us := 0
+var slowest_piece_building := &""
+var slowest_piece := {}
 
 ## The stand-ins queued, as a set.
 var _queued := {}
@@ -116,6 +123,7 @@ func _process(_delta: float) -> void:
 	last_frame_pieces = 0
 	last_piece_at_us = 0
 	last_piece_us = 0
+	slowest_piece_us = 0
 	if is_instance_valid(player):
 		_work(started, player.global_position)
 	last_frame_us = Time.get_ticks_usec() - started
@@ -141,6 +149,10 @@ func _work(started: int, point: Vector3) -> void:
 			last_frame_pieces += 1
 			last_piece_at_us = at
 			last_piece_us = Time.get_ticks_usec() - started - at
+			if last_piece_us > slowest_piece_us:
+				slowest_piece_us = last_piece_us
+				slowest_piece_building = head.name
+				slowest_piece = head.placements[_begun[head][1] - 1]
 		_swap(head)
 
 

@@ -489,6 +489,21 @@ passes 16.7 ms (3 to 11 before). The load's contacts go from 2.9 to 3.4 s to
 "Plan 1c: contacts skip faces that only touch". Test:
 `tests/test_cubes_support.gd`.
 
+Decision (nora-game-designer, 2026-12-30): on to the gate without a further
+cut. 8 ms was a value to stop and look at, not a target. The roofs still over
+it are 2, 5 and 1 of the 14 each of the three runs built. A skip of pairs far
+apart in height follows only if a frame over 25 ms of the drive, in Task 5's
+five logged runs, holds a slow `add_piece`; the gate's runs stay valid then.
+
+The pair D5a's script found, two layers of 14 by 14 cells turned by 0.4 rad
+at (300, 5, 300), cell (1, 0, 0) on (2, 0, 1), does not fail in the game's
+code. The test uses places that failed there before the change: two floor
+slabs, one on the other over the origin. Turned by 45 degrees, cells
+(0, 0, 6) on (1, 0, 7) and (14, 0, 8) on (15, 0, 9); by 0.4 rad, (18, 0, 5) on
+(19, 0, 6), (2, 0, 15) on (3, 0, 16) and (1, 0, 16) on (2, 0, 17).
+
+`--bench-collapse` is still to run (Task 5, Step 5).
+
 ---
 
 ### Task 5: The gate

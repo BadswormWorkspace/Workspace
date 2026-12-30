@@ -22,7 +22,11 @@ const FAST_ID := &"stand_in_test_fast_gun"
 ## The instance uniforms of the surface shader that pin a piece's wear.
 const REST_PARAMETERS: Array[StringName] = [&"rest_x", &"rest_y", &"rest_z", &"rest_origin"]
 ## How many check lines the file prints when every check runs to its end.
-const EXPECTED_CHECKS := 31
+const EXPECTED_CHECKS := 33
+## How long the check of the slowest piece holds up a frame's first piece, in
+## microseconds: longer than nearly any piece takes, and short enough that
+## others follow it in the frame's budget.
+const SLOWED_US := 1500
 ## The small city: the scale bench's, of two lots along each side, with a
 ## real radius to its size.
 const CITY_SIZE := 120.0
@@ -68,6 +72,7 @@ func _run() -> void:
 	await physics_frame
 	await physics_frame
 	await _check_made_real_over_frames()
+	await _check_the_slowest_piece()
 	await _check_the_radius_of_the_field()
 	await _check_the_drive("west to east", -1.0)
 	# The tower is the first it meets, with the lot across the street.
@@ -330,6 +335,52 @@ func _piece_total(field: StandInField) -> int:
 		if child is Building:
 			total += (child as Building).get_pieces().size()
 	return total
+
+
+# The field notes the piece each frame took longest to add, which is not always
+# its last: here the first piece of every frame is held up for SLOWED_US as it
+# enters the tree, and those after it are not.
+func _check_the_slowest_piece() -> void:
+	var field := _new_field()
+	var player := _new_player(field, NEAR_EAST)
+	# The pieces that entered this frame, as [their building, the piece].
+	var entered := []
+	field.child_entered_tree.connect(func(child: Node) -> void:
+		if child is Building:
+			child.child_entered_tree.connect(func(piece: Node) -> void:
+				# Not OS.delay_usec, which waits whole milliseconds on Windows.
+				var until := Time.get_ticks_usec() + SLOWED_US
+				while entered.is_empty() and Time.get_ticks_usec() < until:
+					pass
+				entered.append([child, piece])))
+	var seen := {"frames": 0, "first": 0}
+	var wrong := PackedStringArray()
+	var probe := Probe.new(func() -> void:
+		seen.frames += 1
+		var noted := "%d us, %s's %s" % [field.slowest_piece_us, field.slowest_piece_building, field.slowest_piece.get("name", "")]
+		# A frame's pieces are of one building, or of two, one finished in it.
+		var match_of := func(pair: Array) -> bool:
+			return field.slowest_piece.get("type") == (pair[1] as BuildingPiece).type and field.slowest_piece["name"] == String((pair[1] as BuildingPiece).name) \
+				and String(field.slowest_piece_building) == _lot_of(pair[0])
+		var at := entered.find_custom(match_of)
+		if at < 0 or field.slowest_piece_us < SLOWED_US or field.slowest_piece_us < field.last_piece_us or field.slowest_piece_us > field.last_frame_us:
+			wrong.append("frame %d: %s" % [seen.frames, noted])
+		elif at == 0 and entered.size() > 1 and field.last_piece_us < field.slowest_piece_us:
+			seen.first += 1
+		entered.clear())
+	root.add_child(probe)
+	while not field.stand_ins.is_empty() and seen.frames < MOST_FRAMES:
+		await process_frame
+	probe.free()
+	_expect(seen.first > 0 and wrong.is_empty(),
+		"the field notes the piece each frame took longest to add, its building, name and type, also when it is not the last (%d frames, the first of several in %d; wrong: %s)" % [
+			seen.frames, seen.first, "; ".join(wrong)])
+	await process_frame
+	await process_frame
+	_expect(field.last_frame_pieces == 0 and field.slowest_piece_us == 0, "a frame that adds no piece has no slowest one (%d pieces, %d us)" % [
+		field.last_frame_pieces, field.slowest_piece_us])
+	player.free()
+	field.free()
 
 
 # D3, D5: every lot is queued at the first frame. Frame by frame, as each is

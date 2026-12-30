@@ -53,7 +53,7 @@ const BURST_RADIUS := 40.0
 ## milliseconds (SlowFrameLog).
 const SLOW_FRAME_MS := SlowFrameLog.SLOW_FRAME_MS
 ## The name each phase's capture is saved under, followed by the phase.
-const CAPTURE_PREFIX := "cubes-stage-2-scale-"
+const CAPTURE_PREFIX := "cubes-stage-2c-scale-"
 
 ## The height of the camera above the ground at street level, in metres.
 const EYE_HEIGHT := 2.0
@@ -70,7 +70,8 @@ const DIG_TRIES := 16
 var city_size := CITY_SIZE
 ## The folder run_phase saves a capture of each phase's middle frame to, as
 ## CAPTURE_PREFIX<phase>.png; empty, the default, for none. Run as its scene,
-## the bench takes it from a user argument, -- --capture-dir=<folder>.
+## the bench takes it from a user argument, -- --capture-dir=<folder>, and also
+## captures a building becoming real, after the drive (SwitchPair).
 var capture_dir := ""
 ## Whether run_phase logs its frames over SLOW_FRAME_MS (SlowFrameLog). Run as
 ## its scene, the bench takes it from a user argument, -- --log-slow-frames.
@@ -263,7 +264,8 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ## a piece, with what follows it on the rules: its redraw and colliders, its
 ## split and the support pass) and each chunk rebuild (GroundGrid.remove_cell)
 ## the phase made, in microseconds; slow_frames, with log_slow_frames, the
-## lines of its frames over SLOW_FRAME_MS (SlowFrameLog). And by phase: for
+## lines of its frames over SLOW_FRAME_MS (SlowFrameLog), each with the field's
+## work inside the frame's time. And by phase: for
 ## the collapse, cut_us, cut_cubes and cut_pieces, the time of its cut and the
 ## cubes and pieces it took; for the dig, dig_expected, the cubes
 ## DIG_PER_SECOND owes over the frames' time, and dig_piece_cubes and
@@ -332,6 +334,7 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 	var field_us := PackedFloat32Array()
 	# The first frame's time holds no work of the field's unless it runs again.
 	field.last_frame_us = 0
+	field.last_frame_pieces = 0
 	var travelled := 0.0
 	var phase_seconds := 0.0
 	var falling_peak := 0
@@ -352,11 +355,11 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		watch.points.append(camera.global_position)
 		draw_calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		if slow:
-			slow.note(frame, phase_seconds, frame_ms[frame])
+			slow.note(frame, phase_seconds, frame_ms[frame], ScaleBenchReport.field_work(field) if frame_ms[frame] > SLOW_FRAME_MS else "")
 		match phase:
 			&"drive":
 				travelled += DRIVE_SPEED * seconds
-				_place_on_loop(travelled)
+				place_on_loop(travelled)
 			&"collapse":
 				if frame == 0:
 					_start_collapse(result)
@@ -375,7 +378,7 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		falling_peak = maxi(falling_peak, _falling_count())
 		if not capture_dir.is_empty() and frame == frames / 2:
 			await RenderingServer.frame_post_draw
-			get_viewport().get_texture().get_image().save_png(capture_dir.path_join("%s%s.png" % [CAPTURE_PREFIX, phase]))
+			save_capture(frame_image(), CAPTURE_PREFIX + phase)
 	field.became_real.disconnect(watch.note_real)
 	if timing_support:
 		Building.timing_support = false
@@ -420,6 +423,24 @@ static func breaks_of(points: PackedVector3Array, boxes: Dictionary, made: Dicti
 	return {"frames": broken.size(), "nearest": nearest}
 
 
+## The image of the last frame drawn: ask for it at
+## RenderingServer.frame_post_draw. A headless run has none, null.
+func frame_image() -> Image:
+	return get_viewport().get_texture().get_image()
+
+
+## Saves a capture to capture_dir under a name, as a PNG; an error if it
+## cannot.
+func save_capture(image: Image, capture_name: String) -> void:
+	var path := capture_dir.path_join(capture_name + ".png")
+	if image == null or image.is_empty():
+		push_error("%s: no image to save, as in a headless run" % path)
+		return
+	var saved := image.save_png(path)
+	if saved != OK:
+		push_error("%s: not saved (%s)" % [path, error_string(saved)])
+
+
 func _ready() -> void:
 	if get_tree().current_scene == self:
 		_run_as_scene.call_deferred()
@@ -431,7 +452,9 @@ func _ready() -> void:
 ## city's pieces, cubes and chunks, a line for
 ## each phase (ScaleBenchReport.line), an error where a phase's frames broke
 ## D3's rule (ScaleBenchReport.breaks_line), with -- --log-slow-frames the
-## lines of its slow frames, and the memory in use after each.
+## lines of its slow frames, and the memory in use after each. With
+## -- --capture-dir=<folder> a building becoming real is captured after the
+## drive, from its camera (SwitchPair), and what differs is printed.
 func _run_as_scene() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--capture-dir="):
@@ -449,7 +472,7 @@ func _run_as_scene() -> void:
 	print("renderer: %s | adapter: %s" % [RenderingServer.get_current_rendering_driver_name(), RenderingServer.get_video_adapter_name()])
 	print("window: %s | vsync: disabled | physics ticks: %d/s" % [str(get_viewport().get_visible_rect().size), Engine.physics_ticks_per_second])
 	if not capture_dir.is_empty():
-		print("captures: the middle frame of each phase, to %s (a capture run: its frame times are not the bench's)" % capture_dir)
+		print("captures: the middle frame of each phase, and a building becoming real, after the drive, to %s (a capture run: its frame times are not the bench's)" % capture_dir)
 	if log_slow_frames:
 		print("slow frames: each frame over %.1f ms is logged after its phase's line" % SLOW_FRAME_MS)
 	print(ScaleBenchReport.load_line(load_seconds, started / 1e6, load_us))
@@ -466,6 +489,10 @@ func _run_as_scene() -> void:
 			print("%s %s" % [phase, line])
 		# The renderer counts its video memory a few frames on, not at the first.
 		print("memory after the %s: %s" % [phase, ScaleBenchReport.memory()])
+		if phase == &"drive" and not capture_dir.is_empty():
+			var pair := await SwitchPair.capture(self)
+			if not pair.is_empty():
+				print(ScaleBenchReport.switch_line(pair))
 	get_tree().quit(0)
 
 
@@ -569,7 +596,7 @@ static func _raised(placement: Dictionary, piece_name: String, height: float) ->
 func _place_camera(phase: StringName) -> void:
 	match phase:
 		&"drive":
-			_place_on_loop(0.0)
+			place_on_loop(0.0)
 		&"collapse":
 			var middle := _tower_box.get_center()
 			camera.global_position = middle + Vector3.BACK * COLLAPSE_DISTANCE
@@ -583,19 +610,30 @@ func _place_camera(phase: StringName) -> void:
 ## Puts the drive's camera a distance along its loop, looking LOOK_AHEAD
 ## further along it. The loop is the square of the streets nearest a quarter
 ## of the city from its centre, run west to east along its north side first.
-func _place_on_loop(distance: float) -> void:
+func place_on_loop(distance: float) -> void:
+	var corners := _loop_corners()
+	var side := corners[0].distance_to(corners[1])
+	camera.global_position = _on_square(corners, side, distance)
+	camera.look_at(_on_square(corners, side, distance + LOOK_AHEAD))
+
+
+## How long the drive's loop is, in metres.
+func loop_length() -> float:
+	var corners := _loop_corners()
+	return corners[0].distance_to(corners[1]) * 4.0
+
+
+## The corners of the drive's loop, in its order, at the camera's height.
+func _loop_corners() -> Array[Vector3]:
 	var low := clampi(roundi((-city_size / 4.0 - _street_centre(0)) / (LOT + STREET)), 0, _lots_per_side)
 	var high := clampi(roundi((city_size / 4.0 - _street_centre(0)) / (LOT + STREET)), 0, _lots_per_side)
 	if high == low:
 		high = mini(low + 1, _lots_per_side)
 		low = high - 1
-	var corners: Array[Vector3] = [
+	return [
 		Vector3(_street_centre(low), EYE_HEIGHT, _street_centre(low)), Vector3(_street_centre(high), EYE_HEIGHT, _street_centre(low)),
 		Vector3(_street_centre(high), EYE_HEIGHT, _street_centre(high)), Vector3(_street_centre(low), EYE_HEIGHT, _street_centre(high)),
 	]
-	var side := _street_centre(high) - _street_centre(low)
-	camera.global_position = _on_square(corners, side, distance)
-	camera.look_at(_on_square(corners, side, distance + LOOK_AHEAD))
 
 
 ## The point a distance round a square of corners whose sides are side long.

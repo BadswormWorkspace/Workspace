@@ -54,7 +54,7 @@ func _ready() -> void:
 func box() -> AABB:
 	if not _boxed:
 		for i in placements.size():
-			var piece_box := _box_of(placements[i])
+			var piece_box := box_of(placements[i])
 			_box = piece_box if i == 0 else _box.merge(piece_box)
 		_boxed = true
 	return _box
@@ -70,7 +70,7 @@ static func _frame_of(placement: Dictionary) -> Transform3D:
 
 ## The box of a placement's piece, undamaged, in the world: its type's cell box
 ## placed as BuildingPiece._placed places it.
-static func _box_of(placement: Dictionary) -> AABB:
+static func box_of(placement: Dictionary) -> AABB:
 	var type: PieceType = placement["type"]
 	var local := PieceView.shared_cell_box(type)
 	var turn: Basis = placement.get("turn", Basis.IDENTITY)
