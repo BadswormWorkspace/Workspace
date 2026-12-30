@@ -78,6 +78,17 @@ WHEELED = {
         "volumes": ("r07_chassis",),
         "keep_clear_free": False,
     },
+    # No linkage: its axles are fixed parts that end inside the wheels. One
+    # cylinder a wheel holds its spin, steering and travel, and the frame
+    # enters it.
+    "turbine_truck": {
+        "wheels": ("turbine_wheel",),
+        "fixed": ("turbine_chassis", "turbine_cab", "turbine_hold"),
+        "linkage": {"turbine_chassis": (), "turbine_cab": (), "turbine_hold": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
 }
 
 
