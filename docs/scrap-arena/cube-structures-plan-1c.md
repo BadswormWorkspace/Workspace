@@ -100,7 +100,8 @@ Numbers in this plan are of three kinds, and each says which it is:
   its box within `real_radius()` at any frame**, and the test checks this on
   every frame of the drive. `LEAD := 52.0` is a first value: one lot and one
   street of the bench (`LOT + STREET`). If a run breaks the rule, `LEAD`
-  grows by 52 m and the runs are made again; the evidence names each step.
+  grows by 52 m and the runs are made again (in the gate, as D9c says); the
+  evidence names each step.
   `LEAD` never shrinks below what a run needed.
 - **D4. Drawn as the real building is, undamaged.** Each piece of a stand-in
   is a `MeshInstance3D`. It has the mesh that `PieceView` shares across an
@@ -172,7 +173,9 @@ Numbers in this plan are of three kinds, and each says which it is:
   every phase's p95 is under 16.7 ms, the load is under 20 s and no line
   reports an error. The runs are:
   - three rendered runs, one after the other. The first of the set counts,
-    with no warm-up run before it and none made again;
+    with no warm-up run before it and none made again. The capture run of
+    D9b is the one exception to the first, and D9c says when a set is made
+    again;
   - **one cold run**: the first Godot run after the machine has restarted,
     with nothing started before it but what starts with Windows. The agent
     cannot restart the owner's machine. The owner restarts it when the
@@ -207,9 +210,41 @@ Numbers in this plan are of three kinds, and each says which it is:
     Over the run the same command records the share again. **A run that
     starts quiet and turns busy counts,** with its share beside it. The
     targets do not change, the first run still counts, and no run is made
-    again because the machine was busy or a number came out high. The one
-    rerun the gate allows stays Task 5, Step 6's: after a Jolt limit is
-    raised, since the build has changed.
+    again because the machine was busy or a number came out high. The only
+    reruns the gate allows are D9c's, since there the build has changed.
+  - **D9b, amendment of 2026-12-30: the captures come before the three
+    runs.** Until then the city on stand-ins has only been run headless, so
+    nobody has seen it drawn. A visual fault found after the gate would mean
+    the gate measured a build that is not kept. The owner chose in
+    nora-game-designer's chat, 2026-12-30: "Sì, prima le immagini
+    (Recommended)", with the first of the three still counted. So:
+    - the capture run is made first. It is not one of the gate's runs, and its
+      load and frame times are not used to decide anything about them;
+    - if it shows a visual fault, the fault is fixed and the captures are made
+      again. The three runs wait until the captures show the build they will
+      measure;
+    - after the last capture run, no Godot runs for at least ten minutes
+      (first value). Then the three runs are made on that same build, the
+      first one counted;
+    - **what this costs:** the first run may find files and shaders already in
+      a cache. The pause does not undo that. Task 1 found that neither the
+      file cache nor the driver explained the slow loads
+      (`evidence/cubes-stage-2.md`, "Plan 1c: the load by parts", on branch
+      `65-stand-ins`), but it did not measure the frames for this. The
+      evidence says that a capture run came before, and when. The cold run
+      still has nothing before it.
+  - **D9c, amendment of 2026-12-30: when a set is made again.** Only when the
+    build had to change for one of two reasons: a Jolt limit was raised (Task
+    5, Step 6), or a stand-in broke D3's rule and `LEAD` grew by 52 m. Then:
+    - all three runs are made again on the new build, under D9a, and the
+      evidence keeps the earlier set in full and says why it was replaced;
+    - **a longer `LEAD` does not buy another try.** If any run of that set
+      also has a p95 or a load over its target, the gate has failed: stop, as
+      Step 6 says. D5's own step, a smaller budget and a longer `LEAD` for a
+      slow drive, is not taken inside the gate either. The rule for a Jolt
+      limit stays as it was;
+    - a cold run already made on the old build does not count for the new
+      one. Another needs another restart, so the owner's word (above).
 
   The targets are not changed. If a target can only be met by changing one,
   that goes to the owner as a question.
@@ -257,6 +292,21 @@ Numbers in this plan are of three kinds, and each says which it is:
   calls it there.
 - `BLAST_AND_FIRE_MARGIN` is replaced by the largest blast and spread radius
   of the reaction data (D2).
+
+## What this plan leaves for the proving city
+
+Both were found by ilan-gameplay-programmer at `c5d3c57`, and neither touches
+this plan's gate. The plan that puts stand-ins in the proving city must answer
+them:
+
+- **Stand-ins do not stop anything.** They have no colliders (D4), so an enemy
+  or a vehicle beyond the real radius passes through them. The bench has
+  neither.
+- **A jump of the player stops the game while the buildings round the new
+  place are built,** 1.3 s in the bench's jump before the collapse, headless
+  (ilan's report, not in an evidence file yet).
+  In the city a respawn at the garage is such a jump
+  (`proving-city-design.md`, "A destroyed core").
 
 ## Order
 
@@ -460,6 +510,28 @@ Before Task 5, so its counted runs measure the build that is kept.
 - Create: `workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-*.png`
 - Modify: this plan (ticks, Result lines and Status)
 
+**The order.** The steps keep their numbers, which other documents cite, but
+they are made in this order:
+
+1. **Step 4, the captures,** until they show no visual fault (D9b).
+2. **The pause** of D9b.
+3. **Step 1, the three runs.** No other run of the bench comes between the
+   last captures and these. If the machine restarts in between, nothing
+   changes: the captures are not made again, and that restart is not the cold
+   run's.
+4. **Step 3, the logged runs, and Step 5, the district,** on the same build.
+   They may also come after the cold run, but never between its restart and
+   it.
+5. **Step 2, the cold run.** The owner is asked to restart the machine only
+   once Step 1's set has held, so that the restart is not spent on a build
+   that D9c would still change. After the restart no session starts Godot, the
+   editor included, until the cold run has been made.
+6. **Step 6, the gate, and Step 7, the evidence.**
+
+If D9c changes the build, the order starts again from Step 1. The captures are
+not made again: neither a longer `LEAD` nor a higher Jolt limit changes how
+anything is drawn.
+
 - [ ] **Step 1: The three runs**, rendered, one after the other, the first
   counted (D9), on a quiet machine (D9a):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
@@ -490,7 +562,8 @@ Before Task 5, so its counted runs measure the build that is kept.
   machine with the CPU share recorded (D9a). Name every
   frame over 25 ms with its counters, and say whether the field's work was in
   it.
-- [ ] **Step 4: Captures**, a separate run with `-- --capture-dir=<captures>`:
+- [ ] **Step 4: Captures**, before Step 1 (D9b), a separate run with
+  `-- --capture-dir=<captures>`:
   `cubes-stage-2c-scale-<phase>.png` for each phase. Also a pair of one
   building, from the drive's camera, in the frame before it becomes real and
   in the frame it does: `cubes-stage-2c-switch-before.png` and
@@ -506,6 +579,8 @@ Before Task 5, so its counted runs measure the build that is kept.
     turned busy during it, and its CPU share is reported beside it (D9a).
   - If Jolt reports a limit, raise it in `project.godot`, name it, and run
     the set again.
+  - If a stand-in broke D3's rule and no target was missed, raise `LEAD` by
+    52 m, name the step, and run the set again (D9c).
   - If a target fails, stop. Write what fails, by how much and in which
     phase or part of the load, and the design's next fallback: lower
     density. It goes to the owner.
