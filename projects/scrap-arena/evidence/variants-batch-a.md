@@ -31,7 +31,8 @@ The bar on the ground beside each machine is 1 m long, in two halves.
 
 ## The comparison with larger modules
 
-The owner asked to see the modules larger (2026-12-30). `--larger` scales them
+The owner asked to see the modules larger, in mira-artist's chat on 2026-12-30
+("si piu grandi", yes, larger). `--larger` scales them
 by 2 on T05 and by 1.5 on R03 and M04; a scaled module no longer has the 0.5 m
 port's size, so these are not buildable variants. Lineups and `checks.json` are
 in `evidence/variants-a-larger/`. The check finds, besides the mounts above:
@@ -42,14 +43,14 @@ in `evidence/variants-a-larger/`. The check finds, besides the mounts above:
 | T05-A3 | the two pods cross each other | yaw 150, 180, 210 degrees |
 | M04-A2 | J08 crosses the torso, as at their own size | every pose checked |
 | M04-A5 | the recoil rail crosses the torso | yaw 60, 90, 120, 240, 270, 300 degrees |
-| M04-A6 | the portal crosses the torso, as at their own size | every pose checked |
+| M04-A6 | the portal crosses the torso, as at their own size | neutral and at the limit; no yaw sweep, as its top chain has no J08 |
 
 ## The check
 
 `variants-a/checks.json` lists, for each variant and pose, the modules whose
 surface crosses the base or another chain: at neutral, at the limit and, for a
-chain on a rotary table that turns about the vertical (`top`, `ring`, or under
-the chest), every 30 degrees of yaw. Crossings
+variant with a J08 rotary table in the chain of its `top`, `ring` or `chest`
+port, every 30 degrees of yaw. Crossings
 within 0.3 m of the chain's own port are the mount and are left out.
 
 | Variant | Result | Limits of the render |
