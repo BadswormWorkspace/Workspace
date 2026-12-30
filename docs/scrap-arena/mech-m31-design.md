@@ -215,19 +215,17 @@ Nothing here is planned yet. By what each step gives the player:
 5. **The hands take any module.** It needs ports in the game, that design's
    stage 1.
 
-## Questions for the owner
+## The owner's answers
 
-This document follows the first option of each, which nora-game-designer
-recommends. None stops mira from starting on the legs and the hips.
+Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
+are the options the owner chose. No question is open.
 
-1. **What are the arms for?** (a) They hold a weapon or a tool each, which the
-   player can change. (b) They fight on their own, with fists or claws that
-   are part of the mech.
-2. **Does the torso turn on the legs?** (a) Yes: it walks one way and aims
-   another, and losing the waist loses everything above it. (b) No: the whole
-   mech turns, and only the cannon aims by itself.
-3. **Can the cannon be changed?** (a) Yes, it comes mounted and the player can
-   replace it. (b) No, it is part of the mech.
+1. **What the arms are for.** They hold a weapon or a tool each, which the
+   player can change ("Reggono armi").
+2. **The torso turns on the legs** ("Sì, gira"): the mech walks one way and
+   aims another, and losing the waist loses everything above it.
+3. **The cannon can be changed** ("Sì"): it comes mounted, and the player can
+   replace it.
 
 ## Not in this design
 
