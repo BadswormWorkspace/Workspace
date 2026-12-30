@@ -42,14 +42,14 @@ most.
   the core (data, `RobotBody.get_core_global`). As cubes go, the mark moves to
   one that still stands. That is what tells the player to change aim.
 - **It is seen through the hull,** and it is the one thing that is.
-- **What it looks like:** a small hollow diamond in the core's yellow with a
-  dark edge. It is not green, the salvage's colour, nor the orange of an
-  enemy's warning (data, `salvage_marker.gd`, `siege_tank.tres`).
+- **What it looks like:** a small hollow white ring with a dark edge. Diamonds,
+  green and yellow, mean something to collect, and orange is an enemy's warning
+  (data, `salvage_marker.gd`, `siege_tank.tres`), so it uses none of them.
 - **How big:** as large as a core cube looks from there, and never under 10
   pixels at 720 lines (first value). It is hollow, so it does not hide what it
   marks.
-- **It flashes white for 0.1 s** when the core loses health (first value).
-  Hits on armour do not make it flash.
+- **It fills in for 0.1 s** when the core loses health (first value).
+  Hits on armour do not fill it.
 
 ### The line
 
