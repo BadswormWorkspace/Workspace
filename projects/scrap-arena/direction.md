@@ -230,13 +230,16 @@ the producer, or the issue named, relays them.
   The explosive round's hole stays about 1.5 m, to be judged at the play test
   ("1,5 m, poi lo provo").
 - **Triangle budget of the bases** (the producer's chat). `TRIANGLE_BUDGET`
-  goes from 120,000 to 200,000, on trial: "200000 e vediamo , forse siamo stati
-  conservativi". It was asked for the R07 revision (#57).
+  is to go from 120,000 to 200,000, on trial: "200000 e vediamo , forse siamo
+  stati conservativi". Not done yet: the constant is still 120,000 and is raised
+  in the R07 revision (#57), for which it was asked.
 - **New whole vehicles** (mira-artist's and the producer's chats; issues #76 to
   #83). The vehicles of the owner's reference sheet become 3D models ("vorrei
   che questi mezzi siano fatti come modelli 3d"), in addition to R03, T05, M04
   and R07 ("nuovi mezzi, in aggiunta"), as cube bases like them ("Basi a cubi
-  come R03/T05/M04"). Row 4 of the sheet comes first, then row 3.
+  come R03/T05/M04"). Row 4 of the sheet comes first, then row 3: the
+  owner confirmed that direction to the producer ("Sì, confermo", quoted in the
+  issues) and again to the partner, with the "si a tutto" above.
 - **Mira's order of work**, proposed by the partner in the same list: first R07
   and the three machines, then one new vehicle as a trial, then the others.
 
