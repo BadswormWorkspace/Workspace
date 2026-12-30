@@ -39,3 +39,24 @@
 - 2026-12-29 #48: When a design cites a PR that is still open, give the
   commit it is based on. Here #46 merged at that commit (2aa3b2f), so no
   re-read was needed.
+- 2026-12-30 #66: Plan 1c (distant stand-ins, the scale gate again) is
+  merged (PR #67, b4a483f) and #66 is closed; ilan builds it in #65. The
+  owner decided that plan 1b's play test waits for 1c's gate, and that the
+  cold run's restart is not before 2026-12-31. quinn's nits are in PR #69
+  (open). Also ruled on plan 1b Task 6's collapse cut (middle layer and
+  below; PR #61).
+- 2026-12-30 #66: In a plan, mark every number as data, measured (from an
+  evidence file) or first value; a PR comment is not evidence, so link it.
+  Say "no X machine is built", not "X is not in the game", when its models
+  exist. After each scripted replace, rewrap the whole paragraph: a replaced
+  span can leave the line it ends on over 80 characters.
+- 2026-12-30 #72: The chains plan carries the damage kinds (PR #74, merged
+  as aedc3be; #72 closed). Three QA rounds were only about marks: a
+  resistance or multiplier is the game designer's first value, only the
+  cube health is data; mark it in every place it appears, test comments
+  included, and grep the whole file for the mark before pushing.
+- 2026-12-30 #84: PR #89 (base scrap-arena-rubble-collect, PR #60) writes
+  the rubble and bounty numbers. The owner said the bounty adds to the
+  multiplier ("Si aggiunge"). Vera's option 2 text is missing. A rule that
+  a listed question asks must be a first value naming that question.
+  Move #89 to concept/scrap-arena once #60 merges.
