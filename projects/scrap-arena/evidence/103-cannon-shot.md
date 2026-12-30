@@ -1,0 +1,58 @@
+# The heavy cannon's shot (#103)
+
+Date: 2026-12-31. RTX 4070, Godot 4.8, Forward+.
+
+## Capture
+
+`workspace/2026-12-25_scrap-arena/captures/103-cannon-shot.mp4` is the native
+capture, with its sound: the player's tank from the game's own camera, the same
+tank from the side, then the leader tank, an enemy, firing at the player. It
+was recorded from a clean checkout, without the commercial library sounds, so
+the falling debris of the annex is silent in it. From
+`projects/scrap-arena/game/`, this makes it again:
+
+```
+godot --path . --fixed-fps 60 --write-movie shot.avi -s res://tests/capture_cannon_shot.gd
+ffmpeg -i shot.avi -c:v libx264 -crf 24 -pix_fmt yuv420p -c:a aac 103-cannon-shot.mp4
+```
+
+It is 1152 x 648, the movie writer's size. Its sound peaks at -0.72 dBFS, under
+the ceiling of the master limiter, with no sample at full scale. The sound
+starts 0 to 35 ms after the shot in the movie's own clock.
+
+The owner chose the sounds, and approved the level, the flash, the smoke and the
+recoil, on 2026-12-31, from the same capture made with the library sounds in
+place.
+
+## Seen only
+
+`tests/test_cannon_shot.gd` checks that the colliders, the muzzle and the
+machine stay where they are while the barrel slides and the hull tips, that the
+point under the crosshair stays the same through the camera's kick, and that
+all is back in place after. The whole suite passes: `tests/test_*.gd` and
+`tests/check_physics_engine.gd`.
+
+## Frame cost
+
+`godot --path . --resolution 1600x900 -s res://tests/bench_cannon_shot.gd`:
+four tanks in view fire ten volleys on the same tick, the most muzzle blasts
+the game plays at once. Before is 8a93eac, the branch's base, with the bench
+copied in. Two series on 2026-12-30, each of three runs of both versions,
+alternating; no other Godot or Blender ran, but the desktop was in use. The
+sounds were still the library's. Mean and p95 in ms:
+
+| Series, run | Before, whole run | After, whole run | Before, 0.5 s after a volley | After, 0.5 s after a volley |
+| --- | --- | --- | --- | --- |
+| 1, 1 | 3.040, 5.693 | 2.407, 4.333 | 3.001, 5.926 | 2.435, 4.464 |
+| 1, 2 | 1.918, 3.398 | 1.466, 2.060 | 1.949, 3.398 | 1.527, 2.103 |
+| 1, 3 | 1.349, 1.988 | 1.472, 2.168 | 1.380, 1.991 | 1.526, 2.215 |
+| 2, 1 | 2.064, 3.891 (a) | 1.968, 3.623 | 2.161, 3.974 (a) | 2.086, 3.992 |
+| 2, 2 | 1.466, 2.641 (a) | 3.018, 5.370 | 1.532, 2.571 (a) | 3.045, 5.440 |
+| 2, 3 | 1.365, 1.859 | 1.544, 2.216 | 1.393, 1.868 | 1.615, 2.416 |
+
+(a) Only three of the four tanks fired in most volleys of this run.
+
+The runs of one version differ more than the versions do. The third pair of
+each series is the quietest: there the effect adds 0.12 and 0.18 ms to the mean
+frame, 0.15 and 0.22 ms in the half second after a volley. The slowest frame of
+those runs is 17 to 18 ms in both versions.
