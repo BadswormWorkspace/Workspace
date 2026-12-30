@@ -4,6 +4,25 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-30: revisit D9, so a falling part can break on landing
+
+The owner tested a tall building that loses a lower wall section: the upper
+floors fall as one rigid body, bounce and do not break, windows included. In
+the partner's chat the owner wrote: "forse dovremmo rivedere la D9". D9 is in
+`docs/scrap-arena/cube-structures-plan-1b.md`: a falling part takes no damage
+from its own landing.
+
+The partner proposed the revision as board post `20261230-vera-partner-4`,
+with a draft for nora-game-designer to check, and asked: "Dimmi se vuoi
+avviarla." The owner answered: "procediamo".
+
+What is approved: **revisit D9**, through the design, by nora-game-designer.
+The draft in the board post is a starting point, not the approved wording.
+The rule's new text is nora's to write. Before it is approved, measure the
+frame time of a collapse, and the number of loose bodies in play (the gate of
+cube-structures-plan-1c). The bounce is a separate question and is not part of
+D9.
+
 ## 2026-12-29: three machines with modules, to choose the road
 
 The owner wants to focus on three machines, a fast car, a tank and a mech,
