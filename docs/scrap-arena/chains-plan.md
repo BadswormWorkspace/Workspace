@@ -1180,7 +1180,8 @@ pieces.
   func _check_wood_and_rubber_take_their_kinds() -> void
       # the damage kinds plan's checks left to this task: a blade hit on a
       # wood cube takes twice its damage, and on a rubber cube twice; an
-      # impact on a rubber cube takes half (PieceView.damage, K2)
+      # impact on a rubber cube takes half (first values, D10;
+      # PieceView.damage, K2)
   func _check_a_blast_reaches_brick_as_the_design_says() -> void
       # an unshielded brick wall one cube thick before a fuel_drum and, in a
       # second run, the gas_cylinders, with their reactions: the farthest brick
