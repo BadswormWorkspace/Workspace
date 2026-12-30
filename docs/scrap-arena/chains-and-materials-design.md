@@ -239,7 +239,8 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   - A broken piece leaves **rubble cubes** where its fragments settle: the
     material cubes its destruction yields (owner, 2026-12-29: "vale per i cubi
     maceria, i cubi materiale che si ottengono dalle distruzioni"). How many
-    cubes a piece leaves is open, for the owner.
+    cubes a piece leaves has a first value under "Rubble: the numbers"; the
+    owner can change it.
   - A piece that falls whole leaves its rubble cubes where it settles.
 - Robots and vehicles, the player's included, leave material the same way
   (owner, 2026-12-29: "robot e veicolo si, lasciano materiale").
@@ -257,6 +258,51 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   said so for rubble cubes.
 - The HUD's salvage line shows the material held by kind.
 
+### Rubble: the numbers
+
+Written for issue #84, on the owner's goal A of 2026-12-30 (PR #68). Each
+number is marked **data** (read from the game or a design, cited) or **first
+value** (the game designer's call, changed by the owner's play test or by the
+measurement it names). The owner's open points are under "Questions for the
+owner on rubble and the bounty".
+
+- **A rubble cube** is one cube of its piece's material, the kit's 0.5 m cell
+  (data, `PieceType.CELL`). It is what a thrown cube fragment becomes when it
+  settles: it stays, instead of shrinking away after `CubeFragment.LIFETIME`,
+  4 s (data, `cube_fragment.gd`). It is a loose body that machines push and
+  drive over, so it gets in the way.
+- **Up to 8 rubble cubes per piece and per batch** (first value,
+  `RUBBLE_PER_PIECE := 8`). A batch of damage that destroys n cubes of a piece
+  leaves min(n, 8) rubble cubes, picked every k-th among its thrown fragments,
+  as cube structures plan 1b's D14 picks fragments. A shot that takes one cube
+  leaves one; a blast that empties a piece leaves 8, about a 1 m heap, which
+  lies within the collecting reach below. It changes by the scale bench of
+  cube structures plan 1c run with rubble on: the rubble bodies alive and
+  every phase's p95. If a phase passes 16.7 ms, this number comes down first.
+- **The amount does not depend on the count.** What a batch yields for a
+  piece (the volume of the cubes it destroyed, times the material's yield,
+  times the player's multiplier) is shared equally among that batch's rubble
+  cubes of the piece. Cubes that vanish past the fragment caps (plan 1b, D14
+  and D14a) still pay, through the rubble cubes that stay.
+- **A piece that falls whole** yields its standing cubes' volume once, when
+  it settles, as up to 8 rubble cubes beside where it lies; its cubes destroyed
+  later yield nothing more (first value). How a part breaks on landing is
+  issue #87's (D9), and this rule follows it.
+- **At most 400 rubble cubes at once** (first value, `MAX_RUBBLE := 400`).
+  Past it, the oldest goes, and its material with it. It changes by the same
+  scale bench measurement as `RUBBLE_PER_PIECE`.
+- **Robots and vehicles.** A destroyed module's remaining cubes already fall
+  as one `Debris` body that stays (data, `robot_body.gd`, `_detach`). That
+  body is the module's rubble: one per module, its `scrap_cubes` paid as
+  metal (data, `Debris.scrap_cubes`), collected as rubble cubes are.
+- **The collecting reach: 2.5 m across the floor and 3.0 m in height**, from
+  the middle of the player's machine to the nearest cube of the rubble (data,
+  `Arena.PICKUP_RADIUS` and `PICKUP_HEIGHT`, today's salvage rule).
+- **Standing still** means the machine moves at under 0.5 m/s (first value,
+  `STILL_SPEED := 0.5`). After 1 s still (the owner, 2026-12-29), every rubble
+  cube within reach is collected at once. The second counts again from 0 when
+  the machine moves.
+
 ### Chain multiplier
 
 - **There is one multiplier, the player's,** not one per chain
@@ -272,6 +318,51 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
 - While it is above x1, a plain counter beside the crosshair shows it with the
   links since it last stood at x1, such as `CHAIN x2.4 · 14`. It fades when
   the multiplier drops. The interface's final look stays out, as in M2.
+
+### Chain bounty
+
+The owner, 2026-12-29 (`projects/scrap-arena/direction.md`, PR #60): "3 e 2
+possono coesistere e mi piacciono entrambe", and "un modulo recuperato intero
+dentro una catena aggiunge alla taglia". Asked on 2026-12-30 in
+nora-game-designer's chat how the bounty stands beside the multiplier, the
+owner chose "Si aggiunge": the multiplier stays on the material, and the
+bounty is a reward on top, which the chain gathers and banks when it ends.
+Numbers are marked as under "Rubble: the numbers".
+
+- **Each chain the player starts has its own bounty** (first value), unlike
+  the multiplier, which is the player's. Two setups set off apart bank apart.
+- **It grows by 1 metal for each link** (first value, `BOUNTY_PER_LINK := 1`;
+  paying in metal is a first value too, question 5),
+  and, for each enemy module that comes off whole within the chain, by that
+  module's scrap value: its cubes times `Inventory.SCRAP_PER_CUBE`, 0.5 (data,
+  `inventory.gd`), the rate of scrapping it in the workshop (first value). The
+  module also stays salvage, as today.
+- **It banks** when the chain has had no new link for 3 s (first value,
+  `BOUNTY_WINDOW := 3.0`, the multiplier's own 3 s, so a chain is over at one
+  moment on screen). Banked metal (first value, question 5) goes straight to
+  what the player holds, with nothing to collect.
+- **It is lost** if the player's machine is destroyed before the chain banks
+  (first value, question 6).
+- While a chain has a bounty, the chain counter shows it, such as
+  `CHAIN x2.4 · 14 · +17`. The interface's final look stays out, as for the
+  multiplier.
+
+### Questions for the owner on rubble and the bounty
+
+1. Is the collecting reach still 2.5 m? It is today's salvage reach, which
+   the owner has not confirmed for rubble.
+2. After the one second, are all rubble cubes in reach collected at once (the
+   first value above), or one at a time?
+3. Past `MAX_RUBBLE`, is losing the oldest rubble cube and its material
+   acceptable, or should its material be kept another way?
+4. Rubble cubes still on the floor when the workshop opens: kept or lost?
+   (Open since PR #60.)
+5. Is the bounty paid in metal, as above, or in the kinds of material the
+   chain brought down?
+6. Is an unbanked bounty lost when the player's machine is destroyed?
+7. Option 2 of the partner's proposal (board post `20261229-vera-partner-11`,
+   "intact-module salvage"): this design does not carry its rule, because its
+   text is not in the repository. The producer has asked the partner for it.
 
 ### Repair in the field
 
@@ -430,6 +521,13 @@ Part 2:
   standing still for a second within 2.5 m of one collects it (owner,
   2026-12-29); the amount follows the piece's volume. A piece that falls whole
   leaves its rubble cubes where it settles.
+- A batch that destroys n cubes of one piece leaves min(n, 8) rubble cubes,
+  and the material they carry adds up to what the batch yields, however many
+  fragments the caps let fly. No more than 400 rubble cubes are alive at once.
+- A chain's bounty grows by 1 metal a link (metal: first value, question 5)
+  and by the scrap value of each enemy module that comes off whole in it,
+  banks 3 s after its last link, and is lost if the player's machine is
+  destroyed first (first value, question 6).
 - A piece brought down while the multiplier stands at x2 (ten links) gives
   twice its base material; one in an enemy's chain gives its base. Two of the
   player's setups set off together raise one multiplier. It drops to x1 3 s
