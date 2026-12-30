@@ -99,12 +99,12 @@ Decided by the owner in the partner's chat, 2026-12-29:
   solo se ti fermi a raccogliere la maceria in tempo, altrimenti la perdi." and
   "**Il design di nora:** la taglia si incassa da sola quando la catena non ha
   nuovi anelli per 3 secondi." Asked "Quale delle due vuoi?", the owner
-  answered: "prima". The design still has the second rule;
-  nora-game-designer changes it (issue #84).
-- **Still open:** the length of the banking window, the bounty numbers, and how many
-  rubble cubes a piece leaves. nora-game-designer has written first values in
-  `docs/scrap-arena/chains-and-materials-design.md` (issue #84); the owner has
-  not confirmed them.
+  answered: "prima". The design has this rule (issue #84).
+- **Still open:** the length of the banking window, the bounty numbers, and how
+  many rubble cubes a piece leaves.
+  `docs/scrap-arena/chains-and-materials-design.md` has first values for them,
+  to be tuned, and the owner's answers to nora-game-designer on rubble and the
+  bounty.
 
 ## 2026-12-29: rubble stays, and is collected by standing still
 
@@ -114,8 +114,9 @@ Decided by the owner in the partner's chat, 2026-12-29:
   ground and get in the way until they are collected. The material a
   destruction yields is left as rubble cubes.
 - **Collecting.** Stand still close to a rubble cube to collect it. One second
-  to start; the play test tunes it. The 2.5 m reach is the design's own, not yet
-  confirmed by the owner.
+  to start; the play test tunes it. The 2.5 m reach was the design's own; the
+  owner confirmed it on 2026-12-30 in nora-game-designer's chat ("2,5 m va
+  bene", as the design records it).
 - **Each rubble cube, not one mound per piece.** Asked by the partner in the
   chat: "Non è chiaro se la regola vale per ogni cubo di maceria o per il cumulo
   di un pezzo rotto, come prevede il documento." The owner answered: "si cambia.
