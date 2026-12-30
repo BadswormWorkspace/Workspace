@@ -4,8 +4,7 @@ extends SceneTree
 ## the call that fires it, the player's and an enemy's; the recoil moves what is
 ## drawn of the gun and the machine, and the camera, and nothing else: not the
 ## colliders, the muzzle, the aim or the machine; and all of it is over after.
-## How it looks and sounds is not checked here. Without the library's files
-## (see ImpactSounds.LIBRARY) the check of the sound is that nothing plays.
+## How it looks and sounds is not checked here.
 ## Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_cannon_shot.gd
 ## Prints one line per check and exits with code 0 only when all pass.
@@ -54,7 +53,7 @@ func _check_a_shot(arena: Arena) -> void:
 			and (-seen[0].global_basis.z).is_equal_approx(-player.global_basis.z),
 		"a shot of the heavy cannon throws one blast (%d), at its muzzle and along its barrel" % seen.size())
 	var heard := effects.sounds.active_count_of(&"cannon")
-	_expect(heard == int(effects.sounds.takes.has(&"cannon")), "and sounds, if its files are here (%d)" % heard)
+	_expect(heard == 1, "and sounds once (%d)" % heard)
 
 	var slid := 0.0
 	var tipped := 0.0
