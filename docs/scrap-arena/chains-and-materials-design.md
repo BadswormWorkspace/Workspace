@@ -289,8 +289,9 @@ answers are under "The owner's answers on rubble and the bounty".
   (plan 1b, D14 and D14a) still pay, through the rubble cubes that stay.
 - **A piece that falls whole** yields its standing cubes' volume once, when
   it settles, as up to 8 rubble cubes beside where it lies; its cubes destroyed
-  later yield nothing more (first value). How a part breaks on landing is
-  issue #87's (D9), and this rule follows it.
+  later yield nothing more (first value). If it breaks on landing, it yields
+  the same volume and the same 8 rubble cubes at most, shared among its parts
+  (`landing-damage-design.md`, D9b).
 - **At most 400 rubble cubes at once** (first value, `MAX_RUBBLE := 400`).
   Past it, the oldest goes, and its material with it (owner, answer 3). The
   400 changes by the same scale bench measurement as `RUBBLE_PER_PIECE`.
