@@ -94,7 +94,14 @@ Decided by the owner in the partner's chat, 2026-12-29:
 - **Both rewards stay.** On the partner's proposal (board post
   `20261229-vera-partner-11`, the chain bounty and the salvage by kind of
   death), the owner said: "3 e 2 possono coesistere e mi piacciono entrambe."
-- **Still open:** the banking window of the bounty, its numbers, and how many
+- **The bounty is banked by collecting.** On 2026-12-30, in the same chat, the
+  partner put two rules to the owner: "**La mia proposta:** incassi la taglia
+  solo se ti fermi a raccogliere la maceria in tempo, altrimenti la perdi." and
+  "**Il design di nora:** la taglia si incassa da sola quando la catena non ha
+  nuovi anelli per 3 secondi." Asked "Quale delle due vuoi?", the owner
+  answered: "prima". The design still has the second rule;
+  nora-game-designer changes it (issue #84).
+- **Still open:** the length of the banking window, the bounty numbers, and how many
   rubble cubes a piece leaves. nora-game-designer has written first values in
   `docs/scrap-arena/chains-and-materials-design.md` (issue #84); the owner has
   not confirmed them.
