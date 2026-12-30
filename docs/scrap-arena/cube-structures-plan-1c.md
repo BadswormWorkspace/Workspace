@@ -14,14 +14,16 @@ physics. It becomes a real `Building` before anything that can damage it can
 reach it. The switch cannot be seen.
 
 **Why:** plan 1b's gate (Task 6, Step 6) failed on the load. In quinn-qa's
-runs on PR #63 (head `7fad0e0`), run 1 loaded in 22.11 s, with a build of
-19.77 s against 13.11 and 13.19 s in runs 2 and 3. Every p95 was under
-16.7 ms, the highest 12.743 ms. It was the second first run of a set over
-20 s: one logged run of Task 6's round 0 loaded in 21.98 s. Step 6 sent it to
-the owner. The owner's answers, as the producer quotes them in issue #66:
-"Ilan indaga il caricamento (Recommended)", then "Sì, segnaposto lontani".
-That is the design's first technique: `docs/scrap-arena/proving-city-design.md`,
-"When the city is too heavy: stand-ins". Task 6's evidence puts about 6.2 s
+runs on PR #63 (head `7fad0e0`; the QA comment,
+https://github.com/BadswormWorkspace/Workspace/pull/63#issuecomment-8203080020),
+run 1 loaded in 22.11 s, with a build of 19.77 s against 13.11 and 13.19 s in
+runs 2 and 3. Every p95 was under 16.7 ms, the highest 12.743 ms. It was
+the second first run of a set over 20 s: one logged run of Task 6's round 0
+loaded in 21.98 s. Step 6 sent it to the owner. The owner's answers, as the
+producer quotes them in issue #66: "Ilan indaga il caricamento
+(Recommended)", then "Sì, segnaposto lontani". That is the design's first
+technique: `docs/scrap-arena/proving-city-design.md`, "When the city is too
+heavy: stand-ins". Task 6's evidence puts about 6.2 s
 of the build in the contacts read at build. A stand-in does not read them.
 
 **Architecture:** a `StandIn` is the description of a building (the
@@ -83,12 +85,12 @@ Numbers in this plan are of three kinds, and each says which it is:
     reads its folder (`.remap` included). Today that is 45 m for both
     enemies. An enemy's shot starts up to there from the player and flies
     toward and past them;
-  - **blast and fire**: `BLAST_AND_FIRE_MARGIN := 10.5`, a constant with its
-    source in its comment. It is the largest blast radius in the chains
-    plan's first values (the storage tank's 8 m, `chains-plan.md`) plus the
-    largest spread radius there (rubber's 2.5 m). No blast or fire exists in
-    the game yet. The chains plan on cubes replaces the constant with the
-    largest radius in its reaction data.
+  - **blast and fire**: `BLAST_AND_FIRE_MARGIN := 10.5`, a first value,
+    declared with its source in its comment: 8 + 2.5 m. It is the largest
+    blast radius in the chains plan's first values (the storage tank's 8 m,
+    `chains-plan.md`) plus the largest spread radius there (rubber's
+    2.5 m). No blast or fire exists in the game yet. The chains plan on cubes
+    replaces the constant with the largest radius in its reaction data.
 
   With today's data the sum is 325.5 m. The test computes the sum
   independently from the same files, so a change of range in the data
@@ -113,9 +115,10 @@ Numbers in this plan are of three kinds, and each says which it is:
   queue, nearest first. For the building at the head of the queue it calls
   `Building.add_piece` with the next placement, and it goes on, piece after
   piece and building after building, while the frame's work is under
-  `REAL_BUDGET_MS := 3.0`. That is a first value: the highest p95 of
-  quinn-qa's runs on PR #63, 12.743 ms (the drive, run 1), leaves 3.96 ms
-  under 16.7 ms, and the budget takes part of that. At least one piece is
+  `REAL_BUDGET_MS := 3.0`. That is a first value. Its source, not an
+  evidence file: the highest p95 of quinn-qa's runs on PR #63, 12.743 ms
+  (the drive, run 1; the QA comment linked under "Why"), leaves 3.96 ms under
+  16.7 ms, and the budget takes part of that. At least one piece is
   added in each frame that has a queue, so the queue always moves. The
   building is hidden (`visible = false`) while it is built. In the frame
   its last piece is added, it is shown and its stand-in is freed. Its pieces
@@ -139,9 +142,10 @@ Numbers in this plan are of three kinds, and each says which it is:
 - **D8. The drive is at the fastest machine's speed.** For a stand-in, the
   worst case is the fastest the player closes in. `DRIVE_SPEED` becomes
   38.9 m/s, R03's 140 km/h, the highest game top speed in
-  `docs/scrap-arena/speeds-design.md` (data; R03 is not in the game yet).
-  The drive's frame times are no longer comparable to plan 1b's at 29.2 m/s,
-  and the evidence's table says so.
+  `docs/scrap-arena/speeds-design.md` (data). No R03 machine is built in
+  the game yet: its models are in `game/data/models/r03/`, but no module
+  data or machine uses them. The drive's frame times are no longer
+  comparable to plan 1b's at 29.2 m/s, and the evidence's table says so.
 - **D9. The gate keeps its targets, and adds a cold run.** In each run,
   every phase's p95 is under 16.7 ms, the load is under 20 s and no line
   reports an error. The runs are:

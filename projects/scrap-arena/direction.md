@@ -4,7 +4,30 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
-## 2026-12-30: the first version is a single player, with waves; bonuses and chain multipliers
+## 2026-12-30: three goals for the staff with no open work
+
+Approved by the owner in the partner's chat, 2026-12-30. The partner asked:
+"Dimmi quali avviare, e preparo le issue con Otto per quelli approvati." The
+owner answered: "si alla tua proposta". The proposal is board post
+`20261230-vera-partner-1`, with three goals and the recommended order:
+
+- **A. Rewards and rubble numbers** (nora-game-designer). Write the numbers the
+  owner has left open: rubble cubes per piece, the banking window of the chain
+  bounty, the bounty numbers, and the reach of collecting. Design only, in
+  `docs/scrap-arena/chains-and-materials-design.md`. First: the other goals
+  wait for these numbers.
+- **B. Machine handling check** (pip-playtester, with mira-artist). Play the
+  R03, T05 and M04 variants from the renders in the proving scene, and report
+  handling and what reads at a distance. The owner still chooses from the
+  renders. After A.
+- **C. Rubble look** (mira-artist). A render sheet of rubble cubes by material
+  (steel, concrete, wood, rubber), with cut faces, in the wasteland cel bands.
+  In parallel with B.
+
+The code order does not change. The partner does not create or assign issues;
+the producer turns each goal into issues.
+
+## 2026-12-30: single player first; bonuses and chain multipliers
 
 Decided by the owner in the partner's chat, 2026-12-30. The partner asked:
 "1. La prima versione è in giocatore singolo con ondate di nemici in città, e
@@ -16,18 +39,22 @@ ricompense delle catene?" The owner answered: "2. esistono entrambi, le catene
 forniscono dei moltiplicatori. Ci sara' un punteggio, che aumentera' durante la
 partita".
 
-- **Single player first, with waves of enemies attacking in the city.**
-  Multiplayer, with other participants, comes after. The spec's "out of scope"
-  list already has multiplayer; the proving city's "no waves" stays true for the
-  proving city, and waves are a version of the game built on it.
+- **Single player first.** Multiplayer, with other participants, comes after.
+  The spec already says so ("Single player first. Multiplayer is a later
+  goal.").
+- **Waves of enemies in the city** are the partner's wording, in the question
+  above; the owner's answer settles only when multiplayer comes. The owner's own
+  message the same day spoke of enemies "che ci attaccano in questa città".
 - **Two kinds of bonus.** Pickups scattered through the city, and rewards from
   chains. A chain gives a multiplier.
 - **A score rises during the match.** Its rules are not designed yet.
 
-Not yet changed: the spec (`projects/scrap-arena/README.md`) and the proving
-city design still say "no waves" and list multiplayer as out of scope. The
-owner has not asked to update them. The design of the score, the waves and the
-pickups is still to be written; the producer proposes who does it.
+Not changed: the proving city design still says "No waves, run, workshop or win
+and loss" (`docs/scrap-arena/proving-city-design.md`). The spec
+(`projects/scrap-arena/README.md`) already has waves in its run and lists
+multiplayer as out of scope for now. The owner has not asked to change either.
+The design of the score, the waves and the pickups is still to be written; the
+producer proposes who does it.
 
 ## 2026-12-29: three machines with modules, to choose the road
 
