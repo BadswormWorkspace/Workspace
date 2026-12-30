@@ -1,5 +1,5 @@
 // Runs only against an isolated Workspace and a local fake mobile transport.
-import { expect } from '@playwright/test';
+import { expect as playwrightExpect } from '@playwright/test';
 import assert from 'node:assert/strict';
 import { cp, mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -7,6 +7,11 @@ import { fileURLToPath } from 'node:url';
 import { createService } from '../server.mjs';
 import { localDay } from '../workspace.mjs';
 import { launchBrowser, desktopAuth } from './browser.mjs';
+
+// Only stops a wait that never ends. Creating or saving a card flushes files to
+// disk, which can take over five seconds, the default limit, on a busy runner.
+const LIMIT = 30000;
+const expect = playwrightExpect.configure({ timeout: LIMIT });
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const sampleAssets = process.env.MRMAK_CARDS_SAMPLE_DIR || path.join(root, 'desktop/service/test/fixtures/cards');
@@ -26,7 +31,7 @@ try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
   await desktopAuth(context, service.urls.workspace);
   await context.route('https://source.example/**', route => route.fulfill({ contentType: 'text/html', body: '<h1>Research source</h1>' }));
-  const page = await context.newPage(); page.setDefaultTimeout(12000);
+  const page = await context.newPage(); page.setDefaultTimeout(LIMIT);
   const errors = []; page.on('pageerror', error => errors.push(error.message));
   await page.goto(service.urls.workspace);
   await page.getByRole('button', { name: '+ New card', exact: true }).click();
