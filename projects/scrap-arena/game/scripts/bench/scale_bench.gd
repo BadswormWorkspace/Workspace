@@ -6,9 +6,11 @@ extends Node3D
 ## things part 1 of the destructible world must afford in it, measured frame
 ## by frame on the cube rules: a drive along its streets, the collapse of a
 ## tower cut through its ground storey, a dig and bursts of many cubes from
-## one piece. Run as its scene (res://scenes/scale_bench.tscn), it builds the
-## city, runs the phases and prints a report (ScaleBenchReport); a check
-## builds a smaller city by lowering city_size and runs the phases itself.
+## one piece. The buildings far from the camera are stand-ins, which a
+## StandInField makes real as it nears them (plan 1c). Run as its scene
+## (res://scenes/scale_bench.tscn), it builds the city, runs the phases and
+## prints a report (ScaleBenchReport); a check builds a smaller city by
+## lowering city_size and runs the phases itself.
 ##
 ## The city is centred on the origin, north at -Z. Streets STREET wide run
 ## along x and z on a grid of LOT + STREET, the first one along the ground's
@@ -26,9 +28,10 @@ const STREET := 12.0
 const SEED := 2812
 ## How many storeys the tower has.
 const TOWER_STOREYS := 10
-## How fast the drive moves, in metres per second: the vehicle's 105 km/h
-## (docs/scrap-arena/speeds-design.md).
-const DRIVE_SPEED := 29.2
+## How fast the drive moves, in metres per second: R03's 140 km/h, the highest
+## game top speed (docs/scrap-arena/speeds-design.md), at which stand-ins come
+## nearest before they are real (plan 1c, D8).
+const DRIVE_SPEED := 38.9
 ## How many cubes the dig removes a second.
 const DIG_PER_SECOND := 60
 ## How many frames the scene runs each phase for.
@@ -72,11 +75,20 @@ var capture_dir := ""
 ## Whether run_phase logs its frames over SLOW_FRAME_MS (SlowFrameLog). Run as
 ## its scene, the bench takes it from a user argument, -- --log-slow-frames.
 var log_slow_frames := false
+## The field's radius and lead to use instead of its own, in metres, for a
+## check's smaller city, given to the field by build(); below 0, none
+## (StandInField.real_radius_override, lead_override).
+var real_radius_override := -1.0
+var lead_override := -1.0
 ## The city's ground, set by build().
 var ground: GroundGrid
-## Every building of the city, the tower among them, set by build().
+## The city's buildings: a stand-in for each lot, made real near the camera.
+## Set by build().
+var field: StandInField
+## The real buildings of the city, in the order they became real: the field's
+## own list.
 var buildings: Array[Building] = []
-## The tower on the lot nearest the origin, set by build().
+## The tower on the lot nearest the origin, once it is real; null until then.
 var tower: Building
 ## The camera the phases move, set by build().
 var camera: Camera3D
@@ -84,12 +96,13 @@ var camera: Camera3D
 ## build() (plan 1c, D10): build, the whole; look, the sky, the sun and the
 ## camera, and placements, every lot's placements and the types they use, set
 ## up before the parts; types, the piece types' meshes and cube
-## arrays (load_types), as meshes and cube_arrays; ground; buildings, every
-## building of the city built, with contacts beside it, the time of its
+## arrays (load_types), as meshes and cube_arrays; ground; stand_ins, the
+## field and a stand-in for each lot; buildings, the real buildings near the
+## drive's first camera, built, with contacts beside it, the time of their
 ## contacts read (CubeContacts), as contacts_between, between pieces, and
 ## contacts_ground, on the ground (Building.timing_contacts). The look, the
-## placements, the types, the ground and the buildings follow each other and
-## make the whole.
+## placements, the types, the ground, the stand-ins and the buildings follow
+## each other and make the whole.
 var load_us := {}
 
 ## How many lots each side of the city has.
@@ -99,11 +112,17 @@ var _cells_by_type := {}
 ## The buildings that have let pieces fall, as a set: those whose falling
 ## pieces a frame counts.
 var _fallen_in := {}
+## The place of each lot's building in the order the lots are laid, by its
+## name.
+var _lot_order := {}
+## The box round the tower, undamaged, real or not.
+var _tower_box := AABB()
 
 
 ## Builds the city: the look and the camera, each lot's placements, then the
-## piece types they use (load_types), its ground, and a building on each lot
-## and the tower.
+## piece types they use (load_types), its ground, a stand-in for the building
+## on each lot, the tower among them, and, with the camera where the drive
+## starts, the real buildings within the field's reach of it.
 ## Times each part of it in load_us (plan 1c, D10).
 func build() -> void:
 	var started := Time.get_ticks_usec()
@@ -143,25 +162,44 @@ func build() -> void:
 	ground.setup(Vector2i(columns, columns), _top_material)
 
 	var grounded := Time.get_ticks_usec()
+	field = StandInField.new()
+	field.name = "Buildings"
+	field.real_radius_override = real_radius_override
+	field.lead_override = lead_override
+	field.player = camera
+	field.became_real.connect(_on_became_real)
+	buildings = field.buildings
+	add_child(field)
+	for lot_name: String in lots:
+		var stand_in := StandIn.new(lots[lot_name])
+		stand_in.name = lot_name
+		_lot_order[lot_name] = _lot_order.size()
+		field.add_stand_in(stand_in)
+		if lot_name == "Tower":
+			_tower_box = stand_in.box()
+
+	var stood := Time.get_ticks_usec()
 	Building.timing_contacts = true
 	Building.contacts_between_us = 0.0
 	Building.contacts_ground_us = 0.0
-	for lot_name: String in lots:
-		var building := Building.new()
-		add_child(building)
-		building.name = lot_name
-		building.build_from(lots[lot_name])
-		if lot_name == "Tower":
-			tower = building
-		buildings.append(building)
-		building.pieces_fell.connect(func(_bodies: Array[FallingPiece]) -> void: _fallen_in[building] = true)
+	_place_camera(PHASES[0])
+	field.make_real_within(camera.global_position, field.reach_in_use())
 	Building.timing_contacts = false
 	var ended := Time.get_ticks_usec()
 	load_us = {"build": float(ended - started), "look": float(looked - started), "placements": float(placed - looked),
 		"types": float(typed - placed),
 		"meshes": type_parts.meshes, "cube_arrays": type_parts.cube_arrays, "ground": float(grounded - typed),
-		"buildings": float(ended - grounded), "contacts": Building.contacts_between_us + Building.contacts_ground_us,
+		"stand_ins": float(stood - grounded), "buildings": float(ended - stood),
+		"contacts": Building.contacts_between_us + Building.contacts_ground_us,
 		"contacts_between": Building.contacts_between_us, "contacts_ground": Building.contacts_ground_us}
+
+
+## Follows a building made real: it may let pieces fall, and it may be the
+## tower.
+func _on_became_real(building: Building) -> void:
+	if building.name == &"Tower":
+		tower = building
+	building.pieces_fell.connect(func(_bodies: Array[FallingPiece]) -> void: _fallen_in[building] = true)
 
 
 ## Makes, for each piece type, what its pieces would make when the first of
@@ -181,7 +219,7 @@ static func load_types(types: Array) -> Dictionary:
 			type.model_mesh()
 		var meshed := Time.get_ticks_usec()
 		if has_cubes:
-			PieceView._shared_of(type)
+			PieceView.shared_mesh(type)
 			type.built_health()
 		meshes += meshed - started
 		cube_arrays += Time.get_ticks_usec() - meshed
@@ -233,7 +271,15 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ## removed; for the burst, burst_us, the time of each burst's batch with what
 ## follows it, and bursts, a record of each (see _burst); for the dig and the
 ## burst, support_pass_us, the time of each support pass they ran
-## (Building.support_pass_us). The phases:
+## (Building.support_pass_us). And of the stand-ins (plan 1c): jump_us, the
+## time of the field's make_real_within, called with the camera where the phase
+## starts, before its first frame and in none of its frames' times, and
+## jump_made, the buildings it made real; made_real, those that became real in
+## the phase's frames, and real, those real at its end; field_us, the field's
+## work in each frame, in microseconds; and for the drive field_radius, the
+## field's radius, within_frames, the frames with a stand-in within it of the
+## camera, and nearest_stand_in, the distance of the nearest one in any frame,
+## in metres (breaks_of), found after the last frame. The phases:
 ##   - &"drive": the camera EYE_HEIGHT above the streets, moving round a loop
 ##     of them at DRIVE_SPEED, looking ahead along it;
 ##   - &"collapse": the camera COLLAPSE_DISTANCE south of the tower, level
@@ -273,6 +319,19 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		Building.support_pass_us = PackedFloat32Array()
 		Building.timing_support = true
 	var slow := SlowFrameLog.new(get_viewport()) if log_slow_frames else null
+	_place_camera(phase)
+	var real_before := buildings.size()
+	var jumped := Time.get_ticks_usec()
+	field.make_real_within(camera.global_position, field.reach_in_use())
+	result["jump_us"] = float(Time.get_ticks_usec() - jumped)
+	result["jump_made"] = buildings.size() - real_before
+	var watch := Watch.new()
+	for stand_in in field.stand_ins:
+		watch.boxes[String(stand_in.name)] = stand_in.box()
+	field.became_real.connect(watch.note_real)
+	var field_us := PackedFloat32Array()
+	# The first frame's time holds no work of the field's unless it runs again.
+	field.last_frame_us = 0
 	var travelled := 0.0
 	var phase_seconds := 0.0
 	var falling_peak := 0
@@ -287,6 +346,10 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		phase_seconds += frame_ms[frame] / 1000.0
 		if frame_ms[frame] > frame_ms[slowest]:
 			slowest = frame
+		# This frame's time was spent on the camera where it still is, and the
+		# field's last work is part of it.
+		field_us.append(field.last_frame_us)
+		watch.points.append(camera.global_position)
 		draw_calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
 		if slow:
 			slow.note(frame, phase_seconds, frame_ms[frame])
@@ -313,13 +376,20 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		if not capture_dir.is_empty() and frame == frames / 2:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(capture_dir.path_join("%s%s.png" % [CAPTURE_PREFIX, phase]))
+	field.became_real.disconnect(watch.note_real)
 	if timing_support:
 		Building.timing_support = false
 		result["support_pass_us"] = Building.support_pass_us
 		Building.support_pass_us = PackedFloat32Array()
 	result.merge({"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
 		"chunk_rebuild_us": chunk_rebuild_us, "slowest_frame": slowest, "falling_peak": falling_peak,
-		"slow_frames": slow.lines if slow else PackedStringArray()})
+		"slow_frames": slow.lines if slow else PackedStringArray(),
+		"real": buildings.size(), "made_real": watch.made.size(), "field_us": field_us})
+	if phase == &"drive":
+		var breaks := breaks_of(watch.points, watch.boxes, watch.made, field.radius_in_use())
+		result["field_radius"] = field.radius_in_use()
+		result["within_frames"] = breaks.frames
+		result["nearest_stand_in"] = breaks.nearest
 	if phase == &"dig":
 		result["dig_expected"] = dig.expected
 		result["dig_piece_cubes"] = dig.piece_cubes
@@ -328,6 +398,26 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		result["burst_us"] = burst_us
 		result["bursts"] = bursts
 	return result
+
+
+## How a phase's frames kept D3's rule (plan 1c), that no stand-in's box is
+## within a radius of the camera, in plan view: frames, how many broke it, and
+## nearest, the distance of the nearest stand-in in any of them, INF without
+## one. points is where the camera was in each frame, boxes the box of each
+## stand-in at the first, by its name, and made the frame in which each that
+## became real did so, by its name: from that frame on it is no stand-in. It
+## is found from these after the phase, so it costs its frames nothing but the
+## notes.
+static func breaks_of(points: PackedVector3Array, boxes: Dictionary, made: Dictionary, radius: float) -> Dictionary:
+	var broken := {}
+	var nearest := INF
+	for lot_name: String in boxes:
+		for frame in mini(made.get(lot_name, points.size()), points.size()):
+			var distance := StandInField.plan_distance(boxes[lot_name], points[frame])
+			nearest = minf(nearest, distance)
+			if distance <= radius:
+				broken[frame] = true
+	return {"frames": broken.size(), "nearest": nearest}
 
 
 func _ready() -> void:
@@ -339,8 +429,9 @@ func _ready() -> void:
 ## for PHASE_FRAMES and prints the report, then quits. The report gives the
 ## machine, the load time by its parts (ScaleBenchReport.load_line), the
 ## city's pieces, cubes and chunks, a line for
-## each phase (ScaleBenchReport.line), with -- --log-slow-frames the lines of
-## its slow frames, and the memory in use after each.
+## each phase (ScaleBenchReport.line), an error where a phase's frames broke
+## D3's rule (ScaleBenchReport.breaks_line), with -- --log-slow-frames the
+## lines of its slow frames, and the memory in use after each.
 func _run_as_scene() -> void:
 	for argument in OS.get_cmdline_user_args():
 		if argument.begins_with("--capture-dir="):
@@ -362,10 +453,15 @@ func _run_as_scene() -> void:
 	if log_slow_frames:
 		print("slow frames: each frame over %.1f ms is logged after its phase's line" % SLOW_FRAME_MS)
 	print(ScaleBenchReport.load_line(load_seconds, started / 1e6, load_us))
-	print("city: %d pieces, %d cubes, %d chunks" % [_piece_count(), _cube_count(), _chunk_count()])
+	print("city: %d pieces, %d cubes, %d chunks | real: %d buildings of %d, %d pieces, %d cubes" % [
+		_piece_count() + _stand_in_piece_count(), _cube_count() + _stand_in_cube_count(), _chunk_count(),
+		buildings.size(), _lots_per_side * _lots_per_side, _piece_count(), _cube_count()])
 	for phase in PHASES:
 		var result := await run_phase(phase, PHASE_FRAMES)
 		print(ScaleBenchReport.line(phase, result))
+		var breaks := ScaleBenchReport.breaks_line(phase, result)
+		if not breaks.is_empty():
+			push_error(breaks)
 		for line: String in result.slow_frames:
 			print("%s %s" % [phase, line])
 		# The renderer counts its video memory a few frames on, not at the first.
@@ -466,6 +562,24 @@ static func _raised(placement: Dictionary, piece_name: String, height: float) ->
 	return copy
 
 
+## Puts the camera where a phase starts: the drive's at its loop's first
+## corner; the collapse's COLLAPSE_DISTANCE south of the tower's middle, looking
+## at it; the dig's and the burst's EYE_HEIGHT above their street crossing
+## (_crossing, _burst_crossing), looking north.
+func _place_camera(phase: StringName) -> void:
+	match phase:
+		&"drive":
+			_place_on_loop(0.0)
+		&"collapse":
+			var middle := _tower_box.get_center()
+			camera.global_position = middle + Vector3.BACK * COLLAPSE_DISTANCE
+			camera.look_at(middle)
+		&"dig", &"burst":
+			var crossing := _crossing() if phase == &"dig" else _burst_crossing()
+			camera.global_position = crossing + Vector3.UP * EYE_HEIGHT
+			camera.look_at(camera.global_position + Vector3.FORWARD)
+
+
 ## Puts the drive's camera a distance along its loop, looking LOOK_AHEAD
 ## further along it. The loop is the square of the streets nearest a quarter
 ## of the city from its centre, run west to east along its north side first.
@@ -491,16 +605,12 @@ static func _on_square(corners: Array[Vector3], side: float, distance: float) ->
 	return corners[leg].lerp(corners[(leg + 1) % 4], (along - leg * side) / side)
 
 
-## Puts the camera COLLAPSE_DISTANCE south of the tower's middle, looking at
-## it, and takes the middle layer of the cubes of every piece of the tower that
+## Takes the middle layer of the cubes of every piece of the tower that
 ## stands on the ground (middle_layer, of each piece's type) and every layer
 ## below it, by damage_cell, all in one Building.batch: a piece one layer high
 ## loses every cube. Notes in result the batch's time with what follows it,
 ## cut_us, and the cubes and pieces it took, cut_cubes and cut_pieces.
 func _start_collapse(result: Dictionary) -> void:
-	var middle := box_of(tower).get_center()
-	camera.global_position = middle + Vector3.BACK * COLLAPSE_DISTANCE
-	camera.look_at(middle)
 	var pieces := tower.ground_pieces()
 	var cut := [0]
 	var started := Time.get_ticks_usec()
@@ -522,14 +632,11 @@ static func middle_layer(type: PieceType) -> int:
 	return (cells[0].y + cells[cells.size() - 1].y) / 2
 
 
-## Puts the camera EYE_HEIGHT above the street crossing nearest the origin,
-## the lowest index (by z, then x) on ties, looking north, and gathers the
-## standing pieces whose middle is within DIG_RADIUS of it.
+## Gathers the standing pieces whose middle is within DIG_RADIUS of the dig's
+## street crossing (_crossing).
 func _start_dig(dig: Dig) -> void:
 	var crossing := _crossing()
 	dig.centre = crossing
-	camera.global_position = crossing + Vector3.UP * EYE_HEIGHT
-	camera.look_at(camera.global_position + Vector3.FORWARD)
 	dig.pieces = _pieces_within(crossing, DIG_RADIUS)
 
 
@@ -561,24 +668,25 @@ func _burst_crossing() -> Vector3:
 
 
 ## The standing pieces with cubes whose middle is within a distance of a
-## point, in plan view: by building, then in the order of get_pieces.
+## point, in plan view: by building, in the order of the lots, not in that
+## they became real in, which a run's frame times decide; then in the order of
+## get_pieces.
 func _pieces_within(point: Vector3, reach: float) -> Array:
 	var near := []
-	for building in buildings:
+	var by_lot := buildings.duplicate()
+	by_lot.sort_custom(func(a: Building, b: Building) -> bool: return _lot_order[String(a.name)] < _lot_order[String(b.name)])
+	for building: Building in by_lot:
 		for piece in building.get_pieces():
 			if piece.cubes and _flat_distance(piece.global_position, point) <= reach:
 				near.append(piece)
 	return near
 
 
-## Puts the camera EYE_HEIGHT above the burst's street crossing
-## (_burst_crossing), looking north, and gathers the buildings with a standing
-## piece whose middle is within BURST_RADIUS of it: those whose pieces and
-## parts each burst picks from.
+## Gathers the buildings with a standing piece whose middle is within
+## BURST_RADIUS of the burst's street crossing (_burst_crossing): those whose
+## pieces and parts each burst picks from.
 func _start_burst(burst: Burst) -> void:
 	var crossing := _burst_crossing()
-	camera.global_position = crossing + Vector3.UP * EYE_HEIGHT
-	camera.look_at(camera.global_position + Vector3.FORWARD)
 	burst.centre = crossing
 	burst.buildings = []
 	for piece: BuildingPiece in _pieces_within(crossing, BURST_RADIUS):
@@ -716,6 +824,21 @@ func _cube_count() -> int:
 	return count
 
 
+func _stand_in_piece_count() -> int:
+	var count := 0
+	for stand_in in field.stand_ins:
+		count += stand_in.placements.size()
+	return count
+
+
+func _stand_in_cube_count() -> int:
+	var count := 0
+	for stand_in in field.stand_ins:
+		for placement in stand_in.placements:
+			count += (placement["type"] as PieceType).cube_pieces().size()
+	return count
+
+
 func _chunk_count() -> int:
 	return ground.chunk_count()
 
@@ -750,6 +873,20 @@ static func box_of(building: Building) -> AABB:
 
 static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x, a.z).distance_to(Vector2(b.x, b.z))
+
+
+## What a phase's frames note of the stand-ins, for breaks_of: the camera's
+## place in each frame; the box of each stand-in at the first, by its name; and
+## the frame each that became real did so in, by its name.
+class Watch:
+	var points := PackedVector3Array()
+	var boxes := {}
+	var made := {}
+
+	## Notes a building made real in the frame now running, whose place is not
+	## noted until it ends.
+	func note_real(building: Building) -> void:
+		made[String(building.name)] = points.size()
 
 
 ## What a dig keeps between frames: where it digs, the pieces it may dig

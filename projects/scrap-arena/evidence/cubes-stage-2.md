@@ -3894,3 +3894,57 @@ it was 23.25 s, and every phase's p95 passed 16.7 ms too. The targets
 are not changed. The CPU share other processes use beside each gate run
 is worth recording with it, as these runs do; it would not tell a run
 slowed by the core Windows gave it, as diagnostic 2 may have been.
+
+## Plan 1c: the lead grows to 104 m
+
+Date: 2026-12-30, same machine and engine as above. Plan 1c, Tasks 3 and 4.
+Every run here is headless, so it shows distances and the field's work, not
+the drawing.
+
+**The step: `StandInField.LEAD` from 52 m to 104 m, by D3's rule.** In Task 3
+a throwaway script put a stand-in on every lot of the 1000 m city, made real
+those within the radius and the lead of the drive's start, and moved the
+bench's camera round its loop at 38.9 m/s in steps of 1/60 s. The radius was
+325.5 m. One run for each lead:
+
+| `LEAD` | Frames with a stand-in within the radius | Nearest stand-in |
+| --- | --- | --- |
+| 52 m | 570 of 2399 | 280.0 m |
+| 104 m | 0 of 2399 | 384.5 m |
+
+`REAL_BUDGET_MS` stays at 3.0.
+
+**The bench checks the rule itself.** The drive notes where the camera is in
+each frame and the frame each building becomes real in, and finds the
+distances after its last frame (`ScaleBench.breaks_of`), so the check is in no
+frame's time and not in the field's work. Its line gives the frames that
+broke the rule and the nearest distance; above 0 frames the bench also
+reports an error.
+
+**The bench's drive at 104 m** (Task 4's code, 1200 frames, from a throwaway
+script, as the scene waits for a drawn frame, which a headless run never has).
+"Others" is the share of the machine's threads other processes used over the
+drive, one sample a second:
+
+| Run | Others, mean and highest | Frames within the radius | Nearest | Field's work per frame, mean, p95 and slowest |
+| --- | --- | --- | --- | --- |
+| 1 | 86.9 %, 133.6 % | 0 | 414.1 m | 2.7, 9.3 and 29.6 ms |
+| 2 | 26.3 %, 32.7 % | 0 | 420.9 m | 1.7, 6.6 and 17.9 ms |
+| 3 | 22.2 %, 26.3 % | 0 | 421.3 m | 1.6, 6.5 and 18.3 ms |
+
+A share over 100 % is the counter's own: it sums processes sampled at
+slightly different moments. Runs 2 and 3 ran on a scratch copy of the game
+with timers in `Building.add_piece`, which are not in the repository.
+
+```text
+run 1: drive: frame ms (1200 frames) mean 7.007 | p50 6.896 | p95 9.690 | max 30.334 (frame 852) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 176 (0 made real) | real 237 | made real 80 | field us mean 2748 | p95 9255 | max 29619 | stand-in within 325.5 m in 0 frames, nearest 414.1 m
+run 2: drive: frame ms (1200 frames) mean 6.934 | p50 6.901 | p95 7.129 | max 18.207 (frame 106) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 193 (0 made real) | real 236 | made real 79 | field us mean 1650 | p95 6553 | max 17920 | stand-in within 325.5 m in 0 frames, nearest 420.9 m
+run 3: drive: frame ms (1200 frames) mean 6.929 | p50 6.903 | p95 7.096 | max 18.556 (frame 862) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 195 (0 made real) | real 236 | made real 79 | field us mean 1607 | p95 6529 | max 18259 | stand-in within 325.5 m in 0 frames, nearest 421.3 m
+```
+
+**A single `add_piece` can pass the budget several times over**, which the
+budget cannot prevent, as it only stops the next piece from beginning. In run
+3 the water tower's roof (`water_tower_roof`, 272 cubes) took 13.3 to 17.9 ms
+each of the 14 times the drive built one, of which 11.8 to 15.9 ms were its
+contacts with the piece under it. Whether this keeps a rendered drive under
+16.7 ms is for Task 5's runs.

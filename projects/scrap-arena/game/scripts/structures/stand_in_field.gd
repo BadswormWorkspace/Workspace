@@ -29,10 +29,13 @@ const BLAST_AND_FIRE_MARGIN := 10.5
 ## The enemy types, read as ModuleCatalog reads its folder.
 const ENEMIES_DIR := "res://data/enemies"
 ## How far beyond the radius a stand-in is queued, in metres, so it is real by
-## the time the radius reaches it: one lot and one street of the scale bench.
-## A first value (D3): it grows by 52 m whenever a run finds a stand-in within
-## the radius.
-const LEAD := 52.0
+## the time the radius reaches it: two lots and two streets of the scale bench.
+## It grows by 52 m, one of each, whenever a run finds a stand-in within the
+## radius (D3), and has once: at 52 m, the first value, a drive over the whole
+## 1000 m city at 38.9 m/s in steps of 1/60 s found one as near as 280.0 m, the
+## radius 325.5 m; at 104 m the nearest was at 384.5 m
+## (projects/scrap-arena/evidence/cubes-stage-2.md).
+const LEAD := 104.0
 ## The work of a frame after which the field begins no other piece, in
 ## milliseconds. A first value (D5), part of what the scale bench's slowest
 ## p95 leaves under 16.7 ms.
@@ -49,6 +52,9 @@ var player: Node3D
 ## The radius to use instead of real_radius(), in metres, as for a test's
 ## smaller city; below 0, none.
 var real_radius_override := -1.0
+## The lead to use instead of LEAD, in metres, as for a test's smaller city;
+## below 0, none.
+var lead_override := -1.0
 ## The real buildings, in the order they became real.
 var buildings: Array[Building] = []
 ## The stand-ins left, the one being made real among them.
@@ -85,7 +91,7 @@ func add_stand_in(stand_in: StandIn) -> void:
 ## in last_frame_us.
 func make_real_within(point: Vector3, radius: float) -> void:
 	var stand_in := _nearest(stand_ins, point)
-	while stand_in and _plan_distance(stand_in.box(), point) <= radius:
+	while stand_in and plan_distance(stand_in.box(), point) <= radius:
 		while not _add_next_piece(stand_in):
 			pass
 		_swap(stand_in)
@@ -96,6 +102,13 @@ func make_real_within(point: Vector3, radius: float) -> void:
 ## real_radius_override.
 func radius_in_use() -> float:
 	return real_radius_override if real_radius_override >= 0.0 else real_radius()
+
+
+## How near the player a stand-in is queued: the radius (radius_in_use) and
+## LEAD, or lead_override. A level that moves the player at once makes real
+## within it (D7).
+func reach_in_use() -> float:
+	return radius_in_use() + (lead_override if lead_override >= 0.0 else LEAD)
 
 
 func _process(_delta: float) -> void:
@@ -113,9 +126,9 @@ func _process(_delta: float) -> void:
 ## taken REAL_BUDGET_MS. The first piece is added whatever the time, so the
 ## queue always moves.
 func _work(started: int, point: Vector3) -> void:
-	var reach := radius_in_use() + LEAD
+	var reach := reach_in_use()
 	for stand_in in stand_ins:
-		if not _queued.has(stand_in) and _plan_distance(stand_in.box(), point) <= reach:
+		if not _queued.has(stand_in) and plan_distance(stand_in.box(), point) <= reach:
 			_queued[stand_in] = true
 	while not _queued.is_empty():
 		var head := _nearest(_queued.keys(), point)
@@ -170,7 +183,7 @@ static func _nearest(among: Array, point: Vector3) -> StandIn:
 	var nearest: StandIn = null
 	var least := INF
 	for stand_in: StandIn in among:
-		var distance := _plan_distance(stand_in.box(), point)
+		var distance := plan_distance(stand_in.box(), point)
 		if distance < least:
 			least = distance
 			nearest = stand_in
@@ -178,7 +191,7 @@ static func _nearest(among: Array, point: Vector3) -> StandIn:
 
 
 ## How far a box is from a point in plan view, in metres: 0 over the box.
-static func _plan_distance(box: AABB, point: Vector3) -> float:
+static func plan_distance(box: AABB, point: Vector3) -> float:
 	var end := box.end
 	return Vector2(maxf(maxf(box.position.x - point.x, point.x - end.x), 0.0),
 		maxf(maxf(box.position.z - point.z, point.z - end.z), 0.0)).length()

@@ -11,7 +11,8 @@ extends RefCounted
 ## percentile of its draw calls, the most falling parts at once in any frame,
 ## the mean and slowest of its rebuilds, and what its phase adds: the
 ## collapse's cut, the dig's cubes owed beside those of each kind it removed,
-## the bursts' times and the support passes'.
+## the bursts' times and the support passes'. Then what it gives of the
+## stand-ins (_field_counts).
 static func line(phase: StringName, result: Dictionary) -> String:
 	var frames: PackedFloat32Array = result.frame_ms
 	var sorted := frames.duplicate()
@@ -30,23 +31,52 @@ static func line(phase: StringName, result: Dictionary) -> String:
 		text += " | bursts us %s" % rebuilds(result.burst_us)
 	if result.has("support_pass_us"):
 		text += " | support pass us %s" % rebuilds(result.support_pass_us)
-	return text
+	return text + _field_counts(result)
 
 
 ## The load's line of the report (plan 1c, D10): the seconds from the start
 ## to the first frame drawn, with those before the build, the build's and the
 ## first frame's, the rest; then the build by its parts, from ScaleBench's
 ## load_us (in microseconds): the look, the lots' placements, the piece types with their meshes and
-## cube arrays, the ground, and the buildings with their contacts beside, those
-## between pieces and those on the ground.
+## cube arrays, the ground, the stand-ins, one for each lot, and the real
+## buildings, those near the drive's first camera, with their contacts beside,
+## those between pieces and those on the ground.
 static func load_line(load_seconds: float, before_seconds: float, parts: Dictionary) -> String:
 	var build: float = parts.build / 1e6
 	return ("load: %.2f s from start to the first frame drawn (before the build %.2f s, build %.2f s, first frame %.2f s)"
-		+ " | build: look %.2f s, placements %.2f s, types %.2f s (meshes %.2f s, cube arrays %.2f s), ground %.2f s, buildings %.2f s"
+		+ " | build: look %.2f s, placements %.2f s, types %.2f s (meshes %.2f s, cube arrays %.2f s), ground %.2f s, stand-ins %.2f s, buildings %.2f s"
 		+ " (contacts %.2f s: between pieces %.2f s, on the ground %.2f s)") % [
 		load_seconds, before_seconds, build, load_seconds - before_seconds - build, parts.look / 1e6, parts.placements / 1e6, parts.types / 1e6,
-		parts.meshes / 1e6, parts.cube_arrays / 1e6, parts.ground / 1e6, parts.buildings / 1e6, parts.contacts / 1e6,
+		parts.meshes / 1e6, parts.cube_arrays / 1e6, parts.ground / 1e6, parts.stand_ins / 1e6, parts.buildings / 1e6, parts.contacts / 1e6,
 		parts.contacts_between / 1e6, parts.contacts_ground / 1e6]
+
+
+## What is wrong with a phase whose frames broke D3's rule (plan 1c), or ""
+## when none did: a stand-in's box within the field's radius of the camera, in
+## how many of its frames, and the nearest one's distance.
+static func breaks_line(phase: StringName, result: Dictionary) -> String:
+	if int(result.get("within_frames", 0)) == 0:
+		return ""
+	return "%s: a stand-in within the field's radius, %.1f m, of the camera in %d of %d frames, the nearest at %.1f m (plan 1c, D3)" % [
+		phase, result.field_radius, result.within_frames, (result.frame_ms as PackedFloat32Array).size(), result.nearest_stand_in]
+
+
+## The stand-ins' part of a phase's report line (plan 1c, D7): the time of the
+## jump before its frames, with the buildings it made real; the real buildings
+## at its end and those its frames made real; the field's work per frame, its
+## mean, 95th percentile and slowest; and for the drive the frames with a
+## stand-in within the field's radius of the camera and the nearest one's
+## distance. Empty for a result without them.
+static func _field_counts(result: Dictionary) -> String:
+	if not result.has("field_us"):
+		return ""
+	var sorted: PackedFloat32Array = result.field_us.duplicate()
+	sorted.sort()
+	var text := " | jump us %.0f (%d made real) | real %d | made real %d | field us mean %.0f | p95 %.0f | max %.0f" % [
+		result.jump_us, result.jump_made, result.real, result.made_real, mean(sorted), percentile(sorted, 0.95), sorted[sorted.size() - 1]]
+	if result.has("within_frames"):
+		text += " | stand-in within %.1f m in %d frames, nearest %.1f m" % [result.field_radius, result.within_frames, result.nearest_stand_in]
+	return text
 
 
 ## The dig's part of its report line: the cubes it owed, DIG_PER_SECOND over

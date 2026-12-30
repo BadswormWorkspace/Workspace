@@ -369,7 +369,7 @@ unchanged here, for Task 4's runs to settle. Test: `tests/test_stand_ins.gd`.
   - the field's work per frame, mean and slowest, in µs.
 - The load line is D10's, with the stand-ins' part.
 
-- [ ] **Step 1: Extend the test** (`city_size = 120.0`, the field's
+- [x] **Step 1: Extend the test** (`city_size = 120.0`, the field's
   `real_radius_override` set so some lots start as stand-ins):
   - the city has stand-ins and real buildings after `build()`;
   - every phase's checks of plan 1b hold;
@@ -377,12 +377,22 @@ unchanged here, for Task 4's runs to settle. Test: `tests/test_stand_ins.gd`.
     of the camera;
   - each phase reports `jump us`, `real`, `made real` and the field's work;
   - the tower is real at the collapse's first frame.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it
   (`scale bench: PASS`) and the whole suite.
-- [ ] **Step 3: Commit** "Run the Scrap Arena scale bench on distant
+- [x] **Step 3: Commit** "Run the Scrap Arena scale bench on distant
   stand-ins (cube structures 1c, task 4)".
 
-**Result:**
+**Result:** done. The bench builds a stand-in for each lot and makes real
+those near each phase's camera before its first frame. `LEAD` grows from 52 m
+to 104 m, by D3's rule: in Task 3's headless drive over the full city, at 38.9
+m/s and 1/60 s a frame, a stand-in was within the 325.5 m radius in 570 of
+2399 frames with 52 m (nearest 280.0 m) and in none with 104 m (384.5 m). With
+it the bench's own headless drives broke the rule in no frame (nearest
+414.1 m); the bench reports a break as an error. The field has a
+`lead_override` beside `real_radius_override`: with a 104 m lead no lot of the
+test's 120 m city would start as a stand-in. Evidence:
+`projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the lead grows to
+104 m". Test: `tests/test_scale_bench.gd`.
 
 ---
 

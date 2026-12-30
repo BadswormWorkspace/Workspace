@@ -29,10 +29,11 @@ const CITY_SIZE := 120.0
 const CITY_RADIUS := 30.0
 ## The drive (D8): R03's 140 km/h, in steps of a 60 Hz frame, from this far on
 ## one side of the city's centre to as far on the other, along its middle
-## street, whose centre is at z = -2.
+## street, whose centre is at z = -2. Far enough that at either end no
+## lot is within the field's radius and lead.
 const DRIVE_SPEED := 38.9
 const DRIVE_STEP := 1.0 / 60.0
-const DRIVE_FROM := 170.0
+const DRIVE_FROM := 118.0 + StandInField.LEAD
 const DRIVE_Z := -2.0
 ## A place inside the city, nearest to a lot in the middle of the order the
 ## lots are built in, so nearest first is neither that order nor its reverse.
