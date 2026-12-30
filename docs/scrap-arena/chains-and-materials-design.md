@@ -246,9 +246,10 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   - A piece that falls whole leaves its rubble cubes where it settles.
 - Robots and vehicles, the player's included, leave material the same way
   (owner, 2026-12-29: "robot e veicolo si, lasciano materiale").
-- The amount a piece leaves is its volume times its material's yield, times the
-  player's multiplier at the moment it broke or began to fall. A module's is
-  under "Rubble: the numbers".
+- The amount a piece other than a module leaves is its volume times its
+  material's yield, times the player's multiplier at the moment it broke or
+  began to fall. What a module leaves is under "Rubble: the numbers", and is
+  not multiplied ("How a machine dies").
 - The rubble's colour shows the kind, distinct from the salvage's green and the
   scrap's yellow diamonds.
 - **Rubble stays** on the ground and gets in the way until it is collected.
@@ -296,8 +297,8 @@ answers are under "The owner's answers on rubble and the bounty".
 - **Robots and vehicles.** A destroyed module's remaining cubes already fall
   as one `Debris` body that stays (data, `robot_body.gd`, `_detach`). That
   body is the module's rubble: one per module, its `scrap_cubes` paid as
-  metal (data, `Debris.scrap_cubes`), collected as rubble cubes are. The
-  multiplier does not raise that metal (first value, "How a machine dies").
+  metal (data, `Debris.scrap_cubes`), collected as rubble cubes are. It is not
+  multiplied ("How a machine dies").
 - **The collecting reach: 2.5 m across the floor and 3.0 m in height**, from
   the middle of the player's machine to the nearest cube of the rubble (data,
   `Arena.PICKUP_RADIUS` and `PICKUP_HEIGHT`, today's salvage rule; owner,
@@ -316,9 +317,10 @@ answers are under "The owner's answers on rubble and the bounty".
   x3 *(agent's call; numbers for the owner's play test)*.
 - **It stays up** while a new link of any of the player's chains comes within
   3 s of the last one. After 3 s without one it drops back to x1.
-- **It applies** to every piece the player brings down while it is up: pieces
-  in the player's chains, and pieces broken by the player's direct shots, which
-  do not raise it. Pieces in an enemy's chain yield at x1.
+- **It applies** to every piece other than a module ("How a machine dies")
+  that the player brings down while it is up: pieces in the player's chains,
+  and pieces broken by the player's direct shots, which do not raise it. Pieces
+  in an enemy's chain yield at x1.
 - While it is above x1, a plain counter beside the crosshair shows it with the
   links since it last stood at x1, such as `CHAIN x2.4 · 14`. It fades when
   the multiplier drops. The interface's final look stays out, as in M2.
@@ -424,9 +426,11 @@ and fire the module is saved if it still works, not only if it is perfect).
   today (first value), so an explosion never costs the player a module that
   was still mounted.
 - **With the chain bounty:** only a module that falls as salvage adds to the
-  bounty, by the cubes it has left ("Chain bounty").
-- **The multiplier does not raise a module's metal** (first value). Sparing a
-  module then pays more than shredding it, as long as the bounty is banked:
+  bounty. How much it adds is under "Chain bounty".
+- **The multiplier does not raise a module's metal** (first value). This is the
+  game designer's call, not an answer of the owner: "Si aggiunge" keeps the
+  multiplier on the material, and was not asked about modules. Sparing a module
+  then pays more than shredding it, as long as the bounty is banked:
   - At the 60% limit, a module built with n cubes adds 0.3n to the bounty, and
     gives 0.5n if it is scrapped in the workshop: 0.8n, or a module to mount.
   - Just below the limit it falls as metal, a little under 0.6n. At x3 that
@@ -637,11 +641,11 @@ Part 2:
   and metal if not: the turret is salvage with 40 of its 66 cubes and metal
   with 39. Only the ones that fall as salvage add to a chain's bounty. The
   player's own modules stay salvage in every case.
-- The metal a module leaves is the same at x1 and at x3.
-- A piece brought down while the multiplier stands at x2 (ten links) gives
-  twice its base material; one in an enemy's chain gives its base. Two of the
-  player's setups set off together raise one multiplier. It drops to x1 3 s
-  after the last link.
+- The metal a module leaves is the same at x1 and at x3 (first value).
+- A piece other than a module, brought down while the multiplier stands at x2
+  (ten links), gives twice its base material; one in an enemy's chain gives its
+  base. Two of the player's setups set off together raise one multiplier. It
+  drops to x1 3 s after the last link.
 - Scrap from robots arrives as metal, and upgrades are paid in metal.
 - Holding the repair key while still restores one cube every 0.5 s and spends
   material; moving stops it; a hit does not; a lost module is not restored;
