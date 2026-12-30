@@ -19,6 +19,9 @@ No code and no model.
 `docs/scrap-arena/chassis-candidates.md`, which end at M30. The module types
 take the prefix `m31_`.
 
+**The M2 designs** cited by name below, `m2-machines-design.md` and
+`m2-occupancy-design.md`, are in `workspace/2026-12-25_scrap-arena/`.
+
 **Marks.** **Data** is a value the game or a layout holds, cited. **First
 value** is a designer's choice, to be changed by the model's checks or the
 play test. The cells below are first values too, and every measure that
@@ -69,10 +72,10 @@ left side is given; the right side mirrors it across x = 0 (cell x becomes
 | `m31_carriage` | Structure. The cannon's fixed bed and trunnion cheeks. An add-on | x 1..2, y 9, z -1..0 | the torso, on port `cannon` |
 | `m31_cannon` | Weapon. An add-on | the breech: x 1..2, y 10..11, z -1..1; the barrel: x 1..2, y 10, z -6..-2 | the carriage |
 
-A check of these cells found: no cell owned twice; every type touching the one
-that carries it; nothing above the waist touching anything below it except the
-waist itself, which the game needs for a turning joint; and no bare face on
-the core.
+A check of these cells (`projects/scrap-arena/evidence/m31-layout-check.md`)
+found: no cell owned twice; every type touching the one that carries it;
+nothing above the waist touching anything below it except the waist itself,
+which the game needs for a turning joint; and no bare face on the core.
 
 **The size** that follows: 4.0 m wide at the arms and 3.0 m at the legs, the
 torso's deck at 4.5 m, the breech's top at 6.0 m, and the barrel's mouth 3.0 m
@@ -160,9 +163,10 @@ muzzle.
   about 46°. A negative angle bends it more, a positive one straightens it, and
   at 15° it is still bent, so it never locks. It stops at -35° because past
   about -36° the inner half of the shin enters the hips. The inner half of the
-  leg also has no cube at the knee's height, for the same reason. A script
-  swept the shin's and the foot's cells against the hips' through these ranges
-  and found no overlap.
+  leg also has no cube at the knee's height, for the same reason. Swept
+  through these ranges, the shin's and the foot's cells stay out of the hips'
+  (`projects/scrap-arena/evidence/m31-layout-check.md`). That is for whole
+  cells: the model's own parts are checked at the limits, below.
 
 **Aiming joints are two deep at most** (`m2-machines-design.md`, goal 4): the
 waist, then the shoulder or the cannon's pitch. The elbow is a third, so it
@@ -231,10 +235,10 @@ brackets are the options the owner chose. No question is open.
 1. **What the arms are for.** They hold a weapon or a tool each, which the
    player can change ("Reggono armi").
 2. **The torso turns on the legs** ("Sì, gira"): the mech walks one way and
-   aims another, and losing the waist loses everything above it.
+   aims another.
 3. **The cannon can be changed** ("Sì"): it comes mounted, and the player can
    replace it.
-4. **The knees bend forward,** as in the owner's illustration ("In avanti").
+4. **The knees bend forward** ("In avanti").
 
 ## Not in this design
 
