@@ -24,6 +24,19 @@ The wheel checks pass with parts of the chassis (axles, lockers, bumper, tail
 chains) inside the wheels' keep-clear cylinders, listed and not failed; none of
 them crosses a moving tyre.
 
+### Rear axle (#130)
+
+The merged model drew the rear axle, springs and mudguards at z +1.75 while the
+rear wheels stood at +2.0, their cubes' middle. They are at +2.0 now. The axle
+is two half shafts, listed as linkage, and `art/shared/motion_checks.py` fails
+a wheel whose axle end stands more than 0.01 m off the hub's axis: with the old
+value it reports 0.250 m on both rear wheels. The linkage-gap check alone did
+not catch it, because a misplaced end still lies inside the wheel.
+
+The check needs a base to name its axle parts (`axles` in `WHEELED`); only the
+truck does. R03, R07 and the first vehicle were read for the same defect in
+their sources and layouts: their hubs stand at their wheels' cubes' middle.
+
 ## The middle
 
 The owner saw through the truck between cab and boiler body and under both.
@@ -35,7 +48,7 @@ result ("si la versione dopo va bene", in mira's chat, 2026-12-30).
 
 | Command | Result |
 | --- | --- |
-| `art/shared/verify_base.py` on the layout | PASS, 157678 triangles of 200000; the base is listed in `WHEELED`, so it includes steering to 34 degrees and 0.15 m of travel |
+| `art/shared/verify_base.py` on the layout | PASS, 157712 triangles of 200000; the base is listed in `WHEELED`, so it includes steering to 34 degrees and 0.15 m of travel |
 | Headless Godot editor import of `game/` | exit 0, no line with "error" |
 | `blender -b --factory-startup -P ../art/turbine_truck/build_turbine_truck.py -- --finishes=<folder>`, from `game/` | captures `turbine-{l1-scrap,l2-war,l3-painted}-*`, copied to `workspace/2026-12-25_scrap-arena/captures/` |
 

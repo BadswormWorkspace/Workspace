@@ -48,7 +48,7 @@ BODY_TYPES = [CHASSIS, CAB, HOLD]
 CORE_CELLS = [(x, y, z) for x in (-1, 0) for y in (2, 3) for z in (-1, 0)]
 
 RADIUS, HALF_TYRE, TRAVEL = 0.85, 0.27, 0.15
-HUB_X, FRONT_Z, REAR_Z = 1.25, -2.0, 1.75
+HUB_X, FRONT_Z, REAR_Z = 1.25, -2.0, 2.0
 # The hub stands at the middle of the wheel's cubes, where the game turns it
 # (RobotModule.footprint_center), and the tyre's radius is its height. The
 # wheel is drawn at RADIUS round a hub that high, then brought to HUB_Y.
@@ -135,8 +135,10 @@ def build_chassis(s):
     put(s, CHASSIS, "frame", "belly_straps", both(lambda x, bm: span(bm, x * 0.506, x * 0.56, 0.9, 1.22, -0.4, 0.4)),
         "track", 0.012)
     for name, z in (("front", FRONT_Z), ("rear", REAR_Z)):
-        put(s, CHASSIS, f"axle_{name}", f"axle_{name}",
-            bm_cylinder((0.0, HUB_Y, z), "x", 0.11, 2.3, segments=14), "steel")
+        # Two half shafts, so that each end is checked against its own hub.
+        shafts = bm_cylinder((-0.575, HUB_Y, z), "x", 0.11, 1.15, segments=14)
+        bm_cylinder((0.575, HUB_Y, z), "x", 0.11, 1.15, segments=14, bm=shafts)
+        put(s, CHASSIS, f"axle_{name}", f"axle_{name}", shafts, "steel")
         put(s, CHASSIS, f"axle_{name}", f"diff_{name}", bm_cylinder((0.0, HUB_Y, z), "z", 0.27, 0.3, segments=18),
             "track", 0.04)
         spring = {}
@@ -321,13 +323,13 @@ def build_hold(s):
         solid=False)
     put(s, HOLD, "rack", "crates", box(box(bmesh.new(), (-0.62, 3.46, 2.05), (-0.05, 3.86, 2.62)), (0.08, 3.46, 2.1),
                                        (0.66, 3.74, 2.6)), "panel", 0.035, solid=False)
-    flare = [(0.72, 1.9), (0.96, 2.08), (2.56, 2.08), (2.84, 1.9), (2.84, 2.0), (2.58, 2.18), (0.94, 2.18),
-             (0.72, 2.0)]
+    flare = [(1.02, 1.9), (1.22, 2.08), (2.78, 2.08), (2.98, 1.9), (2.98, 2.0), (2.8, 2.18), (1.2, 2.18),
+             (1.02, 2.0)]
     put(s, HOLD, "flares", "rear_flares",
         both(lambda x, bm: bm_prism(flare, "x", min(x * 0.9, x * 1.56), max(x * 0.9, x * 1.56), bm=bm)), "paint", 0.02)
     spikes = bmesh.new()
     for x in (-1, 1):
-        for z in (1.2, 1.75, 2.3):
+        for z in (1.45, 2.0, 2.55):
             bm_tube(spikes, (x * 1.54, 2.13, z), (x * 1.82, 2.2, z), 0.065, segments=8, radius_end=0.008)
     put(s, HOLD, "flares", "rear_flare_spikes", spikes, "steel", solid=False)
 
