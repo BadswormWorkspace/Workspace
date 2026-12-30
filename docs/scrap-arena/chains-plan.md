@@ -142,7 +142,8 @@ their letter.
   set against the cube health of the destructible world's part 1 (data,
   `destructible-world-design.md`, part 1: glass 1, wood 10, brick 15,
   concrete 25, steel 40), divided by the material's multiplier for impacts
-  (data, `weapons-and-damage-design.md`, section 2; D10). For example, the
+  (first values: the resistances are the game designer's call in
+  `weapons-and-damage-design.md`, section 2; D10). For example, the
   storage tank, at radius 8 and damage 60 (first values, Task 2's
   `storage_tank` reaction), destroys unshielded concrete cubes out to about
   4.7 m and steel cubes out to about 2.7 m, where impacts are normal, and
@@ -159,8 +160,9 @@ their letter.
   `PieceView.damage(cell, amount, DamageKind.Kind.IMPACTS)` (K1, K2), so its
   material's multiplier applies last: shielding comes first, then the
   material. Impacts are normal on concrete and steel, weak on brick (x2) and
-  resisted by rubber (x0.5); glass and wood take them normally (data,
-  `weapons-and-damage-design.md`, section 2). A robot takes
+  resisted by rubber (x0.5); glass and wood take them normally (first values:
+  the game designer's call in `weapons-and-damage-design.md`, section 2,
+  which takes only the cube health from its source). A robot takes
   its hit (D4) with `DamageKind.Kind.IMPACTS`, which it takes normally (K4).
   `Explosion.damage_at` stays the amount before the material: it knows no
   material.
@@ -1256,9 +1258,9 @@ owner's example chain exists and replays, and the largest setup is measured.
   shed, the fire sets off the gas cylinders, and their blast cuts the brick
   wall so the roof comes down. Check each step's distances against the blast
   radii (first values, Tasks 2 and 6) and the cube health of D8 (data),
-  divided by each material's multiplier for impacts (data, D10), in the plan,
-  not by trial. The setups stay
-  clear of the player's start, the enemies' spawn spots and the driving lanes.
+  divided by each material's multiplier for impacts (first values, D10), in
+  the plan, not by trial. The setups stay clear of the player's start, the
+  enemies' spawn spots and the driving lanes.
   Get the owner's approval of the setup plan before building it, as the skill
   says.
 
