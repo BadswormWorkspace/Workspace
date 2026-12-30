@@ -692,7 +692,8 @@ export class Sessions extends EventEmitter {
   }
   // On macOS and Linux an interactive bash can lose the hangup, and node-pty
   // keeps this process alive until every terminal has exited. The wait ends
-  // before remove() gives up on the terminal.
+  // before remove() gives up on the terminal. Only closing a tab or the service
+  // forces it: Stop leaves the tab open and only asks.
   forceStop(session) {
     const proc = session.process;
     if (isWindows || !proc) return;
@@ -702,7 +703,6 @@ export class Sessions extends EventEmitter {
   requestStop(session) {
     const proc = session.process;
     if (!proc) return;
-    this.forceStop(session);
     if (!['opencode', 'antigravity', 'claude'].includes(session.agent)) { proc.kill(); return; }
     // Let OpenCode flush and close its SQLite store before ConPTY is destroyed,
     // and let Claude leave its fullscreen renderer the way it expects: a killed
@@ -753,6 +753,7 @@ export class Sessions extends EventEmitter {
       session.stopping = new Promise((resolve, reject) => {
         const timeout = setTimeout(() => { subscription.dispose(); reject(new Error('The terminal is still closing. Try reopening it in a moment.')); }, 8000);
         const subscription = proc.onExit(() => { clearTimeout(timeout); subscription.dispose(); resolve(); });
+        this.forceStop(session);
         try { this.requestStop(session); } catch (error) { clearTimeout(timeout); subscription.dispose(); reject(error); }
       }).finally(() => { session.stopping = null; });
     }

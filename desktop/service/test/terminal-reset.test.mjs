@@ -116,18 +116,36 @@ test('closing the service ends a shell that misses the hangup', { skip: process.
   } finally { try { process.kill(pid, 'SIGKILL'); } catch { /* already ended */ } }
 });
 
-test('a chat that ignores Ctrl+C and the hangup is ended by force, on macOS and Linux only', async () => {
+// A process that ignores everything but SIGKILL.
+function deafChat(sessions, cwd, signals) {
+  const listeners = new Set();
+  const chat = sessions.make({ ...stamp, id: 'c1', name: 'Claude', agent: 'claude', cwd, open: true, status: 'running' });
+  chat.process = {
+    write() {}, resize() {},
+    kill(signal) { signals.push(signal || 'hangup'); if (signal === 'SIGKILL') { chat.process = null; for (const listener of listeners) listener({}); } },
+    onExit(listener) { listeners.add(listener); return { dispose: () => listeners.delete(listener) }; },
+  };
+  sessions.items.set('c1', chat);
+  return chat;
+}
+
+test('closing the tab of a chat that ignores Ctrl+C and the hangup ends it by force', { skip: process.platform === 'win32' }, async () => {
   const { repo, sessions } = await fixture();
   try {
-    const signals = [];
-    const chat = sessions.make({ ...stamp, id: 'c1', name: 'Claude', agent: 'claude', cwd: repo, open: true, status: 'running' });
-    chat.process = { ...fakeProcess({ writes: [] }), kill: signal => signals.push(signal || 'hangup') };
-    sessions.items.set('c1', chat);
-    sessions.requestStop(chat);
-    await sleep(4200);
+    const signals = [], chat = deafChat(sessions, repo, signals);
+    await sessions.remove(chat.id);
+    assert.deepEqual(signals, ['hangup', 'SIGKILL']);
+  } finally { await sessions.close(); }
+});
+
+test('Stop asks a process to end and never forces it; Windows never sends SIGKILL', async () => {
+  const { repo, sessions } = await fixture();
+  try {
+    const signals = [], chat = deafChat(sessions, repo, signals);
+    sessions.stop(chat.id);
+    await sleep(5600);
     assert.deepEqual(signals, ['hangup']);
-    await sleep(1600);
-    assert.deepEqual(signals, process.platform === 'win32' ? ['hangup'] : ['hangup', 'SIGKILL']);
+    if (process.platform === 'win32') { sessions.forceStop(chat); await sleep(5600); assert.deepEqual(signals, ['hangup']); }
     chat.process = null;
   } finally { await sessions.close(); }
 });
