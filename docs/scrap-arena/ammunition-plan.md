@@ -54,34 +54,31 @@ the plans before it, unless the owner chooses otherwise.
 - **measured**: from an evidence file, cited;
 - **first value**: the game designer's call, set so the build can start, and
   changed by the owner's play test (Task 7) or by the measurement named
-  beside it. A number computed from first values is a first value too.
+  beside it. A number computed from first values is a first value too;
+- **owner**: decided by the owner, cited.
 
 Data was read at `cb04af6`, the head of `concept/scrap-arena` when this was
 written. A constant in a task's Interfaces is a first value unless it is
 marked otherwise.
 
-## Questions for the owner
+## The owner's answers
 
-The plan can be built on the first values below. Each answer changes only
-what its question names. None of them is decided until the owner answers.
+Asked by nora-game-designer in its chat on 2026-12-30. The owner chose the
+recommended option each time. No question is open.
 
-1. **Where ammunition comes from.** `direction.md` lists this as still open.
-   This plan takes the design's proposal: the workshop refills the standard
-   types free after every wave, a destroyed enemy drops a box of standard
-   ammunition, and crates in the level hold the special types. Is that right?
-   (D5, D6, D7)
+1. **Where ammunition comes from.** `direction.md` listed this as still open.
+   The workshop refills the standard types free after every wave, a destroyed
+   enemy drops a box of standard ammunition, and crates in the level hold the
+   special types ("Sì, tutte e tre"). (D5, D6, D7)
 2. **How a box or a crate is collected.** By driving over it, as salvage is
-   today? Or by standing still for one second, as the owner decided for
-   rubble cubes on 2026-12-29 (pull request #60, not yet merged)? This plan
-   takes driving over it: a player short of ammunition is under fire. (D8)
-3. **Special ammunition at the start of a run.** Does the player start with a
-   full stock of the special types, or with none until the first crate? This
-   plan takes a full stock, once per run, so the types can be tried at once.
-   (D5)
-4. **The high-explosive hole.** The design says one shell opens a hole about
-   2.6 m across in a brick wall. With the chains plan's shielding (its D1) it
-   comes out at about 1.5 m (D10). Is that enough, or should the shell be
-   stronger?
+   today ("Passandoci sopra"), not by standing still as for rubble cubes.
+   (D8)
+3. **Special ammunition at the start of a run.** A full stock, once per run
+   ("Scorta piena"). (D5)
+4. **The high-explosive hole.** About 1.5 m across in a brick wall, computed
+   with the chains plan's shielding (its D1), instead of the design's 2.6 m
+   (D10). It stays so, and the owner judges it at the play test ("1,5 m, poi
+   lo provo").
 
 ## Coverage of the design
 
@@ -140,7 +137,7 @@ overturn any of them at the play test (Task 7).
 - **D5. Standard types are full at the start of every wave.** The refill
   happens when the workshop closes, where the repaired robot is built
   (`Arena._close_workshop`). The special types keep what is left. A run
-  starts with every type full (question 3). A gun mounted in the workshop
+  starts with every type full (owner, answer 3). A gun mounted in the workshop
   finds its standard type full too: the stock is per type, for every type in
   the data, whether or not a mounted gun uses it.
 - **D6. A destroyed enemy drops one box** where its core was, on the floor
@@ -155,8 +152,8 @@ overturn any of them at the play test (Task 7).
   each wave. The district gets two spots (first value), placed with the
   `game-level-design` skill and approved by the owner before they are built.
   The M1 arena gets none.
-- **D8. Collected by driving over it** (question 2), within today's salvage
-  reach: 2.5 m across the floor and 3 m in height (data,
+- **D8. Collected by driving over it** (owner, answer 2), within today's
+  salvage reach: 2.5 m across the floor and 3 m in height (data,
   `Arena.PICKUP_RADIUS`, `PICKUP_HEIGHT`). A pickup that would add nothing
   stays on the floor. What is left when the workshop opens is lost, as
   salvage is. Boxes and crates have no collider: no shot, blast or machine
@@ -184,7 +181,7 @@ overturn any of them at the play test (Task 7).
     for concrete.
 
   Task 4 measures all three. If the steel column is not cut, that goes to the
-  owner with question 4, not into a quiet change of a number.
+  owner as a question, not into a quiet change of a number.
 - **D11. A shell's blast is part of the shot.** In the chains design a direct
   shot is never a link. So the shell's own blast adds no `&"explode"` link,
   and a piece it breaks adds no `&"break"`. Otherwise shelling plain walls
@@ -303,13 +300,11 @@ Each has its test in the task named.
 
 - [ ] **Step 1:** Check A1 to A7 against the code as built, and write the
   result under each. Update the tasks that use a name that changed.
-- [ ] **Step 2:** Write the owner's answers to the four questions, with their
-  date, and change the decisions they touch.
-- [ ] **Step 3:** If the play tests before this one changed a cube health, a
+- [ ] **Step 2:** If the play tests before this one changed a cube health, a
   resistance or the shielding, compute D10's three cases again.
-- [ ] **Step 4:** If a test in the coverage table can no longer be written as
+- [ ] **Step 3:** If a test in the coverage table can no longer be written as
   it stands, stop and ask the game designer in the issue.
-- [ ] **Step 5:** Commit `Reconcile the Scrap Arena ammunition plan with the chains and damage kinds`.
+- [ ] **Step 4:** Commit `Reconcile the Scrap Arena ammunition plan with the chains and damage kinds`.
 
 **Result:**
 
@@ -572,7 +567,7 @@ returned true.
 - [ ] **Step 5: Run the tests** (`ammo special: PASS`, `cubes split: PASS`),
   then the whole suite.
 - [ ] **Step 6: Compare** the measured holes with D10 and record both. If the
-  steel column is not cut, stop: it goes to the owner with question 4.
+  steel column is not cut, stop: it goes to the owner as a question.
 - [ ] **Step 7: Captures** in the district: a shell and a solid shot on the
   same kind of brick wall, `ammunition-shell-brick.png` and
   `ammunition-solid-brick.png`.
@@ -737,9 +732,9 @@ the `game-ui-workflow` skill.
   - whether the type and what is left can be read in a fight;
   - whether switching every gun with one key is right, and C and the wheel;
   - whether the special types are worth switching to, and the shell's hole
-    (question 4);
+    (answer 4);
   - whether the fall-back to the other type helps, or wastes special shots;
-  - boxes and crates: how many, where, and how they are collected;
+  - boxes and crates: how many and where;
   - whether rounds and solid shot need tracers of their own (D12).
 - [ ] **Step 5:** Record the answers word for word, with the date. Apply a
   change of value with its test. Open an issue for anything larger.
