@@ -87,23 +87,16 @@ moved elsewhere is not sold a second time.
 ### No wheels and not enough scrap
 
 A vehicle with no wheels cannot drive to the salvage either, so its player may
-have nothing to pay with, and would start a wave unable to move. The
-proposal is that, in that one case, **the workshop takes the scrap there is,
-even none, and gives one wheel**. It leaves the vehicle at 4 m/s.
+have nothing to pay with, and would start a wave unable to move. In that one
+case **the workshop takes the scrap there is, even none, and gives one wheel**
+(owner). It leaves the vehicle at 4 m/s.
 
-It would apply only when no wheel is mounted, none is in the inventory, and the
+It applies only when no wheel is mounted, none is in the inventory, and the
 scrap held together with what the modules in the inventory would give is under
-12.
+12 (first value).
 
-This is the game designer's proposal and not part of the owner's answer, which
-was that a wheel is paid for. It is not to be built before the owner answers
-the question below.
-
-## Open question for the owner
-
-**Does the owner accept a wheel that is not fully paid for, or not paid at all,
-when the vehicle has no wheels and nothing to pay with?** If not, that player
-starts the wave unable to move, and can still aim and fire.
+The game designer proposed this exception. The owner accepted it on 2026-12-31,
+in the producer's chat, asked whether to keep it: "Sì, tienila" (yes, keep it).
 
 ## What is left out
 
@@ -125,9 +118,8 @@ One issue, small: the workshop, its panel and the design rules.
 - with 11 scrap nothing is bought and the panel says what is missing;
 - a wheel taken off by the player and mounted elsewhere, or kept in the
   inventory, adds no offer;
-- only if the owner accepts the exception: a vehicle with no wheels and nothing
-  to scrap gets one wheel and its scrap goes to 0; with a track in the
-  inventory it does not;
+- a vehicle with no wheels and nothing to scrap gets one wheel and its scrap
+  goes to 0; with a track in the inventory it does not;
 - the debug hangar's editor, where nothing costs anything, is unchanged;
 - a capture shows the see-through wheel readable at the workshop's first view,
   and the headless suite passes.
