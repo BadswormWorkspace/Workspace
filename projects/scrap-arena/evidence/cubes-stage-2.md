@@ -4369,8 +4369,8 @@ the drive and the dig made none.
 ### The five logged runs
 
 The same command with `-- --log-slow-frames`, each on its own call of the same
-script, with the same threshold, from 14:34:05 to 14:39:51. Whether every other
-session was idle was not noted for these. They are not the gate's. p95 in ms,
+script, with the same threshold, from 14:34:05 to 14:39:51. `ListAgents` showed
+every other session idle before each. They are not the gate's. p95 in ms,
 the other processes' share as mean, median and highest:
 
 | Run | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 | Nearest stand-in | Others, before | Others over the load | Others over the whole run |
@@ -4435,7 +4435,9 @@ doubled or without its textures.
   side, as a block, with wall panels out of line. The city behind it is whole to
   the horizon. In Task 6's capture of the same frame
   (`cubes-stage-2-scale-collapse.png`) the tower stood upright, but for its top
-  two storeys. One capture of each does not say why they differ, and it was not
+  two storeys. The two are the same frame, not the same moment of the fall:
+  vsync is off, so a frame's time depends on the run's speed. One capture of
+  each does not say whether that is all of the difference, and it was not
   looked into.
 - **`cubes-stage-2c-scale-dig.png`.** A catwalk with one leg broken on the left;
   on the right a workshop with cubes gone from its brick wall and a beam of its
