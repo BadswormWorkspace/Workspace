@@ -282,11 +282,11 @@ answers are under "The owner's answers on rubble and the bounty".
   lies within the collecting reach below. It changes by the scale bench of
   cube structures plan 1c run with rubble on: the rubble bodies alive and
   every phase's p95. If a phase passes 16.7 ms, this number comes down first.
-- **The amount does not depend on the count.** What a batch yields for a
-  piece (the volume of the cubes it destroyed, times the material's yield,
-  times the player's multiplier) is shared equally among that batch's rubble
-  cubes of the piece. Cubes that vanish past the fragment caps (plan 1b, D14
-  and D14a) still pay, through the rubble cubes that stay.
+- **The amount does not depend on the count.** What a batch yields for a piece
+  other than a module (the volume of the cubes it destroyed, times the
+  material's yield, times the player's multiplier) is shared equally among that
+  batch's rubble cubes of the piece. Cubes that vanish past the fragment caps
+  (plan 1b, D14 and D14a) still pay, through the rubble cubes that stay.
 - **A piece that falls whole** yields its standing cubes' volume once, when
   it settles, as up to 8 rubble cubes beside where it lies; its cubes destroyed
   later yield nothing more (first value). How a part breaks on landing is
