@@ -223,8 +223,9 @@ Numbers in this plan are of three kinds, and each says which it is:
     - if it shows a visual fault, the fault is fixed and the captures are made
       again. The three runs wait until the captures show the build they will
       measure;
-    - after the last capture run, no Godot runs for at least ten minutes. Then
-      the three runs are made on that same build, the first one counted;
+    - after the last capture run, no Godot runs for at least ten minutes
+      (first value). Then the three runs are made on that same build, the
+      first one counted;
     - **what this costs:** the first run may find files and shaders already in
       a cache. The pause does not undo that. Task 1 found that neither the
       file cache nor the driver explained the slow loads
@@ -509,8 +510,27 @@ Before Task 5, so its counted runs measure the build that is kept.
 - Create: `workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-*.png`
 - Modify: this plan (ticks, Result lines and Status)
 
-**The order:** Step 4, the captures, comes first, then the pause of D9b, then
-Step 1. The steps keep their numbers, which other documents cite.
+**The order.** The steps keep their numbers, which other documents cite, but
+they are made in this order:
+
+1. **Step 4, the captures,** until they show no visual fault (D9b).
+2. **The pause** of D9b.
+3. **Step 1, the three runs.** No other run of the bench comes between the
+   last captures and these. If the machine restarts in between, nothing
+   changes: the captures are not made again, and that restart is not the cold
+   run's.
+4. **Step 3, the logged runs, and Step 5, the district,** on the same build.
+   They may also come after the cold run, but never between its restart and
+   it.
+5. **Step 2, the cold run.** The owner is asked to restart the machine only
+   once Step 1's set has held, so that the restart is not spent on a build
+   that D9c would still change. After the restart no session starts Godot, the
+   editor included, until the cold run has been made.
+6. **Step 6, the gate, and Step 7, the evidence.**
+
+If D9c changes the build, the order starts again from Step 1. The captures are
+not made again: neither a longer `LEAD` nor a higher Jolt limit changes how
+anything is drawn.
 
 - [ ] **Step 1: The three runs**, rendered, one after the other, the first
   counted (D9), on a quiet machine (D9a):
