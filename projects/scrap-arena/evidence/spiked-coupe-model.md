@@ -1,6 +1,6 @@
 # Spiked coupe: model evidence (#119)
 
-**Status:** model built and verified; the look is waiting for the owner.
+**Status:** model built and verified; the owner approved the look ("si", in mira's chat, 2026-12-30).
 
 The design is original. It takes the traits of the owner's reference picture of
 an armoured, spiked sports car and copies none of it or of the car in it; the
