@@ -89,6 +89,16 @@ WHEELED = {
         "volumes": (),
         "keep_clear_free": False,
     },
+    # The turbine truck's wheel on a car: fixed axles that end inside the
+    # wheels, and fenders inside the conservative volume.
+    "spiked_coupe": {
+        "wheels": ("coupe_wheel",),
+        "fixed": ("coupe_hull", "coupe_cabin"),
+        "linkage": {"coupe_hull": (), "coupe_cabin": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
 }
 
 
