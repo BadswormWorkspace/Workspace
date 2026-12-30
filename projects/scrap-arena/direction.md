@@ -197,6 +197,24 @@ which weapons allow more than one. The per-weapon cut-time bands of plan 1b's
 D11 were set against one damage number, so they are checked again per weapon
 once the kinds exist.
 
+### Audio and effects, 2026-12-30
+
+In the partner's chat the owner wrote: "credo che abbiamo bisogno di qualcuno per
+occuparsi di audio e vfx". The partner proposed one person for both (board post
+`20261230-vera-partner-9`) and said that the hire "porta anche l'audio dentro il
+gioco". The owner answered: "si assumiamolo".
+
+- **One new employee for audio and effects.** The effects move from mira-artist,
+  who keeps models, renders and materials. The producer prepares the role and
+  the hire.
+- **Audio comes into the game.** The spec's "Out of scope for now"
+  (`projects/scrap-arena/README.md`) and `docs/scrap-arena/chains-plan.md`
+  ("Audio stays out") still say otherwise and are to be updated.
+- **First work, as proposed:** the exploding barrel, the collapse and the
+  impact, each with its sound and its effect.
+
+The code order does not change.
+
 ### Publishing
 
 On 2026-12-28 the owner lifted the earlier "per il momento niente push, solo
