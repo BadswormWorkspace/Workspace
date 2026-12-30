@@ -79,3 +79,55 @@ test('closing a Claude chat asks it to exit before the hard stop; a shell is sto
     chat.process = null; terminal.process = null;
   } finally { await sessions.close(); }
 });
+
+// Ignoring the signal stands in for bash losing it, which depends on timing.
+async function deafShell(sessions, cwd) {
+  const { id } = await sessions.create({ agent: 'shell', name: 'Deaf shell', cwd });
+  sessions.input(id, "trap '' HUP; printf 'DEAF_%s\\n' READY\r");
+  await until(async () => (await sessions.read(id)).screen.includes('DEAF_READY'));
+  return id;
+}
+async function until(done, timeout = 60000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) { if (await done()) return; await sleep(80); }
+  throw new Error('Expected state did not arrive before the deadline');
+}
+
+test('a tab closes even when its shell misses the hangup', { skip: process.platform === 'win32', timeout: 150000 }, async () => {
+  const { repo, sessions } = await fixture();
+  let pid;
+  try {
+    const id = await deafShell(sessions, repo);
+    pid = sessions.get(id).process.pid;
+    await sessions.remove(id);
+    assert.equal(sessions.get(id).process, null);
+    assert.throws(() => process.kill(pid, 0), /ESRCH/, 'the shell has ended');
+  } finally { try { process.kill(pid, 'SIGKILL'); } catch { /* already ended */ } await sessions.close(); }
+});
+
+test('closing the service ends a shell that misses the hangup', { skip: process.platform === 'win32', timeout: 150000 }, async () => {
+  const { repo, sessions } = await fixture();
+  let pid;
+  try {
+    const id = await deafShell(sessions, repo);
+    pid = sessions.get(id).process.pid;
+    await sessions.close();
+    await until(() => !sessions.get(id).process, 10000);
+  } finally { try { process.kill(pid, 'SIGKILL'); } catch { /* already ended */ } }
+});
+
+test('a chat that ignores Ctrl+C and the hangup is ended by force, on macOS and Linux only', async () => {
+  const { repo, sessions } = await fixture();
+  try {
+    const signals = [];
+    const chat = sessions.make({ ...stamp, id: 'c1', name: 'Claude', agent: 'claude', cwd: repo, open: true, status: 'running' });
+    chat.process = { ...fakeProcess({ writes: [] }), kill: signal => signals.push(signal || 'hangup') };
+    sessions.items.set('c1', chat);
+    sessions.requestStop(chat);
+    await sleep(4200);
+    assert.deepEqual(signals, ['hangup']);
+    await sleep(1600);
+    assert.deepEqual(signals, process.platform === 'win32' ? ['hangup'] : ['hangup', 'SIGKILL']);
+    chat.process = null;
+  } finally { await sessions.close(); }
+});
