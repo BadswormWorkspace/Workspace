@@ -577,11 +577,18 @@ Part 1, chain reactions:
 
 Part 2, materials:
 
-5. **Materials and rubble.** Kinds, yields, rubble cubes, collecting, scrap becomes
-   metal, the HUD line.
-6. **The chain multiplier** and its counter.
+5. **Materials and rubble.** Kinds, yields, rubble cubes, collecting, scrap
+   becomes metal, the HUD line. **"How a machine dies"** is built here: it
+   needs the metal of this stage, and the explosions and fire of part 1. Until
+   then a module that a blast or a fire tears off is salvage, as one torn off
+   by a shot is today.
+6. **The chain multiplier and the chain bounty,** with the one counter that
+   shows both. The bounty needs the links of stage 1, the rubble that banks it
+   and the modules that raise it from stage 5.
 7. **Repair in the field.**
-8. **The owner's play test** of collecting and repairing under fire.
+8. **The owner's play test** of collecting and repairing under fire, and of the
+   bounty and of what a wreck leaves, with the questions at the end of "How a
+   machine dies".
 
 Part 3 is stage 1 of `m2-machines-design.md`.
 
