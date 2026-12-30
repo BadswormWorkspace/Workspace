@@ -160,6 +160,34 @@ Numbers in this plan are of three kinds, and each says which it is:
     records the time of the restart and of the run. Without it the gate is
     not closed: it waits, it does not pass. A second cold run, after another
     restart, is made only on the owner's word.
+  - **D9a, amendment of 2026-12-30: every run on a quiet machine.** The
+    owner chose in the producer's chat, 2026-12-30: "Sì, gate a macchina
+    quieta (Recommended)". Asked there on the same day what quiet means, since
+    other programs can fill the CPU too, the owner answered: "Anche soglia
+    CPU" (a CPU threshold too). So each run (the three, the cold run and the
+    five logged runs) starts only when both hold:
+    - **no other studio session is working:** every peer in `ListAgents`
+      shows idle, and the producer holds the rest until the run ends;
+    - **the other processes use under 30 % of the machine's threads,** the
+      mean of 15 samples one second apart, taken just before the run
+      (first value, `QUIET_SHARE`). Why 30: in Task 1's runs the build took
+      12.65 to 12.88 s with others at 21 to 28 %, 14.47 s at 44 % and 18.83 s
+      at 82 % (measured, `evidence/cubes-stage-2.md`, "Plan 1c: the load by
+      parts", on branch `65-stand-ins`). It changes if a run started under it
+      is still slowed by others, or if the machine at rest does not get under
+      it: with no session's job running it was 20 to 40 % busy (same section).
+
+    If the share is over the threshold, wait and sample again: nothing has
+    run yet, so nothing is repeated. If it does not get under it in 30
+    minutes (first value), stop and tell the producer which processes hold
+    it. The threshold is not raised without the owner.
+
+    Over the run the same command records the share again. **A run that
+    starts quiet and turns busy counts,** with its share beside it. The
+    targets do not change, the first run still counts, and no run is made
+    again because the machine was busy or a number came out high. The one
+    rerun the gate allows stays Task 5, Step 6's: after a Jolt limit is
+    raised, since the build has changed.
 
   The targets are not changed. If a target can only be met by changing one,
   that goes to the owner as a question.
@@ -379,13 +407,33 @@ anything changes the build.
 - Modify: this plan (ticks, Result lines and Status)
 
 - [ ] **Step 1: The three runs**, rendered, one after the other, the first
-  counted (D9):
+  counted (D9), on a quiet machine (D9a):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
-  Before them, record what else runs on the machine, overlays included.
+  Before them, record what else runs on the machine, overlays included, and
+  check in `ListAgents` that every other session is idle; ask the producer
+  to hold them until the set ends. Before **each** run, take 15 samples of the
+  others' share and start only if their mean is under 30 % (D9a). Take one
+  sample a second over the run too, and record the mean and the highest, over
+  the load and over the whole run. One sample, in PowerShell, with
+  `$run` the run's own Godot process id (0 before the run):
+
+  ```powershell
+  $busy = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process |
+    Where-Object { $_.IDProcess -notin 0, $run }
+  ($busy | Measure-Object PercentProcessorTime -Sum).Sum / [Environment]::ProcessorCount
+  ```
+
+  It leaves out Idle and the total, which have process id 0. It reads the
+  same counter as `Get-Counter '\Process(*)\% Processor Time'`, whose name is
+  translated by Windows: on the development machine, in Italian, the English
+  name fails.
 - [ ] **Step 2: The cold run** (D9), when the owner has restarted the
-  machine, not before 2026-12-31: the same command, first thing. Record the
-  times of the restart and of the run.
-- [ ] **Step 3: Five logged runs** with `-- --log-slow-frames`. Name every
+  machine, not before 2026-12-31: the same command, first thing, on a quiet
+  machine (D9a): what starts with Windows may need some minutes to settle
+  under the threshold. Record the times of the restart and of the run, and
+  the other processes' CPU share as in Step 1.
+- [ ] **Step 3: Five logged runs** with `-- --log-slow-frames`, on a quiet
+  machine with the CPU share recorded (D9a). Name every
   frame over 25 ms with its counters, and say whether the field's work was in
   it.
 - [ ] **Step 4: Captures**, a separate run with `-- --capture-dir=<captures>`:
@@ -400,16 +448,18 @@ anything changes the build.
   - It holds when, in each of the three runs and in the cold run, every
     phase's p95 is under 16.7 ms, the load is under 20 s, and no line reports
     an error (no Jolt limit, no `Too many instances using shader instance
-    variables`).
+    variables`). A run that started quiet counts as made, even if the machine
+    turned busy during it, and its CPU share is reported beside it (D9a).
   - If Jolt reports a limit, raise it in `project.godot`, name it, and run
     the set again.
   - If a target fails, stop. Write what fails, by how much and in which
     phase or part of the load, and the design's next fallback: lower
     density. It goes to the owner.
 - [ ] **Step 7: Evidence and commit.** Section "Plan 1c: the gate on
-  stand-ins": the runs in full, a table against plan 1b's Task 6 and #63 runs
-  (load by part where they have it), `LEAD` and `REAL_BUDGET_MS` as run and
-  every step they took (D3, D5), memory and real buildings after each phase,
+  stand-ins": the runs in full, each with the other processes' CPU share
+  (D9a), a table against plan 1b's Task 6 and #63 runs (load by part where
+  they have it), `LEAD` and `REAL_BUDGET_MS` as run and every step they took
+  (D3, D5), memory and real buildings after each phase,
   the slow frames, the switch pair, and the gate's outcome. Mark this plan
   done in its Status line. Commit "Measure the Scrap Arena city on distant
   stand-ins: the scale gate again (cube structures 1c, task 5)".
