@@ -33,9 +33,27 @@ a wheel whose axle end stands more than 0.01 m off the hub's axis: with the old
 value it reports 0.250 m on both rear wheels. The linkage-gap check alone did
 not catch it, because a misplaced end still lies inside the wheel.
 
-The check needs a base to name its axle parts (`axles` in `WHEELED`); only the
-truck does. R03, R07 and the first vehicle were read for the same defect in
-their sources and layouts: their hubs stand at their wheels' cubes' middle.
+#### The other wheeled vehicles
+
+The axle check needs a base to declare its axle parts (`axles` in `WHEELED`);
+only the truck does. The others were compared by hand. Wheel z is the middle of
+the wheel's cubes, from each `art/<base>/<base>_layout.json`; axle z is read in
+the build script.
+
+| Vehicle | Axle z, and where | Wheel z | Axle check |
+| --- | --- | --- | --- |
+| `spiked_coupe` | -2.0 and +2.0: `FRONT_Z`, `REAR_Z`, `build_spiked_coupe.py` lines 54 and 152-153 | -2.0, +2.0 | Not declared; cannot pass as modelled, see below |
+| `r03` | -1.5 and +1.5: the hubs the links are built on, `build_r03.py` lines 102-103, 761 and 1197 | -1.5, +1.5 | Does not run: no axle parts declared |
+| `r07` | -2.25, +0.75 and +2.25: `HUB`, `MIDDLE_Z`, `REAR_Z`, `build_r07.py` lines 88-92 | -2.25, +0.75, +2.25 | Does not run: no axle parts declared |
+| First vehicle (`vehicle`) | -1.75 and +1.75: `WHEEL_CENTRE`, `WHEELBASE`, `build_vehicle.py` lines 68-72 and 470-472 | -1.75, +1.75 | Does not run: no axle parts declared, and the base is not in `WHEELED` |
+
+`spiked_coupe` draws each axle as one cylinder across the car. With its axles
+declared as the truck's (in memory only, nothing committed), `verify` passes the
+right wheels, 0.000 m from the hub's axis, and fails the left ones with "0 axle
+ends near it": the check finds one end per piece of a part, the one farthest
+from the middle, so a one-piece axle has only one. That is a limit of how the
+check reads the part, not a misplaced axle: the source sets the same z for axle
+and wheels. Running the check there needs two half shafts, as on the truck.
 
 The owner approved the truck with the moved mudguards ("si al camion", in mira's
 chat, 2026-12-30).
