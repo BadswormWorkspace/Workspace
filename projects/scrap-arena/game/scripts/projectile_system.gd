@@ -19,7 +19,7 @@ signal hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, project
 ## Duration of the last physics update of all projectiles, in microseconds.
 var last_physics_usec := 0
 ## The damage of the projectile that hit is telling of, before what it hit has
-## its say; 0 outside a hit. A listener that acts later keeps it.
+## its say. It is 0 again once hit has been emitted: read it during the signal.
 var hit_damage := 0.0
 
 var _positions := PackedVector3Array()
