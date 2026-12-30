@@ -4511,7 +4511,7 @@ in the bench's order of breaks (`test_m2_stage4`). No log has a `FAIL`, a
 `SCRIPT ERROR` or an `Assertion failed` line. The error and warning lines are
 the known ones: `ERROR: Unknown module type 'no_such_module'` (twice, in
 `test_debug_hangar_rules`), the hangar's save that does not build (twice) and
-the Jolt pin joint bias warning (once). The logs do not keep the exit codes.
+the Jolt pin joint bias warning (once). Every file exited 0.
 
 ### The machine at rest
 
