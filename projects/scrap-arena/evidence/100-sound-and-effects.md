@@ -22,6 +22,11 @@ godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie impact.avi -s 
 ffmpeg -i impact.avi -c:v libx264 -pix_fmt yuv420p -c:a aac 100-impact.mp4
 ```
 
+Both captures are 1152 x 648, not the 1280x720 of the command: the movie writer
+keeps Godot's default window size, since `project.godot` sets none, and
+`--resolution` does not change it. The clips of the M2 stages have the same
+size for the same reason.
+
 The owner listened to both on 2026-12-30: hits approved, the rest "good as a
 whole".
 
