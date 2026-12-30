@@ -37,6 +37,9 @@ The check needs a base to name its axle parts (`axles` in `WHEELED`); only the
 truck does. R03, R07 and the first vehicle were read for the same defect in
 their sources and layouts: their hubs stand at their wheels' cubes' middle.
 
+The owner approved the truck with the moved mudguards ("si al camion", in mira's
+chat, 2026-12-30).
+
 ## The middle
 
 The owner saw through the truck between cab and boiler body and under both.
