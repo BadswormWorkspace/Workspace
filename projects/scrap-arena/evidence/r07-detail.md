@@ -12,7 +12,7 @@ another Blender or Godot is running.
 | Step | Command | Result |
 | --- | --- | --- |
 | Build | `blender -b --factory-startup -P ../art/r07/build_r07.py` | exit 0 |
-| Verify | `blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r07/r07_layout.json ../art/r07/r07.blend` | `verify r07: PASS`, 125894 triangles (budget 200000) |
+| Verify | `blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/r07/r07_layout.json ../art/r07/r07.blend` | `verify r07: PASS`, 136300 triangles (budget 200000) |
 | Pipeline test | `blender -b --factory-startup -P ../art/shared/tests/test_base_pipeline.py` | `base pipeline: PASS` |
 | Layout | `python projects/scrap-arena/evidence/r07_layout_diff.py 0691dfb`, from the repository root | every entry the same |
 | Other models | `git diff --stat` on the R03, M04 and T05 art and model folders | empty |
@@ -29,7 +29,7 @@ to fill. Counts measured by `verify` on that day:
 | Base | Triangles | Left under 200000 |
 | --- | --- | --- |
 | R03 | 102860 | 97140 |
-| R07, after this pass (104844 before) | 125894 | 74106 |
+| R07, after this pass (104844 before) | 136300 | 63700 |
 | M04, after #56 | 45340 | 154660 |
 | T05 | 102966 | 97034 |
 
@@ -48,6 +48,16 @@ All of it is not solid; each feature has its own occupancy shape.
   lamps.
 - Chassis: armoured wedges with spikes on both bumpers, cages over the head and
   tail lamps, straps on the tool boxes.
+
+A second round, at the owner's request to push further, added the large volumes:
+overlapping plates on the bed's stakes, with a spare wheel outside the left ones
+and two jerrycans outside the right ones; armour and spikes over the fender
+flares; a plate on each rear corner of the cab; a sun shade over the windscreen;
+a tall exhaust tip; a two-blade plough with teeth under the front bumper. The
+thin tubes of the first round were made thicker, to read from far off.
+
+The bed's side anchors' rays end below y 1.9, so the plates, the wheel and the
+cans stand above the rails without taking an anchor away.
 
 The wheels did not change.
 

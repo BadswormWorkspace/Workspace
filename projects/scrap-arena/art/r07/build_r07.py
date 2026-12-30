@@ -809,7 +809,97 @@ def build_detail(s):
     build_cab_armour(d)
     build_bed_detail(d)
     build_chassis_detail(d)
+    build_heavy_armour(d)
     d.finish()
+
+
+def build_heavy_armour(d):
+    """The large volumes, the ones that change the outline: overlapping plates
+    on the bed's stakes with a spare wheel and jerrycans on them, armour on the
+    fender flares and the cab's rear corners, a sun shade over the windscreen,
+    tall exhaust tips and a plough under the front bumper."""
+    # The side anchors' rays end below y 1.9, so the bed's sides are free above
+    # the rails.
+    for side, name in ((-1, "left"), (1, "right")):
+        slots = ("panel", "paint", "steel", "panel")
+        spans = ((-0.9, 0.2, 2.02, 2.46), (0.1, 1.2, 1.99, 2.36), (1.1, 2.3, 2.04, 2.52), (2.2, 3.2, 2.0, 2.4))
+        for k, ((z0, z1, y0, y1), slot) in enumerate(zip(spans, slots)):
+            plate, heads = bmesh.new(), bmesh.new()
+            x0 = 1.245 + 0.018 * (k % 2)
+            x1 = x0 + 0.04
+            profile = [(z0, y0), (z1, y0), (z1, y1 - 0.09), (z1 - 0.12, y1), (z0 + 0.12, y1), (z0, y1 - 0.09)]
+            bm_prism(profile, "x", side * x0, side * x1, bm=plate)
+            bolt_heads(heads, [(side * x1, y, z) for y in (y0 + 0.07, y1 - 0.12) for z in (z0 + 0.09, z1 - 0.09)],
+                       "x", radius=0.028, length=0.03)
+            d.add(BED, f"side_plate_{name}_{k}", plate, slot, f"side_plate_{name}_{k}", 0.01)
+            d.add(BED, f"side_plate_bolts_{name}_{k}", heads, "steel", f"side_plate_{name}_{k}")
+    # A spare wheel hung outside the left plates.
+    tyre, rim, tread, strap = (bmesh.new() for _ in range(4))
+    centre = (-1.39, 2.38, 1.7)
+    profile = [(0.24, -0.09), (0.37, -0.11), (0.43, -0.07), (0.43, 0.07), (0.37, 0.11), (0.24, 0.09)]
+    bm_lathe(tyre, centre, profile, 28, -1.0)
+    for k in range(14):
+        t = 2 * math.pi * k / 14
+        radial = Vector((0.0, math.cos(t), math.sin(t)))
+        tangent = Vector((0.0, -math.sin(t), math.cos(t)))
+        bm_oriented_box(tread, Vector(centre) + radial * 0.44, (Vector((0.085, 0.0, 0.0)), radial * 0.022,
+                                                               tangent * 0.045))
+    bm_cylinder((-1.39, 2.38, 1.7), "x", 0.255, 0.1, segments=20, bm=rim)
+    bm_cylinder((-1.455, 2.38, 1.7), "x", 0.08, 0.05, segments=12, bm=strap)
+    box(strap, (-1.47, 2.355, 1.42), (-1.45, 2.405, 1.98))
+    box(strap, (-1.45, 2.35, 1.67), (-1.27, 2.41, 1.73))
+    d.add(BED, "spare_tyre", tyre, "rubber", "spare_wheel")
+    d.add(BED, "spare_tread", tread, "rubber", "spare_wheel")
+    d.add(BED, "spare_rim", rim, "accent", "spare_wheel")
+    d.add(BED, "spare_strap", strap, "steel", "spare_wheel")
+    # Two jerrycans outside the right plates.
+    cans, straps = bmesh.new(), bmesh.new()
+    for z in (0.55, 0.95):
+        box(cans, (1.29, 2.05, z - 0.16), (1.47, 2.52, z + 0.16))
+        bm_cylinder((1.38, 2.55, z + 0.08), "y", 0.035, 0.08, segments=10, bm=cans)
+        box(straps, (1.25, 2.22, z - 0.03), (1.49, 2.3, z + 0.03))
+    d.add(BED, "jerrycans", cans, "paint", "jerrycans", 0.03)
+    d.add(BED, "jerrycan_straps", straps, "track", "jerrycans")
+    for side, name in ((-1, "left"), (1, "right")):
+        # Plates over the fender flare, above its hanger.
+        flare, spikes = bmesh.new(), bmesh.new()
+        for z0, z1, lift in ((-3.08, -2.55, 0.0), (-2.62, -1.95, 0.012), (-2.02, -1.42, 0.0)):
+            profile = [(side * 1.1, 1.765 + lift), (side * 1.36, 1.765 + lift), (side * 1.36, 1.788 + lift),
+                       (side * 1.1, 1.8 + lift)]
+            bm_prism(profile, "z", z0, z1, bm=flare)
+        for z in (-2.85, -2.3, -1.75):
+            spike(spikes, (side * 1.34, 1.778, z), (side * 1.47, 1.778, z), 0.024)
+        d.add(CAB, f"flare_armour_{name}", flare, "steel", f"flare_armour_{name}", 0.008)
+        d.add(CAB, f"flare_spikes_{name}", spikes, "track", f"flare_armour_{name}")
+        # A plate on the cab's rear corner, behind the anchored faces.
+        corner, heads = bmesh.new(), bmesh.new()
+        box(corner, (side * (CAB_HALF - 0.01), 1.95, -1.49), (side * (CAB_HALF + 0.055), 2.86, -1.26))
+        bolt_heads(heads, [(side * (CAB_HALF + 0.055), y, z) for y in (2.05, 2.4, 2.76) for z in (-1.45, -1.3)], "x",
+                   radius=0.02, length=0.022)
+        d.add(CAB, f"corner_plate_{name}", corner, "steel", f"corner_plate_{name}", 0.012)
+        d.add(CAB, f"corner_plate_bolts_{name}", heads, "track", f"corner_plate_{name}")
+    # A sun shade over the windscreen's top, under the light bar.
+    shade = bmesh.new()
+    bm_prism([(-3.34, 2.83), (-3.34, 2.87), (-3.05, 3.0), (-3.0, 2.95)], "x", -1.08, 1.08, bm=shade)
+    d.add(CAB, "sun_shade", shade, "paint", "sun_shade", 0.008)
+    # A tall tip on the exhaust stack.
+    tip, collar = bmesh.new(), bmesh.new()
+    bm_tube(tip, (1.05, 3.2, -1.12), (1.05, 3.55, -1.04), 0.085, segments=14, radius_end=0.105)
+    bm_cylinder((1.05, 3.23, -1.115), "y", 0.1, 0.05, segments=14, bm=collar)
+    d.add(CAB, "exhaust_tip", tip, "steel", "exhaust_tip")
+    d.add(CAB, "exhaust_collar", collar, "track", "exhaust_tip")
+    # A plough under the front bumper, in two blades that meet ahead of it.
+    for side, name in ((-1, "left"), (1, "right")):
+        blade, arms, teeth = bmesh.new(), bmesh.new(), bmesh.new()
+        outline = [(0.0, -3.82), (side * 1.3, -3.52), (side * 1.3, -3.45), (0.0, -3.75)]
+        bm_prism(outline, "y", 0.3, 0.66, bm=blade)
+        bm_box_between(arms, (side * 0.7, 0.66, -3.3), (side * 0.7, 0.46, -3.6), 0.09, 0.07)
+        for x in (0.25, 0.6, 0.95):
+            z = -3.82 + 0.3 * x / 1.3
+            spike(teeth, (side * x, 0.36, z + 0.02), (side * x, 0.32, z - 0.17), 0.045)
+        d.add(CHASSIS, f"plough_blade_{name}", blade, "accent", f"plough_{name}", 0.012)
+        d.add(CHASSIS, f"plough_arm_{name}", arms, "steel", f"plough_{name}")
+        d.add(CHASSIS, f"plough_teeth_{name}", teeth, "track", f"plough_{name}")
 
 
 def build_cab_guards(d):
@@ -821,23 +911,23 @@ def build_cab_guards(d):
     # the posts stand between their rays, at x = 0, +-0.5, +-1, the rails between
     # the rays' heights, at y 1.675 and 1.825, and above them at 2.0.
     for x in (-1.0, -0.5, 0.0, 0.5, 1.0):
-        bm_tube(guard, (x, 1.56, zf), (x, 2.1, zf), 0.018, segments=8)
+        bm_tube(guard, (x, 1.56, zf), (x, 2.1, zf), 0.028, segments=8)
         for y in (1.675, 1.825):
             bm_tube(guard, (x, y, CAB_FRONT + 0.01), (x, y, zf), 0.012, segments=6)
             spike(spikes, (x, y, zf - 0.005), (x, y, zf - 0.13), 0.02)
     for y in (1.675, 1.825, 2.0):
-        bm_tube(guard, (-1.0, y, zf), (1.0, y, zf), 0.014, segments=6)
+        bm_tube(guard, (-1.0, y, zf), (1.0, y, zf), 0.022, segments=6)
     d.add(CAB, "brush_guard", guard, "steel", "brush_guard")
     d.add(CAB, "brush_guard_spikes", spikes, "track", "brush_guard")
     # Bars over the windscreen, lifted 0.05 m off it on feet from the body.
     bars, feet = bmesh.new(), bmesh.new()
     for t in (0.2, 0.4, 0.6, 0.8):
         z, y = windscreen_point(t, 0.05)
-        bm_tube(bars, (-0.97, y, z), (0.97, y, z), 0.012, segments=6)
+        bm_tube(bars, (-0.97, y, z), (0.97, y, z), 0.018, segments=6)
     for x in (-0.97, -0.65, 0.0, 0.65, 0.97):
         z0, y0 = windscreen_point(0.1, 0.05)
         z1, y1 = windscreen_point(0.9, 0.05)
-        bm_tube(bars, (x, y0, z0), (x, y1, z1), 0.012, segments=6)
+        bm_tube(bars, (x, y0, z0), (x, y1, z1), 0.018, segments=6)
         for t in (0.1, 0.9):
             za, ya = windscreen_point(t, -0.01)
             zb, yb = windscreen_point(t, 0.05)
@@ -849,9 +939,9 @@ def build_cab_guards(d):
         bars, posts = bmesh.new(), bmesh.new()
         x = side * (CAB_HALF + 0.04)
         for z in (-2.9, -2.7, -2.5, -2.3, -2.1):
-            bm_tube(bars, (x, 2.2, z), (x, 2.82, z), 0.011, segments=6)
+            bm_tube(bars, (x, 2.2, z), (x, 2.82, z), 0.018, segments=6)
         for y in (2.2, 2.82):
-            bm_tube(bars, (x, y, -2.95), (x, y, -2.06), 0.013, segments=6)
+            bm_tube(bars, (x, y, -2.95), (x, y, -2.06), 0.02, segments=6)
             for z in (-2.95, -2.06):
                 bm_tube(posts, (side * (CAB_HALF - 0.01), y, z), (x, y, z), 0.014, segments=6)
         d.add(CAB, f"window_bars_{name}", bars, "steel", f"window_guard_{name}")
@@ -879,11 +969,11 @@ def build_cab_roof(d):
         rack = bmesh.new()
         x = side * 1.075
         for z in (-3.0, -2.5, -2.0, -1.45):
-            bm_tube(rack, (x, ROOF_TOP - 0.01, z), (x, 3.22, z), 0.014, segments=6)
-        bm_tube(rack, (x, 3.22, -3.0), (x, 3.22, -1.45), 0.016, segments=6)
+            bm_tube(rack, (x, ROOF_TOP - 0.01, z), (x, 3.22, z), 0.024, segments=6)
+        bm_tube(rack, (x, 3.22, -3.0), (x, 3.22, -1.45), 0.028, segments=6)
         d.add(CAB, f"roof_rack_{name}", rack, "steel", f"roof_rack_{name}")
     rear = bmesh.new()
-    bm_tube(rear, (-1.075, 3.22, -1.45), (1.075, 3.22, -1.45), 0.016, segments=6)
+    bm_tube(rear, (-1.075, 3.22, -1.45), (1.075, 3.22, -1.45), 0.028, segments=6)
     d.add(CAB, "roof_rack_rear", rear, "steel", "roof_rack_rear")
     # A whip antenna with a pennant at the roof's rear left corner.
     mast, flag = bmesh.new(), bmesh.new()
@@ -923,9 +1013,9 @@ def build_bed_detail(d):
         stakes, bar = bmesh.new(), bmesh.new()
         x = side * 1.225
         for z in (-0.55, 0.25, 1.25, 2.25, 3.15):
-            bm_tube(stakes, (x, DECK_TOP + 0.01, z), (x, 2.3, z), 0.022, segments=8)
+            bm_tube(stakes, (x, DECK_TOP + 0.01, z), (x, 2.3, z), 0.036, segments=8)
         for y in (2.12, 2.3):
-            bm_tube(stakes, (x, y, -0.93), (x, y, 3.2), 0.016, segments=6)
+            bm_tube(stakes, (x, y, -0.93), (x, y, 3.2), 0.028, segments=6)
         # The bar threads the stake pockets, at 1.675 between the anchors' rays.
         bm_tube(bar, (side * 1.272, 1.675, -0.93), (side * 1.272, 1.675, 3.2), 0.014, segments=6)
         for z in (-0.55, 0.5, 1.0, 2.0, 2.5, 3.15):
