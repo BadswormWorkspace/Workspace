@@ -79,19 +79,3 @@ test('closing a Claude chat asks it to exit before the hard stop; a shell is sto
     chat.process = null; terminal.process = null;
   } finally { await sessions.close(); }
 });
-
-test('closing the service ends a shell that misses the hangup', { skip: process.platform === 'win32', timeout: 20000 }, async () => {
-  const { repo, sessions } = await fixture();
-  const { id } = await sessions.create({ agent: 'shell', name: 'Deaf shell', cwd: repo });
-  const proc = sessions.get(id).process;
-  const until = async done => { for (let i = 0; i < 100 && !await done(); i++) await sleep(80); };
-  try {
-    // Ignoring the signal stands in for bash losing it, which depends on timing.
-    sessions.input(id, "trap '' HUP; printf 'DEAF_%s\\n' READY\r");
-    await until(async () => (await sessions.read(id)).screen.includes('DEAF_READY'));
-    assert.match((await sessions.read(id)).screen, /DEAF_READY/);
-    await sessions.close();
-    await until(() => !sessions.get(id).process);
-    assert.equal(sessions.get(id).process, null, 'the terminal has exited');
-  } finally { try { process.kill(proc.pid, 'SIGKILL'); } catch { /* already ended */ } }
-});

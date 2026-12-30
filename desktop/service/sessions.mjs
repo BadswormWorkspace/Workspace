@@ -14,7 +14,7 @@ import { defaultWorkerEffort, workerEfforts } from './effort.mjs';
 import { projectKey } from './recent-projects.mjs';
 import { rememberedChoice } from './chat-models.mjs';
 import { statusSettings } from './claude-status.mjs';
-import { isWindows, ptyOptions } from './platform.mjs';
+import { ptyOptions } from './platform.mjs';
 import { composerText, terminalPrompt } from './terminal-prompt.mjs';
 import { opencodeVersion, opencodeEnvironment, readOpencodeState, watchOpencode } from './opencode.mjs';
 import { antigravityTranscript, prepareAntigravityLog, readAntigravityConversation, validAntigravityId, watchAntigravity, watchAntigravityContext } from './antigravity.mjs';
@@ -690,19 +690,11 @@ export class Sessions extends EventEmitter {
     const file = !resumeId ? null : session.agent === 'codex' ? await codexTranscript(resumeId) : session.agent === 'claude' ? await claudeTranscript(session.cwd, resumeId) : session.agent === 'antigravity' ? await antigravityTranscript(resumeId) : null;
     return file ? { file, offset: (await stat(file).catch(() => null))?.size || 0 } : null;
   }
-  // An interactive bash loses a hangup that arrives while it is reading typed
-  // text, and node-pty keeps this process alive until every terminal has exited.
-  hangUp(session) {
-    const proc = session.process;
-    if (!proc) return;
-    proc.kill();
-    if (!isWindows) setTimeout(() => { if (session.process === proc) proc.kill('SIGKILL'); }, 3000).unref();
-  }
   stop(id) { const session = this.get(id); this.requestStop(session); return { stopped: !!session.process }; }
   requestStop(session) {
     const proc = session.process;
     if (!proc) return;
-    if (!['opencode', 'antigravity', 'claude'].includes(session.agent)) { this.hangUp(session); return; }
+    if (!['opencode', 'antigravity', 'claude'].includes(session.agent)) { proc.kill(); return; }
     // Let OpenCode flush and close its SQLite store before ConPTY is destroyed,
     // and let Claude leave its fullscreen renderer the way it expects: a killed
     // fullscreen session counts as a failed start on its side, and two of those
@@ -818,7 +810,7 @@ export class Sessions extends EventEmitter {
       const subscription = proc.onExit(() => { clearTimeout(timer); subscription.dispose(); resolve(); });
       try { this.requestStop(session); } catch { clearTimeout(timer); subscription.dispose(); resolve(); }
     })));
-    for (const session of this.items.values()) { session.stopNativeWatch?.(); this.hangUp(session); this.flushOutput(session); }
+    for (const session of this.items.values()) { session.stopNativeWatch?.(); session.process?.kill(); this.flushOutput(session); }
     await this.persist();
     for (const session of this.items.values()) session.terminal?.dispose();
   }
