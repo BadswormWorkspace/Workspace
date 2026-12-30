@@ -60,3 +60,21 @@
   multiplier ("Si aggiunge"). Vera's option 2 text is missing. A rule that
   a listed question asks must be a first value naming that question.
   Move #89 to concept/scrap-arena once #60 merges.
+- 2026-12-30 #65: The owner proposed buildings that turn into cubes only
+  when hit, heard the trade-offs, and decided against it: "no non usiamo
+  questa idea, meglio com'e'". Plan 1c's stand-ins by distance stay (D3 to
+  D6). Do not propose the swap on hit again unless the owner reopens it.
+- 2026-12-30 #66: Run every command before writing it in a plan. The
+  `Get-Counter` path in D9a failed on the development machine, whose Windows
+  translates counter names; the CIM query works in any language.
+- 2026-12-30 #65: Before adding a cache for slow code, count what the loop
+  does. `CubeContacts.between` did 1600 full contacts to keep 196, so D5a
+  skips them instead. Compare old and new results too: it showed a fault.
+- 2026-12-30 #104: M31, the biped mech (`docs/scrap-arena/mech-m31-design.md`,
+  PR #106). The owner chose: arms hold weapons the player can change, the
+  torso turns on the legs, the cannon can be replaced. Put the arms above
+  the legs' top so a turning torso never needs a check against the walk.
+- 2026-12-30 #65: in a plan with a gate, write the order of every step round
+  the captures, the pause and the restart (PR #109 came back for it). A look
+  at the build comes before the counted runs. The three runs passed; Task 4b
+  is not needed; the cold run is still to be made.
