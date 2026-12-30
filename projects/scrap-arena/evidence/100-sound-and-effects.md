@@ -9,8 +9,18 @@ has frames of the native capture made by
 `game/tests/capture_collapse_and_blast.gd`: glass, the workshop, the water
 tower and the barrel of `scenes/blast_bench.tscn`. The capture with its sound
 is not in Git, since it carries the library sounds; the script makes it again.
-Its sound peaks at -0.5 dBFS, the ceiling of the master limiter. The capture of
-the hits is `game/tests/capture_impact_sounds.gd`.
+Its sound peaks at -0.5 dBFS, the ceiling of the master limiter.
+
+`workspace/2026-12-25_scrap-arena/captures/100-impact.mp4` is the native
+capture of the hits, with its sound: the tank and then the vehicle fire at
+concrete and at steel. It was made before the library sounds existed, so all
+that is heard in it is synthesised by `audio/build_impacts.py`. From
+`projects/scrap-arena/game/`, this makes it again:
+
+```
+godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie impact.avi -s res://tests/capture_impact_sounds.gd
+ffmpeg -i impact.avi -c:v libx264 -pix_fmt yuv420p -c:a aac 100-impact.mp4
+```
 
 The owner listened to both on 2026-12-30: hits approved, the rest "good as a
 whole".
