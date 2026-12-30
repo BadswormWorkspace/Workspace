@@ -96,7 +96,7 @@ scrap held together with what the modules in the inventory would give is under
 12 (first value).
 
 The game designer proposed this exception. The owner accepted it on 2026-12-31,
-in the producer's chat, asked whether to keep it: "Sì, tienila" (yes, keep it).
+in otto-producer's chat, asked whether to keep it: "Sì, tienila" (yes, keep it).
 
 ## What is left out
 
