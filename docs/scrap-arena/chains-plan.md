@@ -65,6 +65,20 @@ world's part 5 and gets its own plan after the owner's play test of the chains
 (Task 8). Its multiplier is no longer part 2's: the damage kinds plan builds
 it, before this plan (K2).
 
+## How numbers are marked
+
+Each number this plan gives is one of three kinds, as in the cube structures
+plans:
+- **data**: read from the game's data or from a design, with the source cited;
+- **measured**: from an evidence file, cited;
+- **first value**: the game designer's call, set so the build can start, and
+  changed by the owner's play test (Task 8) or by the measurement the task
+  names. A distance computed from first values by D8's rule is a first value
+  too.
+
+A constant given in a task's Interfaces is a first value unless it is marked
+otherwise.
+
 ## Coverage of "Part 2: chains on cubes"
 
 | Change in the spec | Task | Tests |
@@ -125,14 +139,17 @@ their letter.
   most once per piece per consequence. Destroying cubes is never a link by
   itself, so a blast that digs a bowl does not add a link for every cube.
 - **D8. Blast numbers are per cube.** The first values of Tasks 2 and 6 are
-  set against the cube health of the destructible world's part 1 (glass 1,
-  wood 10, brick 15, concrete 25, steel 40), divided by the material's
-  multiplier for impacts (D10). For example, the storage tank, at radius 8
-  and damage 60, destroys unshielded concrete cubes out to about 4.7 m and
-  steel cubes out to about 2.7 m, where impacts are normal, and brick cubes
-  out to 7.0 m, where they are weak (effective health 7.5). These distances
-  are computed from the first values by `damage x (1 - distance / radius) >=
-  effective health`, as the design's section 4 computes them.
+  set against the cube health of the destructible world's part 1 (data,
+  `destructible-world-design.md`, part 1: glass 1, wood 10, brick 15,
+  concrete 25, steel 40), divided by the material's multiplier for impacts
+  (data, `weapons-and-damage-design.md`, section 2; D10). For example, the
+  storage tank, at radius 8 and damage 60 (first values, Task 2's
+  `storage_tank` reaction), destroys unshielded concrete cubes out to about
+  4.7 m and steel cubes out to about 2.7 m, where impacts are normal, and
+  brick cubes out to 7.0 m, where they are weak (effective health 7.5). These
+  distances are first values: computed from those first values by
+  `damage x (1 - distance / radius) >= effective health`, the rule the
+  design's section 4 uses, and they change with them.
 - **D9. Modules keep the robots' rule.** An explosive module starts its fuse
   when the module is destroyed (its `RobotModule.State`), not by D5's
   share. Part 2 of the spec speaks of pieces, and modules already have a
@@ -142,7 +159,8 @@ their letter.
   `PieceView.damage(cell, amount, DamageKind.Kind.IMPACTS)` (K1, K2), so its
   material's multiplier applies last: shielding comes first, then the
   material. Impacts are normal on concrete and steel, weak on brick (x2) and
-  resisted by rubber (x0.5); glass and wood take them normally. A robot takes
+  resisted by rubber (x0.5); glass and wood take them normally (data,
+  `weapons-and-damage-design.md`, section 2). A robot takes
   its hit (D4) with `DamageKind.Kind.IMPACTS`, which it takes normally (K4).
   `Explosion.damage_at` stays the amount before the material: it knows no
   material.
@@ -1129,8 +1147,10 @@ of steel at 40 health each, so at half it would take most of a magazine.
 With these numbers, and brick weak to impacts (D10), a drum's blast destroys
 unshielded brick cubes out to about 4.2 m and concrete out to about 2.2 m. The
 cylinders' blast destroys brick out to about 5.2 m, enough for Task 7's brick
-wall. These are the design's section 4 figures, computed by D8's rule; with
-impacts normal on brick they would be about 3.3 m and 4.4 m.
+wall. All three are first values, computed from the reactions' first values
+by D8's rule; the design's section 4 gives the same figures. With impacts
+normal on brick they would be about 3.3 m and 4.4 m (first values too, by
+the same rule).
 
 **The hazard band:** explosive props carry a yellow and black band with a
 flame sign, the game's own and not Just Cause 3's. It is modelled as geometry
@@ -1163,7 +1183,7 @@ pieces.
       # an unshielded brick wall one cube thick before a fuel_drum and, in a
       # second run, the gas_cylinders, with their reactions: the farthest brick
       # cube destroyed lies at the design's section 4 radius within one cube
-      # (0.5 m): about 4.2 m and about 5.2 m
+      # (0.5 m): about 4.2 m and about 5.2 m (first values, D8's rule)
   func _check_a_drum_rammed_over_blows() -> void
       # district bare yard: the vehicle rams a fuel_drum at 12 m/s: the drum
       # is knocked over whole (B6), lands, FUSING, explodes (Task 4's hard
@@ -1235,8 +1255,9 @@ owner's example chain exists and replays, and the largest setup is measured.
   example, cut it and drop the deck onto the drums. Their blast lights the
   shed, the fire sets off the gas cylinders, and their blast cuts the brick
   wall so the roof comes down. Check each step's distances against the blast
-  radii and the cube health of D8, divided by each material's multiplier for
-  impacts (D10), in the plan, not by trial. The setups stay
+  radii (first values, Tasks 2 and 6) and the cube health of D8 (data),
+  divided by each material's multiplier for impacts (data, D10), in the plan,
+  not by trial. The setups stay
   clear of the player's start, the enemies' spawn spots and the driving lanes.
   Get the owner's approval of the setup plan before building it, as the skill
   says.
