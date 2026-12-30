@@ -126,6 +126,28 @@ Numbers in this plan are of three kinds, and each says which it is:
   It also keeps `add_piece`'s ground query as `build_from` has it. If the
   drive's p95 passes 16.7 ms because of this work, the budget goes down and
   `LEAD` goes up, by D3's rule.
+  - **D5a, amendment of 2026-12-30: contacts skip faces that only touch.**
+    The budget cannot split one `add_piece`, and `water_tower_roof` alone
+    takes 13.3 to 17.9 ms, about 88 % of it in the contacts with the tank
+    under it (ilan-gameplay-programmer's Task 4 runs, headless). A smaller
+    budget or a longer `LEAD` does not help there.
+    `CubeContacts.between` works out the full contact of each face with every
+    face whose box in plan view it touches, its neighbours included, and then
+    drops the neighbours. It now skips a pair first when their boxes in plan
+    view overlap by less than half of `SupportGraph.EPSILON` on either axis.
+    The overlap of the faces lies inside the overlap of the boxes, so such a
+    pair is never a contact.
+    In a script outside the game, two aligned layers of 14 by 14 cells went
+    from 1600 full contacts to 196, and from 9.4 to 3.5 ms, with the same
+    contacts (nora-game-designer, 2026-12-30; not in an evidence file, Task
+    4a measures it in the game).
+    The same script found a fault: when two turned faces meet at one corner,
+    their overlap is a point, `_width` returns `INF` for it, and the point
+    passes as a contact. `_width` returns 0 for it instead. Pieces that are
+    not turned were not affected in the script.
+    Keeping the contacts of a pair of types and using them again stays out:
+    it needs a store and a key for the relative position, and this may be
+    enough without it.
 - **D6. A real building stays real.** It never goes back to a stand-in, so
   no damage can be undone. Memory grows as the player covers the city. The
   bench records it after each phase, with the count of real buildings.
@@ -393,6 +415,38 @@ anything changes the build.
   (`scale bench: PASS`) and the whole suite.
 - [ ] **Step 3: Commit** "Run the Scrap Arena scale bench on distant
   stand-ins (cube structures 1c, task 4)".
+
+**Result:**
+
+---
+
+### Task 4a: Contacts skip faces that only touch (D5a)
+
+Before Task 5, so its counted runs measure the build that is kept.
+
+**Files:**
+- Modify: `game/scripts/structures/cube_contacts.gd` (`between`, `_width`)
+- Modify: `game/tests/test_cubes_support.gd`
+
+- [ ] **Step 1: Write the tests.**
+  - Two level cell faces turned by 45 degrees that meet at one corner give no
+    contact. Take the place from a pair that fails today: the fault depends
+    on rounding, so not every place shows it.
+  - For every type pair that rests on another in the kit's layouts,
+    `between` returns the contacts it returned before, in the same order,
+    except those that are a single point. Compare with a copy of the old loop
+    kept in the test.
+- [ ] **Step 2: Run them to verify the first fails**, then implement, then
+  run them and the whole suite. If a recorded collapse of the district
+  changes, stop: name the piece and the contact that went, and report it
+  before changing any expected number.
+- [ ] **Step 3: Measure** Task 4's headless drive again, before and after on
+  the same machine state: the slowest `add_piece` by type, the frames over 3,
+  8 and 16.7 ms of field work, and the load's contacts. Record them in
+  `cubes-stage-2.md`. If one `add_piece` still takes over 8 ms (first value,
+  about half a frame), report it to nora-game-designer before Task 5.
+- [ ] **Step 4: Commit** "Skip faces that only touch in Scrap Arena's cube
+  contacts (cube structures 1c, task 4a)".
 
 **Result:**
 
