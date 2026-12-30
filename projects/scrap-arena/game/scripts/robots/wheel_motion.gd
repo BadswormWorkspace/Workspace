@@ -151,7 +151,9 @@ static func lean_of(robot: RobotBody) -> Vector3:
 	if held.size() == 4:
 		return Vector3.ZERO
 	# The flat plane nearest to all four corners, those with no wheel LOST_DROP
-	# down, then moved so that none rises and none drops further.
+	# down, then moved so that none rises and none drops further. A stiff body
+	# held at three corners could not lean at all, so corners that keep a wheel
+	# give too, by about half of LOST_DROP at most: less than TRAVEL.
 	var drop := 0.0
 	var across := 0.0
 	var along := 0.0

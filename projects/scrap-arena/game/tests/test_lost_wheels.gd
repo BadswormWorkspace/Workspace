@@ -55,16 +55,27 @@ func _check_the_body_leans_to_a_lost_wheel() -> void:
 ## Every set of wheels lost but all four.
 func _check_no_corner_drops_too_far() -> void:
 	var most := 0.0
+	var held_most := 0.0
+	var lost_least := INF
 	var least := INF
 	var flat := 0
 	for lost in range(1, 15):
 		var arena := await _arena()
 		var wheels := WheelMotion.wheels_of(arena.player)
+		# By corner, as _drops gives them.
+		var gone: Array[bool] = [false, false, false, false]
 		for i in 4:
 			if lost & (1 << i):
+				var hub := wheels[i].footprint_center()
+				gone[(2 if hub.z > 0.0 else 0) + (1 if hub.x > 0.0 else 0)] = true
 				arena.player.destroy_module(wheels[i])
 		await _physics_frames(60)
 		var drops := _drops(arena.player)
+		for i in 4:
+			if gone[i]:
+				lost_least = minf(lost_least, drops[i])
+			else:
+				held_most = maxf(held_most, drops[i])
 		most = maxf(most, _biggest(drops))
 		least = minf(least, drops.min())
 		if drops.max() < 0.1:
@@ -72,6 +83,8 @@ func _check_no_corner_drops_too_far() -> void:
 		arena.free()
 	_expect(most <= WheelMotion.LOST_DROP + 0.005 and least > -NEAR and flat == 0,
 		"whichever wheels it lost, no corner drops more than %.3f m, none rises (%.3f m), and it always shows (%d do not)" % [most, -least, flat])
+	_expect(held_most < WheelMotion.TRAVEL and lost_least > 0.1,
+		"a corner with its wheel drops %.3f m at most, less than the suspension's travel, and one without at least %.3f m" % [held_most, lost_least])
 
 
 func _check_without_wheels_it_lies_on_the_ground() -> void:
