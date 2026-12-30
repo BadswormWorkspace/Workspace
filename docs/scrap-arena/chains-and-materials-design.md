@@ -382,8 +382,12 @@ value.
   salvage, whatever cubes it has lost, as today (data, `robot_body.gd`,
   `_detach_modules`).
 - **Torn off by an explosion or a fire:** the module is salvage only if every
-  one of its cubes still stands (data, `RobotModule.State.INTACT`). Otherwise
-  it falls as metal, its cubes left counted as a destroyed module's are today.
+  one of its cubes still stands (first value; the game's own
+  `RobotModule.State.INTACT`). Otherwise it falls as metal, its cubes left
+  counted as a destroyed module's are today.
+- **Modules that come off together** fall as one `Debris`, as today, and the
+  rule applies to each of them. That `Debris` can then hold modules and metal
+  at once, and collecting it gives both.
 - **When the core goes,** every module still mounted comes off (data,
   `_destroy`), and the same rule applies by what destroyed the core. A tank
   shot in the core leaves all its modules. One blown up leaves the modules the
@@ -395,8 +399,8 @@ value.
 - **With the chain bounty:** only a module that falls as salvage adds its
   scrap value to the bounty. So a chain that spares modules pays more than
   one that shreds them.
-- The markers already tell the two apart: green for a module, yellow for scrap
-  (data, `salvage_marker.gd`).
+- The markers already tell the two apart: green for a `Debris` with at least
+  one module, yellow for one with only scrap (data, `salvage_marker.gd`).
 - **For the builder:** the damage kind is not enough to tell what tore a
   module off. A ram deals impacts as an explosion does, and a fire has no
   kind. The blast and the fire have to say so themselves.
