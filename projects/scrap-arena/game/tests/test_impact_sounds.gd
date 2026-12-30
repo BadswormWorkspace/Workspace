@@ -1,9 +1,13 @@
 extends SceneTree
 
-## Checks of the impact sounds (#100): a hit plays its surface's sound where it
-## hits, on the call that throws its burst; the limits on how many play at once
-## hold; a repeated hit changes take; and the sounds go through the Effects bus
-## to a master bus that ends in a limiter. How they sound is not checked here.
+## Checks of the sounds of hits, collapses and explosions (#100): a hit plays
+## its surface's sound where it hits, on the call that throws its burst; the
+## limits on how many play at once hold; a repeated hit changes take; a strike
+## sounds as heavy as it is, and a building that collapses rumbles; a blast
+## plays, ends and is used again; and the sounds go through the Effects bus to
+## a master bus that ends in a limiter. How they sound is not checked here.
+## The library's sounds are not in the repository (see ImpactSounds.LIBRARY):
+## without their files, those checks are that nothing plays and nothing fails.
 ## Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_impact_sounds.gd
 ## Prints one line per check and exits with code 0 only when all pass.
@@ -33,6 +37,9 @@ func _run() -> void:
 	await _check_each_surface(arena)
 	await _check_the_limits(arena)
 	await _check_the_takes(arena)
+	await _check_the_strikes(arena)
+	await _check_the_blast(arena)
+	await _check_a_collapse(arena)
 	arena.free()
 	print("impact sounds: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -58,7 +65,7 @@ func _check_each_surface(arena: Arena) -> void:
 		_on_face("a container's side (steel)", container, Vector3(0.5, 0.0, 0.0), Vector3.RIGHT, &"steel"),
 		_on_face("a brick wall", wall, Vector3(0.0, 0.0, 0.5), Vector3.BACK, &"concrete"),
 		_on_face("a concrete pillar", pillar, Vector3(0.0, 0.0, 0.5), Vector3.BACK, &"concrete"),
-		_on_face("a window wall's glass", window, Vector3(0.0, 0.1, 0.5), Vector3.BACK, &""),
+		_on_face("a window wall's glass", window, Vector3(0.0, 0.1, 0.5), Vector3.BACK, _here(sounds, &"glass")),
 		["the asphalt", arena.get_node("Floor"), Vector3(6.0, 0.0, 12.0), Vector3.UP, &"concrete"],
 		["the vehicle", arena.player, arena.player.get_center_global(), Vector3.UP, &"steel"],
 	]
@@ -75,7 +82,7 @@ func _check_each_surface(arena: Arena) -> void:
 			wrong.append("%s played %s" % [case[0], played])
 		elif not expected.is_empty() and not _newest(sounds, case[4]).player.global_position.is_equal_approx(case[2]):
 			wrong.append("%s played elsewhere" % case[0])
-	_expect(wrong.is_empty(), "steel and robots play the steel sound, brick, concrete and asphalt the concrete one, at the point hit, and glass none (wrong: %s)" % [
+	_expect(wrong.is_empty(), "steel and robots play the steel sound, brick, concrete and asphalt the concrete one, at the point hit, and glass its own if its files are here (wrong: %s)" % [
 		", ".join(wrong) if not wrong.is_empty() else "none"])
 
 	await _physics_frames(APART)
@@ -130,16 +137,110 @@ func _check_the_takes(arena: Arena) -> void:
 		if take == last:
 			repeats += 1
 		last = take
-	_expect(repeats == 0 and heard.size() == ImpactSounds.TAKES[&"concrete"].size(),
+	_expect(repeats == 0 and heard.size() == sounds.takes[&"concrete"].size(),
 		"40 hits play all %d takes and never one twice running (%d repeats)" % [heard.size(), repeats])
 	var seconds := last.get_length() / (1.0 - ImpactSounds.PITCH_SPREAD)
 	await _physics_frames(ceili(seconds * Engine.physics_ticks_per_second) + 3)
 	_expect(sounds.active_count() == 0, "%.1f s after the last hit none plays (%d)" % [seconds, sounds.active_count()])
 
 
+## A strike plays by its damage and its surface; a sound with no files here
+## plays nothing.
+func _check_the_strikes(arena: Arena) -> void:
+	var sounds := arena.effects.sounds
+	var near := arena.camera_rig.camera.global_position
+	var crash := ImpactEffects.CRASH_FROM_DAMAGE
+	var steel := ImpactEffects.STEEL_CRASH_FROM_DAMAGE
+	var debris := ImpactEffects.DEBRIS_FROM_DAMAGE
+	var wrong := PackedStringArray()
+	for case: Array in [
+		["a heavy wall", crash, &"concrete", &"collapse"],
+		["a heavy beam", crash, &"steel", &"steel_crash"],
+		["a middling beam", steel, &"steel", &"steel_crash"],
+		["a middling wall", steel, &"brick", &"debris"],
+		["a light beam", debris, &"steel", &"debris"],
+		["a crumb", debris * 0.5, &"brick", &""],
+	]:
+		await _physics_frames(30)
+		sounds.clear()
+		arena.effects.on_struck(near, case[1], case[2])
+		var expected: Array[StringName] = []
+		if _here(sounds, case[3]) != &"":
+			expected.append(case[3])
+		if _playing(sounds) != expected:
+			wrong.append("%s played %s" % [case[0], _playing(sounds)])
+	_expect(wrong.is_empty(), "a strike sounds by its damage and its surface (wrong: %s)" % [", ".join(wrong) if not wrong.is_empty() else "none"])
+	sounds.clear()
+	var kept: Variant = sounds.takes.get(&"collapse")
+	sounds.takes.erase(&"collapse")
+	await _physics_frames(30)
+	var without := sounds.play(&"collapse", near)
+	if kept != null:
+		sounds.takes[&"collapse"] = kept
+	_expect(not without, "a sound without files plays nothing and fails nothing")
+
+
+## A blast looks, sounds and shakes on one call, ends by itself, and ten of
+## them use MAX_BLASTS nodes.
+func _check_the_blast(arena: Arena) -> void:
+	var effects := arena.effects
+	var sounds := effects.sounds
+	var rig := arena.camera_rig
+	await _physics_frames(60)
+	var at := rig.camera.global_position - rig.camera.global_basis.z * 6.0
+	effects.blast(at)
+	var played := sounds.active_count_of(&"blast") + sounds.active_count_of(&"blast_metal")
+	var expected := int(_here(sounds, &"blast") != &"") + int(_here(sounds, &"blast_metal") != &"")
+	_expect(effects.active_blasts() == 1 and rig.shake > 0.0 and played == expected,
+		"a blast plays (%d), shakes the camera (%.2f) and sounds with its metal (%d of %d)" % [effects.active_blasts(), rig.shake, played, expected])
+	for i in 10:
+		await _physics_frames(2)
+		effects.blast(at)
+	var most := effects.active_blasts()
+	await _physics_frames(ceili(Blast.SECONDS * Engine.physics_ticks_per_second) + 3)
+	_expect(most == ImpactEffects.MAX_BLASTS and effects.active_blasts() == 0 and Blast.SECONDS <= ImpactEffects.MAX_CLOUD_SECONDS,
+		"ten more never have over %d playing (%d), and %.1f s after the last none does (%d)" % [ImpactEffects.MAX_BLASTS, most, Blast.SECONDS, effects.active_blasts()])
+	effects.blast(at)
+	effects.clear()
+	_expect(effects.active_blasts() == 0 and sounds.active_count() == 0, "clear ends a blast and its sounds")
+
+
+## The workshop brought down rumbles, groans and crashes, no sound ever with
+## more than its players.
+func _check_a_collapse(arena: Arena) -> void:
+	var sounds := arena.effects.sounds
+	arena.teleport_player(Vector3(-13.0, 0.05, -20.0), 0.0)
+	await _physics_frames(60)
+	var workshop := arena.layout.largest_building
+	Building.batch(func() -> void:
+		for piece in workshop.ground_pieces():
+			workshop.break_piece(piece))
+	var heard := {}
+	var over := PackedStringArray()
+	for i in 3 * Engine.physics_ticks_per_second:
+		await physics_frame
+		for sound: StringName in sounds.takes:
+			var count := sounds.active_count_of(sound)
+			if count > 0:
+				heard[sound] = maxi(count, heard.get(sound, 0))
+			if count > int((ImpactSounds.SETTINGS.get(sound, {}) as Dictionary).get("voices", ImpactSounds.VOICES)):
+				over.append(sound)
+	var missing := PackedStringArray()
+	for sound: StringName in [&"rumble", &"steel_bend", &"collapse", &"debris"]:
+		if _here(sounds, sound) != &"" and not heard.has(sound):
+			missing.append(sound)
+	_expect(missing.is_empty() and over.is_empty(), "the workshop's collapse is heard (missing: %s), each sound within its players (at most %s)" % [
+		", ".join(missing) if not missing.is_empty() else "none", heard])
+
+
+## A sound if its files are here, else none.
+static func _here(sounds: ImpactSounds, sound: StringName) -> StringName:
+	return sound if sounds.takes.has(sound) else &""
+
+
 static func _playing(sounds: ImpactSounds) -> Array[StringName]:
 	var playing: Array[StringName] = []
-	for sound: StringName in ImpactSounds.TAKES:
+	for sound: StringName in sounds.takes:
 		if sounds.active_count_of(sound) > 0:
 			playing.append(sound)
 	return playing

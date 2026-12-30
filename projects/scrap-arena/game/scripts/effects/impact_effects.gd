@@ -9,8 +9,9 @@ extends Node3D
 ## where a falling piece strikes heavily, dust, and a shake of the camera when
 ## it is near (see on_struck and CameraRig.add_shake); where the vehicle rams
 ## something, what a shot there would throw, bigger, and a shake (on_rammed).
-## A shot's hit and a ram also sound, on the same call, as the surface does
-## (see ImpactSounds).
+## All of it also sounds, on the same call (see ImpactSounds): a hit and a ram
+## as their surface does, a collapse by how much falls and how hard it lands
+## (on_pieces_fell, on_struck), and glass where a pane goes with its piece.
 ##
 ## What a shot hit is the surface of the mesh under it: the shot's path is cast
 ## against the mesh (_surface_at), so a shot through a window wall's opening
@@ -37,6 +38,11 @@ const SCENES := {
 	&"shards": preload("res://scenes/effects/shards.tscn"),
 	&"dust_cloud": preload("res://scenes/effects/dust_cloud.tscn"),
 }
+## An explosion (blast) is a scene of its own, not a kind of burst. At most
+## MAX_BLASTS play; past that the oldest starts over. They are made with the
+## effects too.
+const BLAST := preload("res://scenes/effects/blast.tscn")
+const MAX_BLASTS := 4
 const MAX_PER_KIND := 24
 ## Hits a physics frame looks at; any more in the same frame throw nothing.
 ## Twice MAX_PER_KIND, so hits on two kinds of surface can still fill both.
@@ -89,6 +95,18 @@ const SHAKE_FAR := 45.0
 ## than the vehicle's blow at its top speed, with the same falloff as a
 ## strike's. Its bursts are 1 plus that share as big as a shot's.
 const RAM_FULL_SHAKE_DAMAGE := 60.0
+## What a collapse sounds like. Pieces that start to fall together rumble from
+## RUMBLE_FROM_MASS of them, at full level at RUMBLE_FULL_MASS, which half the
+## workshop passes; from BEND_FROM_MASS of steel, it is heard giving way.
+const RUMBLE_FROM_MASS := 300.0
+const RUMBLE_FULL_MASS := 900.0
+const BEND_FROM_MASS := 25.0
+## A strike sounds as debris from DEBRIS_FROM_DAMAGE, and from CRASH_FROM_DAMAGE
+## (steel from STEEL_CRASH_FROM_DAMAGE) as a heavy crash, at full level at
+## FULL_SHAKE_DAMAGE.
+const DEBRIS_FROM_DAMAGE := 8.0
+const CRASH_FROM_DAMAGE := 100.0
+const STEEL_CRASH_FROM_DAMAGE := 40.0
 ## A shot's path is cast against the mesh from this far before the hit to
 ## this far after it, in metres: the box a piece collides as may lie inside
 ## its model, or outside it.
@@ -105,6 +123,7 @@ var sounds: ImpactSounds
 
 ## The bursts of each kind, as Slots, by kind.
 var _slots := {}
+var _blasts: Array[Blast] = []
 ## Each kind's scene's own process material, the sizes and speeds a burst of
 ## scale 1 has, and the bounds it is drawn in, by kind.
 var _base := {}
@@ -137,6 +156,11 @@ func _ready() -> void:
 		_slots[kind] = slots
 		for i in MAX_PER_KIND:
 			_make_slot(kind)
+	for i in MAX_BLASTS:
+		var made: Blast = BLAST.instantiate()
+		made.name = "Blast%d" % i
+		add_child(made)
+		_blasts.append(made)
 	var ground := GPUParticlesCollisionBox3D.new()
 	ground.name = "Ground"
 	ground.size = Vector3(GROUND_SIZE, 2.0, GROUND_SIZE)
@@ -156,14 +180,21 @@ func _physics_process(delta: float) -> void:
 				slot.node.visible = false
 
 
-## Ends every burst and every sound at once.
+## Ends every burst, every blast and every sound at once.
 func clear() -> void:
 	sounds.clear()
+	for made in _blasts:
+		made.stop()
 	for kind: StringName in _slots:
 		for slot: Slot in _slots[kind]:
 			slot.node.emitting = false
 			slot.node.visible = false
 			slot.ends = -INF
+
+
+## The explosions playing.
+func active_blasts() -> int:
+	return _blasts.filter(func(made: Blast) -> bool: return made.is_playing()).size()
 
 
 ## The bursts alive, of every kind.
@@ -223,32 +254,73 @@ func on_piece_broken(piece: BuildingPiece) -> void:
 		for pane in _glass_of(piece.view):
 			_burst(&"shards", piece.view.global_transform * pane.get_center(), piece.view.global_basis.z,
 				clampf(pane.get_longest_axis_size() / 2.0, 0.5, 1.5), GLASS)
+			sounds.play(&"glass_burst", piece.view.global_transform * pane.get_center())
+	sounds.play(&"debris", box.get_center())
 	if piece.building:
 		_watch(piece.building.get_falling())
 
 
-## Pieces lost their support: a dust cloud at the foot of each, and they report
-## their strikes. For Building.pieces_fell.
+## Pieces lost their support: a dust cloud at the foot of each, a rumble at
+## the middle of them if they are many or heavy enough, the groan of the steel
+## among them, and they report their strikes. For Building.pieces_fell.
 func on_pieces_fell(pieces: Array[FallingPiece]) -> void:
+	var mass := 0.0
+	var middle := Vector3.ZERO
+	var steel := 0.0
+	var steel_middle := Vector3.ZERO
 	for body in pieces:
 		if not is_instance_valid(body) or body.view == null:
 			continue
 		var box := body.view.global_transform * body.view.get_aabb()
 		var foot := Vector3(box.get_center().x, box.position.y, box.get_center().z)
 		_burst(&"dust_cloud", foot, Vector3.UP, _cloud_scale(box.size) * FALL_CLOUD_SHARE, DUST)
+		mass += body.mass
+		middle += box.get_center() * body.mass
+		if _piece_surface(body) == &"steel":
+			steel += body.mass
+			steel_middle += box.get_center() * body.mass
+	if mass >= RUMBLE_FROM_MASS:
+		sounds.play(&"rumble", middle / mass, clampf(mass / RUMBLE_FULL_MASS, 0.4, 1.0))
+	if steel >= BEND_FROM_MASS:
+		sounds.play(&"steel_bend", steel_middle / steel)
 	_watch(pieces)
 
 
-## A falling piece struck something at a point with that much damage (see
-## FallingPiece.struck). From SHAKE_FROM_DAMAGE it throws dust there and
-## shakes the camera, more for a heavier strike and less further from the
-## camera, not at all from SHAKE_FAR.
-func on_struck(at: Vector3, damage: float) -> void:
+## A falling piece of a surface struck something at a point with that much
+## damage (see FallingPiece.struck). It sounds as heavy as it is, and from
+## SHAKE_FROM_DAMAGE it throws dust there and shakes the camera, more for a
+## heavier strike and less further from the camera, not at all from SHAKE_FAR.
+func on_struck(at: Vector3, damage: float, surface := &"") -> void:
+	var steel := surface == &"steel"
+	if damage >= (STEEL_CRASH_FROM_DAMAGE if steel else CRASH_FROM_DAMAGE):
+		sounds.play(&"steel_crash" if steel else &"collapse", at, clampf(damage / FULL_SHAKE_DAMAGE, 0.35, 1.0))
+	elif damage >= DEBRIS_FROM_DAMAGE:
+		sounds.play(&"debris", at, clampf(damage / CRASH_FROM_DAMAGE, 0.25, 1.0))
 	if damage < SHAKE_FROM_DAMAGE:
 		return
 	var heavy := clampf(damage / FULL_SHAKE_DAMAGE, 0.0, 1.0)
 	_burst(&"dust", at, Vector3.UP, 1.0 + heavy, DUST)
 	_shake_at(at, heavy)
+
+
+## Something exploded at a point: a flash, fire, smoke and a ring of dust, the
+## sound of it, with the tearing of its steel if it was a barrel or a tank, and
+## a shake of the camera, full near it and none from SHAKE_FAR. It does no
+## damage. Nothing in the game explodes yet: this is for the reactor of
+## docs/scrap-arena/chains-plan.md, and for scenes/blast_bench.tscn.
+func blast(at: Vector3, of_steel := true) -> void:
+	var next := _blasts[0]
+	for made in _blasts:
+		if not made.is_playing():
+			next = made
+			break
+		if made.age() > next.age():
+			next = made
+	next.start(at)
+	sounds.play(&"blast", at)
+	if of_steel:
+		sounds.play(&"blast_metal", at)
+	_shake_at(at, 1.0)
 
 
 ## The vehicle rammed a collider at a point of a face whose normal is normal,
@@ -507,8 +579,8 @@ static func _lookup_of(mesh: Mesh) -> Array:
 	return mesh.get_meta(&"surface_lookup")
 
 
-## Lets each body report its strikes, once.
+## Lets each body report its strikes, with its surface, once.
 func _watch(bodies: Array[FallingPiece]) -> void:
 	for body in bodies:
 		if is_instance_valid(body) and not body.struck.is_connected(on_struck):
-			body.struck.connect(on_struck)
+			body.struck.connect(on_struck.bind(_piece_surface(body)))

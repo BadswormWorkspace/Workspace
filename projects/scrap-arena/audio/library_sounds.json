@@ -1,0 +1,79 @@
+{
+  "rumble": [
+    {"code": "C7", "start": 0.5, "seconds": 9.0, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/HouseExplosion HI023801.wav"},
+    {"code": "C8", "start": 3.0, "seconds": 8.0, "archive": "Audiohero - Game Audio Collection/naturaldisasters_audihero.zip", "path": "Natural Disasters Vol 1/Avalanche CTV03_30_01.wav"},
+    {"code": "C9", "start": 8.5, "seconds": 8.0, "archive": "Audiohero - Game Audio Collection/naturaldisasters_audihero.zip", "path": "Natural Disasters Vol 1/Avalanche_Hillside-Avalanche-Heavy-Rock-and-Mudslide_DST1-0019.wav"}
+  ],
+  "collapse": [
+    {"code": "C1", "start": 0.0, "seconds": 3.9, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Long Impact, Demolish, Crash, Destroy 20.wav"},
+    {"code": "C2", "start": 0.0, "seconds": 5.7, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Long Impact, Demolish, Crash, Destroy 24.wav"},
+    {"code": "C3", "start": 0.0, "seconds": 4.2, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Long Impact, Demolish, Crash, Destroy 23.wav"},
+    {"code": "C4", "start": 0.02, "seconds": 3.9, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Destruction By Explosion-07.wav"},
+    {"code": "C5", "start": 0.07, "seconds": 3.3, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Destruction By Explosion-29.wav"},
+    {"code": "C6", "start": 0.51, "seconds": 5.5, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/ExplosionDebris HI024301.wav"}
+  ],
+  "steel_crash": [
+    {"code": "A5", "start": 0.51, "seconds": 3.3, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/Crash-MetalCrashes-CU-TwoCr_B01-04219.wav"},
+    {"code": "A6", "start": 7.4, "seconds": 3.6, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/Crash-MetalCrashes-CU-TwoCr_B01-04219.wav"},
+    {"code": "A7", "start": 0.67, "seconds": 3.6, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/DebrisWoodMetalWoo PE283301.wav"},
+    {"code": "A8", "start": 0.1, "seconds": 3.6, "archive": "Game Audio Collection/sportssoundeffectsbundle_row.zip", "path": "Fusehive - SPORTS BUNDLE [SD WAV]/BICYCLE and CAR RACING, SKATEBOARDING, MOTORCYCLES and TRUCKS [SD WAV]/MONSTER TRUCK - Lorry Crash, Metal, Hit, Impact, Accident.wav"},
+    {"code": "C10", "start": 1.44, "seconds": 6.0, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/Crash-Metal-and-WoodCrashWithDe_B01-04215.wav"}
+  ],
+  "steel_bend": [
+    {"code": "A1", "start": 0.0, "seconds": 8.3, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/MetallicMetalBending SFT043406.wav"},
+    {"code": "A2", "start": 0.03, "seconds": 3.6, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/MetallicMetalBending SFT043403.wav"},
+    {"code": "A3", "start": 0.13, "seconds": 2.3, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/MetallicMetalBending SFT043401.wav"},
+    {"code": "A4", "start": 0.03, "seconds": 2.5, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/MetalStrainsBendWr FS016104.wav"}
+  ],
+  "debris": [
+    {"code": "P1", "start": 0.0, "seconds": 1.1, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Short Impact, Demolish, Crash, Destroy 13.wav"},
+    {"code": "P2", "start": 0.0, "seconds": 1.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Short Impact, Demolish, Crash, Destroy 4.wav"},
+    {"code": "P3", "start": 0.0, "seconds": 1.4, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Short Impact, Demolish, Crash, Destroy 30.wav"},
+    {"code": "P4", "start": 0.0, "seconds": 1.3, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Short Impact, Demolish, Crash, Destroy 28.wav"},
+    {"code": "P5", "start": 0.0, "seconds": 1.7, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, Short Impact, Demolish, Crash, Destroy 45.wav"},
+    {"code": "P6", "start": 0.0, "seconds": 2.1, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, 2 Seconds Impact, Demolish, Crash, Destroy 10.wav"},
+    {"code": "P7", "start": 0.0, "seconds": 2.1, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Heavy Drops, 2 Seconds Impact, Demolish, Crash, Destroy 9.wav"},
+    {"code": "P8", "start": 0.0, "seconds": 1.5, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/IMPACT/Ground Impact/SFX_IMPACT_Metal_Weapon_Pound_Ground_w_Debris_003.wav"}
+  ],
+  "glass": [
+    {"code": "V1", "start": 0.01, "seconds": 0.9, "archive": "Game Audio Collection/industrialsoundeffectsbundle_row.zip", "path": "13411 - Industrial Sound Effects Bundle/Glass/Heavy Glass Shatter 6.wav"},
+    {"code": "V2", "start": 0.04, "seconds": 1.0, "archive": "Game Audio Collection/industrialsoundeffectsbundle_row.zip", "path": "13411 - Industrial Sound Effects Bundle/Glass/Heavy Glass Shatter 2.wav"},
+    {"code": "V3", "start": 0.0, "seconds": 1.1, "archive": "Game Audio Collection/industrialsoundeffectsbundle_row.zip", "path": "13411 - Industrial Sound Effects Bundle/Glass/Heavy Glass Shatter 8.wav"},
+    {"code": "V4", "start": 0.0, "seconds": 1.0, "archive": "Game Audio Collection/industrialsoundeffectsbundle_row.zip", "path": "13411 - Industrial Sound Effects Bundle/Glass/Glass Crash 5.wav"},
+    {"code": "V5", "start": 0.0, "seconds": 1.0, "archive": "Game Audio Collection/industrialsoundeffectsbundle_row.zip", "path": "13411 - Industrial Sound Effects Bundle/Glass/Glass Crash 4.wav"},
+    {"code": "V7", "start": 0.0, "seconds": 0.7, "archive": "Game Audio Collection/bulletsoundfxcollection_row.zip", "path": "Bullet Sound FX - Basic Collection/Glass 1 (breakable)/High Impact Media - Bullet SFX_NoLeadIn_Glass 1_01.wav"}
+  ],
+  "glass_burst": [
+    {"code": "V6", "start": 0.0, "seconds": 1.8, "archive": "Audiohero - Game Audio Collection/crashsmashbreak_audiohero.zip", "path": "Crash Smash Break/Plexiglas-Smash_Plexiglas-or-Tempered-Door-Shatter-Smash-Impact_DST2-1199.wav"},
+    {"code": "V8", "start": 0.08, "seconds": 3.8, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/ExplosionHvyGlass SDT024501.wav"}
+  ],
+  "blast": [
+    {"code": "B1", "start": 0.01, "seconds": 3.0, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/1PoundPipeBomb3Ga EXP013202.wav"},
+    {"code": "B2", "start": 0.02, "seconds": 4.0, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/6x8OzBlackPowderB EXP013503.wav"},
+    {"code": "B3", "start": 0.02, "seconds": 3.0, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/35Feet100GrainPri EXP011302.wav"},
+    {"code": "B4", "start": 0.0, "seconds": 3.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Power Explosion-09.wav"},
+    {"code": "B5", "start": 0.0, "seconds": 3.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Power Explosion-34.wav"},
+    {"code": "B6", "start": 0.0, "seconds": 4.5, "archive": "Game Audio Collection/stealthassassinsounds_row.zip", "path": "Stealth_Assassin_Sounds_V1/Wave/44_1kHz-16bit/09_Explosion_Blast_Bomb/Explosion_Blast_Bomb_18.wav"},
+    {"code": "B7", "start": 0.0, "seconds": 4.5, "archive": "Game Audio Collection/stealthassassinsounds_row.zip", "path": "Stealth_Assassin_Sounds_V1/Wave/44_1kHz-16bit/09_Explosion_Blast_Bomb/Explosion_Blast_Bomb_12.wav"},
+    {"code": "B8", "start": 0.0, "seconds": 4.9, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Big Explosion, Bomb, Blast, Cannon, Demolish 06.wav"},
+    {"code": "B9", "start": 0.06, "seconds": 6.7, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Big Explosion, Bomb, Blast, Cannon, Demolish 26.wav"},
+    {"code": "B10", "start": 0.84, "seconds": 4.0, "archive": "Audiohero - Game Audio Collection/miningcoloniesonplanets_audiohero.zip", "path": "Mining Colonies on Planets/ExploMiningCharge CM046203.wav"}
+  ],
+  "blast_metal": [
+    {"code": "L1", "start": 0.01, "seconds": 2.5, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_w_Long_Debris_Low_Natural_Resonance_02_003.wav"},
+    {"code": "L2", "start": 0.0, "seconds": 1.5, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_w_Debris_Natural_Resonance_02_003.wav"},
+    {"code": "L3", "start": 0.0, "seconds": 1.1, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_w_Debris_Low_Resonance_Arcade_002.wav"},
+    {"code": "L4", "start": 0.0, "seconds": 1.2, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_Late_Resonance_Arcade_001.wav"},
+    {"code": "L5", "start": 0.0, "seconds": 1.0, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Hit_02_Natural_001.wav"}
+  ],
+  "cannon": [
+    {"code": "K1", "start": 0.04, "seconds": 2.7, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 8.wav"},
+    {"code": "K2", "start": 0.02, "seconds": 3.5, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 11.wav"},
+    {"code": "K3", "start": 0.02, "seconds": 2.8, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 7.wav"},
+    {"code": "K4", "start": 0.03, "seconds": 3.0, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 5.wav"},
+    {"code": "K5", "start": 0.01, "seconds": 1.2, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Sci-Fi Heavy Ballistic Cannon Shot 1.wav"},
+    {"code": "K6", "start": 0.01, "seconds": 0.9, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Sci-Fi Heavy Ballistic Cannon Shot 3.wav"},
+    {"code": "K7", "start": 0.01, "seconds": 2.5, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/1x2OzBlackPowderB EXP013604.wav"},
+    {"code": "K8", "start": 0.02, "seconds": 5.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Big Explosion, Bomb, Blast, Cannon, Demolish 10.wav"}
+  ]
+}
