@@ -3,3 +3,6 @@
 
 # Export build templates
 /android/
+
+# Sounds cut from the owner's commercial libraries (audio/cut_library.py)
+data/audio/library/
