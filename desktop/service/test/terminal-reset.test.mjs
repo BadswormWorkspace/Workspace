@@ -56,6 +56,25 @@ test('a restarted chat starts on a clean terminal: the killed CLI\'s alternate s
   } finally { await sessions.close(); }
 });
 
+test('a new process starts below the restored history, not over it', async () => {
+  const lines = count => Array.from({ length: count }, (_, index) => `history line ${index + 1}`);
+  const saved = { short: lines(4), long: lines(60), empty: [] };
+  const { repo, sessions } = await fixture(Object.fromEntries(Object.entries(saved).map(([id, history]) => [id, history.length ? [...history, 'old prompt> '].join('\r\n') : ''])));
+  try {
+    for (const [id, history] of Object.entries(saved)) {
+      const session = sessions.make({ ...stamp, id, name: id, agent: 'shell', cwd: repo, open: false, status: 'stopped' });
+      sessions.items.set(id, session);
+      await sessions.hydrate(session);
+      sessions.resetTerminal(session);
+      // ConPTY assumes an empty screen and addresses its rows from the top.
+      await new Promise(resolve => session.terminal.write('new prompt> \x1b[2;1Hnew output', resolve));
+      const { screen } = await sessions.read(id, 150);
+      assert.deepEqual(screen.split('\n').map(line => line.trimEnd()).filter(Boolean), [...history, ...(history.length ? ['old prompt>'] : []), 'new prompt>', 'new output'], id);
+      if (!history.length) assert.equal(session.terminal.buffer.active.baseY, 0, 'an empty terminal gains no blank lines');
+    }
+  } finally { await sessions.close(); }
+});
+
 test('closing a Claude chat asks it to exit before the hard stop; a shell is stopped at once', async () => {
   const { repo, sessions } = await fixture();
   try {
