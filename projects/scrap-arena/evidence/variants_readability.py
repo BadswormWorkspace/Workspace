@@ -187,12 +187,12 @@ def main():
                 small = [resize(m, factor) for m in aligned]
                 payload = [int(resize(m & ~base, factor).sum()) for m in aligned]
                 whole = [int(m.sum()) for m in small]
-                closest = min((int((small[i] ^ small[j]).sum()), names[i], names[j])
-                              for i in range(count) for j in range(i + 1, count))
+                pairs = [(int((small[i] ^ small[j]).sum()), i + 1, j + 1)
+                         for i in range(count) for j in range(i + 1, count)]
                 print(f"{machine} {view} {distance:>2} m  silhouette px "
                       f"{min(whole)}-{max(whole)}  payload px "
                       + " ".join(f"A{i + 1}={p}" for i, p in enumerate(payload))
-                      + f"  closest pair {closest[1]}/{closest[2]} differs {closest[0]} px")
+                      + "\n    pairs differ px " + " ".join(f"A{i}-A{j}={p}" for p, i, j in pairs))
     for view in ("side", "front"):
         for distance in DISTANCES:
             factor = FOCAL / distance / VEHICLE_PPM

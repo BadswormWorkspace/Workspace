@@ -12,6 +12,11 @@ no GPU. It says nothing about handling.
 - **Silhouettes** come from the orthographic L2 `side` and `front` renders:
   black where the pixel differs from the sky. The side view's 1 m bar gives the
   scale; the front view takes the scale that gives it the same height.
+- **The bar** is read as twice its dark half, from its left end: `build_variants.py`
+  draws it as two halves of 0.5 m, and a foot can touch or cover part of it (on
+  M04, reading the whole run of pixels counted the foot too).
+- **Pairs:** the script prints, for every two variants of a machine, the pixels
+  where their silhouettes differ.
 - **Today's vehicle** has no render of that kind. Its silhouette is drawn from
   the game's glbs, placed as `art/vehicle/vehicle_layout.json` places them.
 - **Size in the game:** the camera's vertical field of view is 70 degrees
@@ -73,14 +78,16 @@ Payload in pixels at 54 m (side / front), from the script.
 | M04-A5 | 143 | 92 | **reads**, both views |
 | M04-A6 | 85 | 270 | **reads**, both views (the gantry) |
 
-- **R03:** only A5 is its own shape at 54 m. A1, A2 and A4 differ from one
-  another by a few pixels (the closest pair, A1 and A4, by 16 px from the side).
-  At 25 m their tips differ, but I would not name them in a fight.
-- **T05:** only A1 changes the silhouette. A2, A3 and A4 differ by 11 px or
-  less from the front at 54 m.
+- **R03:** only A5 is its own shape at 54 m. A1, A2 and A4 differ, by pairs, in
+  these pixels at 54 m (side / front): A1-A4 16 / 19, A1-A2 65 / 34, A2-A4
+  79 / 46. By eye I do not tell them apart there, although A2 is further from
+  the other two than they are from each other. At 25 m their tips differ, but I
+  would not name them in a fight.
+- **T05:** only A1 changes the silhouette. From the front at 54 m the others
+  differ, by pairs, in: A3-A4 11 px, A2-A3 14 px, A2-A4 19 px.
 - **M04:** the best of the three, because arms and shoulder pods leave the
   body's outline. Which variant reads depends on the side you look from: A1 and
-  A3 are the same silhouette from the side.
+  A3 differ by 1 px from the side at 54 m.
 - The modules are small on these bases, as `variants-batch-a.md` already says.
   On T05 above all, the payload covers a small part of the machine.
 
