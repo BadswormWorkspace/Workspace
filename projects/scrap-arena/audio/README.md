@@ -51,6 +51,13 @@ repository is public, so `game/data/audio/library/` is ignored until a licence
 is found that allows the files here. A clone without them plays the synthesised
 hits only. `library_sounds.json` says which file each one is cut from.
 
+The files' own metadata names these makers: The Hollywood Edge (`explosionzone`,
+`crashsmashbreak`, `miningcoloniesonplanets`), Audiohero (`naturaldisasters`,
+`crashsmashbreak`), SwishSwoosh, Ercument Subasi (`fistandfury`), and Stormwave
+Audio (`industrialsoundeffectsbundle`, `scifigamesoundeffectsbundle`).
+`battleinventorysfx`, `stealthassassinsounds`, `sportssoundeffectsbundle` and
+`bulletsoundfxcollection` name none.
+
 | Files | Source | Third-party material | Licence |
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
@@ -80,6 +87,7 @@ After the last one, open the project in Godot once to import the files.
 | 2026-12-30 | impact on steel, second round | D plate, E armour, F tear | E armour |
 | 2026-12-30 | level of the hits in the game | `ImpactSounds.HIT_DB` as it is | approved |
 | 2026-12-30 | collapse, falling pieces, steel giving way, barrel, glass, heavy cannon | the short list in `library_sounds.json` | all of it |
+| 2026-12-30 | the same, heard in the game (`capture_collapse_and_blast.gd`) | levels as they are | good as a whole |
 
 **No bells.** The steel of the first round was made of ringing modes. The second
 round (`STEEL_ROUND_2`) keeps C's blow and roll with metal that does not ring.
