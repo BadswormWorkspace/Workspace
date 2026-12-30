@@ -30,8 +30,8 @@ hit must have mass.
 
 A face laid open by a cut sounds as the piece it belongs to.
 
-A heavy shell and a light shot sound the same for now: `ProjectileSystem.hit`
-does not carry the damage until #102.
+A heavy shell and a light shot sound the same for now: nothing reads
+`ProjectileSystem.hit_damage`, the damage of a hit, yet.
 
 ## Playback
 
