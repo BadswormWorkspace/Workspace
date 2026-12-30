@@ -243,6 +243,32 @@ same as before the pass; the evidence is in
   wing that covers the wheel's flank needs a wider keep-clear, which is not
   part of this pass.
 
+## M04, the detail pass
+
+Issue #56, the second of the revisions to the owner's detail target
+(`detail-target.md`). The ports, the pivots, the keep-clear volumes and the cubes
+are the same as before the pass; the evidence is in
+`projects/scrap-arena/evidence/m04-detail.md`, and
+`projects/scrap-arena/evidence/m04_layout_diff.py` compares a layout with one
+at an earlier commit, pivots included.
+
+- **Parts that are not solid.** The added detail (cages, spikes, pauldron
+  tanks, roll cage, stacks, antennas, the legs' rams, springs and toe spikes) is
+  not solid. Each group has an authored occupancy shape, so the occupancy covers
+  it.
+- **Nothing sits in front of an anchored face.** A face anchor's rays start
+  0.3 m outside its face and must first meet a solid part of the same type, so a
+  part that is not solid in their way takes the anchor away. M04's flank detail
+  is therefore a solid plate whose ribs and bolts keep clear of the five points
+  each anchor's rays touch.
+- **The flank plates.** They stand 0.055 m outside the tub's side faces. The 14
+  anchors on those faces (six faces and the edges and corners that span them)
+  keep their positions but their `offset` went from 0 to 0.055.
+- **The legs stay inside the swept volume.** The keep-clear boxes of
+  `m04_torso` are computed from the leg shapes over the joint ranges, so leg
+  detail beyond that volume would enlarge them; the pass keeps inside, and the
+  pivots drive the future LegMotion unchanged.
+
 ## T05, the tank's hull
 
 The hull of the tank of the three-machine study (`machine-variants.md`, "T05,
