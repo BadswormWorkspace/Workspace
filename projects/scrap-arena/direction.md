@@ -18,10 +18,37 @@ avviarla." The owner answered: "procediamo".
 
 What is approved: **revisit D9**, through the design, by nora-game-designer.
 The draft in the board post is a starting point, not the approved wording.
-The rule's new text is nora's to write. Before it is approved, measure the
-frame time of a collapse, and the number of loose bodies in play (the gate of
-cube-structures-plan-1c). The bounce is a separate question and is not part of
-D9.
+The rule's new text is nora's to write.
+
+The partner's suggestions, not conditions set by the owner:
+
+- measure the frame time of a collapse before the new rule is approved, against
+  the p95 under 16.7 ms of cube-structures-plan-1c's gate, and count the loose
+  bodies in play, which that gate does not measure;
+- treat the bounce as a separate question from D9.
+
+## 2026-12-30: three goals for the staff with no open work
+
+Approved by the owner in the partner's chat, 2026-12-30. The partner asked:
+"Dimmi quali avviare, e preparo le issue con Otto per quelli approvati." The
+owner answered: "si alla tua proposta". The proposal is board post
+`20261230-vera-partner-1`, with three goals and the recommended order:
+
+- **A. Rewards and rubble numbers** (nora-game-designer). Write the numbers the
+  owner has left open: rubble cubes per piece, the banking window of the chain
+  bounty, the bounty numbers, and the reach of collecting. Design only, in
+  `docs/scrap-arena/chains-and-materials-design.md`. First: the other goals
+  wait for these numbers.
+- **B. Machine handling check** (pip-playtester, with mira-artist). Play the
+  R03, T05 and M04 variants from the renders in the proving scene, and report
+  handling and what reads at a distance. The owner still chooses from the
+  renders. After A.
+- **C. Rubble look** (mira-artist). A render sheet of rubble cubes by material
+  (steel, concrete, wood, rubber), with cut faces, in the wasteland cel bands.
+  In parallel with B.
+
+The code order does not change. The partner does not create or assign issues;
+the producer turns each goal into issues.
 
 ## 2026-12-29: three machines with modules, to choose the road
 

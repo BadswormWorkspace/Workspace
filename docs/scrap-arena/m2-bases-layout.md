@@ -215,11 +215,59 @@ What the reviews found that the layouts do not say.
   assume the foot's sweep is reserved.
 - **What the owner accepted on R03.** A small window shows through above each
   rear tyre (the core's back half has no side plates there, because the rear
-  wheel owns those cubes); the rear guards stay large, because the 0.70 m tyre
-  sets their size; there are no hub spikes.
+  wheel owns those cubes); there are no hub spikes. The rear guards were large
+  because the 0.70 m tyre sets their size; the detail pass made them smaller at
+  the owner's request (below).
 - **Nothing has been judged in the game.** The game does not read the bases yet.
   The owner approved the look of all three from Blender renders; how the game
   consumes the layouts, and the run times of the checks, are the stage plans'.
+
+## R03, the detail pass
+
+Issue #55, the first of the revisions to the owner's detail target
+(`detail-target.md`). The ports, the hangers and the keep-clear volumes are the
+same as before the pass; the evidence is in
+`projects/scrap-arena/evidence/r03-detail.md`.
+
+- **Parts that are not solid.** The added detail (stacks, cables, spikes,
+  cages, hoops, shingled plates, cans, exhaust stacks, antenna) is not solid, so
+  skin never rests on it and the skin anchors do not follow it. Each is named
+  with the prefix of an occupancy group, so the occupancy grows to cover it.
+- **Smaller wings and guards.** At the owner's request the front wings are
+  shorter, narrower and crowned, and the rear guards shorter and narrower. The
+  hangers seat where they did. The four roof anchors on the rear guards keep
+  their positions but their `offset` changed, because the surface under them is
+  lower.
+- **Side flaps.** A steered front tyre's keep-clear reaches past the wing's
+  rim, so the flaps that hang from the rim go no lower than that volume. A
+  wing that covers the wheel's flank needs a wider keep-clear, which is not
+  part of this pass.
+
+## M04, the detail pass
+
+Issue #56, the second of the revisions to the owner's detail target
+(`detail-target.md`). The ports, the pivots, the keep-clear volumes and the cubes
+are the same as before the pass; the evidence is in
+`projects/scrap-arena/evidence/m04-detail.md`, and
+`projects/scrap-arena/evidence/m04_layout_diff.py` compares a layout with one
+at an earlier commit, pivots included.
+
+- **Parts that are not solid.** The added detail (cages, spikes, pauldron
+  tanks, roll cage, stacks, antennas, the legs' rams, springs and toe spikes) is
+  not solid. Each group has an authored occupancy shape, so the occupancy covers
+  it.
+- **Nothing sits in front of an anchored face.** A face anchor's rays start
+  0.3 m outside its face and must first meet a solid part of the same type, so a
+  part that is not solid in their way takes the anchor away. M04's flank detail
+  is therefore a solid plate whose ribs and bolts keep clear of the five points
+  each anchor's rays touch.
+- **The flank plates.** They stand 0.055 m outside the tub's side faces. The 14
+  anchors on those faces (six faces and the edges and corners that span them)
+  keep their positions but their `offset` went from 0 to 0.055.
+- **The legs stay inside the swept volume.** The keep-clear boxes of
+  `m04_torso` are computed from the leg shapes over the joint ranges, so leg
+  detail beyond that volume would enlarge them; the pass keeps inside, and the
+  pivots drive the future LegMotion unchanged.
 
 ## T05, the tank's hull
 

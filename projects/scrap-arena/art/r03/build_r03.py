@@ -157,8 +157,19 @@ TAIL_WIDTH = 0.546
 # steel rim along its outer edge out to WING_RIM, where the hanger seats.
 WING_CENTRE = (-1.5, 0.6)
 WING_GAP = 0.025
-WING_ARC = (20.0, 150.0)
+WING_ARC = (42.0, 128.0)
 WING_X = (0.62, 1.1)
+# The drawn band is narrower than the keep-clear hull it is measured on: it spans
+# WING_BAND, and arms in its plane carry it to the stays.
+WING_BAND = (0.8, 1.1)
+# Two side flaps hang from the rim, over the tyre's flank, either side of the
+# hanger's seat: their arcs in degrees, how far out they stand and how far they drop.
+WING_FLAPS = ((46.0, 72.0), (98.0, 124.0))
+WING_FLAP_X = (1.126, 1.152)
+WING_FLAP_DROP = 0.1
+# The band's rise at its inboard edge (see wing_lift).
+WING_CROWN = 0.11
+WING_BAND_XS = (0.8, 0.86, 0.92, 0.98, 1.04, 1.1)
 WING_RIM = 1.13
 WING_T = 0.028
 # Where the hanger seats on each wing's rim, in degrees round WING_CENTRE: over
@@ -394,6 +405,29 @@ def wing_underside(angle):
     return radial_reach(list(wing_hull()), WING_CENTRE, angle) + WING_GAP
 
 
+@functools.lru_cache(maxsize=None)
+def flap_bottom(angle):
+    """How far from WING_CENTRE at angle degrees a side flap may hang: the
+    most the front keep-clear reaches across the flap's width (it swells past
+    the rim when the wheel steers), grown by WING_GAP, but no further down
+    than WING_FLAP_DROP under the wing's underside."""
+    volumes = [volume[1:] for volume in front_keep_clear()]
+    cz, cy = WING_CENTRE
+    a = math.radians(angle)
+    direction = Vector((0.0, math.sin(a), math.cos(a)))
+    reach = max(keep_clear_reach(volumes, (-(WING_FLAP_X[0] + (WING_FLAP_X[1] - WING_FLAP_X[0]) * k / 4), cy, cz),
+                                 direction) for k in range(5))
+    return max(reach + WING_GAP, wing_underside(angle) - WING_FLAP_DROP)
+
+
+def wing_lift(x):
+    """How far the wing's band stands above its underside at x: nothing at the
+    outer rim, rising towards the inboard edge, so that it sheds off the
+    wheel's top like a fender instead of lying flat across it."""
+    t = max(0.0, (WING_BAND[1] - x) / (WING_BAND[1] - WING_BAND[0]))
+    return WING_CROWN * t ** 1.6
+
+
 def wing_point(x, angle, rho):
     """The Godot point at x, rho from WING_CENTRE at angle degrees."""
     a = math.radians(angle)
@@ -528,6 +562,8 @@ def build_chassis(s):
     build_wings(s)
     build_exhausts(s)
     build_floor(s)
+    build_chassis_detail(s)
+    build_hood_shingles(s)
     proxy_chassis(s)
 
 
@@ -758,32 +794,47 @@ def build_wings(s):
     hood's nose under its front end, both outside the tyre's sweep."""
     angles = spaced(WING_ARC[0], WING_ARC[1], 36, extra=(WING_HANGER,))
     bands, rims, plates, heads = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
-    stays, feet, bolts = bmesh.new(), bmesh.new(), bmesh.new()
+    stays, feet, bolts, arms, flaps = (bmesh.new() for _ in range(5))
     rim_top = WING_T + 0.022
     for side in SIDES:
         band, rim = [], []
         for a in angles:
             r = wing_underside(a)
-            band.append([wing_point(side * x, a, rho) for x, rho in
-                         ((WING_X[0], r), (WING_X[1], r), (WING_X[1], r + WING_T), (WING_X[0], r + WING_T))])
+            band.append([wing_point(side * x, a, r + wing_lift(x) + t) for t in (0.0, WING_T)
+                         for x in (WING_BAND_XS if t == 0.0 else reversed(WING_BAND_XS))])
             rim.append([wing_point(side * x, a, rho) for x, rho in
                         ((WING_X[1] - 0.004, r - 0.004), (WING_RIM, r - 0.004), (WING_RIM, r + rim_top),
                          (WING_X[1] - 0.004, r + rim_top))])
         bm_sweep(bands, band)
         bm_sweep(rims, rim)
-        for a in (28, 42, 58, 112, 128, 143):
+        for a0, a1 in WING_FLAPS:
+            bm_sweep(flaps, [[wing_point(side * x, a, rho) for x, rho in
+                              ((WING_FLAP_X[0], wing_underside(a) + rim_top - 0.004),
+                               (WING_FLAP_X[1], wing_underside(a) + rim_top - 0.004),
+                               (WING_FLAP_X[1], flap_bottom(a)),
+                               (WING_FLAP_X[0], flap_bottom(a)))]
+                             for a in spaced(a0, a1, 7)])
+        for a in (48, 60, 110, 122):
             rivets(heads, [wing_point(side * WING_RIM, a, wing_underside(a) + (rim_top - 0.004) / 2)], (side, 0, 0),
                    r=0.014)
-        bm_sweep(plates, [[wing_point(side * x, a, wing_underside(a) + WING_T + d) for x, d in
-                           ((0.7, 0.003), (0.98, 0.003), (0.98, 0.015), (0.7, 0.015))] for a in spaced(98, 132, 8)])
-        for a in (101, 129):
+        bm_sweep(plates, [[wing_point(side * x, a, wing_underside(a) + WING_T + wing_lift(x) + d) for x, d in
+                           ((0.86, 0.003), (1.04, 0.003), (1.04, 0.015), (0.86, 0.015))] for a in spaced(98, 124, 7)])
+        for a in (101, 121):
             normal = (0.0, math.sin(math.radians(a)), math.cos(math.radians(a)))
-            rivets(heads, [wing_point(side * x, a, wing_underside(a) + WING_T + 0.015) for x in (0.73, 0.95)], normal,
+            rivets(heads, [wing_point(side * x, a, wing_underside(a) + WING_T + wing_lift(x) + 0.015) for x in (0.89, 1.01)], normal,
                    r=0.012, h=0.01)
         # The back stay: a bracket from the hood's waist flank in under the
         # wing's back end.
         _, y, z = wing_point(0.0, WING_ARC[0] + 2.0, wing_underside(WING_ARC[0] + 2.0))
         box(stays, (side * (WAIST - 0.003), y - 0.05, z - 0.025), (side * (WING_X[0] + 0.045), y + 0.012, z + 0.025))
+        # An arm in the band's plane at each stay carries the narrower band in
+        # to it.
+        for a in (WING_ARC[0] + 2.0, WING_ARC[1] - 3.0):
+            bm_sweep(arms, [[wing_point(side * x, b, rho) for x, rho in
+                             ((WING_X[0], wing_underside(b)), (WING_BAND[0] + 0.01, wing_underside(b) + wing_lift(WING_BAND[0])),
+                              (WING_BAND[0] + 0.01, wing_underside(b) + wing_lift(WING_BAND[0]) + WING_T),
+                              (WING_X[0], wing_underside(b) + WING_T))]
+                            for b in (a - 2.5, a + 2.5)])
         # The front stay: a strut from a bolted foot on the hood's nose flank
         # up under the wing's front end.
         a = WING_ARC[1] - 3.0
@@ -792,6 +843,8 @@ def build_wings(s):
         box(feet, (side * 0.312, 0.47, -2.17), (side * 0.336, 0.57, -2.09))
         bolt_heads(bolts, [(side * 0.338, y, z) for y in (0.49, 0.55) for z in (-2.155, -2.105)], "x", radius=0.012)
     s.part(CHASSIS, "wings", bands, "panel", bevel=0.006)
+    s.part(CHASSIS, "wing_flaps", flaps, "panel", bevel=0.003)
+    s.part(CHASSIS, "wing_arms", arms, "steel", bevel=0.003)
     s.part(CHASSIS, "wing_rims", rims, "steel", bevel=0.004)
     s.part(CHASSIS, "wing_plates", plates, "steel", bevel=0.003)
     s.part(CHASSIS, "wing_rivets", heads, "steel")
@@ -1055,6 +1108,8 @@ def build_helm_fittings(s):
     rivets(heads, [(x, TOP_PORT[1] - 0.002, TOP_PORT[2] + dz) for x in (-0.175, 0.175) for dz in (-0.165, 0.165)],
            (0, 1, 0), r=0.014)
     s.part(HELM, "helm_rivets", heads, "steel")
+    build_visor_cage(s)
+    build_helm_hoops(s)
 
 
 def proxy_helm(s):
@@ -1088,8 +1143,8 @@ def tub_section(z):
 # GUARD_REACH ahead of and behind the hub and spans x GUARD_X.
 GUARD_RADIUS = 0.905
 GUARD_T = 0.045
-GUARD_REACH = 0.72
-GUARD_X = (0.64, 1.27)
+GUARD_REACH = 0.56
+GUARD_X = (0.84, 1.27)
 
 
 def guard_inner(dz):
@@ -1103,6 +1158,7 @@ def build_engine(s):
     build_rear_suspension(s)
     build_guards(s)
     build_tail(s)
+    build_engine_detail(s)
     proxy_engine(s)
 
 
@@ -1183,7 +1239,7 @@ def build_guards(s):
     profile += [(hub_z + dz, guard_inner(dz)) for dz in reversed(dzs)]
     inner_dzs = [dz for dz in dzs if abs(dz) <= 0.48]
     inner_dzs = [-0.48] + [dz for dz in inner_dzs if abs(dz) < 0.48] + [0.48]
-    inboard = [(hub_z + dz, guard_inner(dz) + GUARD_T) for dz in inner_dzs]
+    inboard = [(hub_z + dz, guard_inner(dz) + 0.012) for dz in inner_dzs]
     inboard += [(hub_z + dz, max(CORE_TOP, guard_inner(dz))) for dz in reversed(inner_dzs)]
     web = [(hub_z - 0.48, CORE_TOP), (hub_z + 0.48, CORE_TOP)]
     web += [(hub_z + dz, guard_inner(dz) + 0.01) for dz in reversed(inner_dzs)]
@@ -1196,8 +1252,8 @@ def build_guards(s):
         xs = sorted((side * (CORE_SIDE + 0.004), side * 0.532))
         bm_prism(web, "x", xs[0], xs[1], bm=webs)
         # Rivets along the outer face, off the hanger's seat over the hub.
-        for k in range(11):
-            dz = -0.66 + 1.32 * k / 10
+        for k in range(9):
+            dz = -0.5 + 1.0 * k / 8
             if abs(dz - 0.05) < 0.08:
                 continue
             rivets(heads, [(side * (GUARD_X[1] + 0.004), guard_inner(dz) + 0.022, hub_z + dz)], (side, 0, 0), r=0.012)
@@ -1213,13 +1269,13 @@ def build_guards(s):
             out = Vector((0.0, (guard_inner(dz) - REAR["hub"][1]) / r, dz / r))
             base = Vector((0.0, guard_inner(dz) + GUARD_T, hub_z + dz))
             stations.append([tuple(base + Vector((side * x, 0.0, 0.0)) + out * d) for x, d in
-                             ((0.78, 0.003), (1.12, 0.003), (1.12, 0.015), (0.78, 0.015))])
+                             ((0.92, 0.003), (1.2, 0.003), (1.2, 0.015), (0.92, 0.015))])
         bm_sweep(plates, stations)
         for dz in (0.15, 0.39):
             r = math.hypot(guard_inner(dz) - REAR["hub"][1], dz)
             out = Vector((0.0, (guard_inner(dz) - REAR["hub"][1]) / r, dz / r))
             base = Vector((0.0, guard_inner(dz) + GUARD_T, hub_z + dz)) + out * 0.015
-            rivets(heads, [tuple(base + Vector((side * x, 0.0, 0.0))) for x in (0.81, 1.09)], tuple(out), r=0.012,
+            rivets(heads, [tuple(base + Vector((side * x, 0.0, 0.0))) for x in (0.95, 1.17)], tuple(out), r=0.012,
                    h=0.01)
         # Two bolted straps from the tub's deck, behind the helm's tail, onto
         # the web, stepping up over the rear wheel's cubes (y 1.5) at |x| 0.5.
@@ -1292,6 +1348,157 @@ def proxy_engine(s):
     for side in SIDES:
         x = sorted((side * 0.5, side * 1.0))
         s.proxy(ENGINE, bm_box((x[0], 1.5, 1.0), (x[1], 2.0, 2.0)))
+
+
+# --- The detail pass (docs/scrap-arena/detail-target.md) -------------------------------
+# Every added part is not solid: skin never rests on it, so the skin anchors
+# stay where they were, and each is named to fall in an occupancy group.
+
+def hood_surface_y(x, z):
+    """The hood's top surface height at |x| and z, over its shoulder and ridge."""
+    top = hood_section(z)[3:]
+    x = abs(x)
+    for (x0, y0), (x1, y1) in zip(top, top[1:]):
+        if min(x0, x1) - 1e-9 <= x <= max(x0, x1) + 1e-9 and x0 != x1:
+            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
+    return top[-1][1]
+
+
+def build_chassis_detail(s):
+    """Two bell-mouthed intake stacks ahead of the supercharger, with a cable
+    harness down each shoulder of the hood, spikes along each wing and a wire
+    cage round each driving lamp."""
+    stacks, cables, wing_spikes, cages = bmesh.new(), bmesh.new(), bmesh.new(), bmesh.new()
+    for side in SIDES:
+        x, z = side * 0.17, -1.27
+        base = Vector((x, hood_surface_y(x, z) - 0.02, z))
+        bm_tube(stacks, tuple(base), tuple(base + Vector((0.0, 0.17, 0.04))), 0.04, segments=12, radius_end=0.068)
+        bm_tube(stacks, tuple(base + Vector((0.0, 0.1, 0.024))), tuple(base + Vector((0.0, 0.115, 0.028))), 0.052,
+                segments=12)
+        # Two cables from the stack's foot, along the shoulder to the nose flank.
+        for fraction, dz in ((0.55, 0.0), (0.8, -0.05)):
+            points = []
+            for zz in (-1.3, -1.55, -1.85, -2.08):
+                px = side * hood_x(zz + dz) * fraction
+                points.append((px, hood_surface_y(px, zz + dz) + 0.008, zz + dz))
+            bm_pipe(cables, points, 0.02, segments=6, bend=0.1)
+        # Spikes along the wing's top, off the hanger's seat over the hub.
+        for a in (48, 60, 70, 101, 112, 122):
+            r = wing_underside(a) + WING_T
+            base = Vector(wing_point(side * 0.95, a, r + wing_lift(0.95) - 0.004))
+            tip = Vector(wing_point(side * 0.95, a, r + wing_lift(0.95) + 0.2))
+            spike(wing_spikes, base, tip, 0.028)
+        # The wire cage round the lamp: a ring ahead of it on a ring of bars.
+        lamp = Vector((side * 0.34, 0.98, -2.3))
+        ring = [lamp + Vector((0.075 * math.cos(t), 0.075 * math.sin(t), -0.085))
+                for t in (2 * math.pi * k / 8 for k in range(8))]
+        for k, q in enumerate(ring):
+            bm_tube(cages, tuple(q), tuple(ring[(k + 1) % 8]), 0.006, segments=5)
+            bm_tube(cages, tuple(lamp + Vector((0.062 * math.cos(2 * math.pi * k / 8),
+                                                0.062 * math.sin(2 * math.pi * k / 8), 0.03))), tuple(q), 0.006,
+                    segments=5)
+    s.part(CHASSIS, "intake_stacks", stacks, "steel", solid=False)
+    s.part(CHASSIS, "hood_cables", cables, "track", solid=False)
+    s.part(CHASSIS, "wing_spikes", wing_spikes, "steel", solid=False)
+    s.part(CHASSIS, "bull_bar_cages", cages, "steel", solid=False)
+
+
+def build_helm_hoops(s):
+    """Steel ribs arching over the helm's shell, three over the cab and three
+    over its tail, each a narrow band along the outline from the eave over the
+    ridge and down the other side."""
+    def hoop(bm, z, width=None, bottom=1.002, y_min=1.12, w=0.05):
+        mid = helm_outline(z, notch=z > 0.49, width=width, bottom=bottom)
+        keep = [i for i, (x, y) in enumerate(mid[:len(mid) // 2]) if y >= y_min]
+        stations = []
+        for zz in (z - w / 2, z + w / 2):
+            outline = helm_outline(zz, notch=zz > 0.49, width=width, bottom=bottom)
+            right = [outline[i] for i in keep]
+            line = [(-x, y) for x, y in right] + list(reversed(right))
+            inner, outer = offset_line(line, -0.003), offset_line(line, 0.026)
+            stations.append([(q.x, q.y, zz) for q in inner + list(reversed(outer))])
+        bm_sweep(bm, stations)
+    shell, tail = bmesh.new(), bmesh.new()
+    for z in (0.67, 0.8, 0.93):
+        hoop(shell, z)
+    for z in (1.1, 1.3, 1.5):
+        hoop(tail, z, width=TAIL_WIDTH, bottom=CORE_TOP, y_min=1.56)
+    s.part(HELM, "shell_hoops", shell, "steel", solid=False)
+    s.part(HELM, "tail_hoops", tail, "steel", solid=False)
+
+
+def build_hood_shingles(s):
+    """Armour plates shingled down the hood's crown, each tilted up at its back
+    edge over the one behind it, in two colours."""
+    def plate_on_hood(bm, z0, z1, half, lift0, lift1, thick=0.012):
+        stations = []
+        for z, lift in ((z0, lift0), (z1, lift1)):
+            xs = [-half + 2 * half * k / 5 for k in range(6)]
+            top = [(x, hood_surface_y(x, z) + lift + thick, z) for x in xs]
+            bottom = [(x, hood_surface_y(x, z) + lift - 0.004, z) for x in reversed(xs)]
+            stations.append(top + bottom)
+        bm_sweep(bm, stations)
+    dark, tan = bmesh.new(), bmesh.new()
+    for i, (z0, z1) in enumerate(((-1.99, -1.9), (-1.92, -1.83), (-1.85, -1.76), (-1.78, -1.69))):
+        plate_on_hood(dark if i % 2 == 0 else tan, z0, z1, 0.19 - 0.025 * i, 0.006 + 0.007 * i, 0.03 + 0.007 * i)
+    s.part(CHASSIS, "hood_shingles", dark, "steel", solid=False, bevel=0.003)
+    s.part(CHASSIS, "hood_shingles_tan", tan, "panel", solid=False, bevel=0.003)
+
+
+def build_visor_cage(s):
+    """Two bars and a cross bar standing off the helm's visor frame, over the
+    lancet slits."""
+    bars = bmesh.new()
+    for x in (-0.1, 0.1):
+        bm_tube(bars, tuple(on_rake(x, 1.33, 0.032)[0]), tuple(on_rake(x, 1.53, 0.032)[0]), 0.011, segments=6)
+    bm_tube(bars, tuple(on_rake(-0.22, 1.44, 0.032)[0]), tuple(on_rake(0.22, 1.44, 0.032)[0]), 0.011, segments=6)
+    s.part(HELM, "visor_cage", bars, "steel", solid=False)
+
+
+def jerry_can(bm, cx, cz, base_y):
+    """A square fuel can with a handle and a cap, on the deck."""
+    box(bm, (cx - 0.08, base_y - 0.005, cz - 0.05), (cx + 0.08, base_y + 0.3, cz + 0.05))
+    for dy in (0.1, 0.2):
+        box(bm, (cx - 0.083, base_y + dy, cz - 0.053), (cx + 0.083, base_y + dy + 0.02, cz + 0.053))
+
+
+def build_engine_detail(s):
+    """A spike on each guard's crown, two fuel cans on the deck behind the helm,
+    and an antenna with a torn pennant."""
+    spikes, cans, fittings, mast, flag = (bmesh.new() for _ in range(5))
+    hub_z = REAR["hub"][2]
+    for side in SIDES:
+        for dz in (-0.36, -0.2, 0.22, 0.38):
+            r = math.hypot(guard_inner(dz) - REAR["hub"][1], dz)
+            out = Vector((0.0, (guard_inner(dz) - REAR["hub"][1]) / r, dz / r))
+            base = Vector((side * (GUARD_X[1] - 0.04), guard_inner(dz) + GUARD_T, hub_z + dz)) - out * 0.004
+            spike(spikes, base, base + out * 0.15, 0.024)
+        cx = side * 0.27
+        jerry_can(cans, cx, 1.945, DECK_Y)
+        bm_tube(fittings, (cx - 0.05, DECK_Y + 0.3, 1.945), (cx + 0.05, DECK_Y + 0.3, 1.945), 0.012, segments=6)
+        bm_tube(fittings, (cx - 0.05, DECK_Y + 0.29, 1.945), (cx - 0.05, DECK_Y + 0.38, 1.945), 0.011, segments=6)
+        bm_tube(fittings, (cx + 0.05, DECK_Y + 0.29, 1.945), (cx + 0.05, DECK_Y + 0.38, 1.945), 0.011, segments=6)
+        bm_tube(fittings, (cx - 0.05, DECK_Y + 0.38, 1.945), (cx + 0.05, DECK_Y + 0.38, 1.945), 0.011, segments=6)
+        bm_cylinder((cx + 0.045, DECK_Y + 0.31, 1.945 - 0.03), "y", 0.026, 0.04, segments=10, bm=fittings)
+    stacks, bands = bmesh.new(), bmesh.new()
+    for side in SIDES:
+        sx, sz = side * 0.42, 1.84
+        bm_tube(stacks, (sx, DECK_Y - 0.01, sz), (sx, DECK_Y + 0.38, sz), 0.036, segments=10)
+        bm_tube(stacks, (sx, DECK_Y + 0.38, sz), (sx, DECK_Y + 0.46, sz), 0.036, segments=10, radius_end=0.062)
+        for dy in (0.1, 0.24):
+            bm_tube(bands, (sx, DECK_Y + dy, sz), (sx, DECK_Y + dy + 0.025, sz), 0.046, segments=10)
+    s.part(ENGINE, "tub_stacks", stacks, "steel", solid=False)
+    s.part(ENGINE, "tub_stack_bands", bands, "accent", solid=False)
+    x, zm = 0.4, 2.12
+    base = deck_top(zm)
+    bm_cylinder((x, base, zm), "y", 0.03, 0.07, segments=8, bm=mast)
+    bm_tube(mast, (x, base, zm), (x, 2.66, zm), 0.008, segments=6)
+    bm_prism([(zm, 2.66), (1.8, 2.62), (1.9, 2.55), (1.78, 2.49), (zm, 2.46)], "x", x - 0.003, x + 0.003, bm=flag)
+    s.part(ENGINE, "guard_spikes", spikes, "steel", solid=False)
+    s.part(ENGINE, "deck_cans", cans, "panel", solid=False, bevel=0.004)
+    s.part(ENGINE, "deck_can_fittings", fittings, "steel", solid=False)
+    s.part(ENGINE, "antenna_mast", mast, "steel", solid=False)
+    s.part(ENGINE, "antenna_flag", flag, "accent", solid=False)
 
 
 # --- Ports, skin anchors and keep-clear volumes ----------------------------------
@@ -1375,6 +1582,7 @@ def declare_occupancy(s):
            split=("z", (-2.5, -2.12, -1.0, -0.5, 0.05)))
     occupy(s, CHASSIS, "ram", ["ram", "bull_bar"])
     occupy(s, CHASSIS, "blower", ["blower"])
+    occupy(s, CHASSIS, "intake_stacks", ["intake_stacks"])
     occupy(s, CHASSIS, "floor", ["floor"])
     for side, name in ((-1, "left"), (1, "right")):
         occupy(s, CHASSIS, f"front_suspension_{name}", ["front_"], side)
@@ -1388,6 +1596,7 @@ def declare_occupancy(s):
            split=("z", (-0.05, 0.3, 0.62, 0.997, 1.35, TAIL_END + 0.02)))
     occupy(s, ENGINE, "tub", ["bulkhead", "tub", "deck", "rear_", "drive_shafts", "shaft_boots", "port_rear"])
     occupy(s, ENGINE, "tail", ["tail"])
+    occupy(s, ENGINE, "antenna", ["antenna"])
 
 
 # --- Placements --------------------------------------------------------------------------
