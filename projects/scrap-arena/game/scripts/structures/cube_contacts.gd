@@ -15,12 +15,19 @@ const PIECES_UNDER := 8
 ## Most bodies the query round a piece's box reports, when looking whether any
 ## static ground lies there at all (see ground_cells).
 const NEAR_BODIES := 32
+## Two faces whose boxes in plan view overlap by less than this on either axis,
+## in metres, only touch: between does not work out their contact. The overlap
+## of the faces lies inside that of their boxes, so it is less than EPSILON
+## across and never a contact (face_contact); half of EPSILON leaves the other
+## half to rounding.
+const TOUCH := SupportGraph.EPSILON / 2.0
 
 
 ## The contacts where a cube of top rests on a cube of below, as
 ## [top_cell, below_cell, points], points being the corners of the contact
 ## in world x and z (see face_contact). Only the cubes in the box where the
-## two pieces' boxes meet are read.
+## two pieces' boxes meet are read, and faces that only touch, as a cell's
+## neighbours do, are passed over (TOUCH).
 static func between(top: BuildingPiece, below: BuildingPiece) -> Array:
 	var contacts := []
 	var region := top.box().grow(SupportGraph.EPSILON).intersection(below.box().grow(SupportGraph.EPSILON))
@@ -47,7 +54,9 @@ static func between(top: BuildingPiece, below: BuildingPiece) -> Array:
 		candidates.sort()
 		for i: int in candidates:
 			var high: Array = highs[i]
-			if not (high[2] as Rect2).grow(SupportGraph.EPSILON).intersects(rect):
+			# Without size where the boxes do not meet.
+			var shared := (high[2] as Rect2).intersection(rect).size
+			if shared.x < TOUCH or shared.y < TOUCH:
 				continue
 			var points := face_contact(low[1], high[1])
 			if not points.is_empty():
@@ -271,7 +280,8 @@ static func _area(polygon: PackedVector2Array) -> float:
 
 
 ## The width of a convex polygon: the least, over its edges, of how far its
-## farthest corner lies from the edge's line.
+## farthest corner lies from the edge's line; 0 for one that is a point, as
+## where two turned faces meet at one corner.
 static func _width(polygon: PackedVector2Array) -> float:
 	var width := INF
 	for i in polygon.size():
@@ -283,4 +293,4 @@ static func _width(polygon: PackedVector2Array) -> float:
 		for p in polygon:
 			far = maxf(far, absf(normal.dot(p - polygon[i])))
 		width = minf(width, far)
-	return width
+	return width if width < INF else 0.0

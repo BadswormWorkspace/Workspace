@@ -458,7 +458,7 @@ Before Task 5, so its counted runs measure the build that is kept.
 - Modify: `game/scripts/structures/cube_contacts.gd` (`between`, `_width`)
 - Modify: `game/tests/test_cubes_support.gd`
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - Two level cell faces turned by 45 degrees that meet at one corner give no
     contact. Take the place from a pair that fails today: the fault depends
     on rounding, so not every place shows it.
@@ -466,19 +466,28 @@ Before Task 5, so its counted runs measure the build that is kept.
     `between` returns the contacts it returned before, in the same order,
     except those that are a single point. Compare with a copy of the old loop
     kept in the test.
-- [ ] **Step 2: Run them to verify the first fails**, then implement, then
+- [x] **Step 2: Run them to verify the first fails**, then implement, then
   run them and the whole suite. If a recorded collapse of the district
   changes, stop: name the piece and the contact that went, and report it
   before changing any expected number.
-- [ ] **Step 3: Measure** Task 4's headless drive again, before and after on
+- [x] **Step 3: Measure** Task 4's headless drive again, before and after on
   the same machine state: the slowest `add_piece` by type, the frames over 3,
   8 and 16.7 ms of field work, and the load's contacts. Record them in
   `cubes-stage-2.md`. If one `add_piece` still takes over 8 ms (first value,
   about half a frame), report it to nora-game-designer before Task 5.
-- [ ] **Step 4: Commit** "Skip faces that only touch in Scrap Arena's cube
+- [x] **Step 4: Commit** "Skip faces that only touch in Scrap Arena's cube
   contacts (cube structures 1c, task 4a)".
 
-**Result:**
+**Result:** done. The contacts are the same in the bench's full city and in
+the district; only single points go, and only from layouts turned off the
+grid. No recorded collapse changed. In the headless drive, quiet machine, three
+runs each, `water_tower_roof` goes from a median of 13.5 to 15.3 ms to one of
+6.8 to 7.5 ms, and its slowest from 14.8 to 22.1 ms to 8.4 to 12.1 ms: **a few
+still pass 8 ms**, for nora-game-designer before Task 5. No frame's field work
+passes 16.7 ms (3 to 11 before). The load's contacts go from 2.9 to 3.4 s to
+2.1 to 2.7 s. Evidence: `projects/scrap-arena/evidence/cubes-stage-2.md`,
+"Plan 1c: contacts skip faces that only touch". Test:
+`tests/test_cubes_support.gd`.
 
 ---
 

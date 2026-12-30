@@ -3948,3 +3948,100 @@ budget cannot prevent, as it only stops the next piece from beginning. In run
 each of the 14 times the drive built one, of which 11.8 to 15.9 ms were its
 contacts with the piece under it. Whether this keeps a rendered drive under
 16.7 ms is for Task 5's runs.
+
+## Plan 1c: contacts skip faces that only touch
+
+Date: 2026-12-30, same machine and engine as above. Plan 1c, Task 4a (D5a).
+Every run here is headless.
+
+**The change, in `CubeContacts`.** `between` passes over two faces whose boxes
+in plan view overlap by less than half of `SupportGraph.EPSILON` on either
+axis (`TOUCH`, 0.005 m), before it works out their contact. `_width` gives 0,
+not `INF`, for an overlap that is a point.
+
+**The fault it fixes.** Two floor slabs, one on the other over the origin and
+both turned 45 degrees: before, cube (0, 0, 6) of the upper one rested on
+(1, 0, 7) of the lower, as well as on (0, 0, 6), over a contact whose three
+corners are all at (-4.24264, 2.12132). At 45 degrees 2 contacts of 402 were
+such points, at 0.4 rad (22.9 degrees) 3 of 403; now each slab has 400, one
+for each cube. The same slabs over (100, 100) and (300, 300) showed none: it
+depends on rounding.
+
+**The contacts are otherwise the same, in the same order.** Each pair of
+pieces that touch, both ways, against a copy of the old loop:
+
+| Layout | Contacts before | Gone |
+| --- | --- | --- |
+| The kit's layouts and the bench's tower, as laid | 2736 | 0 |
+| The same, turned whole by 45 degrees | 2736 | 0 |
+| The same, turned whole by 0.4 rad | 2737 | 1 |
+| The bench's full city, all 361 buildings made real | 90364 | 0 |
+| The district's buildings | 1280 | 0 |
+
+The one that went is the water tower's, cube (5, 0, 12) of `Roof` on
+(6, 9, 13) of `Tank`; the corners of what it had were within 1e-6 m of each
+other. In the city and the district the smallest contact left is 0.559 m
+across. All but the city's are checks of `tests/test_cubes_support.gd`; the
+city's was a throwaway script. No recorded support or collapse of the district
+changed.
+
+**The drive, before and after** (1200 frames, from a throwaway script, as in
+the section above), the old and the new code one after the other, on scratch
+copies of the game that differ only in `cube_contacts.gd` and both have timers
+in `Building.add_piece`, which are not in the repository. Each run began when
+the other processes had used under 30 % of the threads, the mean of 15
+samples one second apart; none had to wait more than 31 s. "Others" is that
+share over the whole run, one sample a second; no sample passed 100 %.
+
+| Run | Code | Others, before the run | Others over the run: mean, median, highest | Field's work: mean, p95, slowest | Frames over 3 / 8 / 16.7 ms |
+| --- | --- | --- | --- | --- | --- |
+| 1 | before | 26.8 % | 20.2, 21.8, 39.3 % | 1.5, 6.3, 17.7 ms | 345 / 16 / 3 |
+| 3 | before | 17.3 % | 14.2, 11.6, 34.6 % | 1.5, 6.4, 24.8 ms | 351 / 20 / 5 |
+| 5 | before | 22.3 % | 24.2, 25.8, 33.1 % | 1.8, 7.1, 22.4 ms | 389 / 32 / 11 |
+| 2 | after | 27.8 % | 21.7, 22.1, 31.4 % | 1.2, 4.8, 14.6 ms | 299 / 13 / 0 |
+| 4 | after | 17.6 % | 20.4, 20.8, 28.2 % | 1.2, 4.9, 12.4 ms | 306 / 14 / 0 |
+| 6 | after | 19.8 % | 25.3, 20.1, 64.7 % | 1.1, 4.6, 11.2 ms | 285 / 13 / 0 |
+
+The slowest `add_piece` of the drive, by type, median and slowest of each run
+in ms, for the types that passed 3 ms before:
+
+| Type | Before: runs 1, 3, 5 | After: runs 2, 4, 6 |
+| --- | --- | --- |
+| `water_tower_roof` | 13.6 and 14.8; 13.5 and 21.9; 15.3 and 22.1 | 6.8 and 12.1; 7.5 and 9.9; 6.9 and 8.4 |
+| `floor_slab` | 4.3 and 6.6; 4.4 and 6.9; 4.5 and 9.1 | 2.9 and 7.1; 2.9 and 6.8; 2.7 and 5.1 |
+| `corrugated_roof` | 3.4 and 5.2; 3.6 and 7.6; 4.1 and 8.2 | 2.3 and 4.5; 2.3 and 4.8; 2.1 and 3.2 |
+
+After the change `stairs` passed 3 ms once, 4.3 ms in run 2, against a median
+of 0.9 ms.
+
+The load's contacts, read for the buildings made real before the first frame:
+
+| | Before: runs 1, 3, 5 | After: runs 2, 4, 6 |
+| --- | --- | --- |
+| Between pieces | 2.39, 2.59, 2.85 s | 1.78, 1.57, 2.01 s |
+| On the ground | 0.50, 0.51, 0.56 s | 0.55, 0.53, 0.65 s |
+| Together | 2.90, 3.10, 3.40 s | 2.33, 2.10, 2.66 s |
+
+**One `add_piece` still passes 8 ms, on a quiet machine**: `water_tower_roof`,
+in 2, 5 and 1 of the 14 the drive built in runs 2, 4 and 6, against all 14 in
+each run before. Its median is under 8 ms and no field frame passes 16.7 ms.
+Of that median, about 5.2 ms are still its contacts with the tank under it and
+1.2 to 1.3 ms the ground's. A throwaway script on one water tower split the
+first: about two thirds is the roof on the tank, the largest part of it (two
+fifths) the 156 contacts that are real, and one third the tank on the roof,
+which has none.
+
+```text
+run 1, before: load: 6.79 s from start to the first frame drawn (before the build 0.52 s, build 6.23 s, first frame 0.04 s) | build: look 0.00 s, placements 0.01 s, types 0.18 s (meshes 0.05 s, cube arrays 0.13 s), ground 2.55 s, stand-ins 0.06 s, buildings 3.43 s (contacts 2.90 s: between pieces 2.39 s, on the ground 0.50 s)
+run 1, before: drive: frame ms (1200 frames) mean 6.924 | p50 6.904 | p95 7.062 | max 17.987 (frame 1055) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 161 (0 made real) | real 236 | made real 79 | field us mean 1473 | p95 6339 | max 17707 | stand-in within 325.5 m in 0 frames, nearest 422.7 m
+run 2, after: load: 6.94 s from start to the first frame drawn (before the build 0.55 s, build 6.35 s, first frame 0.04 s) | build: look 0.00 s, placements 0.01 s, types 0.20 s (meshes 0.06 s, cube arrays 0.14 s), ground 3.13 s, stand-ins 0.07 s, buildings 2.94 s (contacts 2.33 s: between pieces 1.78 s, on the ground 0.55 s)
+run 2, after: drive: frame ms (1200 frames) mean 6.890 | p50 6.899 | p95 7.058 | max 14.893 (frame 688) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 260 (0 made real) | real 236 | made real 79 | field us mean 1189 | p95 4759 | max 14550 | stand-in within 325.5 m in 0 frames, nearest 423.3 m
+run 3, before: load: 7.38 s from start to the first frame drawn (before the build 0.55 s, build 6.78 s, first frame 0.04 s) | build: look 0.00 s, placements 0.01 s, types 0.18 s (meshes 0.05 s, cube arrays 0.13 s), ground 2.86 s, stand-ins 0.06 s, buildings 3.66 s (contacts 3.10 s: between pieces 2.59 s, on the ground 0.51 s)
+run 3, before: drive: frame ms (1200 frames) mean 6.935 | p50 6.903 | p95 7.069 | max 25.165 (frame 618) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 161 (0 made real) | real 237 | made real 80 | field us mean 1519 | p95 6445 | max 24848 | stand-in within 325.5 m in 0 frames, nearest 422.2 m
+run 4, after: load: 6.37 s from start to the first frame drawn (before the build 0.51 s, build 5.83 s, first frame 0.03 s) | build: look 0.00 s, placements 0.02 s, types 0.18 s (meshes 0.05 s, cube arrays 0.13 s), ground 2.93 s, stand-ins 0.06 s, buildings 2.64 s (contacts 2.10 s: between pieces 1.57 s, on the ground 0.53 s)
+run 4, after: drive: frame ms (1200 frames) mean 6.889 | p50 6.896 | p95 7.100 | max 12.497 (frame 38) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 193 (0 made real) | real 236 | made real 79 | field us mean 1219 | p95 4930 | max 12406 | stand-in within 325.5 m in 0 frames, nearest 423.0 m
+run 5, before: load: 8.05 s from start to the first frame drawn (before the build 0.59 s, build 7.41 s, first frame 0.05 s) | build: look 0.00 s, placements 0.01 s, types 0.23 s (meshes 0.07 s, cube arrays 0.16 s), ground 3.07 s, stand-ins 0.07 s, buildings 4.03 s (contacts 3.40 s: between pieces 2.85 s, on the ground 0.56 s)
+run 5, before: drive: frame ms (1200 frames) mean 6.948 | p50 6.895 | p95 7.279 | max 22.696 (frame 568) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 396 (0 made real) | real 237 | made real 80 | field us mean 1791 | p95 7105 | max 22438 | stand-in within 325.5 m in 0 frames, nearest 422.4 m
+run 6, after: load: 6.87 s from start to the first frame drawn (before the build 0.51 s, build 6.32 s, first frame 0.04 s) | build: look 0.00 s, placements 0.01 s, types 0.18 s (meshes 0.05 s, cube arrays 0.12 s), ground 2.57 s, stand-ins 0.07 s, buildings 3.49 s (contacts 2.66 s: between pieces 2.01 s, on the ground 0.65 s)
+run 6, after: drive: frame ms (1200 frames) mean 6.889 | p50 6.896 | p95 7.066 | max 11.440 (frame 867) | draw calls p95 0 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 203 (0 made real) | real 236 | made real 79 | field us mean 1096 | p95 4589 | max 11242 | stand-in within 325.5 m in 0 frames, nearest 424.3 m
+```
