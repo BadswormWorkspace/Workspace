@@ -156,7 +156,6 @@ muzzle.
   over the deck, and its underside comes down to y 4.84 above the carriage. So
   the carriage's bed stays under y 4.8, with cheeks outside the breech, at
   x 0.4 to 0.5 and 1.5 to 1.6, which are cells no type claims.
-
 - **The knee points forward** (owner, below). At rest it is already bent by
   about 46°. A negative angle bends it more, a positive one straightens it, and
   at 15° it is still bent, so it never locks. It stops at -35° because past
@@ -189,8 +188,8 @@ blow, as M04's three-part legs do.
 
 - **Fixed,** because other parts depend on it: the types and what carries
   what; the ports' ids, types and directions; the core inside the hips; legs
-  under y 3.0 and arms over it; the vertical axis through x = 0, z = 0; the
-  two sides mirrored, except the cannon.
+  under y 3.0 and arms over it; knees that bend forward; the vertical axis
+  through x = 0, z = 0; the two sides mirrored, except the cannon.
 - **Free, as long as `verify` passes:** cells within a type, ports by up to a
   cell, ranges that a check at the limits does not allow, and the whole look.
 - **To check at the limits of the joints,** as `build_m04.py` does for the
