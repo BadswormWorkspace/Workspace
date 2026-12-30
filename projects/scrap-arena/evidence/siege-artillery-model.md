@@ -1,6 +1,6 @@
 # Siege artillery: model evidence (#118)
 
-**Status:** model built and verified; the look is waiting for the owner.
+**Status:** model built and verified; the owner approved the look ("si", in mira's chat, 2026-12-30).
 
 The design is original. It takes the traits of the owner's reference picture of
 a tracked gun carrier with a ramming nose and copies none of it; the picture is
