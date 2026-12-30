@@ -359,8 +359,8 @@ y 1.62 over the tracks' top run (skirts hang from them).
   core's cells, under the deck; the pipeline counts cut pieces, so its figure
   is larger than the scan's. They are never seen.
 - `verify` prints a base's count against `TRIANGLE_BUDGET` in its
-  `triangles:` line. The owner raised the budget to 200000 on 2026-12-30, for
-  R07's detail pass. R07 is the base nearest the budget, T05 is next. The
+  `triangles:` line. For R07's detail pass the owner put the budget at
+  200000 on 2026-12-30, on trial ("200000 e vediamo"; `detail-target.md`). R07 is the base nearest the budget, T05 is next. The
   tracks' shoes and wheels are most of T05's count; a variant's modules are
   not in it.
 - Nothing has been judged in the game: the game does not read T05 yet.

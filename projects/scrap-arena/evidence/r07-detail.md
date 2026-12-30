@@ -21,10 +21,17 @@ another Blender or Godot is running.
 
 ## The triangle budget
 
-The owner raised `TRIANGLE_BUDGET` from 120000 to 200000 on 2026-12-30, in
-these words: "200000 e vediamo , forse siamo stati conservativi" (200000 and
-let us see, we may have been conservative). It is a figure to revisit, not one
-to fill. Counts measured by `verify` on that day:
+`TRIANGLE_BUDGET` goes from 120000 to 200000 on the owner's decision of
+2026-12-30, on trial. The owner's words, with their source:
+
+- "200000 e vediamo , forse siamo stati conservativi" (200000 and let us see, we
+  may have been conservative): chat with the producer, who had asked about
+  135000 and relayed the answer to mira-artist the same day;
+- "alziamolo ancora, poniamolo a 200000 e vediamo come va" (raise it further,
+  set it to 200000 and let us see how it goes): chat with mira-artist.
+
+It is a figure to revisit, not one to fill. Counts from each base's `verify`
+`triangles:` line on that day:
 
 | Base | Triangles | Left under 200000 |
 | --- | --- | --- |
@@ -33,8 +40,13 @@ to fill. Counts measured by `verify` on that day:
 | M04, after #56 | 45340 | 154660 |
 | T05 | 102966 | 97034 |
 
-The effect of the new ceiling on the scale gate of plan 1b has not been
-measured.
+**The effect on the scale gate is not measured.** Plan 1b's gate is its Task 6
+scale bench (`godot --path . --resolution 1600x900
+res://scenes/scale_bench.tscn`), and no game script or scene loads a base's
+model yet, so that bench cannot show what the bases' triangles cost. The first
+runs that draw them are the fight benches of `bases-into-game-plan.md`, Task 4,
+Step 6 (`--design=3` and `--design=5`), against that plan's baseline A2; the
+figure is to be revisited with their results.
 
 ## What changed
 
