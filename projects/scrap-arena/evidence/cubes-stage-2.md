@@ -3482,3 +3482,389 @@ imported for the purpose and then removed. *After* is this head's code.
     of runs 2 and 3.
   
   These were not logged runs, so there are no counters for them.
+
+## Plan 1c: the load by parts
+
+Date: 2026-12-30, from 01:16 to 01:50, same machine and engine as above.
+Plan 1c (`docs/scrap-arena/cube-structures-plan-1c.md`), Task 1, on branch
+`65-stand-ins` from `1b269b7` (plan 1b's final head with
+`concept/scrap-arena` merged in, which brings plan 1c). Every run below is
+on the working tree of that branch before the task's commit; the scripts
+committed are the ones run, except the diagnostic runs, whose one change is
+named with them. Commands use `godot` for `<godot-4.8-console-exe>` and run
+from `projects/scrap-arena/game`.
+
+### What changed
+
+- **The load line by parts (D10).** `ScaleBench.build()` times each of its
+  parts into `load_us`, in microseconds, one after the other, so they make
+  the whole build: `look` (the sky, the sun and the camera), `placements`
+  (every lot's placements and the piece types they use), `types` (each
+  type's meshes made from its cube model, `meshes`, and its cubes' arrays
+  read back, merged into the mesh and boxes its pieces share, and their
+  health summed, `cube_arrays`: `ScaleBench.load_types`), `ground`, and
+  `buildings`, with `contacts` beside it (`contacts_between`, between
+  pieces, and `contacts_ground`, on the ground). The stand-ins' part comes
+  with them, in Task 4.
+- **The types before the buildings.** That work was made by the first piece
+  of each type as it was built, inside the buildings' time. `load_types`
+  makes it first, for the types the lots use, so the buildings' time is the
+  pieces' own. It is the same work, done once, at another moment of the
+  build.
+- **The contacts' time.** `Building` has `timing_contacts`, with
+  `contacts_between_us` and `contacts_ground_us`, as it has
+  `timing_support` for the support pass: while it is on, `add_piece` sums
+  the time of its `CubeContacts.ground_cells` and `CubeContacts.between`
+  calls. The bench turns it on for the buildings only. `add_piece` now reads
+  the two contacts of a pair before it gives them to the support graph,
+  where it gave each as it read it; `between` reads only the two pieces, so
+  the graph gets the same contacts.
+- **The line.** `ScaleBenchReport.load_line` keeps the old line's start and
+  adds the parts:
+
+  ```text
+  load: <s> s from start to the first frame drawn (before the build <s> s, build <s> s, first frame <s> s) | build: look <s> s, placements <s> s, types <s> s (meshes <s> s, cube arrays <s> s), ground <s> s, buildings <s> s (contacts <s> s: between pieces <s> s, on the ground <s> s)
+  ```
+
+**Same city.** A scratch script (`<scratch>/dump_city.gd`, headless) built
+the full city and wrote, for every piece, its building and name, centre,
+box, `rests_on` and whether it is among `ground_pieces()`; once on this
+task's code and once on `1b269b7`'s. The two files are identical, byte for
+byte (`cmp`): 7536 pieces, 3230 of them on the ground.
+
+### The test
+
+`test_scale_bench.gd` has a new `_check_the_load`, run after `build()`:
+
+- **new:** `build()` gives a time over zero for the build and for each part;
+- **new:** the look, the placements, the types, the ground and the buildings
+  add up to the build's time within 1 % (`PARTS_SHARE`), and the types'
+  meshes and cube arrays to the types';
+- **new:** the contacts, between pieces and on the ground, add up to the
+  contacts' time, which lies within the buildings', and their timing is off
+  after the build;
+- **new:** `ScaleBenchReport.load_line` gives the line above for a set of
+  parts.
+
+`EXPECTED_CHECKS` goes from 43 to 47. Before the change (RED), on
+`1b269b7`'s scripts:
+
+```text
+SCRIPT ERROR: Parse Error: Cannot find member "timing_contacts" in base "Building".
+SCRIPT ERROR: Parse Error: Static function "load_line()" not found in base "ScaleBenchReport".
+ERROR: Failed to load script "res://tests/test_scale_bench.gd" with error "Parse error".
+```
+
+After it (GREEN), the small city's parts:
+
+```text
+PASS  build() gives a time over zero for the build and each of its parts (build 319106 us, look 1931 us, placements 827 us, types 103489 us, meshes 29654 us, cube_arrays 73820 us, ground 43348 us, buildings 169511 us, contacts 139628 us, contacts_between 133273 us, contacts_ground 6355 us; missing or zero: )
+PASS  the look, the placements, the types, the ground and the buildings add up to the build's time within 1 % (319106 us of 319106 us), and the types' meshes and cube arrays to the types' (103474 us of 103489 us)
+PASS  the contacts' time, between pieces and on the ground, lies within the buildings' time, and their timing is off after the build (139628 us of 169511 us)
+PASS  the load line gives the load, what ran before the build, the build and the first frame, then each part of the build (...)
+scale bench: PASS
+```
+
+### Every suite
+
+```text
+> for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t; done
+```
+
+One process per file, 01:53:25 to 02:02:53, on the scripts committed:
+every file exits with code 0 and every `test_*.gd` prints its `PASS` line,
+`scale bench: PASS` among them; `check_physics_engine.gd` prints
+`physics_engine setting: Jolt Physics` and its known pin joint bias
+`WARNING`. No log has a `SCRIPT ERROR` line. `tests/test_stage6.gd`, the
+known flake, passed. A first run of every file on the same scripts, from
+01:06 to 01:16, gave the same.
+
+### The machine
+
+The owner has not restarted the machine in this task's time: it last
+started on 2026-12-24 at 13:16, so no cold run (D9) was possible. Windows'
+power plan is Balanced.
+
+Before each set a script recorded the processes by their CPU over 5 s.
+Running in both: Discord, Steam, the Epic Games launcher, the Xbox
+services, Razer Synapse and Razer Central with their game manager service
+(`GameManagerService3`, about 4 to 5 % of the threads all the time),
+Microsoft Defender, Chrome, Edge WebView, Claude Code and Git Bash
+processes of other sessions, and **the NVIDIA overlay (five `NVIDIA
+Overlay` processes)**. The GPU, an RTX 4070, was 0 to 6 % busy before
+each run.
+
+The runs were started by a script (adapted from the one of Task 6's
+fixes) that waits until no other Godot or Blender process runs and the GPU
+is under 20 % busy, then starts one run, the next straight after; it logs
+the GPU's load every 3 s beside each run. It does not wait on the CPU.
+
+- **Set 1**, 01:16:33 to 01:19:23. Before it, at 01:16:19 to 01:16:24, the
+  machine was 59 % busy: a `node` process of another session used 54 % of
+  the machine's 20 threads, and another session's Godot ran until about
+  01:16:30 (the script waited for it). The script's GPU log also listed the
+  Godot and Blender processes every 3 s, with a PowerShell call each time;
+  it listed only the run's own Godot. No CPU counter was read during the
+  runs.
+- **Set 2**, 01:29:53 to 01:33:07, 10 min 30 s after set 1 ended. Before it
+  the machine was 43 % busy (Defender 7 %, Git Bash 7 %, the Intel energy
+  service 4 %, Razer's 4 %, Jellyfin 4 %, `node` 4 %). The GPU log read only
+  the GPU. Beside each run, `typeperf` read every second the CPU's total
+  load, the run's own Godot process's CPU time, page faults and bytes read,
+  the machine's page reads and the disk's bytes read.
+
+No run was repeated, and none had a warm-up before it.
+
+### Set 1
+
+Each run prints the same header:
+
+```text
+Vulkan 1.4.357 - Forward+ - Using Device #0: NVIDIA - NVIDIA GeForce RTX 4070
+scale bench: a city of 1000 m, 361 lots of 40 m, streets 12 m, seed 2812
+cpu: 12th Gen Intel(R) Core(TM) i7-12700K, 20 threads
+renderer: vulkan | adapter: NVIDIA GeForce RTX 4070
+window: (1600.0, 900.0) | vsync: disabled | physics ticks: 60/s
+```
+
+Run 1, 01:16:33, GPU 5 to 99 %:
+
+```text
+load: 19.17 s from start to the first frame drawn (before the build 1.86 s, build 16.71 s, first frame 0.60 s) | build: look 0.01 s, placements 0.01 s, types 2.04 s (meshes 1.01 s, cube arrays 1.03 s), ground 3.55 s, buildings 11.11 s (contacts 9.59 s: between pieces 7.27 s, on the ground 2.33 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 8.046 | p50 7.369 | p95 13.147 | max 55.991 (frame 148) | draw calls p95 3819 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 532.2 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 8.589 | p50 7.856 | p95 12.560 | max 37.941 (frame 1) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 16024 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.9 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 7.081 | p50 6.563 | p95 10.769 | max 15.186 (frame 1) | draw calls p95 3455 | falling parts at most 16 | piece rebuild us mean 1604 | max 4107 (255) | chunk rebuild us mean 1265 | max 3206 (254) | dig expected 509.9 cubes (60 a second over 8.50 s), removed 255 cubes of pieces and 254 cells of the ground | support pass us mean 157 | max 523 (222)
+memory after the dig: static 540.8 MB, video 237.0 MB (textures 135.4 MB, buffers 90.3 MB)
+burst: frame ms (1200 frames) mean 6.515 | p50 6.248 | p95 9.708 | max 18.321 (frame 1) | draw calls p95 3623 | falling parts at most 6 | piece rebuild us none | chunk rebuild us none | bursts us mean 2589 | max 5375 (16) | support pass us mean 194 | max 269 (19)
+memory after the burst: static 542.8 MB, video 242.3 MB (textures 135.4 MB, buffers 95.5 MB)
+```
+
+Run 2, 01:17:30, GPU 0 to 98 %:
+
+```text
+load: 15.60 s from start to the first frame drawn (before the build 1.64 s, build 13.50 s, first frame 0.46 s) | build: look 0.00 s, placements 0.02 s, types 1.48 s (meshes 0.74 s, cube arrays 0.74 s), ground 2.71 s, buildings 9.29 s (contacts 8.17 s: between pieces 6.10 s, on the ground 2.07 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 7.707 | p50 7.742 | p95 10.212 | max 32.459 (frame 1) | draw calls p95 3849 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.8 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 8.846 | p50 8.235 | p95 13.665 | max 47.707 (frame 1) | draw calls p95 3261 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 21569 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.9 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 8.292 | p50 7.676 | p95 12.815 | max 20.644 (frame 1169) | draw calls p95 3457 | falling parts at most 17 | piece rebuild us mean 1843 | max 7423 (298) | chunk rebuild us mean 1502 | max 5404 (298) | dig expected 597.0 cubes (60 a second over 9.95 s), removed 298 cubes of pieces and 298 cells of the ground | support pass us mean 164 | max 366 (255)
+memory after the dig: static 541.3 MB, video 237.3 MB (textures 135.4 MB, buffers 90.5 MB)
+burst: frame ms (1200 frames) mean 7.507 | p50 6.639 | p95 11.812 | max 24.366 (frame 1) | draw calls p95 3665 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 3430 | max 7109 (19) | support pass us mean 207 | max 367 (21)
+memory after the burst: static 543.4 MB, video 242.9 MB (textures 135.4 MB, buffers 96.1 MB)
+```
+
+Run 3, 01:18:27, GPU 0 to 99 %:
+
+```text
+load: 15.65 s from start to the first frame drawn (before the build 2.11 s, build 13.07 s, first frame 0.47 s) | build: look 0.01 s, placements 0.02 s, types 1.50 s (meshes 0.76 s, cube arrays 0.74 s), ground 2.68 s, buildings 8.86 s (contacts 7.87 s: between pieces 5.86 s, on the ground 2.01 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 8.045 | p50 7.348 | p95 11.325 | max 98.703 (frame 2) | draw calls p95 3792 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.8 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 8.422 | p50 8.003 | p95 11.739 | max 39.680 (frame 1) | draw calls p95 3261 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 17032 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.5 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 9.088 | p50 8.568 | p95 14.638 | max 19.776 (frame 396) | draw calls p95 3463 | falling parts at most 17 | piece rebuild us mean 2083 | max 6498 (321) | chunk rebuild us mean 1819 | max 4612 (327) | dig expected 654.3 cubes (60 a second over 10.91 s), removed 321 cubes of pieces and 327 cells of the ground | support pass us mean 177 | max 541 (275)
+memory after the dig: static 541.2 MB, video 237.9 MB (textures 135.4 MB, buffers 91.2 MB)
+burst: frame ms (1200 frames) mean 7.645 | p50 7.216 | p95 10.731 | max 20.190 (frame 793) | draw calls p95 3648 | falling parts at most 12 | piece rebuild us none | chunk rebuild us none | bursts us mean 3091 | max 5192 (19) | support pass us mean 205 | max 314 (22)
+memory after the burst: static 543.4 MB, video 244.9 MB (textures 135.4 MB, buffers 98.2 MB)
+```
+
+### Set 2
+
+The same header. Run 1, 01:29:53, GPU 2 to 89 %:
+
+```text
+load: 23.25 s from start to the first frame drawn (before the build 3.82 s, build 18.83 s, first frame 0.60 s) | build: look 0.01 s, placements 0.02 s, types 2.30 s (meshes 1.16 s, cube arrays 1.15 s), ground 4.20 s, buildings 12.30 s (contacts 10.47 s: between pieces 7.99 s, on the ground 2.48 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 9.269 | p50 8.436 | p95 16.928 | max 119.236 (frame 2) | draw calls p95 3694 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.8 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 11.139 | p50 10.235 | p95 18.440 | max 60.395 (frame 1192) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 17733 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.5 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 13.771 | p50 12.646 | p95 23.057 | max 36.111 (frame 713) | draw calls p95 3448 | falling parts at most 17 | piece rebuild us mean 2661 | max 11994 (324) | chunk rebuild us mean 2432 | max 10047 (495) | dig expected 991.5 cubes (60 a second over 16.53 s), removed 324 cubes of pieces and 495 cells of the ground | support pass us mean 213 | max 491 (278)
+memory after the dig: static 541.0 MB, video 237.9 MB (textures 135.4 MB, buffers 91.2 MB)
+burst: frame ms (1200 frames) mean 12.264 | p50 10.974 | p95 19.623 | max 140.481 (frame 982) | draw calls p95 3652 | falling parts at most 6 | piece rebuild us none | chunk rebuild us none | bursts us mean 4620 | max 9969 (30) | support pass us mean 297 | max 808 (34)
+memory after the burst: static 545.6 MB, video 249.0 MB (textures 135.4 MB, buffers 102.3 MB)
+```
+
+Run 2, 01:31:16, GPU 3 to 98 %:
+
+```text
+load: 17.26 s from start to the first frame drawn (before the build 2.31 s, build 14.47 s, first frame 0.48 s) | build: look 0.00 s, placements 0.01 s, types 2.02 s (meshes 1.02 s, cube arrays 1.00 s), ground 3.05 s, buildings 9.39 s (contacts 8.21 s: between pieces 6.11 s, on the ground 2.10 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 8.001 | p50 7.540 | p95 10.876 | max 88.567 (frame 2) | draw calls p95 3769 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.8 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 9.711 | p50 7.772 | p95 18.889 | max 40.781 (frame 1) | draw calls p95 3260 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 18753 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.5 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 10.585 | p50 9.148 | p95 17.434 | max 110.421 (frame 967) | draw calls p95 3450 | falling parts at most 17 | piece rebuild us mean 2186 | max 8840 (324) | chunk rebuild us mean 2044 | max 7065 (381) | dig expected 762.2 cubes (60 a second over 12.70 s), removed 324 cubes of pieces and 381 cells of the ground | support pass us mean 177 | max 638 (278)
+memory after the dig: static 540.9 MB, video 237.7 MB (textures 135.4 MB, buffers 91.0 MB)
+burst: frame ms (1200 frames) mean 7.701 | p50 6.683 | p95 12.158 | max 88.853 (frame 26) | draw calls p95 3663 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 3279 | max 6840 (19) | support pass us mean 211 | max 299 (22)
+memory after the burst: static 543.7 MB, video 244.8 MB (textures 135.4 MB, buffers 98.0 MB)
+```
+
+Run 3, 01:32:18, GPU 0 to 99 %:
+
+```text
+load: 15.10 s from start to the first frame drawn (before the build 1.79 s, build 12.88 s, first frame 0.44 s) | build: look 0.00 s, placements 0.01 s, types 1.58 s (meshes 0.79 s, cube arrays 0.79 s), ground 2.65 s, buildings 8.63 s (contacts 7.71 s: between pieces 5.74 s, on the ground 1.97 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 7.583 | p50 7.206 | p95 9.680 | max 76.375 (frame 3) | draw calls p95 3788 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.8 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.253 | p50 7.289 | p95 8.540 | max 29.317 (frame 1) | draw calls p95 3263 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13368 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.5 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 6.467 | p50 6.355 | p95 8.201 | max 13.219 (frame 1) | draw calls p95 3433 | falling parts at most 16 | piece rebuild us mean 1427 | max 3688 (233) | chunk rebuild us mean 1132 | max 2543 (232) | dig expected 465.6 cubes (60 a second over 7.76 s), removed 233 cubes of pieces and 232 cells of the ground | support pass us mean 145 | max 233 (203)
+memory after the dig: static 540.0 MB, video 236.7 MB (textures 135.4 MB, buffers 90.0 MB)
+burst: frame ms (1200 frames) mean 6.080 | p50 6.017 | p95 7.078 | max 17.241 (frame 1) | draw calls p95 3615 | falling parts at most 7 | piece rebuild us none | chunk rebuild us none | bursts us mean 2557 | max 4272 (15) | support pass us mean 193 | max 246 (16)
+memory after the burst: static 541.9 MB, video 241.4 MB (textures 135.4 MB, buffers 94.7 MB)
+```
+
+No line in any run reports an error: no `ERROR`, `WARNING` or `SCRIPT
+ERROR` line, no Jolt limit, no `Too many instances using shader instance
+variables`.
+
+### The load by part
+
+In seconds, from the lines above. "Others" is the share of the machine's 20
+threads that other processes used over the run's first 15 s, about its
+build: `typeperf`'s total less the run's own Godot (set 2 and the
+diagnostic runs only).
+
+| Run | Load | Before the build | Build | Types | Ground | Buildings | Contacts | between | on the ground | Buildings less contacts | First frame | Others |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| set 1, 1 | 19.17 | 1.86 | 16.71 | 2.04 | 3.55 | 11.11 | 9.59 | 7.27 | 2.33 | 1.52 | 0.60 | not read |
+| set 1, 2 | 15.60 | 1.64 | 13.50 | 1.48 | 2.71 | 9.29 | 8.17 | 6.10 | 2.07 | 1.12 | 0.46 | not read |
+| set 1, 3 | 15.65 | 2.11 | 13.07 | 1.50 | 2.68 | 8.86 | 7.87 | 5.86 | 2.01 | 0.99 | 0.47 | not read |
+| set 2, 1 | 23.25 | 3.82 | 18.83 | 2.30 | 4.20 | 12.30 | 10.47 | 7.99 | 2.48 | 1.83 | 0.60 | 82 % |
+| set 2, 2 | 17.26 | 2.31 | 14.47 | 2.02 | 3.05 | 9.39 | 8.21 | 6.11 | 2.10 | 1.18 | 0.48 | 44 % |
+| set 2, 3 | 15.10 | 1.79 | 12.88 | 1.58 | 2.65 | 8.63 | 7.71 | 5.74 | 1.97 | 0.92 | 0.44 | 26 % |
+| diagnostic 1, 1 | 14.98 | 1.69 | 12.67 | 1.42 | 2.64 | 8.60 | 7.69 | 5.73 | 1.97 | 0.91 | 0.62 | 22 % |
+| diagnostic 1, 2 | 15.15 | 1.71 | 12.82 | 1.41 | 2.70 | 8.69 | 7.75 | 5.76 | 1.99 | 0.94 | 0.62 | 28 % |
+| diagnostic 1, 3 | 14.84 | 1.71 | 12.65 | 1.41 | 2.62 | 8.61 | 7.70 | 5.73 | 1.97 | 0.91 | 0.48 | 21 % |
+| diagnostic 2 | 17.33 | 2.72 | 13.89 | 1.66 | 2.64 | 9.57 | 8.40 | 6.29 | 2.11 | 1.17 | 0.72 | 40 % |
+
+The look and the placements take 0.00 to 0.02 s in every run; the types'
+meshes and cube arrays are each about half of the types. In every run the
+parts add up to the build within 0.01 s.
+
+What the parts show on a quiet run (diagnostic 1): the contacts are the
+build's largest part, 7.7 s of 12.7 s, three quarters of them between
+pieces (5.7 s) and a quarter on the ground (2.0 s); the ground is 2.6 s,
+the types 1.4 s, the buildings less their contacts 0.9 s. Task 6's scratch
+split, which made the same calls again on a city already built, gave
+5.69 s between pieces and 0.49 s on the ground. The ground contacts take
+four times as long when they are read as the city is built; why was not
+looked into.
+
+### Diagnostic runs
+
+Two diagnostic runs were made, after the sets, with one change to the
+bench, not committed: before and after `build()` it timed a fixed amount
+of GDScript work (400000 square roots and dictionary writes, then as many
+reads), the "CPU probe", and printed its two times. A third script read,
+every 2 s from 01:34 to 01:51, the CPU time of every process and logged
+those over 2 % of the machine's threads.
+
+- **Diagnostic 1**, three runs, 01:42:09 to 01:44:46, 9 min after set 2
+  ended. Each waited, as the sets did, and also until the machine's CPU was
+  under 35 % busy over 5 s.
+- **Diagnostic 2**, one run, 01:49:05, started when the machine was over
+  55 % busy over 5 s (70 %, by a `node` process of another session); that
+  process stopped at 01:49:07, as the run started, and another ran from
+  01:49:27 to 01:49:37, after the build.
+
+```text
+diagnostic 1, run 1: cpu probe (diagnostic): before the build 166.6 ms, after it 159.4 ms
+diagnostic 1, run 2: cpu probe (diagnostic): before the build 165.2 ms, after it 164.4 ms
+diagnostic 1, run 3: cpu probe (diagnostic): before the build 163.4 ms, after it 164.9 ms
+diagnostic 2: cpu probe (diagnostic): before the build 195.8 ms, after it 216.5 ms
+```
+
+The full lines of diagnostic 1, run 1:
+
+```text
+load: 14.98 s from start to the first frame drawn (before the build 1.69 s, build 12.67 s, first frame 0.62 s) | build: look 0.00 s, placements 0.01 s, types 1.42 s (meshes 0.70 s, cube arrays 0.72 s), ground 2.64 s, buildings 8.60 s (contacts 7.69 s: between pieces 5.73 s, on the ground 1.97 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 7.491 | p50 7.228 | p95 9.633 | max 71.662 (frame 2) | draw calls p95 3819 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.9 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.214 | p50 7.057 | p95 8.556 | max 29.367 (frame 1) | draw calls p95 3261 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13202 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.6 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 6.302 | p50 6.107 | p95 8.166 | max 13.245 (frame 1) | draw calls p95 3428 | falling parts at most 16 | piece rebuild us mean 1444 | max 3718 (227) | chunk rebuild us mean 1140 | max 2772 (226) | dig expected 453.8 cubes (60 a second over 7.56 s), removed 227 cubes of pieces and 226 cells of the ground | support pass us mean 142 | max 253 (197)
+memory after the dig: static 539.9 MB, video 236.4 MB (textures 135.4 MB, buffers 89.7 MB)
+burst: frame ms (1200 frames) mean 6.024 | p50 5.852 | p95 6.786 | max 16.868 (frame 1) | draw calls p95 3620 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2512 | max 4378 (15) | support pass us mean 193 | max 254 (16)
+memory after the burst: static 541.8 MB, video 241.3 MB (textures 135.4 MB, buffers 94.6 MB)
+```
+
+Diagnostic 2:
+
+```text
+load: 17.33 s from start to the first frame drawn (before the build 2.72 s, build 13.89 s, first frame 0.72 s) | build: look 0.01 s, placements 0.01 s, types 1.66 s (meshes 0.84 s, cube arrays 0.82 s), ground 2.64 s, buildings 9.57 s (contacts 8.40 s: between pieces 6.29 s, on the ground 2.11 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 8.132 | p50 7.681 | p95 11.445 | max 97.451 (frame 2) | draw calls p95 3793 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.9 MB, video 220.0 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 8.015 | p50 7.578 | p95 12.611 | max 38.903 (frame 1) | draw calls p95 3263 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 21110 (240 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.5 MB, video 221.7 MB (textures 135.4 MB, buffers 75.0 MB)
+dig: frame ms (1200 frames) mean 6.516 | p50 6.376 | p95 8.802 | max 16.294 (frame 1) | draw calls p95 3428 | falling parts at most 16 | piece rebuild us mean 1527 | max 5741 (235) | chunk rebuild us mean 1192 | max 2704 (234) | dig expected 469.1 cubes (60 a second over 7.82 s), removed 235 cubes of pieces and 234 cells of the ground | support pass us mean 152 | max 368 (205)
+memory after the dig: static 540.0 MB, video 236.5 MB (textures 135.4 MB, buffers 89.8 MB)
+burst: frame ms (1200 frames) mean 6.061 | p50 5.837 | p95 6.916 | max 17.213 (frame 1) | draw calls p95 3614 | falling parts at most 7 | piece rebuild us none | chunk rebuild us none | bursts us mean 2488 | max 4324 (15) | support pass us mean 193 | max 227 (16)
+memory after the burst: static 542.0 MB, video 241.4 MB (textures 135.4 MB, buffers 94.7 MB)
+```
+
+From 01:34 to 01:51 the logging script saw, from other sessions: `node`
+processes (each a new process id) using 45 to 59 % of the machine's threads
+for 6 to 16 s at a time, at 01:39:05, 01:39:36, 01:41:22, 01:41:46,
+01:48:52 and 01:49:27; Blender jobs at 01:38:55 and 01:41:11; Defender at 2
+to 9 %. With nothing of those running the machine was 20 to 40 % busy.
+
+### Why a first run is slower
+
+**No part grows alone: every part of a slow build grows, by about the same
+share, and so do the frames after it.** Set 2's run 1 against its run 3:
+the types +46 %, the ground +58 %, the buildings +43 %, their contacts
++36 % (between pieces +39 %, on the ground +26 %), before the build +113 %,
+the first frame +36 %, the build +46 %. Set 1's run 1 against its runs 2
+and 3: the types +37 %, the ground +32 %, the buildings +22 %, their
+contacts +20 %, the build +26 %; before the build is within the other two
+runs'. In set 2's run 1 the phases ran slower too, from the first frame to
+the last: every phase's p95 passed 16.7 ms, the drive's (16.928 ms), the
+collapse's (18.440), the dig's (23.057) and the burst's (19.623), against
+8.201 to 9.680 ms in its run 3.
+
+**It is the CPU, taken by other processes on the machine.** The build
+follows the share of the machine's threads other processes used: 18.83 s
+with 82 %, 14.47 s with 44 %, 13.89 s with 40 %, 12.65 to 12.88 s with 21
+to 28 % (set 1's runs were not read; just before its run 1 a `node`
+process of another session took 54 % of the threads). The CPU probe, the
+same fixed work, took 163 to 167 ms on the quiet
+runs and 196 and 217 ms on diagnostic 2. The CPU's clock was not lower on
+the slow runs (`typeperf`'s processor performance, over the build, 115 to 123 % in
+every run read, the highest on set 2's run 1).
+
+**It is not the disk, nor the OS's file cache, nor the driver.** The run's
+own Godot read 8 to 11 MB of files in every run, slow or not (`typeperf`,
+set 2 and the diagnostic runs), and it reads them before the build (the
+piece types and their cube models are preloaded with `DistrictBuildings`). The part that reads the GPU (the cube arrays) grows
+by the same share as the parts that do not touch it (the contacts, the
+ground). Set 1's slow run was not slower before the build.
+
+**It is not a first run as such.** Diagnostic 1's run 1, the first after 9
+minutes in which no Godot of these benches ran, on a quiet machine, built
+in 12.67 s, each part of its build within 2 % of the next two runs'. Set 2's run 2 was slower than its
+run 3 as well, with 44 % of the threads taken. A run is slower when the
+machine is busy while it builds: in set 2 the machine was busiest as the
+set started and less so after; in diagnostic 1 it was quiet throughout.
+The scripts that ran these sets, and Task 6's, wait until other Godot and
+Blender processes end, and none waits on the CPU; whether another
+session's work tends to follow its Godot or Blender job was not shown.
+
+**Not a defect of the build.** Nothing in `building.gd` or `piece_type.gd`
+is done twice or made at the wrong time: no part grows alone, and a quiet
+first run is not slower. No fix was made, and no part of the build was
+changed to be faster.
+
+What this means for the gate (D9), which counts the first run of a set as
+it comes: on a quiet machine the load is 14.8 to 15.2 s, 4.8 s inside the
+20 s target; with most of the machine's threads taken by other processes
+it was 23.25 s, and every phase's p95 passed 16.7 ms too. The targets are not changed. The CPU share
+other processes use beside each gate run is worth recording with it, as
+these runs do.

@@ -1,8 +1,8 @@
 class_name ScaleBenchReport
 extends RefCounted
 
-## The scale bench's report (ScaleBench): a line for each phase it ran and
-## the memory in use, kept apart from the city it builds and the phases it
+## The scale bench's report (ScaleBench): the load's line, a line for each
+## phase it ran and the memory in use, kept apart from the city it builds and the phases it
 ## runs.
 
 
@@ -31,6 +31,22 @@ static func line(phase: StringName, result: Dictionary) -> String:
 	if result.has("support_pass_us"):
 		text += " | support pass us %s" % rebuilds(result.support_pass_us)
 	return text
+
+
+## The load's line of the report (plan 1c, D10): the seconds from the start
+## to the first frame drawn, with those before the build, the build's and the
+## first frame's, the rest; then the build by its parts, from ScaleBench's
+## load_us (in microseconds): the look, the lots' placements, the piece types with their meshes and
+## cube arrays, the ground, and the buildings with their contacts beside, those
+## between pieces and those on the ground.
+static func load_line(load_seconds: float, before_seconds: float, parts: Dictionary) -> String:
+	var build: float = parts.build / 1e6
+	return ("load: %.2f s from start to the first frame drawn (before the build %.2f s, build %.2f s, first frame %.2f s)"
+		+ " | build: look %.2f s, placements %.2f s, types %.2f s (meshes %.2f s, cube arrays %.2f s), ground %.2f s, buildings %.2f s"
+		+ " (contacts %.2f s: between pieces %.2f s, on the ground %.2f s)") % [
+		load_seconds, before_seconds, build, load_seconds - before_seconds - build, parts.look / 1e6, parts.placements / 1e6, parts.types / 1e6,
+		parts.meshes / 1e6, parts.cube_arrays / 1e6, parts.ground / 1e6, parts.buildings / 1e6, parts.contacts / 1e6,
+		parts.contacts_between / 1e6, parts.contacts_ground / 1e6]
 
 
 ## The dig's part of its report line: the cubes it owed, DIG_PER_SECOND over

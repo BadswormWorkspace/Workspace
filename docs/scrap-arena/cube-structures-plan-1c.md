@@ -224,25 +224,34 @@ anything changes the build.
 - Modify: `game/tests/test_scale_bench.gd`
 - Modify: `projects/scrap-arena/evidence/cubes-stage-2.md`
 
-- [ ] **Step 1: Extend the test.** The bench's result for the load has a time
+- [x] **Step 1: Extend the test.** The bench's result for the load has a time
   for each part of D10. The parts and what runs before the build add up to
   the build's time, within 1 %.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it
   (`scale bench: PASS`) and the whole suite.
-- [ ] **Step 3: Measure.** Two sets of three rendered runs, at least ten
+- [x] **Step 3: Measure.** Two sets of three rendered runs, at least ten
   minutes apart, nothing else running (record what runs, overlays included):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`. If
   the owner restarts the machine in this task's time, add a cold run (D9).
-- [ ] **Step 4: Name the cause** of a first run's longer build, by the part
+- [x] **Step 4: Name the cause** of a first run's longer build, by the part
   that grows. If it is a defect (work done twice, a cache built at the wrong
   time), fix it, test it, and run Step 3 again. If it is the disk or the
   driver, say so with the parts' numbers. In either case it goes to the
   evidence, and to the owner through the issue, before Task 2.
-- [ ] **Step 5: Evidence and commit.** Section "Plan 1c: the load by parts".
+- [x] **Step 5: Evidence and commit.** Section "Plan 1c: the load by parts".
   Commit "Report the Scrap Arena scale bench's load by parts (cube
   structures 1c, task 1)".
 
-**Result:**
+**Result:** done. The load line gives the build by its parts
+(`ScaleBenchReport.load_line`, `ScaleBench.load_us`, `Building.timing_contacts`).
+On a quiet machine the build is 12.65 to 12.88 s: contacts 7.7 s (between
+pieces 5.7 s, on the ground 2.0 s), ground 2.6 s, types 1.4 to 1.6 s, the rest
+of the buildings 0.9 s. A slower run grows every part by about the same share,
+with the share of the CPU other processes take (set 2's run 1: build 18.83 s,
+load 23.25 s, 82 % of the threads taken by others): the cause is outside the
+game, not the disk, the file cache or the driver, and a quiet first run is not
+slower. No fix; no cold run (no restart in the task's time). Evidence:
+`projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the load by parts".
 
 ---
 

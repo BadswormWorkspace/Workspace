@@ -1,6 +1,7 @@
 extends SceneTree
 
-## Cube structures 1a, task 5, and 1b, task 6: the scale bench. A ScaleBench
+## Cube structures 1a, task 5, 1b, task 6, and 1c, task 1: the scale bench,
+## its build timed by parts (D10). A ScaleBench
 ## lays a cube ground over a square city, puts a district building on each lot
 ## and a tower on the lot at the centre, and runs four phases on the cube
 ## rules: a drive along the streets, the tower's collapse by cutting its
@@ -22,8 +23,11 @@ const TOLERANCE := 1e-3
 ## How far, in metres, the drive's camera may be from where its frames' times
 ## put it, which are kept as 32-bit floats.
 const DRIVE_TOLERANCE := 0.01
+## How far the build's parts may add up from the build's own time, as a share
+## of it (plan 1c, Task 1).
+const PARTS_SHARE := 0.01
 ## How many check lines the file prints when every check runs to its end.
-const EXPECTED_CHECKS := 43
+const EXPECTED_CHECKS := 47
 
 var _failures := 0
 var _checks_run := 0
@@ -38,6 +42,7 @@ func _run() -> void:
 	bench.city_size = CITY_SIZE
 	root.add_child(bench)
 	bench.build()
+	_check_the_load(bench)
 	_check_the_city(bench)
 	await _check_the_drive(bench)
 	await _check_the_collapse(bench)
@@ -52,6 +57,45 @@ func _run() -> void:
 		_failures += 1
 	print("scale bench: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
+
+
+# Plan 1c, D10: build() times each part of the build. The look and the
+# camera, and every lot's placements, are set up before the parts; then the
+# piece types, their meshes and
+# their cube arrays, are loaded; then the ground; then the real buildings,
+# with the time of their contacts (CubeContacts) beside it. These add up to
+# the build's own time, within PARTS_SHARE of it.
+func _check_the_load(bench: ScaleBench) -> void:
+	var parts: Dictionary = bench.load_us
+	var keys := ["build", "look", "placements", "types", "meshes", "cube_arrays", "ground", "buildings", "contacts", "contacts_between",
+		"contacts_ground"]
+	var missing := keys.filter(func(key: String) -> bool: return not parts.has(key) or float(parts[key]) <= 0.0)
+	_expect(missing.is_empty(), "build() gives a time over zero for the build and each of its parts (%s; missing or zero: %s)" % [
+		_parts_text(parts), ", ".join(missing)])
+	if not missing.is_empty():
+		for i in 3:
+			_expect(false, "the load's parts cannot be checked without their times")
+		return
+	var summed: float = parts.look + parts.placements + parts.types + parts.ground + parts.buildings
+	_expect(absf(summed - parts.build) <= PARTS_SHARE * parts.build and absf(parts.meshes + parts.cube_arrays - parts.types) <= PARTS_SHARE * parts.types,
+		"the look, the placements, the types, the ground and the buildings add up to the build's time within %.0f %% (%.0f us of %.0f us), and the types' meshes and cube arrays to the types' (%.0f us of %.0f us)" % [
+			PARTS_SHARE * 100.0, summed, parts.build, parts.meshes + parts.cube_arrays, parts.types])
+	_expect(is_equal_approx(parts.contacts_between + parts.contacts_ground, parts.contacts) and parts.contacts < parts.buildings
+		and not Building.timing_contacts,
+		"the contacts' time, between pieces and on the ground, lies within the buildings' time, and their timing is off after the build (%.0f us of %.0f us)" % [
+			parts.contacts, parts.buildings])
+	var line := ScaleBenchReport.load_line(17.02, 1.74, {"build": 14.82e6, "look": 0.01e6, "placements": 0.05e6, "types": 1.21e6, "meshes": 0.43e6, "cube_arrays": 0.78e6,
+		"ground": 0.35e6, "buildings": 13.25e6, "contacts": 6.2e6, "contacts_between": 5.71e6, "contacts_ground": 0.49e6})
+	_expect(line == "load: 17.02 s from start to the first frame drawn (before the build 1.74 s, build 14.82 s, first frame 0.46 s)"
+		+ " | build: look 0.01 s, placements 0.05 s, types 1.21 s (meshes 0.43 s, cube arrays 0.78 s), ground 0.35 s, buildings 13.25 s (contacts 6.20 s: between pieces 5.71 s, on the ground 0.49 s)",
+		"the load line gives the load, what ran before the build, the build and the first frame, then each part of the build (%s)" % line)
+
+
+func _parts_text(parts: Dictionary) -> String:
+	var text := PackedStringArray()
+	for key in parts:
+		text.append("%s %.0f us" % [key, float(parts[key])])
+	return ", ".join(text)
 
 
 func _check_the_city(bench: ScaleBench) -> void:

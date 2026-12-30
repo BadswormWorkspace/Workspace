@@ -70,6 +70,14 @@ static var _held := {}
 ## pass as it is.
 static var timing_support := false
 static var support_pass_us := PackedFloat32Array()
+## While timing_contacts is on, the time add_piece spends reading contacts
+## (CubeContacts) over every building, in microseconds, summed as it runs:
+## between pieces (CubeContacts.between) and on the ground
+## (CubeContacts.ground_cells). A measurement for the scale bench's load
+## (plan 1c, D10), which leaves the reading as it is.
+static var timing_contacts := false
+static var contacts_between_us := 0.0
+static var contacts_ground_us := 0.0
 
 var _graph := SupportGraph.new()
 var _pieces := {}
@@ -185,10 +193,19 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 		if near.intersects(other.box()):
 			touching.append(other)
 	_pieces[piece.piece_id] = piece
-	_graph.add(piece.piece_id, CubeContacts.ground_cells(piece), piece.plan_centre(), piece.lowest())
+	var started := Time.get_ticks_usec() if timing_contacts else 0
+	var on_ground := CubeContacts.ground_cells(piece)
+	if timing_contacts:
+		contacts_ground_us += Time.get_ticks_usec() - started
+	_graph.add(piece.piece_id, on_ground, piece.plan_centre(), piece.lowest())
 	for other in touching:
-		_graph.add_contacts(piece.piece_id, other.piece_id, CubeContacts.between(piece, other))
-		_graph.add_contacts(other.piece_id, piece.piece_id, CubeContacts.between(other, piece))
+		started = Time.get_ticks_usec() if timing_contacts else 0
+		var above := CubeContacts.between(piece, other)
+		var below := CubeContacts.between(other, piece)
+		if timing_contacts:
+			contacts_between_us += Time.get_ticks_usec() - started
+		_graph.add_contacts(piece.piece_id, other.piece_id, above)
+		_graph.add_contacts(other.piece_id, piece.piece_id, below)
 	return piece
 
 

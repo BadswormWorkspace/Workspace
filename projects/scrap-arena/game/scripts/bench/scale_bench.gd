@@ -80,6 +80,17 @@ var buildings: Array[Building] = []
 var tower: Building
 ## The camera the phases move, set by build().
 var camera: Camera3D
+## The time of build() and of each of its parts, in microseconds, set by
+## build() (plan 1c, D10): build, the whole; look, the sky, the sun and the
+## camera, and placements, every lot's placements and the types they use, set
+## up before the parts; types, the piece types' meshes and cube
+## arrays (load_types), as meshes and cube_arrays; ground; buildings, every
+## building of the city built, with contacts beside it, the time of its
+## contacts read (CubeContacts), as contacts_between, between pieces, and
+## contacts_ground, on the ground (Building.timing_contacts). The look, the
+## placements, the types, the ground and the buildings follow each other and
+## make the whole.
+var load_us := {}
 
 ## How many lots each side of the city has.
 var _lots_per_side := 0
@@ -90,12 +101,40 @@ var _cells_by_type := {}
 var _fallen_in := {}
 
 
-## Builds the city: its ground, a building on each lot and the tower, and the
-## look and the camera.
+## Builds the city: the look and the camera, each lot's placements, then the
+## piece types they use (load_types), its ground, and a building on each lot
+## and the tower.
+## Times each part of it in load_us (plan 1c, D10).
 func build() -> void:
+	var started := Time.get_ticks_usec()
 	assert(size_problem(city_size) == "", size_problem(city_size))
 	_lots_per_side = floori((city_size - STREET) / (LOT + STREET))
 	_build_look()
+
+	# The placements of each lot, by its name, in the order they are built.
+	var looked := Time.get_ticks_usec()
+	var layouts: Array = [DistrictBuildings.workshop(), DistrictBuildings.annex(), DistrictBuildings.catwalk(),
+		DistrictBuildings.water_tower()]
+	var tower_lot := _tower_lot()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = SEED
+	var lots := {}
+	for z in _lots_per_side:
+		for x in _lots_per_side:
+			var centre := Vector3(_lot_centre(x), 0.0, _lot_centre(z))
+			if Vector2i(x, z) == tower_lot:
+				lots["Tower"] = _centred(tower_placements(TOWER_STOREYS), centre)
+			else:
+				lots["Lot_%d_%d" % [x, z]] = _centred(layouts[rng.randi_range(0, layouts.size() - 1)], centre)
+	var types := {}
+	for placements: Array[Dictionary] in lots.values():
+		for placement in placements:
+			types[placement["type"]] = true
+
+	var placed := Time.get_ticks_usec()
+	var type_parts := load_types(types.keys())
+
+	var typed := Time.get_ticks_usec()
 	ground = GroundGrid.new()
 	ground.name = "Ground"
 	add_child(ground)
@@ -103,26 +142,50 @@ func build() -> void:
 	var columns := roundi(city_size / GroundGrid.CELL)
 	ground.setup(Vector2i(columns, columns), _top_material)
 
-	var layouts: Array = [DistrictBuildings.workshop(), DistrictBuildings.annex(), DistrictBuildings.catwalk(),
-		DistrictBuildings.water_tower()]
-	var tower_lot := _tower_lot()
-	var rng := RandomNumberGenerator.new()
-	rng.seed = SEED
-	for z in _lots_per_side:
-		for x in _lots_per_side:
-			var lot := Vector2i(x, z)
-			var centre := Vector3(_lot_centre(x), 0.0, _lot_centre(z))
-			var building := Building.new()
-			add_child(building)
-			if lot == tower_lot:
-				building.name = "Tower"
-				building.build_from(_centred(tower_placements(TOWER_STOREYS), centre))
-				tower = building
-			else:
-				building.name = "Lot_%d_%d" % [x, z]
-				building.build_from(_centred(layouts[rng.randi_range(0, layouts.size() - 1)], centre))
-			buildings.append(building)
-			building.pieces_fell.connect(func(_bodies: Array[FallingPiece]) -> void: _fallen_in[building] = true)
+	var grounded := Time.get_ticks_usec()
+	Building.timing_contacts = true
+	Building.contacts_between_us = 0.0
+	Building.contacts_ground_us = 0.0
+	for lot_name: String in lots:
+		var building := Building.new()
+		add_child(building)
+		building.name = lot_name
+		building.build_from(lots[lot_name])
+		if lot_name == "Tower":
+			tower = building
+		buildings.append(building)
+		building.pieces_fell.connect(func(_bodies: Array[FallingPiece]) -> void: _fallen_in[building] = true)
+	Building.timing_contacts = false
+	var ended := Time.get_ticks_usec()
+	load_us = {"build": float(ended - started), "look": float(looked - started), "placements": float(placed - looked),
+		"types": float(typed - placed),
+		"meshes": type_parts.meshes, "cube_arrays": type_parts.cube_arrays, "ground": float(grounded - typed),
+		"buildings": float(ended - grounded), "contacts": Building.contacts_between_us + Building.contacts_ground_us,
+		"contacts_between": Building.contacts_between_us, "contacts_ground": Building.contacts_ground_us}
+
+
+## Makes, for each piece type, what its pieces would make when the first of
+## them is built, and returns how long it took, in microseconds: meshes, its
+## model's mesh or its cubes' meshes made from the cube model; cube_arrays, the
+## cubes' arrays read back (PieceType.cube_arrays) and merged into the mesh
+## and boxes every piece of the type shares (PieceView), and the cubes'
+## health summed (PieceType.built_health). Every piece built after it finds
+## them made, so the buildings' time is the pieces' own.
+static func load_types(types: Array) -> Dictionary:
+	var meshes := 0.0
+	var cube_arrays := 0.0
+	for type: PieceType in types:
+		var started := Time.get_ticks_usec()
+		var has_cubes := not type.cube_pieces().is_empty()
+		if not has_cubes:
+			type.model_mesh()
+		var meshed := Time.get_ticks_usec()
+		if has_cubes:
+			PieceView._shared_of(type)
+			type.built_health()
+		meshes += meshed - started
+		cube_arrays += Time.get_ticks_usec() - meshed
+	return {"meshes": meshes, "cube_arrays": cube_arrays}
 
 
 ## The placements of the tower: the workshop's east bay (DistrictBuildings,
@@ -274,7 +337,8 @@ func _ready() -> void:
 
 ## Builds the city, waits for its first frame to be drawn, runs every phase
 ## for PHASE_FRAMES and prints the report, then quits. The report gives the
-## machine, the load time, the city's pieces, cubes and chunks, a line for
+## machine, the load time by its parts (ScaleBenchReport.load_line), the
+## city's pieces, cubes and chunks, a line for
 ## each phase (ScaleBenchReport.line), with -- --log-slow-frames the lines of
 ## its slow frames, and the memory in use after each.
 func _run_as_scene() -> void:
@@ -286,9 +350,8 @@ func _run_as_scene() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var started := Time.get_ticks_usec()
 	build()
-	var built := Time.get_ticks_usec()
 	await RenderingServer.frame_post_draw
-	var load_seconds := Time.get_ticks_msec() / 1000.0
+	var load_seconds := Time.get_ticks_usec() / 1e6
 	print("scale bench: a city of %d m, %d lots of %d m, streets %d m, seed %d" % [
 		int(city_size), _lots_per_side * _lots_per_side, int(LOT), int(STREET), SEED])
 	print("cpu: %s, %d threads" % [OS.get_processor_name(), OS.get_processor_count()])
@@ -298,8 +361,7 @@ func _run_as_scene() -> void:
 		print("captures: the middle frame of each phase, to %s (a capture run: its frame times are not the bench's)" % capture_dir)
 	if log_slow_frames:
 		print("slow frames: each frame over %.1f ms is logged after its phase's line" % SLOW_FRAME_MS)
-	print("load: %.2f s from start to the first frame drawn (before the build %.2f s, build %.2f s, first frame %.2f s)" % [
-		load_seconds, started / 1e6, (built - started) / 1e6, load_seconds - built / 1e6])
+	print(ScaleBenchReport.load_line(load_seconds, started / 1e6, load_us))
 	print("city: %d pieces, %d cubes, %d chunks" % [_piece_count(), _cube_count(), _chunk_count()])
 	for phase in PHASES:
 		var result := await run_phase(phase, PHASE_FRAMES)
