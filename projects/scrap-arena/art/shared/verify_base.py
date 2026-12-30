@@ -76,7 +76,7 @@ PORT_REACH = 0.02
 PORT_RAY_START = 0.05  # m above p that the ray under a port starts
 OFFSET_TOLERANCE = 0.01
 MAX_DROPPED = 0.01
-TRIANGLE_BUDGET = 120000
+TRIANGLE_BUDGET = 200000
 EPSILON = 1e-6
 # The anchors' ray rules as the brief sets them, kept apart from attachments.py
 # so that a change there shows here.
