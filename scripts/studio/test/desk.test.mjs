@@ -49,7 +49,7 @@ test('prices.json parses with checked date, usdToEur > 0 and the models used by 
   assert.match(prices.checked, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(Number.isFinite(Date.parse(prices.checked)), 'checked must be a real date');
   assert.ok(typeof prices.usdToEur === 'number' && prices.usdToEur > 0);
-  for (const model of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
+  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
     assert.ok(prices.models[model], `missing price for ${model}`);
   }
   const rateKeys = ['cacheRead', 'cacheWrite1h', 'cacheWrite5m', 'input', 'output'];
