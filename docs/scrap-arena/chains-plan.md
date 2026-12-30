@@ -9,6 +9,13 @@
 > each part before the next part's code starts. Task 0 reconciles this plan
 > with plan 1b before any code. The piece-based plan it replaces is in this
 > file's history.
+>
+> **Updated on 2026-12-30 for the damage kinds** (issue #72): the damage kinds
+> plan (`docs/scrap-arena/damage-kinds-plan.md`) runs before this one, in the
+> owner's code order (`projects/scrap-arena/direction.md`, "The code order"),
+> so the blast deals impacts and fire has no kind from this plan's first task.
+> What this plan takes from it is listed once, under "Assumptions on the
+> damage kinds plan" (K1 to K5), and Task 0 checks it as built.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -46,11 +53,31 @@ once cube structures part 1 is merged and played.
     `cube_cells()`, `cell_center()`, `CELL`, and `PieceView`'s
     `is_standing`, `standing_count`, `cube_transform` and `cube_mesh`;
   - plan 1b, not yet written: the per-cube damage, splitting and support. What
-    this plan needs from it is listed once, under "Assumptions on plan 1b".
+    this plan needs from it is listed once, under "Assumptions on plan 1b";
+  - `docs/scrap-arena/damage-kinds-plan.md`: the damage kinds and the
+    multiplier, built before this plan. What this plan needs from it is
+    listed once, under "Assumptions on the damage kinds plan".
+- `docs/scrap-arena/weapons-and-damage-design.md`, section 4, "The blast and
+  fire of the chains plan": the blast deals impacts, and fire has no kind.
 
-The chains design's part 2 (materials, the multiplier, repair) runs as the
-destructible world's part 5 and gets its own plan after the owner's play test
-of the chains (Task 8).
+The chains design's part 2 (materials and repair) runs as the destructible
+world's part 5 and gets its own plan after the owner's play test of the chains
+(Task 8). Its multiplier is no longer part 2's: the damage kinds plan builds
+it, before this plan (K2).
+
+## How numbers are marked
+
+Each number this plan gives is one of three kinds, as in the cube structures
+plans:
+- **data**: read from the game's data or from a design, with the source cited;
+- **measured**: from an evidence file, cited;
+- **first value**: the game designer's call, set so the build can start, and
+  changed by the owner's play test (Task 8) or by the measurement the task
+  names. A distance computed from first values by D8's rule is a first value
+  too.
+
+A constant given in a task's Interfaces is a first value unless it is marked
+otherwise.
 
 ## Coverage of "Part 2: chains on cubes"
 
@@ -64,6 +91,9 @@ of the chains (Task 8).
 | ... or when it catches fire | 2, 3 | `_check_a_blast_sets_off_what_it_reaches`, `_check_an_explosive_beside_a_fire_blows` |
 | Fire burns a piece and its parts, piece by piece, not cube by cube | 3, 4 | `_check_fire_is_one_state_per_piece`, `_check_burning_wears_every_cube_down_together`, `_check_a_burning_piece_that_splits_burns_in_every_part` |
 | The chains plan is rewritten for cube structures before it runs | this document, Task 0 | the reconciliation in Task 0 |
+| The blast deals impacts, through each cube's material (weapons and damage design, section 4) | 2, 6 | `_check_the_blast_deals_impacts`, `_check_a_blast_reaches_brick_as_the_design_says` |
+| Fire has no kind (the same section) | 3 | `_check_fire_takes_no_kind` |
+| Wood and rubber take the kinds as the design's table gives them (damage kinds plan, "What this plan leaves for the chains plan") | 6 | `_check_wood_and_rubber_take_their_kinds` |
 
 ## Decisions this plan takes
 
@@ -109,14 +139,42 @@ their letter.
   most once per piece per consequence. Destroying cubes is never a link by
   itself, so a blast that digs a bowl does not add a link for every cube.
 - **D8. Blast numbers are per cube.** The first values of Tasks 2 and 6 are
-  set against the cube health of the destructible world's part 1 (glass 1,
-  wood 10, brick 15, concrete 25, steel 40). For example, the storage tank,
-  at radius 8 and damage 60, destroys unshielded concrete cubes out to about
-  4.7 m and steel cubes out to about 2.7 m.
+  set against the cube health of the destructible world's part 1 (data,
+  `destructible-world-design.md`, part 1: glass 1, wood 10, brick 15,
+  concrete 25, steel 40), divided by the material's multiplier for impacts
+  (first values: the resistances are the game designer's call in
+  `weapons-and-damage-design.md`, section 2; D10). For example, the
+  storage tank, at radius 8 and damage 60 (first values, Task 2's
+  `storage_tank` reaction), destroys unshielded concrete cubes out to about
+  4.7 m and steel cubes out to about 2.7 m, where impacts are normal, and
+  brick cubes out to 7.0 m, where they are weak (effective health 7.5). These
+  distances are first values: computed from those first values by
+  `damage x (1 - distance / radius) >= effective health`, the rule the
+  design's section 4 uses, and they change with them.
 - **D9. Modules keep the robots' rule.** An explosive module starts its fuse
   when the module is destroyed (its `RobotModule.State`), not by D5's
   share. Part 2 of the spec speaks of pieces, and modules already have a
   destroyed state.
+- **D10. The blast deals impacts** (weapons and damage design, section 4).
+  Each cube's share, after D1's shielding, goes through
+  `PieceView.damage(cell, amount, DamageKind.Kind.IMPACTS)` (K1, K2), so its
+  material's multiplier applies last: shielding comes first, then the
+  material. Impacts are normal on concrete and steel, weak on brick (x2) and
+  resisted by rubber (x0.5); glass and wood take them normally (first values:
+  the game designer's call in `weapons-and-damage-design.md`, section 2,
+  which takes only the cube health from its source). A robot takes
+  its hit (D4) with `DamageKind.Kind.IMPACTS`, which it takes normally (K4).
+  `Explosion.damage_at` stays the amount before the material: it knows no
+  material.
+- **D11. Fire has no kind** (the same section). A burning cube's loss (D6)
+  and a robot's heat (Task 3) pass no kind, so they take the default, shots
+  (K3). Shots are x1 on every material a piece can have (the design's
+  section 2), which the damage kinds plan's Task 1 checks
+  (`multiplier(SHOTS, m)` is 1.0 for every material of
+  `PieceType.CUBE_HEALTH`). So a burn takes exactly its share of the cube's
+  maximum health, and no material counts twice. If a material that can burn
+  is ever given a step other than normal against shots, fire needs a path of
+  its own: `_check_fire_takes_no_kind` fails first.
 
 ## Assumptions on plan 1b
 
@@ -157,13 +215,49 @@ plan 1b as written** and updates this section and the tasks that name it.
 - **B8. Retired.** `PieceType.health_per_cubic_metre`, `PieceType.fragments`
   and the pre-cut fragment scattering are gone. No task here uses them.
 
+## Assumptions on the damage kinds plan
+
+The damage kinds plan (`docs/scrap-arena/damage-kinds-plan.md`) is written,
+and is built before this plan, in the owner's code order. Its names below are
+as that plan writes them. Every task names the point it uses as K1 to K5.
+**Task 0 checks each one against the code as built** and updates this
+section and the tasks that name it.
+
+- **K1. The kinds.** `DamageKind.Kind { SHOTS, BLADES, IMPACTS }`, with the
+  multipliers 0.5, 1 and 2 and `DamageKind.multiplier(kind, material)` (its
+  Architecture).
+- **K2. One funnel.** `PieceView.damage(cell, amount, kind := SHOTS)` is the
+  one place a kit cube loses health. It applies the cube's material
+  multiplier and returns what it used in the hit's units (its D2). The
+  resistances are `PieceType.CUBE_RESISTANCE`, beside `CUBE_HEALTH` (its D1).
+- **K3. The default is shots.** Every `take_hit` gains a last argument,
+  `kind := DamageKind.Kind.SHOTS`; a caller that passes none deals shots (its
+  D3).
+- **K4. Robots take every kind normally.** `RobotBody.take_hit` takes the
+  kind and ignores it, and `damage_cube` is unchanged (its D5).
+- **K5. The sources carry their kind.** `ProjectileSystem.spawn` stores each
+  projectile's kind and passes it to `take_hit`; the ram passes
+  `RamRule.KIND`, impacts; a falling piece's crush deals impacts (its D4 and
+  Task 3). This plan's Task 1 wraps those calls in a chain and keeps the kind
+  they pass.
+
+## What stays open after the damage kinds
+
+- **No question for the owner.** Every change for the damage kinds follows
+  decisions already taken: the owner's code order, and the weapons and damage
+  design, whose "Questions for the owner" has none open.
+- **First values, judged at the play test (Task 8):** the reactions of Tasks 2
+  and 6, the brick radii they now give (D8, D10), and the resistances of the
+  damage kinds plan as built.
+- **The hazard band's material** for health and resistances: Task 0, Step 3.
+
 ## Not in this plan
 
 - The ground as a blast target, and blasts that dig hollows. That is part 3,
   in the proving city (see the coverage table).
 - Networks (power, gas, oil) and their links. That is part 4.
-- Materials, mounds, the multiplier and repair. That is part 5, which is the
-  chains design's part 2.
+- Materials, mounds and repair. That is part 5, which is the chains design's
+  part 2. The multiplier is the damage kinds plan's (K2).
 
 ## Global Constraints
 
@@ -173,8 +267,8 @@ plan 1b as written** and updates this section and the tasks that name it.
 - **The cel look** of `workspace/2026-12-25_scrap-arena/m2-design.md`, with
   dark outlines on the new props too. Cubes show only where things break.
 - **One destruction rule:** blast and burn damage reach a piece's cubes through
-  B1, and a robot's through `RobotBody.take_hit` (D4) or `damage_cube` (a
-  module's own burning, Task 5).
+  B1 and K2, with the blast's kind (D10) or none (D11), and a robot's through
+  `RobotBody.take_hit` (D4) or `damage_cube` (a module's own burning, Task 5).
 - **Deterministic chain rules:** no `randf` or chance anywhere in reactions,
   fuses, fire, blasts or chain tracking. A blast's outcome does not depend on
   the order of nodes or cubes (D2). Jolt's own motion is left as it is.
@@ -261,10 +355,11 @@ rule would catch them. Each has its test in the task named.
 
 ---
 
-### Task 0: Reconcile with plan 1b
+### Task 0: Reconcile with plan 1b and the damage kinds
 
-Plan 1b is written after this plan. Before any code, this plan is checked
-against it, so no task builds on an interface that does not exist.
+Plan 1b is written after this plan, and the damage kinds are built before
+this plan runs. Before any code, this plan is checked against both, so no task builds on an
+interface that does not exist.
 
 **Files:**
 - Modify: `docs/scrap-arena/chains-plan.md` (this plan)
@@ -278,12 +373,19 @@ against it, so no task builds on an interface that does not exist.
   If a coverage test can no longer be written as it stands, stop and ask the
   game designer in the issue. The design does not
   change in this task.
-- [ ] **Step 3:** Check the decisions D1 to D9 against the owner's play test
-  of part 1 (its evidence). A number or rule the owner set there, such as a
-  cube health, replaces the first value here.
-- [ ] **Step 4:** Commit `Reconcile the Scrap Arena chains plan with cube structures plan 1b`.
-  This task has no evidence file. Its Result line names the B points that
-  changed.
+- [ ] **Step 3:** Do the same for K1 to K5 against the damage kinds as built
+  (the code and `evidence/damage-kinds.md`): their names, their signatures,
+  and where the multiplier is read. Check too which material a cube of the
+  hazard band (Task 6) has for its health and its resistances. It should take
+  steel's, since its surfaces are paint on a steel prop; if the code reads
+  the band's own surfaces, say so here and give Task 6 the check.
+- [ ] **Step 4:** Check the decisions D1 to D11 against the owner's play test
+  of part 1 (its evidence) and of the damage kinds, if one was made. A
+  number or rule the owner set there, such as a cube health or a resistance,
+  replaces the first value here.
+- [ ] **Step 5:** Commit `Reconcile the Scrap Arena chains plan with cube structures plan 1b and the damage kinds`.
+  This task has no evidence file. Its Result line names the B and K points
+  that changed.
 
 ---
 
@@ -396,9 +498,11 @@ is a destroyed cube by itself (D7).
 
 - [ ] **Step 4: Thread the chain through the actions.**
   - `ProjectileSystem._apply_hit`: run the `take_hit` call inside
-    `Chains.run(Chains.start(chain_owner), ..., true)`.
+    `Chains.run(Chains.start(chain_owner), ..., true)`, with the projectile's
+    kind as it passes it (K5).
   - `PlayerRobot._ram`: run each strike's blow (the `take_hit` and the
-    `knock_over`) inside `Chains.run(Chains.start(Chains.Owner.PLAYER), ..., true)`.
+    `knock_over`) inside `Chains.run(Chains.start(Chains.Owner.PLAYER), ..., true)`,
+    with `RamRule.KIND` as it passes it (K5).
   - Every `FallingPiece` the `Building` makes for a falling part (B3, B4):
     `body.chain = Chains.current`.
   - `FallingPiece._physics_process`: run each pending crush (B6) inside
@@ -452,7 +556,7 @@ robots, pushes loose bodies and sets off what it reaches.
 - Test: `game/tests/test_chains_stage2.gd`
 
 **Interfaces:**
-- Consumes: `Chains` (Task 1); B1, B2, B3, B5, B7.
+- Consumes: `Chains` (Task 1); B1, B2, B3, B5, B7; K1, K2, K4.
 - Produces, in `reaction.gd`: `class_name Reaction extends Resource`,
   `enum Kind { INERT, EXPLOSIVE, FLAMMABLE }`, and exports with these
   defaults: `kind := Kind.INERT`, `blast_radius := 6.0`,
@@ -524,11 +628,13 @@ damage during the fuse neither shortens nor restarts it (Review Focus 2).
    - every rigid body that is not frozen in a sphere query on
      `WORLD | PROPS | FRAGMENTS`.
 3. **Apply**, in one batch (B2), with `Chains.direct` false:
-   - each cube loses `Explosion.damage_at(reaction, distance, crossed)` (B1).
-     A destroyed cube's fragment is pushed along the direction from the centre
-     at `push_at(reaction, distance)`;
-   - each robot takes `take_hit(damage_at(...), point, direction * push_at(...))`
-     (D4);
+   - each cube takes `Explosion.damage_at(reaction, distance, crossed)` as
+     impacts, `PieceView.damage(cell, amount, DamageKind.Kind.IMPACTS)` (B1,
+     K2, D10), so it loses that times its material's multiplier. A destroyed
+     cube's fragment is pushed along the direction from the centre at
+     `push_at(reaction, distance)`;
+   - each robot takes `take_hit(damage_at(...), point, direction * push_at(...),
+     DamageKind.Kind.IMPACTS)` (D4, K4);
    - each loose body gets `apply_central_impulse(direction * push_at(...) * mass)`.
    A piece the blast splits or empties links `&"break"` once (D7, Review
    Focus 4).
@@ -539,8 +645,8 @@ damage during the fuse neither shortens nor restarts it (Review Focus 2).
    `Chains.run(chain, ..., true)`, so its own destruction is not a second
    link.
 
-The three kinds of damage of `m2-machines-design.md` do not exist yet. When
-they do, the blast deals impacts.
+The blast deals impacts from this task on (D10): the damage kinds are built
+before this plan, in the owner's code order.
 
 - [ ] **Step 1: Write the failing test** `tests/test_chains_stage2.gd`,
   using a bare world as in Task 1 with a `Reactor` child that watches its
@@ -553,9 +659,15 @@ they do, the blast deals impacts.
       # 90, 45, 0, 0. At 3 with crossed 1: 22.5; crossed 2: 11.25.
       # push_at(3) with blast_push 8: 4.0
   func _check_each_cube_loses_its_own_share() -> void:
-      # a 4 x 3 x 0.5 wall (one layer of cubes) with cube health 1000, a blast
-      # 2 m in front of its middle: every cube within the radius loses
-      # damage_at(distance to its centre, 0) within 0.01; cubes beyond lose 0
+      # a 4 x 3 x 0.5 concrete wall (one layer of cubes; impacts normal) with
+      # cube health 1000, a blast 2 m in front of its middle: every cube
+      # within the radius loses damage_at(distance to its centre, 0) within
+      # 0.01; cubes beyond lose 0
+  func _check_the_blast_deals_impacts() -> void:
+      # D10: the same wall in brick, then in rubber, cube health 1000, the same
+      # blast: each cube loses 2 x, then 0.5 x, damage_at(distance, 0) within
+      # 0.01. Behind one standing cube, a brick cube loses
+      # 2 x damage_at(distance, 1): the shielding first, then the material
   func _check_cubes_behind_standing_cubes_take_less() -> void:
       # a 4 x 3 x 1.5 wall (three layers), cube health 1000, the blast on the
       # wall's axis: on that axis, the second layer's cube loses
@@ -600,7 +712,8 @@ they do, the blast deals impacts.
   func _check_a_robot_in_the_blast_takes_a_hit() -> void:
       # D4: the vehicle at 3 m and, in a second run, at 6 m: its summed cube
       # health drops in both, more at 3 m; behind a 0.5 m wall at 3 m it drops
-      # less than in the open at 3 m
+      # less than in the open at 3 m. Its take_hit is called with IMPACTS
+      # (D10), and it loses what an unkinded hit of the same amount takes (K4)
   func _check_loose_bodies_and_fragments_fly_out() -> void:
       # a RigidBody3D box at 3 m moves away from the centre; every fragment of
       # a cube the blast destroyed moves away from the centre (velocity dot
@@ -691,7 +804,8 @@ an explosive that catches fire burns its fuse.
 - Test: `game/tests/test_chains_stage3.gd`
 
 **Interfaces:**
-- Consumes: `Reactor`, `Reaction`, `Chains` (Tasks 1 and 2); B1, B2, B5.
+- Consumes: `Reactor`, `Reaction`, `Chains` (Tasks 1 and 2); B1, B2, B5; K2,
+  K3.
 - Produces, on `Reactor`:
   - `const FIRE_TICK := 0.25`
   - `const HEAT_RADIUS := 1.5`
@@ -713,7 +827,8 @@ of one and any box of the other.
 The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
 
 - **Burning (D6):** every standing cube of every part of a burning piece loses
-  `burn_share_per_second * <its maximum health> * FIRE_TICK` (B1), in one batch
+  `burn_share_per_second * <its maximum health> * FIRE_TICK` (B1), with no kind
+  passed (D11), in one batch
   (B2), under its fire's chain with `direct` false. A piece that burns through
   or splits links `&"break"` (D7). After `burn_seconds` the piece is CHARRED
   and emits `charred`. A charred thing never catches fire again.
@@ -724,7 +839,8 @@ The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
   delays, no chance.
 - **Heat:** each watched robot within `HEAT_RADIUS` of a burning thing takes
   `HEAT_DAMAGE_PER_SECOND * FIRE_TICK` once per tick, through `take_hit` at
-  its nearest point to that fire's nearest box, under that fire's chain.
+  its nearest point to that fire's nearest box, with no kind passed (D11),
+  under that fire's chain.
 - **The blast** (Task 2, step 4) now also ignites every IDLE flammable thing
   with a standing cube in its radius.
 
@@ -744,6 +860,10 @@ The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
       # an undamaged flammable box: after 1 s every standing cube has lost
       # 0.3 of its maximum health (within one tick); all its cubes go on the
       # same tick, before 4 s (0.3 * 4 > 1); one &"break" follows its "ignite"
+  func _check_fire_takes_no_kind() -> void
+      # D11: a flammable box in wood and one in rubber (impacts resisted),
+      # undamaged, lit: after 1 s every standing cube of each has lost 0.3 of
+      # its maximum health, within one tick, the same share in both
   func _check_a_dug_piece_splits_as_it_burns() -> void
       # a flammable wall whose middle column of cubes was damaged to half
       # health before it is lit: that column goes first and the wall splits
@@ -989,7 +1109,8 @@ into cubes by plan 1a's cube pass. Two new surfaces, wood and rubber.
 - Modify: `game/scripts/levels/look.gd` (`MATERIALS`: the new surfaces and the
   band's, so `tests/test_cubes_kit.gd` accepts their cube surfaces)
 - Modify: where plan 1b keeps cube health by material (B1): `rubber`, at 12
-  *(first value, beside wood's 10)*
+  *(first value, beside wood's 10)*. Its resistances are already in
+  `PieceType.CUBE_RESISTANCE` (K2), from the damage kinds plan's Task 1
 - Modify: `game/scripts/effects/impact_effects.gd` (`KINDS_BY_SURFACE`:
   wood → chips and dust, rubber → dust)
 - Test: `game/tests/test_chains_stage6.gd`
@@ -1025,9 +1146,13 @@ is per cube at the centre):
 The small explosives go off at a quarter of their cubes lost
 (`fuse_below_share = 0.75`) rather than the spec's half. A drum is a few cubes
 of steel at 40 health each, so at half it would take most of a magazine.
-With these numbers a drum's blast destroys unshielded brick cubes out to about
-3.3 m and concrete out to about 2.2 m. The cylinders' blast destroys brick out
-to about 4.4 m, enough for Task 7's brick wall.
+With these numbers, and brick weak to impacts (D10), a drum's blast destroys
+unshielded brick cubes out to about 4.2 m and concrete out to about 2.2 m. The
+cylinders' blast destroys brick out to about 5.2 m, enough for Task 7's brick
+wall. All three are first values, computed from the reactions' first values
+by D8's rule; the design's section 4 gives the same figures. With impacts
+normal on brick they would be about 3.3 m and 4.4 m (first values too, by
+the same rule).
 
 **The hazard band:** explosive props carry a yellow and black band with a
 flame sign, the game's own and not Just Cause 3's. It is modelled as geometry
@@ -1052,6 +1177,16 @@ pieces.
   func _check_the_surfaces_draw() -> void
       # Look.material(&"wood") and (&"rubber") exist and draw cel in the
       # district (the cel_look global), as test_m2_stage3 checks the others
+  func _check_wood_and_rubber_take_their_kinds() -> void
+      # the damage kinds plan's checks left to this task: a blade hit on a
+      # wood cube takes twice its damage, and on a rubber cube twice; an
+      # impact on a rubber cube takes half (first values, D10;
+      # PieceView.damage, K2)
+  func _check_a_blast_reaches_brick_as_the_design_says() -> void
+      # an unshielded brick wall one cube thick before a fuel_drum and, in a
+      # second run, the gas_cylinders, with their reactions: the farthest brick
+      # cube destroyed lies at the design's section 4 radius within one cube
+      # (0.5 m): about 4.2 m and about 5.2 m (first values, D8's rule)
   func _check_a_drum_rammed_over_blows() -> void
       # district bare yard: the vehicle rams a fuel_drum at 12 m/s: the drum
       # is knocked over whole (B6), lands, FUSING, explodes (Task 4's hard
@@ -1123,8 +1258,10 @@ owner's example chain exists and replays, and the largest setup is measured.
   example, cut it and drop the deck onto the drums. Their blast lights the
   shed, the fire sets off the gas cylinders, and their blast cuts the brick
   wall so the roof comes down. Check each step's distances against the blast
-  radii and the cube health of D8 in the plan, not by trial. The setups stay
-  clear of the player's start, the enemies' spawn spots and the driving lanes.
+  radii (first values, Tasks 2 and 6) and the cube health of D8 (data),
+  divided by each material's multiplier for impacts (first values, D10), in
+  the plan, not by trial. The setups stay clear of the player's start, the
+  enemies' spawn spots and the driving lanes.
   Get the owner's approval of the setup plan before building it, as the skill
   says.
 
@@ -1197,9 +1334,10 @@ owner's example chain exists and replays, and the largest setup is measured.
   `-- --hold-fire` keeps the enemies from firing while the owner tries
   chains. Record their words and every number they change, including the
   first values of Tasks 2 and 6, `SHIELD_SHARE`, the shares below which
-  explosives go off, and whether each of D1 to D9 stands.
+  explosives go off, and whether each of D1 to D11 stands. Ask whether brick
+  falling to a blast faster than concrete (D10) reads right.
 - [ ] **Step 2:** Apply the changes the owner asks for that are numbers in
-  data. A change to a rule, D1 to D9 included, goes back to the game designer
+  data. A change to a rule, D1 to D11 included, goes back to the game designer
   through the design. Run the whole suite.
 - [ ] **Step 3:** Record in `projects/scrap-arena/README.md`'s decision log
   (owner's verdict, numbers changed, the D decisions kept or overturned) and
