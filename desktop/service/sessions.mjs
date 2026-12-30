@@ -170,8 +170,14 @@ export class Sessions extends EventEmitter {
   // or a renderer that changed between runs, on a screen with no scrollback
   // where wheel events arrive as mouse reports. Clear those modes before each
   // launch, in the service's terminal and in every attached renderer.
+  // The next process assumes an empty screen, and ConPTY addresses its rows from
+  // the top, so the old screen first scrolls up into the history. The cursor is
+  // saved because leaving the alternate screen (1049) restores it, which would
+  // otherwise send the cursor of a normal screen to the top.
   resetTerminal(session) {
-    const reset = '\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1015l\x1b[?1016l\x1b[?2004l\x1b[?1004l\x1b[?1049l\x1b[?47l\x1b[?25h\x1b[0m';
+    const { active, normal } = session.terminal.buffer;
+    const empty = active.type === 'normal' && !normal.baseY && !normal.cursorY && !normal.cursorX;
+    const reset = '\x1b7\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1015l\x1b[?1016l\x1b[?2004l\x1b[?1004l\x1b[?1049l\x1b[?47l\x1b[?25h\x1b[0m' + (empty ? '' : '\r\n'.repeat(session.terminal.rows) + '\x1b[H');
     session.terminal.write(reset);
     session.pendingOutput = (session.pendingOutput || '') + reset;
     if (!session.outputTimer) session.outputTimer = setTimeout(() => this.flushOutput(session), 16);
