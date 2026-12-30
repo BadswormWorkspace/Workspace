@@ -59,16 +59,16 @@ No run with a centre or sweeping aim cleared wave 1.
 
 Each has its own issue; captures are in [`playtest-142/`](playtest-142/).
 
-1. **Enemies can stop acting for good** (`stalemate-1.jpg`, `stalemate-2.jpg`).
-2. **Waves fall only to shots at a core the game does not show**
+1. **Enemies can stop acting for good**, #143 (`stalemate-1.jpg`, `stalemate-2.jpg`).
+2. **Waves fall only to shots at a core the game does not show**, #144
    (`only-leader-core-shown.jpg`).
-3. **The opening leaves no time to learn** (`defeat-standing-still.jpg`).
-4. **Destroyed tanks look like live ones** (`wrecks-look-alive.jpg`).
-5. **A vehicle with wheels shot off hangs level in the air**
+3. **The opening leaves no time to learn**, #145 (`defeat-standing-still.jpg`).
+4. **Destroyed tanks look like live ones**, #146 (`wrecks-look-alive.jpg`).
+5. **A vehicle with wheels shot off hangs level in the air**, #147
    (`stalemate-1.jpg`, `workshop-no-wheels.jpg`).
-6. **Next to a container the camera sits inside the vehicle**
+6. **Next to a container the camera sits inside the vehicle**, #148
    (`camera-in-vehicle.jpg`).
-7. **Hint and end screen name the wrong controls** (`end-screen-keys.jpg`).
+7. **Hint and end screen name the wrong controls**, #149 (`end-screen-keys.jpg`).
 
 Feel notes, no issue:
 
