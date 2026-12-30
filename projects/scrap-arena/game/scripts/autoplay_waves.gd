@@ -235,7 +235,7 @@ func _find_visible_face(workshop: Workshop, fits: bool) -> Dictionary:
 
 static func _screen_of(workshop: Workshop, cell: Vector3i, normal: Vector3i) -> Vector2:
 	var local := RobotModule.cell_center(cell) + Vector3(normal) * (RobotModule.CELL_SIZE * 0.5)
-	return workshop.camera.unproject_position(workshop.place * local)
+	return workshop.camera.unproject_position(workshop.preview.transform * local)
 
 
 func _move_mouse(at: Vector2) -> void:
