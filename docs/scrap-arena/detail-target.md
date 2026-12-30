@@ -43,6 +43,15 @@ base; changing it changes the contract of all of them. The owner agreed to
 raise it if needed, but gave no figure: spend the existing budget first, and if
 more is needed propose a figure with what each base then weighs and the effect
 on the scale gate of plan 1b; the owner approves the figure before it merges.
+On 2026-12-30 the owner set it to 200000, on trial, in these words:
+"200000 e vediamo , forse siamo stati conservativi" (200000 and let us see, we
+may have been conservative; chat with the producer, whose question offered
+135000) and "alziamolo ancora, poniamolo a 200000 e vediamo come va" (raise it
+further, set it to 200000 and let us see how it goes; chat with mira-artist).
+It is a figure to revisit, not one to fill. Each base's count against it, and
+the run that measures its effect, are in
+`projects/scrap-arena/evidence/r07-detail.md`, "The triangle budget"; **that
+effect is not measured yet**.
 Within the budget, detail goes to the hull, and the tracks' and wheels' share
 is cut first (bevels off the cleats and horns, fewer shoes, simpler rims)
 because they are most of a tracked base's count.

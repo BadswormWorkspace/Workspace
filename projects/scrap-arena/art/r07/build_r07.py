@@ -61,7 +61,7 @@ sys.path.insert(0, str(PROJECT / "art" / "shared"))
 from base_pipeline import BACKWARD, CELL, FORWARD, SIDES, BaseBuild, bm_points, box_corners, run_main  # noqa: E402
 from cel_preview import render_preview  # noqa: E402
 from modelling import (b, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box, bm_pipe,  # noqa: E402
-                       bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, number)
+                       bm_prism, bm_sweep, bm_tube, bolt_heads, box, coil_over, godot, number)
 from wheel_linkage import (CARRIER_FACE, LINK_END, LINK_SPREAD, REAR_LINK_SPREAD, TIE_ROD_DZ,  # noqa: E402
                            carrier_face, carrier_profile, link, mirrored_cell, wheel_occupancy)
 
@@ -736,6 +736,349 @@ def build_bed(s):
     s.occupancy(BED, bm_box((-1.205, DECK_TOP - 0.01, BED_FRONT - 0.005), (1.205, 2.625, -0.915)), "headboard")
 
 
+# --- The detail pass (docs/scrap-arena/detail-target.md) -------------------------
+# Every added part is not solid, so skin never rests on it and the anchors stay;
+# a skin anchor's rays start 0.3 m outside its face and must first meet a solid
+# part, so a part in the way takes the anchor off. Parts stand in the gaps
+# between the rays: the five points of each anchored face (its centre and 0.15 m
+# from it along both axes) stay clear, and so does the deck. Each group of parts
+# gets an occupancy shape, the convex hull of its vertices, one per feature and
+# side so that a hull holds little air.
+
+def spike(bm, base, tip, radius):
+    """A cone from its round base to a blunt tip."""
+    return bm_tube(bm, tuple(base), tuple(tip), radius, segments=8, radius_end=radius * 0.12)
+
+
+def hull_points(*bms):
+    """The design-space points of the vertices of some bmeshes, for bm_points."""
+    return [tuple(godot(v.co)) for bm in bms for v in bm.verts]
+
+
+def occupancy_shape(points, limit=60):
+    """A group's occupancy shape: the convex hull of its points, or their
+    bounding box when the hull has more corners than a shape may."""
+    bm = bm_points(points)
+    result = bmesh.ops.convex_hull(bm, input=list(bm.verts))
+    corners = len({v for f in result["geom"] if isinstance(f, bmesh.types.BMFace) for v in f.verts})
+    bm.free()
+    if corners <= limit:
+        return bm_points(points)
+    lo = [min(p[i] for p in points) for i in range(3)]
+    hi = [max(p[i] for p in points) for i in range(3)]
+    return bm_points(box_corners(lo, hi))
+
+
+class Detail:
+    """The parts that are not solid of a detail pass, and their groups."""
+
+    def __init__(self, s):
+        self.s = s
+        self.groups = {}
+
+    def add(self, module, name, bm, slot, group, bevel=0.0):
+        self.groups.setdefault((module, group), []).extend(hull_points(bm))
+        self.s.part(module, name, bm, slot, bevel, solid=False)
+
+    def finish(self):
+        for (module, group), points in self.groups.items():
+            self.s.occupancy(module, occupancy_shape(points), group)
+
+
+def lamp_cage(bm, x0, x1, y0, y1, z, reach, radius=0.009):
+    """A wire cage over a lamp: a frame `reach` out from the housing's face at z
+    (negative reach towards -z), held by four posts and crossed by two bars."""
+    zf = z + reach
+    tip = z - math.copysign(0.012, reach)
+    for a, c in ((y0, y0), (y1, y1)):
+        bm_tube(bm, (x0, a, zf), (x1, c, zf), radius, segments=5)
+    for x in (x0, x1):
+        bm_tube(bm, (x, y0, zf), (x, y1, zf), radius, segments=5)
+        for y in (y0, y1):
+            bm_tube(bm, (x, y, tip), (x, y, zf), radius, segments=5)
+    for t in (1 / 3, 2 / 3):
+        y = y0 + (y1 - y0) * t
+        bm_tube(bm, (x0, y, zf), (x1, y, zf), radius * 0.8, segments=5)
+    return bm
+
+
+def build_detail(s):
+    d = Detail(s)
+    build_cab_guards(d)
+    build_cab_roof(d)
+    build_cab_armour(d)
+    build_bed_detail(d)
+    build_chassis_detail(d)
+    build_heavy_armour(d)
+    d.finish()
+
+
+def build_heavy_armour(d):
+    """The large volumes, the ones that change the outline: overlapping plates
+    on the bed's stakes with a spare wheel and jerrycans on them, armour on the
+    fender flares and the cab's rear corners, a sun shade over the windscreen,
+    tall exhaust tips and a plough under the front bumper."""
+    # The side anchors' rays end below y 1.9, so the bed's sides are free above
+    # the rails.
+    for side, name in ((-1, "left"), (1, "right")):
+        slots = ("panel", "paint", "steel", "panel")
+        spans = ((-0.9, 0.2, 2.02, 2.46), (0.1, 1.2, 1.99, 2.36), (1.1, 2.3, 2.04, 2.52), (2.2, 3.2, 2.0, 2.4))
+        for k, ((z0, z1, y0, y1), slot) in enumerate(zip(spans, slots)):
+            plate, heads = bmesh.new(), bmesh.new()
+            x0 = 1.245 + 0.018 * (k % 2)
+            x1 = x0 + 0.04
+            profile = [(z0, y0), (z1, y0), (z1, y1 - 0.09), (z1 - 0.12, y1), (z0 + 0.12, y1), (z0, y1 - 0.09)]
+            bm_prism(profile, "x", side * x0, side * x1, bm=plate)
+            bolt_heads(heads, [(side * x1, y, z) for y in (y0 + 0.07, y1 - 0.12) for z in (z0 + 0.09, z1 - 0.09)],
+                       "x", radius=0.028, length=0.03)
+            d.add(BED, f"side_plate_{name}_{k}", plate, slot, f"side_plate_{name}_{k}", 0.01)
+            d.add(BED, f"side_plate_bolts_{name}_{k}", heads, "steel", f"side_plate_{name}_{k}")
+    # A spare wheel hung outside the left plates.
+    tyre, rim, tread, strap = (bmesh.new() for _ in range(4))
+    centre = (-1.39, 2.38, 1.7)
+    profile = [(0.24, -0.09), (0.37, -0.11), (0.43, -0.07), (0.43, 0.07), (0.37, 0.11), (0.24, 0.09)]
+    bm_lathe(tyre, centre, profile, 28, -1.0)
+    for k in range(14):
+        t = 2 * math.pi * k / 14
+        radial = Vector((0.0, math.cos(t), math.sin(t)))
+        tangent = Vector((0.0, -math.sin(t), math.cos(t)))
+        bm_oriented_box(tread, Vector(centre) + radial * 0.44, (Vector((0.085, 0.0, 0.0)), radial * 0.022,
+                                                               tangent * 0.045))
+    bm_cylinder((-1.39, 2.38, 1.7), "x", 0.255, 0.1, segments=20, bm=rim)
+    bm_cylinder((-1.455, 2.38, 1.7), "x", 0.08, 0.05, segments=12, bm=strap)
+    box(strap, (-1.47, 2.355, 1.42), (-1.45, 2.405, 1.98))
+    box(strap, (-1.45, 2.35, 1.67), (-1.27, 2.41, 1.73))
+    d.add(BED, "spare_tyre", tyre, "rubber", "spare_wheel")
+    d.add(BED, "spare_tread", tread, "rubber", "spare_wheel")
+    d.add(BED, "spare_rim", rim, "accent", "spare_wheel")
+    d.add(BED, "spare_strap", strap, "steel", "spare_wheel")
+    # Two jerrycans outside the right plates.
+    cans, straps = bmesh.new(), bmesh.new()
+    for z in (0.55, 0.95):
+        box(cans, (1.29, 2.05, z - 0.16), (1.47, 2.52, z + 0.16))
+        bm_cylinder((1.38, 2.55, z + 0.08), "y", 0.035, 0.08, segments=10, bm=cans)
+        box(straps, (1.25, 2.22, z - 0.03), (1.49, 2.3, z + 0.03))
+    d.add(BED, "jerrycans", cans, "paint", "jerrycans", 0.03)
+    d.add(BED, "jerrycan_straps", straps, "track", "jerrycans")
+    for side, name in ((-1, "left"), (1, "right")):
+        # Plates over the fender flare, above its hanger.
+        flare, spikes = bmesh.new(), bmesh.new()
+        for z0, z1, lift in ((-3.08, -2.55, 0.0), (-2.62, -1.95, 0.012), (-2.02, -1.42, 0.0)):
+            profile = [(side * 1.1, 1.765 + lift), (side * 1.36, 1.765 + lift), (side * 1.36, 1.788 + lift),
+                       (side * 1.1, 1.8 + lift)]
+            bm_prism(profile, "z", z0, z1, bm=flare)
+        for z in (-2.85, -2.3, -1.75):
+            spike(spikes, (side * 1.34, 1.778, z), (side * 1.47, 1.778, z), 0.024)
+        d.add(CAB, f"flare_armour_{name}", flare, "steel", f"flare_armour_{name}", 0.008)
+        d.add(CAB, f"flare_spikes_{name}", spikes, "track", f"flare_armour_{name}")
+        # A plate on the cab's rear corner, behind the anchored faces.
+        corner, heads = bmesh.new(), bmesh.new()
+        box(corner, (side * (CAB_HALF - 0.01), 1.95, -1.49), (side * (CAB_HALF + 0.055), 2.86, -1.26))
+        bolt_heads(heads, [(side * (CAB_HALF + 0.055), y, z) for y in (2.05, 2.4, 2.76) for z in (-1.45, -1.3)], "x",
+                   radius=0.02, length=0.022)
+        d.add(CAB, f"corner_plate_{name}", corner, "steel", f"corner_plate_{name}", 0.012)
+        d.add(CAB, f"corner_plate_bolts_{name}", heads, "track", f"corner_plate_{name}")
+    # A sun shade over the windscreen's top, under the light bar.
+    shade = bmesh.new()
+    bm_prism([(-3.34, 2.83), (-3.34, 2.87), (-3.05, 3.0), (-3.0, 2.95)], "x", -1.08, 1.08, bm=shade)
+    d.add(CAB, "sun_shade", shade, "paint", "sun_shade", 0.008)
+    # A tall tip on the exhaust stack.
+    tip, collar = bmesh.new(), bmesh.new()
+    bm_tube(tip, (1.05, 3.2, -1.12), (1.05, 3.55, -1.04), 0.085, segments=14, radius_end=0.105)
+    bm_cylinder((1.05, 3.23, -1.115), "y", 0.1, 0.05, segments=14, bm=collar)
+    d.add(CAB, "exhaust_tip", tip, "steel", "exhaust_tip")
+    d.add(CAB, "exhaust_collar", collar, "track", "exhaust_tip")
+    # A plough under the front bumper, in two blades that meet ahead of it.
+    for side, name in ((-1, "left"), (1, "right")):
+        blade, arms, teeth = bmesh.new(), bmesh.new(), bmesh.new()
+        outline = [(0.0, -3.82), (side * 1.3, -3.52), (side * 1.3, -3.45), (0.0, -3.75)]
+        bm_prism(outline, "y", 0.3, 0.66, bm=blade)
+        bm_box_between(arms, (side * 0.7, 0.66, -3.3), (side * 0.7, 0.46, -3.6), 0.09, 0.07)
+        for x in (0.25, 0.6, 0.95):
+            z = -3.82 + 0.3 * x / 1.3
+            spike(teeth, (side * x, 0.36, z + 0.02), (side * x, 0.32, z - 0.17), 0.045)
+        d.add(CHASSIS, f"plough_blade_{name}", blade, "accent", f"plough_{name}", 0.012)
+        d.add(CHASSIS, f"plough_arm_{name}", arms, "steel", f"plough_{name}")
+        d.add(CHASSIS, f"plough_teeth_{name}", teeth, "track", f"plough_{name}")
+
+
+def build_cab_guards(d):
+    """A brush guard ahead of the cab's front, bars over the windscreen and over
+    the side windows, with the guard's spikes."""
+    guard, spikes = bmesh.new(), bmesh.new()
+    zf = CAB_FRONT - 0.11
+    # The cab's lower front has anchors at x -0.75, -0.25, 0.25 and 0.75, y 1.75:
+    # the posts stand between their rays, at x = 0, +-0.5, +-1, the rails between
+    # the rays' heights, at y 1.675 and 1.825, and above them at 2.0.
+    for x in (-1.0, -0.5, 0.0, 0.5, 1.0):
+        bm_tube(guard, (x, 1.56, zf), (x, 2.1, zf), 0.028, segments=8)
+        for y in (1.675, 1.825):
+            bm_tube(guard, (x, y, CAB_FRONT + 0.01), (x, y, zf), 0.012, segments=6)
+            spike(spikes, (x, y, zf - 0.005), (x, y, zf - 0.13), 0.02)
+    for y in (1.675, 1.825, 2.0):
+        bm_tube(guard, (-1.0, y, zf), (1.0, y, zf), 0.022, segments=6)
+    d.add(CAB, "brush_guard", guard, "steel", "brush_guard")
+    d.add(CAB, "brush_guard_spikes", spikes, "track", "brush_guard")
+    # Bars over the windscreen, lifted 0.05 m off it on feet from the body.
+    bars, feet = bmesh.new(), bmesh.new()
+    for t in (0.2, 0.4, 0.6, 0.8):
+        z, y = windscreen_point(t, 0.05)
+        bm_tube(bars, (-0.97, y, z), (0.97, y, z), 0.018, segments=6)
+    for x in (-0.97, -0.65, 0.0, 0.65, 0.97):
+        z0, y0 = windscreen_point(0.1, 0.05)
+        z1, y1 = windscreen_point(0.9, 0.05)
+        bm_tube(bars, (x, y0, z0), (x, y1, z1), 0.018, segments=6)
+        for t in (0.1, 0.9):
+            za, ya = windscreen_point(t, -0.01)
+            zb, yb = windscreen_point(t, 0.05)
+            bm_tube(feet, (x, ya, za), (x, yb, zb), 0.02, segments=6)
+    d.add(CAB, "windscreen_bars", bars, "steel", "windscreen_guard")
+    d.add(CAB, "windscreen_bar_feet", feet, "track", "windscreen_guard")
+    # Bars over each side window, on stand-offs from the window frame.
+    for side, name in ((-1, "left"), (1, "right")):
+        bars, posts = bmesh.new(), bmesh.new()
+        x = side * (CAB_HALF + 0.04)
+        for z in (-2.9, -2.7, -2.5, -2.3, -2.1):
+            bm_tube(bars, (x, 2.2, z), (x, 2.82, z), 0.018, segments=6)
+        for y in (2.2, 2.82):
+            bm_tube(bars, (x, y, -2.95), (x, y, -2.06), 0.02, segments=6)
+            for z in (-2.95, -2.06):
+                bm_tube(posts, (side * (CAB_HALF - 0.01), y, z), (x, y, z), 0.014, segments=6)
+        d.add(CAB, f"window_bars_{name}", bars, "steel", f"window_guard_{name}")
+        d.add(CAB, f"window_bar_posts_{name}", posts, "track", f"window_guard_{name}")
+
+
+def build_cab_roof(d):
+    """A light bar on the roof's visor, a rack along the roof's edges, an
+    antenna, and bands on the exhaust stack."""
+    # The roof port stands at x 0, z -2.75 and the roof anchors' rays fill the
+    # roof between x -0.9 and 0.9: the rack keeps to the edges and the back.
+    bar, lamps, cage, posts = (bmesh.new() for _ in range(4))
+    zb = -3.0
+    for x in (-0.8, 0.8):
+        box(posts, (x - 0.03, ROOF_TOP - 0.01, zb - 0.04), (x + 0.03, 3.19, zb + 0.04))
+    box(bar, (-0.9, 3.17, zb - 0.05), (0.9, 3.29, zb + 0.05))
+    for x in (-0.6, -0.3, 0.0, 0.3, 0.6):
+        bm_cylinder((x, 3.23, zb - 0.07), "z", 0.05, 0.04, segments=12, bm=lamps)
+    lamp_cage(cage, -0.9, 0.9, 3.17, 3.29, zb - 0.05, -0.1)
+    d.add(CAB, "light_bar_posts", posts, "track", "light_bar")
+    d.add(CAB, "light_bar", bar, "steel", "light_bar", 0.008)
+    d.add(CAB, "light_bar_lamps", lamps, "lamp", "light_bar")
+    d.add(CAB, "light_bar_cage", cage, "steel", "light_bar")
+    for side, name in ((-1, "left"), (1, "right")):
+        rack = bmesh.new()
+        x = side * 1.075
+        for z in (-3.0, -2.5, -2.0, -1.45):
+            bm_tube(rack, (x, ROOF_TOP - 0.01, z), (x, 3.22, z), 0.024, segments=6)
+        bm_tube(rack, (x, 3.22, -3.0), (x, 3.22, -1.45), 0.028, segments=6)
+        d.add(CAB, f"roof_rack_{name}", rack, "steel", f"roof_rack_{name}")
+    rear = bmesh.new()
+    bm_tube(rear, (-1.075, 3.22, -1.45), (1.075, 3.22, -1.45), 0.028, segments=6)
+    d.add(CAB, "roof_rack_rear", rear, "steel", "roof_rack_rear")
+    # A whip antenna with a pennant at the roof's rear left corner.
+    mast, flag = bmesh.new(), bmesh.new()
+    bm_cylinder((-0.95, ROOF_TOP + 0.02, -1.45), "y", 0.03, 0.08, segments=10, bm=mast)
+    bm_tube(mast, (-0.95, ROOF_TOP, -1.45), (-0.95, 4.0, -1.45), 0.009, segments=6, radius_end=0.003)
+    box(flag, (-0.953, 3.78, -1.45), (-0.947, 3.93, -1.2))
+    d.add(CAB, "antenna", mast, "steel", "antenna")
+    d.add(CAB, "antenna_flag", flag, "accent", "antenna")
+    # Bands round the exhaust stack's heat shield.
+    bands = bmesh.new()
+    for y in (2.2, 2.65, 3.0):
+        bm_cylinder((1.05, y, -1.15), "y", 0.08, 0.035, segments=12, bm=bands)
+    d.add(CAB, "stack_bands", bands, "track", "stack_bands")
+
+
+def build_cab_armour(d):
+    """Welded plates on each door, ahead of and behind the number, with bolts."""
+    for side, name in ((-1, "left"), (1, "right")):
+        plates, heads = bmesh.new(), bmesh.new()
+        x0, x1 = side * (CAB_HALF + 0.003), side * (CAB_HALF + 0.03)
+        box(plates, (x0, 1.74, -2.38), (x1, 2.1, -2.1))
+        box(plates, (side * (CAB_HALF + 0.025), 1.8, -2.3), (side * (CAB_HALF + 0.045), 2.03, -2.16))
+        box(plates, (x0, 1.74, -2.96), (x1, 2.1, -2.84))
+        bolt_heads(heads, [(side * (CAB_HALF + 0.03), y, z) for y in (1.78, 2.06) for z in (-2.34, -2.14)], "x")
+        bolt_heads(heads, [(side * (CAB_HALF + 0.03), y, -2.9) for y in (1.78, 2.06)], "x")
+        bolt_heads(heads, [(side * (CAB_HALF + 0.05), y, z) for y in (1.84, 1.99) for z in (-2.26, -2.2)], "x")
+        d.add(CAB, f"door_plates_{name}", plates, "panel", f"door_plates_{name}", 0.006)
+        d.add(CAB, f"door_plate_bolts_{name}", heads, "steel", f"door_plates_{name}")
+
+
+def build_bed_detail(d):
+    """Stakes and rails on the bed's sides, a bar through the stake pockets, a
+    headache rack over the headboard, and cages over the clearance lamps."""
+    # The deck, x within 0.9 of the middle, is the anchors' and the ports': the
+    # stakes stand on the side rails, outside it.
+    for side, name in ((-1, "left"), (1, "right")):
+        stakes, bar = bmesh.new(), bmesh.new()
+        x = side * 1.225
+        for z in (-0.55, 0.25, 1.25, 2.25, 3.15):
+            bm_tube(stakes, (x, DECK_TOP + 0.01, z), (x, 2.3, z), 0.036, segments=8)
+        for y in (2.12, 2.3):
+            bm_tube(stakes, (x, y, -0.93), (x, y, 3.2), 0.028, segments=6)
+        # The bar threads the stake pockets, at 1.675 between the anchors' rays.
+        bm_tube(bar, (side * 1.272, 1.675, -0.93), (side * 1.272, 1.675, 3.2), 0.014, segments=6)
+        for z in (-0.55, 0.5, 1.0, 2.0, 2.5, 3.15):
+            box(bar, (side * 1.25, 1.64, z - 0.02), (side * 1.285, 1.71, z + 0.02))
+        d.add(BED, f"stakes_{name}", stakes, "steel", f"stakes_{name}")
+        d.add(BED, f"stake_bar_{name}", bar, "track", f"stake_bar_{name}")
+    # The headache rack: two posts, a top bar, uprights between them, braces,
+    # spikes along the top and two floodlights facing the deck.
+    rack, spikes, lamps, lenses = (bmesh.new() for _ in range(4))
+    zr = -0.95
+    # Everything stays under y 3.0: the cut drops what is farther than a cell's
+    # reach from the bed's cubes.
+    for x in (-1.16, 1.16):
+        bm_tube(rack, (x, 2.58, zr), (x, 2.86, zr), 0.028, segments=8)
+        bm_tube(rack, (x, 2.6, zr), (x * 0.86, 2.82, zr), 0.014, segments=6)
+    bm_tube(rack, (-1.16, 2.84, zr), (1.16, 2.84, zr), 0.026, segments=8)
+    bm_tube(rack, (-1.16, 2.72, zr), (1.16, 2.72, zr), 0.014, segments=6)
+    for x in (-0.8, -0.4, 0.0, 0.4, 0.8):
+        bm_tube(rack, (x, 2.58, zr), (x, 2.84, zr), 0.013, segments=6)
+        spike(spikes, (x, 2.84, zr), (x, 2.99, zr), 0.02)
+    for x in (-0.6, 0.6):
+        box(lamps, (x - 0.1, 2.83, zr - 0.06), (x + 0.1, 2.97, zr + 0.06))
+        bm_cylinder((x, 2.9, zr + 0.065), "z", 0.055, 0.02, segments=12, bm=lenses)
+    d.add(BED, "headache_rack", rack, "steel", "headache_rack")
+    d.add(BED, "headache_rack_spikes", spikes, "track", "headache_rack")
+    d.add(BED, "floodlights", lamps, "track", "headache_rack", 0.006)
+    d.add(BED, "floodlight_lenses", lenses, "lamp", "headache_rack")
+    # Cages over the clearance lamps at the bed's back.
+    for side, name in ((-1, "left"), (1, "right")):
+        cages = bmesh.new()
+        lamp_cage(cages, *sorted((side * 1.03, side * 1.19)), 1.78, 1.92, BED_BACK + 0.005, 0.06)
+        d.add(BED, f"clearance_cage_{name}", cages, "steel", f"clearance_cage_{name}")
+
+
+def build_chassis_detail(d):
+    """Armoured wedges and spikes either side of each bumper's push plate,
+    cages over the lamps, and straps round the tool boxes."""
+    for end, z, sign in (("front", BUMPER_FRONT, -1), ("rear", BUMPER_BACK, 1)):
+        for side, name in ((-1, "left"), (1, "right")):
+            wedge, spikes, heads, cage = (bmesh.new() for _ in range(4))
+            z0 = z - sign * 0.005
+            profile = [(side * 0.34, z0), (side * 0.78, z0), (side * 0.78, z0 + sign * 0.15),
+                       (side * 0.5, z0 + sign * 0.2)]
+            bm_prism(profile, "y", 0.64, 0.98, bm=wedge)
+            for x in (0.58, 0.7):
+                for y in (0.72, 0.9):
+                    spike(spikes, (side * x, y, z0 + sign * 0.15), (side * x, y, z0 + sign * 0.36), 0.025)
+            bolt_heads(heads, [(side * x, y, z0 + sign * 0.172) for x in (0.56, 0.7) for y in (0.67, 0.95)], "z")
+            hx = sorted((side * 0.8, side * 1.1))
+            lamp_cage(cage, hx[0], hx[1], 0.68, 0.94, z0 + sign * 0.035, sign * 0.09)
+            d.add(CHASSIS, f"{end}_ram_wedge_{name}", wedge, "steel", f"{end}_ram_{name}", 0.008)
+            d.add(CHASSIS, f"{end}_ram_spikes_{name}", spikes, "track", f"{end}_ram_{name}")
+            d.add(CHASSIS, f"{end}_ram_bolts_{name}", heads, "steel", f"{end}_ram_{name}")
+            d.add(CHASSIS, f"{end}_lamp_cage_{name}", cage, "steel", f"{end}_lamp_cage_{name}")
+    for side, name in ((-1, "left"), (1, "right")):
+        straps, heads = bmesh.new(), bmesh.new()
+        for z in (-1.28, -1.0):
+            box(straps, (side * (BED_HALF - 0.005), 0.6, z - 0.025), (side * (BED_HALF + 0.014), 1.4, z + 0.025))
+            bolt_heads(heads, [(side * (BED_HALF + 0.014), y, z) for y in (0.68, 1.32)], "x")
+        d.add(CHASSIS, f"tool_box_straps_{name}", straps, "track", f"tool_box_straps_{name}", 0.004)
+        d.add(CHASSIS, f"tool_box_strap_bolts_{name}", heads, "steel", f"tool_box_straps_{name}")
+
+
 # --- Ports, skin anchors and keep-clear volumes ----------------------------------
 
 def declare_attachments(s):
@@ -802,6 +1145,7 @@ def main():
     build_chassis(s)
     build_cab(s)
     build_bed(s)
+    build_detail(s)
     declare_attachments(s)
     place_modules(s)
     if preview:
