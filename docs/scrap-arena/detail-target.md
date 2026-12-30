@@ -43,6 +43,7 @@ base; changing it changes the contract of all of them. The owner agreed to
 raise it if needed, but gave no figure: spend the existing budget first, and if
 more is needed propose a figure with what each base then weighs and the effect
 on the scale gate of plan 1b; the owner approves the figure before it merges.
+On 2026-12-30 the owner set it to 200000, to see how it goes.
 Within the budget, detail goes to the hull, and the tracks' and wheels' share
 is cut first (bevels off the cleats and horns, fewer shoes, simpler rims)
 because they are most of a tracked base's count.
