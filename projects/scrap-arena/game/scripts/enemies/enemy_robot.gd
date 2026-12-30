@@ -250,6 +250,7 @@ func _fire_round() -> void:
 				if warning < enemy_type.telegraph_seconds - 0.001:
 					unannounced_shots += 1
 				shot_fired.emit(self, weapon, velocity_out)
+				weapon_fired.emit(weapon, muzzle, direction)
 
 
 func _move(delta: float, engaged: bool) -> void:

@@ -229,8 +229,9 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   modules leave today counts as metal, upgrades cost metal (12 for level 2, 24
   for level 3, as today), and scrapping a module in the workshop gives metal.
   One kind of currency replaces scrap instead of running next to it.
-- Whole modules shot off a robot stay salvage, as today. What an explosion or
-  a fire tears off may be only metal ("How a machine dies").
+- Modules shot off a robot stay salvage, as today. What an explosion or a fire
+  tears off is salvage only if it still works, and metal otherwise ("How a
+  machine dies").
 
 ### Rubble
 
@@ -245,8 +246,10 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   - A piece that falls whole leaves its rubble cubes where it settles.
 - Robots and vehicles, the player's included, leave material the same way
   (owner, 2026-12-29: "robot e veicolo si, lasciano materiale").
-- The amount is the piece's volume times its material's yield, times the
-  player's multiplier at the moment it broke or began to fall.
+- The amount a piece other than a module leaves is its volume times its
+  material's yield, times the player's multiplier at the moment it broke or
+  began to fall. What a module leaves is under "Rubble: the numbers", and is
+  not multiplied ("How a machine dies").
 - The rubble's colour shows the kind, distinct from the salvage's green and the
   scrap's yellow diamonds.
 - **Rubble stays** on the ground and gets in the way until it is collected.
@@ -279,11 +282,11 @@ answers are under "The owner's answers on rubble and the bounty".
   lies within the collecting reach below. It changes by the scale bench of
   cube structures plan 1c run with rubble on: the rubble bodies alive and
   every phase's p95. If a phase passes 16.7 ms, this number comes down first.
-- **The amount does not depend on the count.** What a batch yields for a
-  piece (the volume of the cubes it destroyed, times the material's yield,
-  times the player's multiplier) is shared equally among that batch's rubble
-  cubes of the piece. Cubes that vanish past the fragment caps (plan 1b, D14
-  and D14a) still pay, through the rubble cubes that stay.
+- **The amount does not depend on the count.** What a batch yields for a piece
+  other than a module (the volume of the cubes it destroyed, times the
+  material's yield, times the player's multiplier) is shared equally among that
+  batch's rubble cubes of the piece. Cubes that vanish past the fragment caps
+  (plan 1b, D14 and D14a) still pay, through the rubble cubes that stay.
 - **A piece that falls whole** yields its standing cubes' volume once, when
   it settles, as up to 8 rubble cubes beside where it lies; its cubes destroyed
   later yield nothing more (first value). How a part breaks on landing is
@@ -294,7 +297,8 @@ answers are under "The owner's answers on rubble and the bounty".
 - **Robots and vehicles.** A destroyed module's remaining cubes already fall
   as one `Debris` body that stays (data, `robot_body.gd`, `_detach`). That
   body is the module's rubble: one per module, its `scrap_cubes` paid as
-  metal (data, `Debris.scrap_cubes`), collected as rubble cubes are.
+  metal (data, `Debris.scrap_cubes`), collected as rubble cubes are. It is not
+  multiplied ("How a machine dies").
 - **The collecting reach: 2.5 m across the floor and 3.0 m in height**, from
   the middle of the player's machine to the nearest cube of the rubble (data,
   `Arena.PICKUP_RADIUS` and `PICKUP_HEIGHT`, today's salvage rule; owner,
@@ -313,9 +317,10 @@ answers are under "The owner's answers on rubble and the bounty".
   x3 *(agent's call; numbers for the owner's play test)*.
 - **It stays up** while a new link of any of the player's chains comes within
   3 s of the last one. After 3 s without one it drops back to x1.
-- **It applies** to every piece the player brings down while it is up: pieces
-  in the player's chains, and pieces broken by the player's direct shots, which
-  do not raise it. Pieces in an enemy's chain yield at x1.
+- **It applies** to every piece other than a module ("How a machine dies")
+  that the player brings down while it is up: pieces in the player's chains,
+  and pieces broken by the player's direct shots, which do not raise it. Pieces
+  in an enemy's chain yield at x1.
 - While it is above x1, a plain counter beside the crosshair shows it with the
   links since it last stood at x1, such as `CHAIN x2.4 · 14`. It fades when
   the multiplier drops. The interface's final look stays out, as in M2.
@@ -341,11 +346,21 @@ numbers".
 - **Each chain the player starts has its own bounty** (first value), unlike
   the multiplier, which is the player's. Two setups set off apart bank apart.
 - **It grows by 1 metal for each link** (first value, `BOUNTY_PER_LINK := 1`;
-  paid in metal: owner, answer 5), and, for each enemy module that comes off
-  whole within the chain, by that module's scrap value: its cubes times
-  `Inventory.SCRAP_PER_CUBE`, 0.5 (data, `inventory.gd`), the rate of
-  scrapping it in the workshop (first value). The module also stays salvage,
-  as today.
+  paid in metal: owner, answer 5), and by the value of each enemy module that
+  comes off as salvage within the chain ("How a machine dies").
+- **A module's value follows the cubes it has left.** Asked in the partner's
+  chat on 2026-12-30 "Taglia dei moduli ammaccati: in proporzione ai cubi
+  rimasti, sì o no?", the owner answered "si" (`direction.md`, PR #112).
+  - The value is the cubes still standing as it comes off, times
+    `Inventory.SCRAP_PER_CUBE`, 0.5 (data, `inventory.gd`). The rate is a first
+    value: an intact module adds what scrapping it in the workshop gives.
+  - A turret has 66 cubes (data, `turret.tres`). Intact it adds 33 metal; with
+    40 cubes left it adds 20.
+  - The bounty keeps the half metals, and is rounded once, when it is banked
+    (first value).
+  - The module also stays salvage. Once collected it is whole again, since the
+    inventory keeps only its type and level (data, `inventory.gd`). So its
+    missing cubes cost the player bounty, not the module.
 - **It is banked by collecting the chain's rubble** (owner, 2026-12-30). The
   player stands still for the one second that collects rubble. If at least one
   of the rubble cubes collected came from that chain, everything its bounty
@@ -374,31 +389,52 @@ bounty: "3 e 2 possono coesistere e mi piacciono entrambe". The partner's
 text, option 2 (issue #84, issuecomment-8217541415): a blow that takes a
 module off whole leaves it as salvage; an explosion or a fire that reduces it
 to scrap leaves only metal. "Così la mira e la scelta dell'arma diventano la
-ricompensa" (so aim and the choice of weapon become the reward). The text does
-not say when a module counts as reduced to scrap. The rule below is a first
-value.
+ricompensa" (so aim and the choice of weapon become the reward).
+
+When a module counts as reduced to scrap is the owner's choice too, in the
+partner's chat on 2026-12-30 (`direction.md`, PR #108): "con esplosioni e fuoco
+il modulo si salva se funziona ancora, non solo se è perfetto" (with explosions
+and fire the module is saved if it still works, not only if it is perfect).
 
 - **Torn off by a shot, a blade, a ram or a falling piece:** the module is
   salvage, whatever cubes it has lost, as today (data, `robot_body.gd`,
   `_detach_modules`).
-- **Torn off by an explosion or a fire:** the module is salvage only if every
-  one of its cubes still stands (first value; the game's own
-  `RobotModule.State.INTACT`). Otherwise it falls as metal, its cubes left
-  counted as a destroyed module's are today.
+- **Torn off by an explosion or a fire:** the module is salvage if it still
+  works (owner). Otherwise it falls as metal, its cubes left counted as a
+  destroyed module's are today.
+- **It still works** when its state is `INTACT` or `WORKING`, the two in which
+  it has its full function (data, `robot_module.gd`; the partner's proposal,
+  PR #108). A `DAMAGED` or `DESTROYED` one is metal.
+  - The limit is the type's `working_threshold`, 60% of its cubes by default
+    (data, `module_type.gd`). A turret still works with 40 of its 66 cubes,
+    and not with 39.
+  - A track or a wheel is also destroyed when one of its sections is empty
+    (data, `RobotModule.is_cut`). Each cube of a wheel is a section of its
+    own (data, `wheel.tres`), so a wheel is salvage intact or not at all.
+  - The state is read as the module comes off, with the damage dealt so far
+    (first value). A hit does not go on into a module that has already come
+    off (data, `RobotBody.take_hit`).
 - **Modules that come off together** fall as one `Debris`, as today, and the
   rule applies to each of them. That `Debris` can then hold modules and metal
   at once, and collecting it gives both.
 - **When the core goes,** every module still mounted comes off (data,
   `_destroy`), and the same rule applies by what destroyed the core. A tank
-  shot in the core leaves all its modules. One blown up leaves the modules the
-  blast did not touch, and metal.
+  shot in the core leaves all its modules. One blown up leaves the modules that
+  still work, and metal.
 - **A destroyed module** is metal whatever destroyed it, as today.
 - It holds for every enemy. The player's own lost modules stay salvage as
   today (first value), so an explosion never costs the player a module that
   was still mounted.
-- **With the chain bounty:** only a module that falls as salvage adds its
-  scrap value to the bounty. So a chain that spares modules pays more than
-  one that shreds them.
+- **With the chain bounty:** only a module that falls as salvage adds to the
+  bounty. How much it adds is under "Chain bounty".
+- **The multiplier does not raise a module's metal** (first value). This is the
+  game designer's call, not an answer of the owner: "Si aggiunge" keeps the
+  multiplier on the material, and was not asked about modules. Sparing a module
+  then pays more than shredding it, as long as the bounty is banked:
+  - At the 60% limit, a module built with n cubes adds 0.3n to the bounty, and
+    gives 0.5n if it is scrapped in the workshop: 0.8n, or a module to mount.
+  - Just below the limit it falls as metal, a little under 0.6n. At x3 that
+    would be 1.8n, and shredding would pay best.
 - The markers already tell the two apart: green for a `Debris` with at least
   one module, yellow for one with only scrap (data, `salvage_marker.gd`).
 - **For the builder:** the damage kind is not enough to tell what tore a
@@ -406,13 +442,17 @@ value.
   kind. The blast and the fire have to say so themselves.
 
 The partner named the risk: if the difference is small, nobody notices it. The
-play test asks whether the player sees why a wreck left modules or metal.
+play test asks whether the player sees why a wreck left modules or metal. It
+also counts the modules that blasts and fires leave as salvage, and those they
+leave as metal (the partner's suggestion, issue #84). If almost all of them end
+the same way, the limit goes back to the owner.
 
 ### The owner's answers on rubble and the bounty
 
 Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
-are the options the owner chose. How the bounty is banked was answered in the
-partner's chat, and is under "Chain bounty".
+are the options the owner chose. Three answers came in the partner's chat
+instead: how the bounty is banked and what a battered module adds to it, under
+"Chain bounty", and which modules survive a blast, under "How a machine dies".
 
 1. The collecting reach stays 2.5 m, today's salvage reach ("2,5 m va bene").
 2. After the one second, every rubble cube in reach is collected at once
@@ -588,21 +628,24 @@ Part 2:
 - A batch that destroys n cubes of one piece leaves min(n, 8) rubble cubes,
   and the material they carry adds up to what the batch yields, however many
   fragments the caps let fly. No more than 400 rubble cubes are alive at once.
-- A chain's bounty grows by 1 metal a link and by the scrap value of each
-  enemy module that comes off whole in it. It is banked when the player
-  collects one of the chain's rubble cubes within 10 s of its last link. It is
-  lost after those 10 s, or if the player's machine is destroyed first (owner,
-  2026-12-30 and answers 5 and 6).
+- A chain's bounty grows by 1 metal a link and, for each enemy module that
+  comes off as salvage in it, by 0.5 metal for each cube the module has left: a
+  turret adds 33 intact, and 20 with 40 of its 66 cubes. It is banked when
+  the player collects one of the chain's rubble cubes within 10 s of its last
+  link. It is lost after those 10 s, or if the player's machine is destroyed
+  first (owner, 2026-12-30 and answers 5 and 6).
 - Rubble cubes left on the floor when the workshop opens are lost (owner,
   answer 4).
-- A module torn off a siege tank by a shot is salvage, even with cubes
-  missing. The same module torn off by an explosion or a fire is metal, unless
-  every cube of it still stands. Only the ones that fall as salvage add to a
-  chain's bounty. The player's own modules stay salvage in both cases.
-- A piece brought down while the multiplier stands at x2 (ten links) gives
-  twice its base material; one in an enemy's chain gives its base. Two of the
-  player's setups set off together raise one multiplier. It drops to x1 3 s
-  after the last link.
+- A module torn off a siege tank by a shot is salvage, whatever cubes it has
+  lost. Torn off by an explosion or a fire, it is salvage if it still works,
+  and metal if not: the turret is salvage with 40 of its 66 cubes and metal
+  with 39. Only the ones that fall as salvage add to a chain's bounty. The
+  player's own modules stay salvage in every case.
+- The metal a module leaves is the same at x1 and at x3 (first value).
+- A piece other than a module, brought down while the multiplier stands at x2
+  (ten links), gives twice its base material; one in an enemy's chain gives its
+  base. Two of the player's setups set off together raise one multiplier. It
+  drops to x1 3 s after the last link.
 - Scrap from robots arrives as metal, and upgrades are paid in metal.
 - Holding the repair key while still restores one cube every 0.5 s and spends
   material; moving stops it; a hit does not; a lost module is not restored;
