@@ -28,7 +28,7 @@ them crosses a moving tyre.
 
 | Command | Result |
 | --- | --- |
-| `art/shared/verify_base.py` on the layout | PASS, 148764 triangles of 200000; the base is listed in `WHEELED`, so it includes steering to 34 degrees and 0.15 m of travel |
+| `art/shared/verify_base.py` on the layout | PASS, 157678 triangles of 200000; the base is listed in `WHEELED`, so it includes steering to 34 degrees and 0.15 m of travel |
 | Headless Godot editor import of `game/` | exit 0, no line with "error" |
 | `blender -b --factory-startup -P ../art/turbine_truck/build_turbine_truck.py -- --finishes=<folder>`, from `game/` | captures `turbine-{l1-scrap,l2-war,l3-painted}-*`, copied to `workspace/2026-12-25_scrap-arena/captures/` |
 

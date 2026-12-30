@@ -479,6 +479,42 @@ def build_armour(s):
     put(s, WHEEL, "wheel", "hub_spikes", spikes, "steel", solid=False)
 
 
+def build_middle(s):
+    """Fills the see-through middle of the truck, outside the core's cells and
+    the wheels' sweep."""
+    # Behind the cab: two ammunition lockers and a fuel drum between them.
+    lockers = both(lambda x, bm: span(bm, x * 0.36, x * 0.93, 2.13, 3.12, 0.04, 0.56))
+    put(s, HOLD, "stowage", "stowage_lockers", lockers, "panel", 0.035)
+    lids = both(lambda x, bm: span(bm, x * 0.93, x * 0.97, 2.3, 2.96, 0.1, 0.5))
+    put(s, HOLD, "stowage", "stowage_lids", lids, "track", 0.012)
+    put(s, HOLD, "stowage", "drum", bm_cylinder((0.0, 2.66, 0.382), "y", 0.34, 1.06, segments=22), "accent", 0.03)
+    hoops = bmesh.new()
+    for y in (2.4, 2.92):
+        bm_cylinder((0.0, y, 0.382), "y", 0.362, 0.07, segments=22, bm=hoops)
+    put(s, HOLD, "stowage", "drum_hoops", hoops, "steel", 0.008)
+
+    # Under the boiler body: a closed bulwark down to the frame, with vents.
+    boxes = both(lambda x, bm: span(bm, x * 0.5, x * 0.92, 1.52, 1.998, 0.6, 2.9))
+    put(s, CHASSIS, "lockers", "under_boxes", boxes, "paint", 0.035)
+    put(s, CHASSIS, "lockers", "under_core", box(bmesh.new(), (-0.5, 1.5, 0.62), (0.5, 1.998, 2.86)), "track", 0.02)
+    vents, dots = bmesh.new(), []
+    for x in (-1, 1):
+        for k in range(6):
+            span(vents, x * 0.92, x * 0.945, 1.64, 1.9, 1.02 + 0.13 * k, 1.09 + 0.13 * k)
+        dots += [(x * 0.935, y, z) for y in (1.62, 1.92) for z in (0.7, 0.9, 1.9, 2.15, 2.4, 2.65, 2.82)]
+    put(s, CHASSIS, "lockers", "under_vents", vents, "track", 0.006)
+    studs(s, CHASSIS, "lockers", "under_studs", dots, "x")
+
+    # Under the hood and the cab: the engine's lower block, inboard of the
+    # steered wheels.
+    put(s, CHASSIS, "engine_block", "engine_block", box(bmesh.new(), (-0.5, 1.5, -2.62), (0.5, 1.998, -0.56)),
+        "steel", 0.05)
+    ribs = bmesh.new()
+    for k in range(6):
+        span(ribs, -0.535, 0.535, 1.6, 1.94, -2.45 + 0.32 * k, -2.33 + 0.32 * k)
+    put(s, CHASSIS, "engine_block", "engine_ribs", ribs, "track", 0.012)
+
+
 # --- Finishes --------------------------------------------------------------------
 
 # The finishes by level: colours of the slots, and the share of the wasteland
@@ -594,6 +630,7 @@ def main():
     build_hold(s)
     build_battery(s)
     build_armour(s)
+    build_middle(s)
     declare_ports(s)
     declare_volumes(s)
     wheel_cell = place_modules(s)
