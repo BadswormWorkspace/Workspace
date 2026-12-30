@@ -112,7 +112,7 @@ func _place(jolt: Jolt) -> void:
 		var kick := sway
 		if jolt.slides.has(module):
 			var slide: Slide = jolt.slides[module]
-			var back := module.pose().basis * -Vector3(module.facing) * SLIDE * _slid(slide.age, slide.from)
+			var back := module.view.lean.basis * module.pose().basis * -Vector3(module.facing) * SLIDE * _slid(slide.age, slide.from)
 			kick = sway * Transform3D(Basis.IDENTITY, back)
 		module.view.set_kick(kick)
 

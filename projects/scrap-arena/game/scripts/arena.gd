@@ -534,7 +534,9 @@ func open_workshop() -> void:
 		return
 	phase = Phase.WORKSHOP
 	var robot_design := DesignRules.design_of(player)
-	var at := Transform3D(Basis(Vector3.UP, player.rotation.y), player.global_position)
+	# On the ground, where wheels stand: without any, its hull lies on it.
+	var ground := player.global_position + Vector3.UP * player.get_bounds().position.y
+	var at := Transform3D(Basis(Vector3.UP, player.rotation.y), ground)
 	camera_rig.target = null
 	camera_rig.process_mode = Node.PROCESS_MODE_DISABLED
 	if dummy:

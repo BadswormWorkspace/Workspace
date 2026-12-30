@@ -4,15 +4,24 @@ extends Node3D
 ## Third-person camera behind the robot. The rig follows its target, turns with
 ## the mouse and keeps the camera out of walls through a SpringArm3D.
 ##
-## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D (shoulder offset) -> Camera3D.
-## The spring arm casts along its local +Z axis, which points behind the robot.
+## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D (shoulder offset) -> mount
+## -> Camera3D. The spring arm casts along its local +Z axis, which points
+## behind the robot, and puts the mount at its end.
+##
+## By a wall the camera keeps off both the wall and the robot. The shoulder
+## draws in when a wall is beside the robot, as a cast that starts in a wall
+## does not see it. When a wall behind shortens the arm to within RISE_WITHIN of
+## the robot, the camera rises over it, by up to RISE, looking the same way; a
+## ceiling stops it. The higher the view looks above level, the less it rises,
+## and not at all from max_pitch_degrees up: the robot is then out of the way,
+## and from higher the crosshair would leave the reach of its guns.
 ##
 ## A heavy blow shakes the view (add_shake): the camera's view is offset
-## sideways and up and down, the camera node itself staying where the spring
-## arm puts it, and the aim ignores the shake, so the crosshair's point is the
-## same with it as without. The recoil of the robot's own heavy gun (add_kick)
-## is the same kind of jolt: the view widens, as if thrown back, and jumps up,
-## about the same crosshair point.
+## sideways and up and down, the camera node itself staying where it is, and
+## the aim ignores the shake, so the crosshair's point is the same with it as
+## without. The recoil of the robot's own heavy gun (add_kick) is the same kind
+## of jolt: the view widens, as if thrown back, and jumps up, about the same
+## crosshair point.
 ##
 ## The view looks up at most max_pitch_degrees, except under a structure: a
 ## world body within cover_height of the pivot, straight above it or along the
@@ -42,6 +51,18 @@ const FOV := 70.0
 ## How fast a view the mouse raised under cover comes down to
 ## max_pitch_degrees once out of cover, in degrees a second.
 const COVER_RELEASE_DEGREES_PER_SECOND := 120.0
+## Radius of the ball that keeps the camera out of walls, in metres.
+const PROBE_RADIUS := 0.35
+## Gap kept between that ball and a wall beside or above it, in metres.
+const PROBE_GAP := 0.1
+## How near the robot's box a shortened arm's end makes the camera rise, in
+## metres.
+const RISE_WITHIN := 2.0
+## How far it rises when the arm ends at the box or in it, in metres. It rises
+## no further than the arm is short.
+const RISE := 3.0
+## How fast it gets to that height, a second.
+const RISE_FOLLOW := 12.0
 
 @export var mouse_sensitivity := 0.0025
 @export var min_pitch_degrees := -55.0
@@ -78,6 +99,14 @@ var _kick_age := INF
 var spring_arm: SpringArm3D
 var camera: Camera3D
 var _pitch_pivot: Node3D
+## At the spring arm's end, which moves it; the camera rises from here.
+var _mount: Node3D
+var _probe := SphereShape3D.new()
+## How far the camera may rise now and how far it has, in metres.
+var _rise_limit := 0.0
+var _rise := 0.0
+## Whether the arm has been cast yet: until then its length reads 0.
+var _arm_cast := false
 ## Seconds of shaking, which the wandering of its direction follows.
 var _shake_time := 0.0
 var _shake_noise := FastNoiseLite.new()
@@ -102,16 +131,18 @@ func _ready() -> void:
 	spring_arm.spring_length = spring_length
 	spring_arm.collision_mask = Layers.WORLD
 	spring_arm.margin = 0.2
-	var probe := SphereShape3D.new()
-	probe.radius = 0.35
-	spring_arm.shape = probe
+	_probe.radius = PROBE_RADIUS
+	spring_arm.shape = _probe
 	_pitch_pivot.add_child(spring_arm)
+	_mount = Node3D.new()
+	_mount.name = "Mount"
+	spring_arm.add_child(_mount)
 
 	camera = Camera3D.new()
 	camera.name = "Camera"
 	camera.fov = FOV
 	camera.current = true
-	spring_arm.add_child(camera)
+	_mount.add_child(camera)
 
 	_follow_target()
 	if capture_mouse_on_start and DisplayServer.get_name() != "headless":
@@ -120,12 +151,14 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_follow_target()
+	_rise_over_robot(delta)
 	_lower_after_cover(delta)
 	_shake_view(delta)
 
 
 func _physics_process(_delta: float) -> void:
 	_under_cover = _structure_overhead()
+	_keep_off_walls()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -248,6 +281,48 @@ func _follow_target() -> void:
 	rotation = Vector3(0.0, yaw, 0.0)
 	if _pitch_pivot:
 		_pitch_pivot.rotation = Vector3(pitch, 0.0, 0.0)
+
+
+## Draws the shoulder in from a wall beside the robot, and finds how far the
+## camera may rise from the end of the arm.
+func _keep_off_walls() -> void:
+	if spring_arm == null:
+		return
+	spring_arm.position.x = signf(shoulder_offset) * _free_way(global_position,
+		global_basis.x * signf(shoulder_offset), absf(shoulder_offset))
+	var wanted := 0.0
+	var short := spring_arm.spring_length - spring_arm.get_hit_length()
+	var robot := target as RobotBody
+	if robot and short > 0.01 and _arm_cast:
+		var bounds := robot.get_bounds()
+		var end := robot.to_local(_mount.global_position)
+		var away := end.distance_to(end.clamp(bounds.position, bounds.end))
+		wanted = minf(RISE * clampf(1.0 - away / RISE_WITHIN, 0.0, 1.0), short)
+		wanted *= clampf(1.0 - pitch / deg_to_rad(max_pitch_degrees), 0.0, 1.0)
+	_arm_cast = true
+	_rise_limit = _free_way(_mount.global_position, Vector3.UP, wanted) if wanted > 0.0 else 0.0
+
+
+## How far, up to length, the camera's ball can go from a point before it is
+## PROBE_GAP from a wall.
+func _free_way(from: Vector3, direction: Vector3, length: float) -> float:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = _probe
+	query.transform.origin = from
+	query.motion = direction * (length + PROBE_GAP)
+	query.collision_mask = Layers.WORLD
+	var safe := get_world_3d().direct_space_state.cast_motion(query)[0]
+	return clampf(safe * (length + PROBE_GAP) - PROBE_GAP, 0.0, length) if safe < 1.0 else length
+
+
+## Raises the camera towards its height over the end of the arm.
+func _rise_over_robot(delta: float) -> void:
+	if camera == null:
+		return
+	_rise = lerpf(_rise, _rise_limit, 1.0 - exp(-RISE_FOLLOW * delta))
+	if absf(_rise - _rise_limit) < 0.001:
+		_rise = _rise_limit
+	camera.position = Basis(Vector3.RIGHT, -pitch) * Vector3(0.0, _rise, 0.0)
 
 
 ## Offsets the view by the shake and the kick, which die away meanwhile; the
