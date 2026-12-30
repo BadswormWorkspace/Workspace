@@ -126,6 +126,28 @@ Numbers in this plan are of three kinds, and each says which it is:
   It also keeps `add_piece`'s ground query as `build_from` has it. If the
   drive's p95 passes 16.7 ms because of this work, the budget goes down and
   `LEAD` goes up, by D3's rule.
+  - **D5a, amendment of 2026-12-30: contacts skip faces that only touch.**
+    The budget cannot split one `add_piece`, and `water_tower_roof` alone
+    takes 13.3 to 17.9 ms, about 88 % of it in the contacts with the tank
+    under it (ilan-gameplay-programmer's Task 4 runs, headless). A smaller
+    budget or a longer `LEAD` does not help there.
+    `CubeContacts.between` works out the full contact of each face with every
+    face whose box in plan view it touches, its neighbours included, and then
+    drops the neighbours. It now skips a pair first when their boxes in plan
+    view overlap by less than half of `SupportGraph.EPSILON` on either axis.
+    The overlap of the faces lies inside the overlap of the boxes, so such a
+    pair is never a contact.
+    In a script outside the game, two aligned layers of 14 by 14 cells went
+    from 1600 full contacts to 196, and from 9.4 to 3.5 ms, with the same
+    contacts (nora-game-designer, 2026-12-30; not in an evidence file, Task
+    4a measures it in the game).
+    The same script found a fault: when two turned faces meet at one corner,
+    their overlap is a point, `_width` returns `INF` for it, and the point
+    passes as a contact. `_width` returns 0 for it instead. Pieces that are
+    not turned were not affected in the script.
+    Keeping the contacts of a pair of types and using them again stays out:
+    it needs a store and a key for the relative position, and this may be
+    enough without it.
 - **D6. A real building stays real.** It never goes back to a stand-in, so
   no damage can be undone. Memory grows as the player covers the city. The
   bench records it after each phase, with the count of real buildings.
@@ -160,6 +182,34 @@ Numbers in this plan are of three kinds, and each says which it is:
     records the time of the restart and of the run. Without it the gate is
     not closed: it waits, it does not pass. A second cold run, after another
     restart, is made only on the owner's word.
+  - **D9a, amendment of 2026-12-30: every run on a quiet machine.** The
+    owner chose in the producer's chat, 2026-12-30: "Sì, gate a macchina
+    quieta (Recommended)". Asked there on the same day what quiet means, since
+    other programs can fill the CPU too, the owner answered: "Anche soglia
+    CPU" (a CPU threshold too). So each run (the three, the cold run and the
+    five logged runs) starts only when both hold:
+    - **no other studio session is working:** every peer in `ListAgents`
+      shows idle, and the producer holds the rest until the run ends;
+    - **the other processes use under 30 % of the machine's threads,** the
+      mean of 15 samples one second apart, taken just before the run
+      (first value, `QUIET_SHARE`). Why 30: in Task 1's runs the build took
+      12.65 to 12.88 s with others at 21 to 28 %, 14.47 s at 44 % and 18.83 s
+      at 82 % (measured, `evidence/cubes-stage-2.md`, "Plan 1c: the load by
+      parts", on branch `65-stand-ins`). It changes if a run started under it
+      is still slowed by others, or if the machine at rest does not get under
+      it: with no session's job running it was 20 to 40 % busy (same section).
+
+    If the share is over the threshold, wait and sample again: nothing has
+    run yet, so nothing is repeated. If it does not get under it in 30
+    minutes (first value), stop and tell the producer which processes hold
+    it. The threshold is not raised without the owner.
+
+    Over the run the same command records the share again. **A run that
+    starts quiet and turns busy counts,** with its share beside it. The
+    targets do not change, the first run still counts, and no run is made
+    again because the machine was busy or a number came out high. The one
+    rerun the gate allows stays Task 5, Step 6's: after a Jolt limit is
+    raised, since the build has changed.
 
   The targets are not changed. If a target can only be met by changing one,
   that goes to the owner as a question.
@@ -370,6 +420,38 @@ anything changes the build.
 
 ---
 
+### Task 4a: Contacts skip faces that only touch (D5a)
+
+Before Task 5, so its counted runs measure the build that is kept.
+
+**Files:**
+- Modify: `game/scripts/structures/cube_contacts.gd` (`between`, `_width`)
+- Modify: `game/tests/test_cubes_support.gd`
+
+- [ ] **Step 1: Write the tests.**
+  - Two level cell faces turned by 45 degrees that meet at one corner give no
+    contact. Take the place from a pair that fails today: the fault depends
+    on rounding, so not every place shows it.
+  - For every type pair that rests on another in the kit's layouts,
+    `between` returns the contacts it returned before, in the same order,
+    except those that are a single point. Compare with a copy of the old loop
+    kept in the test.
+- [ ] **Step 2: Run them to verify the first fails**, then implement, then
+  run them and the whole suite. If a recorded collapse of the district
+  changes, stop: name the piece and the contact that went, and report it
+  before changing any expected number.
+- [ ] **Step 3: Measure** Task 4's headless drive again, before and after on
+  the same machine state: the slowest `add_piece` by type, the frames over 3,
+  8 and 16.7 ms of field work, and the load's contacts. Record them in
+  `cubes-stage-2.md`. If one `add_piece` still takes over 8 ms (first value,
+  about half a frame), report it to nora-game-designer before Task 5.
+- [ ] **Step 4: Commit** "Skip faces that only touch in Scrap Arena's cube
+  contacts (cube structures 1c, task 4a)".
+
+**Result:**
+
+---
+
 ### Task 5: The gate
 
 **Files:**
@@ -379,13 +461,33 @@ anything changes the build.
 - Modify: this plan (ticks, Result lines and Status)
 
 - [ ] **Step 1: The three runs**, rendered, one after the other, the first
-  counted (D9):
+  counted (D9), on a quiet machine (D9a):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
-  Before them, record what else runs on the machine, overlays included.
+  Before them, record what else runs on the machine, overlays included, and
+  check in `ListAgents` that every other session is idle; ask the producer
+  to hold them until the set ends. Before **each** run, take 15 samples of the
+  others' share and start only if their mean is under 30 % (D9a). Take one
+  sample a second over the run too, and record the mean and the highest, over
+  the load and over the whole run. One sample, in PowerShell, with
+  `$run` the run's own Godot process id (0 before the run):
+
+  ```powershell
+  $busy = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process |
+    Where-Object { $_.IDProcess -notin 0, $run }
+  ($busy | Measure-Object PercentProcessorTime -Sum).Sum / [Environment]::ProcessorCount
+  ```
+
+  It leaves out Idle and the total, which have process id 0. It reads the
+  same counter as `Get-Counter '\Process(*)\% Processor Time'`, whose name is
+  translated by Windows: on the development machine, in Italian, the English
+  name fails.
 - [ ] **Step 2: The cold run** (D9), when the owner has restarted the
-  machine, not before 2026-12-31: the same command, first thing. Record the
-  times of the restart and of the run.
-- [ ] **Step 3: Five logged runs** with `-- --log-slow-frames`. Name every
+  machine, not before 2026-12-31: the same command, first thing, on a quiet
+  machine (D9a): what starts with Windows may need some minutes to settle
+  under the threshold. Record the times of the restart and of the run, and
+  the other processes' CPU share as in Step 1.
+- [ ] **Step 3: Five logged runs** with `-- --log-slow-frames`, on a quiet
+  machine with the CPU share recorded (D9a). Name every
   frame over 25 ms with its counters, and say whether the field's work was in
   it.
 - [ ] **Step 4: Captures**, a separate run with `-- --capture-dir=<captures>`:
@@ -400,16 +502,18 @@ anything changes the build.
   - It holds when, in each of the three runs and in the cold run, every
     phase's p95 is under 16.7 ms, the load is under 20 s, and no line reports
     an error (no Jolt limit, no `Too many instances using shader instance
-    variables`).
+    variables`). A run that started quiet counts as made, even if the machine
+    turned busy during it, and its CPU share is reported beside it (D9a).
   - If Jolt reports a limit, raise it in `project.godot`, name it, and run
     the set again.
   - If a target fails, stop. Write what fails, by how much and in which
     phase or part of the load, and the design's next fallback: lower
     density. It goes to the owner.
 - [ ] **Step 7: Evidence and commit.** Section "Plan 1c: the gate on
-  stand-ins": the runs in full, a table against plan 1b's Task 6 and #63 runs
-  (load by part where they have it), `LEAD` and `REAL_BUDGET_MS` as run and
-  every step they took (D3, D5), memory and real buildings after each phase,
+  stand-ins": the runs in full, each with the other processes' CPU share
+  (D9a), a table against plan 1b's Task 6 and #63 runs (load by part where
+  they have it), `LEAD` and `REAL_BUDGET_MS` as run and every step they took
+  (D3, D5), memory and real buildings after each phase,
   the slow frames, the switch pair, and the gate's outcome. Mark this plan
   done in its Status line. Commit "Measure the Scrap Arena city on distant
   stand-ins: the scale gate again (cube structures 1c, task 5)".
