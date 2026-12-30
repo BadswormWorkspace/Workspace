@@ -1,10 +1,23 @@
 class_name StandInField
-extends Node
+extends Node3D
 
 ## The buildings of a level that stand in for real ones while they are far from
 ## the player (StandIn), and the radius inside which every building must be
 ## real (cube structures plan 1c, D2 and D3). In this plan only the scale
 ## bench uses it (D1).
+##
+## A stand-in is queued when its box comes within the radius and LEAD of the
+## player, in plan view, and stays queued. Each frame the field works on the
+## nearest one queued, piece after piece, for REAL_BUDGET_MS (D5): it builds
+## the real building from the stand-in's placements, hidden, while the
+## stand-in is still drawn, and in the frame the last piece is added it shows
+## the building and frees the stand-in. LEAD is what gives it the time: no
+## stand-in may be within the radius itself at any frame. A building made real
+## never goes back to a stand-in (D6). A level that moves the player at once,
+## rather than driving them, calls make_real_within first (D7).
+
+## A building became real: shown, its stand-in gone, the last of buildings.
+signal became_real(building: Building)
 
 ## What a blast or a fire reaches beyond the farthest shot, in metres: the
 ## largest blast radius in the chains plan's first values, the storage tank's
@@ -15,6 +28,160 @@ extends Node
 const BLAST_AND_FIRE_MARGIN := 10.5
 ## The enemy types, read as ModuleCatalog reads its folder.
 const ENEMIES_DIR := "res://data/enemies"
+## How far beyond the radius a stand-in is queued, in metres, so it is real by
+## the time the radius reaches it: one lot and one street of the scale bench.
+## A first value (D3): it grows by 52 m whenever a run finds a stand-in within
+## the radius.
+const LEAD := 52.0
+## The work of a frame after which the field begins no other piece, in
+## milliseconds. A first value (D5), part of what the scale bench's slowest
+## p95 leaves under 16.7 ms.
+const REAL_BUDGET_MS := 3.0
+
+## The enemy types of ENEMIES_DIR, kept so the radius, computed every frame,
+## does not read their files again: the files do not change while the game
+## runs. Their values are read at each call.
+static var _enemies: Array[EnemyType] = []
+
+## Whom the buildings are made real for: the vehicle, or a bench's camera.
+## Without one the field queues and builds nothing.
+var player: Node3D
+## The radius to use instead of real_radius(), in metres, as for a test's
+## smaller city; below 0, none.
+var real_radius_override := -1.0
+## The real buildings, in the order they became real.
+var buildings: Array[Building] = []
+## The stand-ins left, the one being made real among them.
+var stand_ins: Array[StandIn] = []
+## The time of the field's work in the last frame, in microseconds: the
+## radius, the queue, the pieces added and the swaps.
+var last_frame_us := 0
+## How many pieces the last frame added, how far into its work it began the
+## last of them and how long that one took, in microseconds; 0 with none.
+var last_frame_pieces := 0
+var last_piece_at_us := 0
+var last_piece_us := 0
+
+## The stand-ins queued, as a set.
+var _queued := {}
+## The buildings begun, by their stand-in: each hidden, with the first of its
+## stand-in's pieces. More than one when a nearer stand-in is queued before
+## one is finished.
+var _begun := {}
+
+
+## Adds a stand-in to the field, as its child.
+func add_stand_in(stand_in: StandIn) -> void:
+	assert(not stand_in.placements.is_empty(), "%s: a stand-in without pieces" % stand_in.name)
+	stand_ins.append(stand_in)
+	add_child(stand_in)
+
+
+## Makes every stand-in whose box is within radius of point, in plan view,
+## real and shown before it returns, however long that takes: for a player
+## moved at once (D7), or for anything that is about to damage beyond the
+## radius. Nearest first; one begun over frames is finished. The field must be
+## in the tree, on ground already there (Building.add_piece). Its time is not
+## in last_frame_us.
+func make_real_within(point: Vector3, radius: float) -> void:
+	var stand_in := _nearest(stand_ins, point)
+	while stand_in and _plan_distance(stand_in.box(), point) <= radius:
+		while not _add_next_piece(stand_in):
+			pass
+		_swap(stand_in)
+		stand_in = _nearest(stand_ins, point)
+
+
+## The radius the field keeps free of stand-ins: real_radius(), or
+## real_radius_override.
+func radius_in_use() -> float:
+	return real_radius_override if real_radius_override >= 0.0 else real_radius()
+
+
+func _process(_delta: float) -> void:
+	var started := Time.get_ticks_usec()
+	last_frame_pieces = 0
+	last_piece_at_us = 0
+	last_piece_us = 0
+	if is_instance_valid(player):
+		_work(started, player.global_position)
+	last_frame_us = Time.get_ticks_usec() - started
+
+
+## A frame's work, begun at started: queues what came near point, then adds
+## pieces to the nearest building queued, and to the next, until the work has
+## taken REAL_BUDGET_MS. The first piece is added whatever the time, so the
+## queue always moves.
+func _work(started: int, point: Vector3) -> void:
+	var reach := radius_in_use() + LEAD
+	for stand_in in stand_ins:
+		if not _queued.has(stand_in) and _plan_distance(stand_in.box(), point) <= reach:
+			_queued[stand_in] = true
+	while not _queued.is_empty():
+		var head := _nearest(_queued.keys(), point)
+		var whole := false
+		while not whole:
+			var at := Time.get_ticks_usec() - started
+			if last_frame_pieces > 0 and at >= REAL_BUDGET_MS * 1000.0:
+				return
+			whole = _add_next_piece(head)
+			last_frame_pieces += 1
+			last_piece_at_us = at
+			last_piece_us = Time.get_ticks_usec() - started - at
+		_swap(head)
+
+
+## Adds the next piece of a stand-in's building, begun hidden if it is the
+## first, and returns whether it was the last. The pieces are added as
+## build_from adds them, one at a time: the building is the same.
+func _add_next_piece(stand_in: StandIn) -> bool:
+	if not _begun.has(stand_in):
+		var begun := Building.new()
+		begun.visible = false
+		add_child(begun)
+		_begun[stand_in] = [begun, 0]
+	var progress: Array = _begun[stand_in]
+	var building: Building = progress[0]
+	var next: int = progress[1]
+	building.build_from(stand_in.placements.slice(next, next + 1))
+	progress[1] = next + 1
+	return next + 1 == stand_in.placements.size()
+
+
+## Shows a stand-in's building, whole, and frees the stand-in, whose name the
+## building takes. Freed here, not queued: the frame that shows the building
+## has no stand-in in the tree, and the time it takes counts as the field's.
+func _swap(stand_in: StandIn) -> void:
+	var building: Building = _begun[stand_in][0]
+	var building_name := stand_in.name
+	_begun.erase(stand_in)
+	_queued.erase(stand_in)
+	stand_ins.erase(stand_in)
+	stand_in.free()
+	building.name = building_name
+	building.visible = true
+	buildings.append(building)
+	became_real.emit(building)
+
+
+## The nearest of some stand-ins to a point, in plan view, the first of those
+## as near; null with none.
+static func _nearest(among: Array, point: Vector3) -> StandIn:
+	var nearest: StandIn = null
+	var least := INF
+	for stand_in: StandIn in among:
+		var distance := _plan_distance(stand_in.box(), point)
+		if distance < least:
+			least = distance
+			nearest = stand_in
+	return nearest
+
+
+## How far a box is from a point in plan view, in metres: 0 over the box.
+static func _plan_distance(box: AABB, point: Vector3) -> float:
+	var end := box.end
+	return Vector2(maxf(maxf(box.position.x - point.x, point.x - end.x), 0.0),
+		maxf(maxf(box.position.z - point.z, point.z - end.z), 0.0)).length()
 
 
 ## The farthest a damaging thing can reach from the player, in metres,
@@ -30,10 +197,19 @@ static func real_radius() -> float:
 	return speed * ProjectileSystem.LIFETIME + _farthest_attack() + BLAST_AND_FIRE_MARGIN
 
 
-## The highest max_attack_range of the enemy types in ENEMIES_DIR. Exported
-## builds list resources as "<name>.tres.remap".
+## The highest max_attack_range of the enemy types in ENEMIES_DIR.
 static func _farthest_attack() -> float:
+	if _enemies.is_empty():
+		_load_enemies()
 	var reach := 0.0
+	for enemy in _enemies:
+		reach = maxf(reach, enemy.max_attack_range)
+	return reach
+
+
+## Loads the enemy types of ENEMIES_DIR. Exported builds list resources as
+## "<name>.tres.remap".
+static func _load_enemies() -> void:
 	for file in DirAccess.get_files_at(ENEMIES_DIR):
 		var file_name := file.trim_suffix(".remap")
 		if not file_name.ends_with(".tres"):
@@ -42,5 +218,4 @@ static func _farthest_attack() -> float:
 		if enemy == null:
 			push_error("Not an EnemyType: %s" % file_name)
 			continue
-		reach = maxf(reach, enemy.max_attack_range)
-	return reach
+		_enemies.append(enemy)

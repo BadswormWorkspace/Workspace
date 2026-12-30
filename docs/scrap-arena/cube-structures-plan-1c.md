@@ -315,7 +315,7 @@ piece with `PieceView.shared_mesh`, the real piece's transform and `rest_*`,
   and swaps by D3 and D5, and notes the frame's time spent in
   `last_frame_us`.
 
-- [ ] **Step 1: Extend the test**, in a city of the bench's lots at
+- [x] **Step 1: Extend the test**, in a city of the bench's lots at
   `city_size = 120.0`, `real_radius_override = 30.0`:
   - a building made real through the field is the same as one built by
     `build_from` from the same placements (Global Constraints: pieces,
@@ -331,12 +331,18 @@ piece with `PieceView.shared_mesh`, the real piece's transform and `rest_*`,
   - `make_real_within` leaves no stand-in within its radius, in one call;
   - a building that became real is not made a stand-in again when the player
     moves away.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it and
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it and
   the whole suite.
-- [ ] **Step 3: Commit** "Make Scrap Arena's stand-ins real over frames
+- [x] **Step 3: Commit** "Make Scrap Arena's stand-ins real over frames
   before anything can reach them (cube structures 1c, task 3)".
 
-**Result:**
+**Result:** done. The field queues, builds hidden, nearest first, and swaps in
+one frame; its buildings are the ones `build_from` makes. The enemy types stay
+loaded, so `real_radius()` costs about 6 us a call. In the 120 m city no
+stand-in comes within the radius at 38.9 m/s. A throwaway headless run of the
+full city, at a fixed 1/60 s a frame, does break D3's rule with `LEAD` 52 m
+(nearest 280.0 m, radius 325.5 m) and holds it with 104 m (384.5 m); `LEAD` is
+unchanged here, for Task 4's runs to settle. Test: `tests/test_stand_ins.gd`.
 
 ---
 
