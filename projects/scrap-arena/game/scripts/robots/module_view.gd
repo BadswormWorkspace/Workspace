@@ -24,6 +24,10 @@ var colliders: Array[CollisionShape3D] = []
 ## moves; the colliders stay where the pose puts them. Call place() after
 ## setting it.
 var motion := Transform3D.IDENTITY
+## Where a shot's recoil has jolted the mesh, in robot space after everything
+## else (see ShotRecoil). It is seen only: the colliders, the muzzle and the
+## fragments that break off do not know of it. Set it with set_kick.
+var kick := Transform3D.IDENTITY
 
 # Weak, as the module holds its view.
 var _module_ref: WeakRef
@@ -129,13 +133,23 @@ func rebuild_colliders(parent: Node3D) -> void:
 ## and the mesh on by its motion.
 func place() -> void:
 	var pose := _module.pose()
-	mesh.transform = pose * motion
+	mesh.transform = kick * pose * motion
 	for i in colliders.size():
 		colliders[i].transform = pose * Transform3D(Basis.IDENTITY, _box_centers[i])
 
 
-## Moves the mesh and colliders to another body, keeping where they are.
+## Jolts the mesh alone (see kick), leaving the colliders untouched.
+func set_kick(to: Transform3D) -> void:
+	if kick == to:
+		return
+	kick = to
+	mesh.transform = kick * _module.pose() * motion
+
+
+## Moves the mesh and colliders to another body, keeping where they are, out
+## of any recoil: nothing would bring the mesh back from it there.
 func move_to(body: Node3D) -> void:
+	set_kick(Transform3D.IDENTITY)
 	for node: Node3D in [mesh] + colliders:
 		node.reparent(body, true)
 

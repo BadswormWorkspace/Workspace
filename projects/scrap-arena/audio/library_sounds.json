@@ -74,6 +74,6 @@
     {"code": "K5", "start": 0.01, "seconds": 1.2, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Sci-Fi Heavy Ballistic Cannon Shot 1.wav"},
     {"code": "K6", "start": 0.01, "seconds": 0.9, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Sci-Fi Heavy Ballistic Cannon Shot 3.wav"},
     {"code": "K7", "start": 0.01, "seconds": 2.5, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/1x2OzBlackPowderB EXP013604.wav"},
-    {"code": "K8", "start": 0.02, "seconds": 5.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Big Explosion, Bomb, Blast, Cannon, Demolish 10.wav"}
+    {"code": "K8", "start": 0.09, "seconds": 5.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Big Explosion, Bomb, Blast, Cannon, Demolish 10.wav"}
   ]
 }

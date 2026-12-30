@@ -12,6 +12,9 @@ extends Node3D
 ## All of it also sounds, on the same call (see ImpactSounds): a hit and a ram
 ## as their surface does, a collapse by how much falls and how hard it lands
 ## (on_pieces_fell, on_struck), and glass where a pane goes with its piece.
+## At the other end of a shot, a heavy gun firing is seen, heard and felt
+## (on_fired): fire and smoke at its muzzle, dust off the ground under it, its
+## sound, and the recoil of its barrel, its machine and the camera.
 ##
 ## What a shot hit is the surface of the mesh under it: the shot's path is cast
 ## against the mesh (_surface_at), so a shot through a window wall's opening
@@ -43,6 +46,17 @@ const SCENES := {
 ## effects too.
 const BLAST := preload("res://scenes/effects/blast.tscn")
 const MAX_BLASTS := 4
+## The guns whose shots have weight (on_fired), and what one looks like at the
+## muzzle, a scene as BLAST is: at most MAX_MUZZLE_BLASTS play.
+const HEAVY_GUNS: Array[StringName] = [&"heavy_cannon"]
+const MUZZLE_BLAST := preload("res://scenes/effects/muzzle_blast.tscn")
+const MAX_MUZZLE_BLASTS := 4
+## The ground gives dust under a muzzle up to this high over it, in metres.
+const MUZZLE_DUST_HEIGHT := 4.5
+## How hard a heavy gun's shot shakes the camera: the player's own, which also
+## kicks it back (CameraRig.add_kick), and any other's right beside the camera.
+const OWN_SHOT_SHAKE := 0.45
+const OTHER_SHOT_SHAKE := 0.55
 const MAX_PER_KIND := 24
 ## Hits a physics frame looks at; any more in the same frame throw nothing.
 ## Twice MAX_PER_KIND, so hits on two kinds of surface can still fill both.
@@ -120,10 +134,13 @@ const STRUCTURES_DIR := "res://data/structures"
 var camera_rig: CameraRig
 ## The sounds of the hits, made with the effects.
 var sounds: ImpactSounds
+## The recoil of the machines whose heavy guns fire.
+var recoil := ShotRecoil.new()
 
 ## The bursts of each kind, as Slots, by kind.
 var _slots := {}
 var _blasts: Array[Blast] = []
+var _muzzle_blasts: Array[Blast] = []
 ## Each kind's scene's own process material, the sizes and speeds a burst of
 ## scale 1 has, and the bounds it is drawn in, by kind.
 var _base := {}
@@ -131,8 +148,9 @@ var _base_bounds := {}
 ## Physics time, in seconds, since the effects began.
 var _time := 0.0
 ## The physics frame the counts below are of: hits looked at, and bursts
-## started of each kind, by kind.
+## started of each kind, by kind; and the heavy guns that fired in it.
 var _frame := -1
+var _fired_this_frame: Array[RobotModule] = []
 var _hits_this_frame := 0
 var _started_this_frame := {}
 
@@ -156,11 +174,8 @@ func _ready() -> void:
 		_slots[kind] = slots
 		for i in MAX_PER_KIND:
 			_make_slot(kind)
-	for i in MAX_BLASTS:
-		var made: Blast = BLAST.instantiate()
-		made.name = "Blast%d" % i
-		add_child(made)
-		_blasts.append(made)
+	_blasts = _make_blasts(BLAST, "Blast", MAX_BLASTS)
+	_muzzle_blasts = _make_blasts(MUZZLE_BLAST, "MuzzleBlast", MAX_MUZZLE_BLASTS)
 	var ground := GPUParticlesCollisionBox3D.new()
 	ground.name = "Ground"
 	ground.size = Vector3(GROUND_SIZE, 2.0, GROUND_SIZE)
@@ -173,6 +188,7 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	_time += delta
+	recoil.update(delta)
 	for kind: StringName in _slots:
 		for slot: Slot in _slots[kind]:
 			if slot.node.visible and slot.ends <= _time:
@@ -180,10 +196,11 @@ func _physics_process(delta: float) -> void:
 				slot.node.visible = false
 
 
-## Ends every burst, every blast and every sound at once.
+## Ends every burst, every blast, every recoil and every sound at once.
 func clear() -> void:
 	sounds.clear()
-	for made in _blasts:
+	recoil.clear()
+	for made in _blasts + _muzzle_blasts:
 		made.stop()
 	for kind: StringName in _slots:
 		for slot: Slot in _slots[kind]:
@@ -194,7 +211,12 @@ func clear() -> void:
 
 ## The explosions playing.
 func active_blasts() -> int:
-	return _blasts.filter(func(made: Blast) -> bool: return made.is_playing()).size()
+	return _playing(_blasts).size()
+
+
+## The heavy guns' shots still seen at their muzzles.
+func active_muzzle_blasts() -> int:
+	return _playing(_muzzle_blasts).size()
 
 
 ## The bursts alive, of every kind.
@@ -309,18 +331,37 @@ func on_struck(at: Vector3, damage: float, surface := &"") -> void:
 ## damage. Nothing in the game explodes yet: this is for the reactor of
 ## docs/scrap-arena/chains-plan.md, and for scenes/blast_bench.tscn.
 func blast(at: Vector3, of_steel := true) -> void:
-	var next := _blasts[0]
-	for made in _blasts:
-		if not made.is_playing():
-			next = made
-			break
-		if made.age() > next.age():
-			next = made
-	next.start(at)
+	_next_blast(_blasts).start(at)
 	sounds.play(&"blast", at)
 	if of_steel:
 		sounds.play(&"blast_metal", at)
 	_shake_at(at, 1.0)
+
+
+## A robot's weapon fired from a muzzle, in a direction of length 1. A heavy
+## gun (HEAVY_GUNS) throws fire and smoke from its muzzle and dust off the
+## ground under it, sounds, and recoils: its barrel and its machine as they are
+## drawn (ShotRecoil), and the camera if it is the player's; another's only
+## shakes the camera, less further off. Nothing of it touches the shot, the
+## aim or how the machine moves. A gun that fires several projectiles at once
+## does all this once. Other weapons do nothing here. For
+## RobotBody.weapon_fired, with the robot bound to it.
+func on_fired(weapon: RobotModule, muzzle: Vector3, direction: Vector3, robot: RobotBody) -> void:
+	if not HEAVY_GUNS.has(weapon.type.id):
+		return
+	_count_frame()
+	if _fired_this_frame.has(weapon):
+		return
+	_fired_this_frame.append(weapon)
+	_next_blast(_muzzle_blasts).start(muzzle, Basis.looking_at(direction, Vector3.UP if absf(direction.y) < 0.99 else Vector3.RIGHT),
+		_ground_under(muzzle))
+	sounds.play(&"cannon", muzzle)
+	recoil.fire(robot, weapon, direction)
+	if camera_rig and camera_rig.target == robot:
+		camera_rig.add_kick(1.0)
+		camera_rig.add_shake(OWN_SHOT_SHAKE)
+	else:
+		_shake_at(muzzle, OTHER_SHOT_SHAKE)
 
 
 ## The vehicle rammed a collider at a point of a face whose normal is normal,
@@ -416,6 +457,38 @@ func _burst(kind: StringName, at: Vector3, normal: Vector3, burst_scale: float, 
 	slot.ends = _time + node.lifetime
 
 
+## The height of the ground within MUZZLE_DUST_HEIGHT under a point, or NAN.
+func _ground_under(point: Vector3) -> float:
+	var query := PhysicsRayQueryParameters3D.create(point, point + Vector3.DOWN * MUZZLE_DUST_HEIGHT, Layers.WORLD)
+	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	return NAN if hit.is_empty() else (hit["position"] as Vector3).y
+
+
+func _make_blasts(scene: PackedScene, called: String, count: int) -> Array[Blast]:
+	var blasts: Array[Blast] = []
+	for i in count:
+		var made: Blast = scene.instantiate()
+		made.name = "%s%d" % [called, i]
+		add_child(made)
+		blasts.append(made)
+	return blasts
+
+
+## The one to start next: one that is over, else the oldest.
+static func _next_blast(blasts: Array[Blast]) -> Blast:
+	var next := blasts[0]
+	for made in blasts:
+		if not made.is_playing():
+			return made
+		if made.age() > next.age():
+			next = made
+	return next
+
+
+static func _playing(blasts: Array[Blast]) -> Array[Blast]:
+	return blasts.filter(func(made: Blast) -> bool: return made.is_playing())
+
+
 ## Starts the counts of a new physics frame, once the frame has changed.
 func _count_frame() -> void:
 	var frame := Engine.get_physics_frames()
@@ -423,6 +496,7 @@ func _count_frame() -> void:
 		_frame = frame
 		_hits_this_frame = 0
 		_started_this_frame.clear()
+		_fired_this_frame.clear()
 
 
 ## A slot for a new burst of a kind: one whose burst is over, else the oldest.
