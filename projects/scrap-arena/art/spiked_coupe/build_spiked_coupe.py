@@ -65,11 +65,10 @@ def put(s, type_id, group, name, bm, slot, bevel=0.0, solid=True):
             v.co.x = -HUB_X + (v.co.x + HUB_X) * 0.91
             v.co.y = -FRONT_Z + (v.co.y + FRONT_Z) * shrink
             v.co.z = HUB_Y + (v.co.z - RADIUS) * shrink
-    elif not group.startswith("axle_"):
-        # The body is drawn half a metre higher than it stands, its cabin and
-        # wing taller than they are.
+    elif type_id == CABIN:
+        # The cabin is drawn half a metre higher than it stands.
         for v in bm.verts:
-            v.co.z = v.co.z - 0.5 if v.co.z <= 2.0 else 1.5 + (v.co.z - 2.0) * 0.72
+            v.co.z = 2.0 + (v.co.z - 2.0) * 0.82 - 0.5
     GROUPS.setdefault((type_id, group), []).extend(tuple(godot(v.co)) for v in bm.verts)
     s.part(type_id, name, bm, slot, bevel, solid)
 
@@ -143,19 +142,17 @@ def build_hull(s):
     rails = bmesh.new()
     for x in (-1, 1):
         for z0, z1 in ((-3.0, -0.506), (0.506, 2.9)):
-            span(rails, x * 0.28, x * 0.5, 1.2, 1.55, z0, z1)
+            span(rails, x * 0.28, x * 0.5, 0.7, 1.05, z0, z1)
     put(s, HULL, "frame", "rails", rails, "track", 0.025)
     cross = bmesh.new()
     for z in (-2.9, -0.8, 0.8, 2.8):
-        span(cross, -0.3, 0.3, 1.24, 1.5, z - 0.08, z + 0.08)
+        span(cross, -0.3, 0.3, 0.74, 1.0, z - 0.08, z + 0.08)
     put(s, HULL, "frame", "crossmembers", cross, "track", 0.02)
-    put(s, HULL, "frame", "tub", both(lambda x, bm: span(bm, x * 0.503, x * 0.94, 1.001, 1.998, -0.6, 0.6)), "paint",
-        0.05)
-    put(s, HULL, "frame", "belly", box(bmesh.new(), (-0.52, 1.001, -0.55), (0.52, 1.06, 0.55)), "steel", 0.015)
+    put(s, HULL, "frame", "belly", box(bmesh.new(), (-0.52, 0.501, -0.55), (0.52, 0.56, 0.55)), "steel", 0.015)
     for name, z in (("front", FRONT_Z), ("rear", REAR_Z)):
-        put(s, HULL, f"axle_{name}", f"axle_{name}", bm_cylinder((0.0, HUB_Y, z), "x", 0.08, 2.29, segments=14),
+        put(s, HULL, f"axle_{name}", f"axle_{name}", bm_cylinder((0.0, HUB_Y, z), "x", 0.08, 2.275, segments=8),
             "steel")
-        put(s, HULL, f"axle_{name}", f"diff_{name}", bm_cylinder((0.0, HUB_Y, z), "z", 0.27, 0.3, segments=18),
+        put(s, HULL, f"axle_{name}", f"diff_{name}", bm_cylinder((0.0, HUB_Y, z), "z", 0.24, 0.3, segments=18),
             "track", 0.04)
         for x in (-0.4, 0.4):
             parts = box(bmesh.new(), (x - 0.09, HUB_Y - 0.05, z), (x + 0.09, HUB_Y + 0.05, z + 0.28))
@@ -164,182 +161,236 @@ def build_hull(s):
                 bm_cylinder((x, HUB_Y + 0.09 + 0.036 * k, z + 0.2), "y", 0.1, 0.018, segments=14, bm=parts)
             put(s, HULL, f"axle_{name}", f"spring_{name}_{int(x > 0)}", parts, "accent", solid=False)
 
-    # Doors and sills between the wheels.
-    doors, inset, dots = bmesh.new(), bmesh.new(), []
+    # One flank from nose to tail: up over the front wheel, down at the doors,
+    # up again into the taller rear haunch and out to the lip.
+    flank = [(-3.46, 0.8), (-2.76, 1.02), (-2.5, 1.2), (-1.5, 1.2), (-1.24, 1.02), (-1.08, 0.56), (0.96, 0.56),
+             (1.24, 1.02), (1.5, 1.2), (2.5, 1.2), (2.78, 1.02), (3.08, 1.02), (3.16, 1.66), (2.9, 1.6), (2.45, 1.72),
+             (1.9, 1.74), (1.3, 1.56), (0.5, 1.4), (-0.6, 1.4), (-1.2, 1.5), (-1.75, 1.63), (-2.3, 1.6),
+             (-2.9, 1.3), (-3.46, 0.9)]
+    skin = bm_prism(flank, "x", 0.975, 1.09)
+    bm_prism(flank, "x", -1.09, -0.975, bm=skin)
+    put(s, HULL, "sides", "flanks", skin, "paint", 0.045)
+    cores = both(lambda x, bm: span(bm, x * 0.503, x * 0.98, 0.558, 1.3, -0.6, 0.6))
+    put(s, HULL, "sides", "inner_sides", cores, "track", 0.02)
+    # The flares: the haunches' tops widened over the wheels, with lips and studs.
+    for name, z in (("front", FRONT_Z), ("rear", REAR_Z)):
+        if z < 0:
+            flare = [(-2.9, 1.3), (-2.3, 1.6), (-1.75, 1.63), (-1.2, 1.5), (-1.24, 1.14), (-1.5, 1.3), (-2.5, 1.3),
+                     (-2.76, 1.12)]
+            top = [(-2.9, 1.3), (-2.3, 1.6), (-1.75, 1.63), (-1.2, 1.5)]
+        else:
+            flare = [(1.3, 1.56), (1.9, 1.74), (2.45, 1.72), (2.9, 1.6), (2.78, 1.12), (2.5, 1.3), (1.5, 1.3),
+                     (1.24, 1.14)]
+            top = [(1.3, 1.56), (1.9, 1.74), (2.45, 1.72), (2.9, 1.6)]
+        plates = bm_prism(flare, "x", 1.08, 1.45)
+        bm_prism(flare, "x", -1.45, -1.08, bm=plates)
+        put(s, HULL, f"fender_{name}", f"flare_{name}", plates, "paint", 0.09)
+        lips = bmesh.new()
+        rim = [(z - 0.74, 1.09), (z - 0.48, 1.27), (z + 0.48, 1.27), (z + 0.74, 1.09)]
+        for x in (-1.45, 1.45):
+            for (za, ya), (zb, yb) in zip(rim, rim[1:]):
+                bm_tube(lips, (x, ya, za), (x, yb, zb), 0.04, segments=8)
+        put(s, HULL, f"fender_{name}", f"arch_lip_{name}", lips, "track")
+        studs(s, HULL, f"fender_{name}", f"arch_studs_{name}",
+              [(x * 1.457, y, z + dz) for x in (-1, 1) for dz, y in ((-0.42, 1.4), (0.0, 1.42), (0.42, 1.4))], "x",
+              0.034)
+        spikes = bmesh.new()
+        for x in (-1, 1):
+            for (za, ya), (zb, yb) in zip(top, top[1:]):
+                mid_z, mid_y = (za + zb) / 2, (ya + yb) / 2 - 0.05
+                bm_tube(spikes, (x * 1.27, mid_y, mid_z), (x * 1.42, mid_y + 0.22, mid_z + 0.14), 0.06, segments=8,
+                        radius_end=0.007)
+        put(s, HULL, f"fender_{name}", f"spikes_{name}", spikes, "steel", solid=False)
+
+    inset, dots = bmesh.new(), []
     for x in (-1, 1):
-        span(doors, x * 0.93, x * 0.985, 1.04, 1.998, -1.1, 0.9)
-        span(inset, x * 0.975, x * 0.998, 1.2, 1.72, -0.86, 0.3)
-        dots += [(x * 0.992, y, z) for y in (1.12, 1.9) for z in (-1.0, -0.6, -0.2, 0.2, 0.6, 0.82)]
-    put(s, HULL, "sides", "doors", doors, "paint", 0.02)
+        plate = [(-0.95, 0.86), (0.15, 0.82), (0.8, 1.16), (-0.95, 1.08)]
+        bm_prism(plate, "x", min(x * 1.08, x * 1.108), max(x * 1.08, x * 1.108), bm=inset)
+        dots += [(x * 1.097, y, z) for y, z in ((0.66, -0.95), (0.66, -0.35), (0.66, 0.25), (0.66, 0.85),
+                                                (1.3, -0.95), (1.3, 0.85))]
     put(s, HULL, "sides", "door_plates", inset, "panel", 0.01)
     studs(s, HULL, "sides", "door_studs", dots, "x")
-    checker(s, HULL, "sides", "door_check", 0.996, 1.76, -0.86, 11, 0.1)
-    put(s, HULL, "sides", "handles", both(lambda x, bm: span(bm, x * 0.99, x * 1.02, 1.5, 1.56, 0.45, 0.68)), "steel",
-        0.008)
+    checker(s, HULL, "sides", "door_check", 1.1, 1.16, -0.75, 9, 0.1)
     pipes, flanges = bmesh.new(), bmesh.new()
     for x in (-1, 1):
-        for y, dx in ((0.95, 1.1), (1.14, 1.04)):
-            bm_pipe(pipes, [(x * 0.62, y, -1.12), (x * dx, y, -0.92), (x * dx, y, 0.7), (x * dx, y, 0.9)], 0.08,
+        for y in (0.6, 0.76):
+            bm_pipe(pipes, [(x * 0.9, y, -1.12), (x * 1.19, y, -0.92), (x * 1.19, y, 0.7), (x * 1.19, y, 0.9)], 0.07,
                     segments=12, bend=0.1)
-            bm_cylinder((x * dx, y, 0.86), "z", 0.1, 0.09, segments=12, bm=flanges)
+            bm_cylinder((x * 1.19, y, 0.86), "z", 0.09, 0.09, segments=12, bm=flanges)
         for z in (-0.5, 0.35):
-            span(flanges, x * 0.93, x * 1.1, 0.92, 1.18, z - 0.04, z + 0.04)
+            span(flanges, x * 1.06, x * 1.18, 0.58, 0.82, z - 0.04, z + 0.04)
     put(s, HULL, "pipes", "side_pipes", pipes, "steel", solid=False)
     put(s, HULL, "pipes", "pipe_flanges", flanges, "track", 0.008)
 
     # The wedge nose, narrow under the steering wheels, wide above them.
-    keel = [(-3.1, 1.02), (-2.7, 0.94), (-1.12, 1.0), (-1.12, 1.718), (-3.1, 1.5)]
-    put(s, HULL, "nose", "keel", bm_prism(keel, "x", -0.55, 0.55), "paint", 0.04)
-    bonnet = [(-3.42, 1.48), (-0.62, 1.72), (-0.62, 1.998), (-1.3, 1.998), (-3.42, 1.58)]
+    keel = [(-3.3, 0.66), (-2.8, 0.46), (-1.08, 0.54), (-1.08, 1.22), (-2.2, 1.22), (-3.3, 0.86)]
+    put(s, HULL, "nose", "keel", bm_prism(keel, "x", -0.58, 0.58), "paint", 0.05)
+    bonnet = [(-3.46, 0.8), (-2.75, 1.18), (-2.2, 1.2), (-0.78, 1.2), (-0.78, 1.498), (-1.5, 1.48), (-2.4, 1.3),
+              (-3.0, 1.1), (-3.46, 0.9)]
     put(s, HULL, "nose", "bonnet", bm_prism(bonnet, "x", -0.985, 0.985), "paint", 0.05)
-    put(s, HULL, "nose", "bay", both(lambda x, bm: span(bm, x * 0.5, x * 0.95, 1.5, 1.74, -1.14, -0.6)), "paint",
-        0.02)
-    scoop = [(-2.35, 1.74), (-1.35, 1.94), (-1.35, 2.14), (-1.6, 2.16), (-2.35, 1.88)]
-    put(s, HULL, "nose", "scoop", bm_prism(scoop, "x", -0.38, 0.38), "track", 0.035)
-    slots = bmesh.new()
-    for k in range(5):
-        x = -0.28 + 0.14 * k
-        span(slots, x - 0.04, x + 0.04, 1.77, 1.87, -2.37, -2.33)
-    put(s, HULL, "nose", "scoop_slots", slots, "steel", 0.008)
+    put(s, HULL, "nose", "port_plinth", bm_prism([(-1.75, 1.36), (-1.05, 1.42), (-1.05, 1.498), (-1.65, 1.498)], "x",
+                                                 -0.34, 0.34), "track", 0.012)
     vents = bmesh.new()
     for x in (-1, 1):
         for k in range(4):
-            z = -2.3 + 0.24 * k
-            y = 1.58 + (z + 3.42) * 0.197
-            span(vents, x * 0.52, x * 0.84, y - 0.03, y + 0.025, z - 0.04, z + 0.04)
+            z = -2.3 + 0.22 * k
+            y = 1.3 + (z + 2.4) * 0.2
+            span(vents, x * 0.5, x * 0.82, y - 0.03, y + 0.022, z - 0.04, z + 0.04)
     put(s, HULL, "nose", "bonnet_vents", vents, "rubber", 0.008)
-    studs(s, HULL, "nose", "bonnet_studs", [(x * 0.92, 1.586 + (z + 3.42) * 0.197, z) for x in (-1, 1)
-                                            for z in (-3.0, -2.55, -2.1, -1.65)], "y", 0.032)
 
-    # The bumper: a cage bar with a row of teeth, lamps behind it.
-    put(s, HULL, "bumper", "beam", box(bmesh.new(), (-1.28, 1.0, -3.36), (1.28, 1.24, -3.08)), "track", 0.04)
+    # The bumper: a cage bar with a row of teeth, the lamps over it.
+    put(s, HULL, "bumper", "beam", box(bmesh.new(), (-1.28, 0.6, -3.42), (1.28, 0.8, -3.16)), "track", 0.04)
     teeth = bmesh.new()
     for k in range(9):
         x = -1.16 + 0.29 * k
-        bm_tube(teeth, (x, 1.08, -3.34), (x, 0.66, -3.66), 0.1, segments=6, radius_end=0.008)
+        bm_tube(teeth, (x, 0.66, -3.4), (x, 0.28, -3.74), 0.1, segments=6, radius_end=0.008)
     put(s, HULL, "bumper", "teeth", teeth, "panel", 0.006)
     cage = bmesh.new()
-    for y in (1.3, 1.46):
-        bm_pipe(cage, [(-1.24, y, -3.1), (-1.0, y, -3.42), (1.0, y, -3.42), (1.24, y, -3.1)], 0.045, segments=10,
-                bend=0.08)
+    bm_pipe(cage, [(-1.24, 0.98, -3.2), (-1.0, 0.98, -3.56), (1.0, 0.98, -3.56), (1.24, 0.98, -3.2)], 0.045,
+            segments=10, bend=0.08)
     for x in (-0.9, -0.3, 0.3, 0.9):
-        bm_tube(cage, (x, 1.14, -3.34), (x, 1.46, -3.43), 0.04, segments=8)
+        bm_tube(cage, (x, 0.72, -3.4), (x, 0.98, -3.56), 0.04, segments=8)
     put(s, HULL, "bumper", "cage", cage, "steel")
-    pods = both(lambda x, bm: span(bm, x * 0.56, x * 0.96, 1.2, 1.5, -3.28, -3.02))
-    put(s, HULL, "bumper", "lamp_pods", pods, "track", 0.04)
-    put(s, HULL, "bumper", "lamps", both(lambda x, bm: bm_cylinder((x * 0.76, 1.36, -3.3), "z", 0.1, 0.05,
+    pods = both(lambda x, bm: span(bm, x * 0.56, x * 0.94, 0.8, 1.04, -3.44, -3.05))
+    put(s, HULL, "bumper", "lamp_pods", pods, "track", 0.05)
+    put(s, HULL, "bumper", "lamps", both(lambda x, bm: bm_cylinder((x * 0.75, 0.92, -3.455), "z", 0.085, 0.04,
                                                                     segments=18, bm=bm)), "lamp", solid=False)
 
-    # Fenders: plates and flares over each wheel, with spikes.
-    for name, z in (("front", FRONT_Z), ("rear", REAR_Z)):
-        fender = [(z - 0.82, 1.74), (z + 0.82, 1.74), (z + 0.56, 1.97), (z - 0.56, 1.97)]
-        plates = bm_prism(fender, "x", 0.97, 1.44)
-        bm_prism(fender, "x", -1.44, -0.97, bm=plates)
-        put(s, HULL, f"fender_{name}", f"fender_{name}", plates, "panel", 0.03)
-        lips = both(lambda x, bm: span(bm, x * 1.43, x * 1.49, 1.72, 1.86, z - 0.8, z + 0.8))
-        put(s, HULL, f"fender_{name}", f"flare_{name}", lips, "track", 0.02)
-        studs(s, HULL, f"fender_{name}", f"flare_studs_{name}",
-              [(x * 1.497, 1.79, z + dz) for x in (-1, 1) for dz in (-0.6, -0.2, 0.2, 0.6)], "x", 0.036)
-        spikes = bmesh.new()
-        for x in (-1, 1):
-            for dz in (-0.34, 0.0, 0.34):
-                bm_tube(spikes, (x * 1.26, 1.94, z + dz), (x * 1.44, 2.3, z + dz), 0.07, segments=8,
-                        radius_end=0.007)
-        put(s, HULL, f"fender_{name}", f"spikes_{name}", spikes, "steel", solid=False)
+    intakes = bmesh.new()
+    for x in (-1, 1):
+        for k in range(3):
+            z = 0.62 + 0.12 * k
+            bm_tube(intakes, (x * 1.09, 0.94, z), (x * 1.09, 1.3, z + 0.14), 0.03, segments=6)
+    put(s, HULL, "sides", "intakes", intakes, "rubber")
 
-    # The tail: a narrow keel, a wide deck, pipes and the spiked wing.
-    tail = [(0.94, 1.0), (2.5, 0.95), (3.0, 1.2), (3.0, 1.718), (0.94, 1.718)]
-    put(s, HULL, "tail", "tail_keel", bm_prism(tail, "x", -0.58, 0.58), "paint", 0.04)
-    deck = [(0.62, 1.72), (3.0, 1.72), (3.0, 1.9), (2.5, 1.998), (0.62, 1.998)]
+    # The tail: a narrow keel, a deck that lifts into a lip, pipes and the wing.
+    tail = [(0.94, 0.56), (2.6, 0.46), (3.0, 0.72), (3.0, 1.22), (0.94, 1.22)]
+    put(s, HULL, "tail", "tail_keel", bm_prism(tail, "x", -0.58, 0.58), "paint", 0.05)
+    deck = [(0.94, 1.2), (3.05, 1.2), (3.12, 1.66), (2.94, 1.62), (2.4, 1.5), (0.94, 1.498)]
     put(s, HULL, "tail", "deck", bm_prism(deck, "x", -0.985, 0.985), "paint", 0.05)
-    put(s, HULL, "tail", "rear_bay", both(lambda x, bm: span(bm, x * 0.5, x * 0.95, 1.5, 1.74, 0.6, 1.0)), "paint",
-        0.02)
-    louvres = bmesh.new()
-    for k in range(3):
-        z = 2.12 + 0.18 * k
-        span(louvres, -0.6, 0.6, 1.98, 2.04, z, z + 0.1)
-    put(s, HULL, "tail", "louvres", louvres, "track", 0.012)
-    put(s, HULL, "tail", "rear_bumper", box(bmesh.new(), (-1.1, 1.0, 2.86), (1.1, 1.18, 3.06)), "track", 0.035)
+    put(s, HULL, "tail", "rear_bumper", box(bmesh.new(), (-1.1, 0.52, 2.84), (1.1, 0.68, 3.04)), "track", 0.035)
     exhaust = bmesh.new()
     for x in (-0.36, -0.15, 0.15, 0.36):
-        bm_cylinder((x, 1.62, 3.04), "z", 0.085, 0.12, segments=12, bm=exhaust)
+        bm_cylinder((x, 1.1, 3.05), "z", 0.085, 0.12, segments=12, bm=exhaust)
     put(s, HULL, "tail", "tail_pipes", exhaust, "steel", 0.008)
-    put(s, HULL, "tail", "tail_lamps", both(lambda x, bm: span(bm, x * 0.62, x * 0.92, 1.76, 1.86, 2.99, 3.02)),
+    put(s, HULL, "tail", "tail_lamps", both(lambda x, bm: span(bm, x * 0.6, x * 0.94, 1.32, 1.42, 3.05, 3.1)),
         "accent", solid=False)
     struts = bmesh.new()
     for x in (-1, 1):
-        bm_tube(struts, (x * 0.72, 1.96, 2.45), (x * 0.8, 2.62, 2.78), 0.06, segments=8)
-        bm_tube(struts, (x * 0.72, 1.96, 2.85), (x * 0.8, 2.62, 2.78), 0.04, segments=8)
+        bm_tube(struts, (x * 0.74, 1.5, 2.6), (x * 0.82, 1.95, 2.88), 0.055, segments=8)
+        bm_tube(struts, (x * 0.74, 1.58, 2.95), (x * 0.82, 1.95, 2.9), 0.04, segments=8)
     put(s, HULL, "wing", "struts", struts, "track")
-    put(s, HULL, "wing", "wing", bm_prism([(2.56, 2.58), (3.0, 2.64), (2.98, 2.74), (2.6, 2.68)], "x", -1.45, 1.45),
+    put(s, HULL, "wing", "wing", bm_prism([(2.66, 1.9), (3.12, 2.0), (3.1, 2.08), (2.7, 1.99)], "x", -1.45, 1.45),
         "paint", 0.02)
-    ends = both(lambda x, bm: span(bm, x * 1.43, x * 1.5, 2.52, 2.84, 2.52, 3.0))
+    ends = both(lambda x, bm: bm_prism([(2.56, 1.82), (3.1, 1.86), (3.18, 2.14), (2.78, 2.1)], "x",
+                                       min(x * 1.43, x * 1.5), max(x * 1.43, x * 1.5), bm=bm))
     put(s, HULL, "wing", "wing_ends", ends, "panel", 0.02)
     spikes = bmesh.new()
     for k in range(11):
         x = -1.25 + 0.25 * k
-        bm_tube(spikes, (x, 2.7, 2.84), (x, 2.96, 2.96), 0.055, segments=7, radius_end=0.006)
+        bm_tube(spikes, (x, 2.02, 2.98), (x, 2.22, 3.14), 0.05, segments=7, radius_end=0.006)
     put(s, HULL, "wing", "wing_spikes", spikes, "steel", solid=False)
     hung = bmesh.new()
-    chain(hung, (-1.0, 1.08, 3.08), (1.0, 1.08, 3.08), 0.28, links=16)
+    chain(hung, (-1.0, 0.6, 3.07), (1.0, 0.6, 3.07), 0.24, links=16)
     put(s, HULL, "tail", "rear_chain", hung, "steel", solid=False)
 
 
-# --- The cabin -------------------------------------------------------------------
+# --- The cabin and its driver ----------------------------------------------------
+
+def build_driver(s):
+    x = -0.42
+    put(s, CABIN, "seat", "seat", box(bmesh.new(), (x - 0.27, 2.04, 0.28), (x + 0.27, 2.2, 0.88)), "rubber", 0.05)
+    put(s, CABIN, "seat", "seat_back", bm_prism([(0.72, 2.15), (0.92, 2.15), (1.08, 2.76), (0.9, 2.78)], "x",
+                                                x - 0.27, x + 0.27), "rubber", 0.05)
+    put(s, CABIN, "driver", "torso", bm_prism([(0.4, 2.14), (0.74, 2.14), (0.88, 2.48), (0.52, 2.5)], "x", x - 0.21,
+                                              x + 0.21), "accent", 0.08)
+    put(s, CABIN, "driver", "neck", bm_cylinder((x, 2.51, 0.68), "y", 0.07, 0.12, segments=10), "panel", 0.01)
+    put(s, CABIN, "driver", "helmet", box(bmesh.new(), (x - 0.16, 2.54, 0.5), (x + 0.16, 2.83, 0.83)), "marking",
+        0.11)
+    put(s, CABIN, "driver", "face", box(bmesh.new(), (x - 0.11, 2.57, 0.47), (x + 0.11, 2.74, 0.53)), "panel", 0.02)
+    goggles = bmesh.new()
+    for dx in (-0.065, 0.065):
+        bm_cylinder((x + dx, 2.69, 0.465), "z", 0.055, 0.05, segments=12, bm=goggles)
+    put(s, CABIN, "driver", "goggles", goggles, "glass", solid=False)
+    arms, hands, legs = bmesh.new(), bmesh.new(), bmesh.new()
+    for side in (-1, 1):
+        shoulder = (x + side * 0.24, 2.41, 0.68)
+        elbow = (x + side * 0.29, 2.22, 0.36)
+        hand = (x + side * 0.16, 2.34, -0.02)
+        bm_tube(arms, shoulder, elbow, 0.075, segments=10, radius_end=0.06)
+        bm_tube(arms, elbow, hand, 0.058, segments=10, radius_end=0.048)
+        bm_tube(hands, hand, (hand[0], hand[1] + 0.02, hand[2] - 0.07), 0.06, segments=10)
+        bm_tube(legs, (x + side * 0.12, 2.22, 0.56), (x + side * 0.15, 2.22, -0.2), 0.09, segments=10)
+    put(s, CABIN, "driver", "arms", arms, "accent")
+    put(s, CABIN, "driver", "hands", hands, "rubber")
+    put(s, CABIN, "driver", "legs", legs, "track")
+    rim = bmesh.new()
+    points = [(x + 0.17 * math.cos(2 * math.pi * k / 14), 2.34 + 0.17 * math.sin(2 * math.pi * k / 14), -0.07)
+              for k in range(14)]
+    for k in range(14):
+        bm_tube(rim, points[k], points[(k + 1) % 14], 0.028, segments=6)
+    for k in (0, 5, 9):
+        bm_tube(rim, (x, 2.34, -0.07), points[k], 0.02, segments=6)
+    put(s, CABIN, "driver", "steering_wheel", rim, "track")
+    put(s, CABIN, "driver", "column", bm_tube(bmesh.new(), (x, 2.34, -0.07), (x, 2.18, -0.56), 0.035, segments=8),
+        "steel")
+    # The gunner's seat beside, empty, with its crate and can.
+    put(s, CABIN, "seat", "spare_seat", box(bmesh.new(), (0.2, 2.04, 0.3), (0.66, 2.18, 0.86)), "rubber", 0.05)
+    put(s, CABIN, "seat", "spare_back", box(bmesh.new(), (0.2, 2.15, 0.82), (0.66, 2.72, 0.98)), "rubber", 0.06)
+    put(s, CABIN, "seat", "crate", box(bmesh.new(), (0.26, 2.17, 0.4), (0.6, 2.38, 0.74)), "panel", 0.025)
+
 
 def build_cabin(s):
-    shell = [(-0.66, 2.002), (1.5, 2.002), (0.9, 2.86), (0.2, 2.86)]
-    put(s, CABIN, "shell", "shell", bm_prism(shell, "x", -0.995, 0.995), "paint", 0.05)
-    put(s, CABIN, "shell", "roof", box(bmesh.new(), (-0.998, 2.84, 0.14), (0.998, 2.998, 0.96)), "panel", 0.05)
-    screen = [(-0.56, 2.12), (0.14, 2.82), (0.2, 2.78), (-0.5, 2.08)]
-    put(s, CABIN, "screen", "screen", bm_prism(screen, "x", -0.82, 0.82), "glass", solid=False)
+    put(s, CABIN, "shell", "floor", box(bmesh.new(), (-0.95, 2.002, -0.78), (0.95, 2.06, 1.6)), "track", 0.012)
+    walls = both(lambda x, bm: span(bm, x * 0.92, x * 0.995, 2.002, 2.3, -0.8, 1.6))
+    put(s, CABIN, "shell", "walls", walls, "paint", 0.025)
+    put(s, CABIN, "shell", "cowl", box(bmesh.new(), (-0.94, 2.002, -0.86), (0.94, 2.24, -0.56)), "paint", 0.05)
+    sail = [(1.0, 2.002), (2.45, 2.002), (1.18, 2.9), (0.98, 2.9)]
+    sails = bm_prism(sail, "x", 0.8, 0.995)
+    bm_prism(sail, "x", -0.995, -0.8, bm=sails)
+    put(s, CABIN, "shell", "sails", sails, "paint", 0.05)
+    put(s, CABIN, "shell", "bulkhead", box(bmesh.new(), (-0.81, 2.002, 1.02), (0.81, 2.5, 1.14)), "track", 0.02)
+    louvres = bmesh.new()
+    for k in range(6):
+        t = 0.08 + 0.16 * k
+        z, y = 1.18 + 1.2 * t, 2.88 - 0.86 * t
+        span(louvres, -0.81, 0.81, y - 0.045, y + 0.015, z - 0.06, z + 0.06)
+    put(s, CABIN, "shell", "louvres", louvres, "track", 0.012)
+    put(s, CABIN, "roof", "roof", box(bmesh.new(), (-0.998, 2.86, 0.06), (0.998, 2.998, 1.2)), "panel", 0.04)
+    pillars = both(lambda x, bm: bm_tube(bm, (x * 0.93, 2.14, -0.76), (x * 0.93, 2.9, 0.14), 0.065, segments=10))
+    put(s, CABIN, "screen", "a_pillars", pillars, "paint")
+    put(s, CABIN, "shell", "b_pillars", both(lambda x, bm: span(bm, x * 0.92, x * 0.995, 2.25, 2.9, 0.98, 1.14)),
+        "paint", 0.02)
+    # An open screen: two bars each side of the driver's view and one across.
     cage = bmesh.new()
-    for x in (-0.7, -0.42, -0.14, 0.14, 0.42, 0.7):
-        bm_tube(cage, (x, 2.04, -0.68), (x, 2.87, 0.15), 0.028, segments=6)
-    for t in (0.2, 0.5, 0.8):
-        bm_tube(cage, (-0.8, 2.04 + 0.83 * t, -0.68 + 0.83 * t), (0.8, 2.04 + 0.83 * t, -0.68 + 0.83 * t), 0.028,
-                segments=6)
-    for x in (-0.8, 0.8):
-        bm_tube(cage, (x, 2.02, -0.7), (x, 2.88, 0.16), 0.045, segments=8)
+    for x in (-0.78, -0.1, 0.1, 0.78):
+        bm_tube(cage, (x, 2.2, -0.72), (x, 2.9, 0.11), 0.03, segments=6)
+    bm_tube(cage, (-0.93, 2.84, 0.04), (0.93, 2.84, 0.04), 0.03, segments=6)
     put(s, CABIN, "screen", "cage", cage, "track")
-    windows, bars = bmesh.new(), bmesh.new()
+    bars = bmesh.new()
     for x in (-1, 1):
-        bm_prism([(-0.2, 2.3), (0.98, 2.3), (0.72, 2.7), (0.22, 2.7)], "x", min(x * 0.985, x * 1.0),
-                 max(x * 0.985, x * 1.0), bm=windows)
-        for z in (0.3, 0.52, 0.74):
-            bm_tube(bars, (x * 1.012, 2.26, z), (x * 1.012, 2.74, z), 0.026, segments=6)
-        bm_tube(bars, (x * 1.012, 2.5, 0.0), (x * 1.012, 2.5, 0.9), 0.022, segments=6)
-    put(s, CABIN, "windows", "windows", windows, "glass")
+        bm_tube(bars, (x * 0.96, 2.28, 0.14), (x * 0.96, 2.9, 0.14), 0.028, segments=6)
+        bm_tube(bars, (x * 0.96, 2.4, -0.48), (x * 0.96, 2.4, 1.04), 0.024, segments=6)
     put(s, CABIN, "windows", "window_bars", bars, "steel", solid=False)
-    put(s, CABIN, "screen", "rear_screen", bm_prism([(1.005, 2.7), (1.354, 2.2), (1.394, 2.22), (1.045, 2.72)], "x", -0.6,
-                                                    0.6), "rubber")
+    mirrors = both(lambda x, bm: (bm_tube(bm, (x * 0.94, 2.16, -0.6), (x * 1.1, 2.34, -0.62), 0.025, segments=8),
+                                  span(bm, x * 1.04, x * 1.2, 2.28, 2.46, -0.68, -0.56)))
+    put(s, CABIN, "windows", "mirrors", mirrors, "steel", 0.012)
     # Four lamps on a bar along the roof's front edge.
-    bar = bm_tube(bmesh.new(), (-0.84, 2.98, 0.24), (0.84, 2.98, 0.24), 0.035, segments=8)
-    put(s, CABIN, "lamp_bar", "bar", bar, "track")
+    put(s, CABIN, "lamp_bar", "bar", bm_tube(bmesh.new(), (-0.9, 2.98, 0.14), (0.9, 2.98, 0.14), 0.035, segments=8),
+        "track")
     cans, lenses = bmesh.new(), bmesh.new()
     for x in (-0.6, -0.2, 0.2, 0.6):
-        bm_cylinder((x, 3.11, 0.2), "z", 0.15, 0.18, segments=18, bm=cans)
-        bm_cylinder((x, 3.11, 0.1), "z", 0.11, 0.025, segments=18, bm=lenses)
+        bm_cylinder((x, 3.1, 0.1), "z", 0.14, 0.18, segments=18, bm=cans)
+        bm_cylinder((x, 3.1, 0.0), "z", 0.105, 0.025, segments=18, bm=lenses)
     put(s, CABIN, "lamp_bar", "lamp_cans", cans, "steel", 0.015)
     put(s, CABIN, "lamp_bar", "lamp_lenses", lenses, "lamp", solid=False)
-    rails = bmesh.new()
-    for x in (-0.76, 0.76):
-        bm_pipe(rails, [(x, 2.97, 0.34), (x, 3.08, 0.42), (x, 3.08, 0.86), (x, 2.97, 0.94)], 0.028, segments=8,
-                bend=0.05)
-    put(s, CABIN, "rack", "rails", rails, "steel")
-    put(s, CABIN, "rack", "bedroll", bm_cylinder((0.0, 3.1, 0.8), "x", 0.11, 1.0, segments=14), "accent", 0.025,
-        solid=False)
-    put(s, CABIN, "rack", "straps", both(lambda x, bm: bm_cylinder((x * 0.3, 3.1, 0.8), "x", 0.12, 0.06,
-                                                                    segments=14, bm=bm)), "track", solid=False)
     plates, dots = bmesh.new(), []
     for x in (-1, 1):
-        span(plates, x * 0.97, x * 1.004, 2.04, 2.24, -0.34, 0.9)
-        dots += [(x * 1.008, 2.14, z) for z in (-0.24, 0.1, 0.44, 0.78)]
+        span(plates, x * 0.97, x * 1.004, 2.04, 2.24, -0.4, 1.3)
+        dots += [(x * 1.008, 2.14, z) for z in (-0.3, 0.1, 0.5, 0.9, 1.2)]
     put(s, CABIN, "shell", "sill_plates", plates, "track", 0.012)
     studs(s, CABIN, "shell", "sill_studs", dots, "x")
-    mirrors = both(lambda x, bm: (bm_tube(bm, (x * 0.94, 2.14, -0.4), (x * 1.1, 2.3, -0.42), 0.025, segments=8),
-                                  span(bm, x * 1.04, x * 1.2, 2.24, 2.4, -0.48, -0.36)))
-    put(s, CABIN, "windows", "mirrors", mirrors, "steel", 0.012)
+    build_driver(s)
 
 
 def checker(s, type_id, group, name, x, y, z0, count, size=0.11):
@@ -380,9 +431,9 @@ def render_finishes(folder):
 # --- Ports, volumes and placements -----------------------------------------------
 
 def declare_ports(s):
-    s.port(HULL, "roof", (-1, 2, 3), (0.0, 1.5, 1.75), (0, 1, 0), (0, 0, -1))
+    s.port(HULL, "roof", (-1, 2, -3), (0.0, 1.5, -1.3), (0, 1, 0), (0, 0, -1))
     s.port(HULL, "rear", (-1, 1, 5), (0.0, 0.85, 3.0), (0, 0, 1), (0, 1, 0))
-    GROUPS[(HULL, "mark_roof")] = box_corners((-0.19, 1.5, 1.56), (0.19, 1.54, 1.94))
+    GROUPS[(HULL, "mark_roof")] = box_corners((-0.19, 1.498, -1.49), (0.19, 1.54, -1.11))
     GROUPS[(HULL, "mark_rear")] = box_corners((-0.19, 0.72, 3.0), (0.19, 1.0, 3.06))
 
 
@@ -403,13 +454,15 @@ def declare_volumes(s):
         s.occupancy(type_id, occupancy_shape(points), group)
     s.keep_clear_cylinder(WHEEL, "spin_travel", (-HUB_X, HUB_Y, FRONT_Z), (1, 0, 0), 0.8, 0.65)
     s.proxy(WHEEL, bm_cylinder((-HUB_X, HUB_Y, FRONT_Z), "x", HUB_Y, 2 * HALF_TYRE, segments=32))
-    s.proxy(CABIN, bm_box((-1.0, 1.5, -0.5), (1.0, 2.5, 1.0)))
+    s.proxy(CABIN, bm_box((-1.0, 1.5, -1.0), (1.0, 2.0, 1.5)))
+    s.proxy(CABIN, bm_box((-1.0, 2.0, -0.5), (1.0, 2.5, 1.5)))
+    s.proxy(CABIN, bm_box((-1.0, 1.5, 1.5), (1.0, 2.0, 2.0)))
     s.proxy(HULL, bm_box((-1.0, 0.5, -3.0), (1.0, 1.5, 3.0)))
     s.proxy(HULL, bm_box((-1.5, 0.5, -3.5), (1.5, 1.0, -3.0)))
     for x0, x1 in ((-1.5, -1.0), (1.0, 1.5)):
         for z0, z1 in ((-2.5, -1.5), (1.5, 2.5)):
             s.proxy(HULL, bm_box((x0, 1.0, z0), (x1, 1.5, z1)))
-        s.proxy(HULL, bm_box((x0, 2.0, 2.5), (x1, 2.5, 3.0)))
+        s.proxy(HULL, bm_box((x0, 1.5, 2.5), (x1, 2.0, 3.0)))
 
 
 def place_modules(s):
