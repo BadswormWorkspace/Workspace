@@ -331,17 +331,18 @@ Numbers are marked as under "Rubble: the numbers".
 
 - **Each chain the player starts has its own bounty** (first value), unlike
   the multiplier, which is the player's. Two setups set off apart bank apart.
-- **It grows by 1 metal for each link** (first value, `BOUNTY_PER_LINK := 1`),
+- **It grows by 1 metal for each link** (first value, `BOUNTY_PER_LINK := 1`;
+  paying in metal is a first value too, question 5),
   and, for each enemy module that comes off whole within the chain, by that
   module's scrap value: its cubes times `Inventory.SCRAP_PER_CUBE`, 0.5 (data,
   `inventory.gd`), the rate of scrapping it in the workshop (first value). The
   module also stays salvage, as today.
 - **It banks** when the chain has had no new link for 3 s (first value,
   `BOUNTY_WINDOW := 3.0`, the multiplier's own 3 s, so a chain is over at one
-  moment on screen). Banked metal goes straight to what the player holds, with
-  nothing to collect.
+  moment on screen). Banked metal (first value, question 5) goes straight to
+  what the player holds, with nothing to collect.
 - **It is lost** if the player's machine is destroyed before the chain banks
-  (first value).
+  (first value, question 6).
 - While a chain has a bounty, the chain counter shows it, such as
   `CHAIN x2.4 · 14 · +17`. The interface's final look stays out, as for the
   multiplier.
@@ -523,9 +524,10 @@ Part 2:
 - A batch that destroys n cubes of one piece leaves min(n, 8) rubble cubes,
   and the material they carry adds up to what the batch yields, however many
   fragments the caps let fly. No more than 400 rubble cubes are alive at once.
-- A chain's bounty grows by 1 metal a link and by the scrap value of each
-  enemy module that comes off whole in it, banks 3 s after its last link, and
-  is lost if the player's machine is destroyed first.
+- A chain's bounty grows by 1 metal a link (metal: first value, question 5)
+  and by the scrap value of each enemy module that comes off whole in it,
+  banks 3 s after its last link, and is lost if the player's machine is
+  destroyed first (first value, question 6).
 - A piece brought down while the multiplier stands at x2 (ten links) gives
   twice its base material; one in an enemy's chain gives its base. Two of the
   player's setups set off together raise one multiplier. It drops to x1 3 s
