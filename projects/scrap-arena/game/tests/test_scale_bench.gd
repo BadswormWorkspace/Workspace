@@ -26,9 +26,12 @@ const FRAMES := 30
 ## within it (55 m) and not the fourth lot (73.2 m); the dig's has them all.
 const RADIUS := 45.0
 const LEAD := 27.0
-## The frames a second the drive is held to, so its FRAMES take it far enough
-## for a lot to become real on the way, however fast the machine.
-const DRIVE_FPS := 60
+## The frames a second the drive is held to, so its FRAMES take it far enough,
+## however fast the machine: about 45 m, on which the second lot, left a
+## stand-in, would come within RADIUS (after 32 m, and to 37 m away at the
+## end). So the check of D3's rule fails when the field does not make it real,
+## or not in time. The field has some 30 m of the way to do it.
+const DRIVE_FPS := 24
 ## How far, in metres, a building's box may be from centred on its lot.
 const TOLERANCE := 1e-3
 ## How far, in metres, the drive's camera may be from where its frames' times
