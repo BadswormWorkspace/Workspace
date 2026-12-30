@@ -47,8 +47,9 @@ Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.
 
 **The library sounds are not in Git.** They are cut from commercial sound
 libraries the owner has. No licence text was found in the packs, and this
-repository is public, so `game/data/audio/library/` is ignored until a licence
-is found that allows the files here. A clone without them plays the synthesised
+repository is public, so the owner chose on 2026-12-30 to keep them out of it:
+`game/data/audio/library/` is ignored. Before a build that contains them is
+given to anyone, their licences must be found and allow it. A clone without them plays the synthesised
 hits only. `library_sounds.json` says which file each one is cut from.
 
 The files' own metadata names these makers: The Hollywood Edge (`explosionzone`,
