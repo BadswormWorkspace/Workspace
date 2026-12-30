@@ -5,13 +5,12 @@ the owner's merge.
 
 **Direction.** `projects/scrap-arena/direction.md`, "2026-12-29: three
 machines with modules, to choose the road": the owner's decision of
-2026-12-29, confirmed to the producer in chat. Pull request #46 records it
-and is still open while this document is written. This document follows its
-text at `2aa3b2f`.
+2026-12-29, confirmed to the producer in chat. Pull request #46, merged on
+the same day, records it. This document follows its text at `2aa3b2f`.
 
-**What this is.** The module variants of three machines, so that the owner
-can choose the road from Blender renders. Mira assembles and renders them in
-a later issue, after the bases fix round (#11). This is the visual step:
+**What this is.** The module variants of three machines, R03, T05 and M04, so
+that the owner can choose the road from Blender renders. Mira assembles and
+renders them in a later issue, after the bases fix round (#11). This is the visual step:
 no game code, no assets, no balance numbers. Damage kinds, ammunition and
 numbers are not touched. What the owner chooses comes into the game in a
 later plan.
