@@ -49,6 +49,10 @@ CORE_CELLS = [(x, y, z) for x in (-1, 0) for y in (2, 3) for z in (-1, 0)]
 
 RADIUS, HALF_TYRE, TRAVEL = 0.85, 0.27, 0.15
 HUB_X, FRONT_Z, REAR_Z = 1.25, -2.0, 1.75
+# The hub stands at the middle of the wheel's cubes, where the game turns it
+# (RobotModule.footprint_center), and the tyre's radius is its height. The
+# wheel is drawn at RADIUS round a hub that high, then brought to HUB_Y.
+HUB_Y = 0.75
 ROOF = 3.5
 
 # Points of each occupancy group, per (type, group), filled by put().
@@ -56,6 +60,11 @@ GROUPS = {}
 
 
 def put(s, type_id, group, name, bm, slot, bevel=0.0, solid=True):
+    if type_id == WHEEL:
+        shrink = HUB_Y / RADIUS
+        for v in bm.verts:
+            v.co.y = -FRONT_Z + (v.co.y + FRONT_Z) * shrink
+            v.co.z = HUB_Y + (v.co.z - RADIUS) * shrink
     GROUPS.setdefault((type_id, group), []).extend(tuple(godot(v.co)) for v in bm.verts)
     s.part(type_id, name, bm, slot, bevel, solid)
 
@@ -127,15 +136,16 @@ def build_chassis(s):
         "track", 0.012)
     for name, z in (("front", FRONT_Z), ("rear", REAR_Z)):
         put(s, CHASSIS, f"axle_{name}", f"axle_{name}",
-            bm_cylinder((0.0, RADIUS, z), "x", 0.11, 2.3, segments=14), "steel")
-        put(s, CHASSIS, f"axle_{name}", f"diff_{name}", bm_cylinder((0.0, RADIUS, z), "z", 0.27, 0.3, segments=18),
+            bm_cylinder((0.0, HUB_Y, z), "x", 0.11, 2.3, segments=14), "steel")
+        put(s, CHASSIS, f"axle_{name}", f"diff_{name}", bm_cylinder((0.0, HUB_Y, z), "z", 0.27, 0.3, segments=18),
             "track", 0.04)
         spring = {}
         for x in (-0.4, 0.4):
-            parts = bmesh.new()
-            bm_tube(parts, (x, RADIUS, z + 0.2), (x, 1.25, z + 0.2), 0.05, segments=10)
+            # The seat that carries the spring off the axle.
+            parts = box(bmesh.new(), (x - 0.09, HUB_Y - 0.05, z), (x + 0.09, HUB_Y + 0.05, z + 0.28))
+            bm_tube(parts, (x, HUB_Y, z + 0.2), (x, 1.25, z + 0.2), 0.05, segments=10)
             for k in range(6):
-                bm_cylinder((x, 0.92 + 0.055 * k, z + 0.2), "y", 0.105, 0.022, segments=14, bm=parts)
+                bm_cylinder((x, 0.84 + 0.066 * k, z + 0.2), "y", 0.105, 0.022, segments=14, bm=parts)
             put(s, CHASSIS, f"axle_{name}", f"spring_{name}_{int(x > 0)}", parts, "accent", solid=False)
 
     # The plough: a curved blade with teeth, on two arms from the rails.
@@ -519,9 +529,9 @@ def occupancy_shape(points, limit=60):
 def declare_volumes(s):
     for (type_id, group), points in GROUPS.items():
         s.occupancy(type_id, occupancy_shape(points), group)
-    # The wheel's spin and travel, on the wheel itself.
-    s.keep_clear_cylinder(WHEEL, "spin_travel", (-HUB_X, RADIUS, FRONT_Z), (1, 0, 0), RADIUS + TRAVEL / 2, 0.36)
-    s.proxy(WHEEL, bm_cylinder((-HUB_X, RADIUS, FRONT_Z), "x", RADIUS, 2 * HALF_TYRE, segments=32))
+    # Everything the wheel sweeps as it spins, steers and rides its travel.
+    s.keep_clear_cylinder(WHEEL, "spin_travel", (-HUB_X, HUB_Y, FRONT_Z), (1, 0, 0), 1.1, 0.7)
+    s.proxy(WHEEL, bm_cylinder((-HUB_X, HUB_Y, FRONT_Z), "x", HUB_Y, 2 * HALF_TYRE, segments=32))
     s.proxy(BATTERY, bm_box((-1.0, ROOF, -0.5), (1.0, 4.5, 0.5)))
     s.proxy(BATTERY, bm_box((-1.0, 4.0, -3.0), (-0.5, 4.5, -0.5)))
     s.proxy(BATTERY, bm_box((0.5, 4.0, -3.0), (1.0, 4.5, -0.5)))

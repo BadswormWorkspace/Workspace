@@ -12,17 +12,26 @@ in the repository.
 `turbine_cab`, `turbine_hold`, `turbine_wheel` (drawn four times) and
 `turbine_battery` (two cannons and a radial turbine on the cab's roof).
 
+## Wheels
+
+The game turns a wheel about the middle of its cubes
+(`RobotModule.footprint_center`), which falls on multiples of 0.25 m. The hub
+stands there, at 0.75 m, and the tyre's radius is 0.75 m. The look approved
+above had a radius of 0.85 m: the smaller wheel waits for the owner.
+
+The wheel checks pass with parts of the chassis (axles, lockers, bumper, tail
+chains) inside the wheels' keep-clear cylinders, listed and not failed; none of
+them crosses a moving tyre.
+
 ## Checks run
 
 | Command | Result |
 | --- | --- |
-| `art/shared/verify_base.py` on the layout | PASS, 150830 triangles of 200000 |
+| `art/shared/verify_base.py` on the layout | PASS, 148764 triangles of 200000; the base is listed in `WHEELED`, so it includes steering to 34 degrees and 0.15 m of travel |
 | Headless Godot editor import of `game/` | exit 0, no line with "error" |
 | `blender -b --factory-startup -P ../art/turbine_truck/build_turbine_truck.py -- --finishes=<folder>`, from `game/` | captures `turbine-{l1-scrap,l2-war,l3-painted}-*`, copied to `workspace/2026-12-25_scrap-arena/captures/` |
 
 ## Not checked
 
-- Steering and suspension travel: the base has no entry in the motion checks,
-  and the only keep-clear volume is the front wheel's spin and travel.
 - The battery's traverse: it is fixed, with no pivot.
 - How it drives: the game does not load this base.
