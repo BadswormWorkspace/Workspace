@@ -8,9 +8,13 @@ extends RobotBody
 ## the aim stops following the target and the enemy holds still; its shots;
 ## then a pause. Only weapons whose arc covers the target take part, so a lost
 ## weapon leaves its arc unthreatened, and an enemy with no weapon that can
-## reach the target shows no telegraph at all. A weapon whose line to the aim
-## is blocked when the telegraph ends does not fire; if none can, the attack
-## is called off.
+## reach the target, or none with a clear line to it, shows no telegraph at
+## all. A weapon whose line to the aim is blocked when the telegraph ends does
+## not fire; if none can, the attack is called off.
+##
+## An enemy that has weapons but cannot fire from where it is, for PATIENCE
+## seconds, looks for the nearest place it can fire from (FiringSpotSearch) and
+## drives there, whatever its range, until it has fired.
 
 signal attack_started(enemy: EnemyRobot)
 signal shot_fired(enemy: EnemyRobot, weapon: RobotModule, velocity: Vector3)
@@ -35,6 +39,14 @@ const TURN_RATE := 5.0
 const TRACK_ALIGN_DEGREES := 45.0
 ## Tracks reverse when the way to go lies more than this behind the hull.
 const TRACK_REVERSE_DEGREES := 110.0
+## How long it puts up with a place it cannot fire from, in seconds.
+const PATIENCE := 2.0
+## Cells of the search for a better place that it looks at in a step.
+const SEARCH_CELLS := 4
+## It has reached a place on its way when nearer than this, in metres.
+const ARRIVED := 1.0
+## A place it comes no nearer to for this long, in seconds, cannot be reached.
+const GIVE_UP := 3.0
 
 var enemy_type: EnemyType
 var target: RobotBody
@@ -65,6 +77,15 @@ var _strafe_sign := 1.0
 var _strafe_timer := 0.0
 var _steer_timer := 0.0
 var _steer := Vector3.ZERO
+# Seconds since it could last fire from where it was.
+var _no_shot_time := 0.0
+var _look_timer := 0.0
+var _search: FiringSpotSearch
+var _path: Array[Vector3] = []
+# Places it could not get to since it last fired, as FiringSpotSearch's cells.
+var _unreachable := {}
+var _nearest_yet := INF
+var _no_nearer_time := 0.0
 
 
 func _ready() -> void:
@@ -83,6 +104,7 @@ func _physics_process(delta: float) -> void:
 	super._physics_process(delta)
 	_time += delta
 	var engaged := alive and target != null and is_instance_valid(target) and target.alive
+	_look_for_a_spot(delta, engaged)
 	_move(delta, engaged)
 	if not engaged or not attacks_enabled:
 		phase = Phase.WAITING
@@ -117,6 +139,8 @@ func _physics_process(delta: float) -> void:
 				_round_timer += enemy_type.shot_spacing
 			if _rounds_left == 0:
 				attacks_made += 1
+				_stop_looking()
+				_unreachable.clear()
 				_finish(_cooldown())
 
 
@@ -180,7 +204,7 @@ func _try_to_attack() -> void:
 	if may_attack.is_valid() and not may_attack.call(self):
 		return
 	_attack_weapons = _covering(aim_point, get_weapons())
-	if _attack_weapons.is_empty():
+	if not _attack_weapons.any(_has_clear_shot):
 		return
 	phase = Phase.TELEGRAPH
 	telegraph_time = 0.0
@@ -253,9 +277,92 @@ func _fire_round() -> void:
 				weapon_fired.emit(weapon, muzzle, direction)
 
 
+## Whether a shot at the target from a place on the ground would have a clear
+## line, from the middle of the hull and from the height of its weapons.
+func can_fire_from(at: Vector3) -> bool:
+	var core := target.get_core_global()
+	if at.distance_to(target.global_position) > enemy_type.max_attack_range:
+		return false
+	var here := global_position
+	if not _clear_between(at + (get_center_global() - here), core):
+		return false
+	return get_weapons().any(func(weapon: RobotModule) -> bool:
+		return _clear_between(Vector3(at.x, muzzle_global(weapon).y, at.z), core))
+
+
+## Searches for a place to fire from once it has had none for PATIENCE seconds.
+func _look_for_a_spot(delta: float, engaged: bool) -> void:
+	if not engaged or not attacks_enabled or get_weapons().is_empty() or get_mobility() <= 0.0:
+		_stop_looking()
+		return
+	if _search:
+		if _search.advance(SEARCH_CELLS):
+			_path = _search.path
+			_search = null
+			_nearest_yet = INF
+			_no_nearer_time = 0.0
+			_no_shot_time = 0.0
+			if _path.is_empty():
+				_unreachable.clear()
+		return
+	if phase != Phase.WAITING:
+		return
+	_look_timer -= delta
+	if _look_timer > 0.0:
+		return
+	_look_timer = STEER_INTERVAL
+	if not _path.is_empty():
+		return
+	if not _clear_line() or not get_weapons().any(_has_clear_shot) or _is_held_out_of_range():
+		_no_shot_time += STEER_INTERVAL
+		if _no_shot_time >= PATIENCE:
+			_search = FiringSpotSearch.new(self, _unreachable)
+	else:
+		_no_shot_time = 0.0
+
+
+## Too far to attack and getting nowhere.
+func _is_held_out_of_range() -> bool:
+	return global_position.distance_to(target.global_position) > enemy_type.max_attack_range and velocity.length() < 0.3
+
+
+func _stop_looking() -> void:
+	_search = null
+	_path.clear()
+	_no_shot_time = 0.0
+
+
+## The way to the next place of its path, flat and of length 1; zero at its end.
+func _along_path(delta: float) -> Vector3:
+	while not _path.is_empty():
+		var offset := _path[0] - global_position
+		offset.y = 0.0
+		var distance := offset.length()
+		if distance < ARRIVED:
+			_path.pop_front()
+			_nearest_yet = INF
+			_no_nearer_time = 0.0
+			continue
+		if distance < _nearest_yet - 0.1:
+			_nearest_yet = distance
+			_no_nearer_time = 0.0
+		else:
+			_no_nearer_time += delta
+			if _no_nearer_time > GIVE_UP:
+				_unreachable[FiringSpotSearch.cell_of(_path[0])] = true
+				_path.clear()
+				_search = FiringSpotSearch.new(self, _unreachable)
+				return Vector3.ZERO
+		return offset / distance
+	return Vector3.ZERO
+
+
 func _move(delta: float, engaged: bool) -> void:
 	var wish := Vector3.ZERO
-	if engaged and not is_locked() and (phase == Phase.WAITING or enemy_type.moves_while_attacking):
+	var may_move := engaged and not is_locked() and (phase == Phase.WAITING or enemy_type.moves_while_attacking)
+	if may_move and not _path.is_empty():
+		wish = _along_path(delta)
+	elif may_move:
 		wish = _wanted_direction(delta)
 		_steer_timer -= delta
 		if wish != Vector3.ZERO and (_steer_timer <= 0.0 or _steer == Vector3.ZERO):
