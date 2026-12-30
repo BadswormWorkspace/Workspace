@@ -155,8 +155,9 @@ Decided by the owner in the partner's chat, 2026-12-29:
 - **Still open:** the length of the banking window, the bounty numbers, and how
   many rubble cubes a piece leaves.
   `docs/scrap-arena/chains-and-materials-design.md` has first values for them,
-  to be tuned, and the owner's answers to nora-game-designer on rubble and the
-  bounty.
+  to be tuned.
+- **Answered since:** the owner's other answers on rubble and the bounty are in
+  that document, under "The owner's answers on rubble and the bounty".
 
 ## 2026-12-29: rubble stays, and is collected by standing still
 
