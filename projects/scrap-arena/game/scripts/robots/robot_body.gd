@@ -497,6 +497,8 @@ func _destroy_module(module: RobotModule) -> void:
 		module.view.free_nodes()
 		module.view = null
 	else:
+		if module == _core:
+			module.view.burn()
 		var scrap := _detach([module], [], module.cubes.size())
 		module.cubes.clear()
 		scrap_detached.emit(scrap)
@@ -617,6 +619,8 @@ func _detach(group: Array[RobotModule], types: Array[ModuleType], scrap: int) ->
 
 func _destroy() -> void:
 	alive = false
+	for module in _modules:
+		module.view.burn()
 	# Read every group before detaching: detaching changes the indices.
 	var groups: Array[Array] = []
 	for group in RobotGraph.components(_modules, _given_way_indices()):
