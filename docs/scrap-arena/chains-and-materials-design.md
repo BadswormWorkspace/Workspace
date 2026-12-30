@@ -326,31 +326,51 @@ possono coesistere e mi piacciono entrambe", and "un modulo recuperato intero
 dentro una catena aggiunge alla taglia". Asked on 2026-12-30 in
 nora-game-designer's chat how the bounty stands beside the multiplier, the
 owner chose "Si aggiunge": the multiplier stays on the material, and the
-bounty is a reward on top, which the chain gathers and banks when it ends.
-Numbers are marked as under "Rubble: the numbers".
+bounty is a reward on top, which the chain gathers.
+
+How it is banked is the owner's choice too, in the partner's chat on
+2026-12-30 (`direction.md`, PR #60). Of two rules, the owner chose the first
+("prima"): "incassi la taglia solo se ti fermi a raccogliere la maceria in
+tempo, altrimenti la perdi" (you bank the bounty only if you stop to collect
+the rubble in time, otherwise you lose it). The rule not chosen banked it by
+itself after 3 s without a link. How long "in time" is, and which rubble
+counts, are first values here. Numbers are marked as under "Rubble: the
+numbers".
 
 - **Each chain the player starts has its own bounty** (first value), unlike
   the multiplier, which is the player's. Two setups set off apart bank apart.
 - **It grows by 1 metal for each link** (first value, `BOUNTY_PER_LINK := 1`;
-  paid in metal: owner, answer 5),
-  and, for each enemy module that comes off whole within the chain, by that
-  module's scrap value: its cubes times `Inventory.SCRAP_PER_CUBE`, 0.5 (data,
-  `inventory.gd`), the rate of scrapping it in the workshop (first value). The
-  module also stays salvage, as today.
-- **It banks** when the chain has had no new link for 3 s (first value,
-  `BOUNTY_WINDOW := 3.0`, the multiplier's own 3 s, so a chain is over at one
-  moment on screen). Banked metal (owner, answer 5) goes straight to
-  what the player holds, with nothing to collect.
-- **It is lost** if the player's machine is destroyed before the chain banks
-  (owner, answer 6).
-- While a chain has a bounty, the chain counter shows it, such as
-  `CHAIN x2.4 · 14 · +17`. The interface's final look stays out, as for the
-  multiplier.
+  paid in metal: owner, answer 5), and, for each enemy module that comes off
+  whole within the chain, by that module's scrap value: its cubes times
+  `Inventory.SCRAP_PER_CUBE`, 0.5 (data, `inventory.gd`), the rate of
+  scrapping it in the workshop (first value). The module also stays salvage,
+  as today.
+- **It is banked by collecting the chain's rubble** (owner, 2026-12-30). The
+  player stands still for the one second that collects rubble. If at least one
+  of the rubble cubes collected came from that chain, everything its bounty
+  holds is banked at once (one cube is enough: first value). Rubble cubes
+  remember the chain that made them, and a module's `Debris` counts as its
+  rubble.
+- **In time** means until 10 s after the chain's last link (first value,
+  `BOUNTY_WINDOW := 10.0`). The collapse of the district's workshop takes 4.28
+  and 4.77 s to come to rest (measured, `evidence/cubes-stage-2.md`,
+  `_check_the_workshop_falls_the_same_way_every_time`), so about 5 s are left
+  to drive there and stand still. A new link starts the 10 s again. The
+  multiplier keeps its own 3 s.
+- **Banking does not end a chain** (first value). Links that come after start
+  a new bounty for it from 0, to be banked by collecting again.
+- **It is lost** when the 10 s run out, or if the player's machine is
+  destroyed before it is banked (owner, answer 6). The rubble stays, and still
+  gives its material.
+- While a chain has a bounty, the chain counter shows it with the seconds
+  left, such as `CHAIN x2.4 · 14 · +17 · 6 s`. The interface's final look
+  stays out, as for the multiplier.
 
 ### The owner's answers on rubble and the bounty
 
-Asked by nora-game-designer in its chat on 2026-12-30; the owner chose the
-recommended option each time.
+Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
+are the options the owner chose. How the bounty is banked was answered in the
+partner's chat, and is under "Chain bounty".
 
 1. The collecting reach stays 2.5 m, today's salvage reach ("2,5 m va bene").
 2. After the one second, every rubble cube in reach is collected at once
@@ -530,8 +550,10 @@ Part 2:
   and the material they carry adds up to what the batch yields, however many
   fragments the caps let fly. No more than 400 rubble cubes are alive at once.
 - A chain's bounty grows by 1 metal a link and by the scrap value of each
-  enemy module that comes off whole in it, banks 3 s after its last link, and
-  is lost if the player's machine is destroyed first (owner, answers 5 and 6).
+  enemy module that comes off whole in it. It is banked when the player
+  collects one of the chain's rubble cubes within 10 s of its last link. It is
+  lost after those 10 s, or if the player's machine is destroyed first (owner,
+  2026-12-30 and answers 5 and 6).
 - Rubble cubes left on the floor when the workshop opens are lost (owner,
   answer 4).
 - A piece brought down while the multiplier stands at x2 (ten links) gives
