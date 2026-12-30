@@ -61,8 +61,8 @@ left side is given; the right side mirrors it across x = 0 (cell x becomes
 | `m31_hips` | Structure. A ring of armour round the core, and a plate under it | y 5: x -2..1, z -2..1; y 4: x -1..0 at z -2 and z 1, and x -2 and x 1 at z -1..0; y 3: x -1..0, z -1..0. The core's cells are left out | |
 | `m31_waist` | Joint, about the vertical | y 6: x -2..1, z -2..1, without the four corners | the hips |
 | `m31_torso` | Structure. The hull-like body, longer than it is wide, with a shoulder block on each side | y 7..8: x -2..1, z -3..2; the blocks: x -3 and x 2, y 7..8, z -1..0 | the waist |
-| `m31_thigh_l` | Structure | x -3: y 5 at z 0, y 4 at z 0..1 | the hips |
-| `m31_shin_l` | Structure | x -3..-2: y 3 at z 1, y 2 at z 0..1, y 1 at z 0 | the thigh |
+| `m31_thigh_l` | Structure | x -3: y 5 at z 0, y 4 at z -1..0 | the hips |
+| `m31_shin_l` | Structure | x -3: y 3 at z -1; x -3..-2: y 2 at z -1..0, y 1 at z 0 | the thigh |
 | `m31_foot_l` | Locomotion, handling free | x -3..-2: y 0, z -2..1 | the shin |
 | `m31_upperarm_l` | Structure | x -4: y 8 at z -1..0, y 7 at z -1 | the torso |
 | `m31_forearm_l` | Structure, with the hand at its front end | x -4: y 6, z -4..-1 | the upper arm |
@@ -88,9 +88,9 @@ the table of values that the exporter reads (`bases-into-game-plan.md`, Task
 ## What it reuses, what is new
 
 - **Reused as they are:** the core (`core.tres`); the pipeline, with its
-  parent chain of pivots; the way M04's legs are built, with the same heights
-  and depths for the hip, the knee and the ankle, so that M04's walk is a
-  starting point for this one.
+  parent chain of pivots; the way M04's legs are built, in three parts of the
+  same lengths, with the hip and the ankle where M04 has them. The knee bends
+  the other way, so M04's walk does not apply.
 - **Reused as values, on new models** (first values, until the play test):
 
   | Types | Values from |
@@ -139,7 +139,7 @@ muzzle.
 | `m31_upperarm_l`, `_r` | (∓1.75, 4.25, -0.25) | +x | 0° to 60° | `m31_torso` |
 | `m31_forearm_l`, `_r` | (∓1.75, 3.25, -0.25) | +x | 0° to 45° | the upper arm |
 | `m31_thigh_l`, `_r` | (∓1.25, 2.75, 0.25) | +x | M04's: -35° to 35° | `m31_hips` |
-| `m31_shin_l`, `_r` | (∓1.25, 1.75, 0.75) | +x | M04's: -15° to 45° | the thigh |
+| `m31_shin_l`, `_r` | (∓1.25, 1.75, -0.25) | +x | -35° to 15° | the thigh |
 | `m31_foot_l`, `_r` | (∓1.0, 0.32, 0.25) | +x | M04's: -25° to 25° | the shin |
 | `m31_cannon` | (1.0, 5.25, 0.0) | +x | -15° to 20° | `m31_carriage` |
 
@@ -156,6 +156,14 @@ muzzle.
   over the deck, and its underside comes down to y 4.84 above the carriage. So
   the carriage's bed stays under y 4.8, with cheeks outside the breech, at
   x 0.4 to 0.5 and 1.5 to 1.6, which are cells no type claims.
+
+- **The knee points forward** (owner, below). At rest it is already bent by
+  about 46°. A negative angle bends it more, a positive one straightens it, and
+  at 15° it is still bent, so it never locks. It stops at -35° because past
+  about -36° the inner half of the shin enters the hips. The inner half of the
+  leg also has no cube at the knee's height, for the same reason. A script
+  swept the shin's and the foot's cells against the hips' through these ranges
+  and found no overlap.
 
 **Aiming joints are two deep at most** (`m2-machines-design.md`, goal 4): the
 waist, then the shoulder or the cannon's pitch. The elbow is a third, so it
@@ -185,8 +193,6 @@ blow, as M04's three-part legs do.
   two sides mirrored, except the cannon.
 - **Free, as long as `verify` passes:** cells within a type, ports by up to a
   cell, ranges that a check at the limits does not allow, and the whole look.
-  The knee bends backward, as M04's does. If the look wants a knee that bends
-  forward, tell nora-game-designer: M04's walk no longer applies.
 - **To check at the limits of the joints,** as `build_m04.py` does for the
   legs: the torso at 0° and ±120° over both legs at theirs; the arms against
   the torso; the cannon at -15° and 20°; the shins' inner halves against the
@@ -204,8 +210,9 @@ Nothing here is planned yet. By what each step gives the player:
    and the cannon and weapons in the hands fire within their arcs, while the
    arms hold still. Two things are new: the exporter must write the waist as
    a joint, and the `mount` of everything above it.
-2. **It walks.** M04's walk (`bases-into-game-plan.md`, Tasks 3 and 5) with a
-   gait of its own.
+2. **It walks,** with a gait of its own, authored from the start because the
+   knee points forward. The game plays it with the code M04's walk brings
+   (`bases-into-game-plan.md`, Task 5).
 3. **The cannon and the arms aim up and down.** Today a weapon fires within
    its pitch while its model stays still, joints turn only about the
    vertical, and a joint cannot sit on another (`aim_joints_at`, `build`,
@@ -218,8 +225,9 @@ Nothing here is planned yet. By what each step gives the player:
 
 ## The owner's answers
 
-Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
-are the options the owner chose. No question is open.
+The first three were asked by nora-game-designer in its chat on 2026-12-30,
+the fourth by the producer in its own chat on the same day. The words in
+brackets are the options the owner chose. No question is open.
 
 1. **What the arms are for.** They hold a weapon or a tool each, which the
    player can change ("Reggono armi").
@@ -227,6 +235,7 @@ are the options the owner chose. No question is open.
    aims another, and losing the waist loses everything above it.
 3. **The cannon can be changed** ("Sì"): it comes mounted, and the player can
    replace it.
+4. **The knees bend forward,** as in the owner's illustration ("In avanti").
 
 ## Not in this design
 
