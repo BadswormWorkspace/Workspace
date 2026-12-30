@@ -152,6 +152,18 @@ Decided by the owner in the partner's chat, 2026-12-29:
   "**Il design di nora:** la taglia si incassa da sola quando la catena non ha
   nuovi anelli per 3 secondi." Asked "Quale delle due vuoi?", the owner
   answered: "prima". The design has this rule (issue #84).
+- **A module that still works survives a blast.** The design's first value
+  makes a module torn off by an explosion or a fire salvage only with every
+  cube standing. On 2026-12-30, in the partner's chat, the partner warned that
+  chains, made of explosions, could then leave almost only metal. The owner
+  asked "come possiamo risolvere il problema dei cubi?", and confirmed the
+  partner's answer by repeating it: "Si risolve cambiando la soglia: con
+  esplosioni e fuoco il modulo si salva se funziona ancora, non solo se è
+  perfetto". In the game's states (`robot_module.gd`), the partner proposed
+  intact and working as salvage, damaged and destroyed as metal.
+  nora-game-designer brings the design to it (issue #84). The partner also
+  suggested, and the owner has not confirmed, a bounty in proportion to the
+  cubes left, full for an intact module.
 - **Still open:** the length of the banking window, the bounty numbers, and how
   many rubble cubes a piece leaves.
   `docs/scrap-arena/chains-and-materials-design.md` has first values for them,
