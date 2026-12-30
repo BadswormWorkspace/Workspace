@@ -246,11 +246,13 @@ anything changes the build.
 (`ScaleBenchReport.load_line`, `ScaleBench.load_us`, `Building.timing_contacts`).
 On a quiet machine the build is 12.65 to 12.88 s: contacts 7.7 s (between
 pieces 5.7 s, on the ground 2.0 s), ground 2.6 s, types 1.4 to 1.6 s, the rest
-of the buildings 0.9 s. A slower run grows every part by about the same share,
-with the share of the CPU other processes take (set 2's run 1: build 18.83 s,
-load 23.25 s, 82 % of the threads taken by others): the cause is outside the
-game, not the disk, the file cache or the driver, and a quiet first run is not
-slower. No fix; no cold run (no restart in the task's time). Evidence:
+of the buildings 0.9 s. A slower run grows every part, by 20 to 58 %: the cause
+is outside the game, not a defect, the disk, the file cache or the driver, and
+a quiet first run is not slower. The slowdown correlates with the share of the
+CPU other processes take (set 2's run 1: build 18.83 s, load 23.25 s, 82 % of
+the threads taken by others), not proven: one diagnostic run was slower with
+no busier machine, unexplained, and Windows putting the main thread on a slow
+core (E-core) is not excluded. No fix; no cold run (no restart in the task's time). Evidence:
 `projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the load by parts".
 
 ---

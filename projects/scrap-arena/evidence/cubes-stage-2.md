@@ -3768,10 +3768,17 @@ those over 2 % of the machine's threads.
 - **Diagnostic 1**, three runs, 01:42:09 to 01:44:46, 9 min after set 2
   ended. Each waited, as the sets did, and also until the machine's CPU was
   under 35 % busy over 5 s.
-- **Diagnostic 2**, one run, 01:49:05, started when the machine was over
-  55 % busy over 5 s (70 %, by a `node` process of another session); that
-  process stopped at 01:49:07, as the run started, and another ran from
-  01:49:27 to 01:49:37, after the build.
+- **Diagnostic 2**, one run, 01:49:05, meant to run on a busy machine: it
+  started when the machine was over 55 % busy over 5 s (70 %, by a `node`
+  process of another session). That process stopped at 01:49:07, before the
+  build began (about 01:49:07.7, 2.72 s after the start), and another ran
+  from 01:49:27 to 01:49:37, after the build ended (about 01:49:21.6). So
+  neither ran during the build or during the probe after it; the probe
+  before it ran as the first one stopped (other processes 78 and 59 % at
+  01:49:07 and 01:49:08). Over the build other processes took 24 to 52 % of
+  the threads, over 41 % in two seconds of it; no process but the run's own Godot used over 9 % of them
+  (Defender 2 to 8 %); from 01:49:17 the disk read 12 to 38 MB a second for
+  a process other than the run's Godot. It is not a contended run.
 
 ```text
 diagnostic 1, run 1: cpu probe (diagnostic): before the build 166.6 ms, after it 159.4 ms
@@ -3818,8 +3825,8 @@ to 9 %. With nothing of those running the machine was 20 to 40 % busy.
 
 ### Why a first run is slower
 
-**No part grows alone: every part of a slow build grows, by about the same
-share, and so do the frames after it.** Set 2's run 1 against its run 3:
+**No part grows alone: every part of a slow build grows, by 20 to 58 %,
+and so do the frames after it.** Set 2's run 1 against its run 3:
 the types +46 %, the ground +58 %, the buildings +43 %, their contacts
 +36 % (between pieces +39 %, on the ground +26 %), before the build +113 %,
 the first frame +36 %, the build +46 %. Set 1's run 1 against its runs 2
@@ -3830,15 +3837,32 @@ the last: every phase's p95 passed 16.7 ms, the drive's (16.928 ms), the
 collapse's (18.440), the dig's (23.057) and the burst's (19.623), against
 8.201 to 9.680 ms in its run 3.
 
-**It is the CPU, taken by other processes on the machine.** The build
-follows the share of the machine's threads other processes used: 18.83 s
-with 82 %, 14.47 s with 44 %, 13.89 s with 40 %, 12.65 to 12.88 s with 21
-to 28 % (set 1's runs were not read; just before its run 1 a `node`
-process of another session took 54 % of the threads). The CPU probe, the
-same fixed work, took 163 to 167 ms on the quiet
-runs and 196 and 217 ms on diagnostic 2. The CPU's clock was not lower on
-the slow runs (`typeperf`'s processor performance, over the build, 115 to 123 % in
-every run read, the highest on set 2's run 1).
+**It is outside the game, and the CPU the build gets: correlated with
+other processes' share of it, not proven.** In set 2 and diagnostic 1 the
+build follows the share of the machine's threads other processes used:
+18.83 s with 82 %, 14.47 s with 44 %, 12.65 to 12.88 s with 21 to 28 %
+(set 1's runs were not read; just before its run 1 a `node` process of
+another session took 54 % of the threads). Diagnostic 2 does not fit:
+with 40 % taken, the top of the band of the machine with no other
+session's job running (20 to 40 %, above), its build took 13.89 s, 9 %
+over diagnostic 1's, and its CPU probe, the same fixed work, 217 ms after
+the build (196 ms before it, as the `node` process stopped), against 159
+to 167 ms on diagnostic 1's runs. Nothing in the logs (the processes' CPU every 2 s, `typeperf` every
+second) explains it: **diagnostic 2 is unexplained.** The CPU's clock was
+not lower on the slow runs (`typeperf`'s processor performance, over the
+build, 115 to 123 % in every run read, the highest on set 2's run 1), but
+that counter is the mean over every core.
+
+**Another mechanism outside the game is not excluded: Windows putting the
+bench's main thread on a slow core.** The i7-12700K has 8 performance
+cores, with two threads each, and 4 efficiency cores (E-cores), and the
+power plan is Balanced. Windows chooses the core a thread runs on, and the
+build runs on one main thread. A main thread on an E-core, or sharing a
+performance core with a busy thread, would run every part slower by about
+the same share, as these runs show. No counter here tells which core the
+main thread ran on, so neither this nor contention is shown to be the
+cause; they may also act together, a busy machine leaving the bench the
+slower cores.
 
 **It is not the disk, nor the OS's file cache, nor the driver.** The run's
 own Godot read 8 to 11 MB of files in every run, slow or not (`typeperf`,
@@ -3849,22 +3873,24 @@ ground). Set 1's slow run was not slower before the build.
 
 **It is not a first run as such.** Diagnostic 1's run 1, the first after 9
 minutes in which no Godot of these benches ran, on a quiet machine, built
-in 12.67 s, each part of its build within 2 % of the next two runs'. Set 2's run 2 was slower than its
-run 3 as well, with 44 % of the threads taken. A run is slower when the
-machine is busy while it builds: in set 2 the machine was busiest as the
-set started and less so after; in diagnostic 1 it was quiet throughout.
+in 12.67 s, each part of its build within 3 % of the next two runs'. Set
+2's run 2 was slower than its run 3 as well, with 44 % of the threads
+taken. In set 2 the machine was busiest as the set started and less so
+after; in diagnostic 1 it was quiet throughout; diagnostic 2, not a first
+run of a set, was slower with no busier machine.
 The scripts that ran these sets, and Task 6's, wait until other Godot and
 Blender processes end, and none waits on the CPU; whether another
 session's work tends to follow its Godot or Blender job was not shown.
 
 **Not a defect of the build.** Nothing in `building.gd` or `piece_type.gd`
-is done twice or made at the wrong time: no part grows alone, and a quiet
-first run is not slower. No fix was made, and no part of the build was
+is done twice or made at the wrong time: no part grows alone, the same
+work is slower as a whole, and a quiet first run is not slower. No fix was made, and no part of the build was
 changed to be faster.
 
 What this means for the gate (D9), which counts the first run of a set as
 it comes: on a quiet machine the load is 14.8 to 15.2 s, 4.8 s inside the
 20 s target; with most of the machine's threads taken by other processes
-it was 23.25 s, and every phase's p95 passed 16.7 ms too. The targets are not changed. The CPU share
-other processes use beside each gate run is worth recording with it, as
-these runs do.
+it was 23.25 s, and every phase's p95 passed 16.7 ms too. The targets
+are not changed. The CPU share other processes use beside each gate run
+is worth recording with it, as these runs do; it would not tell a run
+slowed by the core Windows gave it, as diagnostic 2 may have been.
