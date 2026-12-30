@@ -4,10 +4,12 @@ Every sample is computed here from sines and seeded noise, so no recording or
 third-party material is involved. Running it again gives the same files.
 
     python build_impacts.py candidates <folder>
+    python build_impacts.py steel-round-2 <folder>
     python build_impacts.py takes <folder>
 
 "candidates" writes one WAV for each variant and surface, and one audition
-file a surface (variants A, B, C in order, a second apart). "takes" writes the
+file a surface (variants A, B, C in order, a second apart). "steel-round-2"
+writes the takes of the variants of STEEL_ROUND_2. "takes" writes the
 sounds the game plays: for each surface, the variant the owner chose
 (ACCEPTED), first exactly as auditioned, then OTHER_TAKES more of the same
 recipe with other noise, at the same loudness, so repeated hits differ.
@@ -21,7 +23,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy.io import wavfile
-from scipy.signal import butter, fftconvolve, sosfilt
+from scipy.signal import butter, fftconvolve, sosfilt, welch
 
 RATE = 48000
 PEAK = 10 ** (-1.0 / 20.0)
@@ -43,6 +45,9 @@ VARIANTS = {
                     body=1.5, material=0.8, tail=0.5, tail_decay=1.3, drive=3.5, length=2.8),
 }
 SURFACES = ("steel", "concrete")
+# Second round for steel: C's blow and roll without its ringing modes, which
+# the owner heard as a bell. Each names the function that makes its metal.
+STEEL_ROUND_2 = {"D-plate": "plate", "E-armour": "armour", "F-tear": "torn"}
 # The owner's choice, 2026-12-30.
 ACCEPTED = {"steel": "C-shell", "concrete": "A-mass"}
 OTHER_TAKES = 3
@@ -76,6 +81,50 @@ def steel(rng, t):
     return unit(out)
 
 
+def plate(rng, t):
+    """Sheet buckling: many short modes, struck again and again, none leading."""
+    out = np.zeros_like(t)
+    strikes = np.concatenate(([0.0], np.sort(rng.exponential(0.05, 9))))
+    for k, at in enumerate(strikes):
+        start = int(at * RATE)
+        if start >= t.size:
+            continue
+        local = t[: t.size - start]
+        strike = np.zeros_like(local)
+        for _ in range(45):
+            frequency = np.exp(rng.uniform(np.log(160.0), np.log(3800.0)))
+            decay = rng.uniform(0.012, 0.045) * (500.0 / frequency) ** 0.3
+            strike += np.sin(2 * np.pi * frequency * local + rng.uniform(0, 2 * np.pi)) * np.exp(-local / decay)
+        out[start:] += unit(strike) * (1.0 if k == 0 else rng.uniform(0.2, 0.55) * np.exp(-at / 0.12))
+    return unit(out)
+
+
+def armour(rng, t):
+    """Thick armour: one dead clank and the plate settling back, no ring."""
+    noise = rng.standard_normal(t.size)
+    out = unit(band(noise, 260.0, 1100.0) * np.exp(-t / 0.035))
+    out += 0.5 * unit(band(noise, 1100.0, 3200.0) * np.exp(-t / 0.014))
+    back = int(rng.uniform(0.045, 0.06) * RATE)
+    second = band(rng.standard_normal(t.size - back), 180.0, 750.0) * np.exp(-t[: t.size - back] / 0.05)
+    out[back:] += 0.55 * unit(second)
+    return unit(out)
+
+
+def torn(rng, t):
+    """Metal ripped open: a rough scrape falling in pitch after the contact."""
+    noise = rng.standard_normal(t.size)
+    out = unit(band(noise, 500.0, 2800.0) * np.exp(-t / 0.02))
+    # The grip and slip of the tear: grains at an uneven rate, ever lower.
+    at = 0.015
+    while at < 0.42:
+        start, span = int(at * RATE), int(rng.uniform(0.006, 0.02) * RATE)
+        low = 1500.0 * np.exp(-at / 0.22) * rng.uniform(0.7, 1.4)
+        grain = band(rng.standard_normal(span), low, low * 2.5) * np.hanning(span)
+        out[start:start + span] += unit(grain) * 0.75 * np.exp(-at / 0.16)
+        at += rng.uniform(0.005, 0.016)
+    return unit(out)
+
+
 def concrete(rng, t):
     """Masonry giving way: a crunch, then chunks and grit thinning out."""
     noise = rng.standard_normal(t.size)
@@ -94,7 +143,7 @@ def concrete(rng, t):
     return unit(crunch + 0.8 * debris)
 
 
-def impact(variant, surface, seed):
+def impact(variant, surface, seed, metal=steel):
     v = VARIANTS[variant]
     rng = np.random.default_rng(seed)
     t = np.arange(int(v["length"] * RATE)) / RATE
@@ -105,7 +154,7 @@ def impact(variant, surface, seed):
     frequency = low + (high - low) * np.exp(-t / 0.045)
     thump = np.sin(2 * np.pi * np.cumsum(frequency) / RATE) * np.exp(-t / v["thump_decay"])
     body = unit(band(rng.standard_normal(t.size), 60.0, 420.0) * np.exp(-t / 0.11))
-    material = (steel if surface == "steel" else concrete)(rng, t)
+    material = (metal if surface == "steel" else concrete)(rng, t)
 
     dry = (v["crack"] * crack + v["thump"] * thump + v["body"] * body
            + v["material"] * material) * attack
@@ -126,6 +175,20 @@ def loudest(signal, seconds=0.4):
     span = int(seconds * RATE)
     total = np.concatenate(([0.0], np.cumsum(band(signal, EAR_LOW, None) ** 2)))
     return float(np.sqrt(np.max(total[span:] - total[:-span]) / span))
+
+
+def ringing(signal):
+    """How far the strongest tone stands out of its surroundings, in dB, from
+    0.1 to 0.9 s after the hit: high for a bell, low for a noise."""
+    x = signal[int(0.1 * RATE):int(0.9 * RATE)]
+    f, power = welch(x, RATE, nperseg=8192, noverlap=6144)
+    most = 0.0
+    for i in np.flatnonzero((f > 120.0) & (f < 4000.0)):
+        around = power[(f > f[i] / 1.26) & (f < f[i] * 1.26)]
+        # Tones far below the loudest sound are not heard.
+        if power[i] > power.max() * 1e-4:
+            most = max(most, 10 * np.log10(power[i] / np.median(around)))
+    return most
 
 
 def level(signals):
@@ -153,7 +216,7 @@ def check(name, path):
     onset = 1000 * np.argmax(np.abs(x) > 0.1 * np.abs(x).max()) / rate
     print(f"{name:20s} {x.size / rate:4.1f}s  peak {db(np.abs(x).max()):6.2f} dBFS  "
           f"400ms {db(loudest(x)):6.2f} dB  onset {onset:4.1f} ms  dc {x.mean():+.4f}  "
-          f"last {db(abs(x[-1])):5.0f} dB  energy <120/<500/<2k/>2k Hz: "
+          f"last {db(abs(x[-1])):5.0f} dB  ringing {ringing(x):4.1f} dB  energy <120/<500/<2k/>2k Hz: "
           + "/".join(f"{s:.0f}%" for s in share))
 
 
@@ -180,6 +243,22 @@ def write_candidates(folder):
         write(folder / f"audition-{surface}-A-B-C.wav", np.concatenate(parts[:-1]))
 
 
+def match(signal, reference):
+    """The signal as loud as the reference, its peak kept within PEAK."""
+    signal = signal * loudest(reference) / loudest(signal)
+    return signal * min(1.0, PEAK / np.max(np.abs(signal)))
+
+
+def write_steel_round_2(folder):
+    reference = candidates()["steel", "C-shell"]
+    for m, (name, metal) in enumerate(STEEL_ROUND_2.items()):
+        for i in range(1 + OTHER_TAKES):
+            signal = impact("C-shell", "steel", 3000 + 100 * m + i, globals()[metal])
+            path = folder / f"impact-steel-{name}-{i + 1}.wav"
+            write(path, match(signal, reference))
+            check(f"steel {name} {i + 1}", path)
+
+
 def write_takes(folder):
     sounds = candidates()
     for s, surface in enumerate(SURFACES):
@@ -187,8 +266,7 @@ def write_takes(folder):
         takes = [sounds[surface, variant]]
         for i in range(OTHER_TAKES):
             other = impact(variant, surface, 2000 + 100 * s + i)
-            other *= loudest(takes[0]) / loudest(other)
-            takes.append(other * min(1.0, PEAK / np.max(np.abs(other))))
+            takes.append(match(other, takes[0]))
         for i, take in enumerate(takes):
             path = folder / f"impact_{surface}_{i + 1}.wav"
             write(path, take)
@@ -196,7 +274,7 @@ def write_takes(folder):
 
 
 def main():
-    modes = {"candidates": write_candidates, "takes": write_takes}
+    modes = {"candidates": write_candidates, "steel-round-2": write_steel_round_2, "takes": write_takes}
     if len(sys.argv) != 3 or sys.argv[1] not in modes:
         sys.exit(__doc__)
     folder = Path(sys.argv[2])
