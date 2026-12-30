@@ -229,7 +229,9 @@ test('context access reads project guidance and excludes credential and runtime 
   } finally { await service.close(); }
 });
 
-async function until(predicate, timeout = 12000) {
+// Only stops a wait that never ends: a shell can take over ten seconds to open
+// on a busy machine.
+async function until(predicate, timeout = 60000) {
   const deadline = Date.now() + timeout;
   while (Date.now() < deadline) { if (await predicate()) return; await sleep(80); }
   throw new Error('Expected terminal state did not arrive before the deadline');
