@@ -21,7 +21,7 @@ roof and the rear; a pivot for the turret and one for each leg's hip.
 | `blender -b --factory-startup -P ../art/spider_walker/build_spider_walker.py`, from `game/` | joint checks PASS: six legs at the ends and middle of a 15 degree swing cross neither the body nor each other, hips and mounts aside; anchors on hull and abdomen |
 | `art/shared/verify_base.py` on the layout | PASS, 77453 triangles of 200000 |
 | Headless Godot editor import of `game/` | exit 0, no line with "error" |
-| The build script with `--finishes=<folder>` | captures `spider-{l1-scrap,l2-war,l3-painted}-*`, copied to `workspace/2026-12-25_scrap-arena/captures/` |
+| `blender -b --factory-startup -P ../art/spider_walker/build_spider_walker.py -- --finishes=<folder>`, from `game/` | captures `spider-{l1-scrap,l2-war,l3-painted}-*`, copied to `workspace/2026-12-25_scrap-arena/captures/` |
 
 ## Not checked
 
