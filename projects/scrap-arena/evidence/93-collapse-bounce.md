@@ -28,7 +28,9 @@ The roof of the workshop, step by step: -9.04 m/s falling (step 58), -2.81
 as the floor lands (59), +2.68 (60). In the tower the stop climbs through the
 storeys: the roof slows from step 60, goes up from 64 and is fastest at 68.
 
-Captures, one frame per physics step. The red line is the roof at its lowest:
+Captures: chosen physics steps, numbered in each picture (58, 63, 70, 80, 95,
+112, 140 and 170 for the tower; 58, 60, 64, 70, 76 and 90 for the workshop).
+The red line is the roof at its lowest:
 
 - `workspace/2026-12-25_scrap-arena/captures/93-bounce-tower.png`
 - `workspace/2026-12-25_scrap-arena/captures/93-bounce-workshop.png`
@@ -65,9 +67,16 @@ landing, then the highest climb of the whole run.
 - **The tower's 2.42 m without that memory** is one pillar, squeezed out from
   under a floor some three seconds after the landing, as the tower topples.
   The throw of the whole stack is gone.
-- **Iterations** are
-  `physics/jolt_physics_3d/simulation/velocity_steps`, set in an `override.cfg`
-  for these runs only.
+- **Iterations** are a project setting, which the script does not change. For
+  those rows only, a file `projects/scrap-arena/game/override.cfg`, next to
+  `project.godot`, held this (40 for the other row). Git does not ignore it:
+  delete it after the runs.
+
+  ```
+  [physics]
+
+  jolt_physics_3d/simulation/velocity_steps=20
+  ```
 
 ## The three hypotheses
 
