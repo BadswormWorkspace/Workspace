@@ -4,55 +4,28 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
-## 2026-12-29: robots and vehicles leave material; intact modules add to the chain bounty
+## 2026-12-30: three goals for the staff with no open work
 
-Decided by the owner in the partner's chat, 2026-12-29:
+Approved by the owner in the partner's chat, 2026-12-30. The partner asked:
+"Dimmi quali avviare, e preparo le issue con Otto per quelli approvati." The
+owner answered: "si alla tua proposta". The proposal is board post
+`20261230-vera-partner-1`, with three goals and the recommended order:
 
-- **Robots and vehicles leave material.** The partner asked: "quanti cubi
-  maceria per pezzo, e se robot e veicolo del giocatore ne lasciano". The owner
-  answered: "non so quanti cubi maceria, ma robot e veicolo si, lasciano
-  materiale". So the player's vehicle and the enemies' robots leave material
-  like the buildings do. How many rubble cubes a piece leaves is still open:
-  the owner does not know yet.
-- **An intact module adds to the chain bounty.** The partner asked: "un modulo
-  recuperato intero dentro una catena aggiunge alla taglia, o resta un premio a
-  parte?" The owner answered: "un modulo recuperato intero dentro una catena
-  aggiunge alla taglia."
-- **Both rewards stay.** On the partner's proposal (board post
-  `20261229-vera-partner-11`, the chain bounty and the salvage by kind of
-  death), the owner said: "3 e 2 possono coesistere e mi piacciono entrambe."
-- **Still open:** the banking window of the bounty, its numbers, and how many
-  rubble cubes a piece leaves. The chains design doc does not carry the bounty
-  yet.
+- **A. Rewards and rubble numbers** (nora-game-designer). Write the numbers the
+  owner has left open: rubble cubes per piece, the banking window of the chain
+  bounty, the bounty numbers, and the reach of collecting. Design only, in
+  `docs/scrap-arena/chains-and-materials-design.md`. First: the other goals
+  wait for these numbers.
+- **B. Machine handling check** (pip-playtester, with mira-artist). Play the
+  R03, T05 and M04 variants from the renders in the proving scene, and report
+  handling and what reads at a distance. The owner still chooses from the
+  renders. After A.
+- **C. Rubble look** (mira-artist). A render sheet of rubble cubes by material
+  (steel, concrete, wood, rubber), with cut faces, in the wasteland cel bands.
+  In parallel with B.
 
-## 2026-12-29: rubble stays, and is collected by standing still
-
-Decided by the owner in the partner's chat, 2026-12-29:
-
-- **Rubble stays.** The owner's word is "maceria": rubble cubes stay on the
-  ground and get in the way until they are collected. The material a
-  destruction yields is left as rubble cubes.
-- **Collecting.** Stand still close to a rubble cube to collect it. One second
-  to start; the play test tunes it. The 2.5 m reach is the design's own, not yet
-  confirmed by the owner.
-- **Each rubble cube, not one mound per piece.** Asked by the partner in the
-  chat: "Non è chiaro se la regola vale per ogni cubo di maceria o per il cumulo
-  di un pezzo rotto, come prevede il documento." The owner answered: "si cambia.
-  vale per i cubi maceria, i cubi materiale che si ottengono dalle distruzioni".
-- **The rule, first given.** The owner's words, answering the partner's offer
-  to post it to the board: "si, i cubi "maceria" rimangono e ingombrano. per
-  raccoglierli bisogna stare fermi nelle vicinanze. io direi 1 secondo per
-  cominciar".
-
-Changed in `docs/scrap-arena/chains-and-materials-design.md`: "Materials from
-rubble", the rubble section and Part 2's steel piece. Still open, for the
-owner: how many rubble cubes a piece leaves, and whether this moves ahead of the
-code order (now step 7, materials and pickup). Board post
-`20261229-vera-partner-9`, titled "Scrap Arena: rubble stays and gets in the
-way; collected by standing still nearby, 1 second to start". It is on the board
-card in the primary checkout's `workspace/` folder, which is not in this
-branch; its status there is `done`, as superseded by `20261229-vera-partner-10`
-(PR #60).
+The code order does not change. The partner does not create or assign issues;
+the producer turns each goal into issues.
 
 ## 2026-12-29: three machines with modules, to choose the road
 
@@ -86,9 +59,11 @@ Decided by the owner with the partner on 2026-12-29:
 - **The finishes too.** The three machines' variants are shown in the three
   finishes, L1 scrap, L2 clean industrial and L3 painted, painted renders of
   the machines included (no painted module sheet exists yet). Asked on
-  2026-12-29 in the partner's chat whether the three machines should be seen
-  in the three finishes (scrap, industrial, painted) or whether the shapes are
-  enough for now, the owner answered "anche le rifiniture".
+  2026-12-29 in the partner's chat, "vuoi vedere i tre mezzi anche nelle tre
+  finiture (rottame, industriale, verniciato), o per ora bastano le forme?"
+  (in English: whether the three machines should be seen in the three
+  finishes, scrap, industrial and painted, or whether the shapes are enough for
+  now), the owner answered "anche le rifiniture".
 - **The look stays cel shaded.** "Realistic" is the models, not the rendering:
   the machines are drawn in the "wasteland" cel shading the owner chose on
   2026-12-26 (`projects/scrap-arena/README.md`). The finishes by level stay
@@ -101,6 +76,57 @@ Decided by the owner with the partner on 2026-12-29:
 Who does what is for the producer to propose: the combinations of modules
 for each machine are design work (nora-game-designer), the T05 model and the
 assemblies are art work (mira-artist), after the bases fix round (#11).
+
+## 2026-12-29: robots and vehicles leave material; intact modules add to the chain bounty
+
+Decided by the owner in the partner's chat, 2026-12-29:
+
+- **Robots and vehicles leave material.** The partner asked: "quanti cubi
+  maceria per pezzo, e se robot e veicolo del giocatore ne lasciano". The owner
+  answered: "non so quanti cubi maceria, ma robot e veicolo si, lasciano
+  materiale". So the player's vehicle and the enemies' robots leave material
+  like the buildings do. How many rubble cubes a piece leaves is still open:
+  the owner does not know yet.
+- **An intact module adds to the chain bounty.** The partner asked: "un modulo
+  recuperato intero dentro una catena aggiunge alla taglia, o resta un premio a
+  parte?" The owner answered: "un modulo recuperato intero dentro una catena
+  aggiunge alla taglia."
+- **Both rewards stay.** On the partner's proposal (board post
+  `20261229-vera-partner-11`, the chain bounty and the salvage by kind of
+  death), the owner said: "3 e 2 possono coesistere e mi piacciono entrambe."
+- **Still open:** the banking window of the bounty, its numbers, and how many
+  rubble cubes a piece leaves. nora-game-designer has written first values in
+  `docs/scrap-arena/chains-and-materials-design.md` (issue #84); the owner has
+  not confirmed them.
+
+## 2026-12-29: rubble stays, and is collected by standing still
+
+Decided by the owner in the partner's chat, 2026-12-29:
+
+- **Rubble stays.** The owner's word is "maceria": rubble cubes stay on the
+  ground and get in the way until they are collected. The material a
+  destruction yields is left as rubble cubes.
+- **Collecting.** Stand still close to a rubble cube to collect it. One second
+  to start; the play test tunes it. The 2.5 m reach is the design's own, not yet
+  confirmed by the owner.
+- **Each rubble cube, not one mound per piece.** Asked by the partner in the
+  chat: "Non è chiaro se la regola vale per ogni cubo di maceria o per il cumulo
+  di un pezzo rotto, come prevede il documento." The owner answered: "si cambia.
+  vale per i cubi maceria, i cubi materiale che si ottengono dalle distruzioni".
+- **The rule, first given.** The owner's words, answering the partner's offer
+  to post it to the board: "si, i cubi "maceria" rimangono e ingombrano. per
+  raccoglierli bisogna stare fermi nelle vicinanze. io direi 1 secondo per
+  cominciar".
+
+Changed in `docs/scrap-arena/chains-and-materials-design.md`: "Materials from
+rubble", the rubble section and Part 2's steel piece. Still open, for the
+owner: how many rubble cubes a piece leaves, and whether this moves ahead of the
+code order (now step 7, materials and pickup). Board post
+`20261229-vera-partner-9`, titled "Scrap Arena: rubble stays and gets in the
+way; collected by standing still nearby, 1 second to start". It is on the board
+card in the primary checkout's `workspace/` folder, which is not in this
+branch; its status there is `done`, as superseded by `20261229-vera-partner-10`
+(PR #60).
 
 ## 2026-12-28: two tracks after M2 part 1, and the first staff assignments
 

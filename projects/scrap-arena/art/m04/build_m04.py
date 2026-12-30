@@ -88,7 +88,8 @@ sys.path.insert(0, str(PROJECT / "art" / "shared"))
 from base_pipeline import (CELL, FORWARD, SIDES, BaseBuild, bm_points, bm_round, box_corners,  # noqa: E402
                            inside, run_main)
 from cel_preview import render_preview, render_views  # noqa: E402
-from modelling import b, bm_box, bm_cylinder, bm_pipe, bm_prism, bolt_heads, box, godot, number  # noqa: E402
+from modelling import (b, bm_box, bm_cylinder, bm_pipe, bm_prism, bm_tube, bolt_heads, box, coil_over, godot,  # noqa: E402
+                       number)
 
 MODELS = PROJECT / "game" / "data" / "models" / "m04"
 MODELS_RES = "res://data/models/m04"
@@ -247,6 +248,7 @@ def build_torso(s):
     build_sides(s)
     build_back(s)
     build_top(s)
+    build_torso_detail(s)
     s.proxy(TORSO, bm_box((-BODY_HALF, BODY_BOTTOM, BODY_FRONT), (BODY_HALF, 4.5, BODY_BACK)))
     s.proxy(TORSO, bm_box((-0.5, 2.5, -0.5), (0.5, BODY_BOTTOM, 0.5)))
     occupy_torso(s)
@@ -425,6 +427,7 @@ def build_legs(s):
     build_thigh(s)
     build_shin(s)
     build_foot(s)
+    build_leg_detail(s)
     for segment, cells in LEG_CELLS.items():
         for y, z in cells:
             x = LEG_COLUMN["left"]
@@ -571,6 +574,208 @@ def build_foot(s):
     bolt_heads(heads, [(lx(d), 0.134, z) for d in (0.66, 1.1) for z in (-0.3, 0.45)], "y")
     bolt_heads(heads, [(lx(d), 0.254, z) for d in (0.7, 1.06) for z in (-0.38, -0.2)], "y")
     leg_part(s, "foot", "foot_bolts", heads, "steel")
+
+
+# --- The detail pass (docs/scrap-arena/detail-target.md) -------------------------
+# Every added part is not solid, so skin never rests on it and the anchors stay;
+# each group of them gets an occupancy shape, the convex hull of its vertices.
+
+def spike(bm, base, tip, radius):
+    """A cone from its round base to a blunt tip."""
+    return bm_tube(bm, tuple(base), tuple(tip), radius, segments=8, radius_end=radius * 0.12)
+
+
+def hull_points(*bms):
+    """The design-space points of the vertices of some bmeshes, for bm_points."""
+    return [tuple(godot(v.co)) for bm in bms for v in bm.verts]
+
+
+def occupancy_shape(points, limit=60):
+    """A group's occupancy shape: the convex hull of its points, or their
+    bounding box when the hull has more corners than a shape may."""
+    bm = bm_points(points)
+    result = bmesh.ops.convex_hull(bm, input=list(bm.verts))
+    corners = len({v for f in result["geom"] if isinstance(f, bmesh.types.BMFace) for v in f.verts})
+    bm.free()
+    if corners <= limit:
+        return bm_points(points)
+    lo = [min(p[i] for p in points) for i in range(3)]
+    hi = [max(p[i] for p in points) for i in range(3)]
+    return bm_points(box_corners(lo, hi))
+
+
+def build_torso_detail(s):
+    """What makes the tub a war machine: a cage over the visor and cages round
+    the lamps, a spiked ram under the chest plate, layered pauldrons with spikes
+    and a tank over the shoulder blocks, a roll cage with searchlights over the
+    deck's sides (the top port's space stays open), a cluster of stacks on the
+    back pack and antennas. A face anchor's rays start 0.3 m outside its face,
+    and a part that is not solid in their way takes the anchor away, so nothing
+    is added in front of an anchored face."""
+    groups = {}
+
+    def add(name, bm, slot, group, bevel=0.0, solid=False):
+        groups.setdefault(group, []).extend(hull_points(bm))
+        s.part(TORSO, name, bm, slot, bevel, solid=solid)
+
+    f = BODY_FRONT
+    # The visor's cage: bars standing off its frame, two cross bars, and a
+    # cage over each lamp.
+    cage, studs = bmesh.new(), bmesh.new()
+    for x in (-0.7, -0.36, 0.36, 0.7):
+        bm_tube(cage, (x, 3.8, f - 0.05), (x, 4.17, f - 0.05), 0.016, segments=6)
+        for y in (3.83, 4.14):
+            bm_tube(studs, (x, y, f - 0.004), (x, y, f - 0.05), 0.012, segments=6)
+    for y in (3.92, 4.07):
+        bm_tube(cage, (-0.86, y, f - 0.05), (0.86, y, f - 0.05), 0.014, segments=6)
+    for side in SIDES:
+        for x0, x1, y0, y1 in ((0.66, 0.92, 3.26, 3.52),):
+            a, c = sorted((side * x0, side * x1))
+            for (xa, ya, xb, yb) in ((a, y0, c, y0), (a, y1, c, y1), (a, y0, a, y1), (c, y0, c, y1)):
+                bm_tube(cage, (xa, ya, f - 0.075), (xb, yb, f - 0.075), 0.011, segments=5)
+            for xx, yy in ((a, y0), (c, y0), (a, y1), (c, y1)):
+                bm_tube(studs, (xx, yy, f - 0.004), (xx, yy, f - 0.075), 0.011, segments=5)
+    add("visor_cage", cage, "steel", "visor_cage")
+    add("visor_cage_studs", studs, "steel", "visor_cage")
+    # A ram under the chest plate, with five spikes.
+    ram, spikes = bmesh.new(), bmesh.new()
+    bm_prism([(f + 0.03, 3.02), (f - 0.16, 3.0), (f - 0.16, 3.1), (f + 0.03, 3.17)], "x", -0.84, 0.84, bm=ram)
+    for x in (-0.6, -0.3, 0.0, 0.3, 0.6):
+        spike(spikes, (x, 3.055, f - 0.15), (x, 3.07, f - 0.34), 0.034)
+    add("chin_ram", ram, "steel", "chin_ram", bevel=0.01)
+    add("chin_spikes", spikes, "steel", "chin_ram")
+    # Layered pauldrons over the shoulder blocks, spiked along their outer edges.
+    for side in SIDES:
+        name = SIDE_NAMES[side]
+        plates, heads, tines = bmesh.new(), bmesh.new(), bmesh.new()
+        lower = bmesh.new()
+        xs = sorted((side * 1.0, side * 1.27))
+        bm_prism([(-0.58, 4.395), (0.32, 4.395), (0.3, 4.5), (-0.5, 4.57)], "x", xs[0], xs[1], bm=lower)
+        xs = sorted((side * 1.0, side * 1.19))
+        bm_prism([(-0.5, 4.47), (0.24, 4.47), (0.22, 4.57), (-0.42, 4.64)], "x", xs[0], xs[1], bm=plates)
+        for z in (-0.42, -0.1, 0.22):
+            spike(tines, (side * 1.22, 4.52, z), (side * 1.31, 4.8, z), 0.04)
+        bolt_heads(heads, [(side * 1.265, 4.47, z) for z in (-0.45, -0.1, 0.25)], "x")
+        tank = bmesh.new()
+        bm_cylinder((side * 1.06, 4.73, -0.1), "z", 0.09, 0.56, segments=14, bm=tank)
+        for z in (-0.3, 0.1):
+            bm_cylinder((side * 1.06, 4.73, z), "z", 0.097, 0.04, segments=14, bm=tank)
+        box(tank, (side * 1.0 - 0.04, 4.62, -0.34), (side * 1.0 + 0.04, 4.7, -0.26))
+        box(tank, (side * 1.0 - 0.04, 4.62, 0.06), (side * 1.0 + 0.04, 4.7, 0.14))
+        groups.setdefault(f"pauldron_{name}", []).extend(hull_points(tank))
+        s.part(TORSO, f"pauldron_tank_{name[0]}", tank, "panel", 0.008, solid=False)
+        groups.setdefault(f"pauldron_{name}", []).extend(hull_points(lower, plates, tines))
+        s.part(TORSO, f"pauldrons_low_{name[0]}", lower, "paint", 0.012, solid=False)
+        s.part(TORSO, f"pauldrons_top_{name[0]}", plates, "steel", 0.008, solid=False)
+        s.part(TORSO, f"pauldron_spikes_{name[0]}", tines, "steel", 0.0, solid=False)
+        s.part(TORSO, f"pauldron_bolts_{name[0]}", heads, "steel", 0.0, solid=False)
+    # The roll cage: three posts a side on the rim, a rail over them, braces,
+    # and a searchlight on each front post.
+    for side in SIDES:
+        name = SIDE_NAMES[side]
+        bars, lights, lenses = bmesh.new(), bmesh.new(), bmesh.new()
+        x = side * 0.94
+        zs = (-0.86, 0.0, 0.86)
+        for z in zs:
+            bm_tube(bars, (x, RIM_TOP - 0.012, z), (x, 4.98, z), 0.022, segments=8)
+        bm_tube(bars, (x, 4.98, zs[0]), (x, 4.98, zs[2]), 0.022, segments=8)
+        bm_tube(bars, (x, 4.98, zs[0]), (x, RIM_TOP - 0.012, zs[1]), 0.016, segments=6)
+        bm_tube(bars, (x, 4.98, zs[2]), (x, RIM_TOP - 0.012, zs[1]), 0.016, segments=6)
+        lamp = Vector((x, 5.07, zs[0]))
+        bm_tube(lights, tuple(lamp + Vector((0.0, 0.0, 0.07))), tuple(lamp - Vector((0.0, 0.0, 0.07))), 0.065, segments=12)
+        bm_tube(lenses, tuple(lamp - Vector((0.0, 0.0, 0.066))), tuple(lamp - Vector((0.0, 0.0, 0.082))), 0.05, segments=12)
+        bm_tube(bars, (x, 4.98, zs[0]), (x, 5.05, zs[0]), 0.03, segments=8)
+        groups.setdefault(f"roll_cage_{name}", []).extend(hull_points(bars, lights, lenses))
+        s.part(TORSO, f"roll_cage_{name[0]}", bars, "steel", 0.0, solid=False)
+        s.part(TORSO, f"searchlight_{name[0]}", lights, "track", 0.0, solid=False)
+        s.part(TORSO, f"searchlight_lens_{name[0]}", lenses, "lamp", 0.0, solid=False)
+    # A cluster of three stacks on the back pack's top, with shrouds.
+    pipes, caps, shrouds = bmesh.new(), bmesh.new(), bmesh.new()
+    for x, top in ((-0.175, 4.9), (0.0, 4.74), (0.175, 4.9)):
+        bm_tube(pipes, (x, 3.97, 1.14), (x, top, 1.14), 0.038, segments=10)
+        bm_tube(caps, (x, top, 1.14), (x, top + 0.07, 1.14), 0.04, segments=10, radius_end=0.06)
+        bm_cylinder((x, 4.2, 1.14), "y", 0.055, 0.34, segments=10, bm=shrouds)
+        bm_cylinder((x, 4.45, 1.14), "y", 0.055, 0.04, segments=10, bm=shrouds)
+    add("stack_cluster", pipes, "steel", "stack_cluster")
+    add("stack_cluster_caps", caps, "track", "stack_cluster")
+    add("stack_cluster_shrouds", shrouds, "accent", "stack_cluster")
+    # Two whip antennas on the rim's back corners, the right one with a torn
+    # pennant.
+    whips, flag = bmesh.new(), bmesh.new()
+    for side, top in ((-1, 5.45), (1, 5.8)):
+        bm_cylinder((side * 0.95, RIM_TOP + 0.01, 0.93), "y", 0.035, 0.06, segments=8, bm=whips)
+        bm_tube(whips, (side * 0.95, RIM_TOP, 0.93), (side * 0.95, top, 0.93), 0.009, segments=6)
+    bm_prism([(0.93, 5.78), (1.28, 5.74), (1.14, 5.67), (1.3, 5.61), (0.93, 5.57)], "x", 0.947, 0.953, bm=flag)
+    add("antennas", whips, "steel", "antennas")
+    add("antenna_flag", flag, "accent", "antennas")
+    # Armour plates bolted to the flanks, solid so that the skin anchors on
+    # those faces seat on them: the plate stands 0.055 m proud of the tub, so
+    # these anchors' offsets change (their cells, positions and normals do
+    # not). Ribs and bolts stay off the five points each anchor's rays touch:
+    # the face's centre and 0.15 m from it along both of its axes.
+    for side, tag in ((-1, "l"), (1, "r")):
+        x0, x1 = side * (BODY_HALF - 0.01), side * (BODY_HALF + 0.055)
+        group = f"flank_plate_{tag}"
+        plates, ribs, heads = bmesh.new(), bmesh.new(), bmesh.new()
+        for z0, z1, y0, y1 in ((-0.96, -0.56, 3.55, 4.45), (0.56, 0.96, 4.07, 4.43)):
+            box(plates, (x0, y0, z0), (x1, y1, z1))
+            xr = x1 + side * 0.012
+            for z in (z0 + 0.015, z1 - 0.015):
+                box(ribs, (x1, y0 + 0.02, z - 0.012), (xr, y1 - 0.02, z + 0.012))
+            for y in (y0 + 0.012, y1 - 0.012):
+                box(ribs, (x1, y - 0.012, z0 + 0.03), (xr, y + 0.012, z1 - 0.03))
+            bolt_heads(heads, [(x1, y, z) for y in (y0 + 0.06, y1 - 0.06) for z in (z0 + 0.06, z1 - 0.06)], "x")
+        box(ribs, (x1, 3.985, -0.93), (x1 + side * 0.012, 4.015, -0.59))
+        add(f"flank_plate_{tag}", plates, "steel", group, 0.008, solid=True)
+        add(f"flank_plate_ribs_{tag}", ribs, "accent", group)
+        add(f"flank_plate_bolts_{tag}", heads, "steel", group)
+
+    for group, points in groups.items():
+        s.occupancy(TORSO, occupancy_shape(points), group)
+
+
+def build_leg_detail(s):
+    """On each leg, a hydraulic ram along the outer side of the thigh from the
+    armour to the knee's fork, a coil-over behind the shin, and a spike on each
+    of the foot's toes."""
+    points = {"thigh": [], "shin": [], "foot": []}
+    # The ram: a cylinder with a thinner rod, on two brackets, outside the
+    # thigh's armour and clear of the fork's tines.
+    x = lx(1.07)
+    body, rod, brackets = bmesh.new(), bmesh.new(), bmesh.new()
+    t0, t1, t2 = 0.28, 0.52, 0.86
+    (z0, y0), (z1, y1), (z2, y2) = seg_points(HIP, KNEE, [(t0, 0.0), (t1, 0.0), (t2, 0.0)])
+    bm_tube(body, (x, y0, z0), (x, y1, z1), 0.033, segments=12)
+    bm_tube(rod, (x, y1, z1), (x, y2, z2), 0.015, segments=8)
+    for t, half in ((t0 + 0.02, 0.05), (t2, 0.05)):
+        outline = seg_points(HIP, KNEE, [(t - 0.03, -half), (t - 0.03, half), (t + 0.03, half), (t + 0.03, -half)])
+        bm_prism(outline, "x", lx(1.095), lx(1.0 if t < 0.5 else 1.045), bm=brackets)
+    points["thigh"] += hull_points(body, rod, brackets)
+    leg_part(s, "thigh", "thigh_ram", body, "track", solid=False)
+    leg_part(s, "thigh", "thigh_ram_rod", rod, "steel", solid=False)
+    leg_part(s, "thigh", "thigh_ram_brackets", brackets, "steel", bevel=0.004, solid=False)
+    # The coil-over behind the shin, on two brackets between its bands.
+    lo_z, lo_y = seg_points(KNEE, ANKLE, [(0.58, -0.2)])[0]
+    hi_z, hi_y = seg_points(KNEE, ANKLE, [(1.2, -0.2)])[0]
+    parts = (bmesh.new(), bmesh.new(), bmesh.new())
+    coil_over(parts, (lx(LEG_MID), lo_y, lo_z), (lx(LEG_MID), hi_y, hi_z), spring_radius=0.045)
+    shin_brackets = bmesh.new()
+    for t in (0.58, 1.2):
+        outline = seg_points(KNEE, ANKLE, [(t - 0.04, -0.1), (t - 0.04, -0.22), (t + 0.04, -0.22), (t + 0.04, -0.1)])
+        bm_prism(outline, "x", lx(0.7), lx(0.8), bm=shin_brackets)
+    points["shin"] += hull_points(*parts, shin_brackets)
+    leg_part(s, "shin", "shin_damper", parts[0], "track", solid=False)
+    leg_part(s, "shin", "shin_damper_shaft", parts[1], "steel", solid=False)
+    leg_part(s, "shin", "shin_spring", parts[2], "accent", solid=False)
+    leg_part(s, "shin", "shin_ram_brackets", shin_brackets, "steel", bevel=0.004, solid=False)
+    # A spike on each toe.
+    toes = bmesh.new()
+    for d in (0.72, 1.04):
+        spike(toes, (lx(d), 0.07, -0.69), (lx(d), 0.085, -0.96), 0.04)
+    points["foot"] += hull_points(toes)
+    leg_part(s, "foot", "toe_spikes", toes, "steel", solid=False)
+    for segment, name in (("thigh", "ram"), ("shin", "coil_over"), ("foot", "toe_spikes")):
+        leg_occupancy(s, segment, occupancy_shape(points[segment]), name)
 
 
 # --- Poses -----------------------------------------------------------------------
