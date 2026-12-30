@@ -54,9 +54,10 @@ recognisable elements are taken from it.
    chains come from these rules, not from scripted sequences. This is the
    README's existing pillar, "the arena is a weapon": a consequence of the
    system, not a scripted event.
-2. **Materials from rubble.** A piece that breaks or falls leaves a mound of
-   raw material of its own kind where it settles. Driving close to the mound
-   collects it.
+2. **Materials from rubble.** A piece that breaks or falls leaves rubble cubes
+   of raw material of its own kind where it settles. Standing still close to a
+   rubble cube collects it (owner, 2026-12-29: one second to start, tuned at the
+   play test).
 3. **A chain multiplier** (owner's choice, option B of three). Links set off
    within a few seconds of one another raise a multiplier on the material that
    drops, so a prepared chain pays better than the same pieces shot down one at
@@ -228,26 +229,80 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
   modules leave today counts as metal, upgrades cost metal (12 for level 2, 24
   for level 3, as today), and scrapping a module in the workshop gives metal.
   One kind of currency replaces scrap instead of running next to it.
-- Whole modules shot off a robot stay salvage, as today.
+- Whole modules shot off a robot stay salvage, as today. What an explosion or
+  a fire tears off may be only metal ("How a machine dies").
 
-### Mounds
+### Rubble
 
 - **Every piece that leaves a standing structure yields,** broken or fallen
   whole *(agent's call: a collapse must pay, or bringing a building down
   would earn only its broken supports)*.
-  - A broken piece leaves **one mound** where its fragments settle, not a
-    marker per fragment *(agent's call: few markers and bodies)*.
-  - A piece that falls whole becomes its own mound once it settles.
+  - A broken piece leaves **rubble cubes** where its fragments settle: the
+    material cubes its destruction yields (owner, 2026-12-29: "vale per i cubi
+    maceria, i cubi materiale che si ottengono dalle distruzioni"). How many
+    cubes a piece leaves has a first value under "Rubble: the numbers"; the
+    owner can change it.
+  - A piece that falls whole leaves its rubble cubes where it settles.
+- Robots and vehicles, the player's included, leave material the same way
+  (owner, 2026-12-29: "robot e veicolo si, lasciano materiale").
 - The amount is the piece's volume times its material's yield, times the
   player's multiplier at the moment it broke or began to fall.
-- The mound's marker shows the kind by colour, distinct from the salvage's
-  green and the scrap's yellow diamonds.
-- **Collecting:** driving within 2.5 m collects the mound, as salvage is
-  collected today. A collected mound disappears **with that piece's settled
-  fragments, or with the whole piece**, clearing the way.
-- Mounds still on the floor when the workshop opens are lost, as salvage is
-  today.
+- The rubble's colour shows the kind, distinct from the salvage's green and the
+  scrap's yellow diamonds.
+- **Rubble stays** on the ground and gets in the way until it is collected.
+- **Collecting:** standing still within 2.5 m of a rubble cube for one second
+  collects it (owner, 2026-12-29: one second to start, tuned at the play test).
+  The 2.5 m reach is the design's own, confirmed by the owner on 2026-12-30
+  (answer 1 below). A collected rubble cube disappears, clearing the way.
+- Rubble cubes still on the floor when the workshop opens are lost, as salvage
+  is today (owner, 2026-12-30, answer 4 below).
 - The HUD's salvage line shows the material held by kind.
+
+### Rubble: the numbers
+
+Written for issue #84, on the owner's goal A of 2026-12-30 (PR #68). Each
+number is marked **data** (read from the game or a design, cited), **first
+value** (the game designer's call, changed by the owner's play test or by the
+measurement it names) or **owner** (decided by the owner, cited). The owner's
+answers are under "The owner's answers on rubble and the bounty".
+
+- **A rubble cube** is one cube of its piece's material, the kit's 0.5 m cell
+  (data, `PieceType.CELL`). It is what a thrown cube fragment becomes when it
+  settles: it stays, instead of shrinking away after `CubeFragment.LIFETIME`,
+  4 s (data, `cube_fragment.gd`). It is a loose body that machines push and
+  drive over, so it gets in the way.
+- **Up to 8 rubble cubes per piece and per batch** (first value,
+  `RUBBLE_PER_PIECE := 8`). A batch of damage that destroys n cubes of a piece
+  leaves min(n, 8) rubble cubes, picked every k-th among its thrown fragments,
+  as cube structures plan 1b's D14 picks fragments. A shot that takes one cube
+  leaves one; a blast that empties a piece leaves 8, about a 1 m heap, which
+  lies within the collecting reach below. It changes by the scale bench of
+  cube structures plan 1c run with rubble on: the rubble bodies alive and
+  every phase's p95. If a phase passes 16.7 ms, this number comes down first.
+- **The amount does not depend on the count.** What a batch yields for a
+  piece (the volume of the cubes it destroyed, times the material's yield,
+  times the player's multiplier) is shared equally among that batch's rubble
+  cubes of the piece. Cubes that vanish past the fragment caps (plan 1b, D14
+  and D14a) still pay, through the rubble cubes that stay.
+- **A piece that falls whole** yields its standing cubes' volume once, when
+  it settles, as up to 8 rubble cubes beside where it lies; its cubes destroyed
+  later yield nothing more (first value). How a part breaks on landing is
+  issue #87's (D9), and this rule follows it.
+- **At most 400 rubble cubes at once** (first value, `MAX_RUBBLE := 400`).
+  Past it, the oldest goes, and its material with it (owner, answer 3). The
+  400 changes by the same scale bench measurement as `RUBBLE_PER_PIECE`.
+- **Robots and vehicles.** A destroyed module's remaining cubes already fall
+  as one `Debris` body that stays (data, `robot_body.gd`, `_detach`). That
+  body is the module's rubble: one per module, its `scrap_cubes` paid as
+  metal (data, `Debris.scrap_cubes`), collected as rubble cubes are.
+- **The collecting reach: 2.5 m across the floor and 3.0 m in height**, from
+  the middle of the player's machine to the nearest cube of the rubble (data,
+  `Arena.PICKUP_RADIUS` and `PICKUP_HEIGHT`, today's salvage rule; owner,
+  answer 1).
+- **Standing still** means the machine moves at under 0.5 m/s (first value,
+  `STILL_SPEED := 0.5`). After 1 s still (the owner, 2026-12-29), every rubble
+  cube within reach is collected at once (owner, answer 2). The second counts
+  again from 0 when the machine moves.
 
 ### Chain multiplier
 
@@ -264,6 +319,114 @@ piece gives follows its `surface` *(agent's call for the mapping)*:
 - While it is above x1, a plain counter beside the crosshair shows it with the
   links since it last stood at x1, such as `CHAIN x2.4 · 14`. It fades when
   the multiplier drops. The interface's final look stays out, as in M2.
+
+### Chain bounty
+
+The owner, 2026-12-29 (`projects/scrap-arena/direction.md`, PR #60): "3 e 2
+possono coesistere e mi piacciono entrambe", and "un modulo recuperato intero
+dentro una catena aggiunge alla taglia". Asked on 2026-12-30 in
+nora-game-designer's chat how the bounty stands beside the multiplier, the
+owner chose "Si aggiunge": the multiplier stays on the material, and the
+bounty is a reward on top, which the chain gathers.
+
+How it is banked is the owner's choice too, in the partner's chat on
+2026-12-30 (`direction.md`, PR #60). Of two rules, the owner chose the first
+("prima"): "incassi la taglia solo se ti fermi a raccogliere la maceria in
+tempo, altrimenti la perdi" (you bank the bounty only if you stop to collect
+the rubble in time, otherwise you lose it). The rule not chosen banked it by
+itself after 3 s without a link. How long "in time" is, and which rubble
+counts, are first values here. Numbers are marked as under "Rubble: the
+numbers".
+
+- **Each chain the player starts has its own bounty** (first value), unlike
+  the multiplier, which is the player's. Two setups set off apart bank apart.
+- **It grows by 1 metal for each link** (first value, `BOUNTY_PER_LINK := 1`;
+  paid in metal: owner, answer 5), and, for each enemy module that comes off
+  whole within the chain, by that module's scrap value: its cubes times
+  `Inventory.SCRAP_PER_CUBE`, 0.5 (data, `inventory.gd`), the rate of
+  scrapping it in the workshop (first value). The module also stays salvage,
+  as today.
+- **It is banked by collecting the chain's rubble** (owner, 2026-12-30). The
+  player stands still for the one second that collects rubble. If at least one
+  of the rubble cubes collected came from that chain, everything its bounty
+  holds is banked at once (one cube is enough: first value). Rubble cubes
+  remember the chain that made them, and a module's `Debris` counts as its
+  rubble.
+- **In time** means until 10 s after the chain's last link (first value,
+  `BOUNTY_WINDOW := 10.0`). The collapse of the district's workshop takes 4.28
+  and 4.77 s to come to rest (measured, `evidence/cubes-stage-2.md`,
+  `_check_the_workshop_falls_the_same_way_every_time`), so about 5 s are left
+  to drive there and stand still. A new link starts the 10 s again. The
+  multiplier keeps its own 3 s.
+- **Banking does not end a chain** (first value). Links that come after start
+  a new bounty for it from 0, to be banked by collecting again.
+- **It is lost** when the 10 s run out, or if the player's machine is
+  destroyed before it is banked (owner, answer 6). The rubble stays, and still
+  gives its material.
+- While a chain has a bounty, the chain counter shows it with the seconds
+  left, such as `CHAIN x2.4 · 14 · +17 · 6 s`. The interface's final look
+  stays out, as for the multiplier.
+
+### How a machine dies
+
+The owner approved this in the partner's chat on 2026-12-29, with the chain
+bounty: "3 e 2 possono coesistere e mi piacciono entrambe". The partner's
+text, option 2 (issue #84, issuecomment-8217541415): a blow that takes a
+module off whole leaves it as salvage; an explosion or a fire that reduces it
+to scrap leaves only metal. "Così la mira e la scelta dell'arma diventano la
+ricompensa" (so aim and the choice of weapon become the reward). The text does
+not say when a module counts as reduced to scrap. The rule below is a first
+value.
+
+- **Torn off by a shot, a blade, a ram or a falling piece:** the module is
+  salvage, whatever cubes it has lost, as today (data, `robot_body.gd`,
+  `_detach_modules`).
+- **Torn off by an explosion or a fire:** the module is salvage only if every
+  one of its cubes still stands (first value; the game's own
+  `RobotModule.State.INTACT`). Otherwise it falls as metal, its cubes left
+  counted as a destroyed module's are today.
+- **Modules that come off together** fall as one `Debris`, as today, and the
+  rule applies to each of them. That `Debris` can then hold modules and metal
+  at once, and collecting it gives both.
+- **When the core goes,** every module still mounted comes off (data,
+  `_destroy`), and the same rule applies by what destroyed the core. A tank
+  shot in the core leaves all its modules. One blown up leaves the modules the
+  blast did not touch, and metal.
+- **A destroyed module** is metal whatever destroyed it, as today.
+- It holds for every enemy. The player's own lost modules stay salvage as
+  today (first value), so an explosion never costs the player a module that
+  was still mounted.
+- **With the chain bounty:** only a module that falls as salvage adds its
+  scrap value to the bounty. So a chain that spares modules pays more than
+  one that shreds them.
+- The markers already tell the two apart: green for a `Debris` with at least
+  one module, yellow for one with only scrap (data, `salvage_marker.gd`).
+- **For the builder:** the damage kind is not enough to tell what tore a
+  module off. A ram deals impacts as an explosion does, and a fire has no
+  kind. The blast and the fire have to say so themselves.
+
+The partner named the risk: if the difference is small, nobody notices it. The
+play test asks whether the player sees why a wreck left modules or metal.
+
+### The owner's answers on rubble and the bounty
+
+Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
+are the options the owner chose. How the bounty is banked was answered in the
+partner's chat, and is under "Chain bounty".
+
+1. The collecting reach stays 2.5 m, today's salvage reach ("2,5 m va bene").
+2. After the one second, every rubble cube in reach is collected at once
+   ("Tutti insieme").
+3. Past `MAX_RUBBLE`, the oldest rubble cube goes with its material
+   ("Sparisce col materiale").
+4. Rubble cubes still on the floor when the workshop opens are lost, as
+   salvage is today ("Si perdono").
+5. The bounty is paid in metal ("In metallo").
+6. An unbanked bounty is lost when the player's machine is destroyed
+   ("Si perde").
+
+The seventh question asked for the text of the partner's option 2. It is in
+issue #84, and its rule is under "How a machine dies". No question is open.
 
 ### Repair in the field
 
@@ -373,7 +536,7 @@ Part 1, chain reactions:
 
 Part 2, materials:
 
-5. **Materials and mounds.** Kinds, yields, mounds, collecting, scrap becomes
+5. **Materials and rubble.** Kinds, yields, rubble cubes, collecting, scrap becomes
    metal, the HUD line.
 6. **The chain multiplier** and its counter.
 7. **Repair in the field.**
@@ -418,10 +581,24 @@ Part 1:
 
 Part 2:
 
-- Breaking a steel piece leaves a metal mound where its fragments settle;
-  driving within 2.5 m collects it and removes its fragments; the amount
-  follows the piece's volume. A piece that falls whole becomes a mound where it
-  settles, and collecting it removes the piece.
+- Breaking a steel piece leaves metal rubble cubes where its fragments settle;
+  standing still for a second within 2.5 m of one collects it (owner,
+  2026-12-29); the amount follows the piece's volume. A piece that falls whole
+  leaves its rubble cubes where it settles.
+- A batch that destroys n cubes of one piece leaves min(n, 8) rubble cubes,
+  and the material they carry adds up to what the batch yields, however many
+  fragments the caps let fly. No more than 400 rubble cubes are alive at once.
+- A chain's bounty grows by 1 metal a link and by the scrap value of each
+  enemy module that comes off whole in it. It is banked when the player
+  collects one of the chain's rubble cubes within 10 s of its last link. It is
+  lost after those 10 s, or if the player's machine is destroyed first (owner,
+  2026-12-30 and answers 5 and 6).
+- Rubble cubes left on the floor when the workshop opens are lost (owner,
+  answer 4).
+- A module torn off a siege tank by a shot is salvage, even with cubes
+  missing. The same module torn off by an explosion or a fire is metal, unless
+  every cube of it still stands. Only the ones that fall as salvage add to a
+  chain's bounty. The player's own modules stay salvage in both cases.
 - A piece brought down while the multiplier stands at x2 (ten links) gives
   twice its base material; one in an enemy's chain gives its base. Two of the
   player's setups set off together raise one multiplier. It drops to x1 3 s
@@ -442,7 +619,7 @@ Part 2:
   chains are tracked in code.
 - The effects themselves (fuse, blast, flames, smoke), within the readability
   rules above.
-- The hazard marking's design and the mounds' marker colours.
+- The hazard marking's design and the rubble's colours.
 - The props' exact shapes and fragments, and how many setups the district
   holds, as long as the owner's chain is among them.
 - The test scenes and scripted scenarios.
