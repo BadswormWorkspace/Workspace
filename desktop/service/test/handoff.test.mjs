@@ -38,6 +38,14 @@ test('a first message is one safe argument, placed before Claude\'s variadic --a
   } finally { process.env.PATH = previous; }
 });
 
+// Resolves when the job ends, however long its file writes take.
+function finished(options) {
+  let settle;
+  const ended = new Promise(resolve => { settle = resolve; });
+  const handoffs = new Handoffs({ ...options, changed: (id, job) => { options.changed?.(id, job); if (['done', 'failed'].includes(job.status)) settle(job); } });
+  return { handoffs, ended };
+}
+
 function fixture(reply) {
   const sessions = new EventEmitter(), inputs = [], created = [], opened = [], changes = [];
   const session = { id: 'old', agent: 'claude', name: 'Dream Game Combat', cwd: '/projects/game', bypass: false, effort: 'xhigh', status: 'running', activity: 'idle', completionVersion: 3, process: {} };
@@ -51,14 +59,14 @@ function fixture(reply) {
 test('accepting a handoff asks the chat, saves its summary and opens a new chat in the same project', async () => {
   const repo = await mkdtemp(path.join(os.tmpdir(), 'mrmak-handoff-'));
   const { sessions, session, inputs, created, opened, changes, transcripts } = fixture('# Handoff\n## Next\nAdd parry timing');
-  const handoffs = new Handoffs({ repo, sessions, transcripts, opened: id => opened.push(id), changed: (id, job) => changes.push(job.status) });
+  const { handoffs, ended } = finished({ repo, sessions, transcripts, opened: id => opened.push(id), changed: (id, job) => changes.push(job.status) });
   assert.equal(handoffs.start('old').status, 'summarizing');
   assert.deepEqual(inputs.map(item => [item.text, item.options]), [[HANDOFF_REQUEST, { coordinator: true, submit: true }]]);
   assert.equal(handoffs.start('old').status, 'summarizing');
   assert.equal(inputs.length, 1);
   sessions.emit('session', { id: 'old', status: 'running', completionVersion: 3 });
   sessions.emit('session', { id: 'old', status: 'running', completionVersion: 4 });
-  await new Promise(resolve => setTimeout(resolve, 50));
+  await ended;
   assert.deepEqual(changes, ['summarizing', 'opening', 'done']);
   const job = handoffs.state('old');
   assert.equal(job.sessionId, 'new'); assert.deepEqual(opened, ['new']);
@@ -73,14 +81,14 @@ test('accepting a handoff asks the chat, saves its summary and opens a new chat 
 test('a handoff fails clearly when the chat stops or the reply has no summary', async () => {
   const repo = await mkdtemp(path.join(os.tmpdir(), 'mrmak-handoff-'));
   const stopped = fixture('# Handoff');
-  const first = new Handoffs({ repo, ...stopped, opened: () => {}, changed: () => {} });
+  const { handoffs: first, ended: firstEnded } = finished({ repo, ...stopped, opened: () => {}, changed: () => {} });
   first.start('old'); stopped.sessions.emit('session', { id: 'old', status: 'exited', completionVersion: 3 });
-  await new Promise(resolve => setTimeout(resolve, 20));
+  await firstEnded;
   assert.match(first.state('old').error, /stopped before/);
   const vague = fixture('I would rather keep going here.');
-  const second = new Handoffs({ repo, ...vague, opened: () => {}, changed: () => {} });
+  const { handoffs: second, ended: secondEnded } = finished({ repo, ...vague, opened: () => {}, changed: () => {} });
   second.start('old'); vague.sessions.emit('session', { id: 'old', status: 'running', completionVersion: 4 });
-  await new Promise(resolve => setTimeout(resolve, 20));
+  await secondEnded;
   assert.equal(second.state('old').status, 'failed'); assert.match(second.state('old').error, /did not reply with a handoff/);
   assert.equal(vague.created.length, 0);
   vague.session.activity = 'working';

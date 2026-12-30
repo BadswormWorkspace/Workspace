@@ -48,13 +48,16 @@ async function serveFixture(target) {
 }
 const fixtureCard = target => target.locator(`.entity-card[data-entity="${fixture.id}"]`);
 const server = await createServer({ root, server: { host: '127.0.0.1', port: 0, open: false, watch: null, hmr: false } });
-let browser;
+let browser, current = '';
 try {
   await server.listen();
   const url = server.resolvedUrls.local[0];
   browser = await launchBrowser();
   const page = await browser.newPage();
-  page.setDefaultTimeout(15000);
+  // A report shares this page's main thread. Without a GPU, as on the CI
+  // runners, each shader a WebGL report compiles blocks that thread, on a slow
+  // runner for over 15 seconds, and no wait can be answered until it ends.
+  page.setDefaultTimeout(60000);
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -65,6 +68,7 @@ try {
     await page.locator(`.entity-card[data-entity="${entity.id}"]`).click();
     await page.getByRole('tab', { name: entity.steps[entity.defaultStep ?? entity.steps.length - 1].name, exact: true }).waitFor();
     for (const [index, step] of entity.steps.entries()) {
+      current = `${entity.id}: ${step.path}`;
       await page.locator('.step-tab').nth(index).click();
       if (/\.html$/i.test(step.path)) {
         await page.locator('.report-document[aria-busy=false]').waitFor();
@@ -90,6 +94,7 @@ try {
     await page.locator('.entity-card').first().waitFor();
   }
   assert.deepEqual(errors, []);
+  current = '';
 
   // A card longer than the window: its lower images are lazy and off screen
   // when it opens, as in a review card with many captures.
@@ -180,6 +185,9 @@ try {
   await failed.locator('.report-document[aria-busy=false]').waitFor();
   assert.equal(await failed.getByRole('alert').count(), 0);
   console.log(`Browser preview passed: ${owned.length} Workspace cards plus one fixture, ${steps} steps and failed-module recovery.`);
+} catch (error) {
+  if (current) console.error(`Failed in step ${current}`);
+  throw error;
 } finally {
   await browser?.close();
   await server.close();
