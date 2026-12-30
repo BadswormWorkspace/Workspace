@@ -16,6 +16,9 @@ const GAP := 0.04
 ## Size of the barrel tip drawn past a weapon's muzzle cube, across and along.
 const TIP_ACROSS := 0.25
 const TIP_ALONG := 0.4
+## How much soot covers the wreck of a destroyed robot, from 0 to 1: dark enough
+## to tell it from a live one across the arena.
+const BURNT := 0.93
 
 var mesh: MeshInstance3D
 var colliders: Array[CollisionShape3D] = []
@@ -97,6 +100,12 @@ func set_color(cube: RobotModule.Cube, color: Color, upload_now := true) -> void
 func hide_cube(cube: RobotModule.Cube) -> void:
 	_image.set_pixel(cube.index, 0, Color(0, 0, 0, 0))
 	upload()
+
+
+## Draws the module burnt, as part of the wreck of a destroyed robot.
+func burn() -> void:
+	for surface in mesh.mesh.get_surface_count():
+		(mesh.mesh.surface_get_material(surface) as ShaderMaterial).set_shader_parameter(&"burnt", BURNT)
 
 
 func upload() -> void:
