@@ -12,7 +12,7 @@ file a surface (variants A, B, C in order, a second apart). "steel-round-2"
 writes the takes of the variants of STEEL_ROUND_2. "takes" writes the
 sounds the game plays: for each surface, the variant the owner chose
 (ACCEPTED), first exactly as auditioned, then OTHER_TAKES more of the same
-recipe with other noise, at the same loudness, so repeated hits differ.
+recipe with other noise, as loud, so repeated hits differ.
 
 Both print the technical checks. Those say nothing about how a sound feels:
 that takes a listener.
@@ -48,8 +48,8 @@ SURFACES = ("steel", "concrete")
 # Second round for steel: C's blow and roll without its ringing modes, which
 # the owner heard as a bell. Each names the function that makes its metal.
 STEEL_ROUND_2 = {"D-plate": "plate", "E-armour": "armour", "F-tear": "torn"}
-# The owner's choice, 2026-12-30.
-ACCEPTED = {"steel": "C-shell", "concrete": "A-mass"}
+# The owner's choice, 2026-12-30; steel is from the second round.
+ACCEPTED = {"steel": "E-armour", "concrete": "A-mass"}
 OTHER_TAKES = 3
 
 
@@ -249,24 +249,27 @@ def match(signal, reference):
     return signal * min(1.0, PEAK / np.max(np.abs(signal)))
 
 
-def write_steel_round_2(folder):
+def steel_round_2(name):
+    """The takes of a variant of the second round, as loud as the first C."""
     reference = candidates()["steel", "C-shell"]
-    for m, (name, metal) in enumerate(STEEL_ROUND_2.items()):
-        for i in range(1 + OTHER_TAKES):
-            signal = impact("C-shell", "steel", 3000 + 100 * m + i, globals()[metal])
+    seed = 3000 + 100 * list(STEEL_ROUND_2).index(name)
+    metal = globals()[STEEL_ROUND_2[name]]
+    return [match(impact("C-shell", "steel", seed + i, metal), reference) for i in range(1 + OTHER_TAKES)]
+
+
+def write_steel_round_2(folder):
+    for name in STEEL_ROUND_2:
+        for i, take in enumerate(steel_round_2(name)):
             path = folder / f"impact-steel-{name}-{i + 1}.wav"
-            write(path, match(signal, reference))
+            write(path, take)
             check(f"steel {name} {i + 1}", path)
 
 
 def write_takes(folder):
-    sounds = candidates()
-    for s, surface in enumerate(SURFACES):
-        variant = ACCEPTED[surface]
-        takes = [sounds[surface, variant]]
-        for i in range(OTHER_TAKES):
-            other = impact(variant, surface, 2000 + 100 * s + i)
-            takes.append(match(other, takes[0]))
+    concrete_takes = [candidates()["concrete", ACCEPTED["concrete"]]]
+    for i in range(OTHER_TAKES):
+        concrete_takes.append(match(impact(ACCEPTED["concrete"], "concrete", 2100 + i), concrete_takes[0]))
+    for surface, takes in (("steel", steel_round_2(ACCEPTED["steel"])), ("concrete", concrete_takes)):
         for i, take in enumerate(takes):
             path = folder / f"impact_{surface}_{i + 1}.wav"
             write(path, take)
