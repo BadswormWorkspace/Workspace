@@ -1,0 +1,30 @@
+# Spiked coupe: model evidence (#119)
+
+**Status:** model built and verified; the look is waiting for the owner.
+
+The design is original. It takes the traits of the owner's reference picture of
+an armoured, spiked sports car and copies none of it or of the car in it; the
+picture is not in the repository.
+
+## What is built
+
+`art/spiked_coupe/build_spiked_coupe.py`, types `coupe_wheel` (drawn four
+times, the right ones turned half round), `coupe_hull` and `coupe_cabin`. The
+wheel is the turbine truck's, smaller, with a low tyre on a wide rim. Ports on
+the aft deck and the hull's rear. No pivot.
+
+## Checks run
+
+| Command | Result |
+| --- | --- |
+| `blender -b --factory-startup -P ../art/spiked_coupe/build_spiked_coupe.py`, from `game/` | builds; 50 anchors on the hull, 2 on the cabin |
+| `art/shared/verify_base.py` on the layout | PASS, 88891 triangles of 200000, with the wheel motion checks (`spiked_coupe` in `motion_checks.WHEELED`): steer to 34 degrees, travel 0.15 m |
+| Headless Godot editor import of `game/` | exit 0, no line with "error" |
+| `blender -b --factory-startup -P ../art/spiked_coupe/build_spiked_coupe.py -- --finishes=<folder>`, from `game/` | captures `coupe-{l1-scrap,l2-war,l3-painted}-*`, copied to `workspace/2026-12-25_scrap-arena/captures/` |
+
+## Not checked
+
+- The cabin takes only 2 skin anchors: its flanks and roof mostly fall inside
+  its cubes.
+- No port on the cabin's roof: it does not fall on a cube face.
+- The game does not load this base.
