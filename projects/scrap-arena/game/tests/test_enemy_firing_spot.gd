@@ -8,7 +8,7 @@ extends SceneTree
 ## a container of the south approach, the tanks round the east fence.
 
 const PLAYER_AT := Vector3(37.0, 0.05, 41.0)
-## The longest an enemy may take to its first shot, in seconds.
+## The longest an enemy may take to its first shot, or first hit, in seconds.
 const LIMIT := 30.0
 
 var _failures := 0
@@ -40,11 +40,11 @@ func _check_it_finds_a_line(what: String, at: Vector3, turn: float) -> void:
 		if collider == arena.player:
 			hits[0] += 1)
 	var ticks := 0
-	while tank.attacks_made == 0 and ticks < LIMIT * 60:
+	while hits[0] == 0 and ticks < LIMIT * 60:
 		await physics_frame
 		ticks += 1
 	var moved := tank.global_position.distance_to(at)
-	_expect(blocked and tank.attacks_made > 0, "%s: no line at first (%s), it fires after %.1f s, %.1f m from there" % [
+	_expect(blocked and hits[0] > 0, "%s: no line at first (%s), it hits the player after %.1f s, %.1f m from there" % [
 		what, blocked, ticks / 60.0, moved])
 	arena.free()
 

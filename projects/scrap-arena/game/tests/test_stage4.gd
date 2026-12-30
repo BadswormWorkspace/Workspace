@@ -12,6 +12,8 @@ const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
 const TYPES: Array[StringName] = [&"gunner", &"walker", &"siege_tank"]
 ## Longest wait for an enemy's attack, in seconds.
 const ATTACK_LIMIT := 8.0
+## Longest a tank may take to go round the pillar and attack, in seconds.
+const WAY_ROUND_LIMIT := 20.0
 ## One physics tick, the margin of every timing check.
 const TICK := 1.0 / 60.0
 
@@ -240,11 +242,8 @@ func _check_attacks_need_a_clear_line() -> void:
 	tank.attack_after(0.1)
 	var blocked := await _telegraphs_within(tank, EnemyRobot.PATIENCE)
 	_expect(not blocked and tank.shots_fired == 0, "it does not attack through the pillar")
-	var ticks := 0
-	while not tank.is_telegraphing() and ticks < ATTACK_LIMIT * 60:
-		await physics_frame
-		ticks += 1
-	_expect(not tank.is_telegraphing() or tank._clear_line(), "when it attacks from beside the pillar, its line is clear")
+	var attacks := await _telegraphs_within(tank, WAY_ROUND_LIMIT)
+	_expect(attacks and tank._clear_line(), "it goes round the pillar and attacks, with a clear line")
 	tank.global_position = Vector3(6.0, 0.05, -14.0)
 	tank.attack_after(0.1)
 	arena.teleport_player(Vector3(14.0, 0.05, 8.0), PI)

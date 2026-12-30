@@ -74,6 +74,6 @@ such an enemy should do is a design choice.
   the change.
 - `game/tests/test_stage4.gd` expected a tank to stay behind the pillar for 3 s.
   It now checks that it does not attack through the pillar while it waits, and
-  that its line is clear when it does attack.
+  that it then goes round it and attacks with a clear line.
 - The headless suite: every file passed except `test_stage4.gd`, which failed on
   the expectation above and passes since it was corrected.
