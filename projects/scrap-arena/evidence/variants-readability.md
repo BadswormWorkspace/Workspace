@@ -80,7 +80,7 @@ Payload in pixels at 54 m (side / front), from the script.
 
 - **R03:** only A5 is its own shape at 54 m. A1, A2 and A4 differ, by pairs, in
   these pixels at 54 m (side / front): A1-A4 16 / 19, A1-A2 65 / 34, A2-A4
-  79 / 46. By eye I do not tell them apart there, although A2 is further from
+  79 / 49. By eye I do not tell them apart there, although A2 is further from
   the other two than they are from each other. At 25 m their tips differ, but I
   would not name them in a fight.
 - **T05:** only A1 changes the silhouette. From the front at 54 m the others
