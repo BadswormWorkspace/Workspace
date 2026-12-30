@@ -9,6 +9,8 @@ extends Node3D
 ## where a falling piece strikes heavily, dust, and a shake of the camera when
 ## it is near (see on_struck and CameraRig.add_shake); where the vehicle rams
 ## something, what a shot there would throw, bigger, and a shake (on_rammed).
+## A shot's hit and a ram also sound, on the same call, as the surface does
+## (see ImpactSounds).
 ##
 ## What a shot hit is the surface of the mesh under it: the shot's path is cast
 ## against the mesh (_surface_at), so a shot through a window wall's opening
@@ -98,6 +100,8 @@ const STRUCTURES_DIR := "res://data/structures"
 
 ## The camera a heavy strike shakes; none when null.
 var camera_rig: CameraRig
+## The sounds of the hits, made with the effects.
+var sounds: ImpactSounds
 
 ## The bursts of each kind, as Slots, by kind.
 var _slots := {}
@@ -138,6 +142,9 @@ func _ready() -> void:
 	ground.size = Vector3(GROUND_SIZE, 2.0, GROUND_SIZE)
 	ground.position = Vector3(0.0, -1.0, 0.0)
 	add_child(ground)
+	sounds = ImpactSounds.new()
+	sounds.name = "Sounds"
+	add_child(sounds)
 
 
 func _physics_process(delta: float) -> void:
@@ -149,8 +156,9 @@ func _physics_process(delta: float) -> void:
 				slot.node.visible = false
 
 
-## Ends every burst at once.
+## Ends every burst and every sound at once.
 func clear() -> void:
+	sounds.clear()
 	for kind: StringName in _slots:
 		for slot: Slot in _slots[kind]:
 			slot.node.emitting = false
@@ -177,7 +185,8 @@ func active_count_of(kind: StringName) -> int:
 
 ## A shot hit a collider at a point of a face whose normal is hit_normal,
 ## travelling at velocity: it throws what the surface there gives
-## (KINDS_BY_SURFACE), as big as burst_scale says. For ProjectileSystem.hit.
+## (KINDS_BY_SURFACE), as big as burst_scale says, and plays its sound, as
+## loud. For ProjectileSystem.hit.
 func on_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, velocity: Vector3,
 		burst_scale := 1.0) -> void:
 	_count_frame()
@@ -188,6 +197,8 @@ func on_hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, veloci
 	var found := _surface_at(collider, hit_position, path)
 	var surface: StringName = found[0]
 	var colour: Color = found[1]
+	# The face of a cut has no sound of its own: it sounds as its piece does.
+	sounds.play_hit(_piece_surface(collider) if surface == &"cut" else surface, hit_position, burst_scale)
 	for kind: StringName in KINDS_BY_SURFACE.get(surface, OTHER_KINDS):
 		_burst(kind, hit_position, hit_normal, burst_scale, _colour_for(kind, colour))
 
@@ -272,13 +283,11 @@ func _surface_at(collider: Object, point: Vector3, path: Vector3) -> Array:
 	if collider is RobotBody or collider is Debris:
 		return [ROBOT, Color.WHITE]
 	var view: MeshInstance3D
-	var fallback := &""
+	var fallback := _piece_surface(collider)
 	if collider is BuildingPiece:
 		view = (collider as BuildingPiece).view
-		fallback = (collider as BuildingPiece).type.surface
 	elif collider is FallingPiece:
 		view = (collider as FallingPiece).view
-		fallback = _surface_of_kind((collider as FallingPiece).kind)
 	elif collider is Node:
 		for child in (collider as Node).get_children():
 			if child is MeshInstance3D:
@@ -292,6 +301,15 @@ func _surface_at(collider: Object, point: Vector3, path: Vector3) -> Array:
 		return [fallback, fallback_colour]
 	var material := view.get_active_material(index)
 	return [_surface_of(material, fallback), _colour_of(material)]
+
+
+## The surface of a piece's type, standing or fallen; empty for anything else.
+func _piece_surface(collider: Object) -> StringName:
+	if collider is BuildingPiece:
+		return (collider as BuildingPiece).type.surface
+	if collider is FallingPiece:
+		return _surface_of_kind((collider as FallingPiece).kind)
+	return &""
 
 
 ## Starts a burst of a kind in a colour, unless the kind has started
