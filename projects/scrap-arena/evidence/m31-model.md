@@ -5,7 +5,7 @@
 `projects/scrap-arena/art/m31/build_m31.py`. An original design: the owner's
 illustration set the traits and is not copied or committed.
 
-Status: built and checked; the owner has not yet approved the look.
+Status: built and checked; the owner approved the look on 2026-12-30 ("va bene", chat with mira-artist).
 
 ## Steps
 
