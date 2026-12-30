@@ -478,8 +478,10 @@ def build_upperarm(s):
     for z, y in ((-0.24, 4.62), (0.02, 4.62), (0.28, 4.57)):
         bm_tube(spikes, (-1.98, y, z), (-2.1, y + 0.24, z), 0.065, segments=8, radius_end=0.008)
     pair(s, "upperarm", "pauldron", "pauldron_spikes", spikes, "steel", solid=False)
-    pair(s, "upperarm", "arm", "arm_outer", across_x([(-0.38, 3.74), (-0.26, 3.66), (0.14, 3.7), (0.16, 4.14),
-                                                      (-0.38, 4.14)], 2.035, 2.18), "paint", 0.035)
+    # A flat plate over the lower cube's whole outer face, where a skin anchor
+    # seats: its five rays must all meet solid.
+    pair(s, "upperarm", "arm", "arm_outer",
+         across_x([(-0.45, 3.55), (0.12, 3.55), (0.14, 4.14), (-0.45, 4.14)], 2.035, 2.18), "paint", 0.035)
     pair(s, "upperarm", "arm", "arm_plate", abox(1.9, 2.04, 3.56, 4.14, -0.34, -0.01), "panel", 0.02)
     pair(s, "upperarm", "elbow_fork", "elbow_bridge", abox(1.9, 2.075, 3.502, 3.68, -0.2, -0.06), "track", 0.008)
     outline = [(ELBOW[0] + 0.17 * math.cos(a), ELBOW[1] + 0.17 * math.sin(a))
@@ -781,6 +783,10 @@ def run_checks():
         results.append((bool(ok), line))
 
     shapes = {type_id: shapes_of(type_id) for type_id in BUILD_ORDER}
+    layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+    for type_id in BODY_TYPES:
+        count = len(layout["types"][type_id]["anchors"])
+        check(count > 0, f"anchors {type_id}: {count}")
     for suffix, side in SIDE.items():
         leg = {segment: shapes[f"m31_{segment}_{suffix}"] for segment in LEG}
         hulls = {segment: hull_of(f"m31_{segment}_{suffix}") for segment in LEG}

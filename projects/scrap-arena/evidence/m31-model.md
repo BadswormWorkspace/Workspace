@@ -17,7 +17,7 @@ repository root.
 | --- | --- | --- |
 | Cells | `python projects/scrap-arena/evidence/m31_layout_check.py` | `m31 layout: PASS` |
 | Build and joint checks | `blender -P ../art/m31/build_m31.py` | `m31 joint checks: PASS` |
-| Verify | `blender -P ../art/shared/verify_base.py -- ../art/m31/m31_layout.json ../art/m31/m31.blend` | `verify m31: PASS`, 78130 triangles of 200000 |
+| Verify | `blender -P ../art/shared/verify_base.py -- ../art/m31/m31_layout.json ../art/m31/m31.blend` | `verify m31: PASS`, 77982 triangles of 200000 |
 | Pipeline | `blender -P ../art/shared/tests/test_base_pipeline.py` | `base pipeline: PASS` |
 | Renders | `blender -P ../art/m31/build_m31.py -- --finishes=<folder>` | front, side and three-quarter in L1, L2 and L3 |
 
@@ -37,6 +37,14 @@ On the built parts, with the hardware of each joint left out:
 - the clamp hands reach z -2.0 and no further.
 
 They sample the ranges; a pose between two samples is not checked.
+
+## Skin anchors
+
+`verify` does not ask a body type to have anchors, and the pipeline drops
+without a word a face whose rays meet no solid of the type: at `c921fed` the
+upper arms had none (found in review). The outer plate of each upper arm now
+covers a cube face, and each has one anchor; the joint checks fail when a body
+type of this base has none.
 
 ## Choices the design leaves to the model
 
