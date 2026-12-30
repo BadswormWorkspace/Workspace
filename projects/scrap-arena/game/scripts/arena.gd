@@ -65,6 +65,12 @@ const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
 ## stops.
 const END_PAUSE_SECONDS := 2.0
+## What the movement keys do, for the hint, by how the player's robot moves.
+const DRIVE_HINTS := {
+	ModuleType.Handling.FREE: "WASD move",
+	ModuleType.Handling.TRACKS: "W S drive, A D turn",
+	ModuleType.Handling.CAR: "W S drive, A D steer",
+}
 ## Room a dummy needs, around its origin and above the floor, at any heading:
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
 const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
@@ -802,7 +808,8 @@ func _build_hud() -> void:
 	var keys := PackedStringArray()
 	for i in layout.player_designs.size():
 		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
-	_hint.text = "WASD move | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % ", ".join(keys)
+	_hint.text = "%s | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % [
+		DRIVE_HINTS[player.get_handling()], ", ".join(keys)]
 	if debug_hangar:
 		_hint.text = "WASD drive | Mouse aim | Left click fire | T back to the editor | Esc release mouse"
 	_hint.position = Vector2(16.0, 12.0)
@@ -831,6 +838,7 @@ func _build_hud() -> void:
 	_message.visible = false
 	hud.add_child(_message)
 	end_screen = EndScreen.new()
+	end_screen.show_design_keys(keys)
 	end_screen.restart_requested.connect(restart)
 	hud.add_child(end_screen)
 
