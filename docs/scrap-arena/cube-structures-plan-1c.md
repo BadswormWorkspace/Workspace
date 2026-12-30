@@ -303,8 +303,10 @@ them:
   or a vehicle beyond the real radius passes through them. The bench has
   neither.
 - **A jump of the player stops the game while the buildings round the new
-  place are built,** 1.3 s in the bench's jump before the collapse, headless
-  (ilan's report, not in an evidence file yet).
+  place are built.** The bench's jump before the collapse makes 76 to 78
+  buildings real in one call, and took 1.29, 1.33 and 1.83 s in the three
+  counted runs (`projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c:
+  the gate on stand-ins", on branch `65-stand-ins`).
   In the city a respawn at the garage is such a jump
   (`proving-city-design.md`, "A destroyed core").
 
