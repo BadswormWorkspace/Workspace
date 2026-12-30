@@ -63,8 +63,8 @@ marked otherwise.
 
 ## The owner's answers
 
-Asked by nora-game-designer in its chat on 2026-12-30. The owner chose the
-recommended option each time. No question is open.
+Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
+are the options the owner chose. No question is open.
 
 1. **Where ammunition comes from.** `direction.md` listed this as still open.
    The workshop refills the standard types free after every wave, a destroyed
