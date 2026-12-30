@@ -10,7 +10,7 @@ const run = promisify(execFile);
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = relative => readFile(join(repo, relative), 'utf8');
 
-const ROLES = ['partner', 'producer', 'game-designer', 'gameplay-programmer', 'artist', 'qa', 'playtester'];
+const ROLES = ['partner', 'producer', 'game-designer', 'gameplay-programmer', 'artist', 'audio-vfx', 'qa', 'playtester'];
 const UNRANKED = new Set(['partner', 'producer', 'qa', 'playtester']);
 const SECTIONS = ['Mission', 'Scope', 'Limits', 'Skills', 'Definition of done'];
 const ROSTER_HEADER = '| name | role | cli | model | hired | worktree | predecessor |';
