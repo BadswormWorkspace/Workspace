@@ -243,11 +243,57 @@ to the partner, following nora-game-designer's recommendation in
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.
 
-Still open, for nora-game-designer to design: where ammunition comes from and
-how it is picked up, what each material resists, the ammunition types, and
-which weapons allow more than one. The per-weapon cut-time bands of plan 1b's
+Still open, for nora-game-designer to design: what each material resists, the
+ammunition types, and which weapons allow more than one. Where ammunition comes
+from and how it is picked up was decided on 2026-12-30: see "Ammunition,
+triangles and new vehicles" below. The per-weapon cut-time bands of plan 1b's
 D11 were set against one damage number, so they are checked again per weapon
 once the kinds exist.
+
+### Audio and effects, 2026-12-30
+
+In the partner's chat the owner wrote: "credo che abbiamo bisogno di qualcuno per
+occuparsi di audio e vfx". The partner proposed one person for both (board post
+`20261230-vera-partner-9`) and said that the hire "porta anche l'audio dentro il
+gioco". The owner answered: "si assumiamolo".
+
+- **One new employee for audio and effects.** The effects move from mira-artist,
+  who keeps models, renders and materials. The producer prepares the role and
+  the hire.
+- **Audio comes into the game.** The spec's "Out of scope for now"
+  (`projects/scrap-arena/README.md`) and `docs/scrap-arena/chains-plan.md`
+  ("Audio stays out") still say otherwise and are to be updated.
+- **First work, as proposed:** the exploding barrel, the collapse and the
+  impact, each with its sound and its effect.
+
+The code order does not change.
+
+### Ammunition, triangles and new vehicles, 2026-12-30
+
+The owner gave these answers in other employees' chats. The partner listed them
+in the partner's chat on 2026-12-30, asking for "un "sì a tutto", o dimmi cosa
+correggere", and the owner answered: "si a tutto". The words quoted below are as
+the producer, or the issue named, relays them.
+
+- **Ammunition** (nora-game-designer's chat). It comes from a free refill in the
+  workshop, boxes from destroyed enemies and crates in the level ("Sì, tutte e
+  tre"). Boxes and crates are collected by driving over them ("Passandoci
+  sopra"). A match starts with a full stock of special rounds ("Scorta piena").
+  The explosive round's hole stays about 1.5 m, to be judged at the play test
+  ("1,5 m, poi lo provo").
+- **Triangle budget of the bases** (the producer's chat). `TRIANGLE_BUDGET`
+  is to go from 120,000 to 200,000, on trial: "200000 e vediamo , forse siamo
+  stati conservativi". Not done yet: the constant is still 120,000 and is raised
+  in the R07 revision (#57), for which it was asked.
+- **New whole vehicles** (mira-artist's and the producer's chats; issues #76 to
+  #83). The vehicles of the owner's reference sheet become 3D models ("vorrei
+  che questi mezzi siano fatti come modelli 3d"), in addition to R03, T05, M04
+  and R07 ("nuovi mezzi, in aggiunta"), as cube bases like them ("Basi a cubi
+  come R03/T05/M04"). Row 4 of the sheet comes first, then row 3: the
+  owner confirmed that direction to the producer ("Sì, confermo", quoted in the
+  issues) and again to the partner, with the "si a tutto" above.
+- **Mira's order of work**, proposed by the partner in the same list: first R07
+  and the three machines, then one new vehicle as a trial, then the others.
 
 ### Publishing
 
