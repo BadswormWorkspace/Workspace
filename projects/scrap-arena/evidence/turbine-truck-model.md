@@ -1,6 +1,6 @@
 # Turbine truck: model evidence (#114)
 
-**Status:** model built and verified; the look is waiting for the owner.
+**Status:** model built and verified; the owner approved the look (2026-12-30: "si mi piace").
 
 The design is original. It starts from the owner's reference picture of a tall
 war truck with a turbine on its roof and copies none of it; the picture is not
