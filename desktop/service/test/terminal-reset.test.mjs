@@ -98,3 +98,73 @@ test('closing a Claude chat asks it to exit before the hard stop; a shell is sto
     chat.process = null; terminal.process = null;
   } finally { await sessions.close(); }
 });
+
+// Ignoring the signal stands in for bash losing it, which depends on timing.
+async function deafShell(sessions, cwd) {
+  const { id } = await sessions.create({ agent: 'shell', name: 'Deaf shell', cwd });
+  sessions.input(id, "trap '' HUP; printf 'DEAF_%s\\n' READY\r");
+  await until(async () => (await sessions.read(id)).screen.includes('DEAF_READY'));
+  return id;
+}
+async function until(done, timeout = 60000) {
+  const deadline = Date.now() + timeout;
+  while (Date.now() < deadline) { if (await done()) return; await sleep(80); }
+  throw new Error('Expected state did not arrive before the deadline');
+}
+
+test('a tab closes even when its shell misses the hangup', { skip: process.platform === 'win32', timeout: 150000 }, async () => {
+  const { repo, sessions } = await fixture();
+  let pid;
+  try {
+    const id = await deafShell(sessions, repo);
+    pid = sessions.get(id).process.pid;
+    await sessions.remove(id);
+    assert.equal(sessions.get(id).process, null);
+    assert.throws(() => process.kill(pid, 0), /ESRCH/, 'the shell has ended');
+  } finally { try { process.kill(pid, 'SIGKILL'); } catch { /* already ended */ } await sessions.close(); }
+});
+
+test('closing the service ends a shell that misses the hangup', { skip: process.platform === 'win32', timeout: 150000 }, async () => {
+  const { repo, sessions } = await fixture();
+  let pid;
+  try {
+    const id = await deafShell(sessions, repo);
+    pid = sessions.get(id).process.pid;
+    await sessions.close();
+    await until(() => !sessions.get(id).process, 10000);
+  } finally { try { process.kill(pid, 'SIGKILL'); } catch { /* already ended */ } }
+});
+
+// A process that ignores everything but SIGKILL.
+function deafChat(sessions, cwd, signals) {
+  const listeners = new Set();
+  const chat = sessions.make({ ...stamp, id: 'c1', name: 'Claude', agent: 'claude', cwd, open: true, status: 'running' });
+  chat.process = {
+    write() {}, resize() {},
+    kill(signal) { signals.push(signal || 'hangup'); if (signal === 'SIGKILL') { chat.process = null; for (const listener of listeners) listener({}); } },
+    onExit(listener) { listeners.add(listener); return { dispose: () => listeners.delete(listener) }; },
+  };
+  sessions.items.set('c1', chat);
+  return chat;
+}
+
+test('closing the tab of a chat that ignores Ctrl+C and the hangup ends it by force', { skip: process.platform === 'win32' }, async () => {
+  const { repo, sessions } = await fixture();
+  try {
+    const signals = [], chat = deafChat(sessions, repo, signals);
+    await sessions.remove(chat.id);
+    assert.deepEqual(signals, ['hangup', 'SIGKILL']);
+  } finally { await sessions.close(); }
+});
+
+test('Stop asks a process to end and never forces it; Windows never sends SIGKILL', async () => {
+  const { repo, sessions } = await fixture();
+  try {
+    const signals = [], chat = deafChat(sessions, repo, signals);
+    sessions.stop(chat.id);
+    await sleep(5600);
+    assert.deepEqual(signals, ['hangup']);
+    if (process.platform === 'win32') { sessions.forceStop(chat); await sleep(5600); assert.deepEqual(signals, ['hangup']); }
+    chat.process = null;
+  } finally { await sessions.close(); }
+});

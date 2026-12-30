@@ -14,7 +14,7 @@ import { defaultWorkerEffort, workerEfforts } from './effort.mjs';
 import { projectKey } from './recent-projects.mjs';
 import { rememberedChoice } from './chat-models.mjs';
 import { statusSettings } from './claude-status.mjs';
-import { ptyOptions } from './platform.mjs';
+import { isWindows, ptyOptions } from './platform.mjs';
 import { composerText, terminalPrompt } from './terminal-prompt.mjs';
 import { opencodeVersion, opencodeEnvironment, readOpencodeState, watchOpencode } from './opencode.mjs';
 import { antigravityTranscript, prepareAntigravityLog, readAntigravityConversation, validAntigravityId, watchAntigravity, watchAntigravityContext } from './antigravity.mjs';
@@ -696,6 +696,15 @@ export class Sessions extends EventEmitter {
     const file = !resumeId ? null : session.agent === 'codex' ? await codexTranscript(resumeId) : session.agent === 'claude' ? await claudeTranscript(session.cwd, resumeId) : session.agent === 'antigravity' ? await antigravityTranscript(resumeId) : null;
     return file ? { file, offset: (await stat(file).catch(() => null))?.size || 0 } : null;
   }
+  // On macOS and Linux an interactive bash can lose the hangup, and node-pty
+  // keeps this process alive until every terminal has exited. The wait ends
+  // before remove() gives up on the terminal. Only closing a tab or the service
+  // forces it: Stop leaves the tab open and only asks.
+  forceStop(session) {
+    const proc = session.process;
+    if (isWindows || !proc) return;
+    setTimeout(() => { try { if (session.process === proc) proc.kill('SIGKILL'); } catch { /* Process already exited. */ } }, 5000).unref();
+  }
   stop(id) { const session = this.get(id); this.requestStop(session); return { stopped: !!session.process }; }
   requestStop(session) {
     const proc = session.process;
@@ -750,6 +759,7 @@ export class Sessions extends EventEmitter {
       session.stopping = new Promise((resolve, reject) => {
         const timeout = setTimeout(() => { subscription.dispose(); reject(new Error('The terminal is still closing. Try reopening it in a moment.')); }, 8000);
         const subscription = proc.onExit(() => { clearTimeout(timeout); subscription.dispose(); resolve(); });
+        this.forceStop(session);
         try { this.requestStop(session); } catch (error) { clearTimeout(timeout); subscription.dispose(); reject(error); }
       }).finally(() => { session.stopping = null; });
     }
@@ -816,7 +826,7 @@ export class Sessions extends EventEmitter {
       const subscription = proc.onExit(() => { clearTimeout(timer); subscription.dispose(); resolve(); });
       try { this.requestStop(session); } catch { clearTimeout(timer); subscription.dispose(); resolve(); }
     })));
-    for (const session of this.items.values()) { session.stopNativeWatch?.(); session.process?.kill(); this.flushOutput(session); }
+    for (const session of this.items.values()) { session.stopNativeWatch?.(); this.forceStop(session); session.process?.kill(); this.flushOutput(session); }
     await this.persist();
     for (const session of this.items.values()) session.terminal?.dispose();
   }
