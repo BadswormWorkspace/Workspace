@@ -215,11 +215,33 @@ What the reviews found that the layouts do not say.
   assume the foot's sweep is reserved.
 - **What the owner accepted on R03.** A small window shows through above each
   rear tyre (the core's back half has no side plates there, because the rear
-  wheel owns those cubes); the rear guards stay large, because the 0.70 m tyre
-  sets their size; there are no hub spikes.
+  wheel owns those cubes); there are no hub spikes. The rear guards were large
+  because the 0.70 m tyre sets their size; the detail pass made them smaller at
+  the owner's request (below).
 - **Nothing has been judged in the game.** The game does not read the bases yet.
   The owner approved the look of all three from Blender renders; how the game
   consumes the layouts, and the run times of the checks, are the stage plans'.
+
+## R03, the detail pass
+
+Issue #55, the first of the revisions to the owner's detail target
+(`detail-target.md`). The ports, the hangers and the keep-clear volumes are the
+same as before the pass; the evidence is in
+`projects/scrap-arena/evidence/r03-detail.md`.
+
+- **Parts that are not solid.** The added detail (stacks, cables, spikes,
+  cages, hoops, shingled plates, cans, exhaust stacks, antenna) is not solid, so
+  skin never rests on it and the skin anchors do not follow it. Each is named
+  with the prefix of an occupancy group, so the occupancy grows to cover it.
+- **Smaller wings and guards.** At the owner's request the front wings are
+  shorter, narrower and crowned, and the rear guards shorter and narrower. The
+  hangers seat where they did. The four roof anchors on the rear guards keep
+  their positions but their `offset` changed, because the surface under them is
+  lower.
+- **Side flaps.** A steered front tyre's keep-clear reaches past the wing's
+  rim, so the flaps that hang from the rim go no lower than that volume. A
+  wing that covers the wheel's flank needs a wider keep-clear, which is not
+  part of this pass.
 
 ## T05, the tank's hull
 
