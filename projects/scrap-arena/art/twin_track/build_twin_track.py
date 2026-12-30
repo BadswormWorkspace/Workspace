@@ -320,6 +320,194 @@ def build_arm(s, type_id, side):
             s.proxy(type_id, bm_box((low, ay - 0.22, az - 0.22), (high, ay + 0.22, az + 0.22)))
 
 
+# --- Armour and clutter ----------------------------------------------------------
+
+def chain(bm, a, b_, sag, links=10, radius=0.015):
+    """A hanging chain from a to b_: one small ring per link, turned in turn."""
+    a, b_ = Vector(a), Vector(b_)
+    points = [a.lerp(b_, k / links) - Vector((0.0, sag * 4 * (k / links) * (1 - k / links), 0.0))
+              for k in range(links + 1)]
+    for k, (p, q) in enumerate(zip(points, points[1:])):
+        along = (q - p).normalized()
+        side = along.orthogonal().normalized()
+        if k % 2:
+            side = along.cross(side)
+        ring = [p - along * 0.012 + side * 0.028, q + along * 0.012 + side * 0.028,
+                q + along * 0.012 - side * 0.028, p - along * 0.012 - side * 0.028]
+        for i in range(4):
+            bm_tube(bm, tuple(ring[i]), tuple(ring[(i + 1) % 4]), radius, segments=5)
+    return bm
+
+
+def detail_torso(s):
+    # Layered roof armour with its rivets, and smoke launchers on the corners.
+    plates, dots = bmesh.new(), []
+    for x in (-1, 1):
+        span(plates, x * 0.5, x * 0.9, 3.49, 3.545, -0.52, 0.1)
+        span(plates, x * 0.54, x * 0.86, 3.54, 3.585, -0.46, 0.02)
+        dots += [(x * px, 3.592, z) for px in (0.6, 0.8) for z in (-0.38, -0.06)]
+    put(s, TORSO, "roof", "roof_plates", plates, "paint", 0.012)
+    studs(s, TORSO, "roof", "roof_studs", dots, "y")
+    launchers, mouths = bmesh.new(), bmesh.new()
+    for x in (-1, 1):
+        span(launchers, x * 0.52, x * 0.9, 3.34, 3.56, -0.86, -0.6)
+        for k in range(3):
+            px = x * (0.6 + 0.11 * k)
+            bm_tube(launchers, (px, 3.48, -0.76), (px, 3.62, -0.98), 0.05, segments=8)
+            bm_tube(mouths, (px, 3.6, -0.95), (px, 3.633, -1.0), 0.036, segments=8)
+    put(s, TORSO, "roof", "launchers", launchers, "track", 0.01)
+    put(s, TORSO, "roof", "launcher_mouths", mouths, "accent", solid=False)
+    roll = bm_cylinder((0.0, 3.6, 0.72), "x", 0.13, 0.74, segments=16)
+    put(s, TORSO, "roof", "bedroll", roll, "accent", 0.03, solid=False)
+    straps = both(lambda x, bm: bm_cylinder((x * 0.22, 3.6, 0.72), "x", 0.14, 0.05, segments=16, bm=bm))
+    put(s, TORSO, "roof", "bedroll_straps", straps, "track", solid=False)
+    put(s, TORSO, "roof", "aerial", bm_tube(bmesh.new(), (-0.82, 3.34, 0.86), (-0.9, 4.3, 1.02), 0.018, segments=6),
+        "track", solid=False)
+
+    # Applique on the chest, a tow bar with chains under the chin.
+    cheeks, dots = bmesh.new(), []
+    for x in (-1, 1):
+        span(cheeks, x * 0.52, x * 0.8, 2.36, 2.64, -1.34, -1.27)
+        dots += [(x * px, y, -1.35) for px in (0.57, 0.75) for y in (2.41, 2.59)]
+        span(cheeks, x * 0.6, x * 0.82, 2.72, 2.98, -1.14, -1.04)
+    put(s, TORSO, "window", "cheek_plates", cheeks, "panel", 0.018)
+    studs(s, TORSO, "window", "cheek_studs", dots, "z")
+    put(s, TORSO, "window", "tow_bar", bm_tube(bmesh.new(), (-0.8, 2.12, -1.3), (0.8, 2.12, -1.3), 0.045,
+                                               segments=10), "steel")
+    mounts = both(lambda x, bm: span(bm, x * 0.62, x * 0.7, 2.08, 2.18, -1.3, -1.02))
+    put(s, TORSO, "window", "tow_mounts", mounts, "track", 0.008)
+    hung = bmesh.new()
+    chain(hung, (-0.72, 2.12, -1.33), (0.0, 2.12, -1.33), 0.2)
+    chain(hung, (0.0, 2.12, -1.33), (0.72, 2.12, -1.33), 0.2)
+    put(s, TORSO, "window", "chin_chains", hung, "steel", solid=False)
+
+    # On the back: ammunition boxes, jerrycans and the pipes to the stacks.
+    crates, lids = bmesh.new(), bmesh.new()
+    for x in (-1, 1):
+        span(crates, x * 0.34, x * 0.76, 2.56, 2.94, 0.99, 1.2)
+        span(lids, x * 0.33, x * 0.77, 2.9, 2.96, 0.99, 1.215)
+        span(lids, x * 0.51, x * 0.59, 2.56, 2.94, 1.19, 1.22)
+    put(s, TORSO, "shell", "ammo_boxes", crates, "panel", 0.025)
+    put(s, TORSO, "shell", "ammo_lids", lids, "track", 0.008)
+    pipes = bmesh.new()
+    for x in (-1, 1):
+        bm_pipe(pipes, [(x * 0.3, 3.1, 0.96), (x * 0.56, 3.16, 1.12), (x * 0.56, 3.5, 1.1), (x * 0.56, 3.62, 0.8)],
+                0.06, segments=10, bend=0.1)
+    put(s, TORSO, "shell", "stack_pipes", pipes, "steel", solid=False)
+    rails = bmesh.new()
+    for x in (-1, 1):
+        bm_pipe(rails, [(x * 0.94, 2.66, -0.34), (x * 0.99, 2.82, -0.34), (x * 0.99, 2.82, 0.34),
+                        (x * 0.94, 2.66, 0.34)], 0.024, segments=8, bend=0.05)
+    put(s, TORSO, "shell", "hand_rails", rails, "steel", solid=False)
+
+
+def detail_arm(s, type_id, side):
+    out = side * (SHOULDER[0] + 0.1)
+
+    def lr(d0, d1):
+        return min(side * d0, side * d1), max(side * d0, side * d1)
+
+    # A second plate on the pauldron, ribbed, with rivets and a chain.
+    cap = [(-0.3, 3.46), (0.3, 3.46), (0.13, 3.6), (-0.13, 3.6)]
+    put(s, type_id, "shoulder", "pauldron_cap", bm_prism(cap, "x", *lr(1.18, 1.52)), "panel", 0.025)
+    ribs = bmesh.new()
+    for z in (-0.3, 0.0, 0.3):
+        span(ribs, side * 1.6, side * 1.665, 3.02, 3.36, z - 0.045, z + 0.045)
+    put(s, type_id, "shoulder", "pauldron_ribs", ribs, "track", 0.012)
+    studs(s, type_id, "shoulder", "pauldron_studs", [(side * 1.625, 3.08, z) for z in (-0.42, -0.15, 0.15, 0.42)],
+          "x", 0.034)
+    put(s, type_id, "shoulder", "shoulder_hub", bm_cylinder((side * 1.49, 3.0, 0.0), "x", 0.17, 0.1, segments=12),
+        "accent", 0.012)
+    hung = chain(bmesh.new(), (side * 1.62, 3.03, -0.38), (side * 1.62, 3.03, 0.38), 0.26)
+    put(s, type_id, "shoulder", "pauldron_chain", hung, "steel", solid=False)
+
+    # The forearm: an outer plate, a knuckle guard, pipes and bands.
+    put(s, type_id, "fore", "fore_outer", beam(bmesh.new(), (-0.1, 2.3), (-0.7, 2.18), 0.07, 0.34, out + side * 0.245),
+        "panel", 0.02)
+    studs(s, type_id, "fore", "fore_studs", [(out + side * 0.285, y, z) for y, z in
+                                             ((2.38, -0.18), (2.2, -0.18), (2.32, -0.62), (2.14, -0.62))], "x")
+    bands = bmesh.new()
+    for t in (0.16, 0.84):
+        z, y = (ELBOW[i] + (WRIST[i] - ELBOW[i]) * t for i in (0, 1))
+        span(bands, out - 0.25, out + 0.25, y - 0.27, y + 0.27, z - 0.035, z + 0.035)
+    put(s, type_id, "fore", "fore_bands", bands, "track", 0.02)
+    pipes = bmesh.new()
+    for dx in (-0.12, 0.12):
+        bm_pipe(pipes, [(out + dx, 2.52, 0.14), (out + dx, 2.66, -0.14), (out + dx, 2.6, -0.62),
+                        (out + dx, 2.34, -0.86)], 0.032, segments=8, bend=0.12)
+    put(s, type_id, "fore", "fore_pipes", pipes, "track", solid=False)
+    z, y = WRIST[0] - 0.08, WRIST[1]
+    put(s, type_id, "tool", "knuckle_guard", span(bmesh.new(), out - 0.24, out + 0.24, y + 0.16, y + 0.28, z - 0.16,
+                                                  z + 0.14), "paint", 0.03)
+    spikes = bmesh.new()
+    for dx in (-0.15, 0.0, 0.15):
+        bm_tube(spikes, (out + dx, y + 0.26, z - 0.04), (out + dx, y + 0.42, z - 0.16), 0.04, segments=6,
+                radius_end=0.006)
+    put(s, type_id, "tool", "knuckle_spikes", spikes, "steel", solid=False)
+    if type_id == DRILL:
+        motor = bm_cylinder((out, 2.62, -0.34), "z", 0.14, 0.42, segments=16)
+        for z in (-0.46, -0.34, -0.22):
+            bm_cylinder((out, 2.62, z), "z", 0.165, 0.05, segments=16, bm=motor)
+        put(s, type_id, "fore", "drill_motor", motor, "steel", 0.008)
+    else:
+        drum = bm_cylinder((out, 2.62, -0.36), "x", 0.15, 0.34, segments=18)
+        put(s, type_id, "fore", "winch", drum, "steel", 0.012)
+        put(s, type_id, "fore", "winch_cable",
+            bm_cylinder((out, 2.62, -0.36), "x", 0.165, 0.2, segments=18), "accent", 0.01)
+
+
+def detail_pelvis(s):
+    # Sloped skirts front and rear, tow hooks, chains and side lockers.
+    for name, z in (("front", -1.0), ("rear", 1.0)):
+        skirt = bm_prism([(z * 0.6, 1.3), (z * 0.72, 1.32), (z * 0.94, 0.9), (z * 0.82, 0.88)], "x", -0.6, 0.6)
+        put(s, PELVIS, "hull", f"skirt_{name}", skirt, "panel", 0.015)
+        ribs = bmesh.new()
+        for x in (-0.42, 0.0, 0.42):
+            bm_tube(ribs, (x, 1.3, z * 0.7), (x, 0.9, z * 0.92), 0.04, segments=8)
+        put(s, PELVIS, "hull", f"skirt_ribs_{name}", ribs, "track")
+        hooks = both(lambda x, bm: bm_pipe(bm, [(x * 0.3, 0.78, z * 0.6), (x * 0.3, 0.74, z * 0.92),
+                                                (x * 0.3, 0.86, z * 0.92)], 0.035, segments=8, bend=0.05))
+        put(s, PELVIS, "hull", f"hooks_{name}", hooks, "accent", solid=False)
+        hung = chain(bmesh.new(), (-0.3, 0.76, z * 0.93), (0.3, 0.76, z * 0.93), 0.24)
+        put(s, PELVIS, "hull", f"chain_{name}", hung, "steel", solid=False)
+    lockers = both(lambda x, bm: span(bm, x * 0.71, x * 0.9, 0.94, 1.28, -0.34, 0.34))
+    put(s, PELVIS, "hull", "side_lockers", lockers, "panel", 0.025)
+    latches = both(lambda x, bm: span(bm, x * 0.89, x * 0.925, 1.06, 1.18, -0.1, 0.1))
+    put(s, PELVIS, "hull", "latches", latches, "track", 0.006)
+    ring = bmesh.new()
+    for k in range(16):
+        a = 2 * math.pi * k / 16
+        span(ring, 0.69 * math.cos(a) - 0.04, 0.69 * math.cos(a) + 0.04, 1.74, 1.88, 0.69 * math.sin(a) - 0.04,
+             0.69 * math.sin(a) + 0.04)
+    put(s, PELVIS, "waist", "ring_teeth", ring, "steel", 0.01)
+
+
+def detail_track(s):
+    # Armour on the frame, bolt rings and spikes on the wheels, track pins.
+    upper = [(-0.34, 0.86), (0.34, 0.86), (0.16, 1.02), (-0.16, 1.02)]
+    put(s, TRACK, "frame", "upper_plate", bm_prism(upper, "x", -1.48, -1.43), "panel", 0.012)
+    skirt = [(-0.4, 0.3), (0.4, 0.3), (0.3, 0.46), (-0.3, 0.46)]
+    put(s, TRACK, "frame", "skirt", bm_prism(skirt, "x", -1.49, -1.43), "panel", 0.012)
+    studs(s, TRACK, "frame", "plate_studs", [(-1.485, y, z) for y, z in
+                                             ((0.92, -0.2), (0.92, 0.2), (0.36, -0.22), (0.36, 0.22), (0.36, 0.0))],
+          "x", 0.03)
+    bolts, spikes = [], bmesh.new()
+    for (z, y), r in WHEELS:
+        bolts += [(-1.485, y + r * 0.4 * math.cos(math.pi * k / 3), z + r * 0.4 * math.sin(math.pi * k / 3))
+                  for k in range(6)]
+        bm_tube(spikes, (-1.48, y, z), (-1.66, y, z), 0.05, segments=8, radius_end=0.006)
+    studs(s, TRACK, "wheels", "wheel_bolts", bolts, "x")
+    put(s, TRACK, "wheels", "wheel_spikes", spikes, "steel", solid=False)
+    pins = bmesh.new()
+    for point, _ in belt_path(0.17):
+        bm_cylinder((-TRACK_X - TRACK_HALF, point.y, point.x), "x", 0.028, 0.03, segments=8, bm=pins)
+    put(s, TRACK, "belt", "pins", pins, "steel", solid=False)
+    strut = bmesh.new()
+    for z in (-0.72, 0.72):
+        bm_tube(strut, (-1.47, 0.72, 0.0), (-1.47, 0.46, z), 0.04, segments=8)
+    put(s, TRACK, "frame", "struts", strut, "steel")
+
+
 # --- Joint checks ----------------------------------------------------------------
 
 def check_joints(s):
@@ -471,6 +659,11 @@ def main():
     build_torso(s)
     build_arm(s, CLAW, -1)
     build_arm(s, DRILL, 1)
+    detail_track(s)
+    detail_pelvis(s)
+    detail_torso(s)
+    detail_arm(s, CLAW, -1)
+    detail_arm(s, DRILL, 1)
     declare_ports(s)
     declare_joints(s)
     declare_volumes(s)
