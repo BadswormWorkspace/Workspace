@@ -53,11 +53,10 @@ What 12 scrap is worth, by what the workshop gives for a siege tank's modules
 
 - **A player who collects something can pay.** One track pays two wheels, and
   all four cost less than a hull.
-- **A player who collects nothing cannot.** The scrap picked up as loose metal
-  alone came to between 0 and 8 at the first workshop, in the bot runs with one
-  tank and then two (measured with the method of
-  `projects/scrap-arena/evidence/opening-145.md`, PR #158; the bot scraps no
-  module).
+- **Loose scrap alone does not pay.** At the first workshop the bot held
+  between 0 and 8 scrap, before scrapping any module (measured,
+  `projects/scrap-arena/evidence/workshop-scrap-164.md`). The player has to
+  bring a module back.
 - **It cannot be farmed.** A wheel scrapped gives 3 (worked out), against the
   12 it costs.
 
@@ -88,13 +87,23 @@ moved elsewhere is not sold a second time.
 ### No wheels and not enough scrap
 
 A vehicle with no wheels cannot drive to the salvage either, so its player may
-have nothing to pay with, and would start a wave unable to move. In that one
-case **the workshop takes the scrap there is and gives one wheel** (first
-value). It leaves the vehicle at 4 m/s: a way on, not a gift.
+have nothing to pay with, and would start a wave unable to move. The
+proposal is that, in that one case, **the workshop takes the scrap there is,
+even none, and gives one wheel**. It leaves the vehicle at 4 m/s.
 
-This exception is the game designer's, not the owner's answer. It applies only
-when no wheel is mounted, none is in the inventory, and the scrap held together
-with what the modules in the inventory would give is under 12.
+It would apply only when no wheel is mounted, none is in the inventory, and the
+scrap held together with what the modules in the inventory would give is under
+12.
+
+This is the game designer's proposal and not part of the owner's answer, which
+was that a wheel is paid for. It is not to be built before the owner answers
+the question below.
+
+## Open question for the owner
+
+**Does the owner accept a wheel that is not fully paid for, or not paid at all,
+when the vehicle has no wheels and nothing to pay with?** If not, that player
+starts the wave unable to move, and can still aim and fire.
 
 ## What is left out
 
@@ -116,8 +125,9 @@ One issue, small: the workshop, its panel and the design rules.
 - with 11 scrap nothing is bought and the panel says what is missing;
 - a wheel taken off by the player and mounted elsewhere, or kept in the
   inventory, adds no offer;
-- a vehicle with no wheels and nothing to scrap gets one wheel and its scrap
-  goes to 0; with a track in the inventory it does not;
+- only if the owner accepts the exception: a vehicle with no wheels and nothing
+  to scrap gets one wheel and its scrap goes to 0; with a track in the
+  inventory it does not;
 - the debug hangar's editor, where nothing costs anything, is unchanged;
 - a capture shows the see-through wheel readable at the workshop's first view,
   and the headless suite passes.
