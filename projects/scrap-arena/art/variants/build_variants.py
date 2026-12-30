@@ -2,7 +2,7 @@
 docs/scrap-arena/machine-variants.md defines them.
 
   blender -b --factory-startup -P art/variants/build_variants.py -- <out folder>
-      [--only=R03-A1,...] [--check]
+      [--only=R03-A1,...] [--check] [--larger]
 
 Each variant is the saved base .blend with module rigs from
 art/studies/module-catalog/ appended and seated on the base's ports. A module
@@ -12,8 +12,11 @@ rigs' own animated poses. For each variant the script renders the front, side
 and three-quarter views at L2 and the three-quarter at the joints' limit (the
 first variant of a machine also at L1 and L3), and writes the parts that
 interpenetrate to <out>/checks.json: at neutral, at the limit and, for a
-payload on a top mount's rotary table, at every 30 degrees of yaw. --check
-skips the renders. Coordinates below are Godot's: y up, -z forward.
+rotary table turning about the vertical (top, ring, or under the chest), at
+every 30 degrees of yaw. --check
+skips the renders. --larger draws the modules scaled by LARGER, per machine, as
+a comparison for the owner: it breaks the 0.5 m port's size, so it is not a
+buildable variant. Coordinates below are Godot's: y up, -z forward.
 """
 
 import json
@@ -36,6 +39,8 @@ CATALOG = ART / "studies" / "module-catalog"
 FWD, UP, DOWN = (0.0, 0.0, -1.0), (0.0, 1.0, 0.0), (0.0, -1.0, 0.0)
 GAP = 0.04
 SEAT_REACH = 0.3
+LARGER = {"R03": 1.5, "T05": 2.0, "M04": 1.5}
+SCALE = {}  # LARGER with --larger, else empty: every module at its own size
 
 C01 = "vehicle-assembly-blockouts/models/C01.blend"
 C50 = "gimbal-blockout/models/C50.blend"
@@ -170,8 +175,8 @@ def load(code, posed):
     return placed, point, (axis, front), out
 
 
-def add_coupling(scene, point, axis, objects):
-    bm = bm_tube(bmesh.new(), (0, 0, 0), (0, GAP, 0), 0.085, segments=8)
+def add_coupling(scene, point, axis, objects, k):
+    bm = bm_tube(bmesh.new(), (0, 0, 0), (0, GAP * k, 0), 0.085 * k, segments=8)
     mesh = bpy.data.meshes.new("A00")
     bm.to_mesh(mesh)
     bm.free()
@@ -187,6 +192,8 @@ def assemble(scene, layout, variant, posed=False, yaw=0.0):
     {chain port: [objects]} and {port: port point}."""
     machine = variant.split("-")[0]
     built, seats = {}, {}
+    k = SCALE.get(machine, 1.0)
+    grow = Matrix.Scale(k, 4)
     for port_id, chain in VARIANTS[variant].items():
         port, placement = next((p, q) for t, e in layout["types"].items() for p in e["ports"] if p["id"] == port_id
                                for q in layout["design"] if q["type"] == t)
@@ -195,7 +202,7 @@ def assemble(scene, layout, variant, posed=False, yaw=0.0):
         axis, front = normal.normalized(), Vector(b(*(UP if abs(port["n"][2]) > 0.5 else FWD)))
         seats[port_id] = point.copy()
         objects = built[port_id] = []
-        swing = None  # the yaw added after the first rotary table of a top mount
+        swing = None  # the yaw added past a rotary table that turns about the vertical
         for index, name in enumerate(chain):
             code = name.rstrip("*^")
             keep, hung = name.endswith("*"), name.endswith("^")
@@ -216,21 +223,26 @@ def assemble(scene, layout, variant, posed=False, yaw=0.0):
                 t_axis, t_front = Vector(b(*FWD)), Vector(b(*UP))
             target_frame = Matrix((t_axis, t_front, t_axis.cross(t_front))).transposed()
             turn = (target_frame @ basis(s_axis, s_front).transposed()).to_4x4()
-            seat = point + axis * GAP
+            seat = point + axis * GAP * k
             if keep:
                 # Seated by its flank: moved out so that its own box clears the host.
-                corners = [turn @ Matrix.Translation(-anchor) @ m @ Vector(c) for o, m in placed for c in o.bound_box]
+                corners = [turn @ grow @ Matrix.Translation(-anchor) @ m @ Vector(c) for o, m in placed
+                           for c in o.bound_box]
                 reach = -min(c.dot(axis) for c in corners)
-                seat = point + axis * (GAP + max(reach, 0.0))
-            move = Matrix.Translation(seat) @ turn @ Matrix.Translation(-anchor)
-            add_coupling(scene, point, axis, objects)
+                seat = point + axis * (GAP * k + max(reach, 0.0))
+            move = Matrix.Translation(seat) @ turn @ grow @ Matrix.Translation(-anchor)
+            add_coupling(scene, point, axis, objects, k)
             for source, matrix in placed:
-                twin = bpy.data.objects.new(f"{code}.{source.name}", source.data)
+                data = source.data.copy()
+                data.transform(grow)
+                twin = bpy.data.objects.new(f"{code}.{source.name}", data)
                 for modifier in source.modifiers:
                     copy = twin.modifiers.new(modifier.name, modifier.type)
                     for prop in modifier.bl_rna.properties:
                         if not prop.is_readonly:
                             setattr(copy, prop.identifier, getattr(modifier, prop.identifier))
+                    if copy.type == "BEVEL":
+                        copy.width *= k
                 slot = source.data.materials[0].name if source.data.materials and source.data.materials[0] else ""
                 twin["slot"] = SLOTS.get(plain(slot.replace("Review ", "")), "panel")
                 if swing is not None:
@@ -238,14 +250,14 @@ def assemble(scene, layout, variant, posed=False, yaw=0.0):
                 else:
                     move_now = move
                 scene.collection.objects.link(twin)
-                twin.matrix_world = move_now @ matrix
+                twin.matrix_world = move_now @ matrix @ grow.inverted()
                 objects.append(twin)
             if outputs:
                 out_point, out_axis, out_up = outputs["out"]
                 point = move @ out_point
                 axis = (turn.to_3x3() @ out_axis).normalized()
                 front = (turn.to_3x3() @ out_up).normalized()
-                if code == "J08" and yaw and abs(normal.z) > 0.5 and index == 0:
+                if code == "J08" and yaw and abs(axis.z) > 0.9:
                     swing = (Matrix.Translation(point) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
                              @ Matrix.Translation(-point))
     bpy.context.view_layer.update()
@@ -266,7 +278,7 @@ def tree(objects):
     return found
 
 
-def interpenetrations(base, built, seats):
+def interpenetrations(base, built, seats, reach):
     """{port: sorted "module x part" for each part of the base, or of another
     chain, that a chain's surface crosses}, leaving out crossings within
     SEAT_REACH of the chain's own port, where it is mounted."""
@@ -282,8 +294,8 @@ def interpenetrations(base, built, seats):
             for other, verts, faces, theirs in rest:
                 if other.startswith("A00") or plain(other) in crossed:
                     continue
-                if any((verts[k] - seats[port]).length > SEAT_REACH
-                       for _a, face in mine.overlap(theirs) for k in faces[face]):
+                if any((verts[n] - seats[port]).length > reach
+                       for _a, face in mine.overlap(theirs) for n in faces[face]):
                     crossed[plain(other)] = plain(name)
         result[port] = sorted(f"{module} x {other}" for other, module in crossed.items())
     return result
@@ -324,7 +336,7 @@ def blend_of(variant):
 def check(variant):
     record = {}
     poses = [("neutral", False, 0.0), ("limit", True, 0.0)]
-    if any(chain[0] == "J08" and port in ("top", "ring") for port, chain in VARIANTS[variant].items()):
+    if any("J08" in chain and port in ("top", "ring", "chest") for port, chain in VARIANTS[variant].items()):
         poses += [(f"yaw {a}", False, float(a)) for a in range(30, 360, 30)]
     for label, posed, yaw in poses:
         bpy.ops.wm.open_mainfile(filepath=str(blend_of(variant)))
@@ -332,7 +344,7 @@ def check(variant):
         scene = bpy.context.scene
         base = BASE_OBJECTS(scene, build)
         built, seats = assemble(scene, build["layout"], variant, posed, yaw)
-        record[label] = interpenetrations(base, built, seats)
+        record[label] = interpenetrations(base, built, seats, SEAT_REACH * SCALE.get(variant.split("-")[0], 1.0))
     return record
 
 
@@ -360,6 +372,8 @@ def main():
     args = sys.argv[sys.argv.index("--") + 1:]
     out = Path(args[0]).resolve()
     out.mkdir(parents=True, exist_ok=True)
+    if "--larger" in args:
+        SCALE.update(LARGER)
     only = next((a.split("=")[1].split(",") for a in args if a.startswith("--only=")), list(VARIANTS))
     path = out / "checks.json"
     checks = json.loads(path.read_text()) if path.exists() else {}
