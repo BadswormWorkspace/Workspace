@@ -27,6 +27,35 @@ owner answered: "si alla tua proposta". The proposal is board post
 The code order does not change. The partner does not create or assign issues;
 the producer turns each goal into issues.
 
+## 2026-12-30: single player first; bonuses and chain multipliers
+
+Decided by the owner in the partner's chat, 2026-12-30. The partner asked:
+"1. La prima versione è in giocatore singolo con ondate di nemici in città, e
+il multigiocatore viene dopo? Oppure lo vuoi già nella prima versione?" The
+owner answered: "1. dopo".
+
+The partner asked: "2. I bonus sono raccolte sparse per la città, o sono
+ricompense delle catene?" The owner answered: "2. esistono entrambi, le catene
+forniscono dei moltiplicatori. Ci sara' un punteggio, che aumentera' durante la
+partita".
+
+- **Single player first.** Multiplayer, with other participants, comes after.
+  The spec already says so ("Single player first. Multiplayer is a later
+  goal.").
+- **Waves of enemies in the city** are the partner's wording, in the question
+  above; the owner's answer settles only when multiplayer comes. The owner's own
+  message the same day spoke of enemies "che ci attaccano in questa città".
+- **Two kinds of bonus.** Pickups scattered through the city, and rewards from
+  chains. A chain gives a multiplier.
+- **A score rises during the match.** Its rules are not designed yet.
+
+Not changed: the proving city design still says "No waves, run, workshop or win
+and loss" (`docs/scrap-arena/proving-city-design.md`). The spec
+(`projects/scrap-arena/README.md`) already has waves in its run and lists
+multiplayer as out of scope for now. The owner has not asked to change either.
+The design of the score, the waves and the pickups is still to be written; the
+producer proposes who does it.
+
 ## 2026-12-29: three machines with modules, to choose the road
 
 The owner wants to focus on three machines, a fast car, a tank and a mech,
