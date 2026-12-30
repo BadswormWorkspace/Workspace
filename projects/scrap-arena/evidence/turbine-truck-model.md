@@ -17,7 +17,8 @@ in the repository.
 The game turns a wheel about the middle of its cubes
 (`RobotModule.footprint_center`), which falls on multiples of 0.25 m. The hub
 stands there, at 0.75 m, and the tyre's radius is 0.75 m. The look approved
-above had a radius of 0.85 m: the smaller wheel waits for the owner.
+above had a radius of 0.85 m; the owner accepted the smaller wheel ("si", in
+mira's chat, 2026-12-30).
 
 The wheel checks pass with parts of the chassis (axles, lockers, bumper, tail
 chains) inside the wheels' keep-clear cylinders, listed and not failed; none of
