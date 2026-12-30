@@ -24,6 +24,13 @@ The wheel checks pass with parts of the chassis (axles, lockers, bumper, tail
 chains) inside the wheels' keep-clear cylinders, listed and not failed; none of
 them crosses a moving tyre.
 
+## The middle
+
+The owner saw through the truck between cab and boiler body and under both.
+Lockers and a drum behind the cab, boxes under the boiler body and the engine's
+lower block now close it, outside the core's cells; the owner approved the
+result ("si la versione dopo va bene", in mira's chat, 2026-12-30).
+
 ## Checks run
 
 | Command | Result |
