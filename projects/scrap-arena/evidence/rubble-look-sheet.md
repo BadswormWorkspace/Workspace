@@ -38,11 +38,15 @@ no marker: its colour shows the kind, distinct from the two.
 | wood | 0.50, 0.31, 0.15 | proposed here: the game has no wood material |
 | rubber | 0.21, 0.21, 0.23 | proposed here: the game has no rubber material |
 
-## Questions for the owner
+## The owner's answer
 
-1. Are the wood and rubber colours right?
-2. A brick piece yields concrete, and the brick material is red. Should its
-   rubble be grey concrete, so that the colour shows the kind, or stay red?
+In mira-artist's chat on 2026-12-30, asked whether the wood and rubber colours
+are right: "si vanno bene" (yes, they are fine).
+
+## Open question
+
+A brick piece yields concrete, and the brick material is red. Should its rubble
+be grey concrete, so that the colour shows the kind, or stay red?
 
 ## Limits
 
