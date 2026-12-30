@@ -88,7 +88,8 @@ try {
   const lightbox = page.getByRole('dialog', { name: 'Image preview' }); await expect(lightbox).toBeVisible();
   const download = page.waitForEvent('download'); await lightbox.getByRole('button', { name: 'Download', exact: true }).click(); await download;
   await lightbox.getByRole('button', { name: 'Close', exact: true }).click();
-  const popup = context.waitForEvent('page'); await page.getByRole('link', { name: 'Research source' }).click();
+  // Edge opens its own downloads page in the context after the download above; only this page's popup is the link's.
+  const popup = page.waitForEvent('popup'); await page.getByRole('link', { name: 'Research source' }).click();
   const opened = await popup; await opened.waitForLoadState(); assert.equal(opened.url(), 'https://source.example/research'); await opened.close();
   for (const theme of ['dark', 'light']) {
     await page.evaluate(theme => { document.documentElement.dataset.workspaceTheme = theme; }, theme);
