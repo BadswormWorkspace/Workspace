@@ -57,10 +57,10 @@ partner's reading for the blocks that no longer work; not built, #255). So the
 unlock does not reward taking a tank apart, and from the next run all the enemies
 carry is available (worked out).
 
-**3. Upgrades and income are already in the matrix.** At today's costs the
-scrap from the tanks before the last wave exceeds the cost of a fully upgraded
-design; #257 puts it below. That figure counts every module salvaged whole and
-scrapped; #255 changes what a core kill gives.
+**3. Upgrades and income are already in the matrix.** Since #257 the scrap from
+the tanks before the last wave, with every module salvaged whole and scrapped,
+is below the cost of a fully upgraded design. With their tracks cut it comes
+close to it (finding 1). #255 changes what a core kill gives.
 
 ## What is measured
 
