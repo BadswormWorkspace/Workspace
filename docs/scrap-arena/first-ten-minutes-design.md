@@ -252,8 +252,7 @@ the answers of that day that disagreed, the one given in lena's chat included.
 The owner also confirmed there ("si confermo") that a block that still works
 unlocks too.
 
-**`direction.md` is not updated yet** on `concept/scrap-arena`: pull request
-#259 records both answers. Until it is merged, this document follows them.
+`direction.md` records both answers, with the earlier ones they replace.
 
 **Open, for nora-game-designer:** the game has no state for the middle case. A
 damaged module still works, at half (`damaged_function`), and one that stops
