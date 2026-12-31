@@ -120,17 +120,17 @@ const SCREENS = [
    note: "The diamond that exists stays. The line goes once the parts are taken.",
    draw: (on) => hud({wave: "Wave 1 cleared"}) + line("Drive to the ◆ to take its parts", on)},
   {name: "5 · Parts collected", today: "05-collected-today", clean: "05-collected-clean",
-   note: "Proposed panel for the owner’s rule (not built): a working part is recovered, a broken one only unlocks, a destroyed one leaves materials. Which part is in which state is an example. Still to reconcile with the approved P1: after a core kill, scrap only (#255).",
-   draw: () => hud({wave: "Wave 1 cleared"}) + `
-    <div class="ui" style="left:50%;transform:translateX(-50%);top:90px;width:560px">
-      <h2>RECOVERED</h2>
-      <table>${[["Glacis plate", 1], ["Heavy cannon", 1], ["Track", 1], ["Turret", 1], ["Turret ring", 1]].map(([n, c]) => `<tr><td>${n}</td><td class="tag">UNLOCKED</td><td>×${c}</td></tr>`).join("")}</table>
-      <h2 style="margin-top:12px">BROKEN · unlocked only</h2>
-      <table>${[["Hull", 1], ["Track", 1]].map(([n, c]) => `<tr><td>${n}</td><td class="tag">UNLOCKED</td><td>×${c}</td></tr>`).join("")}</table>
-      <h2 style="margin-top:12px">DESTROYED · materials</h2>
-      <table><tr><td>Engine deck</td><td class="dim">scrap, half or less</td><td>×1</td></tr></table>
+   note: "Proposed panel for the owner’s rules (not built): a working part shot off before the core is recovered; one still on the wreck at a core kill is scrap but unlocks; a broken one only unlocks; a destroyed one leaves scrap. Which part is in which case is an example.",
+   draw: () => {
+     const rows = (list, tag) => `<table>${list.map(n => `<tr><td>${n}</td><td class="tag">${tag}</td></tr>`).join("")}</table>`;
+     return hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui" style="left:50%;transform:translateX(-50%);top:60px;width:560px">
+      <h2>RECOVERED · shot off</h2>${rows(["Glacis plate", "Heavy cannon", "Turret"], "UNLOCKED")}
+      <h2 style="margin-top:10px">ON THE WRECK · scrap</h2>${rows(["Turret ring", "Track"], "UNLOCKED")}
+      <h2 style="margin-top:10px">BROKEN · unlocked only</h2>${rows(["Hull", "Track"], "UNLOCKED")}
+      <h2 style="margin-top:10px">DESTROYED · scrap</h2>${rows(["Engine deck"], "")}
     </div>
-    <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`},
+    <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`; }},
   {name: "6 · Workshop: the slots", today: "06-workshop-today", clean: "06-workshop-clean",
    note: "The base is fixed; its modules are slots. Slots with a new part for them are marked. Today every part is placed on cube faces.",
    draw: (on) => shop("wave 2, two siege tanks") + slots("") +
@@ -150,7 +150,7 @@ const SCREENS = [
    note: "Proposed: locomotion slots take only their own kind, so the steering never changes. Today one track turns the car into a tank.",
    draw: () => shop("wave 2, two siege tanks") + slots("wheelR", ["turret", "front"]) +
     parts("WHEEL slot", [["Wheel", "mounted", true]]) +
-    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">The recovered track has no slot here: turned into scrap.</span>`)},
+    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">A recovered track would have no slot here: it becomes scrap.</span>`)},
   {name: "10 · Wave 2, the new gun", today: "11-wave2-today", clean: "13-wave2-unchanged-clean",
    note: "Proposed: a few words on the new gun, once. (The picture still shows the old gun.)",
    draw: (on) => hud({wave: "Wave 2 · 2 enemies"}) + line("Heavy cannon: slow, explosive shots. Keep your distance.", on)},
@@ -173,7 +173,7 @@ const SCREENS = [
       <p class="dim" style="margin:12px 0">Waves cleared 1 of 3 · Enemies destroyed 1 · Modules collected 8</p>
       <p>You swapped: Turret gun → Heavy cannon</p>
       <p class="tag" style="font-size:20px;margin-top:10px">Unlocked for your next run: Heavy cannon, Turret, Glacis plate</p>
-      <p style="color:var(--accent);margin:12px 0">Tip: the ring on an enemy is its core. Shoot there.</p>
+      <p style="color:var(--accent);margin:12px 0">Tip: shoot a part off before the core to take it.</p>
       <p><button data-go="next" style="font-size:26px;padding:8px 36px">Play again <kbd>Enter</kbd></button></p>
       <p style="margin-top:12px"><button>Change robot</button></p>
     </div>`},
