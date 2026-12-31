@@ -13,7 +13,7 @@ From the repository root, with Python (numpy, scipy, Pillow) and ffmpeg:
 ```
 npm run assets -- restore
 python projects/scrap-arena/trailer/build_sound.py workspace/2026-12-25_scrap-arena/trailer/sound
-python projects/scrap-arena/trailer/assemble.py --clips <mira's worktree>/jobs/night --sound workspace/2026-12-25_scrap-arena/trailer/sound --out workspace/2026-12-25_scrap-arena/trailer
+python projects/scrap-arena/trailer/assemble.py --clips <worktree that ran the video jobs>/jobs/night --sound workspace/2026-12-25_scrap-arena/trailer/sound --out workspace/2026-12-25_scrap-arena/trailer
 ```
 
 The clips are read from `trailer-s1/assets/` to `trailer-s6/assets/` (#273).
