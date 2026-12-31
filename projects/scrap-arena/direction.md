@@ -4,6 +4,36 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-31: three enemy factions; no bullet hell for now
+
+Decided by the owner in the partner's chat, 2026-12-31. The owner opened the
+subject: "Ci sono tre fazioni, ci sono quelli che stanno fuori della città, che
+sono quelli più stili del Mad Max. Ci sono quelli nelle citta' fortezza, con
+stile tecnologico, e c'e' una fazione che a base nello spazio e sono piu'
+sci/fi."
+
+- **Three factions.** Outside the cities, in the style of Mad Max; in the
+  fortress cities, with a technological style; based in space, more sci-fi.
+- **The factions are enemies and fight for control.** The partner asked: "Le
+  fazioni sono tutte nemiche, o si può scegliere con chi stare?" The owner
+  answered: "Le fazioni sono nemiche e combattono per il controllo e la
+  supremazia."
+- **The player has no faction.** The partner asked: "Chi è il giocatore?" The
+  owner answered: "Non ha fazione, ma cosa fa magari dipende da dove va il
+  videogioco come genere."
+- **No bullet hell for now.** The partner asked: "Togliamo del tutto il bullet
+  hell, o lo lasciamo a una sola fazione, per esempio lo spazio?" The owner
+  answered: "Togliamo per il momento il bullet hell".
+
+**Not decided:** the genre. The owner wrote: "Survival? Action? Non e' il
+momento per decidere, anche se mi piace la struttura roguelike". Also open: each
+faction's look, character and machines, and whether the overworld keeps its
+isometric camera.
+
+Not changed yet: the spec (`projects/scrap-arena/README.md`) still describes
+bullet-hell combat on the overworld, in its pitch, core loop and pillars. The
+code order does not change.
+
 ## 2026-12-31: collapses, opening waves, enemies, lost wheels and brick rubble
 
 The owner gave these answers on 2026-12-30 and 2026-12-31 in other employees'
