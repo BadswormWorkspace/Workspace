@@ -34,13 +34,16 @@
   .bar { display: inline-flex; gap: 3px; vertical-align: middle; }
   .bar i { width: 22px; height: 20px; background: var(--good); }
   .bar i.off { background: #4a3d35; }
-  .hint { bottom: 170px; border-color: var(--accent); font-size: 24px; }
+  .hint { border-color: var(--accent); font-size: 24px; }
   table { border-collapse: collapse; width: 100%; }
   td { padding: 2px 0; }
   td + td { text-align: right; padding-left: 18px; }
   li { list-style: none; padding: 3px 8px; display: flex; justify-content: space-between; gap: 24px; }
   li.sel { background: var(--accent); color: #1a120c; border-radius: 3px; font-weight: 700; }
   .action { cursor: pointer; }
+  .slot { position: absolute; transform: translate(-50%, -50%); background: var(--panel); border: 2px solid var(--dim); border-radius: 18px; padding: 3px 12px; font-size: 17px; white-space: nowrap; }
+  .slot.new { border-color: var(--good); }
+  .slot.sel { background: var(--accent); border-color: var(--accent); color: #1a120c; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -66,16 +69,21 @@ const hud = ({wave = "Wave 1 · 1 enemy", weapons = 1, steering = "Car steering"
     <div class="dim">Weapons ${weapons} · Mobility 100% · ${steering}</div>
   </div>
   <div class="ui" style="right:24px;bottom:24px"><kbd>Esc</kbd> Pause</div>`;
-const line = (text, on) => on ? `<div class="ui center hint">${text}</div>` : "";
+const line = (text, on, bottom = 170) => on ? `<div class="ui center hint" style="bottom:${bottom}px">${text}</div>` : "";
 
-const parts = (selected, list) => `
-  <div class="ui" style="left:24px;top:110px;width:330px">
-    <h2>PARTS <span class="dim">Q / E</span></h2>
-    <ul>${list.map(([n, c]) => `<li class="${n === selected ? "sel" : ""}"><span>${n}</span><span>${c}</span></li>`).join("")}</ul>
-  </div>`;
 const PARTS = [["Engine deck", 1], ["Glacis plate", 1], ["Heavy cannon", 1], ["Hull", 1], ["Track", 2], ["Turret", 1], ["Turret ring", 1]];
+// Where the vehicle's slots are on the capture 06-workshop-clean.
+const SLOTS = {gun: ["Gun", 880, 285], turret: ["Turret", 785, 375], front: ["Front", 1020, 425],
+  wheelF: ["Wheel", 968, 505], wheelR: ["Wheel", 808, 662], rear: ["Rear armour (point to define)", 560, 600]};
+const slots = (selected, fresh = ["gun", "turret", "front"]) => Object.entries(SLOTS).map(([id, [name, x, y]]) =>
+  `<div class="slot action ${fresh.includes(id) ? "new" : ""} ${id === selected ? "sel" : ""}" data-go="next" style="left:${x}px;top:${y}px">◇ ${name}${fresh.includes(id) ? " · NEW" : ""}</div>`).join("");
+const parts = (title, list) => `
+  <div class="ui" style="left:24px;top:110px;width:360px">
+    <h2>${title} <span class="dim">Q / E</span></h2>
+    <ul>${list.map(([n, c, sel]) => `<li class="action ${sel ? "sel" : ""}" data-go="next"><span>${n}</span><span>${c}</span></li>`).join("")}</ul>
+  </div>`;
 const stats = (title, rows, verdict) => `
-  <div class="ui" style="right:24px;top:110px;width:420px">
+  <div class="ui" style="right:24px;top:110px;width:440px">
     <h2>${title}</h2>
     <table>${rows.map(([n, v, c = ""]) => `<tr><td>${n}</td><td class="${c}">${v}</td></tr>`).join("")}</table>
     <div style="margin-top:10px">${verdict}</div>
@@ -83,7 +91,9 @@ const stats = (title, rows, verdict) => `
 const shop = (next) => `
   <div class="ui" style="left:24px;top:24px"><span class="big">WORKSHOP</span> &nbsp;next: ${next}</div>
   <div class="ui action" data-go="next" style="right:24px;top:24px"><kbd>Enter</kbd> Start the wave</div>
-  <div class="ui center" style="bottom:24px;font-size:18px">Click mount · Right click remove · <kbd>F</kbd> turn · <kbd>U</kbd> upgrade · <kbd>X</kbd> scrap · <kbd>A</kbd><kbd>D</kbd> <kbd>W</kbd><kbd>S</kbd> view</div>`;
+  <div class="ui center" style="bottom:24px;font-size:18px">Click a slot, click a part · <kbd>U</kbd> upgrade · <kbd>X</kbd> scrap · <kbd>A</kbd><kbd>D</kbd> <kbd>W</kbd><kbd>S</kbd> view</div>`;
+const SWAP = [["Damage a shot", "10 → 45 ▲", "good"], ["A shot every", "0.2 → 1.5 s ▼", "bad"],
+  ["Damage a second", "50 → 30 ▼", "bad"], ["Firing arc", "120° → 16° ▼", "bad"]];
 
 // Each screen: its captures, what the player would do, and the proposed overlay.
 const SCREENS = [
@@ -117,33 +127,30 @@ const SCREENS = [
       <table>${PARTS.map(([n, c]) => `<tr><td>${n}</td><td>×${c}</td></tr>`).join("")}</table>
     </div>
     <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`},
-  {name: "6 · Workshop, first visit", today: "06-workshop-today", clean: "06-workshop-clean",
-   note: "Proposed: parts left, effect right, keys below, each on a solid panel. One line at a time: choose, point, click.",
-   draw: (on) => shop("wave 2, two siege tanks") + parts("Heavy cannon", PARTS) +
-    stats("YOUR ROBOT", [["Firepower", "50 dmg/s"], ["Mass", "320 kg"], ["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">Point at your robot</span>`) +
-    line("<kbd>Q</kbd> / <kbd>E</kbd>: choose a part, then point at your robot", on)},
-  {name: "7 · The part fits", today: "07-fits-today", clean: "07-fits-clean",
-   note: "Proposed: the verdict is a word and a mark as well as a colour.",
-   draw: (on) => shop("wave 2, two siege tanks") + parts("Heavy cannon", PARTS) +
-    stats("WITH THIS PART", [["Firepower", "50 → 80 ▲", "good"], ["Mass", "320 → 335 kg"], ["Top speed", "14 → 14 m/s"], ["Steering", "car"]], `<span class="big good">✔ Fits</span><br><span class="dim">Firing arc: drawn on the robot, as in the debug hangar (not in this mock-up)</span>`) +
-    line("Left click to mount it", on)},
-  {name: "8 · The part does not fit", today: "08-refused-today", clean: "08-refused-clean",
-   note: "The reason the game already gives, where the eye is.",
-   draw: () => shop("wave 2, two siege tanks") + parts("Heavy cannon", PARTS) +
-    stats("YOUR ROBOT", [["Firepower", "50 dmg/s"], ["Mass", "320 kg"], ["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="big bad">✕ Overlaps a part</span>`)},
-  {name: "9 · Mounted", today: "09-mounted-today", clean: "09b-mounted-no-ghost-clean",
-   note: "Today the ghost stays, turns red and says it does not fit, right after a success. Proposed: it hides until the mouse moves, and the panel confirms.",
-   draw: () => shop("wave 2, two siege tanks") + parts("Hull", PARTS.filter(([n]) => n !== "Heavy cannon")) +
-    stats("YOUR ROBOT", [["Firepower", "80 dmg/s", "good"], ["Mass", "335 kg"], ["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="big good">✔ Mounted: Heavy cannon</span>`)},
-  {name: "10 · A part that changes the steering", today: "10-track-today", clean: "10-track-clean",
-   note: "One track makes the car steer like a tank and halves its top speed. Today only the speed is shown, among the other numbers.",
-   draw: () => shop("wave 2, two siege tanks") + parts("Track", PARTS.filter(([n]) => n !== "Heavy cannon")) +
-    stats("WITH THIS PART", [["Firepower", "80 dmg/s"], ["Mass", "335 → 377 kg"], ["Top speed", "14 → 7 m/s ▼", "bad"], ["Steering", "car → tank", "bad"]], `<span class="big good">✔ Fits</span><br><span class="big bad">⚠ Steering changes: A and D turn on the spot</span>`)},
-  {name: "11 · Wave 2, the robot changed", today: "11-wave2-today", clean: "11-wave2-clean",
-   note: "Proposed: the HUD states the steering the robot has now. Today the hint still reads “A D steer”.",
-   draw: (on) => hud({wave: "Wave 2 · 2 enemies", weapons: 2, steering: "Tank steering"}) +
-    line("<kbd>W</kbd> <kbd>S</kbd> drive, <kbd>A</kbd> <kbd>D</kbd> turn: your robot now steers like a tank", on)},
-  {name: "12 · Pause (new)", today: "02-fight-today", clean: "02-fight-clean",
+  {name: "6 · Workshop: the slots", today: "06-workshop-today", clean: "06-workshop-clean",
+   note: "The base is fixed; its modules are slots. Slots with a new part for them are marked. Today every part is placed on cube faces.",
+   draw: (on) => shop("wave 2, two siege tanks") + slots("") +
+    line("A new part fits the marked slot. Click it.", on, 84)},
+  {name: "7 · One slot, its parts", today: "07-fits-today", clean: "06-workshop-clean",
+   note: "Only parts that fit the slot are listed, with what the swap gains and loses. Numbers are the game's data.",
+   draw: (on) => shop("wave 2, two siege tanks") + slots("gun") +
+    parts("GUN slot", [["Turret gun", "mounted", true], ["Heavy cannon", "NEW"]]) +
+    stats("TURRET GUN → HEAVY CANNON", SWAP, `<span class="dim">Arc: drawn on the robot, as in the debug hangar (not in this mock-up)</span>`) +
+    line("Click the new part to swap it in", on, 84)},
+  {name: "8 · Swapped", today: "09-mounted-today", clean: "06-workshop-clean",
+   note: "One click swaps; the old gun stays in the list. The picture still shows the old gun: the game has no model of this swap yet.",
+   draw: () => shop("wave 2, two siege tanks") + slots("gun", ["turret", "front"]) +
+    parts("GUN slot", [["Heavy cannon", "mounted", true], ["Turret gun", "in stock"]]) +
+    stats("YOUR GUN", [["Damage a shot", "45"], ["A shot every", "1.5 s"], ["Damage a second", "30"], ["Firing arc", "16°"]], `<span class="big good">✔ Heavy cannon mounted</span>`)},
+  {name: "9 · Wheels take wheels", today: "10-track-today", clean: "06-workshop-clean",
+   note: "Proposed: locomotion slots take only their own kind, so the steering never changes. Today one track turns the car into a tank.",
+   draw: () => shop("wave 2, two siege tanks") + slots("wheelR", ["turret", "front"]) +
+    parts("WHEEL slot", [["Wheel", "mounted", true]]) +
+    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">The wreck's tracks, hull and engine deck have no slot here: turned into scrap.</span>`)},
+  {name: "10 · Wave 2, the new gun", today: "11-wave2-today", clean: "13-wave2-unchanged-clean",
+   note: "Proposed: a few words on the new gun, once. (The picture still shows the old gun.)",
+   draw: (on) => hud({wave: "Wave 2 · 2 enemies"}) + line("Heavy cannon: slow, hard shots. Aim before you fire.", on)},
+  {name: "11 · Pause (new)", today: "02-fight-today", clean: "02-fight-clean",
    note: "Today Esc frees the mouse and the fight goes on. Proposed: it stops the game, and restart and robot change live here and ask once. “Today” shows the fight that keeps running.",
    draw: () => `
     <div class="ui center" style="top:180px;width:640px;padding:28px">
@@ -153,14 +160,14 @@ const SCREENS = [
       <p class="dim" style="margin:14px 0">Shielded: an armoured neighbour takes part of the damage.</p>
       <p>Restart run… · Change robot… · Teaching lines: on</p>
     </div>`},
-  {name: "13 · Defeat", today: "12-defeat-today", clean: "12-defeat-clean",
+  {name: "12 · Defeat", today: "12-defeat-today", clean: "14-defeat-unchanged-clean",
    note: "The end screen that exists, plus what the player changed and one tip from what happened.",
    draw: () => `
     <div class="ui center" style="top:200px;width:720px;padding:30px">
       <h1 class="bad">Defeat</h1>
       <p>Your robot is destroyed in wave 2</p>
       <p class="dim" style="margin:12px 0">Waves cleared 1 of 3 · Enemies destroyed 1 · Modules collected 8</p>
-      <p>You mounted: Heavy cannon, Track</p>
+      <p>You swapped: Turret gun → Heavy cannon</p>
       <p style="color:var(--accent);margin:12px 0">Tip: the ring on an enemy is its core. Shoot there.</p>
       <p><button data-go="first" style="font-size:26px;padding:8px 36px">Play again <kbd>Enter</kbd></button></p>
       <p style="margin-top:12px"><button>Change robot</button></p>

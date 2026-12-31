@@ -93,6 +93,21 @@ func _run() -> void:
 			break
 	await _frames(int(Arena.END_PAUSE_SECONDS * 60.0) + 30)
 	await _shot("12-defeat")
+
+	# Wave 2 and a defeat with the vehicle unchanged, for the proposal's screens.
+	paused = false
+	arena.free()
+	_load()
+	await _frames(20)
+	arena.jump_to_wave(2)
+	await _frames(240)
+	await _shot("13-wave2-unchanged")
+	for module in arena.player.get_modules():
+		if module.type.is_core():
+			arena.player.destroy_module(module)
+			break
+	await _frames(int(Arena.END_PAUSE_SECONDS * 60.0) + 30)
+	await _shot("14-defeat-unchanged")
 	quit()
 
 

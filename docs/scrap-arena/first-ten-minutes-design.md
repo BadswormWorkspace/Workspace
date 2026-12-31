@@ -59,7 +59,8 @@ Ordered by how much each one hurts the goal.
 | F10 | **Text does not scale with the window**, so it shrinks on a larger screen. | `project.godot` has no stretch setting |
 
 F1 is also a question of rules, for the game designer: should one track change
-how a wheeled vehicle steers? This design only asks that the player be told.
+how a wheeled vehicle steers? With the slots below, where wheels take only
+wheels (proposed), it cannot.
 
 ## Approaches to teaching
 
@@ -87,7 +88,7 @@ Launch
                                  │                              │
                                  │            Enter (asks again if salvage is left*)
                                  │                              v
-                                 │                        Workshop: choose > point > click
+                                 │                        Workshop: slot > part
                                  │                              │ Enter
                                  │                              v
                                  │                     Wave 2 > Workshop > Final wave
@@ -160,39 +161,52 @@ Press Enter again to leave them."
 
 ### Workshop
 
-**Provisional.** On 2026-12-31 the owner said that what can be changed on the
-vehicle is still to be decided, and not to judge it by today's way of linking
-modules (lena's chat: "non valuterei l'attuale sistema di collegamento"). The
-screen below, and screens 6 to 10 of the prototype, show today's cube faces
-only to place the panels; choosing where a part goes is to be redrawn.
+**The owner's choice**, 2026-12-31, in lena's chat: the base is fixed, and the
+machine's modules can be changed. In the owner's words: "1. ma si puo'
+modificare la parte modulare del mezzo. per esempio la torretta di un carro.
+l'arto di un mecH ETc".
 
-What is already written: `m2-machines-design.md` (approved 2026-12-27) puts
-add-ons on attachment ports instead of cube faces, not built yet, and
-`debug-hangar-design.md` locks the base in the hangar. The game's workshop
-applies neither, so a track, a base part, can be mounted on the vehicle (F1).
+So a machine has a fixed frame and **slots**, each taking one kind of part. The
+player picks the slot first, then the part. This replaces placing a part on any
+cube face.
+
+| Machine | Fixed | Slots |
+|---|---|---|
+| Vehicle | chassis, cabin, core | turret, gun, front, wheels; armour points to define |
+| Tank | hull, engine deck, core | turret, gun, front; tracks *(see below)* |
+| Mech (M04, not in the game yet) | torso, core | limbs: legs, and arms where it has them |
+
+**Proposals, not yet confirmed:**
+
+- Wheels, tracks and legs are slots too and take only their own kind. The
+  steering then never changes under the player, and F1 goes.
+- A part fits by its kind, whichever machine it came from: the tank's cannon
+  goes on the vehicle's turret.
+- A salvaged part with no slot on the current machine (from the first wreck,
+  its tracks, hull and engine deck on the vehicle) becomes scrap.
 
 ```
  WORKSHOP · next: wave 2, two siege tanks              [Enter] Start wave 2
- +-------------------+                          +------------------------+
- | PARTS          Q/E|                          | WITH THIS PART         |
- | > Heavy cannon  1 |                          | Firepower  50 -> 80  ▲ |
- |   Turret        1 |        (robot and        | Mass      320 -> 335 ▼ |
- |   Track         2 |         ghost)           | Top speed  14 -> 14    |
- |   Hull          1 |                          | ✔ Fits                 |
- |   ...             |                          | Fires: arc on robot    |
- +-------------------+                          +------------------------+
-   Click mount · Right click remove · F turn · U upgrade · X scrap · A/D W/S view
+ +----------------------+                       +------------------------+
+ | GUN slot         Q/E |       ◇ NEW           | TURRET GUN → CANNON    |
+ |   Turret gun  mounted|    ◇      ◇           | Damage a shot 10 -> 45 |
+ | > Heavy cannon   NEW |        (robot)        | A shot every .2 -> 1.5 |
+ |                      |   ◇      ◇     ◇      | Damage a second 50 -> 30|
+ +----------------------+                       | Arc 120° -> 16°        |
+      Click a slot, click a part · U upgrade · X scrap · A/D W/S view
 ```
 
-- A solid panel behind the text.
-- The verdict is a word and a mark, "✔ Fits" or "✕ Overlaps a part", not only
-  green or red.
-- A change of steering is a warning of its own: "⚠ Steering: car -> tank. Top
-  speed 14 -> 7 m/s".
-- After a mount the ghost hides until the mouse moves, and the panel says
-  "Mounted: Heavy cannon" (F6).
+- Slots are marked on the robot; one with a new part for it says NEW, and the
+  first of them is selected.
+- A click on a part swaps it in. The part taken out stays in the list, so the
+  change can be undone.
+- Nothing is placed and refused: only parts that fit a slot are listed. The
+  ghost, F6 and most of F5 go.
+- The panel says what is gained **and lost**. The first swap the wreck offers,
+  the turret gun for the heavy cannon, lowers damage a second and narrows the
+  arc (data, `vehicle_gun.tres` and `heavy_cannon.tres`).
 - A weapon shows its arc on the robot, as in the debug hangar.
-- No parts: "No parts yet. After a wave, drive to the ◆ on a wreck."
+- A lost wheel is an empty slot with its price, as the buy-back does today.
 
 ### Pause (proposal)
 
@@ -218,9 +232,9 @@ Each shows once per launch, one at a time, and goes when its condition is met.
 | First warning line | "Orange line: a shot is coming. Drive out of it." | the shot is fired |
 | First core ring | "The ring is the core. Destroy it." | the core is hit |
 | Wave cleared | "Drive to the ◆ to take its parts" | parts are taken |
-| First workshop | "Q / E: choose a part" | a part is chosen |
-| Then | "Point at your robot" | a ghost is shown |
-| Then | "Left click to mount it" | a part is mounted |
+| First workshop | "A new part fits the marked slot. Click it." | a slot is chosen |
+| Then | "Click the new part to swap it in" | a part is swapped |
+| Next wave after a gun swap | the new gun in a few words, such as "Heavy shots, narrow arc" | the player has fired |
 
 ## Usability criteria
 
@@ -237,7 +251,7 @@ them.
 | U5 | No single key press ends a run, restarts it or throws salvage away. |
 | U6 | The controls on screen match how the robot steers, always. |
 | U7 | Every text is at least 16 px at 900 lines, scales with the window, and reads at 4.5:1 against its backing. |
-| U8 | Fits against refused, and parts against scrap, read without colour. |
+| U8 | A slot with a new part, and parts against scrap, read without colour. |
 | U9 | After a defeat, starts the next run within 10 s, and can say why they lost. |
 
 Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
@@ -251,10 +265,14 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 | Fight HUD, key line, text scale | `arena.gd` (`_build_hud`), `project.godot` |
 | Salvage arrow | a new control beside `threat_indicator.gd` |
 | Lines of approach B | a new control that reads `arena.phase`, the player's input, `EnemyRobot.is_telegraphing()`, `AimedEnemy.enemy` |
-| Workshop panel, verdict, ghost after a mount, arcs | `workshop.gd` |
+| Workshop: slot markers, part list, comparison, arcs | `workshop.gd` |
 | End screen | `end_screen.gd` |
 
 **Asked of ilan-gameplay-programmer:**
+
+- Slots as data: which slots each machine has and which parts each takes, with
+  a check in `DesignRules`. The workshop screen waits for this; the interface
+  adds no rule of its own.
 
 - A signal when salvage is collected, with the module types and the scrap: the
   arena only shows a sentence today.
@@ -266,15 +284,17 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 
 **For the owner to decide:**
 
-1. What can be changed on the vehicle (see "Workshop").
+1. Whether wheels, tracks and legs are slots that take only their own kind.
 2. The two new screens, ready card and pause.
 3. Whether Enter asks again when salvage is left.
 
-**For nora-game-designer:** should one track on a wheeled vehicle change its
-steering (F1)?
+**For nora-game-designer**, to take into the design: the slot list of each
+machine, which parts fit which slot across machines, and what becomes of a part
+with no slot.
 
-**Proposed build order**, one issue each: safety (U5, F3); what the screen says
-(F1, F4, F6); workshop panel; fight HUD; lines of approach B.
+**Proposed build order**, one issue each: safety (U5, F3); salvage arrow and
+collected panel (F4); slots, rules then workshop screen; fight HUD; lines of
+approach B.
 
 ## Not covered
 
