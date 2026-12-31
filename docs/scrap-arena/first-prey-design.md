@@ -62,7 +62,7 @@ cannon's rate of fire is a question the owner left open (P4).
 |---|---|---|
 | 1. Meet | the tank appears, and does not fire for the first 2.5 s (data) | lena's lines on driving and firing, one at a time |
 | 2. Aim | the crosshair meets the tank | the circle on the core, as today, with the word `CORE`. **New:** brackets around the neck, with the word `NECK`, and the line "Break the neck: the cannon comes off whole" |
-| 3. Take | 14 shots on the neck: turret and cannon fall | the brackets close and go. "UNLOCKED: Heavy cannon, Turret". A green diamond on the turret, with `Heavy cannon` beside it |
+| 3. Take | 14 shots on the neck: turret and cannon fall | the brackets close and go. "UNLOCKED: Heavy cannon, Turret. Drive to the ◆ to take them". A green diamond on the turret, with `Heavy cannon` beside it |
 | 4. Danger | the tank has no weapons: it rams, after its warning (`disarmed-enemy-design.md`) | `Weapons 0` on its line, the warning on the ground and on the tank |
 | 5. Finish | the player kills the core | the wreck burns; yellow diamonds, scrap |
 | 6. Collect | they drive to the diamonds, in any order | the collected panel, below |
@@ -74,11 +74,15 @@ to hurry: parts on the ground are lost only when the workshop opens (data).
 
 ```
   WAVE 1 CLEARED
-  PARTS TO USE    Heavy cannon · Turret
-  UNLOCKED        Heavy cannon · Turret
-  SCRAP           63
-  1 block to unlock: choose it in the workshop
+  PARTS TO USE (also unlocked)   Heavy cannon · Turret
+  SCRAP                          63
+  1 more part to unlock: choose it in the workshop
+                                 Enter: workshop
 ```
+
+A row `UNLOCKED` appears only for a part that is unlocked and not recovered,
+such as one that came off incapacitated. On the screen the game always says
+"part", never "block".
 
 ### The first workshop
 
@@ -93,8 +97,9 @@ to hurry: parts on the ground are lost only when the workshop opens (data).
 ### Wave 2: two siege tanks
 
 - **The prize has a use.** With the cannon mounted, the line "Heavy shells
-  explode: open that wall". For rex: a brick wall between the player and one of
-  the tanks, that a shell opens. It helps the player, and is never the only way.
+  explode: they open brick walls". For rex: a brick wall between the player and
+  one of the tanks, that a shell opens. It helps the player, and is never the
+  only way.
 - **No brackets,** if a neck was broken in wave 1. Two necks are there to be
   found: this is where the player does it alone.
 - Two cores killed, two picks.
@@ -119,7 +124,7 @@ Nothing here is a failure, and nothing stops the run.
 
 | The player | What happens |
 |---|---|
-| kills the core first | scrap and one pick, and the panel adds "Break what holds a part to keep it". The brackets are there again in wave 2, on the tank aimed at |
+| kills the core first | scrap and one pick, and the panel adds "Break what holds a part to use it now". The brackets are there again in wave 2, on the tank aimed at |
 | shoots the cannon until it breaks | the cannon leaves scrap or its unlock, by its state; the turret can still be taken by the neck |
 | breaks the neck and is then destroyed | the run is lost, the cannon stays unlocked: the next run can start with it |
 | leaves the turret on the ground | Enter asks twice, as approved for the workshop |
@@ -137,8 +142,13 @@ Nothing here is a failure, and nothing stops the run.
 - **They show** while no part has ever been taken off an enemy.
 - **"Neck", not "ring":** rex found that "ring" can mean the core's circle or
   the turret ring. The game says "neck" for the part and "circle" for the mark.
-- The line on the neck takes the place of lena's line on the core mark while the
-  brackets show. After that hers is used, if the owner approves it.
+- **Where the words sit:** `NECK` above its brackets, `CORE` below its circle,
+  so they part even when the marks are close. Neither covers the crosshair, and
+  both have a dark outline or backing.
+- **One line at a time:** the warning of a shot comes first, and the line on the
+  neck waits for it to end.
+- Lena's line on the core mark is no longer needed: by the time the brackets are
+  gone the player has broken what holds a part, and `CORE` names the circle.
 
 ## How long the unlocks last
 
