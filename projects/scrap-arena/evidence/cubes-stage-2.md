@@ -4901,3 +4901,51 @@ lead grows to 104 m", with no cause found. The slowest collapse frames since:
 logged runs, 27.4, 29.7 and 155.7 ms in the counted ones, the last on a busy
 machine. The capture run's 233.8 ms is the frame after its capture was saved.
 The 736 ms frame stays unexplained.
+
+## Slow machines: the field's budget follows the frame (#206)
+
+Date: 2026-12-31, reference PC, headless, branch `206-stand-ins-slow-frames`.
+
+**The defect.** On the laptop a stand-in came within the 325.5 m radius in
+every rendered run, as near as 261.3 m (issue #206). The field worked 3 ms a
+frame, whatever the frame took. At 38.9 m/s a frame of 1/60 s is 0.65 m and one
+of 26 ms is 1.0 m, so the laptop had that much less time for each metre, and
+each piece costs it about 1.6 times as much.
+
+**The change** (`StandInField.budget_ms`). The budget is 3 ms for a frame of
+1/60 s or less, as before, and longer with the frame, up to four times at 15
+frames a second. Within half of `LEAD` it also grows as the building nears the
+radius, and at the radius it has no end: the building is finished in that
+frame. A very slow machine pays with a long frame, not with a stand-in that can
+be hit.
+
+**The same drive, before and after.** `cubes-stage-2/slow_drive.gd` drives the
+whole city with every frame held up, 1000 frames each. Other sessions were at
+work and their share was not recorded, so the times are only indicative; the
+frames within the radius are the result.
+
+```text
+> godot --headless --path . -s ../evidence/cubes-stage-2/slow_drive.gd
+```
+
+| Frame, mean | Before: frames within, nearest | After: frames within, nearest | Field's work, mean and max, before | After |
+| --- | --- | --- | --- | --- |
+| 19 to 23 ms | 0, 340.2 m | 0, 384.9 m | 3.98, 22.9 ms | 4.74, 30.5 ms |
+| 47 ms | **713**, 91.1 m | 0, 370.5 m | 4.65, 25.9 ms | 5.79, 60.3 ms |
+| 61 to 63 ms | **573**, 108.5 m | 0, 359.8 m | 4.39, 21.2 ms | 5.24, 49.1 ms |
+
+**The price is longer single frames:** the field's longest went from 25.9 to
+60.3 ms at 47 ms a frame. Its mean work is about the same, as it is the same
+buildings.
+
+**What this does not show.** The frames are slowed here, not the processor: a
+run on the laptop is still to be made. No rendered run was made with the
+change. On the reference PC nothing should differ while a frame takes 1/60 s or
+less and the nearest building stays beyond half of `LEAD`; the gate's cold set
+had both but for single frames.
+
+**The tests** (`test_stand_ins.gd`): the budget's values; a drive in frames of
+1/15 s with every piece held up to 3 ms; and one frame that leaves no stand-in
+within the radius. With the fixed 3 ms put back, the last two fail, the drive
+with a stand-in as near as 21.0 m to a radius of 30 m, in 50 frames. The whole
+headless suite passes.
