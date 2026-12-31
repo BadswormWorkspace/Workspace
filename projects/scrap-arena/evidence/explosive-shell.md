@@ -104,3 +104,97 @@ Both by the plan's Global Constraints, for D2:
 
 A blast now has a size: a shell's is drawn 0.4 as big as a barrel's, with the
 sound and the shake in proportion. Up to 8 are drawn at once.
+
+## The gate
+
+### Captures
+
+`tests/capture_explosive_shell.gd`, native at 1600 x 900, the same script on
+`65fe337` (before) and on this branch. In
+`workspace/2026-12-25_scrap-arena/captures/`:
+
+- `explosive-shell-wall-0.15s.png`: a shell of the player's tank on a brick wall
+  of the workshop.
+- `explosive-shell-wall-3s-near.png`: its hole 3 s after, five cubes in a cross.
+- `explosive-shell-barrel-0.15s.png`: a barrel's blast at the same place, for the
+  size. The shell's reads clearly smaller.
+- `explosive-shell-under-fire.png`: the vehicle under fire from two siege tanks,
+  before on the left and now on the right, at the same four moments.
+
+They showed two defects, corrected with a check each:
+
+- **The smoke stayed over the enemies for 3.6 s,** where the dust of a hit is
+  gone in 1.2 s. A shell's blast now lasts 1.2 s at most
+  (`ImpactEffects.SHELL_SECONDS`), and the last pair of the capture is clear on
+  both sides.
+- **The hole was full of its own fragments.** The chains plan sends them away
+  from the centre, which for the cubes beside the point struck is into the wall:
+  1 s after eight shells, 32 of 40 were still there. A shell's now fly along the
+  shot, as those of a hit do, and 4 of 40 are.
+
+### The waves
+
+`ammo_bot.gd` (#198) on `65fe337` and on `5f9234a`, headless. "2" is a run lost
+in the third wave after clearing two; the time is the first wave's end.
+
+| Design, aim, policy, seed | Before | With the shell |
+|---|---|---|
+| vehicle, core, circle | won | won |
+| vehicle, core, dodge | 1 | 1 |
+| vehicle, sweep, circle 1, 2, 3 | 1, 1, 1 (40.8, 40.6, 44.8 s) | 1, 1, 1 (40.1, 40.6, 46.9 s) |
+| vehicle, sweep, dodge 1, 2, 3 | 1, 1, 0 (54.1, 157.6 s, not cleared) | 1, 1, 0 (44.8, 144.6 s, not cleared) |
+| tank, core, circle | won | won |
+| tank, core, dodge | won | **2** |
+| tank, sweep, circle 1, 2, 3 | 1, 2, 2 (71.2, 97.6, 66.3 s) | 2, 2, 2 (64.0, 79.3, 65.6 s) |
+| tank, sweep, dodge 1, 2, 3 | 2, 2, 2 (68.6, 92.8, 54.4 s) | 2, 2, 2 (67.1, 73.0, 54.4 s) |
+
+A bot that aims at the core plays the same run with any seed, so the tank's one
+loss was tried again with the player's start moved to the side, eight places
+from 1 m left to 1 m right:
+
+| Won, of 8 starts | Before | With the shell |
+|---|---|---|
+| tank, circle | 7 | 6 |
+| tank, dodge | 7 | 6 |
+| vehicle, circle | 6 | 5 |
+| vehicle, dodge | 0 | 2 |
+
+One run turns on small things in both versions. These are too few to tell a
+small change of difficulty from chance; they show no large one. For a player who
+sweeps, the tank's first wave ends as soon or up to 20 s sooner.
+
+### Frame time
+
+RTX 4070, i7-12700K, 1600 x 900, no vsync, on `5a296fe`, with the machine quiet
+as `cubes-stage-2/gate_runs.ps1` asks. The two corrections above came after:
+they draw less, and change which way fragments fly.
+
+| Run | Mean | p95 | Longest |
+|---|---|---|---|
+| `--bench=500 --bench-frames=12000 --enemies` | 3.4 ms | 6.2 ms | 52.6 ms |
+| `--bench=500 --bench-frames=12000 --bench-drive` | 2.3 ms | 5.8 ms | 17.2 ms |
+| `--bench-collapse` | 1.7 ms | 3.1 ms | 18.5 ms |
+| `bench_explosive_shell.gd`, twice | 1.5, 1.5 ms | 2.4, 2.4 ms | 20.7, 19.2 ms |
+| the same on `65fe337`, twice | 1.4, 1.4 ms | 2.3, 2.3 ms | 16.2, 15.5 ms |
+
+Every p95 is under 16.7 ms. The fight has one frame of 52.6 ms; that bench was
+not run on the code before, so whether the shell has a part in it is not known.
+`bench_explosive_shell.gd` keeps the player's tank off its layer, so blasts on
+the player are not in its times.
+
+One `blast_at` with the cannon's numbers, at 150 places of the district, headless
+and with the cubes it destroys: 1.7 ms in the middle, 4.0 ms at the 95th
+percentile, 5.5 ms at most. Most of it is reading the cubes in reach; if a slower
+machine needs it, that is where to look.
+
+### Review
+
+A fresh review of the branch found one defect in play: the debug hangar builds
+its targets and walls again, and the reactor did not know the new ones, so a
+shell there did half its damage. It does now, with a check. It also found that
+the ring of dust was drawn too wide for the blast; it is in proportion.
+
+The whole suite passes on `1a1be85`, 54 files of 54, with the code of every
+correction.
+
+**Still open:** the owner's trial (step 4).

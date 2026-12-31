@@ -296,13 +296,13 @@ of #235 (`projects/scrap-arena/evidence/explosive-shell.md`, "The cannon").
 
 ### Task 3: The gate and the owner's trial
 
-- [ ] **Step 1: Captures** in the district with the `gameplay-visual-review`
+- [x] **Step 1: Captures** in the district with the `gameplay-visual-review`
   skill, to `workspace/2026-12-25_scrap-arena/captures/explosive-shell-*.png`:
   a shell on a brick wall 0.15 s after it lands and the hole 3 s after, and the
   player under fire from two tanks. The explosion does not hide an enemy's
   warning line for longer than the dust of a hit does today, and it reads
   smaller than the storage tank's will.
-- [ ] **Step 2: The waves.** Run `ammo_bot.gd`
+- [x] **Step 2: The waves.** Run `ammo_bot.gd`
   (`evidence/ammunition-plan-198/`) for the vehicle and the tank with
   `aim=core`, both policies, and `aim=sweep` with its three seeds, on the
   commit before this plan and on this one. Record waves won and lost side by
@@ -310,7 +310,7 @@ of #235 (`projects/scrap-arena/evidence/explosive-shell.md`, "The cannon").
   gate, but if a design that won its run now loses it, tell the game designer
   before the trial. If the enemies' shells make it too hard, the first number to
   lower is their blast's damage (the partner's suggestion, `direction.md`).
-- [ ] **Step 3: Frame time.** p95 under 16.7 ms at 1600 x 900 in the M2
+- [x] **Step 3: Frame time.** p95 under 16.7 ms at 1600 x 900 in the M2
   benches, and with the player's tank firing without pause at the district's
   buildings while two siege tanks fire back. Record the time of one `blast_at`
   too.
@@ -326,4 +326,6 @@ of #235 (`projects/scrap-arena/evidence/explosive-shell.md`, "The cannon").
 - [ ] **Step 6:** Commit
   `Record the owner's trial of Scrap Arena's explosive shell (explosive shell, task 3)`.
 
-**Result:**
+**Result:** steps 1 to 3 done on 2026-12-31: every p95 is under 16.7 ms, and the
+bot's waves show no large change (`projects/scrap-arena/evidence/explosive-shell.md`,
+"The gate"). The owner's trial is still to come.
