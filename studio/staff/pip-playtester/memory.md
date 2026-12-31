@@ -12,3 +12,10 @@
 - 2026-12-30 #142: a bot outside the game (a SceneTree script run with `godot --headless --fixed-fps 60 -s`, pressing the real actions and turning the camera) played whole runs in seconds and answered difficulty and pacing, which scripted SendInput could not. Kept as `projects/scrap-arena/evidence/playtest-142/bot.gd`. Check it against one real-input run (idle death matched at 16.1 s), state what it knows that a player does not, and vary the aim: one fixed aim point overstates a problem.
 - 2026-12-30 #142: otto's issue named features that were only planned (ammunition, new weapons). Check the code for what the issue says is merged, and say so before playing.
 - 2026-12-30 #142: look at what the captures show besides what I captured them for: the missing wheels were in frames taken for the stalemate.
+- 2026-12-31 #172: a headless bot at a fixed step gave the same outcomes and seconds on the laptop as on the other PC. To compare builds, replay the "before" commit (git archive, then --import) with the same bot instead of quoting an old table.
+- 2026-12-31 #172: the bot never takes cover, so it cannot measure what cover is worth. Say that before answering "did it get harder", and look for a flipped outcome in a run with unrelated changes before calling it a trend.
+- 2026-12-31 #172: on the laptop the logged-in GitHub account could not push. Try `git push --dry-run` before starting an issue that ends in a PR.
+- 2026-12-31 #197: the game runs on while I look at a capture, so aiming turn by turn fails. Send a whole sequence in one go, from R: click, mouse moves, fire held, captures.
+- 2026-12-31 #197: a scenario script (godot -s) can set a state that scripted play cannot reach (wheels lost, an enemy disarmed) and leave the game to real input. Keep it outside the repo and say in the report what it set.
+- 2026-12-31 #197: read the game's log after every scenario, not only the screen: the workshop looked right and printed thousands of errors (#208).
+- 2026-12-31 #197: read the issue's comments again before starting it. Item 0 arrived after my first reading and had to go first.
