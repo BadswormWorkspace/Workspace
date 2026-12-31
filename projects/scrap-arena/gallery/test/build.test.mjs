@@ -15,6 +15,11 @@ test('lists media only, newest first, and never the gallery itself', () => {
   assert.deepEqual(list.assets.map(asset => asset.type), ['video', 'image']);
 });
 
+test('never lists a sound from the commercial libraries, even a tracked one', () => {
+  const sounds = ['library/bought.wav', 'impact/made.wav'].map(name => file(PROJECT + 'game/data/audio/' + name));
+  assert.deepEqual(paths(listAssets(sounds, all)), [PROJECT + 'game/data/audio/impact/made.wav']);
+});
+
 test('lists the same content once, where the card has it', () => {
   const list = listAssets([file(PROJECT + 'evidence/a.png', 'same'), file(CARD + 'captures/b.png', 'same')], all);
   assert.deepEqual(paths(list), [CARD + 'captures/b.png']);

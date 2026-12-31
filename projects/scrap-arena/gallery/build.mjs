@@ -23,6 +23,9 @@ export const CARD = 'workspace/2026-12-25_scrap-arena/';
 const GALLERY = CARD + 'gallery/';
 const COPIES = GALLERY + 'files/';
 const LOCAL = GALLERY + 'local/';
+// Sounds cut from the owner's commercial libraries: the repository is public, so never listed
+// nor copied, whatever Git tracks and gallery.json says.
+const PRIVATE = PROJECT + 'game/data/audio/library/';
 const TYPES = {
   image: ['.png', '.jpg', '.jpeg', '.webp', '.gif'],
   video: ['.mp4', '.webm'],
@@ -61,7 +64,7 @@ export function listAssets(files, rules) {
   const seen = new Map(), same = new Map(), unmatched = [];
   for (const entry of [...files].sort((a, b) => Number(b.file.startsWith(CARD)) - Number(a.file.startsWith(CARD)) || (a.file < b.file ? -1 : 1))) {
     const type = typeOf(entry.file);
-    if (!type || entry.file.startsWith(GALLERY)) continue;
+    if (!type || entry.file.startsWith(GALLERY) || entry.file.startsWith(PRIVATE)) continue;
     const short = shortPath(entry.file);
     const rule = rules.find(candidate => new RegExp(candidate.match).test(short));
     if (rule?.skip) continue;
