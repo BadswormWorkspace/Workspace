@@ -1,7 +1,9 @@
 # Scrap Arena: first prey, learning to salvage in play
 
-Design for issue #303, 2026-12-31, by nora-game-designer. It changes no code:
-the build is #304, and starts only when the owner has approved this document.
+Design for issue #303, 2026-12-31, by nora-game-designer. **Approved by the
+owner** the same day, in nora-game-designer's chat: asked whether to approve
+this design and that of weapons and drones (#299), the answer was "si a
+entrambi". It changes no code: the build is #304.
 
 Marks: **owner** (decided by the owner, cited), **data** (read from the game),
 **measured** (with its evidence), **worked out** (arithmetic on data), **first
@@ -219,8 +221,7 @@ fails, it is the cannon that has to change, not the lesson.
   `progression-measurement-plan.md`. It has to be answered before the second
   part of #304.
 
-## For the owner
+## To know at the trial
 
-The four choices above are taken. What is left is the approval of the whole, and
-one thing to know: **the prize is a different gun, not a stronger one.** If at
-the trial it disappoints, the answer is its rate of fire (P4), which is yours.
+**The prize is a different gun, not a stronger one.** If it disappoints, the
+answer is its rate of fire (P4), which is the owner's.
