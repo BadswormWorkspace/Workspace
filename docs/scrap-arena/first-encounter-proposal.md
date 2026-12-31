@@ -134,7 +134,7 @@ says "wave 1" it means the first encounter.
 | Closing | bringing something down, as a bonus | the strongest enemy near a structure | see below |
 
 **The closing encounter's choice (assumption).** A collapse can cost loot. In the
-#218 depot yard, a tower brought down on a siege tank destroyed 290 to 1441 of
+#218 depot yard, a tower brought down on a siege tank destroyed 290 to 1630 of
 its 5280 cube health, and its cannon in three placements of five (**measured**,
 the record on PR #264, not merged). A destroyed block unlocks nothing. So the
 player would weigh a quicker end against the parts. Today's leader was not
