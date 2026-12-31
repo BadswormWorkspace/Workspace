@@ -111,8 +111,15 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   listed them among six points, with the choice after a core kill worded as "a
   fine ondata scegli **un solo pezzo** da sbloccare tra quelli rimasti sul
   relitto, compresi quelli incapacitati. Quelli staccati prima si sbloccano
-  tutti". The owner answered: "sì a tutti e sei". The rest of the design (issue
-  #303, pull request #316) waits for the owner's approval.
+  tutti". The owner answered: "sì a tutti e sei".
+
+  The whole design (issue #303, pull request #316) is approved. In
+  nora-game-designer's chat the same day, as nora relayed it, the owner answered
+  "si a entrambi" for this design and the one of weapons and drones. In the
+  partner's chat, the partner asked: "Li hai approvati entrambi con «si a
+  entrambi»?", then: "Confermi 1 e 2", this being the first. The owner answered:
+  "s i". Whether the first wave can be repeated to unlock one block at a time is
+  open: nora is asking the owner.
 - **The level of damage decides a block's state, and an incapacitated block stops
   working.** In the partner's chat, 2026-12-31, the partner asked what "non
   temporaneamente" meant: "Se un pezzo è fermo solo per un momento (per esempio
