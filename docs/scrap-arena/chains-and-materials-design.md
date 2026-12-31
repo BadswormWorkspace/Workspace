@@ -500,7 +500,9 @@ one.
 - Enemies that repair, enemies that avoid fuses and fires.
 - Putting fires out, for example with the water tower's water. An idea for
   later.
-- Audio, even though explosions need it; the interface's final look.
+- The interface's final look. (Audio was left out here too, until the owner
+  brought it into the game on 2026-12-30: `projects/scrap-arena/direction.md`,
+  "Audio and effects, 2026-12-30".)
 - Balance beyond first values. The builder sets them, and the owner tunes them
   by playing.
 

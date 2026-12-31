@@ -252,10 +252,12 @@ chains plan (Task 2) says "when they exist, the blast deals impacts". With the
 table of section 2, impacts are normal on concrete and steel, weak on brick,
 and resisted by rubber. So:
 
-- **Steel and concrete: unchanged.** Plan 1b's D11 comparison stands: the
+- **Steel and concrete: no change from the kinds.** From its centre, the
   storage tank's blast cuts a one-cube steel column at once within about
-  2.7 m, a 2 x 2 concrete pillar only within about 1.3 m, and never a 2 x 2
-  steel leg.
+  5.5 m, a 2 x 2 concrete pillar only within about 4.1 m, and never a 2 x 2
+  steel leg. The tank's side is 3 m from that centre. (Plan 1b's D11 compares
+  with the tank's earlier numbers, radius 8 and damage 60; the chains plan's
+  D8 says why they changed.)
 - **Brick: blasts reach further.** Destroyed without shielding, from the
   chains plan's reactions (Task 6) and their radius at
   `damage x (1 - distance / radius) >= effective health`:
@@ -264,7 +266,7 @@ and resisted by rubber. So:
   |---|---|---|
   | `fuel_drum` (chains plan, Task 6) | about 3.3 m (the chains plan's own figure) | about 4.2 m |
   | `gas_cylinders` (chains plan, Task 6) | about 4.4 m (the chains plan's own figure) | about 5.2 m |
-  | storage tank (its first values as plan 1b's D11 gives them) | 6.0 m | 7.0 m |
+  | storage tank (chains plan, Task 2: radius 11, damage 80) | about 8.9 m | about 10.0 m |
 
   The figures not marked as the chains plan's are computed here by the same
   rule.
