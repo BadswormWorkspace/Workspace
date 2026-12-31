@@ -212,4 +212,9 @@ the ring of dust was drawn too wide for the blast; it is in proportion.
 The whole suite passes on `1a1be85`, 54 files of 54, with the code of every
 correction.
 
+**Brought up to date for the trial** (2026-12-31): `38a69d5` merges
+`concept/scrap-arena` at `792d723`, so that one trial also shows #282, #284 and
+#285. No conflicts; the whole suite passes on it, 55 files of 55. The frame
+times and captures above are of the code before this merge.
+
 **Still open:** the owner's trial (step 4).
