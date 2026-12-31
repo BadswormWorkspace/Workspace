@@ -43,6 +43,10 @@ const RIDGE_SPAN := 6.0
 ## How near a box's edge must lie to the 0.5 m grid, or to a quarter metre
 ## off it, in metres.
 const GRID_TOLERANCE := 1e-3
+## How many slabs the check of pieces placed earlier builds before its
+## pillar: CubeContacts.PIECES_UNDER of them, as many as a ray down passes
+## through before it gives up on the ground.
+const BLOCKERS := CubeContacts.PIECES_UNDER
 
 var _failures := 0
 var _district: Arena
@@ -58,6 +62,7 @@ func _run() -> void:
 	BonusRules.enabled = false
 	InputActions.ensure()
 	await _check_a_part_on_the_ground_stands()
+	await _check_pieces_placed_earlier_are_not_met_at_the_origin()
 	await _check_contacts_are_read_on_cubes()
 	await _check_the_centre_of_mass_is_the_parts()
 	await _check_a_piece_turned_by_a_free_angle()
@@ -97,6 +102,29 @@ func _check_a_part_on_the_ground_stands() -> void:
 		"the building counts both among its ground pieces (%s)" % [ground.map(func(piece: BuildingPiece) -> String: return String(piece.name))])
 	await _physics_frames(2)
 	_expect(building.get_pieces().size() == 2 and building.get_falling().is_empty(), "both stand")
+	world.free()
+	await _physics_frames(1)
+
+
+# A piece is placed before it enters the tree (Building.add_piece), so a
+# ground query made later in the same frame does not meet it where it was
+# before it was placed, its building's origin. The scale bench's tower stands
+# on the origin of the 1 km city and is built after many buildings: their
+# pieces, met there, hid the ground from it. Here BLOCKERS slabs, each of a
+# building of its own, are placed away from the origin in the frame a pillar
+# is built on it: the pillar has its bottom cubes on the ground.
+func _check_pieces_placed_earlier_are_not_met_at_the_origin() -> void:
+	var world := _world()
+	await _physics_frames(1)
+	for i in BLOCKERS:
+		_building(world).add_piece(FLOOR_SLAB, "Slab%d" % i, Vector3(-40.0 + i * 11.0, FLOOR_SLAB.size.y / 2.0, 30.0), FLOOR_SLAB.size)
+	var building := _building(world)
+	var pillar := building.add_piece(CONCRETE_PILLAR, "AtOrigin", Vector3(0.0, CONCRETE_PILLAR.size.y / 2.0, 0.0), CONCRETE_PILLAR.size)
+	var bottom := _bottom_cells(CONCRETE_PILLAR)
+	var cells := CubeContacts.ground_cells(pillar)
+	_expect(_same_cells(cells, bottom) and building.ground_pieces().has(pillar),
+		"a pillar built on the origin after %d slabs placed away from it in the same frame has its %d bottom cubes on the ground (%s)" % [
+			BLOCKERS, bottom.size(), cells])
 	world.free()
 	await _physics_frames(1)
 

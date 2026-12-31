@@ -373,12 +373,14 @@ class Shared:
 			var centre := PieceType.cell_center(cell, type.size)
 			var box := piece.get_aabb()
 			cube_boxes[cell] = AABB(box.position + centre, box.size)
+			# Read once, and the type measures the cube's material from them.
+			var arrays := type.cube_arrays(cell)
 			for i in piece.get_surface_count():
 				var material := piece.surface_get_material(i)
 				if not by_material.has(material):
 					by_material[material] = Surface.new(material)
 					surfaces.append(by_material[material])
-				(by_material[material] as Surface).add_cube(cell, centre, piece.surface_get_arrays(i))
+				(by_material[material] as Surface).add_cube(cell, centre, arrays[i])
 		for surface in surfaces:
 			assert(surface.length_problem() == "", "%s: %s" % [type.id, surface.length_problem()])
 		draw_into(mesh, {})

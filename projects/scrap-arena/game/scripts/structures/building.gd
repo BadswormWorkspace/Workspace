@@ -64,6 +64,12 @@ const CRUMBLE_CUBES := 2
 static var _batch_depth := 0
 static var _changed := {}
 static var _held := {}
+## While timing_support is on, the time of each support pass (the
+## SupportGraph.settle of _collapse) over every building, in microseconds,
+## appended as it runs: a measurement for the scale bench, which leaves the
+## pass as it is.
+static var timing_support := false
+static var support_pass_us := PackedFloat32Array()
 
 var _graph := SupportGraph.new()
 var _pieces := {}
@@ -161,8 +167,13 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	# breaks: its cubes' materials and health.
 	if piece.cubes:
 		type.built_health()
+	# Placed before it enters the tree, so its body is where it stands from the
+	# start: a body moved once in the tree is moved in the physics only when the
+	# scene's transforms are next flushed, so until then the ground query of a
+	# piece added later in the same frame (CubeContacts.ground_cells) would meet
+	# it at the building's origin.
+	piece.position = global_transform.affine_inverse() * center
 	add_child(piece)
-	piece.global_position = center
 	piece.record_rest_frame()
 	var box := piece.box()
 	var near := box.grow(SupportGraph.EPSILON)
@@ -521,7 +532,11 @@ func knock_over(piece: BuildingPiece, push: Vector3) -> void:
 ## Lets fall every piece that no longer stands, and reports them, after the
 ## pieces that started to fall already, if there are any.
 func _collapse(fallen: Array[FallingPiece]) -> void:
-	for id in _graph.settle():
+	var started := Time.get_ticks_usec() if timing_support else 0
+	var unsupported := _graph.settle()
+	if timing_support:
+		support_pass_us.append(Time.get_ticks_usec() - started)
+	for id in unsupported:
 		var piece: BuildingPiece = _pieces[id]
 		_pieces.erase(id)
 		fallen.append(_fall(piece))

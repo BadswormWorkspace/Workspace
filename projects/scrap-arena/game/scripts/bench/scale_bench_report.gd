@@ -1,0 +1,75 @@
+class_name ScaleBenchReport
+extends RefCounted
+
+## The scale bench's report (ScaleBench): a line for each phase it ran and
+## the memory in use, kept apart from the city it builds and the phases it
+## runs.
+
+
+## A phase's line of the report: the mean, median, 95th percentile and
+## slowest of its frame times, with the slowest frame's index, the 95th
+## percentile of its draw calls, the most falling parts at once in any frame,
+## the mean and slowest of its rebuilds, and what its phase adds: the
+## collapse's cut, the dig's cubes owed beside those of each kind it removed,
+## the bursts' times and the support passes'.
+static func line(phase: StringName, result: Dictionary) -> String:
+	var frames: PackedFloat32Array = result.frame_ms
+	var sorted := frames.duplicate()
+	sorted.sort()
+	var draws: PackedInt32Array = result.draw_calls
+	var sorted_draws := draws.duplicate()
+	sorted_draws.sort()
+	var text := "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f (frame %d) | draw calls p95 %d | falling parts at most %d | piece rebuild us %s | chunk rebuild us %s" % [
+		phase, frames.size(), mean(frames), percentile(sorted, 0.5), percentile(sorted, 0.95), sorted[sorted.size() - 1],
+		int(result.get("slowest_frame", -1)), sorted_draws[int(sorted_draws.size() * 0.95)], int(result.get("falling_peak", 0)),
+		rebuilds(result.piece_rebuild_us), rebuilds(result.chunk_rebuild_us)]
+	if result.has("cut_us"):
+		text += " | cut us %.0f (%d cubes of %d pieces, in one batch)" % [result.cut_us, result.cut_cubes, result.cut_pieces]
+	text += _dig_counts(result)
+	if result.has("burst_us"):
+		text += " | bursts us %s" % rebuilds(result.burst_us)
+	if result.has("support_pass_us"):
+		text += " | support pass us %s" % rebuilds(result.support_pass_us)
+	return text
+
+
+## The dig's part of its report line: the cubes it owed, DIG_PER_SECOND over
+## its frames' time, beside the cubes of pieces and the cells of the ground it
+## removed. Empty for the other phases.
+static func _dig_counts(result: Dictionary) -> String:
+	if not result.has("dig_expected"):
+		return ""
+	var seconds := 0.0
+	for ms in result.frame_ms:
+		seconds += ms / 1000.0
+	return " | dig expected %.1f cubes (%d a second over %.2f s), removed %d cubes of pieces and %d cells of the ground" % [
+		result.dig_expected, ScaleBench.DIG_PER_SECOND, seconds, result.dig_piece_cubes, result.dig_ground_cells]
+
+
+## The static memory and the video memory in use.
+static func memory() -> String:
+	return "static %.1f MB, video %.1f MB (textures %.1f MB, buffers %.1f MB)" % [OS.get_static_memory_usage() / 1048576.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_VIDEO_MEM_USED) / 1048576.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TEXTURE_MEM_USED) / 1048576.0,
+		RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_BUFFER_MEM_USED) / 1048576.0]
+
+
+static func mean(values: PackedFloat32Array) -> float:
+	var total := 0.0
+	for value in values:
+		total += value
+	return total / values.size() if not values.is_empty() else 0.0
+
+
+static func percentile(sorted: PackedFloat32Array, share: float) -> float:
+	return sorted[mini(int(sorted.size() * share), sorted.size() - 1)]
+
+
+## The mean and the slowest of times, with how many there were.
+static func rebuilds(times: PackedFloat32Array) -> String:
+	if times.is_empty():
+		return "none"
+	var slowest := 0.0
+	for time in times:
+		slowest = maxf(slowest, time)
+	return "mean %.0f | max %.0f (%d)" % [mean(times), slowest, times.size()]

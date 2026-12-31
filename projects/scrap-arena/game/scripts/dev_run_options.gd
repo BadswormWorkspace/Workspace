@@ -16,14 +16,17 @@ extends Node
 ##       meets them, since it moves by its mask. The report adds the rams, by
 ##       what was rammed. It needs a design on wheels: the district's first,
 ##       or --design=4 in the M1 arena.
-##   --bench-collapse
+##   --bench-collapse [--log-slow-frames]
 ##       Break every ground piece of the level's largest building after the
 ##       warm-up, so the whole building falls: the house in the M1 arena, the
 ##       workshop in the district, whose pieces go as their cubes and bring
 ##       the rest down. Then print frame-time statistics for the rendered
 ##       frames from the break until the last falling piece is at rest (at most
 ##       COLLAPSE_LIMIT_SECONDS), the most falling at once, when the last one
-##       settled and the most impact effects alive at once, and quit.
+##       settled and the most impact effects alive at once, and quit. With
+##       --log-slow-frames it also prints a line for each of those frames over
+##       SlowFrameLog.SLOW_FRAME_MS, with what the engine counted for it, as
+##       the scale bench does (SlowFrameLog).
 ##   --capture=<absolute path.png> [--scenario=overview|aerial|pillar|dummy|joint|house|collapse] [--capture-frames=<n>]
 ##       Set up a scenario, wait n physics frames (default 90), save a native
 ##       capture of the game viewport and quit. In the collapse scenario the
@@ -291,6 +294,8 @@ var arena: Arena
 var bench_count := 0
 var bench_frames := 600
 var bench_collapse := false
+## Whether the collapse bench logs its slow frames (SlowFrameLog).
+var log_slow_frames := false
 ## Whether BenchDriver drives the player's vehicle in the fight bench.
 var bench_drive := false
 var capture_path := ""
@@ -311,6 +316,9 @@ var _most_falling := 0
 var _most_effects := 0
 var _all_settled_ms := -1.0
 var _driver: BenchDriver
+## The collapse bench's log of its slow frames, from the break on, with
+## --log-slow-frames.
+var _slow_frames: SlowFrameLog
 
 
 ## Whether --debug-hangar has sent the game to the hangar yet in this run.
@@ -359,6 +367,8 @@ static func from_command_line() -> DevRunOptions:
 			"bench-collapse":
 				options.bench_collapse = true
 				found = true
+			"log-slow-frames":
+				options.log_slow_frames = true
 			"bench-drive":
 				options.bench_drive = true
 				found = true
@@ -454,6 +464,8 @@ func _unmet_need() -> String:
 		return "--bench-collapse needs a level with a building" + IN_M1
 	if bench_drive and bench_count <= 0:
 		return "--bench-drive drives the fight bench: give --bench=<projectiles> too"
+	if log_slow_frames and not bench_collapse:
+		return "--log-slow-frames logs the collapse bench's frames: give --bench-collapse too (the scale bench takes it on its own)"
 	if bench_drive and arena.player.get_handling() != ModuleType.Handling.CAR:
 		return "--bench-drive needs a design on wheels: the district's first, or --design=4 in res://scenes/arena.tscn"
 	if arena.house == null and capturing and scenario in M1_SCENARIOS:
@@ -507,6 +519,8 @@ func _process(_delta: float) -> void:
 		_most_effects = maxi(_most_effects, arena.effects.active_count())
 		if bench_collapse:
 			_frame_seconds.append((now - _collapse_started_usec) / 1e6 if _collapse_started_usec > 0 else 0.0)
+			if _slow_frames:
+				_slow_frames.note(_frame_times_ms.size() - 1, _frame_seconds[_frame_seconds.size() - 1], _frame_times_ms[_frame_times_ms.size() - 1])
 	_last_ticks_usec = now
 	var done := _frame_times_ms.size() >= bench_frames
 	if bench_collapse:
@@ -528,6 +542,10 @@ func _report_bench() -> void:
 			_collapsing().name.to_lower(), _collapsing().get_pieces().size(), _most_falling,
 			"all settled %.2f s after the pillars broke" % (_all_settled_ms / 1000.0) if _all_settled_ms >= 0.0 else "still falling at end"])
 		print("slowest frames: %s" % _slowest_frames(5))
+		if _slow_frames:
+			print("slow frames: each recorded frame over %.1f ms, its index among the recorded frames and its end after the break" % SlowFrameLog.SLOW_FRAME_MS)
+			for line in _slow_frames.lines:
+				print(line)
 	else:
 		print("projectile update per physics tick ms (%d ticks): %s" % [_projectile_tick_ms.size(), _stats(_projectile_tick_ms)])
 	if _driver:
@@ -555,6 +573,8 @@ func _track_collapse() -> void:
 		if _frames_seen < WARMUP_FRAMES:
 			return
 		_collapse_started_usec = Time.get_ticks_usec()
+		if log_slow_frames:
+			_slow_frames = SlowFrameLog.new(get_viewport())
 		var building := _collapsing()
 		Building.batch(func() -> void:
 			for piece in building.ground_pieces():
