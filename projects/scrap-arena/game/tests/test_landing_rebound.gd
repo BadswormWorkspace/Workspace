@@ -14,15 +14,15 @@ const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 ## The highest climbs allowed, in metres. The workshop's is the design's, and
 ## half a centimetre for its rounding. The tower's is over the 0.74 to 0.87 m
 ## measured since parts break (evidence/163-break-on-landing.md), which change
-## from run to run with the time each step has for breaking. With no limit it
-## climbed 2.84 m.
+## with the order the engine holds the bodies in. With no limit it climbed
+## 2.84 m.
 const WORKSHOP_CLIMB := 0.07 + 0.005
 const TOWER_CLIMB := 1.0
 const FALL_SECONDS := 12.0
 const PUSH_UP := 6.0
 ## The wall under the slab weighs much less than it.
 const STACK_PUSH_UP := 20.0
-const EXPECTED_CHECKS := 8
+const EXPECTED_CHECKS := 9
 
 var _failures := 0
 var _checks_run := 0
@@ -79,6 +79,8 @@ func _check_the_tower() -> void:
 			bench.tower.break_piece(piece))
 	_expect(climb[0] > 0 and climb[1] <= TOWER_CLIMB,
 		"the ten-storey tower loses its ground storey: %d parts fall, and none climbs more than %.3f m (%.3f)" % [climb[0], TOWER_CLIMB, climb[1]])
+	_expect(climb[2] > 0.0 and climb[2] <= FallingPiece.MAX_REBOUND + 0.001,
+		"and none goes up faster than %.1f m/s (%.3f)" % [FallingPiece.MAX_REBOUND, climb[2]])
 	bench.free()
 	await _frames(2)
 
@@ -182,8 +184,9 @@ func _check_a_robot_from_the_side() -> void:
 	world.free()
 
 
-## Follows the parts of a collapse: how many fell, and the most one climbed
-## from its lowest point, as trace_collapse_bounce.gd measures it.
+## Follows the parts of a collapse: how many fell, the most one climbed from its
+## lowest point, as trace_collapse_bounce.gd measures it, and the fastest one
+## went up.
 func _collapse(building: Building, start: Callable) -> Array:
 	var tracks := {}
 	building.pieces_fell.connect(func(parts: Array[FallingPiece]) -> void:
@@ -191,6 +194,7 @@ func _collapse(building: Building, start: Callable) -> Array:
 			tracks[part] = {"vy": 0.0, "low": INF, "climb": 0.0, "centre": _centre(part)})
 	await physics_frame
 	start.call()
+	var fastest := 0.0
 	for i in int(FALL_SECONDS * Engine.physics_ticks_per_second):
 		await physics_frame
 		for part: Variant in tracks:
@@ -198,6 +202,7 @@ func _collapse(building: Building, start: Callable) -> Array:
 				continue
 			var track: Dictionary = tracks[part]
 			var body := part as FallingPiece
+			fastest = maxf(fastest, body.linear_velocity.y)
 			var y := _height(body)
 			# A part that breaks has its centre of mass elsewhere at once: that is
 			# no climb.
@@ -209,7 +214,7 @@ func _collapse(building: Building, start: Callable) -> Array:
 				track["low"] = minf(track["low"], y)
 				track["climb"] = maxf(track["climb"], y - float(track["low"]))
 			track["vy"] = body.linear_velocity.y
-	return [tracks.size(), tracks.values().reduce(func(most: float, track: Dictionary) -> float: return maxf(most, track["climb"]), 0.0)]
+	return [tracks.size(), tracks.values().reduce(func(most: float, track: Dictionary) -> float: return maxf(most, track["climb"]), 0.0), fastest]
 
 
 ## A piece knocked over at a push, its foot at a height.

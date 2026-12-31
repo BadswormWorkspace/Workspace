@@ -59,10 +59,11 @@ const RUBBLE_SIZE := 0.8
 ## (D5), so the bodies stay few.
 const CRUMBLE_CUBES := 2
 ## The landings' limits (docs/scrap-arena/landing-damage-design.md, "Keeping
-## the frame time"), across every building: breaking takes this long in a
-## physics step, in milliseconds, the part under way finished; and with this
-## many parts falling at once a landing breaks the glass and opens no crack.
-const BREAK_BUDGET_MS := 3.0
+## the frame time"), across every building: a physics step breaks this many
+## parts, a count and not a time, so that a collapse breaks the same way on any
+## machine; and with this many parts falling at once a landing breaks the glass
+## and opens no crack.
+const BREAKS_PER_STEP := 1
 const MAX_BROKEN_FALLING := 300
 
 ## Inside a batch (see batch): how deep its calls are nested, the pieces whose
@@ -505,14 +506,12 @@ func _physics_process(_delta: float) -> void:
 		set_physics_process(false)
 
 
-## Breaks the parts that wait, the heaviest first, until BREAK_BUDGET_MS is
-## spent.
+## Breaks the BREAKS_PER_STEP heaviest of the parts that wait.
 func _break_landed() -> void:
-	var started := Time.get_ticks_usec()
 	_landed = _landed.filter(func(entry: Array) -> bool: return _is_live(entry[0]))
 	_landed.sort_custom(func(a: Array, b: Array) -> bool:
 		return a[0].mass > b[0].mass if a[0].mass != b[0].mass else _in_batch_order(a[0], b[0]))
-	while not _landed.is_empty() and Time.get_ticks_usec() - started < BREAK_BUDGET_MS * 1000.0:
+	for i in mini(BREAKS_PER_STEP, _landed.size()):
 		var entry: Array = _landed.pop_front()
 		_break_part(entry[0], entry[1])
 

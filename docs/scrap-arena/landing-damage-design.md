@@ -130,6 +130,10 @@ stack of parts that lands, and no elasticity is involved (the same file).
 | Tower, highest climb | 2.84 m | 0.52 m |
 | Tower, last part moving | 9.1 s | 3.8 s |
 
+These are from before parts break (D9b). Since #163 the tower climbs 0.74 to
+0.87 m, never faster than the limit, and its last part moves until 13 s
+(measured, `evidence/163-break-on-landing.md`).
+
 - **A push that the game means is left alone.** When a ram, a blast or a robot
   sends a part up, the limit is the upward speed it was given, less what
   gravity has taken since, if that is over 0.3 m/s. A part held on a robot
@@ -142,11 +146,12 @@ stack of parts that lands, and no elasticity is involved (the same file).
 D9 was there for a reason: "every collapse would grind its own rubble into
 fragments, and the frame time with it". These limits take its place.
 
-- **At most 3 ms of breaking in a physics step** (first value,
-  `BREAK_BUDGET_MS := 3.0`, the budget plan 1c gives the stand-ins). Parts that
-  landed wait their turn, the heaviest first. The part being broken when the
-  budget runs out is finished.
-- **A part that settles while it waits opens no crack.** Nothing at rest comes
+- **One part broken in a physics step** (first value, `BREAKS_PER_STEP := 1`).
+  Parts that landed wait their turn, the heaviest first. This was 3 ms a step
+  (`BREAK_BUDGET_MS`) until #163: a budget read from the clock let the machine
+  decide which parts had settled by their turn, so two runs of a collapse did not
+  break the same parts.
+- **A part that settles, or is held on a robot, while it waits opens no crack.** Nothing at rest comes
   apart by itself. Its glass still breaks, in its turn.
 - **At most 300 parts falling at once** (first value, `MAX_BROKEN_FALLING :=
   300`). At the limit a landing breaks the glass and opens no crack.
@@ -191,8 +196,8 @@ accepted without the first measurement below.
    `game/tests/trace_collapse_bounce.gd`: the stack that lands is another one.
 
 **If the p95 is over the target,** the numbers come down in this order:
-`MAX_CRACKS` to 2, then 1; then `BREAK_BUDGET_MS` to 2. The glass always
-breaks, since the owner asked for it.
+`MAX_CRACKS` to 2; then one crack of a part a turn, not all of them at once; then
+`MAX_CRACKS` to 1. The glass always breaks, since the owner asked for it.
 
 **If a robot beside the workshop loses under 80 % of what it loses today**
 (first value), the builder writes to nora-game-designer before going on.

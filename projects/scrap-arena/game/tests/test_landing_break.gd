@@ -17,7 +17,7 @@ const WINDOW_WALL := preload("res://data/structures/window_wall.tres")
 const CONCRETE_WALL := preload("res://data/structures/concrete_wall.tres")
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const SETTLE_SECONDS := 14.0
-const EXPECTED_CHECKS := 14
+const EXPECTED_CHECKS := 15
 
 var _failures := 0
 var _checks_run := 0
@@ -36,6 +36,7 @@ func _run() -> void:
 	await _check_a_soft_landing()
 	await _check_it_breaks_again_once_woken()
 	await _check_a_robot_under_a_slab()
+	await _check_none_freezes_as_it_falls()
 	await _check_two_runs()
 	await _check_the_queue()
 	await _check_the_limits()
@@ -205,6 +206,23 @@ func _check_a_robot_under_a_slab() -> void:
 	world.free()
 
 
+# A part that slides off a heap late is still falling when its time is over.
+func _check_none_freezes_as_it_falls() -> void:
+	var world := _world()
+	var building := _building(world)
+	var bodies := _record_falls(building)
+	building.knock_over(building.add_piece(CONCRETE_WALL, "Wall", Vector3(0.0, 20.0, 0.0), CONCRETE_WALL.size), Vector3.ZERO)
+	var wall := bodies[0]
+	await _frames(20)
+	wall._fall_start = wall._age - FallingPiece.MAX_FALL_SECONDS
+	await _frames(20)
+	var falling := not wall.is_settled and wall.linear_velocity.y < -3.0
+	await _wait_settled(bodies)
+	_expect(falling and wall.is_settled and wall.global_position.y < CONCRETE_WALL.size.y,
+		"a wall whose %.0f s end as it falls is not frozen in the air: it settles %.1f m up" % [FallingPiece.MAX_FALL_SECONDS, wall.global_position.y])
+	world.free()
+
+
 func _check_two_runs() -> void:
 	var runs := []
 	for run in 2:
@@ -224,8 +242,7 @@ func _check_two_runs() -> void:
 	_expect(runs[0].size() > 4 and runs[0] == runs[1], "two runs of four pieces that fall 9 m leave the same %d parts, cube by cube" % runs[0].size())
 
 
-# Parts that land together break the heaviest first, in later steps when the
-# budget of one is spent; one that settled in the meantime loses only its glass.
+# Parts that land together break the heaviest first, BREAKS_PER_STEP a step; one that settled in the meantime loses only its glass.
 func _check_the_queue() -> void:
 	var world := _world()
 	var building := _building(world)
@@ -241,7 +258,8 @@ func _check_the_queue() -> void:
 	await _frames(1)
 	var first_step := order.size()
 	await _frames(20)
-	_expect(order == ["floor_slab", "floor_slab", "floor_slab", "brick_wall", "brick_wall", "brick_wall"],
+	_expect(first_step == Building.BREAKS_PER_STEP
+		and order == ["floor_slab", "floor_slab", "floor_slab", "brick_wall", "brick_wall", "brick_wall"],
 		"six parts that land together break the heaviest first, %d of them in the first step: %s" % [first_step, order])
 	building.pieces_fell.disconnect(building.pieces_fell.get_connections()[-1]["callable"])
 	var wall := _record_falls(building)

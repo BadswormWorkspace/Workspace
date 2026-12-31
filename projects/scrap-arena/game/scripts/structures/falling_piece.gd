@@ -73,8 +73,11 @@ const REST_SPEED := 0.2
 const REST_SECONDS := 0.5
 ## A piece still moving after this long freezes where it is, unless it rests
 ## on something that can move away; a held piece counts this from when it fell
-## again.
+## again. One faster than MAX_FREEZE_SPEED, in metres per second, such as one
+## that slid off a heap late and is falling, first slows down below it, for as
+## long again at most.
 const MAX_FALL_SECONDS := 10.0
+const MAX_FREEZE_SPEED := 0.5
 ## A piece at rest rests on whatever its colliders meet moved this far down,
 ## in metres: what is under it, and what it leans on (see _find_under).
 const REST_PROBE := 0.05
@@ -497,7 +500,10 @@ func _physics_process(delta: float) -> void:
 		_rest_time += delta
 	else:
 		_rest_time = 0.0
-	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age - _fall_start >= MAX_FALL_SECONDS:
+	var fallen_for := _age - _fall_start
+	var out_of_time := fallen_for >= MAX_FALL_SECONDS and linear_velocity.length() < MAX_FREEZE_SPEED \
+		or fallen_for >= 2.0 * MAX_FALL_SECONDS
+	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or out_of_time:
 		_find_under()
 		_ride_robots()
 		if _rests_on_something_moving():

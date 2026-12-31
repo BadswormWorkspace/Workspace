@@ -163,6 +163,7 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 	for frame in frames:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
+		# What the bench itself does here counts in the next frame's time.
 		var seconds := (now - last) / 1e6
 		last = now
 		frame_ms.append(seconds * 1000.0)
