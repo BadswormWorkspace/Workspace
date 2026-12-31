@@ -11,6 +11,8 @@ const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.t
 const FRONT_LEFT_PILLARS: Array[String] = ["Bay0GroundPillarFrontLeft", "Bay0GroundPillarFrontRight"]
 ## How long a collapse may take, from the break to the last piece at rest.
 const SETTLE_SECONDS := 10.0
+## A fallen piece ends at least this far, in metres, from where it stood.
+const LEFT_ITS_PLACE := 0.5
 
 var _failures := 0
 
@@ -180,14 +182,21 @@ func _check_shots_wear_a_pillar_down() -> void:
 ## fallen piece comes to rest as static debris on the world layer, but those
 ## that lie on the dummy, or on such a piece: since M2 stage 7 a piece at rest
 ## on a robot is held there unfrozen, to fall when the robot goes.
+##
+## How far a piece's centre came down does not tell whether it fell. The dummy
+## props the floor up, and now and then its front edge reaches the ground and
+## its back edge rises: a back pillar then topples, slides metres along the
+## floor and comes to rest on its high end, its centre about as high as it
+## stood (issue #189). So every piece must have left its place, and lie on
+## something that lies on the ground, on the standing house or on the dummy.
 func _check_the_left_bay_falls_on_the_dummy() -> void:
 	var arena := await _arena()
 	var house := arena.house
 	var dummy := arena.dummy
 	var before := _total_health(dummy)
-	var heights := {}
+	var stood := {}
 	for piece in house.get_pieces():
-		heights[String(piece.name)] = piece.global_position.y
+		stood[String(piece.name)] = piece.global_position
 	var fell: Array[String] = []
 	house.pieces_fell.connect(func(bodies: Array[FallingPiece]) -> void:
 		for body in bodies:
@@ -219,10 +228,17 @@ func _check_the_left_bay_falls_on_the_dummy() -> void:
 		"all %d fallen pieces are at rest %.1f s after the break: %d frozen static on the world layer, and %d held unfrozen where they lie on the dummy or on each other (%s)" % [
 			bodies.size(), seconds, frozen.size(), held.size(), ", ".join(held.map(func(body: FallingPiece) -> String: return String(body.name)))])
 	var drops := {}
+	var stuck: Array[String] = []
+	var hanging: Array[String] = []
 	for body: FallingPiece in bodies:
-		drops[String(body.name)] = snappedf(heights[String(body.name)] - body.global_position.y, 0.1)
-	var came_down := drops.values().all(func(drop: float) -> bool: return drop > 0.25)
-	_expect(came_down and drops["Bay0Roof"] > 4.0, "every fallen piece came down, the roof by more than 4 m: %s" % [drops])
+		var from: Vector3 = stood[String(body.name)]
+		drops[String(body.name)] = snappedf(from.y - body.global_position.y, 0.01)
+		if from.distance_to(body.global_position) < LEFT_ITS_PLACE:
+			stuck.append(String(body.name))
+		if not _is_carried(body):
+			hanging.append(String(body.name))
+	_expect(stuck.is_empty() and hanging.is_empty() and drops["Bay0Floor"] > 0.25 and drops["Bay0Roof"] > 4.0,
+		"every fallen piece left its place (stuck: %s) and lies on something (hanging: %s), the floor came down and the roof by more than 4 m: %s" % [stuck, hanging, drops])
 	arena.free()
 
 
@@ -291,6 +307,21 @@ func _bodies_under(body: FallingPiece) -> Array[Node]:
 			if other and not found.has(other):
 				found.append(other)
 	return found
+
+
+## Whether what a fallen piece lies on, through other fallen pieces, is the
+## ground, a standing piece or a robot, rather than nothing.
+func _is_carried(body: FallingPiece) -> bool:
+	var heap: Array[FallingPiece] = [body]
+	var i := 0
+	while i < heap.size():
+		for other in _bodies_under(heap[i]):
+			if not (other is FallingPiece):
+				return true
+			if not heap.has(other):
+				heap.append(other)
+		i += 1
+	return false
 
 
 ## A fallen piece's box in the world, around its turned mesh.

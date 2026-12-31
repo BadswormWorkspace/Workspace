@@ -67,11 +67,13 @@ var _given_way: Array[RobotModule] = []
 ## it is pushed up by its lower cubes while it steps out of that body, and the
 ## two climb together without end. Arena._has_room_for_dummy checks the room.
 ##
-## Only the world and loose pieces carry a robot that stands on them. A robot
+## Only the world carries a robot that stands on it. A loose piece does not: a
+## robot that drives over one drags it along, and carried by it would go faster
+## at each step, up to many times its top speed (issue #168). A robot
 ## standing on another robot is not carried along by it: otherwise one that
 ## ends up on top of another rides it, and is flung with it when it is moved.
 func _ready() -> void:
-	platform_floor_layers = Layers.WORLD | Layers.PROPS
+	platform_floor_layers = Layers.WORLD
 	if design:
 		build(design)
 
@@ -177,6 +179,14 @@ func get_joints() -> Array[RobotModule]:
 	return joints
 
 
+## What its modules weigh together.
+func get_mass() -> float:
+	var mass := 0.0
+	for module in _modules:
+		mass += module.mass()
+	return mass
+
+
 ## 0 to 1: available thrust against the mass it has to move.
 func get_mobility() -> float:
 	return _mobility
@@ -275,6 +285,26 @@ func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
 			return
 		if _modules.has(module) and module.cubes.has(cube):
 			left -= _deal(module, cube, left, velocity)
+
+
+## Takes this robot's own share of a blow it gave by ramming something at a
+## point, met at closing speed on a face whose normal points back at it (see
+## RamRule): less where its cubes there are a ram's.
+func take_ram_share(blow: float, at: Vector3, normal: Vector3, closing: float) -> void:
+	var struck := _module_struck(to_local(at), global_basis.inverse() * normal)
+	var share := RamRule.RAM_SHARE if struck and struck.type.ram else RamRule.SELF_SHARE
+	take_hit(blow * share, at, normal * closing)
+
+
+## The module whose cube a blow at a robot-space point, coming in along
+## inward, strikes first: the cube there, or the nearest, as take_hit finds it.
+func _module_struck(local: Vector3, inward: Vector3) -> RobotModule:
+	var entry := local + inward.normalized() * HIT_PROBE
+	var found := find_cube_at_point(entry)
+	if not found.is_empty():
+		return found[0]
+	var near := _cubes_near(entry, inward.normalized())
+	return near[0][1] if not near.is_empty() else null
 
 
 ## Damages a cube and returns how much of the damage it used up. A shielded

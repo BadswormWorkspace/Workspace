@@ -104,6 +104,10 @@ the table of values that the exporter reads (`bases-into-game-plan.md`, Task
   | `m31_hips`, `m31_carriage`, the arms | the chassis role of D4 |
   | the legs | the leg role of D4 |
 
+  The limbs' health, and how a slice cuts them, change with
+  `saw-contact-damage-design.md` (#201): 60 a cube for the legs and 30 for the
+  arms. That design also says what the mech does without a leg.
+
   Thrust follows D4's rule, the built mass. Top speed is 20 km/h (5.6 m/s),
   under M04's 30 km/h (`speeds-design.md`), because it is the heavy one.
 - **New:** every model of the table above except the core. No catalogue

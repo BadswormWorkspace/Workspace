@@ -190,6 +190,7 @@ func _check_the_blast(arena: Arena) -> void:
 	var at := rig.camera.global_position - rig.camera.global_basis.z * 6.0
 	effects.blast(at)
 	var played := sounds.active_count_of(&"blast") + sounds.active_count_of(&"blast_metal")
+	var lasts := effects._blasts[0].seconds
 	var expected := int(_here(sounds, &"blast") != &"") + int(_here(sounds, &"blast_metal") != &"")
 	_expect(effects.active_blasts() == 1 and rig.shake > 0.0 and played == expected,
 		"a blast plays (%d), shakes the camera (%.2f) and sounds with its metal (%d of %d)" % [effects.active_blasts(), rig.shake, played, expected])
@@ -197,9 +198,9 @@ func _check_the_blast(arena: Arena) -> void:
 		await _physics_frames(2)
 		effects.blast(at)
 	var most := effects.active_blasts()
-	await _physics_frames(ceili(Blast.SECONDS * Engine.physics_ticks_per_second) + 3)
-	_expect(most == ImpactEffects.MAX_BLASTS and effects.active_blasts() == 0 and Blast.SECONDS <= ImpactEffects.MAX_CLOUD_SECONDS,
-		"ten more never have over %d playing (%d), and %.1f s after the last none does (%d)" % [ImpactEffects.MAX_BLASTS, most, Blast.SECONDS, effects.active_blasts()])
+	await _physics_frames(ceili(lasts * Engine.physics_ticks_per_second) + 3)
+	_expect(most == ImpactEffects.MAX_BLASTS and effects.active_blasts() == 0 and lasts <= ImpactEffects.MAX_CLOUD_SECONDS,
+		"ten more never have over %d playing (%d), and %.1f s after the last none does (%d)" % [ImpactEffects.MAX_BLASTS, most, lasts, effects.active_blasts()])
 	effects.blast(at)
 	effects.clear()
 	_expect(effects.active_blasts() == 0 and sounds.active_count() == 0, "clear ends a blast and its sounds")

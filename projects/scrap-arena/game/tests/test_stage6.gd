@@ -93,7 +93,7 @@ func _check_a_robot_is_not_carried_by_one_it_stands_on() -> void:
 	arena.add_child(robot)
 	await _physics_frames(30)
 	var moved := Vector2(robot.global_position.x - 2.8, robot.global_position.z + 0.7).length()
-	_expect(robot.platform_floor_layers == Layers.WORLD | Layers.PROPS and moved < 1.0,
+	_expect(moved < 1.0,
 		"a robot that appears where the player was is not carried away with it (moved %.1f m)" % moved)
 	arena.free()
 
