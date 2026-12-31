@@ -78,3 +78,25 @@
   the captures, the pause and the restart (PR #109 came back for it). A look
   at the build comes before the counted runs. The three runs passed; Task 4b
   is not needed; the cold run is still to be made.
+- 2026-12-31 #195: The owner chose about 7 s of the vehicle's gun to set off
+  a storage tank, changing with the weapon ("sparando 7", "dipende da con
+  cosa si spara"; PR #196). The heavy cannon keeps both types, solid shot and
+  the high-explosive shell ("Tutti e due"). When giving a weapon's time, name
+  the ammunition: one shell sets the tank off, solid shot takes 8 hits.
+- 2026-12-31 #163: The owner saw the tower's collapse with the landing break
+  and said "basta cosi." (PR #185): part of the tower may stay up as a ruin.
+  Do not propose storeys that crush the ones below unless the owner asks.
+  A warning drawn on the ground is hidden from close by the player's own
+  vehicle (#168): show it on the enemy too, under three flashes a second.
+- 2026-12-31 #198: A stock is set from shots counted, not from seconds of
+  fire: a bot aiming at the core used 36 solid shot in a wave, over the
+  plan's 24. The bot is `evidence/ammunition-plan-198/ammo_bot.gd` (PR #200).
+  Violet means special ammunition; orange stays the enemy's.
+- 2026-12-31 #76: The buggy's roof saw is a real weapon, the owner's words by
+  way of Mira: "usata per tranciare arti dei mech". Its damage on contact
+  needs an issue and a design of mine, after the damage kinds.
+- 2026-12-31 #210: State before the PC's restart. PR #200 (#198) and PR #196
+  (#195, now with the looping fire sound from #181) are pushed and wait for
+  quinn-qa. #210 (take the bullet hell out of the README) starts once PR #194
+  is merged: name the genre as open, propose nothing in its place. Do not
+  start Godot until the producer says the measurement is over.

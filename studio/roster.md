@@ -10,3 +10,4 @@ Active employees. The producer proposes each change on the board; the owner conf
 | quinn-qa | qa | claude | claude-haiku-5-5 | 2026-12-28 | .claude/worktrees/quinn-qa | - |
 | pip-playtester | playtester | claude | claude-sonnet-5-6 | 2026-12-28 | .claude/worktrees/pip-playtester | - |
 | teo-audio-vfx | audio-vfx | claude | claude-sonnet-5-6 | 2026-12-30 | .claude/worktrees/teo-audio-vfx | - |
+| kai | game-research-innovation-designer | claude | claude-sonnet-5-6 | 2026-12-31 | .claude/worktrees/kai | - |
