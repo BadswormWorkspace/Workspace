@@ -45,6 +45,14 @@ What I take from it **[H]**:
   played saves nothing between runs.
 - The demolition session is put off.
 
+Asked then what should carry over between runs, with my proposal of
+discovered parts and no stat boosts, the owner answered:
+
+> "si, si sbloccano blocchi per la configurazione iniziale del mezzo"
+
+So a run unlocks blocks that the machine can start a later run with. I read
+"blocchi" as the modules the machine is built from **[H]**.
+
 The explosive round is planned in the
 [ammunition plan](../../../docs/scrap-arena/ammunition-plan.md), and ammunition
 comes after the damage kinds and the chains in the code order of
@@ -326,19 +334,24 @@ producer sizes.
 - **Evidence.** Vampire Survivors carries unlocks between runs; a Rogue Shift
   review faults nothing gained for a full run; Legion's stat boosts are called
   bland **[E]**.
-- **Mechanic.** A module brought home for the first time joins a yard and can
-  appear at the start of later runs. No stat boosts. The end screen shows the
-  score and the longest chain against the best so far.
-- **Example.** "New in the yard: saw arm. Longest chain 14, best 17."
+- **Mechanic.** A module brought home for the first time joins a yard. Before a
+  run the player sets up the starting machine with what the yard holds (the
+  owner's answer), within a load limit **[H]**. No stat boosts. The end screen
+  shows what was unlocked, the score and the longest chain against the best so
+  far.
+- **Example.** "New in the yard: saw arm. Longest chain 14, best 17." The next
+  run, the player trades a cannon for the saw before driving out. Today a run
+  starts from a fixed design, the vehicle or the tank.
 - **What is ours.** The yard fills with what you physically saved from a wreck.
 - **Compatibility.** The owner says progression between runs is part of the
-  game; the spec still puts it out of scope and needs updating. Uses the
-  decided score. What carries over is still to be chosen.
+  game and unlocks blocks for the starting machine; the spec still puts
+  progression out of scope and needs updating. Uses the decided score. How a
+  block is unlocked (brought home once, here) is my proposal, not decided.
 - **Cost.** M, after the score exists.
-- **Risks.** Unlocks dilute the pool; a record means little before chains are
-  in.
+- **Risks.** Without a load limit, every unlock makes the start stronger;
+  unlocks dilute the pool; a record means little before chains are in.
 - **Smallest prototype.** A local file of discovered modules and the best run
-  time, shown on the end screen.
+  time, shown on the end screen, and one swap allowed before a run.
 - **Validation.** In five sessions, note whether the player starts another run
   unasked. This is a small sign, not retention.
 
@@ -405,11 +418,6 @@ producer sizes.
   chains are not in yet. The owner put this session off on 2026-12-31.
 - **Validation.** It goes on if the owner asks for a third try to beat their
   time. It stops if the first is a chore.
-
-## Open question
-
-What should carry over between runs: parts discovered, as proposal 3 has it, or
-something else too?
 
 ## Limits
 
