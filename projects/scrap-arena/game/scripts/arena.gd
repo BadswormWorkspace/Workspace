@@ -96,6 +96,8 @@ var camera_rig: CameraRig
 var effects: ImpactEffects
 var projectiles: ProjectileSystem
 var enemy_projectiles: ProjectileSystem
+## What the shells of every side explode in: it knows the level's buildings.
+var reactor: Reactor
 ## The target dummy; null in a level with no dummy.
 var dummy: DummyRobot
 ## Whether this arena brings enemies. With them the dummy stands as a target
@@ -213,11 +215,16 @@ func _ready() -> void:
 		if chosen > 0 and chosen <= layout.player_designs.size():
 			player_design_path = layout.player_designs[chosen - 1]
 
+	reactor = Reactor.new()
+	reactor.name = "Reactor"
+	add_child(reactor)
 	projectiles = ProjectileSystem.new()
 	projectiles.name = "Projectiles"
+	projectiles.reactor = reactor
 	add_child(projectiles)
 	enemy_projectiles = ProjectileSystem.new()
 	enemy_projectiles.name = "EnemyProjectiles"
+	enemy_projectiles.reactor = reactor
 	enemy_projectiles.color = Color(1.0, 0.25, 0.3)
 	add_child(enemy_projectiles)
 
@@ -235,6 +242,7 @@ func _ready() -> void:
 		if building:
 			building.piece_broken.connect(effects.on_piece_broken)
 			building.pieces_fell.connect(effects.on_pieces_fell)
+			reactor.watch_building(building)
 
 	if level == "debug_hangar":
 		debug_hangar = DebugHangar.new(self)
@@ -683,15 +691,17 @@ func _projectiles_for(type: EnemyType) -> ProjectileSystem:
 		system.name = "%sProjectiles" % String(type.display_name).replace(" ", "")
 		system.color = type.color
 		system.radius = type.projectile_radius
+		system.reactor = reactor
 		add_child(system)
 		_connect_effects(system)
 		enemy_projectiles_by_type[type.id] = system
 	return enemy_projectiles_by_type[type.id]
 
 
-## The effects show where a projectile system's shots hit.
+## The effects show where a projectile system's shots hit and explode.
 func _connect_effects(system: ProjectileSystem) -> void:
 	system.hit.connect(effects.on_hit)
+	system.blasted.connect(effects.on_blasted)
 
 
 ## A destroyed enemy is gone for the wave; once all are, the wave is cleared.

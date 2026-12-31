@@ -13,8 +13,23 @@ extends Node3D
 @export var flash_energy := 9.0
 @export var flash_seconds := 0.28
 
+## What grows with the size of a blast (start), in its particles' materials: the
+## sizes as it does, and the speeds as its root, so that against the same
+## damping they go as far.
+const SIZES: Array[StringName] = [&"scale_min", &"scale_max", &"emission_sphere_radius", &"emission_ring_radius",
+	&"emission_ring_inner_radius", &"emission_ring_height"]
+const SPEEDS: Array[StringName] = [&"initial_velocity_min", &"initial_velocity_max", &"radial_velocity_min", &"radial_velocity_max"]
+
 ## Seconds since it started; at seconds or over, it is not playing.
 var _age := INF
+## The size it was last started at, and what its scene gives at size 1: each
+## child's place, and of its particles the material and the bounds.
+var _size := 1.0
+var _places := {}
+var _materials := {}
+var _bounds := {}
+## The flash's reach at size 1.
+var _reach := 0.0
 
 @onready var _flash: OmniLight3D = $Flash
 ## The dust it raises off the ground, if its scene has any of its own.
@@ -24,6 +39,15 @@ var _age := INF
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	visible = false
+	_reach = _flash.omni_range
+	for child in get_children():
+		_places[child] = (child as Node3D).position
+		var particles := child as GPUParticles3D
+		if particles:
+			_materials[particles] = particles.process_material
+			_bounds[particles] = particles.visibility_aabb
+			# Its own, as each blast has its size.
+			particles.process_material = particles.process_material.duplicate()
 
 
 func _physics_process(delta: float) -> void:
@@ -37,8 +61,10 @@ func _physics_process(delta: float) -> void:
 
 
 ## Starts it over at a point, turned as facing says. The dust off the ground
-## starts at height ground, level, and not at all without one (NAN).
-func start(at: Vector3, facing := Basis.IDENTITY, ground := NAN) -> void:
+## starts at height ground, level, and not at all without one (NAN). size is
+## how big it is beside its scene.
+func start(at: Vector3, facing := Basis.IDENTITY, ground := NAN, size := 1.0) -> void:
+	_resize(size)
 	global_transform = Transform3D(facing, at)
 	visible = true
 	_age = 0.0
@@ -51,6 +77,23 @@ func start(at: Vector3, facing := Basis.IDENTITY, ground := NAN) -> void:
 		_ground_dust.visible = not is_nan(ground)
 		if _ground_dust.visible:
 			_ground_dust.global_transform = Transform3D(Basis.IDENTITY, Vector3(at.x, ground, at.z))
+
+
+func _resize(size: float) -> void:
+	if size == _size:
+		return
+	_size = size
+	_flash.omni_range = _reach * size
+	for child: Node3D in _places:
+		child.position = _places[child] * size
+	for particles: GPUParticles3D in _materials:
+		for property in SIZES:
+			particles.process_material.set(property, float(_materials[particles].get(property)) * size)
+		for property in SPEEDS:
+			particles.process_material.set(property, float(_materials[particles].get(property)) * sqrt(size))
+		var bounds: AABB = _bounds[particles]
+		var wider := maxf(size, 1.0)
+		particles.visibility_aabb = AABB(bounds.position * wider, bounds.size * wider)
 
 
 func stop() -> void:

@@ -237,7 +237,7 @@ Three details those steps leave open:
   drawn for 3.8 s and the player's cannon fires every 1.5 s (data), so it alone
   keeps three, and the enemies add theirs.
 
-- [ ] **Step 1: Write the failing test** `tests/test_explosive_shell.gd`:
+- [x] **Step 1: Write the failing test** `tests/test_explosive_shell.gd`:
 
   ```gdscript
   # heavy_cannon: 22.5 and a blast of 22.5, 2 m, 4 m/s. vehicle_gun: its whole
@@ -278,18 +278,19 @@ Three details those steps leave open:
   func _check_a_restart_leaves_nothing() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the tests** (`explosive shell: PASS`, `cubes split: PASS`),
+- [x] **Step 2: Run it to verify it fails.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the tests** (`explosive shell: PASS`, `cubes split: PASS`),
   then the whole suite. Name in the evidence each check rewritten under the
   Global Constraints, with what it checked before and now.
-- [ ] **Step 5: Compare** the holes and the cut times with
+- [x] **Step 5: Compare** the holes and the cut times with
   `evidence/explosive-shell-235.md`. If the steel column is not cut, or a
   column takes more than 4 shells, stop and ask the game designer in the issue.
-- [ ] **Step 6: Evidence and commit.** Section "The cannon"; Result line;
+- [x] **Step 6: Evidence and commit.** Section "The cannon"; Result line;
   commit `Make Scrap Arena's cannon shells explode (explosive shell, task 2)`.
 
-**Result:**
+**Result:** done on 2026-12-31. The holes and the shells to cut a column are those
+of #235 (`projects/scrap-arena/evidence/explosive-shell.md`, "The cannon").
 
 ---
 
