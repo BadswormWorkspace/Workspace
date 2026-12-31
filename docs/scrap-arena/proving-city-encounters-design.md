@@ -235,6 +235,28 @@ its tank destroys on a siege tank; whether an enemy shot can finish a leg.
 - **In the city.** The overpass is one of its bridges, the square belongs to the
   old town, the depot tower to the industrial zone.
 
+## Built
+
+The three yards are playable scenes, opened by their path:
+
+| Yard | Scene | Test |
+|---|---|---|
+| Overpass | `scenes/yards/overpass.tscn` | `tests/test_yard_overpass.gd` |
+| Old-town square | `scenes/yards/square.tscn` | `tests/test_yard_square.gd` |
+| Depot tower | `scenes/yards/depot.tscn` | `tests/test_yard_depot.gd` |
+
+Changed from the first values above:
+
+- **Square.** The yard is 56 x 76 and the player starts at (0, 30), with the
+  screen before the alley at z 21: from the designed start a vehicle had no
+  room to turn.
+- **Depot.** The water tank comes down nearly where it stood, so the blow is for
+  a tank under the tower, not beside it.
+
+The measures, the ways that did not hold in the scripted runs and what they ask
+of the owner are in `projects/scrap-arena/evidence/encounters-218.md`. The
+encounters above are left as approved until the owner decides.
+
 ## Left to the builder
 
 Exact places within each yard, the number of containers in a stack, the files'
