@@ -55,7 +55,7 @@ later.
 
 ## What the encounters rest on
 
-All data, from `concept/scrap-arena` at `432c3dd`.
+All data, from `concept/scrap-arena` at `ae52226`.
 
 - **The siege tank** (`data/enemies/siege_tank.tres`, `enemy_robot.gd`) keeps
   22 m from the player, with 4 m of slack: farther than 26 m it comes closer,
@@ -74,8 +74,12 @@ All data, from `concept/scrap-arena` at `432c3dd`.
   that strikes, at most 300 a strike (`falling_piece.gd`). At rest it blocks
   robots and shots. The blow lands on the turret, above the core, so one
   collapse will probably not destroy a siege tank (to measure).
-- **A disarmed tank** keeps its distance at `432c3dd`; pull request #183 makes it
-  charge.
+- **A disarmed tank** charges to ram (`ram_attack.gd`, issue #168). One that
+  cannot move either is defeated.
+- **A part that lands hard breaks** (`falling_piece.gd`, issue #163), all its
+  glass included.
+- **The explosive shell** of the cannons is decided and not built yet
+  (`direction.md`). When it is, the measures are taken again.
 - **Cutting times** with the vehicle gun, lower bounds from
   `docs/scrap-arena/cube-structures-plan-1b.md` (D11): concrete pillar 1.8 s,
   water-tower leg 3.0 s.
@@ -192,10 +196,9 @@ break the tanks' line.
 1. **Bring the tower down** on one tank, by cutting two legs of one side as it
    passes near them.
 2. **One at a time,** from behind the containers, shooting at the core.
-3. **Disarm** a tank by shooting off its cannon, then take its core with no
-   fire coming back. The cannon takes about 14 s of hits from the vehicle gun
-   (arithmetic, lower bound). With pull request #183 its charge can be drawn
-   under the tower; the yard does not wait for it.
+3. **Disarm** a tank by shooting off its cannon: it then charges to ram, and
+   can be drawn under the tower or shot in the core as it comes. The cannon
+   takes about 14 s of hits from the vehicle gun (arithmetic, lower bound).
 
 **The choice.** The tower falls once. Use it on the first tank that comes near,
 or hold it until both are close, while the legs you have already cut into make
@@ -226,10 +229,9 @@ its tank destroys on a siege tank; whether an enemy shot can finish a leg.
   replaces `_build_level()`, so no shared file changes. It opens by its scene
   path. A victory screen for a wave with no leader, or a key or flag to open a
   yard, is an issue for ilan-gameplay-programmer.
-- **Later.** If pull request #183 or #185 is merged before the measures, they
-  are taken with it. With the speeds, distances grow with the vehicle. With the chains,
-  the depot gains explosive props. With pull request #185, a slab that lands
-  hard breaks, which may change what the overpass leaves on the street.
+- **Later.** With the speeds, distances grow with the vehicle. With the chains,
+  the depot gains explosive props. A slab that lands hard breaks, which may
+  change what the overpass leaves on the street (to measure).
 - **In the city.** The overpass is one of its bridges, the square belongs to the
   old town, the depot tower to the industrial zone.
 
