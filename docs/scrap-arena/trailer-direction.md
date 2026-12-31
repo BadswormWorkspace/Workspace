@@ -103,11 +103,10 @@ Seed 27201.
 ### 2. The cut
 
 **Keyframe.** The instant after contact. Buggy at the left, the arm stretched
-out, the blade beyond the leg it has cut. The Martian machine at the right,
-leaning towards the missing leg. **The severed leg is already apart, in the
+out, the blade still at the height of the cut, with the sparks between it and the
+leg. The Martian machine at the right, leaning towards the missing leg. **The severed leg is already apart, in the
 middle, just above the ground**, with a clear gap of background on both sides, a
-square mount and copper contacts at its end. A short burst of sparks at the
-stump. Nothing in front of the gap.
+square mount and copper contacts at its end. Nothing in front of the gap.
 
 > A round saw blade on a mechanical arm has just cut through the leg of an ivory
 > four-legged machine. The severed mechanical leg drops, hits the ground, bounces
@@ -151,7 +150,7 @@ line.
 > block hits the slim tower next to it. The tower bends in the middle and falls in
 > turn onto the walkway, and the walkway breaks and drops piece by piece. The
 > collapse travels from left to right, one structure after the other. Large flat
-> chunks of concrete, grey dust close to the ground, a few small orange flames.
+> chunks of concrete, grey dust close to the ground, a few orange sparks at the breaks.
 > Two drones fly away in the background. The camera follows slowly to the right.
 > Hand-painted illustration with dark ink outlines and flat shading.
 
