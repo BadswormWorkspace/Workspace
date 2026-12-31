@@ -143,8 +143,11 @@ func _check_it_does_not_chase() -> void:
 	while lasted < 10 * 60 and tank.ram.phase == RamAttack.Phase.CHARGING:
 		await physics_frame
 		lasted += 1
+	var driving := arena.player.velocity.length() > 5.0
 	_expect(hit_once and charged and tank.ram.blows_made == 1,
-		"a player's tank that drives off across its way is not hit by the second charge, over after %.1f s" % (lasted / 60.0))
+		"a player's tank that drives off across its way is not hit by the second charge")
+	_expect(lasted < 3 * 60 and driving and tank.ram.phase == RamAttack.Phase.APPROACHING,
+		"and that charge is over after %.1f s, while the player still drives (%.1f m/s)" % [lasted / 60.0, arena.player.velocity.length()])
 	arena.free()
 
 
