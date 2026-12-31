@@ -46,24 +46,18 @@ of it plays on the `Effects` bus, and the master bus ends in a limiter
 Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.
 
 **The library sounds are not in Git.** They are cut from commercial sound
-libraries the owner has. No licence text was found in the packs, and this
-repository is public, so the owner chose on 2026-12-30 to keep them out of it:
-`game/data/audio/library/` is ignored. Before a build that contains them is
-given to anyone, their licences must be found and allow it. A clone without them plays the synthesised
-hits and the heavy cannon only. `library_sounds.json` says which file each one is cut from.
-
-The files' own metadata names these makers: The Hollywood Edge (`explosionzone`,
-`crashsmashbreak`, `miningcoloniesonplanets`), Audiohero (`naturaldisasters`,
-`crashsmashbreak`), SwishSwoosh, Ercument Subasi (`fistandfury`), and Stormwave
-Audio (`industrialsoundeffectsbundle`, `scifigamesoundeffectsbundle`).
-`battleinventorysfx`, `stealthassassinsounds`, `sportssoundeffectsbundle` and
-`bulletsoundfxcollection` name none.
+libraries the owner has. This repository is public, so the owner chose on
+2026-12-30 to keep them out of it: `game/data/audio/library/` is ignored. The
+published terms found since say the same (see
+[Licences of the library sounds](#licences-of-the-library-sounds)). A clone
+without them plays the synthesised hits and the heavy cannon only.
+`library_sounds.json` says which file each one is cut from.
 
 | Files | Source | Third-party material | Licence |
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
-| `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | **not established** |
+| `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | **not established**, see [below](#licences-of-the-library-sounds) |
 
 No generation provider was used.
 
@@ -90,6 +84,48 @@ python audio/cut_library.py <folder of the libraries> game/data/audio/library
 
 After the last one, open the project in Godot once to import the files.
 `candidates/` is not in Git.
+
+## Licences of the library sounds
+
+Searched on 2026-12-31, in the packs and on their makers' public pages. This is
+a reading of the terms, not legal advice.
+
+**In the packs: no licence.** None of the archives the game's sounds come from
+holds a licence text. The only documents in them are a product sheet in
+`bulletsoundfxcollection`, and a sound list, a guide and a promotion sheet in
+`fistandfury`; none states terms. Some files of `crashsmashbreak` carry
+"Licensing by: Audio Hero" and a contact, with no terms either.
+
+**On the makers' pages:** the terms each maker publishes. That they are the
+terms the owner's copies were sold under is **not established**: it depends on
+where the packs were bought.
+
+| Archive | Maker, and how it is known | In a game | As files anyone can take |
+| --- | --- | --- | --- |
+| `explosionzone`, `crashsmashbreak`, `naturaldisasters`, `miningcoloniesonplanets` | Audio Hero: the folder's name, and the metadata of some files (others name The Hollywood Edge) | yes: "computer games" are listed ([EULA](https://www.audiohero.com/end-user-license-agreement/)); needs "a valid and active subscription or bundle" | no: not to "copy, duplicate, provide access to" unsynchronised sounds |
+| `fistandfuryultimatefightpack` | SwishSwoosh: metadata | yes: "video game", with no limit on the number of products ([licence](https://www.swish-swoosh.com/pages/license-agreement)) | no: not to "upload to a server or make copies available to other un-licensed users" |
+| `sportssoundeffectsbundle` | Fusehive: the folder in the archive | yes: "unlimited projects, worldwide, and forever" ([terms](https://www.fusehive.com/terms/)) | no: "sharing our audio as standalone files is prohibited" |
+| `bulletsoundfxcollection` | Tom Winandy: the product sheet; sold by High Impact Media | yes: "unlimited commercial and non-commercial projects" ([agreement](https://docs.google.com/document/d/1LPXeZS7uFktK4ZbK96Tqgs-u7SlJfR_kE8AFIHi2HtM/edit), linked from the [store page](https://high-impact-media.itch.io/bullet-sound-fx-basic-collection)) | no: nor "in an open-source project" from which the raw files are easily extracted |
+| `industrialsoundeffectsbundle` | Stormwave Audio: metadata | not found: the [store page](https://stormwave-audio.itch.io/industrial-sound-effects-bundle) says "Royalty Free"; its licence is a PDF given to buyers | not found |
+| `battleinventorysfx`, `stealthassassinsounds` | SHASHIRAJproductions: the packs sold under the names of the folders in the archives, on [Unity's](https://assetstore.unity.com/packages/slug/298643) and [GameDev Market's](https://www.gamedevmarket.net/asset/battle-inventory-sfx-pack1) stores | not found: it depends on the store they were bought from | not found |
+
+Audio Hero's EULA allows changes "in length, pitch and/or format", while its
+[FAQ](https://audiohero.com/?p=1754) answers "No" on changing its music.
+`cut_library.py` also fades and sets the level. On sounds bought in a bundle,
+the FAQ says the licence is perpetual, and the company has
+[answered the same](https://ca.trustpilot.com/review/audiohero.com) for those
+bought through Humble Bundle.
+
+What is open, before a build with these sounds is given to anyone:
+
+1. Where the packs were bought, with the receipt or order page. The archives'
+   names suggest a bundle; nothing found proves which.
+2. The terms of that sale, and the licence PDF of Stormwave Audio, which a buyer
+   can download.
+3. How a build ships the sounds. The terms found allow them inside a game, not
+   as loose files.
+
+The Humble Bundle and GameDev Market pages could not be read by the tools used.
 
 ## Choices
 
