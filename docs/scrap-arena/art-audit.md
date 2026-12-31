@@ -52,8 +52,10 @@ visual benchmark of the Art Bible, with no change to a file.
 
 ## Step 2: vehicles built and not in the game
 
-All `adapt`, none `rework`. The owner has approved the look of most of them, and
-their shapes already belong to a faction. The skull buggy and the finishes of the
+All `adapt`, none `rework`. The owner has approved the look of all of them but
+two, with the date and the evidence of each in
+`projects/scrap-arena/gallery/gallery.json`, and their shapes already belong to a
+faction. The skull buggy and the finishes of the
 spider walker still wait for the owner, and this audit does not answer for them.
 
 | Vehicle | Faction | Locomotion | Note |

@@ -4,8 +4,11 @@ Issue #215, astra, 2026-12-31. **Status: proposed.** The owner approved the
 artistic direction on 2026-12-31. This document puts it in order, adds what is
 needed to work from it, and marks which is which:
 
-- **[Approved]** the owner decided it. The source is the direction handed to the
-  art director on 2026-12-31, or the document named beside it.
+- **[Direction]** the owner decided it, in the direction handed to the art
+  director on 2026-12-31. That document is private and not in the repository, so
+  only the owner can confirm these points against it.
+- **[Approved]** the owner decided it, in the document of the repository named
+  beside it.
 - **[Proposed]** the art director's reading or addition. It binds nobody until
   the owner approves this document.
 - **[Open]** a decision for the owner, listed with a recommendation under
@@ -25,7 +28,7 @@ repeated here.
 
 ## The world
 
-**[Approved]** Humans are besieged by Martian invaders, who are human too and
+**[Direction]** Humans are besieged by Martian invaders, who are human too and
 more advanced. Three factions compete for control. The player belongs to none.
 
 | Faction (working name) | In Italian | In one line |
@@ -34,15 +37,15 @@ more advanced. Three factions compete for control. The player belongs to none.
 | Fortress cities | Città-fortezza | They make machines in series, to hold a position |
 | Martians | Marziani | They make machines that move like animals |
 
-**[Approved]** There are three families of landscape: the fortress cities; the
+**[Direction]** There are three families of landscape: the fortress cities; the
 wild and abandoned lands between them, which are not only desert (woods,
 industrial marshes, mountains, motorways, ruins); the Martian outposts and
 camps.
 
 ## How it is drawn
 
-**[Approved, 2026-12-26]** The "wasteland" look of
-`projects/scrap-arena/game/scripts/levels/look.gd`: flat colour in three hard
+**[Approved]** on 2026-12-26 (`projects/scrap-arena/README.md`), the "wasteland"
+look of `projects/scrap-arena/game/scripts/levels/look.gd`: flat colour in three hard
 bands of light, dark brown outlines, purple shadows, haze that grows with
 distance, flat wear.
 
@@ -62,11 +65,11 @@ Consequences for whoever makes an asset:
 
 ## Three axes that do not mix
 
-**[Approved]** A machine is a faction, a role and a locomotion. They are
+**[Direction]** A machine is a faction, a role and a locomotion. They are
 independent: every faction can use wheels, tracks and limbs. There is no other
 locomotion, and nothing hovers.
 
-**[Approved]** Quality is a separate thing, and must not be mistaken for a
+**[Direction]** Quality is a separate thing, and must not be mistaken for a
 faction.
 
 | What the player asks | What answers | What must not answer |
@@ -88,7 +91,7 @@ mounted by anyone, by the rules of the game.
 
 ### Scavengers
 
-- **[Approved]** Raw and self-made: bent and welded sheet, exposed joints,
+- **[Direction]** Raw and self-made: bent and welded sheet, exposed joints,
   mechanics in sight, stolen technology adapted by hand, even advanced. Rust,
   ochre, red primer, hand-painted signs. Convoys, mobile workshops, communities
   in old infrastructure. Opportunist and unpredictable; ram, demolition,
@@ -107,7 +110,7 @@ mounted by anyone, by the rules of the game.
 
 ### Fortress cities
 
-- **[Approved]** An industrial civilisation under siege: walls, layered cities,
+- **[Direction]** An industrial civilisation under siege: walls, layered cities,
   working infrastructure, serial industrial and military machines. Robust,
   practical, readable. Blue, grey and cream, amber signals. Order, discipline,
   defence of positions; ballistic and defensive.
@@ -125,7 +128,7 @@ mounted by anyone, by the rules of the game.
 
 ### Martians
 
-- **[Approved]** Humans, not monsters. Machines that take after an animal
+- **[Direction]** Humans, not monsters. Machines that take after an animal
   (beetle, spider, mantis, centipede) and stay mechanical. Segmented armour,
   ivory and black ceramic, covered joints, violet sensors and light, warm
   copper. Fluid, precise, predatory; energy, pulses, drones, control. Clean,
@@ -145,7 +148,7 @@ mounted by anyone, by the rules of the game.
 
 ### Each faction on wheels, tracks and limbs
 
-**[Approved]** All nine combinations exist. **[Proposed]** How to tell them
+**[Direction]** All nine combinations exist. **[Proposed]** How to tell them
 apart:
 
 | | Wheels | Tracks | Limbs |
@@ -267,9 +270,9 @@ it is dead.
 
 ## Building a machine
 
-- **[Approved]** Mounting stays on the 0.5 m grid, and locomotion is replaced
+- **[Direction]** Mounting stays on the 0.5 m grid, and locomotion is replaced
   only with the same type, in its slots.
-- **[Approved]** Hierarchy: chassis, then mount points, then turret, arm,
+- **[Direction]** Hierarchy: chassis, then mount points, then turret, arm,
   locomotion and equipment, then secondary modules. **[Proposed]** Detail and
   contrast follow it: a secondary module is never the brightest or busiest part.
 - **Contract.** `m2-bases-layout.md` for ports, anchors and cubes. Art changes
