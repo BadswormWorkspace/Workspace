@@ -268,6 +268,17 @@ Whichever comes second, that build or this plan, gives the source its kind:
   says.
 - **A disarmed enemy rams** (`docs/scrap-arena/disarmed-enemy-design.md`): the
   ram's rule, so `RamRule.KIND`, impacts.
+- **The cannon's shell explodes** (owner, 2026-12-31;
+  `docs/scrap-arena/explosive-shell-plan.md`), and is built before this plan.
+  Its hit keeps the weapon's kind, shots. Its blast deals impacts, so in Task 3
+  `Reactor.blast_at` passes `DamageKind.Kind.IMPACTS` to every `damage_cell` and
+  `take_hit`, and `spawn` takes the kind after the shell's blast. Two things
+  follow:
+  - a shell's hole in a brick wall grows from 4 or 5 cubes to 7
+    (`projects/scrap-arena/evidence/explosive-shell-235.md`), which is the size
+    the owner chose, 1.5 m;
+  - its cut times on concrete and steel do not change: both take shots and
+    impacts normally.
 
 ## What this plan leaves for the chains plan
 
@@ -275,7 +286,8 @@ The chains plan runs after this one and takes the kinds as built (design,
 section 4). Its Task 0 ("Reconcile with plan 1b") checks this plan's names as
 well. In it:
 
-- **The blast deals impacts** (its Task 2): it damages each cube through
+- **The blast deals impacts** (its Task 2, built before both plans for the
+  cannon's shell; Task 3 here gives it the kind): it damages each cube through
   `PieceView.damage(cell, amount, DamageKind.Kind.IMPACTS)` and each robot
   through `take_hit(..., DamageKind.Kind.IMPACTS)`. Through a piece's or a
   part's `damage_cell(cell, amount, push, DamageKind.Kind.IMPACTS)` the cubes
@@ -597,6 +609,8 @@ builds on an interface that does not exist.
   robot, a piece and a settled part)
 - Modify: `game/scripts/structures/falling_piece.gd` (the crush passes
   `IMPACTS`)
+- Modify: `game/scripts/chains/reactor.gd` (`blast_at` deals `IMPACTS`) and
+  `game/tests/test_explosive_shell.gd` (the brick wall's share, at x2)
 - Modify: `game/tests/test_cubes_split.gd` (`_check_each_weapon_cuts_a_column`,
   A6)
 - Modify: the checks Task 0, Step 4 adds under D10, if any
@@ -630,6 +644,11 @@ builds on an interface that does not exist.
   # A floor slab dropped on such a copy with its top row, the concrete one,
   # removed first: the wall loses the slab's damage_dealt at x2.
   func _check_a_crush_deals_impacts() -> void
+
+  # A blast on a brick wall with cube health 1000: each cube loses twice
+  # damage_at. A shell on it: the cube hit loses 22.5 as shots, and twice its
+  # share of the blast. On concrete, both at x1.
+  func _check_a_blast_deals_impacts() -> void
 
   # A copy of vehicle_gun with damage_kind BLADES on the vehicle, fired at a
   # brick wall: the wall takes blades (x0.5). No other change is needed for
