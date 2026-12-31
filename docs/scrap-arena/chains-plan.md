@@ -230,7 +230,9 @@ section and the tasks that name it.
 - **K2. One funnel.** `PieceView.damage(cell, amount, kind := SHOTS)` is the
   one place a kit cube loses health. It applies the cube's material
   multiplier and returns what it used in the hit's units (its D2). The
-  resistances are `PieceType.CUBE_RESISTANCE`, beside `CUBE_HEALTH` (its D1).
+  `damage_cell` of a piece and of a falling part takes the kind last and
+  passes it on. The resistances are `PieceType.CUBE_RESISTANCE`, beside
+  `CUBE_HEALTH` (its D1).
 - **K3. The default is shots.** Every `take_hit` gains a last argument,
   `kind := DamageKind.Kind.SHOTS`; a caller that passes none deals shots (its
   D3).
