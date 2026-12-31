@@ -54,6 +54,8 @@ const BLOCKERS := CubeContacts.PIECES_UNDER
 const CORNER_TURNS: Array[float] = [PI / 4.0, 0.4]
 ## A contact whose corners all lie this close together, in metres, is a point.
 const POINT_SPAN := 1e-6
+# How far apart two contacts' outlines may lie and be the same area, in metres.
+const SAME_AREA := 0.0001
 
 var _failures := 0
 var _district: Arena
@@ -701,7 +703,11 @@ func _check_the_district_stands_as_before() -> void:
 
 # For every two pieces that touch in the kit's layouts, the contacts between
 # them, both ways, are those the loop before D5a gave (_between_as_before), in
-# the same order, except those that were a single point, which are gone. The
+# the same order, except those that were a single point, which are gone: the
+# same cubes, over the same area to SAME_AREA. Not the same numbers, since the
+# contacts are worked out near the faces and the loop from the world's origin
+# (issue #107): they round differently, and a corner may come or go on a
+# straight side. SupportGraph reads only the hull of the corners. The
 # layouts: DistrictBuildings' own and the scale bench's tower, as they are laid
 # and turned whole about the origin by each of CORNER_TURNS, and every building
 # of the district.
@@ -745,21 +751,23 @@ func _check_the_kits_contacts_are_as_before() -> void:
 
 ## What a comparison of contacts found: contacts, how many the loop before D5a
 ## gave; pairs, the types that rest on each other, as a set; points, the
-## contacts of it that were a single point; and differ, the pieces whose
-## contacts are not the others, in their order.
+## contacts of it that were a single point; differ, the pieces whose contacts
+## are not the others, in their order; and farthest, how far at most a corner
+## of a contact lies from the other's outline, in metres.
 class Tally:
 	var contacts := 0
 	var pairs := {}
 	var points := PackedStringArray()
 	var differ := PackedStringArray()
+	var farthest := 0.0
 
 
 func _expect_as_before(tally: Tally, where: String) -> void:
 	var pairs := tally.pairs.keys()
 	pairs.sort()
 	_expect(tally.contacts > 0 and tally.differ.is_empty(),
-		"in %s, every piece has the contacts it had, in the same order, but for the single points: %d contacts before, %d of them points (%s; differ: %s)"
-			% [where, tally.contacts, tally.points.size(), ", ".join(pairs), ", ".join(tally.differ) if not tally.differ.is_empty() else "none"])
+		"in %s, every piece has the contacts it had, in the same order, but for the single points: %d contacts before, %d of them points, no corner over %.6f m off (%s; differ: %s)"
+			% [where, tally.contacts, tally.points.size(), tally.farthest, ", ".join(pairs), ", ".join(tally.differ) if not tally.differ.is_empty() else "none"])
 
 
 ## Compares the contacts between a building's pieces with those the loop
@@ -780,8 +788,35 @@ func _compare_contacts(building: Building, label: String, tally: Tally) -> void:
 					tally.points.append("%s: %s %s on %s %s" % [label, top.name, contact[0], below.name, contact[1]])
 			if not kept.is_empty():
 				tally.pairs["%s on %s" % [top.type.id, below.type.id]] = true
-			if CubeContacts.between(top, below) != kept:
+			if not _same_contacts(CubeContacts.between(top, below), kept, tally):
 				tally.differ.append("%s: %s on %s" % [label, top.name, below.name])
+
+
+## Whether two lists of contacts are of the same cubes in the same order, over
+## the same areas: every corner of each within SAME_AREA of the other's outline.
+static func _same_contacts(now: Array, before: Array, tally: Tally) -> bool:
+	if now.size() != before.size():
+		return false
+	var same := true
+	for i in now.size():
+		if now[i][0] != before[i][0] or now[i][1] != before[i][1]:
+			return false
+		var off := maxf(_off_outline(now[i][2], before[i][2]), _off_outline(before[i][2], now[i][2]))
+		tally.farthest = maxf(tally.farthest, off)
+		same = same and off <= SAME_AREA
+	return same
+
+
+## The farthest a corner of points lies from the outline of polygon, in metres.
+static func _off_outline(points: PackedVector2Array, polygon: PackedVector2Array) -> float:
+	var farthest := 0.0
+	for point in points:
+		var nearest := INF
+		for i in polygon.size():
+			nearest = minf(nearest, point.distance_to(
+				Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])))
+		farthest = maxf(farthest, nearest)
+	return farthest
 
 
 ## The farthest two corners of a contact lie from each other, in metres.
