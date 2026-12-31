@@ -10,6 +10,9 @@ const STEP := 0.5
 ## The height of the box they look with, and how far above the floor it starts.
 const BOX_HEIGHT := 3.0
 const BOX_LIFT := 0.1
+## The room a car needs ahead of it at the start to turn away: about its turning
+## radius at a standstill (CarHandling.MAX_STEER on its wheelbase).
+const AHEAD := 5.0
 
 var _failures := 0
 
@@ -48,6 +51,14 @@ func _check_common(scene: String, enemy_count: int, wreck: Callable) -> void:
 	var at := arena.player.global_transform * bounds.get_center()
 	at.y = BOX_LIFT + BOX_HEIGHT * 0.5
 	_expect(_box_free(arena, box, at), "the tank starts clear of the walls")
+	arena.free()
+
+	arena = await _yard(scene, "vehicle", false)
+	bounds = arena.player.get_bounds()
+	box.size = Vector3(bounds.size.x, BOX_HEIGHT, bounds.size.z + AHEAD)
+	at = arena.player.global_transform * (bounds.get_center() + Vector3(0.0, 0.0, -AHEAD * 0.5))
+	at.y = BOX_LIFT + BOX_HEIGHT * 0.5
+	_expect(_box_free(arena, box, at), "the vehicle has %.0f m ahead of it at the start" % AHEAD)
 	arena.free()
 
 	arena = await _yard(scene)

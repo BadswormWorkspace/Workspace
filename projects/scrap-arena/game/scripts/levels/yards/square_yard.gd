@@ -18,11 +18,11 @@ const RUN_PANELS: Array[float] = [-12.5, -7.5]
 
 
 func yard_size() -> Vector2:
-	return Vector2(56.0, 60.0)
+	return Vector2(56.0, 76.0)
 
 
 func player_spawn() -> Vector3:
-	return Vector3(0.0, 0.05, 26.0)
+	return Vector3(0.0, 0.05, 30.0)
 
 
 func enemy_spawns() -> Array[Vector3]:
@@ -35,7 +35,7 @@ func _build_yard() -> void:
 	_block("SouthSideEast", 2.25, 10.0, -1.0, -0.5)
 	_block("AlleyWest", -2.25, -1.75, -1.0, 12.0)
 	_block("AlleyEast", 1.75, 2.25, -1.0, 12.0)
-	_block("AlleyScreen", -5.0, 5.0, 19.75, 20.25)
+	_block("AlleyScreen", -5.0, 5.0, 20.75, 21.25)
 	_block("WestSideNorth", -10.0, -9.0, -19.0, -15.0)
 	_block("WestSideSouth", -10.0, -9.0, -5.0, -1.0)
 	_block("EastSideNorth", 9.0, 10.0, -19.0, -15.5)
