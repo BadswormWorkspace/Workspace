@@ -25,6 +25,25 @@ sci/fi."
   hell, o lo lasciamo a una sola fazione, per esempio lo spazio?" The owner
   answered: "Togliamo per il momento il bullet hell".
 
+- **Three style boards, one per faction** (mira-artist). The partner proposed
+  "una tavola per fazione, solo immagini: la stessa macchina nei tre stili" and
+  asked: "facciamo preparare a Mira le tre tavole di stile delle fazioni?" The
+  owner answered: "si". The boards are for the owner to choose from; no models
+  and no game work follow from them yet.
+
+The partner's suggestions for the boards, not conditions set by the owner:
+
+| | Outside the cities | Fortress cities | Space |
+| --- | --- | --- | --- |
+| Character | raiders: chaotic, bold, live on salvage | order and control, defend what they have | cold and distant, come down and take |
+| Shapes | asymmetric, spikes, pipes, bare engines | square, symmetric, plated | smooth, curved, floating parts |
+| Colours | rust, sand, chipped paint | grey and blue, yellow markings, white lights | black and white, one violet or green light |
+| Weapons | rams, blades, fire, explosives | cannons, missiles, front shields | lasers, energy, magnets |
+
+- Shape and colour say the faction; the finish (L1 scrap, L2 clean industrial,
+  L3 painted) keeps saying the module's level.
+- Every faction is made of cubes and drawn in the wasteland cel shading.
+
 **Not decided:** the genre. The owner wrote: "Survival? Action? Non e' il
 momento per decidere, anche se mi piace la struttura roguelike". Also open: each
 faction's look, character and machines, and whether the overworld keeps its
