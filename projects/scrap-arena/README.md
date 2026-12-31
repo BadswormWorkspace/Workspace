@@ -10,10 +10,10 @@ The asset gallery in the card, and how to build it: [gallery](gallery/README.md)
 
 A 3D game about block-built robots, played in runs. Each run generates a new
 world. You travel the overworld, fight, salvage random parts and bolt them onto
-your robot. Towns and enemies open instanced arenas played in third person,
-where the environment is a weapon: knock out the pillars and the bridge lands on
-your opponent. Reach the final objective to win; lose your robot's core and the
-run ends.
+your robot. Towns and enemies open instanced arenas played from behind the robot
+or in first person, where the environment is a weapon: knock out the pillars and
+the bridge lands on your opponent. Reach the final objective to win; lose your
+robot's core and the run ends.
 
 The genre is still open, and so is how the overworld is fought (open questions;
 decision log, 2026-12-31).
@@ -36,9 +36,9 @@ work under pressure.
    open.
 3. Salvage parts from what you destroy during fights, and mount them on your
    robot between fights.
-4. Enter an instanced area (a town or an enemy) for a third-person fight against
-   the AI or a challenge. Use the destructible environment against your
-   opponents.
+4. Enter an instanced area (a town or an enemy) for a fight against the AI or a
+   challenge, seen from behind the robot or in first person. Use the destructible
+   environment against your opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
    destroyed (loss).
 6. Start the next run with more to choose from: the enemies' parts you did not
@@ -59,10 +59,10 @@ work under pressure.
 - **The arena is a weapon.** Falling pieces damage whatever is below them. A
   bridge dropping on a robot is a consequence of the system, not a scripted
   event.
-- **Aimed destruction in the arena.** In third person you aim freely in 3D: at a
-  pillar, an upper floor or the gun on an enemy's back. Enemy attacks are few,
-  slow and heavy, and they are telegraphed so they can be read from behind the
-  robot.
+- **Aimed destruction in the arena.** You aim freely in 3D: at a pillar, an upper
+  floor or the gun on an enemy's back. Enemy attacks are few, slow and heavy, and
+  they are telegraphed so they can be read from behind the robot and in first
+  person.
 
 ## Between runs
 
@@ -97,10 +97,13 @@ Decided, not built yet; what is open is under "Open questions".
     camera is open (open questions).
   - Arenas and towns: third-person camera behind the robot, with free 3D aiming
     through a crosshair. Camera collision with buildings uses Godot's
-    `SpringArm3D`.
+    `SpringArm3D`. This is the main view. First person is one more way to play,
+    chosen at any time in a fight, with the same aim, shots and controls; it is
+    built after the centred camera *(not built yet)*. Design:
+    `docs/scrap-arena/first-person-design.md`.
 - Firing arcs: a weapon fires at the crosshair only when the target lies within
   the arc given by its mounting position.
-- Threats outside the view get an on-screen indicator in third person.
+- Threats outside the view get an on-screen indicator, in both arena views.
 - Building pieces are cut into the robots' 0.5 m cubes and damaged cube by
   cube. A piece whose cubes come apart splits into parts, each standing or
   falling by the support rule. Physics bodies are only the parts that fall.
@@ -687,3 +690,12 @@ re-verified.
   incapacitated module keeps linking its neighbours, as a Damaged one did, until
   someone decides otherwise.
 - Source: pull request #287, for `direction.md`.
+
+**2026-12-31, first person as one more way to play (owner)**
+
+- In lena's chat the owner asked for "la possibilità da giocare in prima
+  persona", with a centred camera and one that turns without moving the aim. The
+  partner asked to confirm it "come scelta in più, dopo la telecamera centrale";
+  the owner answered "s i" (pull request #329, for `direction.md`).
+- The view from behind the robot stays the main one. Where the eye is in first
+  person is put to the owner in the design (#327).
