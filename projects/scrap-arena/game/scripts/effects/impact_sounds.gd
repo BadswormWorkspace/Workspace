@@ -194,10 +194,17 @@ static func _setting(sound: StringName, what: String, otherwise: float) -> float
 static func _takes_at(path: String) -> Array:
 	var found := []
 	var file := path + "_1.wav"
-	while ResourceLoader.exists(file):
+	while _is_here(file):
 		found.append(load(file))
 		file = "%s_%d.wav" % [path, found.size() + 1]
 	return found
+
+
+## Whether a sound file can be loaded. Its .import file is in the repository and
+## is enough for ResourceLoader, so outside an exported game, which holds no
+## source files, the file itself is looked for too.
+static func _is_here(file: String) -> bool:
+	return ResourceLoader.exists(file) and (OS.has_feature("template") or FileAccess.file_exists(file))
 
 
 ## A voice for a new take of a sound: one that is over, else the oldest.
