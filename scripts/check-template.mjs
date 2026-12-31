@@ -18,6 +18,11 @@ if (starter) {
   assert.ok(samples.every(e => e.status === 'active'));
   assert.deepEqual(samples.map(e => e.category).sort(), ['dev', 'image-gen', 'project', 'research']);
 }
+// Models, sounds and art are kept outside Git (docs/asset-store/README.md): a
+// checkout that was not restored, such as CI's, has their paths in the manifest.
+const manifest = await read('assets.manifest').catch(error => { if (error.code === 'ENOENT') return ''; throw error; });
+const stored = new Set(manifest.split(/\r?\n/).filter(line => line && !line.startsWith('#')).map(line => path.join(root, line.split('\t')[2])));
+const present = async target => stored.has(target) || (await stat(target)).isFile();
 const images = new Set(), videos = new Set(), arachneImages = new Set();
 for (const entity of entities) {
   if (entity.defaultStep !== undefined) assert.ok(Number.isInteger(entity.defaultStep) && entity.defaultStep >= 0 && entity.defaultStep < entity.steps.length);
@@ -32,7 +37,7 @@ for (const entity of entities) {
       for (const item of card.items) if (item.image) {
         const target = path.resolve(root, path.dirname(file), item.image);
         assert.ok(target.startsWith(path.resolve(root, path.dirname(file)) + path.sep));
-        assert.ok((await stat(target)).isFile(), `${file}: missing ${item.image}`);
+        assert.ok(await present(target), `${file}: missing ${item.image}`);
         images.add(target);
       }
     }
@@ -43,7 +48,7 @@ for (const entity of entities) {
       if (/^(?:https?:|data:)/.test(match[1])) continue;
       const target = path.resolve(root, path.dirname(file), decodeURIComponent(match[1].split(/[?#]/)[0]));
       assert.ok(target.startsWith(root + path.sep), 'Asset reference must stay inside the template');
-      assert.ok((await stat(target)).isFile(), `${file}: missing ${match[1]}`);
+      assert.ok(await present(target), `${file}: missing ${match[1]}`);
       if (/\.(webp|png)$/.test(target)) images.add(target);
       if (entity.id === 'arachne-character' && /\.webp$/.test(target)) arachneImages.add(target);
       if (/\.mp4$/.test(target)) videos.add(target);
