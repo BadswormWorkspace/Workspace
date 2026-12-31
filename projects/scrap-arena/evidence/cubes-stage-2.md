@@ -4131,17 +4131,26 @@ run 6, after: drive: frame ms (1200 frames) mean 6.889 | p50 6.896 | p95 7.066 |
 Date: 2026-12-30 and 2026-12-31, same machine and engine as above. Plan 1c,
 Task 5.
 
-**The outcome: the gate holds.** In the cold run and in each of the three
+**The outcome: the gate holds on a last set the owner allowed, not by the
+plan's own rule, by which it had already failed.** In the cold run and in each of the three
 counted runs after it, on `0a2c1aa`, every phase's p95 is under 16.7 ms, the
 highest 10.102 ms (the drive, `third1`); every load is under 20 s, the longest
 the cold run's 9.55 s; no line reports an error; and no stand-in came within
 the real radius in any frame.
 
-**By D9a and Step 6 as written, the gate had already failed.** Two sets made
-before them on the same build missed the frame time target, the highest p95
-28.956 ms, and the plan allows no other set on an unchanged build. The owner
-allowed one last set, with no Claude session open (issue #65, 2026-12-31). The
-gate holds on that set. All three are in "The gate on the aligned build", next.
+**Why it had failed (D9a, Step 6).** Two sets made before that one on the same
+build missed the frame time target, the highest p95 28.956 ms, and the plan
+allows no other set on an unchanged build. The owner allowed both of the sets
+made again, on 2026-12-31:
+
+- the second, in ilan-gameplay-programmer's chat: "rifai le prove" (make the
+  runs again);
+- the last, in the producer's chat: "conferma esplicitamente la tua proposta
+  per la #65: ultima serie a freddo senza sessioni Claude aperte, circa cinque
+  minuti, poi se fallisce passare a una densita inferiore come proposto" (a
+  last cold set with no Claude session open, and a lower density if it fails).
+
+All three sets are in "The gate on the aligned build", next.
 
 The rest of this section, from "How the runs were made" on, is all on
 `c5d3c57`: the first set, of 2026-12-30, and the runs made round it. That set
@@ -4177,7 +4186,8 @@ session open.** Every target is met.
   the studio's own programs were running, both `node`, started at 11:02:41: a
   script that reads the staff's activity (1 to 2 % of the threads before each
   run) and a local server (0 %).
-- **The order was changed on the owner's word** (issue #65, 2026-12-31): the
+- **The order was changed on the owner's word** (the producer's chat,
+  2026-12-31, quoted above): the
   plan asks for the restart only once a set has held, and none had.
 
 **The two sets before it, on the same build, did not hold.** They were made
@@ -4198,7 +4208,7 @@ two:
 
 - `first1` to `first3` began while other sessions showed as busy, against D9a's
   first condition: a mistake in how they were run. `second1` to `second3` were
-  made on the owner's word, with every other session idle or waiting before
+  made on the owner's word ("rifai le prove", above), with every other session idle or waiting before
   each run.
 - **Every frame over 90 ms was in a run that missed.** `first2`: 2596.191 ms in the
   dig (frame 1137) and 2322.765 ms in the burst (frame 56). `second2`:
@@ -4224,8 +4234,9 @@ two:
   taken by others. Looking at the sessions before a run does not keep them
   idle during it: a frame time set is best made with none open.
 
-**The laptop's runs do not count for the gate**, on the owner's word (issue
-#65, 2026-12-31): a Ryzen 7 4800H with a GTX 1650 Ti, six runs, three on
+**The laptop's runs do not count for the gate**, on the owner's word (the
+producer's chat, 2026-12-31: "si, il portatile e' troppo debole", yes, the
+laptop is too weak): a Ryzen 7 4800H with a GTX 1650 Ti, six runs, three on
 `0a2c1aa` and three on `fdc0909` (with the landing break of pull request #185),
 load 14.28 to 15.53 s, no phase under 16.7 ms. In all six a stand-in did come
 within the radius, as near as 261.3 m, and the bench logs an `ERROR` line for
@@ -4657,6 +4668,12 @@ in these runs with a slow `add_piece` in it. It was not met: the slowest
 `add_piece` in such a frame took 1.076 ms.
 
 ### Captures
+
+**These images, and the switch pair below, show `c5d3c57`, not the build of the
+set that settles the gate.** `c5d3c57` lacks the limit on a falling part's
+rebound (`falling_piece.gd`, `building.gd`), so a part that lands can move
+differently there than on `0a2c1aa`: that concerns the collapse and the dig.
+They were not made again.
 
 ```text
 > godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn -- --capture-dir=<scratch>/captures

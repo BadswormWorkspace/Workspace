@@ -1,6 +1,6 @@
 # Scrap Arena cube structures, plan 1c: distant stand-ins and the scale gate again
 
-> **Status: done, the gate holds** (2026-12-31; written in issue #66, carried
+> **Status: done, the gate holds on a last set the owner allowed** (2026-12-31; written in issue #66, carried
 > out in issue #65, branch `65-stand-ins`). Still to come: the owner's look at
 > the switch pair (Task 5, Step 4). It is to be merged after plan 1b's Task 6
 > and final fixes (pull requests #61 and #63), whose own scale gate failed as
@@ -652,7 +652,8 @@ anything is drawn.
   stand-ins: the scale gate again (cube structures 1c, task 5)".
 
 **Result:** done but for the owner's look at the switch pair (Step 4, made, so
-its box stays open). **The gate holds.** On `0a2c1aa`, 2026-12-31, the cold run
+its box stays open). **The gate holds on a last set the owner allowed, not by
+this plan's own rule.** On `0a2c1aa`, 2026-12-31, the cold run
 and the three counted runs after it meet every target: the highest p95 is
 10.102 ms (the drive), the longest load the cold run's 9.55 s, no line reports
 an error, and no stand-in came within the 325.5 m radius (nearest 423.2 m).
@@ -665,8 +666,8 @@ an error, and no stand-in came within the 325.5 m radius (nearest 423.2 m).
   was made with no such session open.
 - **By the plan as written, the first of those two sets had already failed
   the gate** (D9a, Step 6). It holds on the last set the owner allowed.
-- **Three departures from the steps above.** Two are the owner's word (issue
-  #65, 2026-12-31): a set was made again, twice, on an unchanged build, which
+- **Three departures from the steps above.** Two are the owner's word
+  (2026-12-31, quoted in the evidence): a set was made again, twice, on an unchanged build, which
   D9c does not allow, and the restart came before a set had held. The third is
   the implementer's: Steps 3 to 5, made on `c5d3c57`, were not made again on
   `0a2c1aa`, though the order asks for the same build. In the scripts of the
