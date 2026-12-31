@@ -144,8 +144,9 @@ The same rules, with the movement keys to crawl. The player can still win the
 wave from the ground. Between waves the workshop stands the robot up, and a
 lost leg or arm is bought back as a wheel is (`buy-back-wheels-design.md`), at
 12 scrap each part (first value). With too little scrap to stand again, the
-workshop takes what there is and gives back what is missing of one leg, as the
-owner decided for the last wheel ("Sì, tienila").
+workshop takes what there is and gives back what is missing of one leg (first
+value). It follows the owner's answer on the last wheel, in the producer's
+chat on 2026-12-31: "Sì, tienila" (`buy-back-wheels-design.md`).
 
 ## 3. The saw
 
