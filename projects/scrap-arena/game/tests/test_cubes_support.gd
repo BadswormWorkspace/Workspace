@@ -234,16 +234,21 @@ func _check_a_piece_turned_by_a_free_angle() -> void:
 
 # CubeContacts.face_contact on pairs of level 0.5 m faces turned by any angle:
 # one half over the other meets it over half its area, and one 0.1 m beside it
-# does not meet it, as far from the origin as FAR as at it (issue #107).
+# does not meet it, as far from the origin as FAR as at it (issue #107). The
+# area may be wrong by 1 % of the half face, the same at every distance. What is
+# left of the error is the corners' own rounding, before face_contact sees them:
+# 0.25 mm at most on each axis at 8000 m, where 32-bit numbers lie 0.49 mm apart.
 func _check_faces_meet_far_from_the_origin_as_near_it() -> void:
 	const FAR: Array[float] = [0.0, 1000.0, 1500.0, 4000.0, 8000.0]
 	const PAIRS := 2000
+	const AREA_ERROR := 0.00125
 	var half := PieceType.CELL * PieceType.CELL / 2.0
 	for far in FAR:
 		var random := RandomNumberGenerator.new()
 		random.seed = 107
 		var false_ones := 0
 		var wrong_ones := 0
+		var worst := 0.0
 		for i in PAIRS:
 			var turned := Basis(Vector3.UP, random.randf() * TAU)
 			var place := Vector3(far, 3.0, -far)
@@ -256,11 +261,13 @@ func _check_faces_meet_far_from_the_origin_as_near_it() -> void:
 			var points := PackedVector2Array()
 			for point in over:
 				points.append(point - over[0])
-			if over.is_empty() or absf(absf(CubeContacts._area(points)) / 2.0 - half) > 0.01 * half * maxf(1.0, far / 1000.0):
+			var error := absf(absf(CubeContacts._area(points)) / 2.0 - half)
+			worst = maxf(worst, error)
+			if over.is_empty() or error > AREA_ERROR:
 				wrong_ones += 1
 		_expect(false_ones == 0 and wrong_ones == 0,
-			"%.0f m from the origin on each axis, of %d pairs of faces %d beside each other meet, and %d half over each other do not meet over half a face" % [
-				far, PAIRS, false_ones, wrong_ones])
+			"%.0f m from the origin on each axis, of %d pairs of faces %d beside each other meet, and %d half over each other do not meet over half a face within %.5f square metres (worst %.6f)" % [
+				far, PAIRS, false_ones, wrong_ones, AREA_ERROR, worst])
 
 
 func _level_face(centre: Vector3, turned: Basis) -> PackedVector3Array:
