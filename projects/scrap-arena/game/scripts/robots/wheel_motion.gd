@@ -35,7 +35,7 @@ var _lean := Vector3.ZERO
 static func wheels_of(robot: RobotBody) -> Array[RobotModule]:
 	var wheels: Array[RobotModule] = []
 	for module in robot.get_modules():
-		if module.type.is_locomotion() and module.type.handling == ModuleType.Handling.CAR and module.type.wheel_radius > 0.0:
+		if module.type.is_wheel():
 			wheels.append(module)
 	return wheels
 
