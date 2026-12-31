@@ -296,27 +296,31 @@ func wake() -> void:
 	_sent_up = 0.0
 
 
-## Wakes every settled piece that rests on this one, as it found this one
-## under it when it settled (_under), and every settled piece resting on
-## those in turn: each falls again and comes to rest anew (wake). Its
-## building calls it when this one lost cubes or goes, so nothing stays
-## frozen in the air where this one held it.
-func wake_what_rests_on() -> void:
-	if not is_inside_tree():
-		return
-	var settled := get_tree().get_nodes_in_group(SETTLED_GROUP)
-	var found := {get_instance_id(): true}
+## Wakes every settled piece that rests on one of the bodies with these
+## instance ids, standing pieces or fallen ones, as it found them under it
+## when it settled (_under), and every settled piece resting on those in turn:
+## each falls again and comes to rest anew (wake). A building calls it when
+## such a body lost cubes, goes, or falls, so nothing stays frozen in the air
+## where that body held it.
+static func wake_what_rests_on(tree: SceneTree, bodies: Array[int]) -> void:
+	var found := {}
+	for id in bodies:
+		found[id] = true
+	var settled := tree.get_nodes_in_group(SETTLED_GROUP)
 	var waking: Array[FallingPiece] = []
-	var under: Array[int] = [get_instance_id()]
-	var i := 0
-	while i < under.size():
+	var grew := true
+	while grew:
+		grew = false
 		for node in settled:
 			var piece := node as FallingPiece
-			if piece and piece.is_settled and not found.has(piece.get_instance_id()) and piece._under.has(under[i]):
-				found[piece.get_instance_id()] = true
-				waking.append(piece)
-				under.append(piece.get_instance_id())
-		i += 1
+			if piece == null or not piece.is_settled or found.has(piece.get_instance_id()):
+				continue
+			for id in piece._under:
+				if found.has(id):
+					found[piece.get_instance_id()] = true
+					waking.append(piece)
+					grew = true
+					break
 	for piece in waking:
 		piece.wake()
 

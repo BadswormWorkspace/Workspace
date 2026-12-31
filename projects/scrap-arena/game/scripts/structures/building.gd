@@ -412,7 +412,8 @@ func break_piece(piece: BuildingPiece, push := Vector3.ZERO) -> void:
 ## cubes; piece_split is emitted for the parts, and the support pass lets
 ## fall whatever no longer stands. The pass is left out when it can change
 ## nothing: no part made, no contact or ground lost, and the piece on the
-## ground, where it stands whatever its centre.
+## ground, where it stands whatever its centre. A piece that lost cubes wakes
+## the settled pieces resting on it (FallingPiece.wake_what_rests_on).
 func _after_change(piece: BuildingPiece) -> void:
 	var groups := piece.cubes.groups()
 	var parts: Array[BuildingPiece] = []
@@ -426,7 +427,10 @@ func _after_change(piece: BuildingPiece) -> void:
 				piece.cubes.damage(cell, INF)
 				crumbs.append(cell)
 		CubeHits.fly_off(piece, piece.cubes, crumbs, Vector3.ZERO)
+	var redraws := piece.cubes.redraws
 	piece.show_cubes()
+	if piece.cubes.redraws != redraws:
+		_wake_what_rests_on([piece.get_instance_id()])
 	for part in parts:
 		part.show_cubes()
 	for part in parts:
@@ -511,7 +515,7 @@ func _after_fall_change(body: FallingPiece) -> void:
 	var redraws := body.cubes.redraws
 	body.show_cubes()
 	if body.cubes.redraws != redraws:
-		body.wake_what_rests_on()
+		_wake_what_rests_on([body.get_instance_id()])
 	for part in parts:
 		part.show_cubes()
 		part.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
@@ -528,7 +532,7 @@ func _after_fall_change(body: FallingPiece) -> void:
 func _part_broken(body: FallingPiece) -> void:
 	_falling.erase(body)
 	part_broken.emit(body)
-	body.wake_what_rests_on()
+	_wake_what_rests_on([body.get_instance_id()])
 	body.collision_layer = 0
 	body.visible = false
 	body.queue_free()
@@ -544,7 +548,8 @@ func _break_emptied(piece: BuildingPiece) -> void:
 	_broken(piece)
 
 
-## A piece, already out of the building, is broken: it says so, goes, and
+## A piece, already out of the building, is broken: it says so, goes, the
+## settled pieces resting on it wake (FallingPiece.wake_what_rests_on), and
 ## whatever no longer stands falls.
 func _broken(piece: BuildingPiece) -> void:
 	piece_broken.emit(piece)
@@ -552,6 +557,7 @@ func _broken(piece: BuildingPiece) -> void:
 	piece.collision_layer = 0
 	piece.visible = false
 	piece.queue_free()
+	_wake_what_rests_on([piece.get_instance_id()])
 	_collapse([])
 
 
@@ -564,24 +570,37 @@ func knock_over(piece: BuildingPiece, push: Vector3) -> void:
 	_pieces.erase(piece.piece_id)
 	_graph.remove(piece.piece_id)
 	var body := _fall(piece)
+	_wake_what_rests_on([piece.get_instance_id()])
 	body.linear_velocity = push
 	body.sent_up(push.y)
 	_collapse([body])
 
 
 ## Lets fall every piece that no longer stands, and reports them, after the
-## pieces that started to fall already, if there are any.
+## pieces that started to fall already, if there are any. The settled pieces
+## resting on those it lets fall wake (FallingPiece.wake_what_rests_on).
 func _collapse(fallen: Array[FallingPiece]) -> void:
 	var started := Time.get_ticks_usec() if timing_support else 0
 	var unsupported := _graph.settle()
 	if timing_support:
 		support_pass_us.append(Time.get_ticks_usec() - started)
+	var stood: Array[int] = []
 	for id in unsupported:
 		var piece: BuildingPiece = _pieces[id]
 		_pieces.erase(id)
+		stood.append(piece.get_instance_id())
 		fallen.append(_fall(piece))
+	if not stood.is_empty():
+		_wake_what_rests_on(stood)
 	if not fallen.is_empty():
 		pieces_fell.emit(fallen)
+
+
+## Wakes the settled pieces resting on bodies, by instance id, standing or
+## fallen (FallingPiece.wake_what_rests_on).
+func _wake_what_rests_on(bodies: Array[int]) -> void:
+	if is_inside_tree():
+		FallingPiece.wake_what_rests_on(get_tree(), bodies)
 
 
 ## A standing piece, already taken out of the building, falls in its place as
