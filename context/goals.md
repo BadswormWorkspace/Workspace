@@ -12,6 +12,10 @@
   code, the M2 bases and module studies in art, and the chains plan rewritten
   for cubes in design. Who does what:
   [projects/scrap-arena/direction.md](../projects/scrap-arena/direction.md).
+- Staff goals for Scrap Arena (approved 2026-12-30): the rewards and rubble
+  numbers in design, a handling check of the three machines' variants, and a
+  rubble look sheet in art. The code order does not change. See
+  [projects/scrap-arena/direction.md](../projects/scrap-arena/direction.md).
 - Make a second game: Tenmark (working title), a personal third-person game of
   combat puzzle rooms. Skills are cast with seals and runes in front of a webcam
   and shape an elemental tile grid. Specification:

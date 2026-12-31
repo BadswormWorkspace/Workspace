@@ -7,8 +7,9 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { claudeModels, readStatus, reporterCommand, statusFolder, statusSettings } from '../claude-status.mjs';
 import { applyChoice, cacheWarning, liveStats, rememberedChoice, switchingModel } from '../chat-models.mjs';
-import { inventory, terminalCommand } from '../agents.mjs';
+import { terminalCommand } from '../agents.mjs';
 import { terminalPrompt } from '../terminal-prompt.mjs';
+import { launchText, withInstalledCli } from './installed-cli.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const reporter = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../claude-statusline.mjs');
@@ -64,11 +65,12 @@ test('a Claude chat starts with the reporter unless the person has their own sta
   assert.equal(await statusSettings(state, session, env), null);
   assert.equal(await statusSettings(state, { ...session, agent: 'codex' }, env), null);
   // The model and settings come before --add-dir, which takes every argument after it.
-  if (!inventory().find(item => item.id === 'claude')?.available) return;
-  const command = terminalCommand('claude', { model: 'claude-opus-5-5', settings: file, readDir: project });
-  const script = process.platform === 'win32' ? Buffer.from(command.args.at(-1), 'base64').toString('utf16le') : command.args.join(' ');
-  assert.ok(script.indexOf('--model') > 0 && script.indexOf('--model') < script.indexOf('--settings') && script.indexOf('--settings') < script.indexOf('--add-dir'));
-  assert.throws(() => terminalCommand('claude', { model: '--dangerously-skip-permissions' }), /listed models/);
+  await withInstalledCli('claude', cli => {
+    const launch = launchText(terminalCommand('claude', { model: 'claude-opus-5-5', settings: file, readDir: project }));
+    const order = [cli, '--model', '--settings', '--add-dir'].map(part => launch.indexOf(part));
+    assert.ok(order[0] >= 0 && order.every((position, index) => !index || position > order[index - 1]), launch);
+    assert.throws(() => terminalCommand('claude', { model: '--dangerously-skip-permissions' }), /listed models/);
+  });
 });
 
 test('the model list comes from Claude Code\'s catalog cache, with aliases as the fallback', async () => {

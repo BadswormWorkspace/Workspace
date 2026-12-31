@@ -6,7 +6,8 @@ import { fileURLToPath } from 'node:url';
 import { createService } from '../server.mjs';
 import { requestDate } from '../quick-actions.mjs';
 import { taskEffort } from '../effort.mjs';
-import { terminalCommand, inventory } from '../agents.mjs';
+import { terminalCommand } from '../agents.mjs';
+import { launchText, withInstalledCli } from './installed-cli.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 async function fixture() {
@@ -53,7 +54,7 @@ test('direct card actions and date lookups bypass the model and never open worke
   } finally { await service.close(); }
 });
 
-test('reasoning is medium or above, research uses xhigh, and max needs an explicit request', () => {
+test('reasoning is medium or above, research uses xhigh, and max needs an explicit request', async () => {
   assert.equal(taskEffort('Fix a typo'), 'medium');
   assert.equal(taskEffort('Implement the project integration'), 'high');
   assert.equal(taskEffort('Сделай research карточку'), 'xhigh');
@@ -68,9 +69,10 @@ test('reasoning is medium or above, research uses xhigh, and max needs an explic
   assert.equal(requestDate('10 сентября 2026'), '2026-09-10');
   assert.equal(requestDate('10.09.2026'), '2026-09-10');
   for (const agent of ['codex', 'claude']) {
-    if (!inventory().find(item => item.id === agent)?.available) continue;
-    const command = terminalCommand(agent, { effort: 'xhigh', bypass: false });
-    const script = process.platform === 'win32' ? Buffer.from(command.args.at(-1), 'base64').toString('utf16le') : command.args.join(' ');
-    assert.match(script, agent === 'codex' ? /model_reasoning_effort="xhigh"/ : /--effort[' ]+xhigh/);
+    await withInstalledCli(agent, cli => {
+      const launch = launchText(terminalCommand(agent, { effort: 'xhigh', bypass: false }));
+      assert.ok(launch.includes(cli), launch);
+      assert.match(launch, agent === 'codex' ? /model_reasoning_effort="xhigh"/ : /--effort[' ]+xhigh/);
+    });
   }
 });

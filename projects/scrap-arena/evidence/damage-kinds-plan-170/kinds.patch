@@ -1,0 +1,158 @@
+--- a/scripts/damage_kind.gd
++++ b/scripts/damage_kind.gd
+@@ -0,0 +1,9 @@
++class_name DamageKind
++extends RefCounted
++enum Kind { SHOTS, BLADES, IMPACTS }
++const T := {&"wood": {1: 2.0}, &"brick": {1: 0.5, 2: 2.0}, &"concrete": {1: 0.5}, &"steel": {1: 0.5}}
++static var off := false
++static func multiplier(kind: Kind, material: StringName) -> float:
++	if off:
++		return 1.0
++	return (T.get(material, {}) as Dictionary).get(int(kind), 1.0)
+--- a/scripts/player_robot.gd
++++ b/scripts/player_robot.gd
+@@ -226,13 +226,13 @@
+ 		else:
+ 			blocked = true
+ 			if collider is RobotBody:
+-				(collider as RobotBody).take_hit(blow, at, -normal * closing)
++				(collider as RobotBody).take_hit(blow, at, -normal * closing, DamageKind.Kind.IMPACTS)
+ 			elif piece:
+-				piece.take_hit(blow, at, -normal * closing)
++				piece.take_hit(blow, at, -normal * closing, DamageKind.Kind.IMPACTS)
+ 			elif collider is FallingPiece:
+ 				# A settled part (only a frozen one can be rammed) takes the
+ 				# blow at the contact, on its cubes, as a standing piece does.
+-				(collider as FallingPiece).take_hit(blow, at, -normal * closing)
++				(collider as FallingPiece).take_hit(blow, at, -normal * closing, DamageKind.Kind.IMPACTS)
+ 		rammed.emit(collider, at, normal, relative, blow)
+ 		var inward := global_basis.inverse() * normal
+ 		var struck := _module_struck(to_local(at), inward)
+--- a/scripts/projectile_system.gd
++++ b/scripts/projectile_system.gd
+@@ -131,7 +131,7 @@
+ 	hit.emit(collider, hit_position, hit_normal, velocity)
+ 	hit_damage = 0.0
+ 	if damage > 0.0 and collider.has_method(&"take_hit"):
+-		collider.call(&"take_hit", damage, hit_position, velocity)
++		collider.call(&"take_hit", damage, hit_position, velocity, DamageKind.Kind.SHOTS)
+ 
+ 
+ func _remove_at(i: int) -> void:
+--- a/scripts/robots/robot_body.gd
++++ b/scripts/robots/robot_body.gd
+@@ -259,7 +259,7 @@
+ ## earlier this tick. Damage left over once that cube is destroyed goes on to
+ ## the standing cubes nearest the hit, deeper along the shot sooner than to the
+ ## sides, until it runs out: a strong shot digs a hole, a weak one a dent.
+-func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
++func take_hit(damage: float, hit_position: Vector3, velocity: Vector3, _kind := DamageKind.Kind.SHOTS) -> void:
+ 	var direction := (global_basis.inverse() * velocity).normalized()
+ 	var entry := to_local(hit_position) + direction * HoleRule.PROBE
+ 	var left := damage
+--- a/scripts/structures/building_piece.gd
++++ b/scripts/structures/building_piece.gd
+@@ -292,13 +292,13 @@
+ ## it. A piece with cubes takes it in its cubes (CubeHits). A piece on its
+ ## way out, broken or fallen, takes none: a crush dealt in the frame it fell
+ ## would reach the falling body's cubes.
+-func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
++func take_hit(damage: float, hit_position: Vector3, velocity: Vector3, kind := DamageKind.Kind.SHOTS) -> void:
+ 	if is_queued_for_deletion():
+ 		return
+ 	if cubes:
+ 		if damage <= 0.0 or cubes.standing_count() == 0:
+ 			return
+-		CubeHits.take_hit(self, cubes, damage, hit_position, velocity)
++		CubeHits.take_hit(self, cubes, damage, hit_position, velocity, kind)
+ 		_cubes_changed()
+ 		return
+ 	if health <= 0.0:
+--- a/scripts/structures/cube_hits.gd
++++ b/scripts/structures/cube_hits.gd
+@@ -26,7 +26,7 @@
+ ## the entry point by HoleRule.distance, within HoleRule.REACH, one after the
+ ## other. Returns the cells destroyed, in the order they went; each flies off
+ ## (fly_off), pushed along the shot.
+-static func take_hit(holder: Node3D, view: PieceView, damage: float, hit_position: Vector3, velocity: Vector3) -> Array[Vector3i]:
++static func take_hit(holder: Node3D, view: PieceView, damage: float, hit_position: Vector3, velocity: Vector3, kind := DamageKind.Kind.SHOTS) -> Array[Vector3i]:
+ 	var destroyed: Array[Vector3i] = []
+ 	if damage <= 0.0:
+ 		return destroyed
+@@ -36,12 +36,12 @@
+ 	var left := damage
+ 	var first := PieceType.cell_at(entry, size)
+ 	if view.is_standing(first):
+-		left -= _deal(view, first, left, destroyed)
++		left -= _deal(view, first, left, destroyed, kind)
+ 	if left > 0.0:
+ 		for cell in _nearest(view, entry, direction):
+ 			if left <= 0.0:
+ 				break
+-			left -= _deal(view, cell, left, destroyed)
++			left -= _deal(view, cell, left, destroyed, kind)
+ 	fly_off(holder, view, destroyed, velocity)
+ 	return destroyed
+ 
+@@ -159,8 +159,8 @@
+ 
+ ## Damages a cube and returns how much of the damage it used up, noting it
+ ## among the destroyed when it goes.
+-static func _deal(view: PieceView, cell: Vector3i, amount: float, destroyed: Array[Vector3i]) -> float:
+-	var used := view.damage(cell, amount)
++static func _deal(view: PieceView, cell: Vector3i, amount: float, destroyed: Array[Vector3i], kind: DamageKind.Kind) -> float:
++	var used := view.damage(cell, amount, kind)
+ 	if not view.is_standing(cell):
+ 		destroyed.append(cell)
+ 	return used
+--- a/scripts/structures/falling_piece.gd
++++ b/scripts/structures/falling_piece.gd
+@@ -208,10 +208,10 @@
+ ## velocity, in its cubes, by the hole rule (CubeHits.take_hit), as a shot
+ ## does: falling or settled. A body without cubes takes none, nor one on its
+ ## way out.
+-func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
++func take_hit(damage: float, hit_position: Vector3, velocity: Vector3, kind := DamageKind.Kind.SHOTS) -> void:
+ 	if cubes == null or damage <= 0.0 or cubes.standing_count() == 0 or is_queued_for_deletion():
+ 		return
+-	CubeHits.take_hit(self, cubes, damage, hit_position, velocity)
++	CubeHits.take_hit(self, cubes, damage, hit_position, velocity, kind)
+ 	_cubes_changed()
+ 
+ 
+@@ -371,7 +371,7 @@
+ 	_pending = []
+ 	for hit: Array in hits:
+ 		if is_instance_valid(hit[0]):
+-			hit[0].call(&"take_hit", hit[1], hit[2], hit[3])
++			hit[0].call(&"take_hit", hit[1], hit[2], hit[3], DamageKind.Kind.IMPACTS)
+ 			damage_dealt += hit[1]
+ 	var strikes := _strikes
+ 	_strikes = []
+--- a/scripts/structures/piece_view.gd
++++ b/scripts/structures/piece_view.gd
+@@ -111,11 +111,12 @@
+ 
+ ## Takes up to amount of a cube's health and returns how much it took. A cube
+ ## left at zero is gone: no longer standing, though it is drawn until refresh.
+-func damage(cell: Vector3i, amount: float) -> float:
++func damage(cell: Vector3i, amount: float, kind := DamageKind.Kind.SHOTS) -> float:
+ 	if amount <= 0.0 or not is_standing(cell):
+ 		return 0.0
+ 	var left := health(cell)
+-	var used := minf(amount, left)
++	var m := DamageKind.multiplier(kind, _type.cube_material(cell))
++	var used := minf(amount * m, left)
+ 	_lost += used
+ 	if left - used <= 0.0:
+ 		_health.erase(cell)
+@@ -124,7 +125,7 @@
+ 		_cell_box_valid = false
+ 	else:
+ 		_health[cell] = left - used
+-	return used
++	return used / m
+ 
+ 
+ ## The health the cubes have left over their health as built (see

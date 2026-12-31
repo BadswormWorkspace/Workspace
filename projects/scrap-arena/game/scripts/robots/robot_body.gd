@@ -19,6 +19,11 @@ signal modules_detached(debris: Debris, modules: Array[RobotModule])
 ## The cubes left of a destroyed module came off as scrap.
 signal scrap_detached(debris: Debris)
 signal destroyed
+## One of its weapons fired: emitted once for each projectile that leaves, so
+## a fan of shots emits it several times in a tick. The muzzle is in world
+## space, and the direction, of length 1, is the projectile's. For what a shot
+## shows and sounds like: every robot emits it, the player's as an enemy's.
+signal weapon_fired(weapon: RobotModule, muzzle: Vector3, direction: Vector3)
 
 ## Colour a cube fades towards as it loses health.
 const WORN := Color(0.12, 0.1, 0.09)
@@ -371,6 +376,7 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask, module.damage()):
 			module.cooldown = module.fire_interval(base_interval)
 			fired += 1
+			weapon_fired.emit(module, muzzle, direction)
 	shots_fired += fired
 	return fired
 
@@ -491,6 +497,8 @@ func _destroy_module(module: RobotModule) -> void:
 		module.view.free_nodes()
 		module.view = null
 	else:
+		if module == _core:
+			module.view.burn()
 		var scrap := _detach([module], [], module.cubes.size())
 		module.cubes.clear()
 		scrap_detached.emit(scrap)
@@ -611,6 +619,8 @@ func _detach(group: Array[RobotModule], types: Array[ModuleType], scrap: int) ->
 
 func _destroy() -> void:
 	alive = false
+	for module in _modules:
+		module.view.burn()
 	# Read every group before detaching: detaching changes the indices.
 	var groups: Array[Array] = []
 	for group in RobotGraph.components(_modules, _given_way_indices()):

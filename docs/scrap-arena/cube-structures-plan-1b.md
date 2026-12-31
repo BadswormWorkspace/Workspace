@@ -123,6 +123,11 @@ their letter.
   from its own landing. Its crush damages standing pieces and robots, as
   today, and not other falling or settled parts. Otherwise every collapse
   would grind its own rubble into fragments, and the frame time with it.
+  - **Amended on 2026-12-30 (#87).** The owner wants a falling part to break on
+    a hard landing, by its material and its fall, and the bounce removed. The
+    rules that take this one's place are D9a, D9b and D9c of
+    `landing-damage-design.md`. Until they are built, the game follows the
+    text above.
 - **D10. A settled part that splits wakes.** Each of its parts falls again
   under the rest rules and settles anew. A fallen pillar lying across a gap
   that is shot through drops its halves.

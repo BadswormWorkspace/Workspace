@@ -41,7 +41,7 @@ func _run() -> void:
 	await _check_the_perimeter_is_closed()
 	await _check_the_district_has_its_landmarks_and_props()
 	await _check_the_workshop_breaks_the_m1_way()
-	await _check_wave_one_brings_three_enemies()
+	await _check_wave_one_brings_its_enemies()
 	await _check_a_restart_stays_in_the_arena_that_runs()
 
 	print("m2 stage 1: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
@@ -79,8 +79,8 @@ func _check_the_m1_layout_is_what_it_was() -> void:
 func _check_every_spawn_has_room_and_lies_in_bounds() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var layout := arena.layout
-	_expect(layout != null and layout.enemy_spawns.size() == layout.waves[0].size(),
-		"the district names a spawn for each enemy of wave 1 (%d)" % [layout.enemy_spawns.size() if layout else -1])
+	_expect(layout != null and layout.waves.all(func(wave: Array) -> bool: return wave.size() <= layout.enemy_spawns.size()),
+		"the district names a spawn for each enemy of a wave (%d)" % [layout.enemy_spawns.size() if layout else -1])
 	_expect(arena.player.global_position.distance_to(layout.player_spawn) < 0.5,
 		"the player starts at the district's spawn")
 	var problems := _room_problems(arena)
@@ -162,7 +162,7 @@ func _check_the_workshop_breaks_the_m1_way() -> void:
 	arena.free()
 
 
-func _check_wave_one_brings_three_enemies() -> void:
+func _check_wave_one_brings_its_enemies() -> void:
 	Arena.enemies_enabled = true
 	var arena := await _arena(DISTRICT_SCENE, 0)
 	var frames := 0
@@ -174,7 +174,7 @@ func _check_wave_one_brings_three_enemies() -> void:
 		enemy.attacks_enabled = false
 	var inside := arena.get_enemies().all(func(enemy: EnemyRobot) -> bool: return arena.layout.bounds.has_point(enemy.global_position))
 	_expect(arena.enemies_on and arena.get_enemies().size() == wave_size and inside,
-		"with enemies on, wave 1 brings its three enemies within %d s, inside the district (after %.1f s)" % [WAVE_SECONDS, frames / 60.0])
+		"with enemies on, wave 1 brings its enemies within %d s, inside the district (after %.1f s)" % [WAVE_SECONDS, frames / 60.0])
 	await _physics_frames(60)
 	var standing := arena.get_enemies().all(func(enemy: EnemyRobot) -> bool: return enemy.global_position.y < 0.5)
 	_expect(arena.get_enemies().size() == wave_size and standing, "they stand on the floor a second later")

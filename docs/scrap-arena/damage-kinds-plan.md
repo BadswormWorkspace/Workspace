@@ -5,9 +5,14 @@
 > play test, and before the chains plan (`docs/scrap-arena/chains-plan.md`).
 > This is the owner's order of 2026-12-29
 > (`docs/scrap-arena/weapons-and-damage-design.md`, "The owner's answers to
-> this design"). Plan 1b was still being carried out when this was written, so
-> "Assumptions on plan 1b" lists what this plan takes from it, and Task 0
-> checks each assumption before any code.
+> this design"). "Assumptions on plan 1b" lists what this plan takes from
+> plan 1b, and Task 0 checks it once more before any code.
+>
+> **Checked against the code at `35e70cf`** on 2026-12-31 (issue #170), with
+> plan 1b's Tasks 1 to 5 merged. The plan's rules were also tried on a copy of
+> the game: `projects/scrap-arena/evidence/damage-kinds-plan-check-170.md`.
+> Not checked, since it is not merged yet: plan 1b's Task 6 and its final
+> fixes (#61, #63) and the stand-ins (branch `65-stand-ins`).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -29,8 +34,8 @@ D11's cut times stay what plan 1b measured.
 - **`PieceView.damage`** takes the kind and applies the multiplier. It is the
   one place a kit cube loses health (plan 1b, Task 1). So hits, parts,
   falling parts and, later, the chains plan's blast all get the kinds through
-  it.
-- **Every `take_hit`** (`BuildingPiece`, `RobotBody`, a falling part's, and
+  it. `damage_cell`, of a piece and of a falling part, passes the kind on.
+- **Every `take_hit`** (`BuildingPiece`, `FallingPiece`, `RobotBody` and
   `CubeHits`) gains a last argument, `kind := DamageKind.Kind.SHOTS`. A caller
   that passes none deals shots, which is ×1 on every structure material, so it
   behaves exactly as today.
@@ -39,8 +44,8 @@ D11's cut times stay what plan 1b measured.
     `ProjectileSystem`;
   - the ram (`RamRule.KIND`) and a falling piece's crush (`FallingPiece`) deal
     impacts.
-- **`ImpactEffects.on_hit`** takes the kind, and shows the step on what can
-  take damage.
+- **`ImpactEffects.on_hit`** takes the kind, and shows the step on what has
+  cubes of a material.
 
 **Tech Stack:** Godot 4.8 (GDScript, Jolt Physics). No Blender work and no new
 assets: the hit effects reuse today's effect scenes at other scales.
@@ -75,7 +80,7 @@ plans 1a and 1b, unless the owner chooses otherwise.
 | Section 1: blades, for the weapons to come | 3 | `_check_a_blade_weapon_needs_only_its_kind` |
 | Section 5: the weapons, at their data's damage and interval, and the ram give exactly D11's cut times | 3 | `_check_each_weapon_cuts_a_column` (plan 1b's, extended), `_check_the_kinds_leave_the_cut_times_unchanged` |
 | Section 4: the chains' blast deals impacts | not here: the chains plan builds the blast, on `PieceView.damage` with `IMPACTS` ("What this plan leaves for the chains plan") | |
-| Section 7, "How the kind met the material" | 4 | `_check_each_step_has_its_effect`, `_check_the_ground_shows_no_step`, `_check_a_ram_shows_its_step`, `_check_too_many_hits_still_cost_no_more` |
+| Section 7, "How the kind met the material" | 4 | `_check_each_step_has_its_effect`, `_check_the_step_is_the_cubes`, `_check_the_ground_shows_no_step`, `_check_a_ram_shows_its_step`, `_check_too_many_hits_still_cost_no_more` |
 | The owner can see all three kinds before the chains (needed because no weapon deals blades yet) | 4 | `_check_the_dev_option_sets_the_players_kind` |
 | Earlier work keeps working; frame time | 5 | the whole suite, the M2 benches and the scale bench |
 | The owner's judgement | 6 | the play test |
@@ -99,21 +104,30 @@ plans 1a and 1b, unless the owner chooses otherwise.
     7.5 of the hit; a steel cube (40) hit by blades uses up 80.
   - `cube_health`, set on a test copy of a type, replaces the health, not the
     multiplier.
+  - `damage_cell(cell, amount, push, kind := SHOTS)`, of `BuildingPiece` and
+    of `FallingPiece`, passes the kind to it. An amount of `INF`, with which
+    `Building` and the tools remove a cube, removes it by any kind.
 - **D3. The kind is the last argument, default shots.** Every `take_hit(damage,
   position, velocity)` gains `kind := DamageKind.Kind.SHOTS`:
   - `BuildingPiece` and `CubeHits` pass it on;
   - `RobotBody` takes it and ignores it (D5);
   - the M1 arena's boxes (plan 1b's D12) ignore it, since they have no
     material.
-  - A caller that passes none, every test included, deals shots, which is ×1
-    on every structure material (section 2). So existing calls behave as
-    before; only the ram and the crush change, in Task 3.
+  - A caller that passes none deals shots, which is ×1 on every structure
+    material (section 2). So existing calls behave as before; only the ram and
+    the crush change, in Task 3.
+  - **Two tests write a `take_hit` of their own** and must gain the argument:
+    `CountingRobot` in `test_stage2c.gd`, which overrides `RobotBody`'s, and
+    `Target` in `test_fire_signal.gd`. Without it the first does not compile
+    and the second is never hit. What they check does not change.
 - **D4. The weapon holds its kind.** `ModuleType.damage_kind := SHOTS`
   (export, in the "Weapon" group):
   - `vehicle_gun.tres` and `heavy_cannon.tres` keep the default, and their
     files are not edited;
   - `ProjectileSystem.spawn(from, velocity, mask, damage, kind := SHOTS)`
-    stores each projectile's kind and passes it to `take_hit`;
+    stores each projectile's kind and passes it to `take_hit`.
+    `RecordingProjectiles` in `test_fire_signal.gd` overrides `spawn`, and
+    gains the argument too;
   - `RobotBody` and `EnemyRobot` pass their weapon's `type.damage_kind`.
   - The ram is no projectile: `RamRule.KIND := IMPACTS`, and `PlayerRobot`
     passes it. A module with `ram = true` deals impacts whatever its
@@ -126,93 +140,134 @@ plans 1a and 1b, unless the owner chooses otherwise.
   But the ground (`GroundGrid`) takes no damage until destructible world part
   3 (the proving city), so this plan only checks their rows. The hit effect
   on the ground stays today's (D7).
-- **D7. The hit effect shows the step on what takes damage.**
+- **D7. The hit effect shows the step on what has cubes.**
   `ImpactEffects.on_hit(collider, position, normal, velocity, burst_scale :=
-  1.0, kind := SHOTS)` reads the step for the surface hit, only when the
-  collider has `take_hit`. The effects *(first values, for the owner's play
-  test; no new scenes)*:
+  1.0, kind := SHOTS)` shows a step only on a standing or fallen piece with
+  cubes.
+  - **The step is the struck cube's, not the surface's.** It is
+    `DamageKind.step(kind, type.cube_material(cell))`, with the cell that
+    `CubeHits.take_hit` enters by. The two can differ: the lowest and highest
+    rows of a brick wall are concrete cubes with a brick face, which a ram
+    does not find weak. `CubeHits.entry_cell(holder, view, hit_position,
+    velocity)` gives the cell to both.
+  - **The bursts and their colour stay the surface's**, from `_surface_at`, as
+    today.
+  - A ram's effect comes after its damage (`PlayerRobot` emits `rammed` after
+    `take_hit`), so the struck cube may be gone. `cube_material` reads the
+    type, so it still answers. `on_rammed` looks for the cell along `-normal`,
+    as the ram's `take_hit` does, not along the velocity it is given.
+  - Where the type has no cube at that cell, today's effect.
+
+  The effects *(first values, for the owner's play test; no new scenes)*:
   - **resists:** today's bursts for the surface at `RESIST_SCALE` (0.6), and
     `sparks` at `RESIST_SCALE` if the surface does not throw them already;
   - **normal:** today's bursts, unchanged;
   - **weak:** today's bursts at `WEAK_SCALE` (1.6), and `chips` at
     `WEAK_SCALE` if the surface does not throw them already.
-  - The design also asks for a dull ring on "resists". The game has no sound
-    yet (`grep -rl AudioStream scripts scenes`, from `game/` → none at
-    `7d68e29`), so the ring waits for the game's audio.
+  - **The sound keeps today's strength.** `on_hit` also plays the surface's
+    sound (`ImpactSounds.play_hit`), as loud as `burst_scale`. The step's
+    scale multiplies the bursts only: a full-speed ram on brick would
+    otherwise play more than three times as strong as a shot.
+  - **The dull ring** the design asks for on "resists" is not here. The game
+    has sound now, but no take for a ring, and nothing in the game can show
+    one yet: no weapon deals blades and no kit piece is rubber. It comes with
+    the first of the two.
   - A robot is `ImpactEffects.ROBOT`, which takes every kind normally (D5),
     so a shot on a robot looks as today.
 - **D8. The signal keeps its shape.** `ProjectileSystem.hit` keeps its four
-  arguments, because the tests and `autoplay_enemies.gd` connect four-argument
-  callables to it (`grep -rn "hit.connect" scripts tests`, from `game/`). A second
-  signal, `hit_by_kind(collider, position, normal, velocity, kind)`, is
-  emitted just before it. `Arena` connects `ImpactEffects.on_hit` to the new
-  one instead. `on_rammed` passes `RamRule.KIND`.
+  arguments, because `autoplay_enemies.gd` and the tests connect four-argument
+  callables to it (`grep -rn "hit.connect" scripts tests`, from `game/`). The
+  kind is read as the damage is since #102: `hit_kind`, beside `hit_damage`,
+  is the kind of the projectile that `hit` is telling of, and `SHOTS` again
+  once `hit` has been emitted. `Arena` connects `hit` to a callable that calls
+  `ImpactEffects.on_hit` with that system's `hit_kind`; it does so for the
+  player's system and the enemies'. `on_rammed` passes `RamRule.KIND`.
 - **D9. A dev option to deal any kind.** No weapon in the data deals blades,
   and only the ram deals impacts. `dev_run_options.gd` gets
   `--damage-kind=<shots|blades|impacts>`, which sets the kind every one of the
   player's weapons deals for the run. It is for the owner's play test and the
-  captures, as `--design` is for designs. It touches no `.tres`.
+  captures, as `--design` is for designs. It touches no `.tres`, and it is
+  held by the player's `RobotBody`, not written on the `ModuleType`: a type is
+  one resource, shared with every enemy that carries the same weapon.
 - **D10. Where the multiplier changes a check that exists.**
   - **What changes.** The ram and the crush now deal impacts, and brick is
-    weak to impacts. So a check that measures what a ram or a falling piece
-    does to brick changes its number.
-  - **How it is rewritten.** Each such check is rewritten to the kind rule
-    (×2 on brick), named in the evidence with what it checked before and
-    what it checks now, as plan 1b's Global Constraints allow for its own
-    rewrites.
+    weak to impacts. So what a ram or a falling piece takes from brick
+    changes.
+  - **No check has to be rewritten,** found by running the whole suite with
+    the kinds in (`damage-kinds-plan-check-170.md`). Two checks stage a ram or
+    a crush on brick, and both pass as they are:
+    - `test_cubes_falling.gd`, `_check_a_crush_digs_at_the_contact`: the slab
+      destroys 28 cubes of the wall instead of 20;
+    - `test_m2_stage6.gd`, `_check_heavy_pieces`: the rammed wall keeps the
+      same health share, 0.935, by either kind.
+  - The evidence of Task 3 gives both numbers again.
   - **What changes nothing.** Concrete and steel take impacts normally, and
     shots are normal everywhere, so no other check should change.
-  - **Finding them.** The files to look in, from `game/`:
+  - **Finding new ones** (Task 0, Step 4), from `game/`:
     `grep -rlE "brick" tests | xargs grep -lE "RamRule|rammed|crush|struck|FallingPiece"`.
-    In each, the checks to rewrite are those that measure what a ram or a
-    falling piece takes from brick cubes. At `7d68e29` the known case is
-    `test_m2_stage6.gd`'s rammed brick wall ("a brick wall takes the blow in
-    its cubes").
+    A check added since `35e70cf` that measures what a ram or a falling piece
+    takes from brick cubes, and fails, is rewritten to the kind rule (×2 on
+    brick) and named in the evidence, as plan 1b's Global Constraints allow.
   - **Any other failing check** points to a bug in this plan's code, not in
-    the check.
+    the check, apart from the two test helpers of D3 and the one of D4.
 
 ## Assumptions on plan 1b
 
-Plan 1b's Task 1 (damage per cube, PR #36) is merged at `7d68e29`. Its Task 2
-(splits) was under way when this was written, and Tasks 3 to 7 not started.
-Each point below names what this plan uses. Task 0 checks each one against
-plan 1b as it ended, and writes under it the name it has, or "does not hold"
-with what plan 1b does instead.
+Each point names what this plan uses, as it is at `35e70cf`. Paths are under
+`game/scripts/`.
 
-- **A1. One place a kit cube loses health:** `PieceView.damage(cell, amount)
-  -> float`, returning what it used. Verified at `7d68e29`. Assumed to stay so
-  for parts (plan 1b Task 2) and falling parts (Task 4), which keep a
-  `PieceView`.
-- **A2. A cube's material:** `PieceType.cube_material(cell)`, and the health
-  table `PieceType.CUBE_HEALTH` keyed by the same names (`glass`, `wood`,
-  `brick`, `concrete`, `steel`, `asphalt`). Verified at `7d68e29`. Plan 1b's
-  Task 5 ("the kit's cubes closed") or its play test may change a health. The
-  multipliers do not depend on the health, so the table holds whatever the
-  health.
-- **A3. One hit path for kit pieces and parts:** `CubeHits.take_hit(holder,
-  view, damage, hit_position, velocity)` (verified at `7d68e29`), called by
-  `BuildingPiece.take_hit(damage, hit_position, velocity)`. Plan 1b's Task 4
-  gives a falling part a `take_hit` with the same arguments, through
-  `CubeHits`.
-- **A4. The crush:** `FallingPiece` deals its crush through
-  `take_hit(damage, point, velocity)` of what it strikes, from its
-  `_physics_process` (verified at `7d68e29`), and plan 1b keeps it so.
-- **A5. The ram:** `PlayerRobot` deals its blow through `take_hit(blow, at,
-  direction)` of the robot or piece it rams, and its own share through its
-  own `take_hit` (verified at `7d68e29`).
-- **A6. D11's test:** plan 1b's Task 2 adds `_check_each_weapon_cuts_a_column`
-  to `game/tests/test_cubes_split.gd`. It fires every weapon type in
-  `data/modules/` that fires, at its `damage` and `fire_interval`, then rams
-  with `RamRule`'s blow, on `concrete_pillar`, `water_tower_leg`,
-  `catwalk_leg` and `steel_column`. Task 2's evidence records the cut times
-  in `projects/scrap-arena/evidence/cubes-stage-2.md`, "Pieces split".
-- **A7. The hit effect's path:** `ImpactEffects.on_hit(collider,
+- **A1. One place a kit cube loses health.** Holds:
+  `PieceView.damage(cell, amount) -> float` (`structures/piece_view.gd`),
+  returning what it used. Standing pieces, parts and falling parts all keep a
+  `PieceView`. Its callers are `CubeHits._deal`, `BuildingPiece.damage_cell`,
+  `FallingPiece.damage_cell` and `Building`, which removes a cube with `INF`.
+- **A2. A cube's material.** Holds: `PieceType.cube_material(cell)`, and
+  `PieceType.CUBE_HEALTH` keyed by the same names (`glass`, `wood`, `brick`,
+  `concrete`, `steel`, `asphalt`), with the health values the design's table
+  has. Every cube of every type in `data/structures/` is glass, brick,
+  concrete or steel. A piece may mix them: a brick wall's lowest and highest
+  rows are concrete. A material not in `CUBE_HEALTH` takes its type's
+  surface's health (`material_health`), but no multiplier but ×1.
+- **A3. One hit path for kit pieces and parts.** Holds:
+  `CubeHits.take_hit(holder, view, damage, hit_position, velocity)`, called by
+  `BuildingPiece.take_hit` and `FallingPiece.take_hit`, both
+  `(damage, hit_position, velocity)`.
+- **A4. The crush.** Holds: `FallingPiece._physics_process` calls `take_hit`
+  of the piece or robot it struck, by name (`call(&"take_hit", ...)`), once
+  for each point of contact, with its share of the damage.
+- **A5. The ram.** Holds, with one more target: `PlayerRobot` deals its blow
+  through `take_hit` of a robot, of a standing piece and, since plan 1b's
+  Task 4, of a settled `FallingPiece`. Its own share goes through its own
+  `take_hit`. A light prop is knocked over and takes no damage.
+- **A6. D11's test.** Holds: `_check_each_weapon_cuts_a_column` in
+  `game/tests/test_cubes_split.gd`, with `_cut_by_fire` and `_cut_by_ram`. The
+  cut times are in `projects/scrap-arena/evidence/cubes-stage-2.md`, "Cut
+  times (D11)". The catwalk leg takes 7 blows of the ram, over D11's band;
+  that is plan 1b's, traced on `65-stand-ins`, and not this plan's to change.
+- **A7. The hit effect's path.** Holds: `ImpactEffects.on_hit(collider,
   hit_position, hit_normal, velocity, burst_scale := 1.0)` finds the surface
-  hit with `_surface_at`, whose lookup is never stale after cubes go (plan
-  1b's Review Focus 2). Verified at `7d68e29` for the signature.
+  with `_surface_at`. It also plays the surface's sound now. The surface is
+  not always the cube's material (D7).
 - **A8. The M1 boxes** keep whole health and no material (plan 1b's D12).
+  Holds: `BuildingPiece.cubes` is null for them.
 - **A9. The fragment cap and budget** (plan 1b's D14, D14a) are untouched by
   this plan: the kinds change how many cubes go, not how they fly.
+
+**Not settled, for Task 0:** #61, #63 and `65-stand-ins` change files this plan
+changes (`piece_view.gd`, `falling_piece.gd`, `building_piece.gd`,
+`projectile_system.gd`, `impact_effects.gd`, `player_robot.gd`). On those
+branches the names and arguments of A1 to A5 are the same.
+
+## Sources of damage designed since
+
+Two designs newer than this plan add a source. Neither is built at `35e70cf`.
+Whichever comes second, that build or this plan, gives the source its kind:
+
+- **A hard landing breaks the falling part** (#163,
+  `docs/scrap-arena/landing-damage-design.md`, D9b): impacts, as that design
+  says.
+- **A disarmed enemy rams** (`docs/scrap-arena/disarmed-enemy-design.md`): the
+  ram's rule, so `RamRule.KIND`, impacts.
 
 ## What this plan leaves for the chains plan
 
@@ -222,11 +277,13 @@ well. In it:
 
 - **The blast deals impacts** (its Task 2): it damages each cube through
   `PieceView.damage(cell, amount, DamageKind.Kind.IMPACTS)` and each robot
-  through `take_hit(..., DamageKind.Kind.IMPACTS)`. Its brick radii change as
+  through `take_hit(..., DamageKind.Kind.IMPACTS)`. Through a piece's or a
+  part's `damage_cell(cell, amount, push, DamageKind.Kind.IMPACTS)` the cubes
+  it destroys also fly off. Its brick radii change as
   the design's section 4 gives them. Its Task 6 and Task 7 numbers stay first
   values, judged with the kinds in.
 - **Wood and rubber cubes** first exist in its Task 6. No kit piece is wood or
-  rubber at `7d68e29` (`game/data/materials/` has neither). So its Task 6
+  rubber at `35e70cf` (`game/data/materials/` has neither). So its Task 6
   adds two checks:
   - a blade hit on a wood cube takes twice its damage, and on a rubber cube
     twice;
@@ -247,7 +304,8 @@ well. In it:
   (D6).
 - **New weapons** (W09, W17, W37, the blades and blunt weapons): the weapons
   batch.
-- **The dull ring** of "resists": the game's audio (D7).
+- **The dull ring** of "resists": with the first blade weapon or the first
+  rubber piece (D7).
 - **Any change to a number of plan 1b**, or to its text.
 
 ## Global Constraints
@@ -269,7 +327,8 @@ well. In it:
   scale bench, as plan 1b's Global Constraints set it. Task 5 measures it.
 - **Earlier work keeps working.** Every M1, M2, cube structures and debug
   hangar suite and bench passes. The only checks that may be rewritten are
-  those of D10, each named in the evidence. Any other failing check points
+  those of D10, each named in the evidence; three test helpers gain an
+  argument (D3, D4). Any other failing check points
   to a bug in the code, not in the check.
 - **Branch.** The plan, or each task, is a studio issue. Its branch is
   `<issue-number>-<slug>` from `concept/scrap-arena`, with
@@ -323,7 +382,7 @@ catch them. Each has its test in the task named.
    cube's material for the rest. Test in Task 2.
 2. **A default is shots everywhere.** Every call that passes no kind (old
    code, tests, benches) deals shots, and shots are ×1 on every structure
-   material. So nothing that existed changes, apart from D10's checks. Tested
+   material. So nothing that existed changes, apart from D10's numbers. Tested
    by the whole suite in every task, and by
    `_check_shots_take_exactly_what_they_took_before` in Task 2.
 3. **D11 holds.** Every weapon in the data and the ram cut D11's columns in
@@ -333,24 +392,27 @@ catch them. Each has its test in the task named.
    kinds in flight at once each deal their own kind, even after the pool
    swaps entries on removal (`_remove_at`). Test in Task 3.
 5. **The effect never lies.** The step shown is the step dealt: the same
-   material lookup, for the cube that was hit. On the ground and on robots it
-   is today's effect. Test in Task 4.
+   material lookup, for the cube that was hit, even where the cube shows the
+   face of another surface. On the ground and on robots it is today's effect.
+   Test in Task 4.
+6. **Brick walls are not all brick.** Their lowest and highest rows are
+   concrete, and a ram and a crush strike just there. A check of ×2 on brick
+   makes sure that brick is what is struck. Test in Task 3.
 
 ---
 
 ### Task 0: Reconcile with plan 1b
 
-Plan 1b may change after this plan is written. Before any code, this plan is
-checked against it as it ended, so no task builds on an interface that does
-not exist.
+A1 to A9 were checked at `35e70cf`. Before any code they are checked again
+against plan 1b as it ended, with #61, #63 and the stand-ins merged, so no task
+builds on an interface that does not exist.
 
 **Files:**
 - Modify: `docs/scrap-arena/damage-kinds-plan.md` (this plan)
 
 - [ ] **Step 1:** Read plan 1b, its evidence (`cubes-stage-2.md`) and its play
-  test. For each of A1 to A9, write under it the plan 1b interface that
-  provides it (names and signatures), or "does not hold" with what plan 1b
-  does instead.
+  test. Correct each of A1 to A9 that has changed since `35e70cf`, or write
+  "does not hold" under it with what plan 1b does instead.
 - [ ] **Step 2:** Update every task step that names an A point to use plan
   1b's names. Where a point does not hold, change the task to what plan 1b
   provides, as long as no test of the coverage table loses what it checks.
@@ -359,7 +421,9 @@ not exist.
 - [ ] **Step 3:** If plan 1b's play test changed a cube health or a D11 band,
   note it here. The multipliers stand; Task 3 compares with the bands and
   times as plan 1b left them.
-- [ ] **Step 4:** Run D10's grep, and list the checks it finds under D10.
+- [ ] **Step 4:** Run D10's grep, and list under D10 any check added since
+  `35e70cf` that measures a ram or a crush on brick. Look for any new
+  `func take_hit(` or `func spawn(` in `game/tests/` too (D3, D4).
 - [ ] **Step 5:** Commit `Reconcile the Scrap Arena damage kinds plan with cube structures plan 1b`.
   This task has no evidence file. Its Result line names the A points that
   changed.
@@ -446,9 +510,12 @@ not exist.
 **Files:**
 - Modify: `game/scripts/structures/piece_view.gd` (`damage`, D2)
 - Modify: `game/scripts/structures/cube_hits.gd` (`take_hit`, `_deal`)
-- Modify: `game/scripts/structures/building_piece.gd` (`take_hit`, D3)
-- Modify: the falling part's `take_hit` that plan 1b's Task 4 adds (A3)
+- Modify: `game/scripts/structures/building_piece.gd` (`take_hit`, D3;
+  `damage_cell`, D2)
+- Modify: `game/scripts/structures/falling_piece.gd` (the same two)
 - Modify: `game/scripts/robots/robot_body.gd` (`take_hit`: the argument, D5)
+- Modify: `game/tests/test_stage2c.gd` and `game/tests/test_fire_signal.gd`
+  (their own `take_hit`: the argument, D3)
 - Test: `game/tests/test_kinds_cubes.gd`
 
 - [ ] **Step 1: Write the failing test** `tests/test_kinds_cubes.gd`, in a
@@ -459,9 +526,11 @@ not exist.
   # A brick_wall cube takes a blade hit of 10 as 5 and an impact of 5 as 10;
   # a steel_column cube takes a blade hit of 20 as 10. Read with
   # PieceView.health(cell) before and after.
+  # damage_cell by the same kinds takes the same, on a piece and on a part.
   func _check_a_cube_takes_its_materials_multiplier() -> void
 
-  # A hit of impacts 20 on a brick wall: the entry cube (15, weak: uses 7.5 of
+  # A hit of impacts 20 in the middle of a brick wall, where every cube
+  # within reach of 20 is brick: the entry cube (15, weak: uses 7.5 of
   # the hit) is destroyed and 12.5 goes on, destroying the next brick cube
   # (7.5) and leaving 5 for a third, which keeps 15 - 10 = 5 of its health.
   # The cells destroyed and the health left match these numbers within 0.01.
@@ -482,8 +551,9 @@ not exist.
   # and every cube keeps the same health.
   func _check_shots_take_exactly_what_they_took_before() -> void
 
-  # The same hit on a brick wall by each kind, with damage scaled so it
-  # destroys three cubes: the same three cells go, in the same order.
+  # The same hit in the middle of a brick wall by each kind, with damage
+  # scaled so it destroys three cubes: the same three cells go, in the same
+  # order.
   func _check_the_hole_has_the_same_shape_by_any_kind() -> void
 
   # The M1 arena's pillar (no cube model, D12) loses the same whole health
@@ -517,16 +587,18 @@ not exist.
 **Files:**
 - Modify: `game/scripts/robots/module_type.gd` (`damage_kind`, D4)
 - Modify: `game/scripts/projectile_system.gd` (`spawn`, the kind per
-  projectile, `hit_by_kind`, D8)
+  projectile, `hit_kind`, D8)
+- Modify: `game/tests/test_fire_signal.gd` (its own `spawn`: the argument, D4)
 - Modify: `game/scripts/robots/robot_body.gd` (firing passes the kind)
 - Modify: `game/scripts/enemies/enemy_robot.gd` (firing passes the kind)
 - Modify: `game/scripts/robots/ram_rule.gd` (`KIND`)
-- Modify: `game/scripts/player_robot.gd` (the ram passes `RamRule.KIND`)
+- Modify: `game/scripts/player_robot.gd` (the ram passes `RamRule.KIND` to a
+  robot, a piece and a settled part)
 - Modify: `game/scripts/structures/falling_piece.gd` (the crush passes
   `IMPACTS`)
 - Modify: `game/tests/test_cubes_split.gd` (`_check_each_weapon_cuts_a_column`,
   A6)
-- Modify: the checks D10 lists (Task 0, Step 4)
+- Modify: the checks Task 0, Step 4 adds under D10, if any
 - Test: `game/tests/test_kinds_sources.gd`
 
 - [ ] **Step 1: Write the failing test** `tests/test_kinds_sources.gd`:
@@ -539,20 +611,23 @@ not exist.
   # Two projectiles in flight at once, one SHOTS and one BLADES, at two
   # brick walls; a third spawned and the first removed in between, so the
   # pool swaps entries: each wall loses by its own projectile's kind.
-  # hit_by_kind reports each kind; hit still has its four arguments.
+  # hit_kind, read while hit is emitted, is each one's kind, and SHOTS after;
+  # hit still has its four arguments.
   func _check_a_projectile_carries_its_kind() -> void
 
   # An enemy (data/enemies/siege_tank.tres) fires at a brick wall: the wall
   # loses as a SHOTS hit of the weapon's damage.
   func _check_enemy_shots_deal_shots() -> void
 
-  # The vehicle rams a brick wall at a set closing speed: the wall's cubes
-  # lose RamRule's blow at x2; a concrete wall at x1. The vehicle's own
-  # share is as before (D5).
+  # The vehicle rams a copy of a brick wall whose cube_health is so high that
+  # no cube goes, staged as test_cubes_falling.gd stages its rams: the contact
+  # is on the second row, which is brick, and the wall loses RamRule's blow at
+  # x2; a concrete wall at x1; a settled part of brick at x2. The vehicle's
+  # own share is as before (D5).
   func _check_a_ram_deals_impacts() -> void
 
-  # A floor slab dropped on a brick wall: the wall loses FallingPiece's crush
-  # at x2.
+  # A floor slab dropped on such a copy with its top row, the concrete one,
+  # removed first: the wall loses the slab's damage_dealt at x2.
   func _check_a_crush_deals_impacts() -> void
 
   # A copy of vehicle_gun with damage_kind BLADES on the vehicle, fired at a
@@ -575,15 +650,17 @@ not exist.
 
 - [ ] **Step 2: Run it to verify it fails.** Expected: FAIL on the ram, the
   crush and the projectile's kind.
-- [ ] **Step 3: Implement** D4 and D8's signal, and the ram's and the crush's
-  kind. Then rewrite D10's checks to the kind rule, each with a comment
-  naming D10.
+- [ ] **Step 3: Implement** D4 and D8's `hit_kind`, and the ram's and the
+  crush's kind. Then rewrite the checks Task 0 added under D10, if any, to the
+  kind rule, each with a comment naming D10.
 - [ ] **Step 4: Run the tests** (`kinds sources: PASS`, `cubes split: PASS`),
   then the whole suite.
 - [ ] **Step 5: Evidence and commit.** Section "Sources", with:
   - the cut times of `_check_the_kinds_leave_the_cut_times_unchanged` in a
     table per weapon and column, beside plan 1b's Task 2 values;
-  - each D10 rewrite, with what it checked before and what it checks now.
+  - the two numbers of D10, before and after;
+  - each rewrite under D10, if any, with what it checked before and what it
+    checks now.
 
   Result line; commit
   `Give each Scrap Arena damage source its kind (damage kinds, task 3)`.
@@ -597,8 +674,10 @@ not exist.
 **Files:**
 - Modify: `game/scripts/effects/impact_effects.gd` (`on_hit`, `on_rammed`,
   `RESIST_SCALE`, `WEAK_SCALE`, D7)
-- Modify: `game/scripts/arena.gd` (connects `hit_by_kind`, D8)
+- Modify: `game/scripts/structures/cube_hits.gd` (`entry_cell`, D7)
+- Modify: `game/scripts/arena.gd` (passes `hit_kind` to the effects, D8)
 - Modify: `game/scripts/dev_run_options.gd` (`--damage-kind`, D9)
+- Modify: `game/scripts/robots/robot_body.gd` (holds D9's kind)
 - Test: `game/tests/test_kinds_effects.gd`
 
 - [ ] **Step 1: Write the failing test** `tests/test_kinds_effects.gd`, with
@@ -606,17 +685,24 @@ not exist.
   burst's scale:
 
   ```gdscript
-  # On a brick wall: a SHOTS hit throws today's dust and chips at 1.0; BLADES
+  # On a brick cube of a brick wall: a SHOTS hit throws today's dust and
+  # chips at 1.0; BLADES
   # (resists) dust and chips at RESIST_SCALE and sparks at RESIST_SCALE;
   # IMPACTS (weak) dust and chips at WEAK_SCALE. On a steel column, BLADES
   # throws sparks at RESIST_SCALE only (no second sparks).
+  # The sound plays at the same strength in all three.
   func _check_each_step_has_its_effect() -> void
+
+  # On the brick face of a concrete cube, in the wall's lowest row: IMPACTS
+  # throws brick's dust and chips at 1.0, since the cube takes them normally.
+  # The same for a cube the ram has just destroyed.
+  func _check_the_step_is_the_cubes() -> void
 
   # A hit of every kind on the ground (GroundGrid, asphalt) and on a robot
   # throws exactly today's effect.
   func _check_the_ground_shows_no_step() -> void
 
-  # on_rammed on a brick wall shows the weak step, scaled by the blow as
+  # on_rammed on a brick cube shows the weak step, scaled by the blow as
   # today (1 + heavy) times WEAK_SCALE.
   func _check_a_ram_shows_its_step() -> void
 
@@ -625,7 +711,8 @@ not exist.
   func _check_too_many_hits_still_cost_no_more() -> void
 
   # --damage-kind=blades: every weapon of the player's robot deals BLADES for
-  # the run; the .tres on disk is unchanged. A bad name fails loudly.
+  # the run; an enemy with the same weapon still deals SHOTS; the .tres on
+  # disk is unchanged. A bad name fails loudly.
   func _check_the_dev_option_sets_the_players_kind() -> void
   ```
 
@@ -655,9 +742,10 @@ not exist.
 
 - [ ] **Step 1:** Run the M2 benches and the scale bench (Global
   Constraints), rendered at 1600 x 900.
-- [ ] **Step 2:** Compare each p95 with plan 1b's Task 6 numbers
-  (`cubes-stage-2.md`). The gate is p95 under 16.7 ms in each. A rise is
-  expected only from the table lookup in `PieceView.damage`. Any rise over
+- [ ] **Step 2:** Compare each p95 with the last gate run in
+  `cubes-stage-2.md`, the one with the stand-ins ("Plan 1c: the gate on
+  stand-ins" on `65-stand-ins`). The gate is p95 under 16.7 ms in each. A rise
+  is expected only from the table lookup in `PieceView.damage`. Any rise over
   0.5 ms in a p95 is looked at and explained in the evidence before the task
   ends.
 - [ ] **Step 3:** The whole suite, green.
@@ -683,6 +771,7 @@ The owner judges:
   - a blade skidding off steel and concrete;
   - the ram and impact shots tearing brick;
   - shots as today.
+- **Whether a ram on a brick wall is strong enough** (question 1 below).
 - **The two scales** (`RESIST_SCALE`, `WEAK_SCALE`): too faint or too loud.
 - **That nothing else changed:** shooting and ramming concrete and steel feel
   as in plan 1b's play test.
@@ -699,3 +788,19 @@ The owner judges:
 - [ ] **Step 4:** Commit `Record the owner's play test of Scrap Arena's damage kinds (damage kinds, task 6)`.
 
 **Result:**
+
+---
+
+## Questions for the owner
+
+None stops the build. One is for the play test:
+
+1. **Is a ram on a brick wall strong enough?** The table doubles it, but the
+   vehicle strikes low, and the wall's lowest row is concrete, which takes it
+   normally. At 12 m/s the wall loses four cubes instead of two; at a wall's
+   corner, at 14 m/s, the same four as today
+   (`damage-kinds-plan-check-170.md`).
+   - **As the table gives it** (recommended): a ram opens a hole at the foot,
+     and a second one widens it. No number changes.
+   - **Stronger:** the first number to move would be the ram's blow, which
+     also changes D11's cut times on concrete and steel.

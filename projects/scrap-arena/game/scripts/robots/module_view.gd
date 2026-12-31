@@ -16,6 +16,9 @@ const GAP := 0.04
 ## Size of the barrel tip drawn past a weapon's muzzle cube, across and along.
 const TIP_ACROSS := 0.25
 const TIP_ALONG := 0.4
+## How much soot covers the wreck of a destroyed robot, from 0 to 1: dark enough
+## to tell it from a live one across the arena.
+const BURNT := 0.93
 
 var mesh: MeshInstance3D
 var colliders: Array[CollisionShape3D] = []
@@ -24,6 +27,9 @@ var colliders: Array[CollisionShape3D] = []
 ## moves; the colliders stay where the pose puts them. Call place() after
 ## setting it.
 var motion := Transform3D.IDENTITY
+## How the whole robot's drawn body leans, in robot space, over the pose (see
+## WheelMotion). Like motion, it moves only the mesh.
+var lean := Transform3D.IDENTITY
 
 # Weak, as the module holds its view.
 var _module_ref: WeakRef
@@ -73,10 +79,10 @@ func cube_mesh(cube: RobotModule.Cube) -> Mesh:
 
 
 ## Where cube_mesh sits in robot space, where the module's joint has turned it
-## and its motion has moved it.
+## and its motion and lean have moved it.
 func cube_transform(cube: RobotModule.Cube) -> Transform3D:
 	var center := RobotModule.cell_center(cube.cell)
-	var placed := _module.pose() * motion
+	var placed := lean * _module.pose() * motion
 	if has_piece(cube):
 		return placed * Transform3D(RobotModule.facing_basis(_module.facing), center)
 	return placed * Transform3D(Basis.IDENTITY, center + cube.box_offset)
@@ -94,6 +100,12 @@ func set_color(cube: RobotModule.Cube, color: Color, upload_now := true) -> void
 func hide_cube(cube: RobotModule.Cube) -> void:
 	_image.set_pixel(cube.index, 0, Color(0, 0, 0, 0))
 	upload()
+
+
+## Draws the module burnt, as part of the wreck of a destroyed robot.
+func burn() -> void:
+	for surface in mesh.mesh.get_surface_count():
+		(mesh.mesh.surface_get_material(surface) as ShaderMaterial).set_shader_parameter(&"burnt", BURNT)
 
 
 func upload() -> void:
@@ -126,16 +138,20 @@ func rebuild_colliders(parent: Node3D) -> void:
 
 
 ## Moves the mesh and colliders to where the module's joint has turned them,
-## and the mesh on by its motion.
+## and the mesh on by its motion and lean.
 func place() -> void:
 	var pose := _module.pose()
-	mesh.transform = pose * motion
+	mesh.transform = lean * pose * motion
 	for i in colliders.size():
 		colliders[i].transform = pose * Transform3D(Basis.IDENTITY, _box_centers[i])
 
 
-## Moves the mesh and colliders to another body, keeping where they are.
+## Moves the mesh and colliders to another body, keeping where they are. The
+## mesh no longer leans: what comes off is drawn where it is hit.
 func move_to(body: Node3D) -> void:
+	if lean != Transform3D.IDENTITY:
+		lean = Transform3D.IDENTITY
+		place()
 	for node: Node3D in [mesh] + colliders:
 		node.reparent(body, true)
 

@@ -1,0 +1,158 @@
+extends SceneTree
+
+## Where the camera goes when the player's robot stands by a wall (issue #148):
+## never through the wall, and never onto the robot. Run headless from the game
+## folder:
+##   godot --headless --fixed-fps 60 --path . -s res://tests/test_camera_near_walls.gd
+## Prints one line per check and exits with code 0 only when all pass.
+
+const DESIGNS := ["res://data/robots/vehicle.tres", "res://data/robots/tank.tres"]
+## The yard's face of a stack of two containers, 5 m high, and its middle.
+const FACE_X := -43.0
+const FACE_Z := -14.0
+## The nearest the camera may be to the box round the robot, in metres.
+const CLEAR := 1.4
+## Long enough for the camera to get where it is going.
+const SETTLE := 30
+
+var _failures := 0
+
+
+func _initialize() -> void:
+	_run.call_deferred()
+
+
+func _run() -> void:
+	# Eight times as fast, with the same steps: there are many places to try.
+	Engine.time_scale = 8.0
+	Engine.physics_ticks_per_second *= 8
+	for path: String in DESIGNS:
+		var arena := await _arena(path)
+		await _check_beside_a_stack(arena, 0.0)
+		await _check_beside_a_stack(arena, deg_to_rad(20.0))
+		arena.free()
+	var arena := await _arena(DESIGNS[0])
+	await _check_in_the_open(arena)
+	await _check_under_a_ceiling(arena)
+	arena.free()
+	print("camera near walls: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
+	quit(0 if _failures == 0 else 1)
+
+
+## Beside the stack at three distances, turned four ways, looking all round.
+func _check_beside_a_stack(arena: Arena, down: float) -> void:
+	var rig := arena.camera_rig
+	var player := arena.player
+	var bounds := player.get_bounds()
+	var through := PackedStringArray()
+	var nearest := INF
+	var nearest_at := ""
+	for gap: float in [0.05, 0.3, 0.8]:
+		for heading in [0, 90, 180, 270]:
+			var turned := Transform3D(Basis(Vector3.UP, deg_to_rad(heading)), Vector3.ZERO) * bounds
+			for view in range(0, 360, 20):
+				_put(player, Vector3(FACE_X + gap - turned.position.x, 0.05, FACE_Z), deg_to_rad(heading))
+				rig.yaw = deg_to_rad(view)
+				rig.pitch = -down
+				await _physics_frames(SETTLE)
+				await process_frame
+				var at := rig.camera.global_position
+				var place := "gap %.2f, heading %d, view %d" % [gap, heading, view]
+				if _wall_between(rig.global_position, at, player) or _in_a_wall(at):
+					through.append(place)
+				var local := player.to_local(at)
+				var distance := local.distance_to(local.clamp(bounds.position, bounds.end))
+				if distance < nearest:
+					nearest = distance
+					nearest_at = place
+	var name := "%s, looking down %d degrees" % [player.design.display_name, roundi(rad_to_deg(down))]
+	_expect(through.is_empty(), "%s: the camera stays on the robot's side of walls (%d views through one, first: %s)" % [
+		name, through.size(), through[0] if not through.is_empty() else "none"])
+	_expect(nearest >= CLEAR, "%s: the camera stays %.2f m or more from the robot (%s)" % [name, nearest, nearest_at])
+
+
+func _check_in_the_open(arena: Arena) -> void:
+	var rig := arena.camera_rig
+	_put(arena.player, Vector3(0.0, 0.05, 24.0), 0.0)
+	rig.yaw = 0.0
+	rig.pitch = deg_to_rad(-15.0)
+	await _physics_frames(SETTLE)
+	await process_frame
+	var expected := rig.global_transform * (Basis(Vector3.RIGHT, rig.pitch) * Vector3(rig.shoulder_offset, 0.0, rig.spring_length))
+	_expect(rig.camera.global_position.distance_to(expected) < 0.01, "in the open it stands at its full length and shoulder (%.3f m off)" %
+		rig.camera.global_position.distance_to(expected))
+
+
+## With a wall behind and a ceiling over the robot it rises no further than the
+## ceiling lets it.
+func _check_under_a_ceiling(arena: Arena) -> void:
+	var rig := arena.camera_rig
+	var at := Vector3(0.0, 0.05, 24.0)
+	var back := arena.player.get_bounds().end.z
+	arena.add_child(_box(Vector3(20.0, 12.0, 1.0), at + Vector3(0.0, 6.0, back + 0.8)))
+	arena.add_child(_box(Vector3(20.0, 1.0, 20.0), at + Vector3(0.0, 5.5, 0.0)))
+	_put(arena.player, at, 0.0)
+	rig.yaw = 0.0
+	rig.pitch = deg_to_rad(-15.0)
+	await _physics_frames(SETTLE)
+	await process_frame
+	var height := rig.camera.global_position.y
+	_expect(height < 5.05 and not _in_a_wall(rig.camera.global_position) and height > rig.global_position.y,
+		"under a ceiling at 5 m it stays below it (%.2f m)" % height)
+
+
+static func _box(size: Vector3, at: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	body.collision_layer = Layers.WORLD
+	var collider := CollisionShape3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	collider.shape = shape
+	body.add_child(collider)
+	body.position = at
+	return body
+
+
+func _put(player: PlayerRobot, at: Vector3, yaw: float) -> void:
+	player.velocity = Vector3.ZERO
+	player.global_position = at
+	player.rotation.y = yaw
+	player.reset_physics_interpolation()
+
+
+func _wall_between(from: Vector3, to: Vector3, player: PlayerRobot) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
+	return not player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
+
+
+func _in_a_wall(at: Vector3) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.15
+	query.shape = ball
+	query.transform.origin = at
+	query.collision_mask = Layers.WORLD
+	return not root.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+
+func _arena(path: String) -> Arena:
+	Arena.player_design_path = path
+	var arena: Arena = load("res://scenes/district.tscn").instantiate()
+	root.add_child(arena)
+	for enemy in arena.get_enemies():
+		enemy.queue_free()
+	# It must stay where it is put, whatever stands there.
+	arena.player.set_physics_process(false)
+	await _physics_frames(5)
+	return arena
+
+
+func _expect(condition: bool, description: String) -> void:
+	print("%s  %s" % ["PASS" if condition else "FAIL", description])
+	if not condition:
+		_failures += 1
+
+
+func _physics_frames(count: int) -> void:
+	for i in count:
+		await physics_frame
