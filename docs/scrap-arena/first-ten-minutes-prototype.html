@@ -72,7 +72,6 @@ const hud = ({wave = "Wave 1 · 1 enemy", weapons = 1, steering = "Car steering"
   <div class="ui" style="right:24px;bottom:24px"><kbd>Esc</kbd> Pause</div>`;
 const line = (text, on, bottom = 170) => on ? `<div class="ui center hint" style="bottom:${bottom}px">${text}</div>` : "";
 
-const PARTS = [["Engine deck", 1], ["Glacis plate", 1], ["Heavy cannon", 1], ["Hull", 1], ["Track", 2], ["Turret", 1], ["Turret ring", 1]];
 // Where the vehicle's slots are on the capture 06-workshop-clean.
 const SLOTS = {gun: ["Gun", 880, 285], turret: ["Turret", 785, 375], front: ["Front", 1020, 425],
   wheelF: ["Wheel", 968, 505], wheelR: ["Wheel", 808, 662], rear: ["Rear armour (point to define)", 560, 600]};
@@ -121,11 +120,15 @@ const SCREENS = [
    note: "The diamond that exists stays. The line goes once the parts are taken.",
    draw: (on) => hud({wave: "Wave 1 cleared"}) + line("Drive to the ◆ to take its parts", on)},
   {name: "5 · Parts collected", today: "05-collected-today", clean: "05-collected-clean",
-   note: "Proposed: a short panel of what came, instead of one long sentence that fades. A whole part recovered for the first time is unlocked for later runs (owner’s rule, not built).",
+   note: "Proposed panel for the owner’s rule (not built): a working part is recovered, a broken one only unlocks, a destroyed one leaves materials. Which part is in which state is an example.",
    draw: () => hud({wave: "Wave 1 cleared"}) + `
-    <div class="ui" style="left:50%;transform:translateX(-50%);top:110px;width:520px">
-      <h2>+ 8 PARTS</h2>
-      <table>${PARTS.map(([n, c]) => `<tr><td>${n}</td><td class="tag">UNLOCKED</td><td>×${c}</td></tr>`).join("")}</table>
+    <div class="ui" style="left:50%;transform:translateX(-50%);top:90px;width:560px">
+      <h2>RECOVERED</h2>
+      <table>${[["Glacis plate", 1], ["Heavy cannon", 1], ["Track", 1], ["Turret", 1], ["Turret ring", 1]].map(([n, c]) => `<tr><td>${n}</td><td class="tag">UNLOCKED</td><td>×${c}</td></tr>`).join("")}</table>
+      <h2 style="margin-top:12px">BROKEN · unlocked only</h2>
+      <table>${[["Hull", 1], ["Track", 1]].map(([n, c]) => `<tr><td>${n}</td><td class="tag">UNLOCKED</td><td>×${c}</td></tr>`).join("")}</table>
+      <h2 style="margin-top:12px">DESTROYED · materials</h2>
+      <table><tr><td>Engine deck</td><td class="dim">scrap, half or less</td><td>×1</td></tr></table>
     </div>
     <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`},
   {name: "6 · Workshop: the slots", today: "06-workshop-today", clean: "06-workshop-clean",
@@ -147,7 +150,7 @@ const SCREENS = [
    note: "Proposed: locomotion slots take only their own kind, so the steering never changes. Today one track turns the car into a tank.",
    draw: () => shop("wave 2, two siege tanks") + slots("wheelR", ["turret", "front"]) +
     parts("WHEEL slot", [["Wheel", "mounted", true]]) +
-    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">The wreck's tracks, hull and engine deck have no slot here: turned into scrap.</span>`)},
+    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">The recovered track has no slot here: turned into scrap.</span>`)},
   {name: "10 · Wave 2, the new gun", today: "11-wave2-today", clean: "13-wave2-unchanged-clean",
    note: "Proposed: a few words on the new gun, once. (The picture still shows the old gun.)",
    draw: (on) => hud({wave: "Wave 2 · 2 enemies"}) + line("Heavy cannon: slow, explosive shots. Keep your distance.", on)},

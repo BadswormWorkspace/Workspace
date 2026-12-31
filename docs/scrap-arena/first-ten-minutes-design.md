@@ -218,20 +218,34 @@ under the player, and F1 goes.
 
 ### What stays between runs
 
-Decided by the owner on 2026-12-31 and recorded in `direction.md`, not built
-yet: a part recovered whole from an enemy for the first time is unlocked for the
-machine's starting configuration; a battered one is not; no bonuses to
-statistics.
+**The owner's rule**, 2026-12-31, in lena's chat, not built yet: "funzionerà
+cosi. se non si distrugge o danneggia fino al farlo smettere di funzionare, si
+recupera. se non funziona ma non e' distrutto, solo si sblocca. altrimenti se
+distrutto, si recupera meta o meno dei materiali."
 
-**The partner's reading, not an owner's decision:** repairing a battered part
-later does not unlock it either. The owner answered "si, quindi neanche
-riparandolo?", and `direction.md` records how the partner reads that.
+| The enemy's module | The player gets |
+|---|---|
+| still works | the part |
+| does not work, not destroyed | the unlock only, not the part |
+| destroyed | half of its materials, or less |
+
+An unlocked part can be chosen for the machine's starting configuration, with no
+bonuses to statistics (`direction.md`). The rule replaces "Only a whole block
+unlocks" there, and the question about repair goes with it.
+
+**lena's reading, not said by the owner:** a recovered part is unlocked too, and
+"materials" are the game's scrap.
+
+**Open, for nora-game-designer:** the game has no state for the middle case. A
+damaged module still works, at half (`damaged_function`), and one that stops
+working is destroyed (`robot_module.gd`, `robot_body.gd`). And how much "half
+or less" is.
 
 The unlock is the reason to start the next run, so the first ten minutes show
 it (**proposal**):
 
-- The collected panel marks each part "UNLOCKED" the first time, and "battered"
-  when it cannot unlock.
+- The collected panel lists the three outcomes apart: recovered, unlocked only,
+  materials. "UNLOCKED" marks the first time.
 - The end screen lists what this run unlocked, after a defeat too.
 - "Play again" opens the start of the next run when something was unlocked: the
   same slots as the workshop, each with its unlocked parts. With nothing
@@ -323,7 +337,8 @@ Whether Enter asks again when salvage is left.
 
 **For nora-game-designer**, to take into the design: the slot list of each
 machine, which parts fit which slot across machines, and what becomes of a part
-with no slot, including whether it still unlocks.
+with no slot; and the state of a module that does not work but is not
+destroyed.
 
 **Proposed build order**, one issue each: safety (U5, F3); salvage arrow and
 collected panel (F4); slots, rules then workshop screen; fight HUD; lines of
