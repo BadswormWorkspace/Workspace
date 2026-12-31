@@ -31,7 +31,7 @@ const RANGE := 8.0
 const FLIGHT := 12
 ## The most shells a column may take (the plan's step 5).
 const MOST_SHELLS := 4
-const EXPECTED_CHECKS := 32
+const EXPECTED_CHECKS := 33
 
 var _failures := 0
 var _checks_run := 0
@@ -303,8 +303,16 @@ func _check_a_blast_has_a_size() -> void:
 	var small_ring := (effects._blasts[1].get_node(^"Ring") as GPUParticles3D).process_material as ParticleProcessMaterial
 	var ring := [small_ring.emission_ring_radius / big_ring.emission_ring_radius, small_ring.radial_velocity_max / big_ring.radial_velocity_max]
 	_expect(is_equal_approx(ring[0], 0.4) and is_equal_approx(ring[1], 0.4), "its ring of dust starts and spreads as far in proportion (%s)" % [ring])
+	# The plan's task 3: it hides an enemy's warning line no longer than the dust
+	# of a hit does.
+	var hit_dust: GPUParticles3D = load("res://scenes/effects/dust.tscn").instantiate()
+	var dust := hit_dust.lifetime
+	hit_dust.free()
+	var lasts := _longest(effects._blasts[1])
+	_expect(lasts <= dust and _longest(effects._blasts[0]) > 3.0,
+		"a shell's smoke is gone in %.1f s, as the dust of a hit is (%.1f s); a barrel's lasts %.1f s" % [lasts, dust, _longest(effects._blasts[0])])
 	effects._blasts[1].start(Vector3.ZERO)
-	_expect(is_equal_approx(share, 0.4) and is_equal_approx(small.scale_max, big.scale_max),
+	_expect(is_equal_approx(share, 0.4) and is_equal_approx(small.scale_max, big.scale_max) and _longest(effects._blasts[1]) > 3.0,
 		"a shell's blast is drawn %.2f as big as a barrel's, and the next one in its place is full size again" % share)
 	for i in 20:
 		effects.on_blasted(Vector3(0, 1, 0), _blast_of_the_cannon())
@@ -441,6 +449,12 @@ func _blast_of_the_cannon() -> Reaction:
 func _fire(shots: ProjectileSystem, at: Vector3, direction: Vector3, from_away := RANGE) -> void:
 	shots.spawn(at - direction * from_away, direction * CANNON.projectile_speed, ANYTHING,
 		CANNON.damage * (1.0 - CANNON.blast_share), _blast_of_the_cannon())
+
+
+## The longest any particle of a blast lives, in seconds.
+func _longest(blast: Blast) -> float:
+	return blast.get_children().reduce(func(longest: float, child: Node) -> float:
+		return maxf(longest, (child as GPUParticles3D).lifetime if child is GPUParticles3D else 0.0), 0.0)
 
 
 ## The health of each cube on a robot, by the cube.
