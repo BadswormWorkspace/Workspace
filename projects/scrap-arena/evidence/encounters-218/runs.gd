@@ -29,8 +29,8 @@ const WAYS := {
 		"headon": {"steps": [["drive", Vector3(9, 0, 25)], ["drive", Vector3(6, 0, 18)], ["drive", Vector3(0, 0, 16)]], "stations": [Vector3(0, 0, 15), Vector3(0, 0, 8)]},
 		"window": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-14, 0, -9)]],
 			"stations": [Vector3(-14, 0, -12), Vector3(-14, 0, -8)]},
-		"hole": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-17, 0, -7.5)],
-			["open", "WestHouse", "WallRight1", Vector3(-9.5, 0, -7.5), Vector3(-9.5, 0, -7.5), 1.0]],
+		"hole": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-17, 0, -8)],
+			["open", "WestHouse", "WallRight1", Vector3(-9.5, 0, -8), Vector3(-9.5, 0, -8), 1.0]],
 			"stations": [Vector3(-14, 0, -8), Vector3(-14, 0, -12)]},
 		"breach": {"steps": [["drive", Vector3(18, 0, 24)], ["drive", Vector3(25, 0, -4)], ["drive", Vector3(21, 0, -12.5)],
 			["open", "EastRun", "Panel0", Vector3(14, 0, -12.5), Vector3(6, 0, -12.5)], ["drive", Vector3(20, 0, -12.5)], ["thread", Vector3(20, 0, -12.5), Vector3(5, 0, -12.5)], ["circle"]], "stations": [Vector3(5, 0, -12.5)]},
@@ -212,11 +212,7 @@ func _shoot_core(player: PlayerRobot, target: EnemyRobot, keys: Dictionary, delt
 	var seen := player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	blind = 0.0 if seen else blind + delta
 	var stations: Array = way["stations"]
-	var bearing := player.global_transform.affine_inverse() * target.get_center_global()
-	if absf(atan2(bearing.x, -bearing.z)) > deg_to_rad(65.0):
-		# The gun covers the front only: turn towards it.
-		_drive(player, target.global_position, keys)
-	elif blind > 2.0:
+	if blind > 2.0:
 		if _drive(player, stations[station % stations.size()], keys):
 			station += 1
 			if _flat(player.global_position, target.global_position) > 26.0:
