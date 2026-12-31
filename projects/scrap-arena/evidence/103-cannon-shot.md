@@ -20,9 +20,21 @@ It is 1152 x 648, the movie writer's size. Its sound peaks at -0.72 dBFS, under
 the ceiling of the master limiter, with no sample at full scale. The sound
 starts 0 to 35 ms after the shot in the movie's own clock.
 
-The owner chose the sounds, and approved the level, the flash, the smoke and the
-recoil, on 2026-12-31, from the same capture made with the library sounds in
-place.
+**What the owner approved.** Not this file, but a second recording of the same
+scene. Both were made on 2026-12-31 at cafbaa8 with the command above, a minute
+apart. The owner's was made in a checkout that has the library sounds, so the
+debris is heard in it too. It is not in the repository, as it contains those
+sounds; to make it again, put them in place first (`audio/cut_library.py`). The
+cannon's sounds, flash, smoke and recoil come from the same code and files in
+both.
+
+The owner's answers, in teo-audio-vfx's chat on 2026-12-31: the five sounds
+("R1, R3, R7, V5, V9"), then, on that recording, "tutto ok" to its level, flash,
+smoke and recoil.
+
+Both recordings are older than the merge of #157 (a vehicle leans where it lost
+wheels) and #161 (the camera keeps off walls). The recoil goes on over the lean:
+`tests/test_cannon_shot.gd` checks it, and nobody has looked at it yet.
 
 ## Seen only
 
@@ -37,7 +49,10 @@ all is back in place after. The whole suite passes: `tests/test_*.gd` and
 `godot --path . --resolution 1600x900 -s res://tests/bench_cannon_shot.gd`:
 four tanks in view fire ten volleys on the same tick, the most muzzle blasts
 the game plays at once. Before is 8a93eac, the branch's base, with the bench
-copied in. Two series on 2026-12-30, each of three runs of both versions,
+copied in. After is 44b3cd0: the runs were made on its files before they were
+committed, and the game's files did not change in between. The later commits
+are not measured: cafbaa8 changes the cannon's sounds, and the merges bring in
+other work. Two series on 2026-12-30, each of three runs of both versions,
 alternating; no other Godot or Blender ran, but the desktop was in use. The
 sounds were still the library's. Mean and p95 in ms:
 

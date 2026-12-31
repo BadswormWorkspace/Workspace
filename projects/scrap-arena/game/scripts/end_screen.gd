@@ -10,7 +10,7 @@ signal restart_requested
 
 const WON_COLOR := Color(0.55, 1.0, 0.65)
 const LOST_COLOR := Color(1.0, 0.45, 0.4)
-const HINT := "Enter or R to play again, 1 2 3 to choose a robot"
+const HINT := "Enter or R to play again"
 
 var won := false
 var title: Label
@@ -63,6 +63,12 @@ func _init() -> void:
 	hint.text = HINT
 	hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	column.add_child(hint)
+
+
+## Adds to the hint the keys that start again with another robot, such as
+## "1 vehicle".
+func show_design_keys(keys: PackedStringArray) -> void:
+	hint.text = HINT if keys.is_empty() else "%s, or with a robot: %s" % [HINT, ", ".join(keys)]
 
 
 ## Shows the screen: the title in green for a win, red for a loss, the line on

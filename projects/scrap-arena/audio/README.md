@@ -129,6 +129,8 @@ The Humble Bundle and GameDev Market pages could not be read by the tools used.
 
 ## Choices
 
+The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
+
 | Date | Sound | Auditioned | Chosen by the owner |
 | --- | --- | --- | --- |
 | 2026-12-30 | impact on steel | A mass, B tear, C shell | C shell |
@@ -139,7 +141,7 @@ The Humble Bundle and GameDev Market pages could not be read by the tools used.
 | 2026-12-30 | collapse, falling pieces, steel giving way, barrel, glass, heavy cannon | the short list in `library_sounds.json` | all of it |
 | 2026-12-30 | the same, heard in the game (`capture_collapse_and_blast.gd`) | levels as they are | good as a whole |
 | 2026-12-31 | heavy cannon, real guns against the library's | R1 to R7 with added low end, V1 to V10 as recorded, two of the libraries, K1 to K8 of the first list | R1, R3, R7, V5, V9: takes 1 to 5, in this order; the library's are dropped |
-| 2026-12-31 | the same, heard and seen in the game (`capture_cannon_shot.gd`) | level, flash, smoke and recoil as they are | approved |
+| 2026-12-31 | the same, heard and seen in the game (`capture_cannon_shot.gd`, recorded with the library sounds in place) | level, flash, smoke and recoil as they are | approved |
 
 **No bells.** The steel of the first round was made of ringing modes. The second
 round (`STEEL_ROUND_2`) keeps C's blow and roll with metal that does not ring.
