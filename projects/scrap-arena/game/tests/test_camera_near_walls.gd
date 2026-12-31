@@ -142,15 +142,16 @@ func _check_by_a_deck(arena: Arena) -> void:
 			await _physics_frames(1)
 			if step >= SETTLE and _in_a_wall(rig.camera.global_position):
 				inside.append("%.1f m past, looking down %d degrees" % [past, roundi(-rad_to_deg(rig.pitch))])
-		# Then the crosshair is kept on a target ahead, near or far.
-		for ahead: float in [10.0, 14.0, 16.0, 17.0, 18.0, 19.0, 22.0, 26.0, 30.0]:
+		# Then the crosshair is kept on a target ahead that goes away metre by
+		# metre: whether #282 blocked the aim hung on where the view came from.
+		for ahead in range(10, 32):
 			goal.global_position = at + Vector3(0.0, 1.0, -ahead)
 			for step in SETTLE * 2:
 				var to_goal := goal.global_position - rig.camera.global_position
 				rig.pitch = atan2(to_goal.y, -to_goal.z)
 				await _physics_frames(1)
 				if step >= SETTLE and rig.get_aim_hit([arena.player.get_rid()]).get("collider") != goal:
-					blind.append("%.1f m past, at %d m" % [past, roundi(ahead)])
+					blind.append("%.1f m past, at %d m" % [past, ahead])
 					break
 	_expect(inside.is_empty(), "by a deck the camera never enters it while the view moves (%d steps inside, first: %s)" % [
 		inside.size(), inside[0] if not inside.is_empty() else "none"])
@@ -164,6 +165,29 @@ func _check_by_a_deck(arena: Arena) -> void:
 			inside.append("%.1f m past" % (4.0 - step * 0.1))
 	_expect(inside.is_empty(), "backing under a deck the camera never enters it (%d steps inside, first: %s)" % [
 		inside.size(), inside[0] if not inside.is_empty() else "none"])
+	# Under the deck's edge, looking out along it, the arm meets the edge from
+	# outside and the camera stands risen in front of it. As the view comes up
+	# the edge gets in its way: it is to come down past it, not to drop all the
+	# way in one step, which is 1.3 m.
+	_put(arena.player, middle + Vector3(0.0, 0.0, -DECK_HALF), 0.0)
+	rig.yaw = deg_to_rad(45.0)
+	inside.clear()
+	var drop := 0.0
+	var highest := 0.0
+	var last := INF
+	for step in 240:
+		rig.pitch = deg_to_rad(-25.0 - 20.0 * cos(step * 0.04))
+		await _physics_frames(1)
+		var at := rig.camera.global_position
+		if step >= SETTLE:
+			drop = maxf(drop, last - at.y)
+			highest = maxf(highest, at.y)
+			if _in_a_wall(at):
+				inside.append("looking down %d degrees" % roundi(-rad_to_deg(rig.pitch)))
+		last = at.y
+	_expect(highest > 5.2 and drop < 0.7 and inside.is_empty(),
+		"by a deck's edge the camera comes down from %.2f m without dropping at once (%.2f m in a step, %d steps inside)" % [
+			highest, drop, inside.size()])
 
 
 static func _box(size: Vector3, at: Vector3) -> StaticBody3D:
