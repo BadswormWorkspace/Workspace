@@ -34,9 +34,12 @@ wheel lost.
 
 ## The price: 12 scrap a wheel
 
-First value. It is the price of an upgrade to level 2 (data,
-`DesignRules.UPGRADE_COSTS`), so the choice reads plainly: **a wheel back, or
-one module made stronger.**
+Set as the price of an upgrade to level 2 when both were 12. The upgrades cost 24
+and 48 since #257 (data, `DesignRules.UPGRADE_COSTS`), and the wheel stays at 12
+(owner, 2026-12-31, as the producer relayed it: asked whether it stays or goes to
+24, with the advice to leave 12 and decide again after a trial, the answer was
+"sii"). So **a wheel back costs half of making one module stronger**: losing one
+sets the player back less than before.
 
 What 12 scrap is worth, by what the workshop gives for a siege tank's modules
 (data, `Inventory.SCRAP_PER_CUBE`, 0.5 a cube):
@@ -61,7 +64,7 @@ What 12 scrap is worth, by what the workshop gives for a siege tank's modules
   12 it costs.
 
 When scrap becomes metal (`chains-and-materials-design.md`), the price is 12
-metal, as the upgrades keep their numbers.
+metal.
 
 ## How the workshop offers it
 

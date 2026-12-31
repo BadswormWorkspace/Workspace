@@ -41,8 +41,9 @@ work under pressure.
    environment against your opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
    destroyed (loss).
-6. Start the next run with more to choose from: the enemies' parts you did not
-   destroy are unlocked for your vehicle's starting configuration.
+6. Start the next run, won or lost, with more to choose from: the parts you took
+   off the enemies, and one for each core you destroyed, are unlocked for your
+   vehicle's starting configuration.
 
 ## Pillars
 
@@ -78,15 +79,18 @@ work under pressure.
   | destroyed | no | no | half of its materials, or less |
 
 - **After a core kill** the blocks still attached and working leave scrap, and
-  unlock. To use one at once, take it off before the core is destroyed. For the
-  blocks that no longer work or are destroyed, the partner reads the table as
-  unchanged.
+  the player picks **one** block of that enemy to unlock. To use a block at once,
+  take it off before the core is destroyed. An incapacitated block still attached
+  can be picked too, and a destroyed one leaves scrap *(the game designer's
+  reading)*.
+- **A lost run keeps its unlocks.**
 - In the rules below a block is a module *(the game designer's reading)*. It
   still works when it is Intact or Working, and no longer works when it is
   Incapacitated. One stopped only for a moment, such as overheated, counts as
   working.
 
-Decided, not built yet; what is open is under "Open questions".
+Decided, not built yet; what is open is under "Open questions". The whole rule,
+with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
 
 ## Decided technical rules
 
@@ -316,10 +320,9 @@ re-verified.
   production a lot: each module needs its own model, and organic modules may
   need animation.
 - Progression between runs: which blocks are there from the first run, how much
-  of the starting configuration the player chooses, whether a block unlocked in
-  a run you lose stays unlocked, how much "half or less" of the scrap is, and how
-  much scrap a working block leaves after a core kill. When it is built is not
-  set either.
+  of the starting configuration the player chooses, and when it is built. How
+  much scrap a block leaves in the field has a first value, at most half of its
+  worth, for the play test to judge.
 - Final name.
 - Handling for wheels. Agent proposal: they steer like a car, with momentum,
   and weapons fixed to the hull are aimed with it. Real ramming would need
@@ -690,6 +693,18 @@ re-verified.
   incapacitated module keeps linking its neighbours, as a Damaged one did, until
   someone decides otherwise.
 - Source: pull request #287, for `direction.md`.
+
+**2026-12-31, one unlock for each core kill (owner)**
+
+- In nora-game-designer's chat, told that the first tank killed at its core would
+  unlock nearly every type there is, the owner chose "Uno scelto per nucleo": for
+  each enemy killed at its core the player picks one block to unlock, and the
+  blocks taken off before all unlock. This replaces the "3" recorded above, by
+  which all the working ones unlocked.
+- In the same chat, asked whether what was unlocked stays after a defeat: "Sì,
+  restano".
+- "Between runs" above has the rules. Design:
+  `docs/scrap-arena/salvage-rule-design.md`.
 
 **2026-12-31, first person as one more way to play (owner)**
 
