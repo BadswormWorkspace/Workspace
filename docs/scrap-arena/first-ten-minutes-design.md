@@ -98,7 +98,7 @@ Launch
                                                 │ Play again
                                                 └──> Wave 1 (no ready card, no seen lines)
   Esc, in any fight ──> [Pause*]: resume, controls, restart, change robot, hints on/off
-* proposal: a new screen or a new step
+* a new screen or a new step, not in the game
 ```
 
 ## Screens
@@ -106,7 +106,10 @@ Launch
 All wording is English, as the game's is. Sizes are at 900 lines and scale
 with the window.
 
-### Ready card (proposal)
+### Ready card (approved, not built)
+
+The ready card and the pause screen are **approved by the owner**, 2026-12-31,
+in lena's chat (asked "Le approvi tutte e due?", the owner answered "si").
 
 The level behind it, the fight not yet started, one card.
 
@@ -231,7 +234,7 @@ Also decided that day and not built: the tank's cannon fires explosive shots,
 whoever uses it. The workshop's comparison says so for the swap, and the line
 on the new gun warns of the blast.
 
-### Pause (proposal)
+### Pause (approved, not built)
 
 Resume; controls for the current robot; restart and change robot, each asking
 once; hints on or off; the module states and bonuses with a line on what each
@@ -309,8 +312,7 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 
 **For the owner to decide:**
 
-1. The two new screens, ready card and pause.
-2. Whether Enter asks again when salvage is left.
+Whether Enter asks again when salvage is left.
 
 **For nora-game-designer**, to take into the design: the slot list of each
 machine, which parts fit which slot across machines, and what becomes of a part
