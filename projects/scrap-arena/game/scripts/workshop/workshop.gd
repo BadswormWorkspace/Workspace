@@ -260,7 +260,7 @@ func hover_screen(point: Vector2) -> void:
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + camera.project_ray_normal(point) * 100.0, Layers.PLAYER)
 	var space := get_world_3d().direct_space_state
 	var hit := space.intersect_ray(query)
-	var offer := _offer_bodies.find(hit.get("collider"))
+	var offer := _offer_bodies.find(hit.get("collider") as StaticBody3D)
 	if offer >= 0:
 		query.exclude = _offer_bodies.map(func(body: StaticBody3D) -> RID: return body.get_rid())
 		hit = space.intersect_ray(query)

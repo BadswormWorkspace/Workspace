@@ -9,10 +9,23 @@ extends SceneTree
 
 const VEHICLE := "res://data/robots/vehicle.tres"
 const PRICE := DesignRules.WHEEL_PRICE
-const EXPECTED_CHECKS := 22
+const EXPECTED_CHECKS := 24
 
 var _failures := 0
 var _checks_run := 0
+
+
+## Counts the errors Godot prints, its own as well as the scripts'.
+class ErrorCounter extends Logger:
+	var errors: Array[String] = []
+	var _lock := Mutex.new()
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String, _editor_notify: bool, error_type: int, _backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING:
+			return
+		_lock.lock()
+		errors.append(rationale if rationale else code)
+		_lock.unlock()
 
 
 func _initialize() -> void:
@@ -83,6 +96,19 @@ func _check_pointing() -> void:
 	workshop.hover_screen(workshop.camera.unproject_position(workshop.place * hub))
 	_expect(workshop.offered == 0 and workshop.hovered == -1, "the mouse on the see-through wheel points at it")
 	_expect(not workshop.candidate.is_empty(), "and a module can still be mounted through it, on the robot behind")
+	# The robot and nothing at all, as the mouse finds them (issue #208).
+	var counter := ErrorCounter.new()
+	OS.add_logger(counter)
+	workshop.camera.global_position = workshop.place * Vector3(0.0, 8.0, 0.1)
+	workshop.camera.look_at(workshop.place.origin)
+	workshop.hover_screen(workshop.camera.unproject_position(workshop.place.origin))
+	var on_robot := workshop.hovered >= 0 and workshop.offered == -1
+	workshop.camera.look_at(workshop.camera.global_position + Vector3.UP, Vector3.RIGHT)
+	workshop.hover_screen(workshop.camera.unproject_position(workshop.camera.global_position + Vector3.UP * 5.0))
+	var on_nothing := workshop.hovered == -1 and workshop.offered == -1
+	OS.remove_logger(counter)
+	_expect(on_robot and on_nothing, "the mouse on the robot points at a module, and off it at nothing (%s, %s)" % [on_robot, on_nothing])
+	_expect(counter.errors.is_empty(), "and neither prints an error: %s" % [counter.errors])
 	workshop.hover_face(Vector3i(0, 1, 5), Vector3i(0, 0, 1))
 	_expect(workshop.offered == -1, "pointing at the robot is not pointing at the wheel")
 	workshop.free()
