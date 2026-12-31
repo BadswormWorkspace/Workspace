@@ -3,7 +3,7 @@
 Issue #272, astra, 2026-12-31. It goes with the storyboard,
 `docs/scrap-arena/trailer-30s-storyboard.md` (#271, PR #276), which sets the
 shots, the times and the delivery. Status: direction and prompts ready;
-**keyframes 1 to 5 withdrawn, 6 waiting for its review**.
+**no keyframe is valid, all six are to be redone**.
 
 A concept, not gameplay. The boards are private and stay out of the repository;
 they are named here by file name, with the part to cut out in pixels of the
@@ -256,9 +256,9 @@ author's; one that lets it through cannot.
 | 3 | withdrawn | the bastion is five blocks without joints, out of scale; the sky is mirrored; one vehicle copied three times |
 | 4 | withdrawn | the slab stays whole and nothing makes it turn: the broken pier does not touch it |
 | 5 | withdrawn | the muzzle flashes come out of a camera; the feet are lost in the mist; barrier and drones are flat boxes |
-| 6 | retouched, to be reviewed by quinn-qa | the glow now starts from the lamps, and smoke covers the front legs whole |
+| 6 | changes requested by quinn-qa | the vehicle floats: feet lost in the mist, no ground line, no contact shadow |
 
-**No video is made from a withdrawn keyframe.** Shots 1 to 5 are redone from 3D
+**No video is made from a withdrawn keyframe.** All six are redone from 3D
 models, by the method on trial in #291, if the owner approves it.
 
 ## Points for the owner
