@@ -3,7 +3,7 @@
 Issue #272, astra, 2026-12-31. It goes with the storyboard,
 `docs/scrap-arena/trailer-30s-storyboard.md` (#271, PR #276), which sets the
 shots, the times and the delivery. Status: direction and prompts ready;
-**no keyframe reviewed yet**.
+**keyframes 1 to 5 withdrawn, 6 waiting for its review**.
 
 A concept, not gameplay. The boards are private and stay out of the repository;
 they are named here by file name, with the part to cut out in pixels of the
@@ -226,25 +226,40 @@ takes in this order: 2, 4, 5, with the seed increased by 100. By the estimate in
 ## Reviewing the keyframes
 
 Each one is looked at before its job is queued. astra made the composites, so the
-verdict is quinn-qa's, in the comments of #273. A keyframe passes if:
+verdict is quinn-qa's, in the comments of #273. The first list asked too little
+about how things are built: all six passed it, and the owner then judged the
+pictures neither credible nor good enough. A keyframe passes if:
 
 - [ ] shrunk to 320 pixels, the main action is understood without explanation;
 - [ ] the faction of each machine is told without colour, by its outline;
 - [ ] the machine is the same in the two shots of the setting;
-- [ ] every wheel and foot touches the ground;
+- [ ] every wheel and foot touches the ground, with a contact shadow;
+- [ ] every part has a visible mount, and whatever moves has a joint it can move on;
+- [ ] nothing floats, nothing cuts through anything else, nothing is stretched;
+- [ ] a load, a fall or a blow has a cause in the picture: what holds it, what
+      gave way, where the two things touch;
+- [ ] no object is copied, mirrored or drawn flat in another style;
+- [ ] each effect starts from its source: glow from the lamp, sparks from the cut;
 - [ ] light and haze are one, with no paper colour or cut edge left;
 - [ ] no letter, person, real flag or magenta;
 - [ ] shots 2 and 4 show the action already begun, with air around what falls;
 - [ ] shot 6 leaves room for the card.
 
-| Shot | Keyframe | Verdict |
+The strict review of 2026-12-31, made by astra after the owner's feedback,
+replaces the earlier "passes". A verdict that withdraws a keyframe can be the
+author's; one that lets it through cannot.
+
+| Shot | Verdict | Why |
 | --- | --- | --- |
-| 1 | composite of the boards | passes |
-| 2 | composite of the boards | passes on the second review: the blade was moved to the cut |
-| 3 | composite of the boards | passes on the second review: the bastion was redone |
-| 4 | composite of the boards | passes on the second review: the chain was redone |
-| 5 | composite of the boards | passes; the striped mark on the tower stays unless the owner reads it as a flag |
-| 6 | composite of the boards | passes |
+| 1 | withdrawn | the arm stands on a tube with no mount; its light and rust are not the buggy's |
+| 2 | withdrawn | the arm would tip the buggy over; the blade does not touch the cut; a foot hangs in the air |
+| 3 | withdrawn | the bastion is five blocks without joints, out of scale; the sky is mirrored; one vehicle copied three times |
+| 4 | withdrawn | the slab stays whole and nothing makes it turn: the broken pier does not touch it |
+| 5 | withdrawn | the muzzle flashes come out of a camera; the feet are lost in the mist; barrier and drones are flat boxes |
+| 6 | retouched, to be reviewed by quinn-qa | the glow now starts from the lamps, and smoke covers the front legs whole |
+
+**No video is made from a withdrawn keyframe.** Shots 1 to 5 are redone from 3D
+models, by the method on trial in #291, if the owner approves it.
 
 ## Points for the owner
 
