@@ -117,8 +117,10 @@ const SCREENS = [
     <div class="ui center" style="top:110px"><div class="big good">WAVE 1 CLEARED</div></div>
     <div class="ui good" style="right:24px;top:420px">◆ 34 m ►</div>` + line("Drive to the ◆ to take its parts", on)},
   {name: "4 · Wreck in view", today: "04-salvage-today", clean: "04-salvage-clean",
-   note: "The diamond that exists stays. The line goes once the parts are taken.",
-   draw: (on) => hud({wave: "Wave 1 cleared"}) + line("Drive to the ◆ to take its parts", on)},
+   note: "The diamond that exists stays. Approved, not built: Enter with parts still on the floor warns once (shown here), and a second Enter opens the workshop. With nothing left, one Enter.",
+   draw: (on) => hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui center action" data-go="next" style="top:110px;border-color:var(--accent)">Parts are still on the floor. Press <kbd>Enter</kbd> again to leave them.</div>` +
+    line("Drive to the ◆ to take its parts", on)},
   {name: "5 · Parts collected", today: "05-collected-today", clean: "05-collected-clean",
    note: "Proposed panel for the owner’s rule (not built): a working part is recovered, a broken one only unlocks, a destroyed one leaves materials. Which part is in which state is an example. Still to reconcile with the approved P1: after a core kill, scrap only (#255).",
    draw: () => hud({wave: "Wave 1 cleared"}) + `
