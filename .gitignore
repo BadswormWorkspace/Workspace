@@ -76,6 +76,12 @@ studio/staff/*/record.md
 /workspace/*/candidates/**/*.svg
 /workspace/*/gallery/**/*.png
 /workspace/*/gallery/**/*.jpg
+# Built on each computer by projects/scrap-arena/gallery/build.mjs.
+/workspace/2026-12-25_scrap-arena/gallery/files/
+/workspace/2026-12-25_scrap-arena/gallery/list.js
+# The owner's reference images: third-party pictures, never committed.
+/projects/scrap-arena/import/
+/workspace/2026-12-25_scrap-arena/gallery/local/
 /workspace/*/captures/*-l[123]-*
 /workspace/*/captures/*-model-*
 /workspace/*/captures/*-silhouette[-.]*
