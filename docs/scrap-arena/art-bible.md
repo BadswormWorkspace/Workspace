@@ -276,9 +276,12 @@ it is dead.
 - **[Direction]** Hierarchy: chassis, then mount points, then turret, arm,
   locomotion and equipment, then secondary modules. **[Proposed]** Detail and
   contrast follow it: a secondary module is never the brightest or busiest part.
-- **[Approved]** Every faction is made of cubes (`projects/scrap-arena/direction.md`,
-  2026-12-31). **[Proposed]** For the Martians the cubes stay underneath: the
-  curve is in the skin, and a broken shell shows the cubes.
+- **[Proposed]** Every faction is made of cubes. It is one of the partner's
+  suggestions in `projects/scrap-arena/direction.md` (2026-12-31), not a condition
+  set by the owner; the cel shading, under
+  [How it is drawn](#how-it-is-drawn), is the owner's.
+- **[Proposed]** For the Martians the cubes stay underneath: the curve is in the
+  skin, and a broken shell shows the cubes.
 - **Contract.** `m2-bases-layout.md` for ports, anchors and cubes. Art changes
   the skin, never a cube, a port, a pivot or a collider.
 - **[Proposed]** A mount point looks the same on every faction, so that the
