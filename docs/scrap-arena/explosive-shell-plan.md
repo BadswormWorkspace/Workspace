@@ -1,6 +1,6 @@
 # Scrap Arena explosive shell Implementation Plan
 
-> **Status: written, not started** (issue #235; the code is #243). It is the
+> **Status: under way** (written in #235; the code is #243). It is the
 > next thing to build (owner, 2026-12-31, `projects/scrap-arena/direction.md`,
 > "The shell is the next thing to build"). It needs nothing that is not in the
 > code: neither the damage kinds nor the chains.
@@ -145,7 +145,7 @@ Three details those steps leave open:
 - A `FallingPiece` the blast pushes up is told so: `sent_up(push.y)`, or the
   rebound limit takes that speed away (`landing-damage-design.md`, D9c).
 
-- [ ] **Step 1: Write the failing test** `tests/test_blast.gd`, in a bare world
+- [x] **Step 1: Write the failing test** `tests/test_blast.gd`, in a bare world
   with a floor, a `Building` and a `Reactor` that watches it:
 
   ```gdscript
@@ -182,14 +182,15 @@ Three details those steps leave open:
   func _check_a_piece_without_cubes() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `Explosion`.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the test** (`blast: PASS`), then the whole suite.
-- [ ] **Step 5: Evidence and commit.** Section "The blast"; Result line; commit
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the test** (`blast: PASS`), then the whole suite.
+- [x] **Step 5: Evidence and commit.** Section "The blast"; Result line; commit
   `Add Scrap Arena's blast on cubes and robots (explosive shell, task 1)`.
 
-**Result:**
+**Result:** done on 2026-12-31. `test_blast.gd` and the whole suite pass
+(`projects/scrap-arena/evidence/explosive-shell.md`, "The blast").
 
 ---
 
