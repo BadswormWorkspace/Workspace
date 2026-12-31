@@ -173,7 +173,8 @@ def base_colour(g, slot, seed):
     amount = g.new("ShaderNodeMath")
     amount.operation = "MULTIPLY"
     g.link(low, amount.inputs[0])
-    amount.inputs[1].default_value = 0.55
+    # A style may ask for a clean machine: STYLE["dirt"] = 0.
+    amount.inputs[1].default_value = STYLE.get("dirt", 0.55)
     return g.mix(amount.outputs[0], out, (*linear((0.42, 0.34, 0.24)), 1.0))
 
 
