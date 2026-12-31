@@ -14,7 +14,9 @@ After each physics step a falling part keeps at most 0.3 m/s of upward speed
 - **Knocked over by a ram, or struck by a shot:** the upward speed of that push,
   less what gravity has taken since (`FallingPiece.sent_up`). A blast will say
   so the same way; nothing in the game explodes yet.
-- **Touched by a robot that moves:** up to the speed the robot moves at there.
+- **Touched by a robot that moves:** the upward part of the speed the robot
+  moves into it with, along the contact. A robot that drives into its side gives
+  it none.
 - **Touching another part that was sent up:** up to that part's speed, so a
   stack goes up together.
 - **Held on a robot:** no limit.
@@ -50,19 +52,23 @@ godot --headless --fixed-fps 60 --path . -s res://tests/measure_collapse_damage.
 
 | What the robot loses: mean (least to most) | Before | Now | |
 | --- | --- | --- | --- |
-| Tank at the edge, north | 203 (201 to 205) | 201 (201 to 202) | 99 % |
+| Tank at the edge, north | 203 (201 to 205) | 202 (201 to 207) | 99 % |
 | Either robot at the edge elsewhere, or 1.5 m off | 0 | 0 | |
-| Tank 3 m under the edge, the four sides summed | 730 (629 to 786) | 628 (621 to 637) | 86 % |
+| Tank 3 m under the edge, the four sides summed | 730 (629 to 786) | 627 (621 to 637) | 86 % |
 | of which north | 306 (207 to 364) | 201 (199 to 207) | 66 % |
-| Vehicle 3 m under the edge, the four sides summed | 167 (18 to 330) | 134 (18 to 330) | 80 % |
+| Vehicle 3 m under the edge, the four sides summed | 167 (18 to 330) | 232 (18 to 484) | 139 % |
 
-**A robot beside the workshop loses what it lost before.** Under the edge it
-loses less. The north side is where the tank often took a second blow from a
+**A robot beside the workshop loses what it lost before.** Under the edge the
+tank loses less: the north side is where it often took a second blow from a
 part that had bounced. The vehicle's blows there are of about 155, taken or
-not, so its 80 % is uncertain.
+not, so its mean is uncertain: an earlier version of the rule for a robot that
+moves, measured the same way, gave 134.
+
+The robot stands still in these runs, as the design asks. What a collapse does
+to one that drives by is not measured.
 
 All the parts' damage, to robots and to standing pieces, summed over the
-places, goes from 1383 (1069 to 1603) to 1146 (982 to 1391), 83 %.
+places, goes from 1383 (1069 to 1603) to 1236 (1090 to 1481), 89 %.
 
 The design asks to write to nora-game-designer under 80 %. They accepted the
 one place under it on 2026-12-31: the threshold is for a robot beside the
@@ -73,7 +79,8 @@ this again in the same places, against the "before" of this table.
 
 - `game/tests/test_landing_rebound.gd`: both collapses against the values
   above; a wall sent up at 6 m/s rises 1.71 m, as before and as a free body
-  does; a shot from below; a slab on a wall sent up; a slab a robot throws up.
+  does; a shot from below; a slab on a wall sent up; a slab a robot throws up; a
+  robot that drives into the side of a wall, which sends nothing up.
   It fails without the limit, without its exceptions, and without the one for
   a stack.
 - The headless suite: every file exits 0.

@@ -19,7 +19,7 @@ const FALL_SECONDS := 12.0
 const PUSH_UP := 6.0
 ## The wall under the slab weighs much less than it.
 const STACK_PUSH_UP := 20.0
-const EXPECTED_CHECKS := 7
+const EXPECTED_CHECKS := 8
 
 var _failures := 0
 var _checks_run := 0
@@ -39,6 +39,7 @@ func _run() -> void:
 	await _check_a_shot_from_below()
 	await _check_a_stack_sent_up()
 	await _check_a_robot_from_below()
+	await _check_a_robot_from_the_side()
 	if _checks_run != EXPECTED_CHECKS:
 		print("FAIL  %d check lines ran of %d: a check stopped before its line, as on a script error" % [_checks_run, EXPECTED_CHECKS])
 		_failures += 1
@@ -150,6 +151,31 @@ func _check_a_robot_from_below() -> void:
 		fastest = maxf(fastest, slab.linear_velocity.y)
 		rise = maxf(rise, _height(slab) - start)
 	_expect(fastest > 2.0, "a robot thrown up at %.0f m/s under a slab takes it up at %.2f m/s, %.2f m high" % [PUSH_UP, fastest, rise])
+	world.free()
+
+
+# A robot driving into a part from the side gives it no upward speed, so what
+# the engine throws it up at in that step is still taken away.
+func _check_a_robot_from_the_side() -> void:
+	var world := _world()
+	var robot := PlayerRobot.new()
+	robot.design = load(VEHICLE_DESIGN)
+	robot.controls = RobotControls.new()
+	world.add_child(robot)
+	await _frames(5)
+	var wall := await _loose(world, CONCRETE_WALL, 0.0, Vector3.ZERO)
+	robot.global_position = Vector3(0.0, 0.05, CONCRETE_WALL.size.z / 2.0 + 0.3 - robot.get_bounds().position.z)
+	robot.car.forward_speed = 7.0
+	var touches := 0
+	var fastest := 0.0
+	for i in 30:
+		wall.linear_velocity.y = 2.0
+		await physics_frame
+		if wall._touched_robot and robot.velocity.length() > 2.0:
+			touches += 1
+			fastest = maxf(fastest, wall.linear_velocity.y)
+	_expect(touches > 0 and fastest <= FallingPiece.MAX_REBOUND + 0.001,
+		"a wall thrown up at 2 m/s in the %d steps a robot drives into its side keeps %.2f m/s at most" % [touches, fastest])
 	world.free()
 
 

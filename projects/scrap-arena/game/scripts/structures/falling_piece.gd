@@ -337,8 +337,9 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var centre := state.transform.origin + state.center_of_mass
 	var touched := {}
 	var touched_robot := false
-	# How fast what it touched may send it up: a robot at the speed it moves
-	# there, another falling piece at the speed that one was sent up.
+	# How fast what it touched may send it up: a robot at the upward part of the
+	# speed it moves into the piece with, along the contact normal; another
+	# falling piece at the speed that one was sent up.
 	var push := 0.0
 	for i in state.get_contact_count():
 		var collider := state.get_contact_collider_object(i)
@@ -346,7 +347,8 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			continue
 		if collider is RobotBody and (collider as RobotBody).alive:
 			touched_robot = true
-			push = maxf(push, state.get_contact_collider_velocity_at_position(i).length())
+			var up := state.get_contact_local_normal(i)
+			push = maxf(push, maxf(state.get_contact_collider_velocity_at_position(i).dot(up), 0.0) * up.y)
 		elif collider is FallingPiece and not (collider as FallingPiece).is_settled:
 			push = maxf(push, (collider as FallingPiece)._sent_up)
 		var key := collider.get_instance_id()
