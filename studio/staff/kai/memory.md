@@ -1,2 +1,4 @@
-- 2026-12-31 #213: paused for a PC restart. Resume from `projects/scrap-arena/research/213-notes.md` in my worktree (branch `213-research-benchmark`, uncommitted).
-- 2026-12-31 #213: I searched the whole user profile for the Godot executable while ilan was measuring #65. Do not run disk-wide searches: the path is in `%LOCALAPPDATA%\Programs\Godot\4.8-stable\`. Before anything heavy, check for running measurements.
+- 2026-12-31 #213: I searched the whole user profile for the Godot executable while ilan was measuring #65. Do not run disk-wide searches: it is in `%LOCALAPPDATA%\Programs\Godot\4.8-stable\`. Before anything heavy, check for running measurements.
+- 2026-12-31 #213: Steam's `appreviews` endpoint redirects to the home page; `IStoreBrowseService/GetItems` gives review summaries without a key (`projects/scrap-arena/research/213-benchmark/steam_numbers.py`).
+- 2026-12-31 #213: search summaries add facts the pages do not carry. Read the page before citing it.
+- 2026-12-31 #213: report in PR #226, waiting for QA and the owner; the owner's answers to its questions are not in yet. Record their corrections here.

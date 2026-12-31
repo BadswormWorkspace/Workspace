@@ -95,8 +95,11 @@
 - 2026-12-31 #76: The buggy's roof saw is a real weapon, the owner's words by
   way of Mira: "usata per tranciare arti dei mech". Its damage on contact
   needs an issue and a design of mine, after the damage kinds.
-- 2026-12-31 #210: State before the PC's restart. PR #200 (#198) and PR #196
-  (#195, now with the looping fire sound from #181) are pushed and wait for
-  quinn-qa. #210 (take the bullet hell out of the README) starts once PR #194
-  is merged: name the genre as open, propose nothing in its place. Do not
-  start Godot until the producer says the measurement is over.
+- 2026-12-31 #210: Take the bullet hell out of the README once PR #194 is
+  merged: name the genre as open, propose nothing in its place.
+- 2026-12-31 #201: The owner's answers on the saw (PR #224): limbs and
+  buildings too, a key of its own, shots cut limbs off as well, a two-legged
+  mech without a leg falls ("e' la fisica che lo determina"), and on the
+  ground it drags itself and shoots. The owner passed over my recommended
+  option in all five: ask before writing, and check rules that come from
+  physics on the real models (`evidence/saw-contact-damage-201/limbs.py`).
