@@ -10,10 +10,13 @@ and the depth haze of game/scripts/levels/look.gd on flat colours, then prints:
 - each slot of palette.json as the game would draw it;
 - how far apart the factions stay, and from the ground and the reserved
   colours: 100 times the distance in OKLab, for normal vision and for the two
-  red-green deficiencies (Machado et al. 2009, severity 1).
+  red-green deficiencies (Machado et al. 2009, severity 1);
+- the player's greys: one from the other, from the paint of each faction and
+  from the ground, at 10 m, since the camera stays close to the player.
 
 It judges colour only: no shape, outline, wear, dirt or glow. Exit code 1 if
-the self test fails or a pair of factions falls under FLOOR.
+the self test fails, a pair of factions falls under FLOOR, or the player's
+paint does at 10 m.
 """
 
 import json
@@ -121,6 +124,23 @@ def main():
             row = [min(apart(drawn(slots["paint"], band, d), linear(colour) if behind == "sky" else hazed(linear(colour), d))
                        for band in BANDS) for d in DISTANCES]
             print(f"  {name:10} {behind:8}" + "".join(f"{x:8.1f}" for x in row))
+
+    player = data["player"]
+    print("\nplayer's greys as drawn (shadow, middle, lit), then at 10 m, lowest band and vision")
+    for slot in data["slots"]:
+        print(f"  {slot:8} {player[slot]}  " + " ".join(hexed(drawn(player[slot], b)) for b in BANDS))
+
+    def nearest(a, b):
+        return min(apart(drawn(a, band, 10), drawn(b, band, 10), v) for band in BANDS for v in VISION)
+
+    for a, b in (("paint", "panel"), ("panel", "steel")):
+        print(f"  {a} / {b}: {nearest(player[a], player[b]):.1f}")
+    gaps = {f"paint / {name} paint": nearest(player["paint"], slots["paint"]) for name, slots in factions.items()}
+    asphalt = linear(data["grounds_as_drawn"]["asphalt"])
+    gaps["paint / asphalt"] = min(apart(drawn(player["paint"], band, 10), asphalt, v) for band in BANDS for v in VISION)
+    for label, gap in gaps.items():
+        failed |= gap < FLOOR
+        print(f"  {label}: {gap:.1f}")
 
     print("\nlamps and accents, unlit, against the colours the game reserves (under twice the floor)")
     for name, slots in factions.items():

@@ -13,6 +13,9 @@
       "paint": "#ece3d2", "panel": "#25252b", "steel": "#34323a", "accent": "#b5653a", "marking": "#5a2a82", "lamp": "#a855ff"
     }
   },
+  "player": {
+    "paint": "#a8abad", "panel": "#777a7c", "steel": "#4a4d50", "accent": "#c6c9ca", "marking": "#8f9294", "lamp": "#f2f4f5"
+  },
   "grounds_as_drawn": { "asphalt": "#342d2b", "sky": "#f7b46a" },
   "reserved": {
     "enemy warning, tank": "#ff8c1a", "enemy shot": "#ff404d", "salvage module": "#4dff8c", "salvage scrap": "#ffd940"

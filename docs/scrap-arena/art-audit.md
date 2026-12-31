@@ -39,7 +39,7 @@ listen to them.
 
 | Asset | Class | Faction | Why |
 | --- | --- | --- | --- |
-| Vehicle | `adapt` | Fortress shape; the player's livery is decision 1 of the Art Bible | Boxy, equal wheels, plain faces. Its amber is near the warning colour |
+| Vehicle | `adapt` | Fortress shape; in the player's hands it wears the player's greys (Art Bible) | Boxy, equal wheels, plain faces. Its amber is near the warning colour |
 | Tank | `adapt` | Fortress | Same reasons. One shape serves the player, the siege tank and the leader |
 | District kit | `keep` | None | Ruins of human industry fit the wild lands. Other places need new pieces |
 | Sounds | `keep` | None | Physical sounds of metal and blast, common to all. Faction layers would come on top |
@@ -122,7 +122,7 @@ Each is an issue of its own, sized by the producer. The order is a proposal.
 | Work | Who | Needs |
 | --- | --- | --- |
 | Labels in the gallery (`gallery/gallery.json`) | mira-artist | The classes |
-| Palette by slot and visual benchmark | ilan-gameplay-programmer, silas | Decisions 1, 2 and 8 |
+| Palette by slot and visual benchmark | ilan-gameplay-programmer, silas | Decisions 1 and 8 taken on 2026-12-31; decision 2 only for the finishes |
 | Finishes by the new table, on one vehicle first | mira-artist | Decision 2 |
 | Emblems, three sketches each | astra, mira-artist | The Art Bible |
 | First Martian machine, from sketch to model | mira-artist | Decisions 4 and 9 |
