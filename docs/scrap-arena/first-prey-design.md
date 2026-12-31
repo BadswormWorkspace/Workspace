@@ -172,12 +172,15 @@ hull and engine deck with no place on any machine
 (`first-ten-minutes-design.md`). A type with no place is not offered, and the
 seven become five.
 
-**Playing the first wave again and again.** iris pointed out, after the
-approval, that since a lost run keeps its unlocks, a player can clear the first
-wave, restart and pick one part each time. Worked out: five first waves unlock
-all seven types, four by the neck and one by the core, since a broken ring
-cannot be picked. That is what one won run gives. The question to the owner is
-at the end.
+**Playing the first wave again and again is allowed (owner).** iris pointed out,
+after the approval, that since a lost run keeps its unlocks, a player can clear
+the first wave, restart and pick one part each time. Worked out: five first
+waves unlock all seven types, four by the neck and one by the core, since a
+broken ring cannot be picked. That is what one won run gives. Offered to leave
+it (A), or to give each wave's picks only the first time it is cleared (B), the
+owner answered "A" on 2026-12-31, in nora-game-designer's chat. It is looked at
+again when enemies carry other parts: those belong in the later waves, so that
+they are reached by playing on.
 
 ## What the build needs
 
@@ -232,16 +235,3 @@ fails, it is the cannon that has to change, not the lesson.
 
 **The prize is a different gun, not a stronger one.** If it disappoints, the
 answer is its rate of fire (P4), which is the owner's.
-
-## Open: may the first wave be repeated for its unlocks?
-
-For the owner. It does not stop the first part of #304.
-
-- **A. Yes, leave it (recommended).** Repeating gives only what that one tank
-  carries, and a won run gives as much. No rule to explain, and every core kill
-  is worth something. It is looked at again when enemies carry other parts:
-  those belong in the later waves, so that they are reached by playing on.
-- **B. No: each wave gives its picks only the first time it is cleared,** ever.
-  Parts taken off still unlock each time. It closes the shortcut, but a core
-  killed in a wave already cleared gives scrap only, and the player has to be
-  told why.
