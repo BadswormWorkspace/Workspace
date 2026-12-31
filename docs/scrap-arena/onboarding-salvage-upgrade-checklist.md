@@ -141,3 +141,8 @@ is not yet a finding about the ring.
 2. **A replay on a build with the ring** (ON-4): did they see it, and did they
    read it as the place to shoot?
 3. **A judgement on upgrades** (UP-3): the last answer was "don't know".
+
+Asked for these three in pip-playtester's chat on 2026-12-31, the owner answered:
+"accettiamo lo stato attuale" (we accept the current state). pip reads it as:
+nothing is asked of the owner now, and the three stay **not verified**. It is not
+a judgement on the ring, on upgrades or on closing #144.
