@@ -32,6 +32,15 @@ no franchise, film, vehicle, symbol or soundtrack is copied.
 | `Scrap-Arena-01-Citta-Fortezza.png` | 5, 6 |
 | `Scrap-Arena-Tre-Locomozioni-v2.png`, `Scrap-Arena-Comparativa-Famiglie.jpg.png` | the vehicles in all shots |
 
+### Look
+
+The clips follow the approved boards, as the owner's request says. This differs
+from `projects/scrap-arena/direction.md`, which asks that every faction be made
+of cubes and drawn in the «wasteland» cel shading. Which look the trailer takes
+is open for the owner to change. The Martians and their outpost come from the
+owner's art-bible brief and are not yet in `direction.md`: concept, not canon.
+None of the three settings is a place in the game yet.
+
 ## Sequence
 
 30.0 s, three settings of 10 s, six shots of 5 s. No gore and no people hit.
