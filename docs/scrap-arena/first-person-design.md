@@ -88,13 +88,15 @@ Above the gun, the barrel would cover any target on the ground nearer than about
 | Lost | Replaced by |
 |---|---|
 | What is behind | the arrows of the threat indicator, as today for everything out of view |
-| A warning drawn on the ground close to the machine | the same arrow, also when the enemy is in view, if the mark is hidden by the machine |
-| Which way the nose points while looking aside | a small mark on the ring of the crosshair, where the nose is |
-| Where a hit came from | a short arc at the edge of the crosshair's ring, on that side, for 1 s (first value) |
-| Which part was damaged or lost | a short line naming it, when a part stops working or comes off |
+| A warning drawn on the ground close to the machine | the arrow of the threat indicator for every attack that warns, always, with the enemy in view or not |
+| Which way the nose points while looking aside | a small open chevron near the crosshair, at the angle of the nose, only when it is more than 15° off the aim |
+| Where a hit came from | an arc near the crosshair, on that side, for 1 s; at most three at once |
+| Which part was damaged or lost | a line in the fight's HUD panel: `Heavy cannon stopped`, for as long as it is, or `Wheel lost`, for 4 s |
 
 The last three help in third person too, and are drawn there as well: one HUD,
-not two. Their look and words are lena's.
+not two. Their look and words are lena's, with sizes and colours in the review
+of pull request #330; the numbers are first values. The three differ by shape
+from each other and from the threat arrows, never by colour alone.
 
 ## What the build needs
 
@@ -102,7 +104,8 @@ not two. Their look and words are lena's.
   person uses the same.
 - `CameraRig` with a second place for the camera, no spring arm in it; `V` as an
   action, free today (data, `input_actions.gd`).
-- The three HUD marks above.
+- The three HUD marks above. `stopped` needs the incapacitated state (#289);
+  until then only `lost` is shown.
 
 ## How it is checked
 
@@ -116,8 +119,8 @@ not two. Their look and words are lena's.
   inside a cube or a wall.
 - The same bot, with the same shots, does the same damage in both views.
 - With the turret off, the eye has not moved.
-- Every attack that warns in third person has something on the screen in first
-  person at least as early.
+- From the start of every warned attack its arrow is on the screen, with the
+  enemy ahead, beside and behind.
 
 **With a person**
 
