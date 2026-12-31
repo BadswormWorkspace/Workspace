@@ -952,7 +952,7 @@ test('the artist names the paid-job skills and starts no paid job at night', asy
 });
 
 test('every role template and the README forbid merging your own pull request', async () => {
-  for (const role of ['artist', 'audio-vfx', 'game-designer', 'game-research-innovation-designer', 'gameplay-programmer', 'partner', 'playtester', 'producer', 'qa']) {
+  for (const role of ['artist', 'audio-vfx', 'balance-systems-designer', 'game-designer', 'game-research-innovation-designer', 'gameplay-programmer', 'level-encounter-designer', 'partner', 'playtester', 'producer', 'qa', 'technical-artist', 'ux-ui-designer']) {
     const text = (await readRepo(`studio/roles/${role}.md`)).replace(/\s+/g, ' ');
     assert.ok(text.includes('Never merge your own pull request; the owner merges.'), role);
   }

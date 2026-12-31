@@ -26,9 +26,10 @@ studio/
 ```
 
 Roles: partner, producer, game designer, gameplay programmer, artist, audio and
-VFX, QA, playtester, and game research and innovation designer. Partner,
-producer, QA, playtester and the research designer are not ranked
-(`ranked: false` in their role front matter); every other role is.
+VFX, QA, playtester, game research and innovation designer, UX/UI designer,
+level and encounter designer, technical artist, and balance and systems
+designer. Partner, producer, QA, playtester and the research designer are not
+ranked (`ranked: false` in their role front matter); every other role is.
 
 ## Where the desks are
 
