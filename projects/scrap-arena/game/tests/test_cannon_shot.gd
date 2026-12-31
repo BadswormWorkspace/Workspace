@@ -33,6 +33,7 @@ func _run() -> void:
 	await _check_a_shot(arena)
 	await _check_the_aim(arena)
 	await _check_a_gun_torn_off(arena)
+	await _check_a_leaning_machine(arena)
 	await _check_a_fan(arena)
 	await _check_another_gun(arena)
 	arena.free()
@@ -120,6 +121,29 @@ func _check_a_gun_torn_off(arena: Arena) -> void:
 		off = view.mesh.transform.origin.distance_to(gun.pose().origin)
 	_expect(recoiling and off < 0.01, "a gun torn off as it recoils comes off where its colliders are (%.3f m off)" % off)
 	await _physics_frames(90)
+
+
+## A machine drawn leaning, as one that lost wheels is, recoils from its lean
+## and comes back to it.
+func _check_a_leaning_machine(arena: Arena) -> void:
+	var player := await _tank(arena)
+	var gun := _gun_of(player)
+	var lean := WheelMotion.lean_transform(Vector3(0.1, 0.12, 0.06))
+	for module in player.get_modules():
+		module.view.lean = lean
+		module.view.place()
+	var leaning := lean * gun.pose() * gun.view.motion
+	player.fire_weapons_at(player.to_global(gun.pose() * gun.muzzle_local()) - player.global_basis.z * 30.0, Layers.PLAYER_SHOTS)
+	var slid := 0.0
+	for i in 12:
+		await physics_frame
+		var moved := gun.view.mesh.transform.origin - leaning.origin
+		slid = maxf(slid, moved.dot(lean.basis * gun.pose().basis * -Vector3(gun.facing)))
+	await _physics_frames(150)
+	var out := player.get_modules().filter(func(module: RobotModule) -> bool:
+		return not module.view.mesh.transform.is_equal_approx(lean * module.pose() * module.view.motion))
+	_expect(slid > ShotRecoil.SLIDE * 0.8 and out.is_empty(),
+		"a leaning machine's gun slides back along its leaning barrel (%.2f m), and all returns to the lean (%d out of place)" % [slid, out.size()])
 
 
 ## Several projectiles of a gun in one tick are one shot to see and hear.
