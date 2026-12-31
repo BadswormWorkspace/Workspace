@@ -8,8 +8,10 @@ and wording are **proposals** until the owner approves them.
 - **Prototype:** [`first-ten-minutes-prototype.html`](first-ten-minutes-prototype.html).
   Open it in a browser; it compares each screen as it is today with the
   proposal.
-- **Captures:** [`projects/scrap-arena/evidence/first-ten-minutes/`](../../projects/scrap-arena/evidence/first-ten-minutes/),
-  made by `capture_states.gd` in the same folder (the command is in its header).
+- **Captures:** [`projects/scrap-arena/evidence/first-ten-minutes/captures/`](../../projects/scrap-arena/evidence/first-ten-minutes/captures/),
+  game captures. `capture_states.gd`, one folder up, writes them as PNG (the
+  command is in its header); they were converted to JPEG (quality 82) by hand,
+  with a step that is not in the repository.
   The script places the robot and the enemies to reach each state; it is not a
   person playing.
 
@@ -38,7 +40,9 @@ next run, and help already seen must not come back.
 
 The first change of the robot is rich already: a siege tank killed at its core
 leaves all its other modules (two tracks, glacis, hull, engine deck, turret
-ring, turret and heavy cannon), and each finds a place on the vehicle. The
+ring, turret and heavy cannon), and each finds a place on the vehicle. That is
+today: under the rule for a core kill (below, not built) they would be scrap and
+unlocks. The
 problem is not what the player can do, it is finding out that they can.
 
 ## What gets in the way
@@ -60,7 +64,7 @@ Ordered by how much each one hurts the goal.
 
 F1 is also a question of rules, for the game designer: should one track change
 how a wheeled vehicle steers? With the slots below, where wheels take only
-wheels (proposed), it cannot.
+wheels, it cannot.
 
 ## Approaches to teaching
 
@@ -97,7 +101,7 @@ Launch
                                                 │ Play again
                                                 └──> Wave 1 (no ready card, no seen lines)
   Esc, in any fight ──> [Pause*]: resume, controls, restart, change robot, hints on/off
-* proposal: a new screen or a new step
+* a new screen or a new step, not in the game
 ```
 
 ## Screens
@@ -105,7 +109,10 @@ Launch
 All wording is English, as the game's is. Sizes are at 900 lines and scale
 with the window.
 
-### Ready card (proposal)
+### Ready card (approved, not built)
+
+The ready card and the pause screen are **approved by the owner**, 2026-12-31,
+in lena's chat (asked "Le approvi tutte e due?", the owner answered "si").
 
 The level behind it, the fight not yet started, one card.
 
@@ -159,6 +166,15 @@ Shown once per launch.
 Enter with salvage still on the floor asks once: "Parts are still on the floor.
 Press Enter again to leave them."
 
+**Approved by the owner**, 2026-12-31, in lena's chat, not built: the double
+press is asked "solo quando ci sono pezzi ancora sul terreno; un solo Invio se
+non rimane nulla" (only while pieces are still on the floor; one Enter when
+nothing is left). The approval covers the interface only: it decides nothing
+about what a core kill gives.
+
+lena's detail, not said by the owner: a piece that holds only scrap counts too,
+and taking the last piece after the first press removes the warning.
+
 ### Workshop
 
 **The owner's choice**, 2026-12-31, in lena's chat: the base is fixed, and the
@@ -176,10 +192,13 @@ cube face.
 | Tank | hull, engine deck, core | turret, gun, front; tracks *(see below)* |
 | Mech (M04, not in the game yet) | torso, core | limbs: legs, and arms where it has them |
 
+**Also the owner's**, the same day: wheels, tracks and legs are slots too and
+take only their own kind (asked "Va bene la regola «stesso tipo» per ruote,
+cingoli e gambe?", the owner answered "si."). The steering then never changes
+under the player, and F1 goes.
+
 **Proposals, not yet confirmed:**
 
-- Wheels, tracks and legs are slots too and take only their own kind. The
-  steering then never changes under the player, and F1 goes.
 - A part fits by its kind, whichever machine it came from: the tank's cannon
   goes on the vehicle's turret.
 - A salvaged part with no slot on the current machine (from the first wreck,
@@ -208,7 +227,55 @@ cube face.
 - A weapon shows its arc on the robot, as in the debug hangar.
 - A lost wheel is an empty slot with its price, as the buy-back does today.
 
-### Pause (proposal)
+### What stays between runs
+
+**The owner's rule**, 2026-12-31, in lena's chat, not built yet: "funzionerà
+cosi. se non si distrugge o danneggia fino al farlo smettere di funzionare, si
+recupera. se non funziona ma non e' distrutto, solo si sblocca. altrimenti se
+distrutto, si recupera meta o meno dei materiali."
+
+| The enemy's module | The player gets |
+|---|---|
+| still works | the part |
+| does not work, not destroyed | the unlock only, not the part |
+| destroyed | half of its materials, or less |
+
+An unlocked part can be chosen for the machine's starting configuration, with no
+bonuses to statistics (`direction.md`).
+
+**After a core kill**, settled by the owner: the blocks still attached and
+working leave scrap, and unlock. To use a block at once it has to come off
+before the core is destroyed. Asked in the partner's chat, 2026-12-31, the owner
+answered "3", which was "Rottami, ma si sbloccano". It is P1 (#255,
+[`balance-matrix.md`](balance-matrix.md)) with the unlock added, and it replaces
+the answers of that day that disagreed, the one given in lena's chat included.
+The owner also confirmed there ("si confermo") that a block that still works
+unlocks too.
+
+`direction.md` records both answers, with the earlier ones they replace.
+
+**Open, for nora-game-designer:** the game has no state for the middle case. A
+damaged module still works, at half (`damaged_function`), and one that stops
+working is destroyed (`robot_module.gd`, `robot_body.gd`). Also how much "half
+or less" is, and how much scrap a working block leaves after a core kill.
+
+The unlock is the reason to start the next run, so the first ten minutes show
+it (**proposal**):
+
+- The collected panel lists the outcomes apart: recovered, scrapped but
+  unlocked (left on the wreck by a core kill), unlocked only, and scrap.
+  "UNLOCKED" marks the first time.
+- A first workshop with nothing to mount says why, and shows what was unlocked.
+- The end screen lists what this run unlocked, after a defeat too.
+- "Play again" opens the start of the next run when something was unlocked: the
+  same slots as the workshop, each with its unlocked parts. With nothing
+  unlocked it goes straight to wave 1.
+
+Also decided that day and not built: the tank's cannon fires explosive shots,
+whoever uses it. The workshop's comparison says so for the swap, and the line
+on the new gun warns of the blast.
+
+### Pause (approved, not built)
 
 Resume; controls for the current robot; restart and change robot, each asking
 once; hints on or off; the module states and bonuses with a line on what each
@@ -218,7 +285,7 @@ means.
 
 The screen that exists, plus one line on what the player changed ("You mounted:
 Heavy cannon") and one tip picked from what happened: never aimed at the core,
-salvage left behind, nothing mounted. "Play again" stays the default. Changing
+no part shot off before the core, salvage left behind, nothing mounted. "Play again" stays the default. Changing
 robot becomes a button.
 
 ## The lines of approach B
@@ -230,7 +297,7 @@ Each shows once per launch, one at a time, and goes when its condition is met.
 | Wave 1 starts | "W S drive, A D steer" (the current robot's) | the robot has moved |
 | Then | "Mouse aims, hold left click to fire" | the player has fired |
 | First warning line | "Orange line: a shot is coming. Drive out of it." | the shot is fired |
-| First core ring | "The ring is the core. Destroy it." | the core is hit |
+| First core ring | "The ring is the core. Shoot a part off first to take it." | a part comes off, or the core is destroyed |
 | Wave cleared | "Drive to the ◆ to take its parts" | parts are taken |
 | First workshop | "A new part fits the marked slot. Click it." | a slot is chosen |
 | Then | "Click the new part to swap it in" | a part is swapped |
@@ -253,8 +320,10 @@ them.
 | U7 | Every text is at least 16 px at 900 lines, scales with the window, and reads at 4.5:1 against its backing. |
 | U8 | A slot with a new part, and parts against scrap, read without colour. |
 | U9 | After a defeat, starts the next run within 10 s, and can say why they lost. |
+| U10 | After the first enemy, can say how to take a part to use at once. |
 
-Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
+Checked on the build: U5 to U8, by QA. With a person: U1 to U4, U9 and U10. U4
+counts only when a part was shot off.
 
 ## Handoff
 
@@ -266,6 +335,7 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 | Salvage arrow | a new control beside `threat_indicator.gd` |
 | Lines of approach B | a new control that reads `arena.phase`, the player's input, `EnemyRobot.is_telegraphing()`, `AimedEnemy.enemy` |
 | Workshop: slot markers, part list, comparison, arcs | `workshop.gd` |
+| Unlocked marks, the list at the end, the start of a run | `workshop.gd`, `end_screen.gd` |
 | End screen | `end_screen.gd` |
 
 **Asked of ilan-gameplay-programmer:**
@@ -273,6 +343,7 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 - Slots as data: which slots each machine has and which parts each takes, with
   a check in `DesignRules`. The workshop screen waits for this; the interface
   adds no rule of its own.
+- What is unlocked, kept between runs, readable by the interface.
 
 - A signal when salvage is collected, with the module types and the scrap: the
   arena only shows a sentence today.
@@ -282,15 +353,10 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 - `arena.gd` also changes in open pull requests of the chains and the disarmed
   enemy; the HUD should be built after them.
 
-**For the owner to decide:**
-
-1. Whether wheels, tracks and legs are slots that take only their own kind.
-2. The two new screens, ready card and pause.
-3. Whether Enter asks again when salvage is left.
-
 **For nora-game-designer**, to take into the design: the slot list of each
 machine, which parts fit which slot across machines, and what becomes of a part
-with no slot.
+with no slot; and the state of a module that does not work but is not
+destroyed.
 
 **Proposed build order**, one issue each: safety (U5, F3); salvage arrow and
 collected panel (F4); slots, rules then workshop screen; fight HUD; lines of

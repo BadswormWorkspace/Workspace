@@ -43,6 +43,7 @@
   .action { cursor: pointer; }
   .slot { position: absolute; transform: translate(-50%, -50%); background: var(--panel); border: 2px solid var(--dim); border-radius: 18px; padding: 3px 12px; font-size: 17px; white-space: nowrap; }
   .slot.new { border-color: var(--good); }
+  .tag { color: var(--good); font-weight: 700; font-size: 16px; }
   .slot.sel { background: var(--accent); border-color: var(--accent); color: #1a120c; font-weight: 700; }
 </style>
 </head>
@@ -59,7 +60,7 @@
 <div id="frame"><div id="stage"><img id="shot" alt=""><div id="layer"></div></div></div>
 
 <script>
-const DIR = "../../projects/scrap-arena/evidence/first-ten-minutes/";
+const DIR = "../../projects/scrap-arena/evidence/first-ten-minutes/captures/";
 
 const core = (n) => `<span class="bar">${Array.from({length: 10}, (_, i) => `<i class="${i < n ? "" : "off"}"></i>`).join("")}</span>`;
 const hud = ({wave = "Wave 1 · 1 enemy", weapons = 1, steering = "Car steering"} = {}) => `
@@ -71,7 +72,6 @@ const hud = ({wave = "Wave 1 · 1 enemy", weapons = 1, steering = "Car steering"
   <div class="ui" style="right:24px;bottom:24px"><kbd>Esc</kbd> Pause</div>`;
 const line = (text, on, bottom = 170) => on ? `<div class="ui center hint" style="bottom:${bottom}px">${text}</div>` : "";
 
-const PARTS = [["Engine deck", 1], ["Glacis plate", 1], ["Heavy cannon", 1], ["Hull", 1], ["Track", 2], ["Turret", 1], ["Turret ring", 1]];
 // Where the vehicle's slots are on the capture 06-workshop-clean.
 const SLOTS = {gun: ["Gun", 880, 285], turret: ["Turret", 785, 375], front: ["Front", 1020, 425],
   wheelF: ["Wheel", 968, 505], wheelR: ["Wheel", 808, 662], rear: ["Rear armour (point to define)", 560, 600]};
@@ -93,7 +93,7 @@ const shop = (next) => `
   <div class="ui action" data-go="next" style="right:24px;top:24px"><kbd>Enter</kbd> Start the wave</div>
   <div class="ui center" style="bottom:24px;font-size:18px">Click a slot, click a part · <kbd>U</kbd> upgrade · <kbd>X</kbd> scrap · <kbd>A</kbd><kbd>D</kbd> <kbd>W</kbd><kbd>S</kbd> view</div>`;
 const SWAP = [["Damage a shot", "10 → 45 ▲", "good"], ["A shot every", "0.2 → 1.5 s ▼", "bad"],
-  ["Damage a second", "50 → 30 ▼", "bad"], ["Firing arc", "120° → 16° ▼", "bad"]];
+  ["Damage a second", "50 → 30 ▼", "bad"], ["Firing arc", "120° → 16° ▼", "bad"], ["Shot", "solid → explosive *", "good"]];
 
 // Each screen: its captures, what the player would do, and the proposed overlay.
 const SCREENS = [
@@ -117,16 +117,22 @@ const SCREENS = [
     <div class="ui center" style="top:110px"><div class="big good">WAVE 1 CLEARED</div></div>
     <div class="ui good" style="right:24px;top:420px">◆ 34 m ►</div>` + line("Drive to the ◆ to take its parts", on)},
   {name: "4 · Wreck in view", today: "04-salvage-today", clean: "04-salvage-clean",
-   note: "The diamond that exists stays. The line goes once the parts are taken.",
-   draw: (on) => hud({wave: "Wave 1 cleared"}) + line("Drive to the ◆ to take its parts", on)},
+   note: "The diamond that exists stays. Approved, not built: Enter with parts still on the floor warns once (shown here), and a second Enter opens the workshop. With nothing left, one Enter.",
+   draw: (on) => hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui center action" data-go="next" style="top:110px;border-color:var(--accent)">Parts are still on the floor. Press <kbd>Enter</kbd> again to leave them.</div>` +
+    line("Drive to the ◆ to take its parts", on)},
   {name: "5 · Parts collected", today: "05-collected-today", clean: "05-collected-clean",
-   note: "Proposed: a short panel of what came, instead of one long sentence that fades. Enter asks again if parts are still on the floor.",
-   draw: () => hud({wave: "Wave 1 cleared"}) + `
-    <div class="ui" style="left:50%;transform:translateX(-50%);top:110px;width:520px">
-      <h2>+ 8 PARTS</h2>
-      <table>${PARTS.map(([n, c]) => `<tr><td>${n}</td><td>×${c}</td></tr>`).join("")}</table>
+   note: "Proposed panel for the owner’s rules (not built): a working part shot off before the core is recovered; one still on the wreck at a core kill is scrap but unlocks; a broken one only unlocks; a destroyed one leaves scrap. Which part is in which case is an example.",
+   draw: () => {
+     const rows = (list, tag) => `<table>${list.map(n => `<tr><td>${n}</td><td class="tag">${tag}</td></tr>`).join("")}</table>`;
+     return hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui" style="left:50%;transform:translateX(-50%);top:60px;width:560px">
+      <h2>RECOVERED · shot off</h2>${rows(["Glacis plate", "Heavy cannon", "Turret"], "UNLOCKED")}
+      <h2 style="margin-top:10px">ON THE WRECK · scrap</h2>${rows(["Turret ring", "Track"], "UNLOCKED")}
+      <h2 style="margin-top:10px">BROKEN · unlocked only</h2>${rows(["Hull", "Track"], "UNLOCKED")}
+      <h2 style="margin-top:10px">DESTROYED · scrap</h2>${rows(["Engine deck"], "")}
     </div>
-    <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`},
+    <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`; }},
   {name: "6 · Workshop: the slots", today: "06-workshop-today", clean: "06-workshop-clean",
    note: "The base is fixed; its modules are slots. Slots with a new part for them are marked. Today every part is placed on cube faces.",
    draw: (on) => shop("wave 2, two siege tanks") + slots("") +
@@ -135,7 +141,7 @@ const SCREENS = [
    note: "Only parts that fit the slot are listed, with what the swap gains and loses. Numbers are the game's data.",
    draw: (on) => shop("wave 2, two siege tanks") + slots("gun") +
     parts("GUN slot", [["Turret gun", "mounted", true], ["Heavy cannon", "NEW"]]) +
-    stats("TURRET GUN → HEAVY CANNON", SWAP, `<span class="dim">Arc: drawn on the robot, as in the debug hangar (not in this mock-up)</span>`) +
+    stats("TURRET GUN → HEAVY CANNON", SWAP, `<span class="dim">* Explosive shots: decided, not built yet<br>Arc: drawn on the robot (not in this mock-up)</span>`) +
     line("Click the new part to swap it in", on, 84)},
   {name: "8 · Swapped", today: "09-mounted-today", clean: "06-workshop-clean",
    note: "One click swaps; the old gun stays in the list. The picture still shows the old gun: the game has no model of this swap yet.",
@@ -146,10 +152,10 @@ const SCREENS = [
    note: "Proposed: locomotion slots take only their own kind, so the steering never changes. Today one track turns the car into a tank.",
    draw: () => shop("wave 2, two siege tanks") + slots("wheelR", ["turret", "front"]) +
     parts("WHEEL slot", [["Wheel", "mounted", true]]) +
-    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">The wreck's tracks, hull and engine deck have no slot here: turned into scrap.</span>`)},
+    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">A recovered track would have no slot here: it becomes scrap.</span>`)},
   {name: "10 · Wave 2, the new gun", today: "11-wave2-today", clean: "13-wave2-unchanged-clean",
    note: "Proposed: a few words on the new gun, once. (The picture still shows the old gun.)",
-   draw: (on) => hud({wave: "Wave 2 · 2 enemies"}) + line("Heavy cannon: slow, hard shots. Aim before you fire.", on)},
+   draw: (on) => hud({wave: "Wave 2 · 2 enemies"}) + line("Heavy cannon: slow, explosive shots. Keep your distance.", on)},
   {name: "11 · Pause (new)", today: "02-fight-today", clean: "02-fight-clean",
    note: "Today Esc frees the mouse and the fight goes on. Proposed: it stops the game, and restart and robot change live here and ask once. “Today” shows the fight that keeps running.",
    draw: () => `
@@ -161,17 +167,25 @@ const SCREENS = [
       <p>Restart run… · Change robot… · Teaching lines: on</p>
     </div>`},
   {name: "12 · Defeat", today: "12-defeat-today", clean: "14-defeat-unchanged-clean",
-   note: "The end screen that exists, plus what the player changed and one tip from what happened.",
+   note: "The end screen that exists, plus what the player changed, what is unlocked and one tip. The parts listed are an example.",
    draw: () => `
     <div class="ui center" style="top:200px;width:720px;padding:30px">
       <h1 class="bad">Defeat</h1>
       <p>Your robot is destroyed in wave 2</p>
       <p class="dim" style="margin:12px 0">Waves cleared 1 of 3 · Enemies destroyed 1 · Modules collected 8</p>
       <p>You swapped: Turret gun → Heavy cannon</p>
-      <p style="color:var(--accent);margin:12px 0">Tip: the ring on an enemy is its core. Shoot there.</p>
-      <p><button data-go="first" style="font-size:26px;padding:8px 36px">Play again <kbd>Enter</kbd></button></p>
+      <p class="tag" style="font-size:20px;margin-top:10px">Unlocked for your next run: Heavy cannon, Turret, Glacis plate</p>
+      <p style="color:var(--accent);margin:12px 0">Tip: shoot a part off before the core to take it.</p>
+      <p><button data-go="next" style="font-size:26px;padding:8px 36px">Play again <kbd>Enter</kbd></button></p>
       <p style="margin-top:12px"><button>Change robot</button></p>
     </div>`},
+  {name: "13 · Next run: what you start with (new)", today: "01-start-today", clean: "06-workshop-clean",
+   note: "Proposed: after an unlock, Play again opens the same slots as the workshop. Today every run starts the same. No statistics are raised.",
+   draw: () => `
+    <div class="ui" style="left:24px;top:24px"><span class="big">NEXT RUN</span> &nbsp;choose what you start with</div>
+    <div class="ui action" data-go="first" style="right:24px;top:24px"><kbd>Enter</kbd> Start wave 1</div>` +
+    slots("gun", ["gun", "turret", "front"]) +
+    parts("GUN slot", [["Turret gun", "equipped", true], ["Heavy cannon", "unlocked"]])},
 ];
 
 const $ = (id) => document.getElementById(id);
