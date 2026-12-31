@@ -154,17 +154,22 @@ piece moved after it enters the tree is met at the origin by the ground query of
 the pieces built later in the frame. `31-final-fixes` (PR #63) has the fix. The
 runs below are of two copies with that one fix, not committed here.
 
-| Run | Rule | p50 | p95 | Slowest | Most loose bodies | The machine |
-| --- | --- | --- | --- | --- | --- | --- |
-| 1 | yes | 10.3 ms | 20.1 ms | 125 ms | 392 | already busy: 46% of the CPU before the start |
-| 2 | no | 7.3 ms | 9.9 ms | 34 ms | not counted | quieter |
-| 3 | yes | 7.1 ms | 10.7 ms | 24 ms | 393 | quiet: 13% |
-| 4 | no | 16.3 ms | 17.3 ms | 38 ms | not counted | another program took about six cores |
-| 5 | yes | 16.7 ms | 22.8 ms | 151 ms | 390 | the same program |
+| Run | Rule | Collapse p50 | Collapse p95 | Slowest | Most loose bodies | Dig p50 | CPU in use before the start |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | yes | 10.3 ms | 20.1 ms | 125 ms | 392 | 7.7 ms | 46% |
+| 2 | no | 7.3 ms | 9.9 ms | 34 ms | not counted | 6.1 ms | 54% |
+| 3 | yes | 7.1 ms | 10.7 ms | 24 ms | 393 | 5.9 ms | 13% |
+| 4 | no | 16.3 ms | 17.3 ms | 38 ms | not counted | 14.3 ms | 26% |
+| 5 | yes | 16.7 ms | 22.8 ms | 151 ms | 390 | 14.2 ms | 80% |
 
-Loose bodies are falling parts and fragments, 233 of them parts. Runs 2 and 3
-say the rule may well fit under 16.7 ms; one clean run is not the three the
-design asks for, and run 1 is over.
+Loose bodies are falling parts and fragments, 233 of them parts.
+
+The dig breaks no falling part, so the rule does nothing in it: where it is slow,
+the machine was busy. It is about 6 ms in runs 2 and 3, slower in run 1, and more
+than twice that in runs 4 and 5, beside a program that started during run 4 and
+took about six cores. What slowed run 1 is not known. So only runs 2 and 3
+compare, and they say the rule may well fit under 16.7 ms. One run is not the
+three the design asks for.
 
 ## Not done
 
