@@ -109,5 +109,11 @@
   the ammunition plan ("Tutti e due"). I first removed it for good, from an
   answer relayed without its question: read the question before acting on a
   relayed answer.
-- 2026-12-31 #234: Blocks recovered whole from an enemy are unlocked for the
-  starting configuration (PR #247). I read a block as a module.
+- 2026-12-31 #234, #255: An enemy's block gives by its state: working, the
+  part and the unlock; incapacitated, the unlock; destroyed, half or less of its
+  scrap. After a core kill, scrap and unlock (PR #247, PR #301). This replaced
+  "only whole blocks unlock" within hours: check `direction.md` before editing.
+- 2026-12-31 #258: Each explosive shot has its own 3D footprint, some deep and
+  narrow, some wide and shallow; the tank's cannon has the round one ("Tonda",
+  PR #299). Changing the shape alone does not show on a wall: how much each cube
+  lets through has to change too (`evidence/footprints-258.md`).

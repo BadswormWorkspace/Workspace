@@ -1,0 +1,9 @@
+- 2026-12-31, #215 (Art Bible and proposed audit, PR #267): #267 merged on 2026-12-31 (44632c3) with the owner's authorization, as otto-producer reports it. The merge does not approve the entries marked [Proposed]. #215 stays open: the playable visual benchmark is not built. Lessons from the work:
+  - Colours can be tested without Godot: `projects/scrap-arena/art/bible/check_palette.py` repeats the game's bands and haze, and matches pixels of a capture. Run it before proposing a colour: my first pair (red primer against navy) could not be told apart at 54 m in shadow.
+  - The finishes L1 to L3 exist only in the Blender previews; in the game a level shows nothing.
+  - Asset paths change often: classify them with rules in a table and a script that fails on a path without a rule, not with counts in a document.
+  - The approved boards are private: name them in documents, never commit them.
+  - A long heredoc fails in the shell on Windows: write documents with the file tool.
+  - Read who said a thing before marking it approved: `direction.md` also lists the partner's suggestions, and QA found that I had marked one (every faction made of cubes) as the owner's decision. Say apart what comes from a private document, since QA cannot check it.
+- 2026-12-31, #272 (trailer direction, PR #279): not authorized for merge. Keyframes from mira-artist still to be reviewed before 02:00.
+- 2026-12-31, #215, owner's decisions in chat ("si, magari con diverse tonalità di grigio"): the player's machine is grey in several shades, with no emblem, and recovered modules keep their faction's colours; the visual benchmark is approved as an issue of its own. Recorded in PR #280; the exact shades are my proposal.
