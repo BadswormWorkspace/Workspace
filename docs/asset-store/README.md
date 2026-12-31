@@ -55,9 +55,14 @@ files first, then rewrite the branch with the manifest in their place.
 **Before removing art a Workspace card shows:** `npm run test:template`, which
 the CI runs, fails on a card image or report link that is not in the checkout,
 and GitHub has no store. The cards that show such files, or the check, change
-in the same pull request. At present: `module-review.card.json`,
-`carriage-bench/index.html` and `suspension-bench/index.html` of the Scrap Arena
-card.
+in the same pull request.
+
+**What the checks do without the assets.** The cards are unchanged, so they show
+their pictures in a restored checkout. In one that was not restored, such as
+CI's, `test:template` accepts a card image or report link that
+`assets.manifest` lists, and `test:preview` leaves out the card steps that show
+such a file and prints how many. Neither check therefore proves in CI that
+those steps render; run `test:preview` in a restored checkout for that.
 
 ## Godot's `.import` files
 

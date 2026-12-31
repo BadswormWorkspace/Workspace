@@ -7,6 +7,11 @@
 // GODOT names the Godot executable (on Windows, the console one); without it, godot is run.
 // JOBS is how many files run at once, 4 without it. In a new checkout, import the project
 // first: godot --headless --path projects/scrap-arena/game --import
+//
+// Each file runs with --fixed-fps 60: one physics tick a frame, however busy the PC is. In real
+// time two ticks can fall in one frame, and a test that counts ticks then looks too early for
+// what the game does once a frame (#244). Those in REAL_TIME measure real time: they run without
+// it, after the others and one at a time.
 import { spawn } from 'node:child_process';
 import { mkdtempSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -16,6 +21,7 @@ import { fileURLToPath } from 'node:url';
 const GODOT = process.env.GODOT || 'godot';
 const JOBS = Number(process.env.JOBS) || 4;
 const TIMEOUT_MINUTES = 10;
+const REAL_TIME = ['test_scale_bench.gd'];
 const tests = path.dirname(fileURLToPath(import.meta.url));
 const game = path.dirname(tests);
 
@@ -26,13 +32,15 @@ if (missing.length) {
   console.error(`No such test: ${missing.join(', ')}`);
   process.exit(2);
 }
-const queue = named.length ? named : all;
-const total = queue.length;
+const chosen = named.length ? named : all;
+const total = chosen.length;
+const queue = chosen.filter(file => !REAL_TIME.includes(file));
 const logs = mkdtempSync(path.join(tmpdir(), 'scrap-arena-tests-'));
 
 function run(file) {
   return new Promise((resolve, reject) => {
-    const godot = spawn(GODOT, ['--headless', '--path', game, '-s', `res://tests/${file}`], { stdio: ['ignore', 'pipe', 'pipe'] });
+    const rate = REAL_TIME.includes(file) ? [] : ['--fixed-fps', '60'];
+    const godot = spawn(GODOT, ['--headless', ...rate, '--path', game, '-s', `res://tests/${file}`], { stdio: ['ignore', 'pipe', 'pipe'] });
     const chunks = [];
     let late = false;
     godot.stdout.on('data', chunk => chunks.push(chunk));
@@ -64,6 +72,8 @@ async function work() {
 }
 try {
   await Promise.all(Array.from({ length: Math.min(JOBS, total) }, work));
+  queue.push(...chosen.filter(file => REAL_TIME.includes(file)));
+  await work();
 } catch (error) {
   console.error(error.code === 'ENOENT' ? `Godot not found: ${GODOT}. Set GODOT to its executable.` : error.message);
   process.exit(2);

@@ -25,13 +25,58 @@ confermo" ("anticipiamo" answers the question on the shell, below).
 - **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
   proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
   prima volta", and asked whether the owner liked it: "la passo a Nora solo con
-  il tuo sì." The owner answered: "si mi piace".
-- **Only a whole block unlocks.** For a block that is battered but still works,
-  the partner advised against it and asked: "Solo intero, sì o no?" The owner
-  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
-  way: what counts is the block's state when it is recovered, so repairing it
-  later does not unlock it. Otherwise the workshop, which repairs the mounted
-  modules, would unlock every battered one.
+  il tuo sì." The owner answered: "si mi piace". The next point changes the
+  "intero": the block no longer has to be whole.
+- **What an enemy's block gives depends on its state.** The owner gave this rule
+  in lena's chat, 2026-12-31, as lena relayed it. Lena had asked whether a part
+  recovered battered and then repaired stays locked. The owner answered: "no.
+  funzionerà cosi. se non si distrugge o danneggia fino al farlo smettere di
+  funzionare, si recupera. se non funziona ma non e' distrutto, solo si sblocca.
+  altrimenti se distrutto, si recupera meta o meno dei materiali." The same day,
+  in the partner's chat, the partner quoted those words, laid them out as the
+  table below, and asked: "È giusta così, compreso il «sì» nella prima riga?"
+  That "sì" was lena's and the partner's reading: a part that still works
+  unlocks too. The owner answered: "si confermo".
+
+  | The block's state | Recovered, to use at once | Unlocked for the next runs | Scrap |
+  |---|---|---|---|
+  | Still works, even battered | yes | yes | no |
+  | No longer works, but not destroyed | no | yes | no |
+  | Destroyed | no | no | half or less |
+
+  This replaces the answer given earlier that day in the partner's chat, that
+  only a whole block unlocks. The partner had asked: "Solo intero, sì o no?",
+  and the owner had answered: "si, quindi neanche riparandolo?" The partner's
+  reading that repairing a block later does not unlock it goes with it.
+- **After a core kill, the blocks still attached and working leave scrap, and
+  unlock.** This is the exception to the first row of the table: they are not
+  recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
+  "Se uccidi un nemico colpendo il nucleo, che cosa ottieni dai pezzi ancora
+  attaccati che funzionano?", with three choices: "1. Li recuperi e si
+  sbloccano", "2. Solo rottami, nessuno sblocco" and "3. Rottami, ma si
+  sbloccano (te lo consiglio)". The partner said that the answer would be the
+  final one. The owner answered: "3". So a block has to come off before the core
+  is destroyed to be used at once, as in P1 of
+  `docs/scrap-arena/balance-matrix.md`, and the unlock is added to P1. For blocks
+  that no longer work or are destroyed, the partner reads the table as unchanged.
+
+  **"3" is the answer that holds.** It came last, and it replaces three earlier
+  answers of 2026-12-31 that disagreed; nobody acts on those. Times are UTC:
+
+  1. In lena's chat, relayed to the partner at 16:02: "dipende. se viene
+     distrutto e il modulo era distrutto non lo recupera. altrimenti solo se era
+     funzionante (non temporaneamente) lo recupera".
+  2. Recorded within a minute of each other, in two chats; which was given first
+     is not known, and "3" came after both:
+     - in the partner's chat, at 16:05, to "se distruggi il nucleo vale sempre la
+       tabella, e la regola approvata con Iris cade?": "si";
+     - in the producer's chat, recorded on issue #255 at 16:05: "1", which there
+       meant that such modules are left as scrap, and that to get parts whole the
+       enemy has to be dismantled first. The unlock was not asked. In the
+       partner's later question "1" meant the opposite, "Li recuperi e si
+       sbloccano".
+  3. In the partner's chat, at 16:09, with both answers in front of the owner:
+     "3".
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -47,14 +92,37 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   the partner listed the choices still to come, the first being: "Dove mettere
   il proiettile esplosivo nell'ordine del codice: te lo propone Nora (#235)."
   The owner answered: "1 prossima cosa, aggiungere il colpo esplosivo al carro."
+- **Every shot of the tank's cannon is explosive, the enemies' cannon included.**
+  In the partner's chat, 2026-12-31, the partner asked whether, until there is
+  ammunition, "A. Tutti i colpi del tuo carro sono esplosivi" or "B. Un tasto
+  cambia tra colpo normale ed esplosivo". The owner answered in the producer's
+  chat the same day, as the producer relayed it: "sempre esplosivo". Back in the
+  partner's chat, the partner asked: "Confermi che, finché non ci sono le
+  munizioni, tutti i colpi del tuo carro sono esplosivi, e quelli dei carri
+  nemici no?" The owner answered: "anche i nemici fanno colpi esplosivi". The
+  partner had suggested the player's tank only.
+- **The weapon decides, not who carries it.** In the partner's chat, 2026-12-31,
+  the partner said that it read this as the tank's cannon only, and added: "Se
+  invece volevi esplosive tutte le armi dei nemici, dimmelo e la cambio." The
+  owner answered: "dipende dall'arma. giocatore e nemici possono usare le stesse
+  armi". So the tank's cannon fires explosive shots whoever uses it, and the
+  other weapons stay as they are.
 
-**Not decided:** the genre; whether demolition can win a run; and what else the
-vehicles need.
+**Not decided:** the genre; whether demolition can win a run; what else the
+vehicles need; how much "half or less" of the scrap is; how much scrap a working
+block leaves after a core kill; and what "non temporaneamente" covers, which lena
+is asking the owner. The game also has no state yet for a block that no longer
+works but is not destroyed.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
 making a temporary one. Whoever plans it checks first that the blast can be
 taken out on its own, and what it needs of the damage kinds.
+
+The partner's suggestion for the play test, not a condition set by the owner:
+check with enemies' explosive shots how long a new player survives the first
+wave, and how much of the cover is left (issue #145). If it is too hard, change
+the wave or the weapon for both sides, not the enemies' copy of the weapon.
 
 Issue #234 brings progression between runs into the spec
 (`projects/scrap-arena/README.md`). Issue #235 brings the shell's place into the
