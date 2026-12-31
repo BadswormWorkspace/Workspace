@@ -23,7 +23,7 @@ const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## leave apart, not in one tick on one line.
 const LEADER_CHANGES: Array[StringName] = [&"id", &"display_name", &"design", &"leader", &"shots_per_weapon",
 	&"shot_spacing", &"tint"]
-const DISTRICT_HINT := "WASD move | Mouse aim | Left click fire | 1 vehicle, 2 tank | R restart | Esc release mouse"
+const DISTRICT_HINT := "W S drive, A D steer | Mouse aim | Left click fire | 1 vehicle, 2 tank | R restart | Esc release mouse"
 const M1_HINT := "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
 ## How long a wave may take to bring its enemies, in seconds.
 const WAVE_SECONDS := 10
@@ -217,6 +217,8 @@ func _check_the_district_keys() -> void:
 	var restarted := await _press_action(InputActions.RESTART)
 	_expect(restarted != vehicle and restarted.player.design.resource_path == TANK_DESIGN,
 		"R restarts the run with the design chosen, the tank (%s)" % restarted.player.design.resource_path)
+	_expect(restarted._hint.text == DISTRICT_HINT.replace("steer", "turn"),
+		"the hint says how the tank drives (%s)" % restarted._hint.text)
 	var before := Arena.player_design_path
 	for number in [3, 4]:
 		var after := await _press_key(number)
@@ -236,7 +238,9 @@ func _check_the_district_has_no_dummy() -> void:
 			and arena.find_children("*", "DummyRobot", true, false).is_empty() and not status.to_lower().contains("dummy") and not status.is_empty(),
 			"the district has no dummy, with enemies %s: none stands and the status line has no dummy (%s)" % [
 				"on" if enemies else "off", status.replace("\n", " / ")])
-		_expect(arena._hint.text == DISTRICT_HINT, "its hint names only the vehicle and the tank (%s)" % arena._hint.text)
+		_expect(arena._hint.text == DISTRICT_HINT, "its hint says how the vehicle drives and names only it and the tank (%s)" % arena._hint.text)
+		_expect(arena.end_screen.hint.text.ends_with(": 1 vehicle, 2 tank"),
+			"so does the end screen's, with the robots only (%s)" % arena.end_screen.hint.text)
 		arena.free()
 	Arena.enemies_enabled = false
 
@@ -387,6 +391,8 @@ func _check_the_m1_arena_is_as_it_was() -> void:
 	_expect(layout.has_dummy and arena.dummy != null and arena.dummy.alive and arena.get_node_or_null("Dummy") != null,
 		"it spawns its dummy")
 	_expect(arena._hint.text == M1_HINT, "its hint is as it was (%s)" % arena._hint.text)
+	_expect(arena.end_screen.hint.text.ends_with(": 1 starter, 2 robot, 3 tank, 4 vehicle"),
+		"the end screen names its four robots (%s)" % arena.end_screen.hint.text)
 	current_scene = arena
 	var keys := PackedStringArray()
 	var designs: Array[String] = M1Level.PLAYER_DESIGNS
