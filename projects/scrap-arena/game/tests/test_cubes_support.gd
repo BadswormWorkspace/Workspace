@@ -47,6 +47,15 @@ const GRID_TOLERANCE := 1e-3
 ## pillar: CubeContacts.PIECES_UNDER of them, as many as a ray down passes
 ## through before it gives up on the ground.
 const BLOCKERS := CubeContacts.PIECES_UNDER
+## The turns about the vertical, in radians, at which the grids of two equal
+## slabs, one on the other over the origin, bring some cells to meet at one
+## corner in such a way that the loop before cube structures 1c's D5a gave the
+## point as a contact. It depends on rounding: most places do not show it.
+const CORNER_TURNS: Array[float] = [PI / 4.0, 0.4]
+## A contact whose corners all lie this close together, in metres, is a point.
+const POINT_SPAN := 1e-6
+# How far apart two contacts' outlines may lie and be the same area, in metres.
+const SAME_AREA := 0.0001
 
 var _failures := 0
 var _district: Arena
@@ -71,10 +80,13 @@ func _run() -> void:
 	await _check_a_sloped_piece_on_two_supports()
 	await _check_a_sloped_piece_collides_as_its_shape()
 	_check_steep_faces_meet_on_an_edge()
+	_check_a_point_has_no_width()
+	await _check_faces_that_meet_at_a_corner_do_not_rest()
 	await _check_a_slab_on_ridges_tilted_the_other_way()
 	await _check_ground_at_several_heights()
 	await _check_the_district_lies_on_the_grid()
 	await _check_the_district_stands_as_before()
+	await _check_the_kits_contacts_are_as_before()
 	if _district:
 		_district.free()
 		await _physics_frames(2)
@@ -452,6 +464,59 @@ static func _on_edge(points: PackedVector2Array) -> bool:
 	return true
 
 
+# D5a: an overlap that is one point, whatever the rounding that leads to it,
+# has no width, so it is no contact; it was as wide as INF before.
+func _check_a_point_has_no_width() -> void:
+	var at := Vector2(3.0, -2.0)
+	var point := PackedVector2Array([at, at, at])
+	_expect(CubeContacts._width(point) == 0.0 and _width_as_before(point) == INF,
+		"an overlap of three equal corners is %s m wide, %s before" % [CubeContacts._width(point), _width_as_before(point)])
+
+
+# Two floor slabs, one on the other, turned alike (CORNER_TURNS) over the
+# origin: each cell rests on the one under it, and on no neighbour of that one.
+# Some cells and a diagonal neighbour of the one under them, whose faces share
+# one corner, were contacts before (D5a): _width gave INF for their overlap,
+# the point. The faces of each such pair give no contact now (face_contact),
+# nor do the slabs (between).
+func _check_faces_that_meet_at_a_corner_do_not_rest() -> void:
+	for angle in CORNER_TURNS:
+		var world := _world()
+		var building := _building(world)
+		var turn := Basis(Vector3.UP, angle)
+		var low := building.add_piece(FLOOR_SLAB, "Low", Vector3(0.0, 5.0, 0.0), FLOOR_SLAB.size, 0, turn)
+		var top := building.add_piece(FLOOR_SLAB, "Top", Vector3(0.0, 5.0 + FLOOR_SLAB.size.y, 0.0), FLOOR_SLAB.size, 0, turn)
+		var region := top.box().grow(SupportGraph.EPSILON)
+		var lows := {}
+		for face: Array in CubeContacts.faces(top, false, region):
+			lows[face[0]] = face[1]
+		var highs := {}
+		for face: Array in CubeContacts.faces(low, true, region):
+			highs[face[0]] = face[1]
+		var corners := PackedStringArray()
+		var still := PackedStringArray()
+		for contact in _between_as_before(top, low):
+			if _span(contact[2]) > POINT_SPAN:
+				continue
+			corners.append("%s on %s" % [contact[0], contact[1]])
+			var points := CubeContacts.face_contact(lows[contact[0]], highs[contact[1]])
+			if not points.is_empty():
+				still.append("%s on %s at %s" % [contact[0], contact[1], points])
+		_expect(not corners.is_empty() and still.is_empty(),
+			"level cell faces turned %.1f degrees that meet at one corner, a contact before (%s), do not rest on each other (still: %s)"
+				% [rad_to_deg(angle), ", ".join(corners) if not corners.is_empty() else "none", ", ".join(still) if not still.is_empty() else "none"])
+		var wrong := PackedStringArray()
+		var contacts := CubeContacts.between(top, low)
+		for contact in contacts:
+			if contact[0] != contact[1]:
+				wrong.append("%s on %s" % [contact[0], contact[1]])
+		_expect(contacts.size() == FLOOR_SLAB.cube_cells().size() and wrong.is_empty(),
+			"a floor slab on another, both turned %.1f degrees, rests on it with each of its %d cubes on the one under it, and no other (%d contacts; other: %s)"
+				% [rad_to_deg(angle), FLOOR_SLAB.cube_cells().size(), contacts.size(), ", ".join(wrong) if not wrong.is_empty() else "none"])
+		world.free()
+		await _physics_frames(1)
+
+
 # A floor_slab copy tilted 30 degrees about x rests on the top edges, the
 # ridges, of two concrete_pillars tilted 30 degrees the other way, each sunk
 # in a static block so it stands on the ground. The faces meet at 60
@@ -634,6 +699,212 @@ func _check_the_district_stands_as_before() -> void:
 	_expect(not recorded.is_empty() and differ.is_empty(),
 		"each of the district's %d pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: %s)"
 			% [recorded.size(), ", ".join(differ) if not differ.is_empty() else "none"])
+
+
+# For every two pieces that touch in the kit's layouts, the contacts between
+# them, both ways, are those the loop before D5a gave (_between_as_before), in
+# the same order, except those that were a single point, which are gone: the
+# same cubes, over the same area to SAME_AREA. Not the same numbers, since the
+# contacts are worked out near the faces and the loop from the world's origin
+# (issue #107): they round differently, and a corner may come or go on a
+# straight side. SupportGraph reads only the hull of the corners. The
+# layouts: DistrictBuildings' own and the scale bench's tower, as they are laid
+# and turned whole about the origin by each of CORNER_TURNS, and every building
+# of the district.
+func _check_the_kits_contacts_are_as_before() -> void:
+	var layouts := {"workshop": DistrictBuildings.workshop(), "annex": DistrictBuildings.annex(), "catwalk": DistrictBuildings.catwalk(),
+		"water tower": DistrictBuildings.water_tower(), "bench tower": ScaleBench.tower_placements(ScaleBench.TOWER_STOREYS)}
+	var without_roof := PackedStringArray()
+	var points_as_laid := PackedStringArray()
+	var points_turned := PackedStringArray()
+	for angle: float in [0.0] + CORNER_TURNS:
+		var turn := Basis(Vector3.UP, angle)
+		var world := _world()
+		var tally := Tally.new()
+		for layout: String in layouts:
+			var placements: Array[Dictionary] = []
+			for placement: Dictionary in layouts[layout]:
+				var turned := placement.duplicate()
+				turned["center"] = turn * (placement["center"] as Vector3)
+				turned["turn"] = turn
+				placements.append(turned)
+			var building := _building(world)
+			building.build_from(placements)
+			_compare_contacts(building, layout, tally)
+			building.free()
+		_expect_as_before(tally, "the kit's layouts, turned %.1f degrees" % rad_to_deg(angle))
+		if not tally.pairs.has("water_tower_roof on water_tower_tank"):
+			without_roof.append("%.1f" % rad_to_deg(angle))
+		(points_as_laid if angle == 0.0 else points_turned).append_array(tally.points)
+		world.free()
+		await _physics_frames(1)
+	_expect(without_roof.is_empty() and points_as_laid.is_empty() and not points_turned.is_empty(),
+		"the water tower's roof on its tank is among them at every turn (not at: %s); no contact was a single point as the layouts are laid (%s), and some were turned (%s)" % [
+			", ".join(without_roof) if not without_roof.is_empty() else "none",
+			", ".join(points_as_laid) if not points_as_laid.is_empty() else "none", ", ".join(points_turned)])
+	var arena := await _district_arena()
+	var tally := Tally.new()
+	for building: Building in arena.find_children("*", "Building", true, false):
+		_compare_contacts(building, building.name, tally)
+	_expect_as_before(tally, "the district's buildings")
+
+
+## What a comparison of contacts found: contacts, how many the loop before D5a
+## gave; pairs, the types that rest on each other, as a set; points, the
+## contacts of it that were a single point; differ, the pieces whose contacts
+## are not the others, in their order; and farthest, how far at most a corner
+## of a contact lies from the other's outline, in metres.
+class Tally:
+	var contacts := 0
+	var pairs := {}
+	var points := PackedStringArray()
+	var differ := PackedStringArray()
+	var farthest := 0.0
+
+
+func _expect_as_before(tally: Tally, where: String) -> void:
+	var pairs := tally.pairs.keys()
+	pairs.sort()
+	_expect(tally.contacts > 0 and tally.differ.is_empty(),
+		"in %s, every piece has the contacts it had, in the same order, but for the single points: %d contacts before, %d of them points, no corner over %.6f m off (%s; differ: %s)"
+			% [where, tally.contacts, tally.points.size(), tally.farthest, ", ".join(pairs), ", ".join(tally.differ) if not tally.differ.is_empty() else "none"])
+
+
+## Compares the contacts between a building's pieces with those the loop
+## before D5a gave, and adds what it finds to tally.
+func _compare_contacts(building: Building, label: String, tally: Tally) -> void:
+	var pieces := building.get_pieces()
+	for top in pieces:
+		var near := top.box().grow(SupportGraph.EPSILON)
+		for below in pieces:
+			if top == below or not near.intersects(below.box()):
+				continue
+			var kept := []
+			for contact in _between_as_before(top, below):
+				tally.contacts += 1
+				if _span(contact[2]) > POINT_SPAN:
+					kept.append(contact)
+				else:
+					tally.points.append("%s: %s %s on %s %s" % [label, top.name, contact[0], below.name, contact[1]])
+			if not kept.is_empty():
+				tally.pairs["%s on %s" % [top.type.id, below.type.id]] = true
+			if not _same_contacts(CubeContacts.between(top, below), kept, tally):
+				tally.differ.append("%s: %s on %s" % [label, top.name, below.name])
+
+
+## Whether two lists of contacts are of the same cubes in the same order, over
+## the same areas: every corner of each within SAME_AREA of the other's outline.
+static func _same_contacts(now: Array, before: Array, tally: Tally) -> bool:
+	if now.size() != before.size():
+		return false
+	var same := true
+	for i in now.size():
+		if now[i][0] != before[i][0] or now[i][1] != before[i][1]:
+			return false
+		var off := maxf(_off_outline(now[i][2], before[i][2]), _off_outline(before[i][2], now[i][2]))
+		tally.farthest = maxf(tally.farthest, off)
+		same = same and off <= SAME_AREA
+	return same
+
+
+## The farthest a corner of points lies from the outline of polygon, in metres.
+static func _off_outline(points: PackedVector2Array, polygon: PackedVector2Array) -> float:
+	var farthest := 0.0
+	for point in points:
+		var nearest := INF
+		for i in polygon.size():
+			nearest = minf(nearest, point.distance_to(
+				Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])))
+		farthest = maxf(farthest, nearest)
+	return farthest
+
+
+## The farthest two corners of a contact lie from each other, in metres.
+static func _span(points: PackedVector2Array) -> float:
+	var span := 0.0
+	for a in points:
+		for b in points:
+			span = maxf(span, a.distance_to(b))
+	return span
+
+
+## CubeContacts.between as it was before cube structures 1c's D5a, with the
+## face_contact and the _width it had: every two faces whose boxes in plan view
+## come within EPSILON are worked out whole, and an overlap that is a point
+## has a width of INF. What this task did not touch is called, not copied.
+static func _between_as_before(top: BuildingPiece, below: BuildingPiece) -> Array:
+	var contacts := []
+	var region := top.box().grow(SupportGraph.EPSILON).intersection(below.box().grow(SupportGraph.EPSILON))
+	if region.size == Vector3.ZERO:
+		return contacts
+	var lows := CubeContacts.faces(top, false, region)
+	var highs := CubeContacts.faces(below, true, region)
+	if lows.is_empty() or highs.is_empty():
+		return contacts
+	# The highest faces by the 0.5 m squares of plan view they cover.
+	var buckets := {}
+	for i in highs.size():
+		for key in CubeContacts._buckets((highs[i][2] as Rect2).grow(SupportGraph.EPSILON)):
+			if not buckets.has(key):
+				buckets[key] = []
+			(buckets[key] as Array).append(i)
+	for low: Array in lows:
+		var rect: Rect2 = low[2]
+		var near := {}
+		for key in CubeContacts._buckets(rect):
+			for i: int in buckets.get(key, []):
+				near[i] = true
+		var candidates := near.keys()
+		candidates.sort()
+		for i: int in candidates:
+			var high: Array = highs[i]
+			if not (high[2] as Rect2).grow(SupportGraph.EPSILON).intersects(rect):
+				continue
+			var points := _face_contact_as_before(low[1], high[1])
+			if not points.is_empty():
+				contacts.append([low[0], high[0], points])
+	return contacts
+
+
+static func _face_contact_as_before(upper: PackedVector3Array, lower: PackedVector3Array) -> PackedVector2Array:
+	var none := PackedVector2Array()
+	var a := CubeContacts._height_plane(upper)
+	var b := CubeContacts._height_plane(lower)
+	if a.is_empty() or b.is_empty():
+		return none
+	var overlap := CubeContacts._plan(upper)
+	var clip := CubeContacts._plan(lower)
+	var turn := signf(CubeContacts._area(clip))
+	for i in clip.size():
+		var from := clip[i]
+		var edge := clip[(i + 1) % clip.size()] - from
+		var normal := Vector2(edge.y, -edge.x) * turn
+		overlap = CubeContacts._clip(overlap, normal, -normal.dot(from))
+		if overlap.size() < 3:
+			return none
+	if _width_as_before(overlap) < SupportGraph.EPSILON:
+		return none
+	var g := Vector2(b[0] - a[0], b[1] - a[1])
+	var c := a[2] - b[2]
+	overlap = CubeContacts._clip(overlap, g, c - SupportGraph.EPSILON)
+	overlap = CubeContacts._clip(overlap, -g, -c - SupportGraph.EPSILON)
+	if overlap.size() < 3:
+		return none
+	return overlap
+
+
+static func _width_as_before(polygon: PackedVector2Array) -> float:
+	var width := INF
+	for i in polygon.size():
+		var edge := polygon[(i + 1) % polygon.size()] - polygon[i]
+		if edge.length() < 1e-9:
+			continue
+		var normal := Vector2(-edge.y, edge.x).normalized()
+		var far := 0.0
+		for p in polygon:
+			far = maxf(far, absf(normal.dot(p - polygon[i])))
+		width = minf(width, far)
+	return width
 
 
 ## The district, loaded once for the checks that read it.

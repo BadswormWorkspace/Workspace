@@ -346,6 +346,19 @@ static func _collider_boxes(cells: Array[Vector3i], piece_size: Vector3) -> Arra
 	return boxes
 
 
+## The mesh with every cube that every undamaged piece of a type draws, the
+## same one its pieces' views draw until they hide a cube; made once, as for
+## the type's first piece. A stand-in draws a piece with it (StandIn).
+static func shared_mesh(type: PieceType) -> ArrayMesh:
+	return _shared_of(type).mesh
+
+
+## The box round every cube's cell of a type, in a piece's model space: what
+## cell_bounds gives for an undamaged piece of it.
+static func shared_cell_box(type: PieceType) -> AABB:
+	return _shared_of(type).cell_box
+
+
 static func _shared_of(type: PieceType) -> Shared:
 	if not _shared_by_type.has(type):
 		_shared_by_type[type] = Shared.new(type)
