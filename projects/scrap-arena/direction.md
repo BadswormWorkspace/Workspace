@@ -48,16 +48,24 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   only a whole block unlocks. The partner had asked: "Solo intero, sì o no?",
   and the owner had answered: "si, quindi neanche riparandolo?" The partner's
   reading that repairing a block later does not unlock it goes with it.
-- **The table holds after a core kill too.** In lena's chat, 2026-12-31, as lena
-  relayed it, lena asked whether whole parts turn to scrap or are recovered after
-  a hit to the core. The owner answered: "dipende. se viene distrutto e il modulo
-  era distrutto non lo recupera. altrimenti solo se era funzionante (non
-  temporaneamente) lo recupera". The same day, in the partner's chat, the partner
-  quoted those words and asked: "se distruggi il nucleo vale sempre la tabella, e
-  la regola approvata con Iris cade?" The owner answered: "si". So each block's
-  own state counts, however the enemy was destroyed. This withdraws P1 of
-  `docs/scrap-arena/balance-matrix.md`, approved in iris's chat the same day: what
-  a core kill leaves is scrap. The partner had advised keeping P1.
+- **After a core kill, the blocks still attached and working leave scrap, and
+  unlock.** This is the exception to the first row of the table: they are not
+  recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
+  "Se uccidi un nemico colpendo il nucleo, che cosa ottieni dai pezzi ancora
+  attaccati che funzionano?", with three choices: "1. Li recuperi e si
+  sbloccano", "2. Solo rottami, nessuno sblocco" and "3. Rottami, ma si
+  sbloccano (te lo consiglio)". The partner said that the answer would be the
+  final one. The owner answered: "3". So a block has to come off before the core
+  is destroyed to be used at once, as in P1 of
+  `docs/scrap-arena/balance-matrix.md`, and the unlock is added to P1. For blocks
+  that no longer work or are destroyed, the partner reads the table as unchanged.
+
+  It settles answers that disagreed, all given on 2026-12-31. In lena's chat, as
+  lena relayed it: "dipende. se viene distrutto e il modulo era distrutto non lo
+  recupera. altrimenti solo se era funzionante (non temporaneamente) lo
+  recupera". In the partner's chat, to "se distruggi il nucleo vale sempre la
+  tabella, e la regola approvata con Iris cade?": "si". In the producer's chat,
+  as the producer recorded it on issue #255: "1", such modules are left as scrap.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -90,14 +98,10 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   other weapons stay as they are.
 
 **Not decided:** the genre; whether demolition can win a run; what else the
-vehicles need; how much "half or less" of the scrap is; and what "non
-temporaneamente" covers, which lena is asking the owner. The game also has no
-state yet for a block that no longer works but is not destroyed.
-
-The partner's suggestion for the play test, not a condition set by the owner: if
-aiming at the core turns out to be almost always the best choice, let the core's
-explosion damage the blocks still attached, so that shooting them off first
-still pays.
+vehicles need; how much "half or less" of the scrap is; how much scrap a working
+block leaves after a core kill; and what "non temporaneamente" covers, which lena
+is asking the owner. The game also has no state yet for a block that no longer
+works but is not destroyed.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
