@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -89,6 +89,32 @@ test('a content the store lacks is told, and the manifest cannot leave the check
   assert.equal(existsSync(path.join(root, MODEL)), false);
   await writeManifest(root, [{ sha256: 'a'.repeat(64), size: 1, path: '../outside.glb' }]);
   await assert.rejects(restore(root, store), /not a repository path/);
+});
+
+test('a manifest writes no file of Git and nothing but assets', async (t) => {
+  const { root, store } = await repository(t);
+  await put(root, MODEL, 'content');
+  const [held] = await add(root, store, { named: [MODEL], record: false });
+  for (const bad of ['.git/hooks/a.glb', '.GIT/a.glb', 'a/.git./a.glb', 'git~1/a.glb', 'a/.. /a.glb', 'scripts/a.mjs', '.git/hooks/pre-commit']) {
+    await writeManifest(root, [{ ...held, path: bad }]);
+    await assert.rejects(restore(root, store), /not a repository path|bad line/, bad);
+    assert.equal(existsSync(path.join(root, bad)), false, bad);
+  }
+});
+
+test('nothing is restored through a link', async (t) => {
+  const { base, root, store } = await repository(t);
+  const outside = path.join(base, 'outside');
+  await mkdir(outside);
+  await put(root, 'first.glb', 'first');
+  await put(root, MODEL, 'content');
+  await add(root, store, { named: ['first.glb', MODEL] });
+  await rm(path.join(root, 'first.glb'));
+  await rm(path.join(root, 'projects'), { recursive: true });
+  await symlink(outside, path.join(root, 'projects'), 'junction');
+  await assert.rejects(restore(root, store), /a link in the checkout/);
+  assert.deepEqual(await readdir(outside), []);
+  assert.equal(existsSync(path.join(root, 'first.glb')), false, 'checked before anything is written');
 });
 
 test('the refs give the inventory and every content of each removed asset', async (t) => {

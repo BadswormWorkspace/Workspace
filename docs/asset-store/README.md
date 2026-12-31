@@ -29,6 +29,10 @@ Git, no package.
 is replaced, and it says so. One the store does not hold is kept, reported, and
 the command exits with 1; `restore --force` saves it first, then replaces it.
 
+A manifest can come with any branch, so `restore` writes asset files only,
+never under Git's own folder, and nothing at all when a link lies on one of the
+paths.
+
 `add` without a path records every asset of the checkout that the rules
 remove. A folder given to `add` or `save` yields only those; a file named is
 taken whatever its class. `--from <dir>` reads from another checkout. To drop an

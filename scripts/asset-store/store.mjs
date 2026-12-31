@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { copyFile, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { ASSET_FILE, EXTRA_DIRS, classify } from './rules.mjs';
@@ -33,10 +33,13 @@ export function storePath(root, env = process.env) {
   return path.resolve(common, '..', '..', 'badsworm-assets');
 }
 
-// A repository path that cannot leave the folder it is joined to.
+// A repository path that cannot leave the folder it is joined to, nor reach
+// Git's own files. Windows drops a name's trailing dots and spaces, and also
+// calls .git by its short name.
 function safe(relative) {
   const parts = relative.split('/');
-  if (!relative || relative.includes('\\') || relative.includes(':') || parts.some((part) => !part || part === '.' || part === '..')) {
+  const bad = (part) => !part || /[ .]$/.test(part) || /^(\.git|git~\d+)$/i.test(part);
+  if (!relative || relative.includes('\\') || relative.includes(':') || parts.some(bad)) {
     throw new Error(`not a repository path: ${relative}`);
   }
   return relative;
@@ -56,7 +59,9 @@ async function place(file, data) {
   await mkdir(path.dirname(file), { recursive: true });
   const part = `${file}.part-${process.pid}`;
   try {
-    await writeFile(part, data);
+    // A link left under this name must not be written through.
+    await rm(part, { force: true });
+    await writeFile(part, data, { flag: 'wx' });
     await rename(part, file);
   } finally {
     await rm(part, { force: true });
@@ -85,14 +90,15 @@ export async function readManifest(root) {
   if (!text) return [];
   return text.toString('utf8').split(/\r?\n/).filter((line) => line && !line.startsWith('#')).map((line) => {
     const [hash, size, relative] = line.split('\t');
-    if (!HASH.test(hash) || !/^\d+$/.test(size) || !relative) throw new Error(`${MANIFEST}: bad line: ${line}`);
+    // Assets only: a manifest that came with a branch writes no other file.
+    if (!HASH.test(hash) || !/^\d+$/.test(size) || !relative || !ASSET_FILE.test(relative)) throw new Error(`${MANIFEST}: bad line: ${line}`);
     return { sha256: hash, size: Number(size), path: safe(relative) };
   });
 }
 
 export async function writeManifest(root, entries) {
   const sorted = [...entries].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
-  await writeFile(path.join(root, MANIFEST), [
+  await place(path.join(root, MANIFEST), [
     '# The assets this checkout needs from the store: sha256, bytes, path.',
     '# Written by `npm run assets -- add`; restored by `npm run assets -- restore`.',
     ...sorted.map((entry) => `${entry.sha256}\t${entry.size}\t${entry.path}`),
@@ -153,11 +159,30 @@ export async function add(root, store, { from = root, named = [], record = true 
   return saved;
 }
 
+// A link on the way, or in the file's place, would take the write out of the
+// checkout.
+async function refuseLinks(root, relative) {
+  let at = root;
+  for (const part of relative.split('/')) {
+    at = path.join(at, part);
+    let info;
+    try {
+      info = await lstat(at);
+    } catch (error) {
+      if (error.code === 'ENOENT') return;
+      throw error;
+    }
+    if (info.isSymbolicLink()) throw new Error(`a link in the checkout, nothing restored: ${path.relative(root, at)}`);
+  }
+}
+
 // Fills a checkout from the store. A local file whose content the store does
 // not hold is someone's work: it is kept, unless force, which saves it first.
 export async function restore(root, store, { force = false } = {}) {
   const result = { restored: [], updated: [], same: [], kept: [], absent: [] };
-  for (const entry of await readManifest(root)) {
+  const entries = await readManifest(root);
+  for (const entry of entries) await refuseLinks(root, entry.path);
+  for (const entry of entries) {
     const target = path.join(root, entry.path);
     const local = await read(target);
     if (local && sha256(local) === entry.sha256) { result.same.push(entry.path); continue; }
@@ -173,8 +198,7 @@ export async function restore(root, store, { force = false } = {}) {
       // keep() above made this the latest: the manifest's version is again.
       await keep(store, entry.path, wanted);
     }
-    await mkdir(path.dirname(target), { recursive: true });
-    await copyFile(version, target);
+    await place(target, wanted);
     (local ? result.updated : result.restored).push(entry.path);
   }
   return result;
