@@ -19,7 +19,7 @@ var lose := false
 func _session() -> void:
 	_log("start: %s | %s" % [arena.player.get_status_text(), _enemies_text()])
 	await _ticks(30)
-	while not arena.is_final_wave():
+	for i in Arena.run_waves.size() - 1:
 		if not await _fight_wave():
 			break
 		await _collect_salvage()
