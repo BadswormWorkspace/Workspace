@@ -113,10 +113,9 @@ The messages stand in the middle of the screen for as long as today's do
   and safe, and unlocks. The ring first gives a cannon for the next wave. Taking
   it apart gives the most, under fire for the longest.
 - **The risk:** a core kill unlocks nearly every type an enemy carries, so with
-  today's two enemies, built from the same types, one kill can finish the
-  unlocking (iris, #297). That follows from the owner's answer and is not changed
-  here. What makes unlocking last is enemies with different blocks: the three
-  factions.
+  today's two enemies, built from the same types, the first kill can finish the
+  unlocking (iris, #297; rex, #300). That follows from the owner's answer and is
+  not changed here: question 2 asks.
 - **A consequence to know:** a tank's hull holds its core, tracks and deck, so in
   practice those come whole only from an enemy taken apart. A turret and its
   cannon are the parts to aim for.
@@ -129,10 +128,18 @@ The messages stand in the middle of the screen for as long as today's do
   (`chains-and-materials-design.md`).
 - What a drone leaves (`weapon-system-design.md`, proposed in #299).
 
-## Question for the owner
+## Questions for the owner
 
 1. **Do the blocks unlocked in a run you lose stay unlocked?** Recommended: yes.
    A lost run then still leaves something, which is the reason to start another.
+2. **Is it fine that the first tank killed unlocks nearly everything?**
+   - **A. Yes, as decided.** Unlocking lasts only when there are enemies with
+     different blocks, such as the three factions.
+   - **B. One block for each core kill** (recommended). When the wave ends, the
+     player picks which of the wreck's working blocks to unlock. Blocks taken off
+     before still all unlock. Taking an enemy apart then pays in unlocks too, and
+     there is a choice to make after each wave. It changes the owner's answer on
+     the core kill, so nothing of it is in the rule above.
 
 ## Checks for the build
 
