@@ -49,11 +49,15 @@ const DESIGN_LABELS := {
 	"res://data/robots/vehicle.tres": "vehicle",
 	"res://data/robots/tank.tres": "tank",
 }
-## The waves of a run: three siege tanks, then the leader, the tank at level 3,
-## with a siege tank.
+## The waves of a run: a siege tank, then two, then the leader, the tank at
+## level 3, with a siege tank (docs/scrap-arena/opening-waves-design.md).
 const SIEGE_TANK := "res://data/enemies/siege_tank.tres"
-const WAVE_1: Array[String] = [SIEGE_TANK, SIEGE_TANK, SIEGE_TANK]
+const WAVE_1: Array[String] = [SIEGE_TANK]
+const WAVE_2: Array[String] = [SIEGE_TANK, SIEGE_TANK]
 const FINAL_WAVE: Array[String] = ["res://data/enemies/tank_leader.tres", SIEGE_TANK]
+## What the benches fight: the first wave as it was when the frame times on
+## record were measured, so that new ones compare with them.
+const BENCH_WAVE: Array[String] = [SIEGE_TANK, SIEGE_TANK, SIEGE_TANK]
 
 const CONTAINER := preload("res://data/structures/container.tres")
 const STORAGE_TANK := preload("res://data/structures/storage_tank.tres")
@@ -107,7 +111,8 @@ static func build(arena: Arena) -> ArenaLayout:
 	layout.bounds = AABB(Vector3(-SIZE.x * 0.5, 0.0, -SIZE.y * 0.5), Vector3(SIZE.x, Arena.WALL_HEIGHT, SIZE.y))
 	layout.player_designs = PLAYER_DESIGNS.duplicate()
 	layout.design_labels = DESIGN_LABELS.duplicate()
-	layout.waves = [WAVE_1, FINAL_WAVE]
+	layout.waves = [WAVE_1, WAVE_2, FINAL_WAVE]
+	layout.bench_wave = BENCH_WAVE.duplicate()
 	layout.has_dummy = false
 	layout.largest_building = workshop
 	return layout

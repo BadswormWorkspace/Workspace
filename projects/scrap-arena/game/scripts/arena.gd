@@ -200,6 +200,8 @@ func _ready() -> void:
 		return
 	dev_options = DevRunOptions.from_command_line()
 	_build_level()
+	if dev_options and dev_options.is_bench() and not layout.bench_wave.is_empty():
+		layout.waves = [layout.bench_wave]
 	_level_waves = layout.waves
 	if not _command_line_design_read:
 		_command_line_design_read = true

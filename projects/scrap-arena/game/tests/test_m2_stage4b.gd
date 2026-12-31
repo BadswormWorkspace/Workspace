@@ -103,23 +103,26 @@ func _check_a_run_of_the_main_scene_stays_in_the_game() -> void:
 		"its keys choose only designs in data/robots, its waves only enemy types in data/enemies, and it has no dummy (keys: %s; outside: %s)" % [
 			", ".join(keys), designs + Array(waves)])
 
-	await _wait_for_enemies(arena, arena.wave_types().size())
-	for enemy in arena.get_enemies():
-		enemy.destroy_module(enemy.get_core())
-	await _physics_frames(30)
-	for debris in arena.salvage.duplicate():
-		if is_instance_valid(debris):
-			arena._collect(debris)
-	var cleared := arena.phase == Arena.Phase.CLEARED
-	arena.open_workshop()
+	var cleared := true
 	var offered := PackedStringArray()
-	if arena.workshop:
-		for entry in arena.workshop.inventory.entries():
-			offered.append(String(entry["type"]))
-			if not _game_type(entry["type"]):
-				_outside.append("module %s in the workshop" % entry["type"])
-		arena.workshop.finish()
-	await _physics_frames(5)
+	for i in arena.layout.waves.size() - 1:
+		await _wait_for_enemies(arena, arena.wave_types().size())
+		for enemy in arena.get_enemies():
+			enemy.destroy_module(enemy.get_core())
+		await _physics_frames(30)
+		for debris in arena.salvage.duplicate():
+			if is_instance_valid(debris):
+				arena._collect(debris)
+		cleared = cleared and arena.phase == Arena.Phase.CLEARED
+		arena.open_workshop()
+		if arena.workshop:
+			for entry in arena.workshop.inventory.entries():
+				if not offered.has(String(entry["type"])):
+					offered.append(String(entry["type"]))
+				if not _game_type(entry["type"]):
+					_outside.append("module %s in the workshop" % entry["type"])
+			arena.workshop.finish()
+		await _physics_frames(5)
 	await _wait_for_enemies(arena, arena.wave_types().size())
 	var leader := arena.leader
 	for enemy in arena.get_enemies():
@@ -144,7 +147,7 @@ func _check_a_run_of_the_main_scene_stays_in_the_game() -> void:
 	Arena.enemies_enabled = false
 
 	_expect(cleared and won and not offered.is_empty(),
-		"a whole run of the main scene: wave 1 cleared, its salvage taken to the workshop (%s), the final wave's leader destroyed" % ", ".join(offered))
+		"a whole run of the main scene: each wave cleared, its salvage taken to the workshop (%s), the final wave's leader destroyed" % ", ".join(offered))
 	_expect(_robots_seen > 0 and _salvage_seen > 0 and _outside.is_empty(),
 		"through it no robot, enemy type, piece of salvage or workshop entry comes from outside the game's data: %d robots, %d pieces of salvage (outside: %s)" % [
 			_robots_seen, _salvage_seen, ", ".join(_outside) if not _outside.is_empty() else "none"])

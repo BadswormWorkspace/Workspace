@@ -29,6 +29,9 @@ var design_labels := {}
 ## The waves of a run, in order: each an Array[String] of enemy-type paths, one
 ## enemy of each entry. The last is the final wave, which brings the leader.
 var waves: Array = []
+## The only wave of a bench run (DevRunOptions.is_bench), as an entry of waves.
+## Empty, a bench has the level's waves.
+var bench_wave: Array[String] = []
 ## Whether a target dummy stands in the level, and its design, as a path.
 var has_dummy := true
 var dummy_design := ""
