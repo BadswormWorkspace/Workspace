@@ -38,6 +38,13 @@ options the owner chose.
 
 The opening stays "1, poi 2, poi il capo" (`opening-waves-design.md`).
 
+**The waves are today's test,** not a decision on the game. The owner told the
+partner the same day: "al momento e' test, non sappiamo se il gioco avrà anche
+le ondate" (#318). So the lesson belongs to the **first enemy** the player
+meets, in whatever frame the game ends up with. Here the waves say only when
+things happen in the test: the pick and the panel come at the end of a fight,
+the workshop between two fights.
+
 ## Why the cannon
 
 - **It is the quickest thing to take.** With the vehicle's gun, from the front
@@ -52,13 +59,13 @@ The opening stays "1, poi 2, poi il capo" (`opening-waves-design.md`).
 **Its weak side.** Against a robot the cannon deals 30 damage a second, the
 vehicle's gun 50 (data), and it slows the vehicle from 14 to 11.5 m/s (worked
 out, `balance-matrix.md`). As the only gun it is a different tool, not a better
-one. So the game shows at once what it is for (wave 2, below), and the play test
-asks whether the prize was worth it. The numbers are not touched here: the
-cannon's rate of fire is a question the owner left open (P4).
+one. So the game shows at once what it is for (the second fight, below), and the
+play test asks whether the prize was worth it. The numbers are not touched here:
+the cannon's rate of fire is a question the owner left open (P4).
 
 ## The flow of a run
 
-### Wave 1: one siege tank
+### The first enemy: one siege tank (wave 1 of the test)
 
 | Step | What happens | What the player sees |
 |---|---|---|
@@ -96,17 +103,17 @@ such as one that came off incapacitated. On the screen the game always says
 3. 63 scrap pays two upgrades to level 2, at 24 each (data, #257), or lost
    wheels at 12.
 
-### Wave 2: two siege tanks
+### The second fight: two siege tanks (wave 2 of the test)
 
 - **The prize has a use.** With the cannon mounted, the line "Heavy shells
   explode: they open brick walls". For rex: a brick wall between the player and
   one of the tanks, that a shell opens. It helps the player, and is never the
   only way.
-- **No brackets,** if a neck was broken in wave 1. Two necks are there to be
-  found: this is where the player does it alone.
+- **No brackets,** if the first enemy's neck was broken. Two necks are there to
+  be found: this is where the player does it alone.
 - Two cores killed, two picks.
 
-### Final wave: the leader and one tank
+### The last fight: the leader and one tank (final wave of the test)
 
 - Nothing new is taught, and there is no mark.
 - The leader's core ends the run, so what is taken off it cannot be used in the
@@ -126,7 +133,7 @@ Nothing here is a failure, and nothing stops the run.
 
 | The player | What happens |
 |---|---|
-| kills the core first | scrap and one pick, and the panel adds "Break what holds a part to use it now". The brackets are there again in wave 2, on the tank aimed at |
+| kills the core first | scrap and one pick, and the panel adds "Break what holds a part to use it now". The brackets are there again on the next enemy aimed at |
 | shoots the cannon until it breaks | the cannon leaves scrap or its unlock, by its state; the turret can still be taken by the neck |
 | breaks the neck and is then destroyed | the run is lost, the cannon stays unlocked: the next run can start with it |
 | leaves the turret on the ground | Enter asks twice, as approved for the workshop |
@@ -156,7 +163,7 @@ Nothing here is a failure, and nothing stops the run.
 
 The first kill used to unlock seven types. Now:
 
-| How the first tank ends | Unlocked after wave 1 |
+| How the first tank ends | Unlocked after the first enemy |
 |---|---|
 | Neck first, then the core | 3 of 7: cannon, turret, and one picked |
 | Core only | 1 of 7 |
@@ -172,15 +179,16 @@ hull and engine deck with no place on any machine
 (`first-ten-minutes-design.md`). A type with no place is not offered, and the
 seven become five.
 
-**Playing the first wave again and again is allowed (owner).** iris pointed out,
-after the approval, that since a lost run keeps its unlocks, a player can clear
-the first wave, restart and pick one part each time. Worked out: five first
-waves unlock all seven types, four by the neck and one by the core, since a
-broken ring cannot be picked. That is what one won run gives. Offered to leave
-it (A), or to give each wave's picks only the first time it is cleared (B), the
-owner answered "A" on 2026-12-31, in nora-game-designer's chat. It is looked at
-again when enemies carry other parts: those belong in the later waves, so that
-they are reached by playing on.
+**Playing the first wave again and again is allowed, in the test (owner).** iris
+pointed out, after the approval, that since a lost run keeps its unlocks, a
+player can clear the first wave, restart and pick one part each time. Worked
+out: five first waves unlock all seven types, four by the neck and one by the
+core, since a broken ring cannot be picked. That is what one won run gives.
+Offered to leave it (A), or to give each wave's picks only the first time it is
+cleared (B), the owner answered "A" on 2026-12-31, in nora-game-designer's chat.
+It holds for the test, and is looked at again when the game has its own frame
+for the fights, or enemies that carry other parts: those belong further on, so
+that they are reached by playing on.
 
 ## What the build needs
 
@@ -213,9 +221,9 @@ part.
 
 | Question | Passes when |
 |---|---|
-| Do they take the prey? | they break a neck before the first core, in wave 1 or 2, with no help |
+| Do they take the prey? | they break a neck before a core, on the first enemy or in the second fight, with no help |
 | Do they know what they got? | in the first workshop they say which is a part, which is scrap and which is an unlock |
-| Do they do it again? | in wave 2 or later they go for a neck with no brackets on it |
+| Do they do it again? | from the second fight on they go for a neck with no brackets on it |
 | Was it worth it? | they say what the cannon does that the gun did not, and whether they would keep it |
 
 One tester tells whether something is broken, not how many players will
