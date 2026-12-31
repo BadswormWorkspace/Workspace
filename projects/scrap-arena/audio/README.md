@@ -54,8 +54,10 @@ without any of them. All of it plays on the `Effects` bus, and the master bus en
 
 Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.
 
-**None of them is in Git.** On 2026-12-31, in teo-audio-vfx's chat, the owner
-asked to put no asset on GitHub, and to take out those already there (#230).
+**None of them is in Git.** The owner's rule of 2026-12-31: written in
+teo-audio-vfx's chat ("non mettiamo nessun asset su github") and confirmed in
+the producer's chat, with the removal of the assets already there
+(«Sì, confermo la 2», #230).
 They are in the shared store, and `npm run assets -- restore` puts them in
 place ([how](../../../docs/asset-store/README.md)). The impact and cannon files
 of before stay in Git's history. A clone without the store is silent, unless it
@@ -168,9 +170,9 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-31 | fuse | M1 to M5 synthesised, one of them with a public domain fire; four of the libraries | M1, M2, M3, and the libraries' ML1 and ML4: takes 1 to 5, in this order |
 | 2026-12-31 | fire | F1 to F5 from free recordings and synthesis, four of the libraries | the libraries' FL1 to FL4: takes 1 to 4 |
 
-The fuse and the fire were auditioned on a page, not yet in the game. On the same
-day, in the same chat, the owner asked to put no asset on GitHub, so the
-synthesised fuses are not in Git either.
+The fuse and the fire were auditioned on a page, not yet in the game. The
+synthesised fuses are not in Git either, by the owner's rule on assets (see
+[Files, sources and licences](#files-sources-and-licences)).
 
 **No bells.** The steel of the first round was made of ringing modes. The second
 round (`STEEL_ROUND_2`) keeps C's blow and roll with metal that does not ring.
