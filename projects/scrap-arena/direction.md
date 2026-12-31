@@ -118,8 +118,18 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   "si a entrambi" for this design and the one of weapons and drones. In the
   partner's chat, the partner asked: "Li hai approvati entrambi con «si a
   entrambi»?", then: "Confermi 1 e 2", this being the first. The owner answered:
-  "s i". Whether the first wave can be repeated to unlock one block at a time is
-  open: nora is asking the owner.
+  "s i".
+- **The waves are a test, and may not be in the final game.** In
+  nora-game-designer's chat, 2026-12-31, as nora relayed it, nora asked: "Si può
+  ripetere la prima ondata per sbloccare i pezzi?" The owner chose A, "Sì, lo
+  lasciamo così (consigliato)", over B, "No, la scelta del pezzo vale solo la
+  prima volta che superi ogni ondata." Asked to confirm it in the partner's chat
+  the same day, the owner answered: "al momento e' test, non sappiamo se il gioco
+  avrà anche le ondate". The partner reads it so: in today's test the first wave
+  can be repeated, with no added rule; that is not a rule of the final game, and
+  whether the game has waves is not decided. What is tied to a wave above, such as
+  picking a block when it ends, holds for the test and is looked at again if the
+  waves go.
 - **The level of damage decides a block's state, and an incapacitated block stops
   working.** In the partner's chat, 2026-12-31, the partner asked what "non
   temporaneamente" meant: "Se un pezzo è fermo solo per un momento (per esempio
