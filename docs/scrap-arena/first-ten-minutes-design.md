@@ -40,7 +40,8 @@ next run, and help already seen must not come back.
 
 The first change of the robot is rich already: a siege tank killed at its core
 leaves all its other modules (two tracks, glacis, hull, engine deck, turret
-ring, turret and heavy cannon), and each finds a place on the vehicle. The
+ring, turret and heavy cannon), and each finds a place on the vehicle (today;
+see P1 under "What stays between runs"). The
 problem is not what the player can do, it is finding out that they can.
 
 ## What gets in the way
@@ -230,8 +231,20 @@ distrutto, si recupera meta o meno dei materiali."
 | destroyed | half of its materials, or less |
 
 An unlocked part can be chosen for the machine's starting configuration, with no
-bonuses to statistics (`direction.md`). The rule replaces "Only a whole block
-unlocks" there, and the question about repair goes with it.
+bonuses to statistics (`direction.md`).
+
+**`direction.md` is not updated yet.** On `concept/scrap-arena` it still records
+the earlier answer, "Only a whole block unlocks", with the partner's reading of
+the repair. The rule above replaces it. The change there is the partner's and
+was passed to vera-partner on 2026-12-31; until it is made the two disagree, and
+this document follows the later answer.
+
+**To reconcile (#255):** the owner also approved P1 in iris's chat
+([`balance-matrix.md`](balance-matrix.md)): a module is salvaged whole only if it
+came off while the core still stood, and what a core kill leaves is scrap. If it
+holds for the table above, the first enemy killed at its core gives no parts.
+The first ten minutes then have to teach shooting a part off, and the collected
+panel and the end-of-run tip about the core change.
 
 **lena's reading, not said by the owner:** a recovered part is unlocked too, and
 "materials" are the game's scrap.
