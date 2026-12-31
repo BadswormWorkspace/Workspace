@@ -244,6 +244,8 @@ than the gun, so expect it to be mounted less.
 | T4 | Play test, by pip-playtester or the owner | ask: did a mount ever cost you something you wanted? did you ever aim at something other than the core, and did you find the turret ring? which of vehicle and tank, and why? | the answers are recorded on the issue |
 
 T3 needs the bot extended: today it takes only the vehicle or the tank.
+Progression and resources have their own plan, with the tests from T5:
+[`progression-measurement-plan.md`](progression-measurement-plan.md).
 
 ## What this matrix does not measure
 
