@@ -8,7 +8,7 @@ extends Node3D
 ##
 ## A stand-in is queued when its box comes within the radius and LEAD of the
 ## player, in plan view, and stays queued. Each frame the field works on the
-## nearest one queued, piece after piece, for REAL_BUDGET_MS (D5): it builds
+## nearest one queued, piece after piece, for budget_ms (D5): it builds
 ## the real building from the stand-in's placements, hidden, while the
 ## stand-in is still drawn, and in the frame the last piece is added it shows
 ## the building and frees the stand-in. LEAD is what gives it the time: no
@@ -37,9 +37,18 @@ const ENEMIES_DIR := "res://data/enemies"
 ## (projects/scrap-arena/evidence/cubes-stage-2.md).
 const LEAD := 104.0
 ## The work of a frame after which the field begins no other piece, in
-## milliseconds. A first value (D5), part of what the scale bench's slowest
-## p95 leaves under 16.7 ms.
+## milliseconds, for a frame of BUDGET_STEP or less and a building far from the
+## radius (budget_ms). A first value (D5), part of what the scale bench's
+## slowest p95 leaves under 16.7 ms.
 const REAL_BUDGET_MS := 3.0
+## The longest frame that has only REAL_BUDGET_MS, in seconds: the step LEAD was
+## chosen with. A longer one has as many times more as it is longer. With the
+## same budget for every frame a slower machine had less time for each metre
+## driven, and a stand-in came within the radius (issue #206).
+const BUDGET_STEP := 1.0 / 60.0
+## The frame, in seconds, from which the budget grows no more: 15 frames a
+## second. Without it one long frame, as on a hitch, would make the next long.
+const LONGEST_STEP := 4.0 * BUDGET_STEP
 
 ## The enemy types of ENEMIES_DIR, kept so the radius, computed every frame,
 ## does not read their files again: the files do not change while the game
@@ -62,6 +71,9 @@ var stand_ins: Array[StandIn] = []
 ## The time of the field's work in the last frame, in microseconds: the
 ## radius, the queue, the pieces added and the swaps.
 var last_frame_us := 0
+## The budget the last frame ended on, in milliseconds (budget_ms): that of the
+## last building it worked on.
+var last_budget_ms := 0.0
 ## How many pieces the last frame added, how far into its work it began the
 ## last of them and how long that one took, in microseconds; 0 with none.
 var last_frame_pieces := 0
@@ -118,32 +130,34 @@ func reach_in_use() -> float:
 	return radius_in_use() + (lead_override if lead_override >= 0.0 else LEAD)
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	var started := Time.get_ticks_usec()
 	last_frame_pieces = 0
 	last_piece_at_us = 0
 	last_piece_us = 0
 	slowest_piece_us = 0
 	if is_instance_valid(player):
-		_work(started, player.global_position)
+		_work(started, player.global_position, delta)
 	last_frame_us = Time.get_ticks_usec() - started
 
 
 ## A frame's work, begun at started: queues what came near point, then adds
 ## pieces to the nearest building queued, and to the next, until the work has
-## taken REAL_BUDGET_MS. The first piece is added whatever the time, so the
-## queue always moves.
-func _work(started: int, point: Vector3) -> void:
+## taken budget_ms. The first piece is added whatever the time, so the queue
+## always moves.
+func _work(started: int, point: Vector3, delta: float) -> void:
+	var radius := radius_in_use()
 	var reach := reach_in_use()
 	for stand_in in stand_ins:
 		if not _queued.has(stand_in) and plan_distance(stand_in.box(), point) <= reach:
 			_queued[stand_in] = true
 	while not _queued.is_empty():
 		var head := _nearest(_queued.keys(), point)
+		last_budget_ms = budget_ms(delta, plan_distance(head.box(), point) - radius, reach - radius)
 		var whole := false
 		while not whole:
 			var at := Time.get_ticks_usec() - started
-			if last_frame_pieces > 0 and at >= REAL_BUDGET_MS * 1000.0:
+			if last_frame_pieces > 0 and at >= last_budget_ms * 1000.0:
 				return
 			whole = _add_next_piece(head)
 			last_frame_pieces += 1
@@ -154,6 +168,18 @@ func _work(started: int, point: Vector3) -> void:
 				slowest_piece_building = head.name
 				slowest_piece = head.placements[_begun[head][1] - 1]
 		_swap(head)
+
+
+## The budget of a frame delta seconds long that works on a building margin
+## metres outside the radius, queued lead metres outside it, in milliseconds:
+## REAL_BUDGET_MS, longer with the frame from BUDGET_STEP to LONGEST_STEP and,
+## within half the lead, as many times longer as the margin is shorter than
+## that. At the radius it has no end: a long frame is better than a stand-in
+## that something can reach, however slow the machine.
+static func budget_ms(delta: float, margin: float, lead: float) -> float:
+	if margin <= 0.0:
+		return INF
+	return REAL_BUDGET_MS * clampf(delta, BUDGET_STEP, LONGEST_STEP) / BUDGET_STEP * maxf(lead / 2.0 / margin, 1.0)
 
 
 ## Adds the next piece of a stand-in's building, begun hidden if it is the
