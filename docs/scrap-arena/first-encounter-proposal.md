@@ -16,14 +16,18 @@ Not reopened here.
 - The game teaches with one short line at the moment it is needed, and has no
   guided tutorial (owner, `first-ten-minutes-design.md`). So **the tutorial is
   the first wave**: its place, its distances and its cover.
-- After a core kill the blocks still attached and working leave scrap, and
-  unlock. To use one at once it has to come off before (owner, `direction.md`).
-  **Not built** (#255): today a core kill still leaves every module to take.
+- After a core kill the blocks still attached and working leave scrap. To use
+  one at once it has to come off before (owner, `direction.md`).
+- **One unlock for each core kill, picked by the player**: «Uno scelto per
+  nucleo» (owner, `salvage-rule-design.md`, #255). Blocks taken off before all
+  unlock.
+- Both rules are **designed, not built**: today a core kill still leaves every
+  module to take.
 
 ## The knot
 
 Once that rule is built, a player who kills the first tank at its core reaches
-the workshop with scrap and unlocks, and nothing to mount. They can still buy
+the workshop with scrap and one unlock, and nothing to mount. They can still buy
 upgrades, but the robot does not change shape. **The first enemy has to show
 that a part can be taken off first.**
 
@@ -145,13 +149,13 @@ decided, not before.
 
 ## The limit no place can lift
 
-**With the decided rules, the first core kill of a siege tank unlocks every
-kind of block it carries that is not destroyed**, and the leader is the same
-design (**worked out** from `direction.md` and the run's waves). After that
-kill, a run offers little or nothing new to unlock, whatever the places are.
-Pacing across runs needs new enemies or new parts. kai's benchmark
-(`research/213-benchmark.md`) proposes that each enemy type carry something the
-others do not.
+**Unlocks run out.** A siege tank carries seven types that can be unlocked, and
+the leader is the same design (`salvage-rule-design.md`). A player who takes a
+tank apart unlocks more of them at once; one who kills at the core gets one
+pick each time. Either way a few kills finish the list (**worked out**, there
+and here). After that, no place offers anything new to unlock: pacing across
+runs needs new enemies or new parts. kai's benchmark (`research/213-benchmark.md`)
+proposes that each enemy type carry something the others do not.
 
 The first prize is weak too: swapping the turret gun for the tank's cannon
 lowers damage a second and narrows the arc (**data**,
@@ -161,7 +165,7 @@ the cannon does.
 ## Needs the owner
 
 - Whether to add the wreck of proposal B to the district.
-- Whether unlocks running out after the first kill is wanted, or new things to
+- Whether unlocks running out after a few kills is wanted, or new things to
   unlock go into the plan.
 - Only if B fails: whether to change how the tank sees, and whether wave 1 may
   require breaking a wall to finish.
