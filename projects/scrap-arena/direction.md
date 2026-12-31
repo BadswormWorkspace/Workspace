@@ -26,6 +26,12 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
   prima volta", and asked whether the owner liked it: "la passo a Nora solo con
   il tuo sì." The owner answered: "si mi piace".
+- **Only a whole block unlocks.** For a block that is battered but still works,
+  the partner advised against it and asked: "Solo intero, sì o no?" The owner
+  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
+  way: what counts is the block's state when it is recovered, so repairing it
+  later does not unlock it. Otherwise the workshop, which repairs the mounted
+  modules, would unlock every battered one.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -38,8 +44,7 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   could mean a temporary explosion, made again later. This changes "The code
   order" below for the shell only; the rest of the ammunition stays at step 4.
 
-**Not decided:** whether a block that is battered but still works unlocks too,
-or only a whole one; the genre; whether demolition can win a run; what else the
+**Not decided:** the genre; whether demolition can win a run; what else the
 vehicles need; and where exactly the shell goes in the order.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
