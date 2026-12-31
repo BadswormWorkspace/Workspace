@@ -24,6 +24,11 @@ extends RigidBody3D
 ## ImpactEffects.on_struck); only a standing piece or a robot takes the
 ## damage, never another falling or settled piece (D9).
 ##
+## A landing does not throw it up: the physics engine throws up the parts of a
+## stack that lands, and it keeps at most MAX_REBOUND of that (D9c of
+## docs/scrap-arena/landing-damage-design.md). What the game itself sends up
+## says so with sent_up, and rises.
+##
 ## A piece with cubes keeps them as it falls (cubes), with their health and
 ## its origin_id: a shot digs it, falling or settled, as it digs a standing
 ## piece (take_hit, CubeHits), and its own landing never does (D9). Its
@@ -87,6 +92,9 @@ const SUPPORT_SHIFT := 0.02
 const HEAP_WALK := 16
 ## A body whose largest extent, in metres, is under this is small debris.
 const SMALL_DEBRIS := 1.0
+## The most upward speed, in metres per second, it keeps after a physics step,
+## but for what it was sent up at (D9c).
+const MAX_REBOUND := 0.3
 
 var kind: StringName
 var is_settled := false
@@ -137,6 +145,8 @@ var _supports := {}
 ## Whether a live robot was among the bodies it touched in the latest physics
 ## step (see _ride_robots).
 var _touched_robot := false
+## The upward speed the game gave it, less what gravity has taken since.
+var _sent_up := 0.0
 
 
 ## A falling body in place of a standing piece, taking over its mesh and
@@ -190,8 +200,15 @@ func split_off(cells: Array[Vector3i], part_name: String) -> FallingPiece:
 	BuildingPiece.pin_wear(part.view, rest_frame * part.view.transform)
 	part.linear_velocity = velocity
 	part.angular_velocity = angular_velocity
+	part._sent_up = _sent_up
 	part.reset_physics_interpolation()
 	return part
+
+
+## Something in the game, as a ram, a shot or a blast, gives it that much more
+## upward speed, in metres per second: it may rise at it (see MAX_REBOUND).
+func sent_up(speed: float) -> void:
+	_sent_up = maxf(_sent_up, 0.0) + maxf(speed, 0.0)
 
 
 ## How fast a point of it, in the world, moves now: its linear velocity plus
@@ -267,6 +284,7 @@ func wake() -> void:
 	_under.clear()
 	_previous_velocity = Vector3.ZERO
 	_previous_spin = Vector3.ZERO
+	_sent_up = 0.0
 
 
 ## Its cubes changed: its building runs what follows, at the end of the batch
@@ -319,12 +337,18 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	var centre := state.transform.origin + state.center_of_mass
 	var touched := {}
 	var touched_robot := false
+	# How fast what it touched may send it up: a robot at the speed it moves
+	# there, another falling piece at the speed that one was sent up.
+	var push := 0.0
 	for i in state.get_contact_count():
 		var collider := state.get_contact_collider_object(i)
 		if collider == null:
 			continue
 		if collider is RobotBody and (collider as RobotBody).alive:
 			touched_robot = true
+			push = maxf(push, state.get_contact_collider_velocity_at_position(i).length())
+		elif collider is FallingPiece and not (collider as FallingPiece).is_settled:
+			push = maxf(push, (collider as FallingPiece)._sent_up)
 		var key := collider.get_instance_id()
 		if _age - float(_last_strike.get(key, -INF)) < STRIKE_COOLDOWN or is_held and _supports.has(key):
 			continue
@@ -358,9 +382,25 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 			continue
 		for point: Vector3 in points:
 			_pending.append([collider, damage / points.size(), point, fastest])
+	_limit_rebound(state, push)
 	_previous_velocity = state.linear_velocity
 	_previous_spin = state.angular_velocity
 	_touched_robot = touched_robot
+
+
+## Takes from it, after a step, the upward speed over MAX_REBOUND that neither
+## the game gave it nor what it touched, which may send it up at push. A held
+## piece moves with what it is held on, and has no limit.
+func _limit_rebound(state: PhysicsDirectBodyState3D, push: float) -> void:
+	_sent_up = maxf(_sent_up + minf(state.total_gravity.y, 0.0) * state.step, 0.0)
+	_sent_up = maxf(_sent_up, minf(push, state.linear_velocity.y))
+	if is_held:
+		return
+	var velocity := state.linear_velocity
+	velocity.y = minf(velocity.y, maxf(MAX_REBOUND, _sent_up))
+	state.linear_velocity = velocity
+	# What it was sent up at and has lost, to what it struck, does not come back.
+	_sent_up = clampf(velocity.y, 0.0, _sent_up)
 
 
 # Damage is dealt, and strikes reported, here rather than during the physics
