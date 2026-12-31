@@ -22,16 +22,23 @@ extends RigidBody3D
 ## It reports each strike on anything, the ground and other debris too, with
 ## struck, for the dust and the camera shake of a heavy fall (see
 ## ImpactEffects.on_struck); only a standing piece or a robot takes the
-## damage, never another falling or settled piece (D9).
+## damage, never another falling or settled piece (D9a).
 ##
-## A landing does not throw it up: the physics engine throws up the parts of a
+## A hard landing breaks it (D9b of docs/scrap-arena/landing-damage-design.md):
+## when it loses LANDING_MIN_SPEED or more within LANDING_WINDOW, whatever
+## stops it, its building breaks its glass and opens cracks in it, by its mass
+## and the speed lost (Building.break_on_landing). That is once a fall: neither
+## it nor the parts it broke into break again until they have settled and been
+## woken. A softer landing leaves every cube as it was.
+##
+## Nor does a landing throw it up: the physics engine throws up the parts of a
 ## stack that lands, and it keeps at most MAX_REBOUND of that (D9c of
 ## docs/scrap-arena/landing-damage-design.md). What the game itself sends up
 ## says so with sent_up, and rises.
 ##
 ## A piece with cubes keeps them as it falls (cubes), with their health and
 ## its origin_id: a shot digs it, falling or settled, as it digs a standing
-## piece (take_hit, CubeHits), and its own landing never does (D9). Its
+## piece (take_hit, CubeHits). Its
 ## building runs what follows a change to its cubes (Building.batch): with
 ## none left it is freed (Building.part_broken); come apart, it splits, each
 ## group after the first a new FallingPiece (split_off), and a settled one
@@ -66,8 +73,11 @@ const REST_SPEED := 0.2
 const REST_SECONDS := 0.5
 ## A piece still moving after this long freezes where it is, unless it rests
 ## on something that can move away; a held piece counts this from when it fell
-## again.
+## again. One faster than MAX_FREEZE_SPEED, in metres per second, such as one
+## that slid off a heap late and is falling, first slows down below it, for as
+## long again at most.
 const MAX_FALL_SECONDS := 10.0
+const MAX_FREEZE_SPEED := 0.5
 ## A piece at rest rests on whatever its colliders meet moved this far down,
 ## in metres: what is under it, and what it leans on (see _find_under).
 const REST_PROBE := 0.05
@@ -92,6 +102,14 @@ const SUPPORT_SHIFT := 0.02
 const HEAP_WALK := 16
 ## A body whose largest extent, in metres, is under this is small debris.
 const SMALL_DEBRIS := 1.0
+## A landing is hard when it takes at least this much of its speed, in metres
+## per second, within this long, in seconds; it then deals the piece this much
+## damage per unit of mass and metre per second lost, as an impact.
+const LANDING_MIN_SPEED := 5.0
+const LANDING_WINDOW := 0.1
+const LANDING_PER_MASS_SPEED := 0.25
+## The group of the falling pieces that have not settled.
+const FALLING := &"falling_pieces"
 ## The scene tree group of the settled pieces, which a piece joins when it
 ## settles and leaves when it wakes (see wake_what_rests_on).
 const SETTLED_GROUP := &"settled_falling_pieces"
@@ -150,6 +168,12 @@ var _supports := {}
 var _touched_robot := false
 ## The upward speed the game gave it, less what gravity has taken since.
 var _sent_up := 0.0
+## Its speed after each of the latest steps, LANDING_WINDOW of them and the one
+## before; the most it has lost within them in the landing under way, 0 with
+## none; and whether it has landed hard in this fall.
+var _speeds: Array[float] = []
+var _speed_lost := 0.0
+var _landed_hard := false
 
 
 ## A falling body in place of a standing piece, taking over its mesh and
@@ -188,6 +212,8 @@ static func replace(piece: BuildingPiece) -> FallingPiece:
 ## origin_id, building, rest frame, wear and transform, and moves as its
 ## cubes' centre did: this one's linear velocity plus its spin crossed with
 ## the offset of that centre from its centre of mass, with the same spin.
+## It does not strike again what this one has just struck, nor break on
+## landing if this one has in this fall.
 ## Neither is drawn again, nor collided anew, until show_cubes.
 func split_off(cells: Array[Vector3i], part_name: String) -> FallingPiece:
 	var velocity := point_velocity(global_transform * centre_of(cells))
@@ -208,6 +234,9 @@ func split_off(cells: Array[Vector3i], part_name: String) -> FallingPiece:
 	part.linear_velocity = velocity
 	part.angular_velocity = angular_velocity
 	part._sent_up = _sent_up
+	part._landed_hard = _landed_hard and not is_settled
+	for id: int in _last_strike:
+		part._last_strike[id] = float(_last_strike[id]) - _age
 	part.reset_physics_interpolation()
 	return part
 
@@ -359,6 +388,7 @@ func _settled_layer() -> int:
 ## A falling piece falls among the props and meets the world, robots,
 ## props, debris and pieces on robots.
 func _fall_on_layers() -> void:
+	add_to_group(FALLING)
 	contact_monitor = true
 	max_contacts_reported = 8
 	collision_layer = Layers.PROPS
@@ -425,6 +455,7 @@ func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
 	_limit_rebound(state, push)
 	_previous_velocity = state.linear_velocity
 	_previous_spin = state.angular_velocity
+	_watch_landing(state.linear_velocity.length())
 	_touched_robot = touched_robot
 
 
@@ -441,6 +472,25 @@ func _limit_rebound(state: PhysicsDirectBodyState3D, push: float) -> void:
 	state.linear_velocity = velocity
 	# What it was sent up at and has lost, to what it struck, does not come back.
 	_sent_up = clampf(velocity.y, 0.0, _sent_up)
+
+
+## Finds a hard landing in its speed after each step. It is over, and its
+## building breaks it, once it stops losing speed or LANDING_WINDOW ends.
+func _watch_landing(speed: float) -> void:
+	if _landed_hard or cubes == null or building == null:
+		return
+	var steps := roundi(LANDING_WINDOW * Engine.physics_ticks_per_second)
+	var slowing := not _speeds.is_empty() and speed < _speeds[-1]
+	_speeds.append(speed)
+	if _speeds.size() > steps + 1:
+		_speeds.pop_front()
+	var fastest: float = _speeds.max()
+	if fastest - speed >= LANDING_MIN_SPEED:
+		_speed_lost = maxf(_speed_lost, fastest - speed)
+	var window_over := _speeds.size() > steps and _speeds[0] == fastest
+	if _speed_lost > 0.0 and (not slowing or window_over):
+		_landed_hard = true
+		building.break_on_landing(self, mass * _speed_lost * LANDING_PER_MASS_SPEED)
 
 
 # Damage is dealt, and strikes reported, here rather than during the physics
@@ -492,7 +542,10 @@ func _physics_process(delta: float) -> void:
 		_rest_time += delta
 	else:
 		_rest_time = 0.0
-	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or _age - _fall_start >= MAX_FALL_SECONDS:
+	var fallen_for := _age - _fall_start
+	var out_of_time := fallen_for >= MAX_FALL_SECONDS and linear_velocity.length() < MAX_FREEZE_SPEED \
+		or fallen_for >= 2.0 * MAX_FALL_SECONDS
+	if (_rest_time >= REST_SECONDS and _age > REST_SECONDS) or out_of_time:
 		_find_under()
 		_ride_robots()
 		if _rests_on_something_moving():
@@ -690,12 +743,16 @@ func _fall_again() -> void:
 	_supports.clear()
 	_fall_start = _age
 	_rest_time = 0.0
+	_landed_hard = false
+	_speed_lost = 0.0
+	_speeds.clear()
 
 
 func settle() -> void:
 	if is_settled:
 		return
 	is_settled = true
+	remove_from_group(FALLING)
 	add_to_group(SETTLED_GROUP)
 	is_held = false
 	_supports.clear()
