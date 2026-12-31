@@ -2,9 +2,8 @@
 
 Design for issue #218, level and encounter designer (rex), 2026-12-31.
 
-Status: the owner approved the approach and the three encounters in the
-designer's chat on 2026-12-31 ("A approvo"). This written text awaits their
-review.
+Status: the owner approved the approach and the three encounters ("A approvo"),
+then this written text ("ok"), in the designer's chat on 2026-12-31.
 
 Each number is marked **data** (read from the game, cited), **first value** (the
 designer's call, changed by tests and play) or **to measure** (the design
