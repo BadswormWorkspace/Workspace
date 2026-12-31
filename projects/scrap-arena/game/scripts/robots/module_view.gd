@@ -30,6 +30,10 @@ var motion := Transform3D.IDENTITY
 ## How the whole robot's drawn body leans, in robot space, over the pose (see
 ## WheelMotion). Like motion, it moves only the mesh.
 var lean := Transform3D.IDENTITY
+## Where a shot's recoil has jolted the mesh, in robot space after everything
+## else (see ShotRecoil). It is seen only: the colliders, the muzzle and the
+## fragments that break off do not know of it. Set it with set_kick.
+var kick := Transform3D.IDENTITY
 
 # Weak, as the module holds its view.
 var _module_ref: WeakRef
@@ -138,19 +142,32 @@ func rebuild_colliders(parent: Node3D) -> void:
 
 
 ## Moves the mesh and colliders to where the module's joint has turned them,
-## and the mesh on by its motion and lean.
+## and the mesh on by its motion, lean and kick.
 func place() -> void:
 	var pose := _module.pose()
-	mesh.transform = lean * pose * motion
+	_place_mesh(pose)
 	for i in colliders.size():
 		colliders[i].transform = pose * Transform3D(Basis.IDENTITY, _box_centers[i])
 
 
+## Jolts the mesh alone (see kick), leaving the colliders untouched.
+func set_kick(to: Transform3D) -> void:
+	if kick == to:
+		return
+	kick = to
+	_place_mesh(_module.pose())
+
+
+func _place_mesh(pose: Transform3D) -> void:
+	mesh.transform = kick * lean * pose * motion
+
+
 ## Moves the mesh and colliders to another body, keeping where they are. The
-## mesh no longer leans: what comes off is drawn where it is hit.
+## mesh no longer leans or recoils: what comes off is drawn where it is hit.
 func move_to(body: Node3D) -> void:
-	if lean != Transform3D.IDENTITY:
+	if lean != Transform3D.IDENTITY or kick != Transform3D.IDENTITY:
 		lean = Transform3D.IDENTITY
+		kick = Transform3D.IDENTITY
 		place()
 	for node: Node3D in [mesh] + colliders:
 		node.reparent(body, true)

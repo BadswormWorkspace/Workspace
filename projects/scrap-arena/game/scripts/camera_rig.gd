@@ -18,8 +18,10 @@ extends Node3D
 ##
 ## A heavy blow shakes the view (add_shake): the camera's view is offset
 ## sideways and up and down, the camera node itself staying where it is, and
-## the aim ignores the shake, so the crosshair's point is the
-## same with it as without.
+## the aim ignores the shake, so the crosshair's point is the same with it as
+## without. The recoil of the robot's own heavy gun (add_kick) is the same kind
+## of jolt: the view widens, as if thrown back, and jumps up, about the same
+## crosshair point.
 ##
 ## The view looks up at most max_pitch_degrees, except under a structure: a
 ## world body within cover_height of the pivot, straight above it or along the
@@ -38,6 +40,14 @@ const SHAKE_OFFSET := 0.22
 const SHAKE_SECONDS := 0.5
 ## How often the shake's direction turns, a second.
 const SHAKE_RATE := 9.0
+## A full kick widens the view by this many degrees and lifts it by this many
+## metres; it comes on over KICK_IN_SECONDS and dies away over the rest of
+## KICK_SECONDS.
+const KICK_FOV_DEGREES := 8.0
+const KICK_LIFT := 0.24
+const KICK_IN_SECONDS := 0.03
+const KICK_SECONDS := 0.5
+const FOV := 70.0
 ## How fast a view the mouse raised under cover comes down to
 ## max_pitch_degrees once out of cover, in degrees a second.
 const COVER_RELEASE_DEGREES_PER_SECOND := 120.0
@@ -80,6 +90,11 @@ var capture_mouse_on_start := true
 var force_aim := false
 ## How strong the shake is now, from 0 (none) to 1; see add_shake.
 var shake := 0.0
+
+## How strong the kick is, from 0 (none) to 1, and the seconds since it came;
+## see add_kick.
+var kick := 0.0
+var _kick_age := INF
 
 var spring_arm: SpringArm3D
 var camera: Camera3D
@@ -125,7 +140,7 @@ func _ready() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Camera"
-	camera.fov = 70.0
+	camera.fov = FOV
 	camera.current = true
 	_mount.add_child(camera)
 
@@ -192,6 +207,22 @@ func is_aim_active() -> bool:
 ## of a shake already going, up to 1; it dies away within SHAKE_SECONDS.
 func add_shake(strength: float) -> void:
 	shake = clampf(shake + strength, 0.0, 1.0)
+
+
+## Kicks the view back, as strongly as strength says (1 is the strongest); it
+## is still again within KICK_SECONDS. A new kick starts over.
+func add_kick(strength: float) -> void:
+	kick = clampf(strength, 0.0, 1.0)
+	_kick_age = 0.0
+
+
+## How far the view is kicked back now, from 0 to 1.
+func kicked() -> float:
+	if _kick_age >= KICK_SECONDS:
+		return 0.0
+	if _kick_age < KICK_IN_SECONDS:
+		return kick * _kick_age / KICK_IN_SECONDS
+	return kick * pow(1.0 - (_kick_age - KICK_IN_SECONDS) / (KICK_SECONDS - KICK_IN_SECONDS), 2.0)
 
 
 ## Flat forward direction of the camera (towards -Z at yaw 0).
@@ -294,18 +325,21 @@ func _rise_over_robot(delta: float) -> void:
 	camera.position = Basis(Vector3.RIGHT, -pitch) * Vector3(0.0, _rise, 0.0)
 
 
-## Offsets the view by the shake, which dies away meanwhile; the direction
-## wanders, so the view jolts about rather than circling.
+## Offsets the view by the shake and the kick, which die away meanwhile; the
+## shake's direction wanders, so the view jolts about rather than circling.
 func _shake_view(delta: float) -> void:
 	shake = move_toward(shake, 0.0, delta / SHAKE_SECONDS)
+	_kick_age += delta
 	if camera == null:
 		return
+	var back := kicked()
+	camera.fov = FOV + back * KICK_FOV_DEGREES
+	camera.h_offset = 0.0
+	camera.v_offset = back * KICK_LIFT
 	if shake <= 0.0:
-		camera.h_offset = 0.0
-		camera.v_offset = 0.0
 		return
 	_shake_time += delta
 	var turn := _shake_noise.get_noise_1d(_shake_time * SHAKE_RATE) * TAU * 2.0
 	var reach := shake * shake * SHAKE_OFFSET
 	camera.h_offset = cos(turn) * reach
-	camera.v_offset = sin(turn) * reach
+	camera.v_offset += sin(turn) * reach
