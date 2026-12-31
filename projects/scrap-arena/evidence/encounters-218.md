@@ -75,9 +75,7 @@ order of the times.
   instead of one, `disarm` none instead of one.
 - The merge above changed rows without any change to the yards or the script:
   overpass `headon` went from two wins to three, `window` from three to one and
-  `hole` from two to three. In the two `window` seeds now lost, neither side is
-  hurt much and the run times out. Which of the four fixes moves them was not
-  looked for.
+  `hole` from two to three. Only `window` was traced (below).
 
 ### Head-on
 
@@ -113,6 +111,15 @@ above the opening, and the line from it to the tank's core meets the house's
 wall at about 2.2 m. The house is also too short for the vehicle to stand far
 enough back to pitch down to its own brick panel.
 
+Its two lost seeds come from #282. With only `camera_rig.gd` as it was before
+the merge, all three seeds win again; the camera then was inside concrete in 6
+to 21 of the moments sampled while the bot shot, depending on the seed, and now
+never is (`window.gd`). In seed 2 the crosshair rests on the core while the
+gun's own line to it is free in 16 of 220 such moments: the bot stands and
+shoots the wall. In seed 3 the crosshair never reaches the core. The bot does
+not move while the middle of its robot sees the middle of the tank, so a person
+may do better.
+
 ## The camera
 
 The first pass found the game's camera rising into the overpass deck and the
@@ -145,7 +152,7 @@ it moves. Since #283 the game says so and marks the spot.
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
 | The vehicle passes the alley, the tank cannot | yes (`test_yard_square.gd`), with 0.25 m to spare on each side of the vehicle |
 | Time to open a hole to shoot through | east run panel, 3.2 m lane: 15.3 s. House panel, at or above 1 m: 10.1 s from x = -17, a place inside the back wall, so it times the wall only |
-| Whether a breach lets the vehicle through | no, see below |
+| Whether a breach lets the vehicle through | shot open down to the ground, no; foot cut and rammed, from inside only (below) |
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
 | What its water tank destroys on a siege tank | 290 to 1630 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
 | Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
@@ -166,11 +173,18 @@ stop the vehicle. So **the third way of the square is a shot through the
 breach**, as the design says for this case, and the scripted wins were all won
 that way.
 
-Since #284, a panel with **only its foot** shot away breaks where the vehicle
-rams it at 4 m/s or more, and the vehicle drives through; before, it stood as a
-body the vehicle could not push. The change that did it (PR #317) checked this on
-this panel. It is not measured here and no scripted run tries it, so the drive
-through the breach that the design first asked for may now work.
+Since #284, a panel with **only its foot** shot away gives way to the vehicle
+at 4 m/s or more. Here it depends on the side (`ram.gd`, both panels):
+
+| Run | Vehicle gets past |
+|---|---|
+| From inside the square, shot and rammed from x = -3 and x = 1 | yes: nothing holds the panel, it goes over whole |
+| From outside, run from x = 15, 20 and 26 | **no: the panel breaks, and the vehicle catches on the middle jamb** |
+| From outside, run from x = 20, the east jambs taken away | yes |
+
+The ram moves the vehicle a few tenths of a metre sideways, and an opening of
+3.75 m leaves it 0.375 m a side. **This is a defect of the yard**, not of the
+rule: the jambs that keep the tank in also stop the vehicle. Not fixed here.
 
 ## For the gameplay programmer
 
