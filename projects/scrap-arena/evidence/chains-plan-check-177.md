@@ -50,6 +50,11 @@ Worked out, not measured. A storage tank has 840 cubes: 708 of steel (health
 (`vehicle_gun.tres`, `ModuleType.damage`), the heavy cannon 45 every 1.5 s
 (`heavy_cannon.tres`). Shots are normal on both materials.
 
+The time runs from the first shot to the last. A weapon at rest fires at once
+(`RobotModule.cooldown` starts at 0, and `RobotBody.fire_weapons_at` sets it
+after each shot), so n shots take n - 1 intervals: 16 cannon shots take
+15 x 1.5 = 22.5 s.
+
 | The fuse starts below | Cubes to destroy | Health, at least | Gun | Cannon |
 |---|---|---|---|---|
 | half of the cubes (0.5) | 421 | 14860 | 1486 shots, 297 s | 331 shots, 495 s |
