@@ -199,8 +199,8 @@
 
 | design | modules | scrap to take every module to L3 |
 |---|---|---|
-| vehicle | 10 | 360 |
-| tank | 9 | 324 |
+| vehicle | 10 | 720 |
+| tank | 9 | 648 |
 
 ## what one enemy deals while it attacks
 
