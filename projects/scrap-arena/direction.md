@@ -47,7 +47,7 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   the partner listed the choices still to come, the first being: "Dove mettere
   il proiettile esplosivo nell'ordine del codice: te lo propone Nora (#235)."
   The owner answered: "1 prossima cosa, aggiungere il colpo esplosivo al carro."
-- **Every shot of the tank is explosive, and enemies fire explosive shots too.**
+- **Every shot of the tank's cannon is explosive, the enemies' cannon included.**
   In the partner's chat, 2026-12-31, the partner asked whether, until there is
   ammunition, "A. Tutti i colpi del tuo carro sono esplosivi" or "B. Un tasto
   cambia tra colpo normale ed esplosivo". The owner answered in the producer's
