@@ -2602,7 +2602,7 @@ second):
 | 3 (Blender job running) | dig | 1121 | 9.54 s | 26.1 ms | 10.79 ms, 1.35 ms | 2 | 12.98 ms, 6.55 ms | none |
 
 None compiled a pipeline and none shows a GPU render time over 6.6 ms. The
-frames of 25 to 30 ms show a render CPU time of 9.5 to 13.7 ms; the frames
+frames of 25 to 30 ms show a render CPU time of 9.2 to 13.7 ms; the frames
 of 50 to 64 ms ran 3 or 4 physics steps, so the frame before them was long
 and the physics caught up, but which work held that frame before is not in
 the counters. Runs 4, 5 and 6 of this set logged no dig or burst frame.
@@ -3234,3 +3234,319 @@ this run's dig and burst captures show the same streets with like damage).
 - **`cubes-stage-2-scale-settle.png`** (renamed from round 0's
   `cubes-stage-2-scale-collapse.png`, described above under "Captures"):
   the settle, the tower 0.52 m lower and whole.
+
+## Final review fixes
+
+Date: 2026-12-29. Same machine and engine as above. On branch
+`31-final-fixes` from `63fa92f` (`31-scale-gate`, PR #61, Task 6 and its fix
+round 1). The final review of the whole branch (`929ff37..63fa92f`) found two
+Important bugs and a list of minors; this section records the one wave that
+fixes them. The code and tests are commit `c0e09d9`; every run below but the
+RED ones and the "before" runs of `--bench-collapse` is on that code.
+
+### I1. A piece hit in a batch that falls in the same round
+
+**Cause.** `_end_batch` followed each noted piece once per round, by a list
+made at the round's start. A piece earlier in the list (a pillar cut
+through) could let a later one fall in its support pass (the slab it held):
+`FallingPiece.replace` took the slab's cubes and the slab was queued for
+deletion. When the loop reached the slab, it took the `else` branch
+(`show_cubes` on the queued piece) or returned early in `_break_emptied`, and
+`_after_fall_change` never ran on its body. A slab cut in two fell as one body
+of two groups; a slab emptied left a body of no cube, drawn and collided,
+with no `part_broken`, and `replace` set a mass of 0, which the engine
+refused.
+
+**Fix** (`building.gd`, `falling_piece.gd`). A piece stays in
+`Building._changed` until its turn in the round comes, and is taken out
+there. `_fall` moves the note of a piece still waiting its turn to its
+falling body (`note_changed(body)`), so the batch's next round follows the
+change there: the body splits, or goes with `part_broken`. The reviewer's
+fix noted every body that falls while a batch runs; every collapse runs
+inside `_end_batch`, so that would have run the flood fill of `groups()` on
+every whole piece that falls. Only a piece whose change was not followed yet
+is moved. `replace` sets the body's mass only when the piece's is over 0; a
+body of no cube keeps the engine's default until its building frees it in
+the next round.
+
+**Test** (`test_cubes_split.gd`, `_check_a_slab_hit_in_the_batch_that_drops_it`):
+one batch cuts a concrete pillar through at its fifth layer and hits the slab
+it holds, cut through at x = 10 or emptied. With `Building.timing_support`
+on, `Building.support_pass_us` counts the batch's support passes: one in
+each case, the pillar's (Task 2's deferred Review Focus 1 gap: a batch is one
+consequence).
+
+RED, on `63fa92f` with only the test added:
+
+```text
+FAIL  a slab cut through at x = 10 in the batch that cuts the pillar under it falls in that batch (["PillarPart1", "Slab"]) and splits as it falls: its body keeps the 380 cubes at x < 10 (2 groups), a falling part SlabPart1 holds the 0 at x > 10 (0 groups), each weighing its share (380.0 and 0.0); one support pass ran (1) and nothing is left noted (0)
+ERROR: Condition "p_mass <= 0" is true.
+   at: set_mass (scene/3d/physics/rigid_body_3d.cpp:343)
+   GDScript backtrace (most recent call first):
+       [0] replace (res://scripts/structures/falling_piece.gd:156)
+       [1] _fall (res://scripts/structures/building.gd:550)
+       [2] _collapse (res://scripts/structures/building.gd:541)
+       [3] _after_change (res://scripts/structures/building.gd:413)
+       [4] _end_batch (res://scripts/structures/building.gd:313)
+       [5] batch (res://scripts/structures/building.gd:251)
+       [6] _check_a_slab_hit_in_the_batch_that_drops_it (res://tests/test_cubes_split.gd:461)
+       [7] _run (res://tests/test_cubes_split.gd:80)
+       [8] _check_a_freed_piece_in_a_batch (res://tests/test_cubes_split.gd:427)
+       [9] _physics_frames (res://tests/test_cubes_split.gd:810)
+FAIL  a slab emptied in the batch that cuts the pillar under it falls in that batch and its body goes, emitting part_broken once (0, not it), out of the way (layer 4, drawn) and no longer among the falling; one support pass ran (1), nothing is left noted (0), and every falling body weighed more than 0 ([16.0, 1.0])
+cubes split: FAIL (2 failed)
+```
+
+GREEN, after the fix:
+
+```text
+PASS  a slab cut through at x = 10 in the batch that cuts the pillar under it falls in that batch (["PillarPart1", "Slab", "SlabPart1"]) and splits as it falls: its body keeps the 200 cubes at x < 10 (1 groups), a falling part SlabPart1 holds the 180 at x > 10 (1 groups), each weighing its share (200.0 and 180.0); one support pass ran (1) and nothing is left noted (0)
+PASS  a slab emptied in the batch that cuts the pillar under it falls in that batch and its body goes, emitting part_broken once (1, it), out of the way (layer 0, hidden) and no longer among the falling; one support pass ran (1), nothing is left noted (0), and every falling body weighed more than 0 ([16.0, 1.0])
+cubes split: PASS
+```
+
+The support-pass count passes before the fix too: the bug was what the
+batch did after its pass, not how many passes it ran. The `p_mass` error
+line is gone after the fix. The reviewer's probe (`probe_batch_fall.gd`,
+scratch), before and after:
+
+```text
+before: empty_slab=false: slab body standing=380 groups=2 redraws=1 colliders=2 mass=380.000 queued=false part_broken=0 bodies=["PillarPart1", "Slab"]
+before: ERROR: Condition "p_mass <= 0" is true.
+before: empty_slab=true: slab body standing=0 groups=0 redraws=0 colliders=1 mass=1.000 queued=false part_broken=0 bodies=["PillarPart1", "Slab"]
+after:  empty_slab=false: slab body standing=200 groups=1 redraws=1 colliders=1 mass=200.000 queued=false part_broken=0 bodies=["PillarPart1", "Slab", "SlabPart1"]
+after:  empty_slab=true: slab body standing=0 groups=0 redraws=0 colliders=1 mass=1.000 queued=true part_broken=1 bodies=["PillarPart1", "Slab"]
+```
+
+### I2. A settled part hangs in the air once the part it lies on goes
+
+**Cause.** Task 4 made settled parts diggable, but only a settled part that
+itself splits wakes (D10). A part settled on another stays frozen static
+however much of the lower one is dug away, or when the lower one is freed.
+
+**Fix** (`falling_piece.gd`, `building.gd`). A falling piece joins the scene
+tree group `FallingPiece.SETTLED_GROUP` when it settles and leaves it when it
+wakes. `FallingPiece.wake_what_rests_on` wakes every settled piece whose
+`_under`, what it found under it when it settled, holds this one, and every
+settled piece resting on those in turn: each falls again under the rest
+rules and settles anew. The building calls it from `_part_broken`, before
+the body goes, and from `_after_fall_change` when the body lost cubes (its
+mesh was drawn again). A dig far from what lies on the body still wakes it;
+it falls no distance, rests `REST_SECONDS` and settles again.
+
+**Test** (`test_cubes_falling.gd`, `_check_a_part_settled_on_a_dug_part`,
+two check lines; `EXPECTED_CHECKS` 9 to 12 with T4's line): two floor slabs,
+one on the other, knocked over together and settled. The lower one is
+destroyed whole, or its 12 columns of cells from x = 0 are, which leaves it
+settled and one group under x > 1 m, right of the upper slab's centre. The
+staging waits one physics frame after making the floor: the floor is moved
+into place in the tree, and built in the same frame the upper slab found the
+unmoved floor's top under it and stood on the ground.
+
+RED, with the wake left out (`wake_what_rests_on` returning at once, the
+code as before for this rule; I1's fix in place):
+
+```text
+FAIL  a floor slab settled on another (yes, at y 0.75), whose lower slab is destroyed whole in one batch and freed (yes), wakes at once (no) and falls to the floor, where it settles again (yes, its lowest cube's bottom at 0.500 m)
+FAIL  a floor slab settled on another (yes), whose lower slab loses its 12 columns of cells from x = 0 in one batch and stays settled, one group (yes), wakes at once (no) and tips off it to the floor, where it settles again (yes, its lowest cube's bottom at 0.500 m)
+cubes falling: FAIL (2 failed)
+```
+
+GREEN:
+
+```text
+PASS  a floor slab settled on another (yes, at y 0.75), whose lower slab is destroyed whole in one batch and freed (yes), wakes at once (yes) and falls to the floor, where it settles again (yes, its lowest cube's bottom at -0.012 m)
+PASS  a floor slab settled on another (yes), whose lower slab loses its 12 columns of cells from x = 0 in one batch and stays settled, one group (yes), wakes at once (yes) and tips off it to the floor, where it settles again (yes, its lowest cube's bottom at 0.001 m)
+cubes falling: PASS
+```
+
+In RED, "settles again (yes)" is the upper slab never having woken; its
+lowest cube's bottom stays at 0.500 m, on top of where the lower slab was.
+The reviewer's probe (`probe_hover.gd`, scratch), before and after:
+
+```text
+before: low freed: true; high settled true, high y 0.750 (floor top 0, slab half height 0.25)
+after:  low freed: true; high settled true, high y 0.238 (floor top 0, slab half height 0.25)
+```
+
+### The minors
+
+- **M1. The crush hits are batched.** `FallingPiece._physics_process` deals
+  the hits of a step, one for each point of contact (up to 8 per struck
+  piece), inside one `Building.batch`: a piece struck at several points is
+  drawn, collided and passed for support once. Measured below.
+- **M3. Stale comments.** `impact_effects.gd` (only falling pieces and parts
+  strike; a CubeFragment strikes nothing), `test_m2_stage7_support.gd`'s two
+  notes on the legs' fragments (gone since Task 5: none is left to clear, and
+  the check's line counts 0), `test_cubes_split.gd`'s header (the support
+  graph read on cubes), `cube_contacts.gd`'s `face_contact` (the limit is
+  88.85 degrees for a 0.5 m cell face).
+- **M4. Plan records.** The plan's Status line, Task 6's Result in the
+  "done on … on branch …" form, and the cut amendment's two checks by name.
+- **M5.** `player_robot.gd` reads `HoleRule.PROBE`. The alias
+  `RobotBody.HIT_PROBE` stays: `test_stage2c.gd` reads it.
+- **M6.** `FallingPiece._centre_of` is public as `centre_of`.
+- **M7.** `Building.batch`'s doc says the action must not await.
+- **M8.** `test_scale_bench.gd`'s loop and lambda over the bodies are
+  untyped, with an `is_instance_valid` guard.
+- **M9.** `DevRunOptions` prints the bench report once (`_reported`).
+- **M10.** `PieceView.hide_cell` and `hide_cells` say they are for tests
+  only and go round the rules.
+- **T2.** `PieceView.groups()` says its array is the view's own: read it,
+  do not modify it.
+- **T3a.** `BuildingPiece.setup` asserts that a piece without cubes has no
+  turn.
+- **T3b.** `Building.add_piece` asserts the piece is in the tree.
+- **T3c** (`test_cubes_support.gd`,
+  `_check_a_pillar_dug_at_its_top_drops_what_it_held`): coverage, passing on
+  its first run. With `drop_cells`' `_above` loop removed by hand it fails
+  (the slab still rests on all four), so it reads that branch.
+
+  ```text
+  PASS  a floor slab on four pillars (["PillarMM", "PillarMP", "PillarPM", "PillarPP"]), the 4 cubes of the top layer of the one at (+3, +3) destroyed, no longer rests on it and stands on the other three (["PillarMM", "PillarMP", "PillarPM"]); the pillar, on the ground, stands (fell: [])
+  ```
+
+- **T4** (`test_cubes_falling.gd`, a line after
+  `_check_a_falling_part_carries_its_look`): coverage, passing on its first
+  run.
+
+  ```text
+  PASS  split mid-air, the body that keeps the lower cubes moves on as their centre did: its velocity (2.5, -2.0, 0.5) ((2.5, -2.0, 0.5) expected, its spin times the offset of those cubes' centre from the centre of mass, plus its velocity), with the same spin ((0.0, 0.0, 2.0))
+  ```
+
+- **T6a.** "Slow frames" above: render CPU time 9.2 to 13.7 ms (the table's
+  least is 9.19 ms, run 1, burst 970).
+- **T6b.** The plan's Task 6 Result: the slow `--bench-collapse` run had a
+  heavy tail, not slow frames throughout (p50 2.087 ms).
+
+### T2b. The catwalk leg's 7 ram blows
+
+Traced with a scratch script (`trace_ram.gd`, not committed) that deals the
+blows as `_cut_by_ram` does: 56 each at the middle of the leg's +x face at
+layer 4, along -x, the cube health of 40 a cube. The entry cell is
+`(0, 4, 3)`. Per blow, the cubes that lost health, before and after:
+
+```text
+groups as built: ["34 ", "2 [(0, 2, 2), (0, 2, 3)]", "2 [(0, 6, 2), (0, 6, 3)]"]
+blow 1 (56): (0, 2, 2) 40->0, (0, 2, 3) 40->0, (0, 4, 2) 40->24, (0, 4, 3) 40->0, (0, 6, 2) 40->0, (0, 6, 3) 40->0 | dealt 216 | layer 4 left 184 | groups [33] | splits 0
+blow 2 (56): (0, 4, 1) 40->8, (0, 4, 2) 24->0 | dealt 56 | layer 4 left 128 | groups [32] | splits 0
+blow 3 (56): (0, 3, 1) 40->32, (0, 4, 1) 8->0, (0, 4, 4) 40->0 | dealt 56 | layer 4 left 80 | groups [30] | splits 0
+blow 4 (56): (0, 3, 1) 32->0, (0, 3, 4) 40->16 | dealt 56 | layer 4 left 80 | groups [29] | splits 0
+blow 5 (56): (0, 3, 4) 16->0, (0, 5, 1) 40->0 | dealt 56 | layer 4 left 80 | groups [27] | splits 0
+blow 6 (56): (0, 4, 0) 40->24, (0, 5, 4) 40->0 | dealt 56 | layer 4 left 64 | groups [26] | splits 0
+blow 7 (56): (0, 4, 0) 24->0, ... | layer 4 left 0 | groups [5] | splits 1
+```
+
+(Blow 1's braces, `(0, 2, 2..3)` and `(0, 6, 2..3)`, are the two pairs
+crumbling, D5, not damage dealt. Blow 7's other cells are the cubes that
+went to the part, read as 0 on the piece, and the crumbs.)
+
+The cause, two things together:
+
+- **The hole rule spends what is left on the nearest cubes, whatever their
+  layer.** From the entry at the middle of the face, layer 4's middle cubes
+  are 0.25 m away, its posts at z = 1 and 4 0.75 m, and the posts of layers
+  3 and 5 at z = 1 and 4, which `##..##` leaves beside the cut, at a
+  weighted distance of `sqrt(0.75² + 0.5²)` = 0.90 m: nearer than layer 4's
+  outer posts at z = 0 and 5, 1.25 m. So blows 3 to 6 spend 160 on those
+  four cubes of layers 3 and 5 before layer 4's outer posts take any.
+- **The ram's aim does not move.** `_cut_by_ram` hits the middle of the face
+  every blow; the guns' aim moves to the standing cube of the layer nearest
+  the middle once the middle is shot through (`_shot_target`). Every blow
+  enters at the hole and spreads outwards from it.
+
+The damage to the split adds up so: layer 4, 232 (40 on each of five
+cubes, and 32 of the 40 of the last, at z = 5, in the blow that split it);
+layers 3 and 5, 160; together 392, 7 blows of 56. The split comes once the post at z = 0 is cut at layer 4: with
+the braces gone and layer 4's middle cut, the leg is a ring joined only at
+layer 8, so cutting one post separates its lower post (5 cubes, which keeps
+the piece by D4) from the rest. D11's formula counts the layer's 240 (6 cubes
+of 40), 5 blows, and none of the 160 spent beside it. No value was changed;
+the owner judges the band at Task 7.
+
+### Every suite
+
+The plan's command plus `tests/check_physics_engine.gd`, one process per
+file, each log kept, on the code of `c0e09d9` before its commit: no FAIL
+line, `tests/test_stage6.gd` included, in 643 s. `check_physics_engine`
+printed `physics_engine setting: Jolt Physics`; no log has a `SCRIPT ERROR`
+or `Assertion failed` line (so T3a's and T3b's asserts hold on every
+suite's staging). The error and warning lines are the known ones:
+`ERROR: Unknown module type 'no_such_module'` (twice), the hangar's save
+that does not build (twice) and the Jolt pin joint bias warning (once).
+
+### Measurements
+
+M1, I1 and I2 change code the gate measures, so the rendered runs were made
+again on the fixed code. They were first blocked: from 20:30 to 23:02 on
+2026-12-29 a game (`DuneSandbox-Win64-Shipping`) held the GPU at 50 to 78 %.
+They ran on 2026-12-30 from 00:07 to 00:11, once the game was closed, one
+after another. Every run was waited on until no other Godot or Blender
+process ran, and the GPU's load was sampled beside each. None was re-rolled.
+
+**The machine.** No game was running. The heaviest processes by CPU time were
+GameManagerService3, Microsoft Defender, Git Bash (other sessions),
+Edge WebView, Discord and node. The NVIDIA overlay (five `NVIDIA` processes)
+was running. The GPU was at 2 to 13 % at the start of each run. None of the
+logs has an `ERROR`, `WARNING`, `SCRIPT ERROR`, Jolt limit or
+`Too many instances using shader instance variables` line.
+
+**M1, the crush hits batched.** Three `--bench-collapse --log-slow-frames` runs
+each, at 1600x900. *Before* is `63fa92f`'s code, in a separate checkout
+imported for the purpose and then removed. *After* is this head's code.
+
+| Run | Frames | Mean | p50 | p95 | Max | Frames over 25 ms |
+|---|---|---|---|---|---|---|
+| before 1 | 970 | 4.222 | 3.879 | 7.200 | 35.668 | 1: the break, 35.7 at 0.03 s |
+| before 2 | 749 | 5.474 | 4.283 | 10.094 | 123.105 | 7: 42.3 at 0.04 s, 40.6 at 0.08 s, 33.2 at 1.87 s, 62.7 at 2.22 s, 123.1 at 2.38 s, 120.7 at 2.52 s, 97.5 at 4.08 s |
+| before 3 | 863 | 4.743 | 4.342 | 7.858 | 29.780 | 1: the break, 29.8 at 0.03 s |
+| after 1 | 1096 | 3.736 | 3.349 | 7.481 | 30.780 | 1: the break, 30.8 at 0.03 s |
+| after 2 | 1805 | 2.271 | 2.014 | 4.502 | 23.805 | none |
+| after 3 | 1631 | 2.507 | 2.223 | 4.873 | 23.534 | none |
+
+- In every run the workshop settles 4.08 or 4.09 s after the break, with at
+  most 30 parts falling at once, the same as before the fix.
+- Before run 2's frames during the fall had physics steps 2 to 6 and render
+  times of 1.3 to 2.5 ms. There were no pipeline compilations after 0.08 s.
+  The counters therefore point at the physics frame, not at rendering. Those
+  frames are the "about 32 ms frames during the fall" carried from Task 1,
+  here larger.
+- None of the after runs has a frame over 25 ms after the break frame. The
+  after runs' p95 is lower in two of three runs.
+- Plainly: the crush batch is consistent with removing the slow frames
+  during the fall, but three runs a side do not separate it from run-to-run
+  noise. The before checkout was freshly imported, and its first run of the
+  three was not the slow one.
+
+**The gate on the fixed code.** Three rendered runs of
+`godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`:
+
+| Run | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 |
+|---|---|---|---|---|---|
+| 1 | 16.15 | 11.121 | 11.145 | 10.106 | 9.112 |
+| 2 | 14.85 | 9.561 | 8.620 | 8.535 | 7.016 |
+| 3 | 14.94 | 9.669 | 8.922 | 9.628 | 8.342 |
+
+- **The gate holds.** Every phase's p95 is under 16.7 ms; the highest is
+  11.145 ms, collapse, run 1. Every load is under 20 s; the longest is
+  16.15 s, run 1. No line reports an error.
+- **Against Task 6's gate runs before the fixes** (drive 9.472 to 9.850,
+  collapse 8.493 to 8.570, dig 7.768 to 12.165, burst 6.856 to 9.714, load
+  14.82 to 17.00 s):
+  - Runs 2 and 3 are within or near those ranges.
+  - Run 1, the first after the import, is higher in drive and collapse.
+  - With one run of each kind, this is not separated from noise.
+- **The cut** is 13.5 to 16.5 ms (240 cubes of 8 pieces, in one batch). The
+  collapse's slowest frame is frame 1 in every run: 37.8, 29.9 and 32.6 ms.
+  That is the cut's own frame, as in Task 6.
+- **The support pass** in dig has a mean of 147 to 172 µs and a maximum of
+  400 µs. In burst it has a mean of 189 to 244 µs and a maximum of 319 µs.
+  This is the same order as Task 6. The I2 wake walk shows no cost there.
+- **Other slowest frames per phase:**
+  - drive: 19.2, 25.8 and 18.3 ms, in frames 7, 2 and 15, at the start of
+    the drive;
+  - dig: 18.9, 13.2 and 13.6 ms;
+  - burst: 31.7 ms in run 1's frame 1099, and 17.2 and 22.5 ms in frame 1
+    of runs 2 and 3.
+  
+  These were not logged runs, so there are no counters for them.

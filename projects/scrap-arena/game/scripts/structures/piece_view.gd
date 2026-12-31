@@ -139,7 +139,9 @@ func health_share() -> float:
 ## The face-connected groups of the standing cubes, two cubes joined where
 ## they share a face (six neighbours; an edge or a corner does not join them):
 ## each group's cells in cube_cells order, and the groups in the order of
-## their first cells. Found again only once another cube has gone.
+## their first cells. Found again only once another cube has gone. The array
+## and its groups are the view's own, kept until then: read them, do not
+## modify them (copy first).
 func groups() -> Array[Array]:
 	if _grouped_hidden == _hidden.size():
 		return _groups
@@ -207,13 +209,17 @@ func split_off(cells: Array[Vector3i], parent: Node3D) -> PieceView:
 
 
 ## Stops drawing the cube at a cell, and counts it as gone (hide_cells).
+## For tests only, as hide_cells.
 func hide_cell(cell: Vector3i) -> void:
 	hide_cells([cell])
 
 
 ## Stops drawing the cubes at cells, with one redraw, and counts them as gone,
 ## with the health they had. The colliders stay as they are until
-## rebuild_colliders, so many cubes can go at once.
+## rebuild_colliders, so many cubes can go at once. Only tests call it: it
+## goes round the rules, so no cube flies off as a fragment, and the support
+## graph, the split and the support pass never hear of it. A cube is
+## destroyed in play through its piece (BuildingPiece.damage_cell, take_hit).
 func hide_cells(cells: Array[Vector3i]) -> void:
 	for cell in cells:
 		if is_standing(cell):

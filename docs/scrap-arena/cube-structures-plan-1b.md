@@ -1,6 +1,7 @@
 # Scrap Arena cube structures, plan 1b: damage per cube, parts that split, stand and fall
 
-> **Status: written, not started** (issue #17). It runs on
+> **Status: Tasks 1 to 6 done; Task 7, the owner's play test, not started**
+> (written in issue #17, carried out in issue #31). It runs on
 > `concept/scrap-arena` as plan 1a left it (PR #16, merged): every kit piece
 > is drawn and collided from its cubes, and the scale gate passed. The rules of
 > part 1 come in this plan. The chains plan (`docs/scrap-arena/chains-plan.md`)
@@ -1199,9 +1200,11 @@ is the gate of this plan.
       `Building.batch`, by `damage_cell(cell, INF)`. The middle layer is
       computed on each piece; a piece one layer high loses every cube. What
       stays above falls as parts with their `origin_id`, and the tower falls
-      into its lot. Step 1's test adds a check that after `collapse` no
-      ground-storey piece of the tower, standing or falling, has a cube
-      standing at its middle layer or below. The literal cut's runs stay in
+      into its lot. Step 1's test adds two checks after `collapse`: "no
+      cube at the middle layer or below" (no ground-storey piece of the
+      tower, standing or falling, has a cube standing at its middle layer or
+      below) and "no piece of the tower stands on the ground". The literal
+      cut's runs stay in
       the evidence as "settle", outside the gate;
   - `dig`: each piece cube is taken by `damage_cell(cell, INF)`, so splits and
     the support pass run;
@@ -1260,7 +1263,8 @@ is the gate of this plan.
   counters show. Result line;
   commit "Measure the Scrap Arena city with the cube rules running (cube structures 1b, task 6)".
 
-**Result:** The gate holds, on the cut of fix round 1's amendment (each
+**Result:** done on 2026-12-29 on branch `31-scale-gate`. The gate holds,
+on the cut of fix round 1's amendment (each
 ground-storey piece cut from its middle layer down). The first three rendered
 runs after it, at 1600x900: every phase's p95 under 16.7 ms, the highest
 12.165 ms (dig); loads 14.82 to 17.00 s; no error, Jolt limit or
@@ -1276,8 +1280,9 @@ The load is the thinnest margin: the build is about 13 to 14.5 s, about
 6.2 s of it the contacts read at build, and one round-0 logged run loaded in
 21.98 s. `--bench-collapse` (unchanged district): eight of nine runs, six
 in round 0 and three in fix round 1, had no frame over 25 ms (break 19.6 to
-24.2 ms); one run of fix round 1 ran slow throughout, with a 134 ms stall and frames of 25 to
-36 ms mid-fall, cause unknown. Fixed on the way: a piece added later in a
+24.2 ms); one run of fix round 1 had a heavy tail, cause unknown: its p50,
+2.087 ms, was within the other runs' 1.70 to 2.31 ms, but a 134 ms stall and
+frames of 25 to 36 ms mid-fall lifted its mean to 6.4 ms. Fixed on the way: a piece added later in a
 frame met earlier pieces at the origin in its ground query (the 1 km tower
 had no ground storey), and each cube's arrays are read from the GPU once
 (356 ms to 8 ms). Evidence: `cubes-stage-2.md`, "Scale bench on the rules"

@@ -64,6 +64,7 @@ func _run() -> void:
 	await _check_a_part_on_the_ground_stands()
 	await _check_pieces_placed_earlier_are_not_met_at_the_origin()
 	await _check_contacts_are_read_on_cubes()
+	await _check_a_pillar_dug_at_its_top_drops_what_it_held()
 	await _check_the_centre_of_mass_is_the_parts()
 	await _check_a_piece_turned_by_a_free_angle()
 	_check_faces_meet_far_from_the_origin_as_near_it()
@@ -170,6 +171,43 @@ func _check_contacts_are_read_on_cubes() -> void:
 	_destroy(slab, _cells_over(slab, corners["PillarPM"]))
 	_expect(splits.is_empty() and fell == ["Slab"] and building.find_piece("Slab") == null,
 		"with those over (+3, -3) destroyed too, it falls, left on one pillar (fell: %s)" % [fell])
+	world.free()
+	await _physics_frames(1)
+
+
+# The same slab on the same four pillars: destroy the top layer of cells of
+# the pillar at (+3, +3), the cubes the slab rests on. The pillar loses the
+# contacts of those cells from above (SupportGraph.drop_cells, the contacts
+# of what rests on the cells, not those of the cells resting on something):
+# the slab no longer rests on it (rests_on) and stands on the other three,
+# and the pillar, its lower cubes still on the ground, stands.
+func _check_a_pillar_dug_at_its_top_drops_what_it_held() -> void:
+	var world := _world()
+	var building := _building(world)
+	var slab_type := _hard(FLOOR_SLAB)
+	var top := CONCRETE_PILLAR.size.y
+	var corners := {"PillarPP": Vector2(3.0, 3.0), "PillarMM": Vector2(-3.0, -3.0), "PillarPM": Vector2(3.0, -3.0), "PillarMP": Vector2(-3.0, 3.0)}
+	for pillar_name: String in corners:
+		var at: Vector2 = corners[pillar_name]
+		building.add_piece(CONCRETE_PILLAR, pillar_name, Vector3(at.x, top / 2.0, at.y), CONCRETE_PILLAR.size)
+	var slab := building.add_piece(slab_type, "Slab", Vector3(0.0, top + slab_type.size.y / 2.0, 0.0), slab_type.size)
+	var pillar := building.find_piece("PillarPP")
+	var fell := _record_falls(building)
+	var all_four := building.rests_on(slab)
+	var highest := 0
+	for cell in CONCRETE_PILLAR.cube_cells():
+		highest = maxi(highest, cell.y)
+	var top_cells: Array[Vector3i] = []
+	for cell in CONCRETE_PILLAR.cube_cells():
+		if cell.y == highest:
+			top_cells.append(cell)
+	_destroy(pillar, top_cells)
+	var three := building.rests_on(slab)
+	_expect(all_four == ["PillarMM", "PillarMP", "PillarPM", "PillarPP"] and three == ["PillarMM", "PillarMP", "PillarPM"]
+		and building.get_pieces().has(slab) and building.get_pieces().has(pillar) and building.ground_pieces().has(pillar)
+		and fell.is_empty() and pillar.cubes.standing_count() == CONCRETE_PILLAR.cube_cells().size() - top_cells.size(),
+		"a floor slab on four pillars (%s), the %d cubes of the top layer of the one at (+3, +3) destroyed, no longer rests on it and stands on the other three (%s); the pillar, on the ground, stands (fell: %s)"
+			% [all_four, top_cells.size(), three, fell])
 	world.free()
 	await _physics_frames(1)
 
