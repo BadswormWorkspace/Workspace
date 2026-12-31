@@ -48,13 +48,13 @@ are means of 24 runs of each version. From `projects/scrap-arena/game`:
 godot --headless --fixed-fps 60 --path . -s res://tests/measure_collapse_damage.gd
 ```
 
-| What the robot loses | Before | Now | |
+| What the robot loses: mean (least to most) | Before | Now | |
 | --- | --- | --- | --- |
-| Tank at the edge, north | 203 | 201 | 99 % |
+| Tank at the edge, north | 203 (201 to 205) | 201 (201 to 202) | 99 % |
 | Either robot at the edge elsewhere, or 1.5 m off | 0 | 0 | |
-| Tank 3 m under the edge, the four sides summed | 730 | 628 | 86 % |
-| of which north | 306 | 201 | 66 % |
-| Vehicle 3 m under the edge, the four sides summed | 167 | 134 | 80 % |
+| Tank 3 m under the edge, the four sides summed | 730 (629 to 786) | 628 (621 to 637) | 86 % |
+| of which north | 306 (207 to 364) | 201 (199 to 207) | 66 % |
+| Vehicle 3 m under the edge, the four sides summed | 167 (18 to 330) | 134 (18 to 330) | 80 % |
 
 **A robot beside the workshop loses what it lost before.** Under the edge it
 loses less. The north side is where the tank often took a second blow from a
@@ -62,10 +62,12 @@ part that had bounced. The vehicle's blows there are of about 155, taken or
 not, so its 80 % is uncertain.
 
 All the parts' damage, to robots and to standing pieces, summed over the
-places, goes from 1383 to 1146 (83 %).
+places, goes from 1383 (1069 to 1603) to 1146 (982 to 1391), 83 %.
 
-The design asks to write to nora-game-designer under 80 %. The one place under
-it was written to them on 2026-12-31.
+The design asks to write to nora-game-designer under 80 %. They accepted the
+one place under it on 2026-12-31: the threshold is for a robot beside the
+workshop, and what goes there is the second blow, of the bounce. #163 measures
+this again in the same places, against the "before" of this table.
 
 ## Checks
 
