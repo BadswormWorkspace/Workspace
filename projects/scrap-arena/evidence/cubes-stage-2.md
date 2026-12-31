@@ -2126,13 +2126,75 @@ other Godot or Blender process every 3 s, and from the capture run on a
 second sampler read the CPU's load every 2 s. What each run shared the
 machine with is said beside it.
 
-A first attempt at the three runs was stopped after its first run: its
-burst made 9 bursts over 8.2 s, not 17, because few pieces within 40 m of
-the dig's crossing, where the burst then stood, still had more than 20
-cubes standing after the collapse and the dig (9 in a headless run of the
-same phases, none after the burst), and it ran out of them.
-The burst was moved to its own crossing (above) and the three runs were
-started again. That first run's other phases are not used.
+**A first attempt at the three runs was set aside, and it is reported in
+full here.** Its runs started at 19:22:46, 19:23:38 and 19:24:32. The first
+two ended with exit code 0; the third was stopped by hand at 19:25:16, after
+its collapse. (This section said before that the attempt was stopped after its
+first run. The second run had ended too, and nobody had read it.)
+
+It was set aside for a defect of the bench: the first run's burst made 9
+bursts over 8.2 s, not 17, because few pieces within 40 m of the dig's
+crossing, where the burst then stood, still had more than 20 cubes standing
+after the collapse and the dig (9 in a headless run of the same phases, none
+after the burst), and it ran out of them. The second run's burst made one. The
+burst was moved to its own crossing (above) and the three runs were started
+again, at 19:31:03. **No target was missed in what these runs measured:**
+
+| Run | Load (s) | Drive p95, max | Collapse p95, max | Dig p95, max | Burst p95, max | Bursts |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 15.81 | 9.599, 17.147 | 9.606, 34.753 | 10.064, 14.694 | 8.863, 20.685 | 9 |
+| 2 | 16.82 | 9.817, 79.308 | 9.986, 44.378 | 13.061, 24.502 | 9.138, 22.419 | 1 |
+| 3, stopped | 16.34 | 9.757, 100.535 | 10.066, 36.926 | not made | not made | none |
+
+Frame times in ms. The bursts of runs 1 and 2 are not the phase's work, so
+their p95 says little. What else ran beside these runs was not sampled. In
+full:
+
+Run 1:
+
+```text
+load: 15.81 s from start to the first frame drawn (before the build 1.61 s, build 13.79 s, first frame 0.41 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 7.513 | p50 7.369 | p95 9.599 | max 17.147 (frame 7) | draw calls p95 3849 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.668 | p50 7.340 | p95 9.606 | max 34.753 (frame 1) | draw calls p95 3124 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 18002 (48 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.3 MB, video 227.1 MB (textures 135.4 MB, buffers 76.7 MB)
+dig: frame ms (1200 frames) mean 7.277 | p50 6.871 | p95 10.064 | max 14.694 (frame 895) | draw calls p95 3487 | falling parts at most 21 | piece rebuild us mean 1456 | max 4754 (262) | chunk rebuild us mean 1354 | max 3361 (261) | dig expected 523.9 cubes (60 a second over 8.73 s), removed 262 cubes of pieces and 261 cells of the ground | support pass us mean 146 | max 299 (190)
+memory after the dig: static 540.3 MB, video 244.4 MB (textures 135.4 MB, buffers 93.9 MB)
+burst: frame ms (1200 frames) mean 6.845 | p50 6.507 | p95 8.863 | max 20.685 (frame 1) | draw calls p95 3836 | falling parts at most 9 | piece rebuild us none | chunk rebuild us none | bursts us mean 2474 | max 5184 (9) | support pass us mean 99 | max 277 (16)
+memory after the burst: static 539.2 MB, video 244.2 MB (textures 135.4 MB, buffers 93.7 MB)
+```
+
+Run 2:
+
+```text
+load: 16.82 s from start to the first frame drawn (before the build 1.88 s, build 14.50 s, first frame 0.44 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 7.636 | p50 7.457 | p95 9.817 | max 79.308 (frame 2) | draw calls p95 3844 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.741 | p50 7.318 | p95 9.986 | max 44.378 (frame 1) | draw calls p95 3124 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 22480 (48 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.3 MB, video 227.1 MB (textures 135.4 MB, buffers 76.7 MB)
+dig: frame ms (1200 frames) mean 8.546 | p50 7.946 | p95 13.061 | max 24.502 (frame 928) | draw calls p95 3487 | falling parts at most 21 | piece rebuild us mean 1505 | max 6181 (307) | chunk rebuild us mean 1500 | max 4564 (307) | dig expected 615.3 cubes (60 a second over 10.26 s), removed 307 cubes of pieces and 307 cells of the ground | support pass us mean 141 | max 424 (238)
+memory after the dig: static 540.8 MB, video 244.5 MB (textures 135.4 MB, buffers 94.1 MB)
+burst: frame ms (1200 frames) mean 6.709 | p50 6.302 | p95 9.138 | max 22.419 (frame 1) | draw calls p95 3264 | falling parts at most 3 | piece rebuild us none | chunk rebuild us none | bursts us mean 1931 | max 1931 (1) | support pass us mean 39 | max 39 (1)
+memory after the burst: static 539.2 MB, video 244.5 MB (textures 135.4 MB, buffers 94.0 MB)
+```
+
+Run 3, as far as it went:
+
+```text
+load: 16.34 s from start to the first frame drawn (before the build 1.73 s, build 14.14 s, first frame 0.47 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks
+drive: frame ms (1200 frames) mean 7.647 | p50 7.546 | p95 9.757 | max 100.535 (frame 2) | draw calls p95 3841 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none
+memory after the drive: static 531.7 MB, video 223.8 MB (textures 135.4 MB, buffers 73.3 MB)
+collapse: frame ms (1200 frames) mean 7.823 | p50 7.456 | p95 10.066 | max 36.926 (frame 1) | draw calls p95 3124 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 20328 (48 cubes of 8 pieces, in one batch)
+memory after the collapse: static 532.3 MB, video 227.1 MB (textures 135.4 MB, buffers 76.7 MB)
+```
+
+**Which runs count for the gate.** Only the three under "Fix round 1: the tower
+cut to the ground", "The three runs (the gate)". The three just below were made
+as the gate and became the "settle" when that round changed the cut (see "The
+gate"). The logged runs under each "Slow frames" are diagnostics.
 
 ### The three runs (the gate)
 
@@ -3138,6 +3200,12 @@ run 1), 4.535 ms inside; every load under 20 s, the longest 17.00 s (run 2),
 3.00 s inside; no error, Jolt limit or `Too many instances using shader
 instance variables` line. No Jolt limit raised; `project.godot` unchanged.
 The round-0 gate above stands as the settle's record, outside the gate.
+
+**It did not hold in QA's runs.** quinn-qa's three runs at `7fad0e0`, the later
+fixes of pull request #63, loaded in 22.11, 15.03 and 15.10 s: the first is over
+the 20 s limit, so by the rule agreed the gate failed (comment of 2026-12-29 on
+pull request #61). Issue #65 and plan 1c replace this gate, with stand-ins for
+the distant buildings.
 
 #### Captures
 
