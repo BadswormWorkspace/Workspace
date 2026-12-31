@@ -5,7 +5,8 @@ extends RefCounted
 ## from. It spreads out from the enemy over a square grid, cell by cell where
 ## the hull has room, and ends at the first cell in range with a clear line.
 ## With no such cell it ends at the reached cell nearest to the target, so the
-## enemy at least closes in. The world changes as it is shot, so nothing is kept
+## enemy at least closes in. For an enemy with no weapon left, a place to fire
+## from is one to charge from (EnemyRobot.can_fire_from). The world changes as it is shot, so nothing is kept
 ## between searches; advance() does a few cells a step, to spread the cost.
 
 ## Side of a cell, in metres.

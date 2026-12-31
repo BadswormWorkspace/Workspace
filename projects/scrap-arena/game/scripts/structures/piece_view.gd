@@ -145,7 +145,9 @@ func health_share() -> float:
 ## The face-connected groups of the standing cubes, two cubes joined where
 ## they share a face (six neighbours; an edge or a corner does not join them):
 ## each group's cells in cube_cells order, and the groups in the order of
-## their first cells. Found again only once another cube has gone.
+## their first cells. Found again only once another cube has gone. The array
+## and its groups are the view's own, kept until then: read them, do not
+## modify them (copy first).
 func groups() -> Array[Array]:
 	if _grouped_hidden == _hidden.size():
 		return _groups
@@ -299,13 +301,17 @@ func split_off(cells: Array[Vector3i], parent: Node3D) -> PieceView:
 
 
 ## Stops drawing the cube at a cell, and counts it as gone (hide_cells).
+## For tests only, as hide_cells.
 func hide_cell(cell: Vector3i) -> void:
 	hide_cells([cell])
 
 
 ## Stops drawing the cubes at cells, with one redraw, and counts them as gone,
 ## with the health they had. The colliders stay as they are until
-## rebuild_colliders, so many cubes can go at once.
+## rebuild_colliders, so many cubes can go at once. Only tests call it: it
+## goes round the rules, so no cube flies off as a fragment, and the support
+## graph, the split and the support pass never hear of it. A cube is
+## destroyed in play through its piece (BuildingPiece.damage_cell, take_hit).
 func hide_cells(cells: Array[Vector3i]) -> void:
 	for cell in cells:
 		if is_standing(cell):
@@ -432,6 +438,19 @@ static func _collider_boxes(cells: Array[Vector3i], piece_size: Vector3) -> Arra
 	return boxes
 
 
+## The mesh with every cube that every undamaged piece of a type draws, the
+## same one its pieces' views draw until they hide a cube; made once, as for
+## the type's first piece. A stand-in draws a piece with it (StandIn).
+static func shared_mesh(type: PieceType) -> ArrayMesh:
+	return _shared_of(type).mesh
+
+
+## The box round every cube's cell of a type, in a piece's model space: what
+## cell_bounds gives for an undamaged piece of it.
+static func shared_cell_box(type: PieceType) -> AABB:
+	return _shared_of(type).cell_box
+
+
 static func _shared_of(type: PieceType) -> Shared:
 	if not _shared_by_type.has(type):
 		_shared_by_type[type] = Shared.new(type)
@@ -469,12 +488,14 @@ class Shared:
 			var centre := PieceType.cell_center(cell, type.size)
 			var box := piece.get_aabb()
 			cube_boxes[cell] = AABB(box.position + centre, box.size)
+			# Read once, and the type measures the cube's material from them.
+			var arrays := type.cube_arrays(cell)
 			for i in piece.get_surface_count():
 				var material := piece.surface_get_material(i)
 				if not by_material.has(material):
 					by_material[material] = Surface.new(material)
 					surfaces.append(by_material[material])
-				(by_material[material] as Surface).add_cube(cell, centre, piece.surface_get_arrays(i))
+				(by_material[material] as Surface).add_cube(cell, centre, arrays[i])
 		for surface in surfaces:
 			assert(surface.length_problem() == "", "%s: %s" % [type.id, surface.length_problem()])
 		draw_into(mesh, {})

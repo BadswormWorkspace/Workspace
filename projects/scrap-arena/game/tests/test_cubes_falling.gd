@@ -54,10 +54,18 @@ const RAM_SPEED := 12.0
 const RAM_GAP := 0.05
 const RAM_Z := -10.0
 const RAM_SECONDS := 2.0
+## The settled-on-settled check: how many of the lower slab's columns of
+## cells, from x = 0, its dig destroys, which leaves its cubes under x > 1 m,
+## right of the upper slab's centre; and how near the floor, in metres, the
+## upper slab's lowest point must come once it has fallen off.
+const DUG_COLUMNS := 12
+const ON_FLOOR := 0.05
 ## How many check lines the file prints when every check runs to its end:
 ## one for each check, but the ram's three (a wall, a light pole and a
-## settled part).
-const EXPECTED_CHECKS := 9
+## settled part), the split part's two (its look and the kept body's
+## velocity) and the settled-on-settled check's two (the lower slab freed
+## and the lower slab dug).
+const EXPECTED_CHECKS := 12
 const TOLERANCE := 1e-4
 
 var _failures := 0
@@ -76,6 +84,7 @@ func _run() -> void:
 	await _check_a_ram_digs_at_the_contact()
 	await _check_the_last_cube_of_a_falling_part()
 	await _check_a_falling_part_carries_its_look()
+	await _check_a_part_settled_on_a_dug_part()
 
 	if _checks_run != EXPECTED_CHECKS:
 		print("FAIL  %d check lines ran of %d: a check stopped before its line, as on a script error" % [_checks_run, EXPECTED_CHECKS])
@@ -398,6 +407,7 @@ func _check_a_falling_part_carries_its_look() -> void:
 	var spin := Vector3(0.0, 0.0, 2.0)
 	var move := Vector3(1.0, -2.0, 0.5)
 	var expected := Vector3.ZERO
+	var kept := Vector3.ZERO
 	var middle := Vector3.ZERO
 	var place := Transform3D()
 	if body:
@@ -410,6 +420,9 @@ func _check_a_falling_part_carries_its_look() -> void:
 		upper.assign((part["cells"] as Array).filter(func(cell: Vector3i) -> bool: return cell.y > 6))
 		middle = body.global_transform * _centre_of(body.cubes, upper)
 		expected = move + spin.cross(middle - com)
+		var below: Array[Vector3i] = []
+		below.assign((part["cells"] as Array).filter(func(cell: Vector3i) -> bool: return cell.y < 6))
+		kept = move + spin.cross(body.global_transform * _centre_of(body.cubes, below) - com)
 		Building.batch(func() -> void:
 			for cell: Vector3i in part["cells"]:
 				if cell.y == 6:
@@ -427,13 +440,76 @@ func _check_a_falling_part_carries_its_look() -> void:
 	var shares := other != null and is_equal_approx(other.mass, built * upper_cells.size() / count) \
 		and is_equal_approx(body.mass, built * lower.size() / count)
 	var moving := other != null and other.linear_velocity.is_equal_approx(expected) and other.angular_velocity.is_equal_approx(spin)
+	var kept_moving := other != null and body.linear_velocity.is_equal_approx(kept) and body.angular_velocity.is_equal_approx(spin)
 	_expect(looks and split_look and own and shares and moving and other.name == "PillarPart2" and other.origin_id == pillar.piece_id,
 		"a falling part keeps its wear pinned where its pillar stood and its colliders on its body (%s); split mid-air, it keeps its lower %d cubes and a new part %s holds the upper %d, at its transform (%s), each with its wear pinned there, its colliders on its own body, only its own cubes drawn and its mesh box theirs (%s), its share of mass (%.2f and %.2f, %s), the new one moving as its cubes' centre did (%s, %s expected) with the same spin"
 			% ["yes" if looks else "no", lower.size(), other.name if other else "none", upper_cells.size(),
 				"yes" if other and other.global_transform.is_equal_approx(place) else "no", "yes" if split_look and own else "no",
 				body.mass if body else 0.0, other.mass if other else 0.0, "yes" if shares else "no",
 				other.linear_velocity if other else Vector3.ZERO, expected])
+	_expect(kept_moving,
+		"split mid-air, the body that keeps the lower cubes moves on as their centre did: its velocity %s (%s expected, its spin times the offset of those cubes' centre from the centre of mass, plus its velocity), with the same spin (%s)"
+			% [body.linear_velocity if body else Vector3.ZERO, kept, body.angular_velocity if body else Vector3.ZERO])
 	world.free()
+
+
+# Two floor_slab copies of HARD cube health, one on the other on the floor,
+# built once the floor is in place, knocked over together: both settle, the upper one on the lower one. Then,
+# in one batch, every cube of the lower one is destroyed: it is freed, and
+# the upper one wakes at once and falls to the floor, where it settles again.
+# Staged anew, the lower one's DUG_COLUMNS columns of cells from x = 0 are
+# destroyed instead: it stays, still one group and settled, and the upper
+# one, its centre now over nothing, wakes, tips off it to the floor and
+# settles again.
+func _check_a_part_settled_on_a_dug_part() -> void:
+	for freed: bool in [true, false]:
+		await _physics_frames(1)
+		var slab_type: PieceType = FLOOR_SLAB.duplicate()
+		slab_type.cube_health = HARD
+		var world := _world()
+		# The floor, moved into place in the tree, is there for the ground
+		# query from the next physics frame (see Building.add_piece): built
+		# before then, the upper slab, whose bottom lies where the unmoved
+		# floor's top is, would stand on the ground.
+		await _physics_frames(1)
+		var building := _building(world)
+		var half := slab_type.size.y / 2.0
+		var low_piece := building.add_piece(slab_type, "Low", Vector3(0.0, half, 0.0), slab_type.size)
+		building.add_piece(slab_type, "High", Vector3(0.0, slab_type.size.y + half, 0.0), slab_type.size)
+		var fell := _record_falls(building)
+		building.knock_over(low_piece, Vector3.ZERO)
+		var low := _body_named(fell, "Low")
+		var high := _body_named(fell, "High")
+		var settled := await _wait_settled([low, high])
+		var lying_y := high.global_position.y if high else 0.0
+		var lying := settled and absf(lying_y - (slab_type.size.y + half)) < ON_FLOOR
+		var dug := slab_type.cube_cells().filter(func(cell: Vector3i) -> bool: return freed or cell.x < DUG_COLUMNS)
+		var broken: Array[FallingPiece] = []
+		building.part_broken.connect(func(body: FallingPiece) -> void: broken.append(body))
+		if low:
+			Building.batch(func() -> void:
+				for cell: Vector3i in dug:
+					low.damage_cell(cell, INF))
+		var woke := high != null and not high.is_settled
+		var went := low != null and broken.size() == 1 and broken[0] == low
+		var low_kept := not freed and broken.is_empty() and low.is_settled and low.cubes.groups().size() == 1
+		var again := await _wait_settled([high])
+		var bottom := INF
+		if high and high.cubes:
+			for cell in high.cubes.standing_cells():
+				bottom = minf(bottom, (high.global_transform * PieceType.cell_center(cell, slab_type.size)).y - PieceType.CELL / 2.0)
+		var down := again and bottom < ON_FLOOR
+		if freed:
+			_expect(lying and went and woke and down,
+				"a floor slab settled on another (%s, at y %.2f), whose lower slab is destroyed whole in one batch and freed (%s), wakes at once (%s) and falls to the floor, where it settles again (%s, its lowest cube's bottom at %.3f m)"
+					% ["yes" if lying else "no", lying_y, "yes" if went else "no",
+						"yes" if woke else "no", "yes" if again else "no", bottom])
+		else:
+			_expect(lying and low_kept and woke and down,
+				"a floor slab settled on another (%s), whose lower slab loses its %d columns of cells from x = 0 in one batch and stays settled, one group (%s), wakes at once (%s) and tips off it to the floor, where it settles again (%s, its lowest cube's bottom at %.3f m)"
+					% ["yes" if lying else "no", DUG_COLUMNS, "yes" if low_kept else "no", "yes" if woke else "no",
+						"yes" if again else "no", bottom])
+		world.free()
 
 
 ## A concrete_pillar copy of a cube health on the floor, a floor_slab copy of

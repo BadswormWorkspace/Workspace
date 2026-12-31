@@ -61,8 +61,9 @@ var _model_mesh: Mesh
 var _cube_pieces := {}
 var _cube_cells: Array[Vector3i] = []
 ## The surface each cube mesh's surfaces were named after, by cell; the
-## material of each cube, by cell, measured once (cube_material); and the sum
-## of the cubes' health for the cube_health it was summed with.
+## material of each cube, by cell, measured once, when its arrays are first
+## read (cube_material, cube_arrays); and the sum of the cubes' health for the
+## cube_health it was summed with.
 var _cube_surfaces := {}
 var _cube_materials := {}
 var _built_health := -1.0
@@ -116,9 +117,23 @@ func cube_pieces() -> Dictionary:
 ## cube inside a solid part. Measured once for every cube of the type, from
 ## the cube meshes' surface areas; empty where the type has no cube there.
 func cube_material(cell: Vector3i) -> StringName:
-	if _cube_materials.is_empty():
+	if _cube_materials.size() < cube_pieces().size():
 		_measure_cubes()
 	return _cube_materials.get(cell, &"")
+
+
+## The arrays of each surface of a cube's mesh, in order, as
+## Mesh.surface_get_arrays gives them: read back from the GPU at each call,
+## so read once per cube where possible. The first read of a cube measures
+## its material (cube_material) from them, so it is never read again for it.
+func cube_arrays(cell: Vector3i) -> Array:
+	var mesh: Mesh = cube_pieces()[cell]
+	var arrays := []
+	for i in mesh.get_surface_count():
+		arrays.append(mesh.surface_get_arrays(i))
+	if not _cube_materials.has(cell):
+		_cube_materials[cell] = _material_of(cell, arrays)
+	return arrays
 
 
 ## A cube's health as built: cube_health when it is set, else its
@@ -182,24 +197,30 @@ static func cell_center(cell: Vector3i, piece_size: Vector3) -> Vector3:
 	return -piece_size / 2.0 + (Vector3(cell) + Vector3.ONE * 0.5) * CELL
 
 
-## Finds each cube's material (cube_material): the surface whose triangles
-## cover the most of the cube, cut faces left out.
+## Finds the material (cube_material) of each cube not measured yet, reading
+## its arrays (cube_arrays).
 func _measure_cubes() -> void:
 	for cell: Vector3i in cube_pieces():
-		var mesh: Mesh = _cube_pieces[cell]
-		var names: Array = _cube_surfaces[cell]
-		var areas := {}
-		for i in mesh.get_surface_count():
-			if names[i] == &"cut":
-				continue
-			areas[names[i]] = areas.get(names[i], 0.0) + _area_of(mesh.surface_get_arrays(i))
-		var largest := surface
-		var most := 0.0
-		for name: StringName in areas:
-			if areas[name] > most:
-				most = areas[name]
-				largest = name
-		_cube_materials[cell] = largest
+		if not _cube_materials.has(cell):
+			cube_arrays(cell)
+
+
+## A cube's material from the arrays of its mesh's surfaces: the surface whose
+## triangles cover the most of the cube, cut faces left out.
+func _material_of(cell: Vector3i, arrays: Array) -> StringName:
+	var names: Array = _cube_surfaces[cell]
+	var areas := {}
+	for i in arrays.size():
+		if names[i] == &"cut":
+			continue
+		areas[names[i]] = areas.get(names[i], 0.0) + _area_of(arrays[i])
+	var largest := surface
+	var most := 0.0
+	for name: StringName in areas:
+		if areas[name] > most:
+			most = areas[name]
+			largest = name
+	return largest
 
 
 ## The area of a surface's triangles, from its arrays.

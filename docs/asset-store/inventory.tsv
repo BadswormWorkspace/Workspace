@@ -1,0 +1,1314 @@
+class	reason	versions	on	path
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/logo.svg
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/sponsors/atlas-cloud-logomark-black.svg
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/sponsors/atlas-cloud-logomark-white.svg
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/sponsors/hyper3d-logomark-black.png
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/sponsors/hyper3d-logomark-white.png
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/sponsors/tripo-logomark-black.svg
+unclear	image shipped with a third-party skill	1	concept,main	.agents/skills/img2threejs/assets/sponsors/tripo-logomark-white.svg
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/logo.svg
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/sponsors/atlas-cloud-logomark-black.svg
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/sponsors/atlas-cloud-logomark-white.svg
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/sponsors/hyper3d-logomark-black.png
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/sponsors/hyper3d-logomark-white.png
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/sponsors/tripo-logomark-black.svg
+unclear	image shipped with a third-party skill	1	concept,main	.claude/skills/img2threejs/assets/sponsors/tripo-logomark-white.svg
+keep	Workspace program image or font	1	concept,main	desktop/icon.svg
+unclear	art used by a program test	1	concept	desktop/service/test/fixtures/cards/c1_gentleman_gpt.webp
+unclear	art used by a program test	1	concept	desktop/service/test/fixtures/cards/s5_sky_islands_gpt.webp
+keep	Workspace program image or font	1	concept,main	docs/assets/conversation-permission.png
+keep	Workspace program image or font	1	concept,main	docs/assets/conversation-view.png
+keep	Workspace program image or font	1	concept,main	docs/assets/desktop-chats-workspace.png
+keep	Workspace program image or font	1	concept,main	docs/assets/editable-cards-editor.png
+keep	Workspace program image or font	1	concept,main	docs/assets/editable-cards-gallery.png
+keep	Workspace program image or font	1	concept,main	docs/assets/editable-cards-research.png
+keep	Workspace program image or font	1	concept,main	docs/assets/handoff-offer.png
+keep	Workspace program image or font	1	concept,main	docs/assets/mobile-chats.png
+keep	Workspace program image or font	1	concept,main	docs/assets/mobile-conversation.png
+keep	Workspace program image or font	1	concept,main	docs/assets/mobile-overview.png
+keep	Workspace program image or font	1	concept,main	docs/assets/mobile-terminal-wrap.png
+keep	Workspace program image or font	1	concept,main	docs/assets/mobile-voice-input.png
+keep	Workspace program image or font	1	concept,main	docs/assets/mr-mak.png
+keep	Workspace program image or font	1	concept,main	docs/assets/new-chat-projects.png
+keep	Workspace program image or font	1	concept,main	docs/assets/tabs-by-project.png
+keep	Workspace program image or font	1	concept,main	docs/assets/workspace-files.png
+keep	Workspace program image or font	1	concept,main	docs/assets/workspace-overview.png
+keep	Workspace program image or font	1	concept,main	docs/assets/workspace.png
+keep	Workspace program image or font	1	concept,main	docs/images/mobile-navigation/android-phone.jpg
+remove	model	1	202-fang-truck	projects/scrap-arena/art/fang_truck/fang_truck.blend
+remove	model	1	concept	projects/scrap-arena/art/kit/kit.blend
+remove	model	3	concept	projects/scrap-arena/art/m04/m04.blend
+remove	model	1	concept	projects/scrap-arena/art/m31/m31.blend
+remove	model	2	concept	projects/scrap-arena/art/r03/r03.blend
+remove	model	2	concept	projects/scrap-arena/art/r07/r07.blend
+remove	model	1	concept	projects/scrap-arena/art/roller_tank/roller_tank.blend
+remove	model	1	concept	projects/scrap-arena/art/siege_artillery/siege_artillery.blend
+remove	model	1	76-skull-buggy	projects/scrap-arena/art/skull_buggy/skull_buggy.blend
+remove	model	1	concept	projects/scrap-arena/art/spider_walker/spider_walker.blend
+remove	model	1	concept	projects/scrap-arena/art/spiked_coupe/spiked_coupe.blend
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/chassis-candidates/mechs-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/chassis-candidates/mechs-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/chassis-candidates/tracks-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/chassis-candidates/tracks-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/chassis-candidates/wheels-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/chassis-candidates/wheels-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/iena-module-variants-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/iena-module-variants.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/mechs-chassis-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C04-front.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C04-perspective.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C04-rear.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C04-side.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C04-top.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C09-front.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C09-perspective.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C09-rear.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C09-side.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/evidence/C09-top.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/models/C04.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/models/C04.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/models/C09.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/carriage-blockouts/models/C09.glb
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/gimbal-blockout/evidence/C50-assembly.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/gimbal-blockout/evidence/C50-optical-obstruction.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/gimbal-blockout/models/C50.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/gimbal-blockout/models/C50.glb
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/joints-01-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/joints-01-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/joints-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/joints-02-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/joints-02-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/joints-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/evidence/C01-U27-test.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/evidence/C01-U29-test.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/evidence/C49-carry-test.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/evidence/C49-release-test.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/evidence/utility-kit.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/C01-U27-test.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/C01-U29-test.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/C49-pick-and-place.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/U18.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/U20.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/U27.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/U29.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/Utility_Test_Kit.blend
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-01-superseded.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-03.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-04.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-05-superseded.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/combinations-05.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/corrections-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/corrections-normal.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/review/corrections-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/suspension-blockout/evidence/C46-front.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/suspension-blockout/evidence/C46-rear.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/suspension-blockout/models/C46.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/suspension-blockout/models/C46.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/suspension-blockout/models/r2/C46.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/suspension-blockout/models/r2/C46.glb
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/utility-01-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/utility-01-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/utility-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/utility-02-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/utility-02-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/utility-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/evidence/C01-neutral.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/evidence/C01-raised.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/evidence/C49-extended.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/evidence/C49-retracted.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/models/C01.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/models/C01.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/models/C49.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/models/C49.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W06.glb
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W06.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W08.glb
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W08.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W37.glb
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/W37.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/C01-W01-test.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/C04-W04-test.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V01-W01-mount.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V01-W01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V01-W25-mount.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V01-W25.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V03-W04-offset.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V03-W04.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V04-W05-cells.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V04-W05.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V05-W32-low.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V05-W32.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V06-W17-face.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/V06-W17.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/W01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/W04.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/W05.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/W17.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/W25.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/W32.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/evidence/weapon-kit.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/C01-W01-test.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/C04-W04-test.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/Vehicle_Weapon_Trials.blend
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/W01.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/W04.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/W05.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/W17.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/W25.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/W32.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/models/Weapon_Test_Kit.blend
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V04-W09-limit.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V04-W09-neutral.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V05-W37-hinge.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V05-W37-limit.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V05-W37-neutral.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V06-W17-face.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V06-W17-limit.png
+remove	art source or reference	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/V06-W17-neutral.png
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/W09.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/W17.glb
+remove	model	1	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/W37.glb
+remove	model	2	concept	projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/review-pass/Weapon_Model_Review.blend
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-01-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-01-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-01.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-02-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-02-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-02.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-03-industrial.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-03-scrap.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/module-catalog/weapons-03.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/portaferro-module-variants-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/portaferro-module-variants.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/telaio-nove-module-variants-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/telaio-nove-module-variants.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/tracked-chassis-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-lineup-v1-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-lineup-v1.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/evidence/preview-390-dark.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/evidence/review-1440-dark.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/evidence/review-390-dark.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/evidence/review-768-dark.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/v01-v06-normal-r2.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/v01-v06-normal-r3.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-loadouts/v01-v06-normal.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-module-variants-v1-realistic.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/vehicle-module-variants-v1.png
+remove	art source or reference	1	concept	projects/scrap-arena/art/studies/wheeled-chassis-realistic.png
+remove	model	1	concept	projects/scrap-arena/art/t05/t05.blend
+remove	model	1	concept	projects/scrap-arena/art/tank/tank.blend
+remove	model	1	concept	projects/scrap-arena/art/turbine_truck/turbine_truck.blend
+remove	model	1	concept	projects/scrap-arena/art/twin_track/twin_track.blend
+remove	model	1	concept	projects/scrap-arena/art/vehicle/vehicle.blend
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/camera-in-vehicle.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/defeat-standing-still.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/end-screen-keys.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/only-leader-core-shown.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/own-scrap-collected.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/stalemate-1.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/stalemate-2.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/workshop-no-wheels.jpg
+keep	game capture	1	concept	projects/scrap-arena/evidence/playtest-142/wrecks-look-alive.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/rubble/rubble-sheet.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a-larger/lineup-M04-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a-larger/lineup-M04.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a-larger/lineup-R03-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a-larger/lineup-R03.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a-larger/lineup-T05-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a-larger/lineup-T05.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A1-l1-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A1-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A1-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A1-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A1-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A1-l3-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A2-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A2-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A2-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A2-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A3-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A3-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A3-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A3-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A4-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A4-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A4-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A4-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A5-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A5-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A5-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A5-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A6-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A6-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A6-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/M04-A6-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A1-l1-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A1-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A1-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A1-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A1-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A1-l3-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A2-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A2-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A2-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A2-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A3-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A3-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A3-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A3-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A4-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A4-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A4-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A4-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A5-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A5-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A5-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/R03-A5-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A1-l1-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A1-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A1-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A1-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A1-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A1-l3-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A2-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A2-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A2-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A2-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A3-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A3-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A3-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A3-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A4-l2-front.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A4-l2-limit-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A4-l2-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/T05-A4-l2-three_quarter.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/lineup-M04-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/lineup-M04.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/lineup-R03-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/lineup-R03.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/lineup-T05-side.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-a/lineup-T05.jpg
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-readability/silhouettes-front-10m.png
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-readability/silhouettes-front-25m.png
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-readability/silhouettes-front-54m.png
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-readability/silhouettes-side-10m.png
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-readability/silhouettes-side-25m.png
+remove	rendered art sheet	1	concept	projects/scrap-arena/evidence/variants-readability/silhouettes-side-54m.png
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/cannon/cannon_1.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/cannon/cannon_2.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/cannon/cannon_3.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/cannon/cannon_4.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/cannon/cannon_5.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_concrete_1.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_concrete_2.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_concrete_3.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_concrete_4.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_steel_1.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_steel_2.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_steel_3.wav
+remove	sound	1	concept	projects/scrap-arena/game/data/audio/impact/impact_steel_4.wav
+remove	model	1	202-fang-truck	projects/scrap-arena/game/data/models/fang_truck/fang_cab.glb
+remove	model	1	202-fang-truck	projects/scrap-arena/game/data/models/fang_truck/fang_gun.glb
+remove	model	1	202-fang-truck	projects/scrap-arena/game/data/models/fang_truck/fang_hull.glb
+remove	model	1	202-fang-truck	projects/scrap-arena/game/data/models/fang_truck/fang_turret.glb
+remove	model	1	202-fang-truck	projects/scrap-arena/game/data/models/fang_truck/fang_wheel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/barrier.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/barrier_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/barrier_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/brick_wall.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/brick_wall_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/brick_wall_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/catwalk_deck.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/catwalk_deck_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/catwalk_deck_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/catwalk_leg.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/catwalk_leg_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/catwalk_leg_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/concrete_pillar.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/concrete_pillar_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/concrete_pillar_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/concrete_wall.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/concrete_wall_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/concrete_wall_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/container.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/container_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/container_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/corrugated_roof.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/corrugated_roof_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/corrugated_roof_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/fence_panel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/fence_panel_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/fence_panel_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/floor_slab.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/floor_slab_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/floor_slab_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/light_pole.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/light_pole_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/light_pole_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/railing.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/railing_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/railing_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/stairs.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/stairs_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/stairs_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/steel_beam.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/steel_beam_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/steel_beam_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/steel_column.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/steel_column_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/steel_column_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/storage_tank.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/kit/storage_tank_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/storage_tank_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/water_tower_leg.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/water_tower_leg_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/water_tower_leg_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/water_tower_roof.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/water_tower_roof_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/water_tower_roof_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/water_tower_tank.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/water_tower_tank_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/water_tower_tank_fragments.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/window_wall.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/kit/window_wall_cubes.glb
+remove	model	1	10-structural-revision	projects/scrap-arena/game/data/models/kit/window_wall_fragments.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_foot_l.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_foot_r.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_shin_l.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_shin_r.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_thigh_l.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_thigh_r.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/m04/m04_torso.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_cannon.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_carriage.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_foot_l.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_foot_r.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_forearm_l.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_forearm_r.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_hips.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_shin_l.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_shin_r.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_thigh_l.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_thigh_r.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_torso.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_upperarm_l.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_upperarm_r.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/m31/m31_waist.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/r03/r03_chassis.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/r03/r03_engine.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/r03/r03_helm.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/r03/r03_wheel_front.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/r03/r03_wheel_rear.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/r07/r07_bed.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/r07/r07_cab.glb
+remove	model	2	concept	projects/scrap-arena/game/data/models/r07/r07_chassis.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/r07/r07_wheel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/roller_tank/roller_citadel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/roller_tank/roller_drum.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/roller_tank/roller_hull.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/roller_tank/roller_track.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/roller_tank/roller_turret.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/siege_artillery/siege_cannon.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/siege_artillery/siege_hull.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/siege_artillery/siege_mount.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/siege_artillery/siege_track.glb
+remove	model	1	76-skull-buggy	projects/scrap-arena/game/data/models/skull_buggy/buggy_cage.glb
+remove	model	1	76-skull-buggy	projects/scrap-arena/game/data/models/skull_buggy/buggy_hull.glb
+remove	model	1	76-skull-buggy	projects/scrap-arena/game/data/models/skull_buggy/buggy_saw_boom.glb
+remove	model	1	76-skull-buggy	projects/scrap-arena/game/data/models/skull_buggy/buggy_saw_disc.glb
+remove	model	1	76-skull-buggy	projects/scrap-arena/game/data/models/skull_buggy/buggy_saw_fore.glb
+remove	model	1	76-skull-buggy	projects/scrap-arena/game/data/models/skull_buggy/buggy_wheel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spider_walker/spider_abdomen.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spider_walker/spider_hull.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spider_walker/spider_leg_front.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spider_walker/spider_leg_mid.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spider_walker/spider_leg_rear.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spider_walker/spider_turret.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spiked_coupe/coupe_cabin.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spiked_coupe/coupe_hull.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/spiked_coupe/coupe_wheel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/t05/t05_hull.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/t05/t05_track_left.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/t05/t05_track_right.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/engine_deck.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/glacis.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/heavy_cannon.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/hull.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/track.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/turret.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/tank/turret_ring.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/turbine_truck/turbine_battery.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/turbine_truck/turbine_cab.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/turbine_truck/turbine_chassis.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/turbine_truck/turbine_hold.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/turbine_truck/turbine_wheel.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/twin_track/twin_arm_claw.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/twin_track/twin_arm_drill.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/twin_track/twin_pelvis.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/twin_track/twin_torso.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/twin_track/twin_track.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/vehicle/vehicle_cabin.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/vehicle/vehicle_chassis.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/vehicle/vehicle_gun.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/vehicle/vehicle_ram.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/vehicle/vehicle_turret.glb
+remove	model	1	concept	projects/scrap-arena/game/data/models/vehicle/wheel.glb
+unclear	research picture, not a capture of this game	1	213-research-benchmark	projects/scrap-arena/research/213-benchmark/build-run.jpg
+keep	Workspace program image or font	1	concept,main	public/assets/mak-mobile-192.png
+keep	Workspace program image or font	1	concept,main	public/assets/mak-mobile-512.png
+keep	Workspace program image or font	1	concept,main	public/assets/mak-nose-chats.svg
+keep	Workspace program image or font	1	concept,main	public/assets/mak-nose.svg
+keep	Workspace program image or font	1	concept,main	public/fonts/font-066710ce7ed235a3.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-1be3448e292fbf05.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-23af38108404d4b0.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-3100e775e8616cd2.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-34b9c504cab7a73e.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-4983926d3a16544e.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-5c66f9e07e90c6d4.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-6e9e020a25f9b56d.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-71d5ee93cc1e9f1d.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-7234ed860a9cc830.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-a2930b27d13a228b.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-ca157063339ac4ad.woff2
+keep	Workspace program image or font	1	concept,main	public/fonts/font-f18853f63a870ebe.woff2
+keep	Workspace program image or font	1	concept,main	src-tauri/icons/128x128.png
+keep	Workspace program image or font	1	concept,main	src-tauri/icons/32x32.png
+keep	Workspace program image or font	1	concept,main	src-tauri/icons/chats-128x128.png
+keep	Workspace program image or font	1	concept,main	src-tauri/icons/chats.ico
+keep	Workspace program image or font	1	concept,main	src-tauri/icons/icon.icns
+keep	Workspace program image or font	1	concept,main	src-tauri/icons/icon.ico
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/01_arachne_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/02_sleipnir_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/03_girtablilu_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/04_basilisk_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/05_centaur_lancer_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/06_shadow_panther_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/07_hermit_tower_crab_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/08_stag_beetle_guardian_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/09_abyss_crawler_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/10_war_elk_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/11_obsidian_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/12_mantis_duelist_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/13_hexapod_mech_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/14_brass_spider_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/gpt/15_cargo_walker_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/01_arachne_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/02_sleipnir_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/03_girtablilu_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/04_basilisk_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/05_centaur_lancer_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/06_shadow_panther_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/07_hermit_tower_crab_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/08_stag_beetle_guardian_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/09_abyss_crawler_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/10_war_elk_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/11_obsidian_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/12_mantis_duelist_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/13_hexapod_mech_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/14_brass_spider_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/nano/15_cargo_walker_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/01_arachne_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/02_sleipnir_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/03_girtablilu_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/04_basilisk_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/05_centaur_lancer_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/06_shadow_panther_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/07_hermit_tower_crab_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/08_stag_beetle_guardian_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/09_abyss_crawler_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/10_war_elk_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/11_obsidian_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/12_mantis_duelist_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/13_hexapod_mech_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/14_brass_spider_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images/sd5/15_cargo_walker_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v10/nano_v10_refsheet_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v10/sd5_v10_refsheet_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_01_arachne_weaver_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_02_sharabha_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_03_ushi_oni_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_04_tomb_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_05_scylla_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_06_izbushka_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_07_myrmecoleon_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_08_death_coach_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_09_marionette_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_10_mist_shepherd_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_11_leshy_grove_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_12_orrery_walker_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_13_temple_jaguar_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_14_vitrail_beetle_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/gpt/v2_15_mimic_caravan_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_01_arachne_weaver_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_02_sharabha_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_03_ushi_oni_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_04_tomb_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_05_scylla_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_06_izbushka_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_07_myrmecoleon_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_08_death_coach_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_09_marionette_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_10_mist_shepherd_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_11_leshy_grove_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_12_orrery_walker_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_13_temple_jaguar_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_14_vitrail_beetle_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/nano/v2_15_mimic_caravan_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_01_arachne_weaver_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_02_sharabha_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_03_ushi_oni_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_04_tomb_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_05_scylla_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_06_izbushka_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_07_myrmecoleon_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_08_death_coach_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_09_marionette_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_10_mist_shepherd_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_11_leshy_grove_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_12_orrery_walker_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_13_temple_jaguar_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_14_vitrail_beetle_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v2/sd5/v2_15_mimic_caravan_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_arachne_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_arachne_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_arachne_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_izbushka_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_izbushka_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_izbushka_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_mist_shepherd_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_mist_shepherd_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_mist_shepherd_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_tomb_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_tomb_scorpion_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v3/v3_tomb_scorpion_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_arachne_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_arachne_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_arachne_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_mist_shepherd_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_mist_shepherd_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_mist_shepherd_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_tomb_scorpion_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_tomb_scorpion_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v4/v4_tomb_scorpion_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_ar_lantern_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_ar_legs_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_ar_queen_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_ar_widow_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_st_anime_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_st_handpaint_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_st_jorogumo_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_st_marble_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v5/v5_st_puppet_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_anime_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_anime_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_handpaint_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_jorogumo_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_jorogumo_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_puppet_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_puppet_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v6/v6_puppet_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/grok_v7_mix_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/grok_v7_mix_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/nano_v7_mix_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/nano_v7_mix_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/v7_color_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/v7_color_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/v7_color_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v7/v7_color_D.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/grok_v8_japan_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/grok_v8_japan_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/grok_v8_japan_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/grok_v8_japan_D.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/nano_v8_japan_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/nano_v8_japan_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/nano_v8_japan_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v8/nano_v8_japan_D.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/grok_v9_geisha_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/grok_v9_geisha_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/grok_v9_geisha_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/grok_v9_geisha_D.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/nano_v9_geisha_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/nano_v9_geisha_B.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/nano_v9_geisha_C.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/images_v9/nano_v9_geisha_D.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/mix_sources/collage.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/mix_sources/v6_handpaint_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/mix_sources/v6_jorogumo_A.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/concepts/mix_sources/v8_base.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/idle_A_regal.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/idle_B_weaver.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/idle_C_menace.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/idle_D_3dmodel.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/walk_A_sway.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/walk_B_glide.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/walk_C_dancer.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_arachne-character/motion/walk_D_3dmodel.mp4
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/c1_gentleman_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/c2_beanie_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/c2_beanie_grok.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/c3_overalls_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/c4_explorer_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/prototype-hero.png
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/prototype-village.png
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/prototype-world.png
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/s1_green_hills_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/s2_teacup_garden_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/s3_mountain_summit_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/s4_castle_hub_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/s5_sky_islands_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/v1_spiral_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/v2_windmill_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/v3_key_village_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/v4_clockwork_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/v5_terraces_gpt.webp
+unclear	template sample card; the template check requires it	1	main	workspace/2026-09-15_my-dream-game/assets/v6_lighthouse_gpt.webp
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_ninjutsu-game-ee349b0e/candidates/one-hand-seals.svg
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_ninjutsu-game-ee349b0e/candidates/reserved-poses.svg
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_ninjutsu-game-ee349b0e/candidates/runes.svg
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_ninjutsu-game-ee349b0e/candidates/two-hand-seals.svg
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/100-collapse-and-blast.jpg
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/100-impact.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/103-cannon-shot.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/103-recoil-leaning.jpg
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/143-tank-finds-a-line.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/144-core-ring.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/146-burnt-wrecks.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/147-lost-wheels-workshop.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/147-lost-wheels.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/148-camera-near-walls.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/149-right-key-hints.png
+keep	game capture	1	163-break-on-landing,163-on-65-stand-ins	workspace/2026-12-25_scrap-arena/captures/163-tower-before-after.mp4
+keep	game capture	1	163-break-on-landing,163-on-65-stand-ins	workspace/2026-12-25_scrap-arena/captures/163-tower-before-after.png
+keep	game capture	1	168-disarmed-ram	workspace/2026-12-25_scrap-arena/captures/168-charge-warning.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/179-no-wheels.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/179-two-wheels-lost.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/93-bounce-tower.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/93-bounce-workshop.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l1-scrap-front.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l1-scrap-side.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l2-war-front.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l2-war-side.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l3-painted-front.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l3-painted-side.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-l3-painted-three_quarter.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-model-front_left.png
+remove	Blender render kept among the captures	1	76-skull-buggy	workspace/2026-12-25_scrap-arena/captures/buggy-model-rear_right.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l2-war-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l2-war-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/coupe-l3-painted-three_quarter.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-pole-a-fixed.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-pole-a-flat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-pole-a-whole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-pole-b-fixed.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-pole-b-flat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-pole-b-whole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tank-a-fixed.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tank-a-flat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tank-a-whole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tank-b-fixed.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tank-b-flat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tank-b-whole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tower-a-fixed.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tower-a-flat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tower-a-whole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tower-b-fixed.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tower-b-flat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-closeup-tower-b-whole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-kit-standing-after.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-kit-standing-before.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-overview-after.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-overview-before.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-scale-collapse.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-scale-dig.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-1-scale-drive.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-closed-container.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-closed-storage-tank.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-closed-water-tower-tank.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-cut-pillar-settled.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-cut-pillar-split.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-hole-brick-wall.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-hole-concrete-pillar.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-hole-window-wall.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,31-final-fixes,31-scale-gate,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-scale-burst.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,31-final-fixes,31-scale-gate,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-scale-collapse.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,31-final-fixes,31-scale-gate,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-scale-dig.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,31-final-fixes,31-scale-gate,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-scale-drive.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,31-final-fixes,31-scale-gate,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-scale-settle.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-workshop-cut.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-workshop-falling.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2-workshop-settled.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-scale-burst.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-scale-collapse.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-scale-dig.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-scale-drive.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-switch-after.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-switch-before.png
+keep	game capture	1	163-on-65-stand-ins,206-stand-ins-slow-frames,65-stand-ins	workspace/2026-12-25_scrap-arena/captures/cubes-stage-2c-switch-crop.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-4-above.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-4-candidate.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-4-edited.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-4-editor.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-4-refused.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-4-side.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-5-back.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-5-door.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-5-editor.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-5-test-drive.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-6-after-edit.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-6-final-arcs-above.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-6-final-editor.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-6-fire.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-6-ramp.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/debug-hangar-stage-6-turn.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l1-scrap-front.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l1-scrap-side.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l2-war-front.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l2-war-side.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l3-painted-front.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l3-painted-side.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-l3-painted-three_quarter.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-model-front_left.png
+remove	Blender render kept among the captures	1	202-fang-truck	workspace/2026-12-25_scrap-arena/captures/fang-model-rear_right.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-after-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-after-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-after-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-after-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-before-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-before-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-before-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m04-before-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-1-fixture-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-2r-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-3-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-3-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-3-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-3-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-3-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-range-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-range-swapped-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-range-swapped-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-range-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4b-m04-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4b-m04-trim-after-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4b-m04-trim-before-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4b-r03-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-4b-r07-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-lineup-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-lineup.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-studies.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-study-a-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-study-a.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-study-b-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-study-b.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-study-c-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-bases-5-r03-study-c.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-final-fixes-collapse.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-1-district-aerial.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-1-district-gunner.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-1-district-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-1-m1-aerial.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-1-m1-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-2-cornering.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-2-cornering.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-2-standing.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3-district-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3-look.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3-m1-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3-vehicle.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3b-track-cut.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3b-wheel-off.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3c-leader.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-3c-wave-1.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-4-catwalk-fallen.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-4-catwalk-falling.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-4-cracked.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-4-fragments.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-4-standing.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-glass-broken.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-glass-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-glass.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-sparks-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-sparks.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-telegraph-dust-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-telegraph-dust.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-wall-broken.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-wall-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-5-wall.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-enemy.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-fence.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-pole-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-pole.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-ram-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-wall-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-6-wall.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-catwalk-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-catwalk-fallen.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-catwalk-falling.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-collapse-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-collapse-close-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-collapse-corner.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-collapse-rest.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-cornering.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-district-aerial.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-district-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-drive-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-fragments-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-fragments.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-glass-broken.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-glass-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-glass-rest.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-glass.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-look-vs-reference.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-look.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-m1-aerial.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-m1-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-ram-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-ram-enemy.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-ram-fence.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-sparks-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-sparks.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-vehicle.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-wall-broken.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-wall-clip.mp4
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-wall-rest.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/m2-stage-7-wall.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l2-industrial-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l2-industrial-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l2-industrial-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/m31-l3-painted-three_quarter.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-braced-break.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-break.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-impact-0.5.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-impact-1.5.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-motion-0.5.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-motion-1.5.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/mount-bench-step.mp4
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-after-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-after-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-after-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-after-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-before-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-before-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-before-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r03-before-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-after-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-after-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-after-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-after-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-before-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-before-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-before-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/r07-before-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l2-war-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l2-war-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/roller-l3-painted-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l2-war-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l2-war-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/siege-l3-painted-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l2-war-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l2-war-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/spider-l3-painted-three_quarter.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-1-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-1-pillar.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2-dummy.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2b-dummy.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2b-overview.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2c-strider-walking.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2c-strider.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2c-tank.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2d-dummy.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2d-tank-drop.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2d-tank-hit.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2d-tank-in-game.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2d-tank-rear.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-2d-tank.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-3-collapse-falling.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-3-collapse-rest.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-3-house.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-4-fight-markers.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-4-gunner.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-4-siege-tank.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-4-threat-behind.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-4-walker.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-5-mounted.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-5-salvage.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-5-wave-cleared.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-5-workshop-refused.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-5-workshop.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-6-defeat.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-6-victory.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-6-warlord.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-7-collapse.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-7-gunner-one-cannon.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-7-gunner.png
+keep	game capture	1	concept	workspace/2026-12-25_scrap-arena/captures/stage-7-workshop.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-detail-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-detail-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-detail-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-detail-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-detail-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-overlay.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/t05-hull-top.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l2-war-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l2-war-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/turbine-l3-painted-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l1-scrap-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l1-scrap-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l1-scrap-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l2-war-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l2-war-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l2-war-three_quarter.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l3-painted-front.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l3-painted-side.png
+remove	Blender render kept among the captures	1	concept	workspace/2026-12-25_scrap-arena/captures/twin-l3-painted-three_quarter.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/carriage-bench/models/C04.blend
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/carriage-bench/models/C04.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/carriage-bench/models/C09.blend
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/carriage-bench/models/C09.glb
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/art/studies/chassis-candidates/mechs-01.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/art/studies/chassis-candidates/tracks-01.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/art/studies/chassis-candidates/wheels-01.png
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/camera-in-vehicle.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/defeat-standing-still.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/end-screen-keys.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/only-leader-core-shown.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/own-scrap-collected.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/stalemate-1.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/stalemate-2.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/workshop-no-wheels.jpg
+keep	game capture	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/playtest-142/wrecks-look-alive.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/rubble/rubble-sheet.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a-larger/lineup-M04-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a-larger/lineup-M04.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a-larger/lineup-R03-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a-larger/lineup-R03.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a-larger/lineup-T05-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a-larger/lineup-T05.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A1-l1-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A1-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A1-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A1-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A1-l3-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A2-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A2-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A2-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A2-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A3-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A3-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A3-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A3-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A4-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A4-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A4-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A4-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A5-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A5-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A5-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A5-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A6-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A6-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A6-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/M04-A6-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A1-l1-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A1-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A1-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A1-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A1-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A1-l3-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A2-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A2-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A2-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A2-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A3-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A3-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A3-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A3-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A4-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A4-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A4-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A4-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A5-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A5-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A5-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/R03-A5-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A1-l1-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A1-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A1-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A1-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A1-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A1-l3-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A2-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A2-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A2-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A2-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A3-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A3-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A3-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A3-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A4-l2-front.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A4-l2-limit-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A4-l2-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/T05-A4-l2-three_quarter.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/lineup-M04-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/lineup-M04.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/lineup-R03-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/lineup-R03.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/lineup-T05-side.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-a/lineup-T05.jpg
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-readability/silhouettes-front-10m.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-readability/silhouettes-front-25m.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-readability/silhouettes-front-54m.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-readability/silhouettes-side-10m.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-readability/silhouettes-side-25m.png
+remove	art on a Workspace card	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/evidence/variants-readability/silhouettes-side-54m.png
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_concrete_1.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_concrete_2.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_concrete_3.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_concrete_4.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_steel_1.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_steel_2.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_steel_3.wav
+remove	sound	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/audio/impact/impact_steel_4.wav
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/barrier.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/brick_wall.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/catwalk_deck.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/catwalk_leg.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/concrete_pillar.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/concrete_wall.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/container.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/corrugated_roof.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/fence_panel.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/floor_slab.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/light_pole.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/railing.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/stairs.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/steel_beam.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/steel_column.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/storage_tank.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/water_tower_leg.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/water_tower_roof.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/water_tower_tank.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/kit/window_wall.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_foot_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_foot_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_shin_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_shin_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_thigh_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_thigh_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m04/m04_torso.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_cannon.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_carriage.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_foot_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_foot_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_forearm_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_forearm_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_hips.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_shin_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_shin_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_thigh_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_thigh_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_torso.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_upperarm_l.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_upperarm_r.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/m31/m31_waist.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r03/r03_chassis.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r03/r03_engine.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r03/r03_helm.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r03/r03_wheel_front.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r03/r03_wheel_rear.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r07/r07_bed.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r07/r07_cab.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r07/r07_chassis.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/r07/r07_wheel.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/roller_tank/roller_citadel.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/roller_tank/roller_drum.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/roller_tank/roller_hull.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/roller_tank/roller_track.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/roller_tank/roller_turret.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/siege_artillery/siege_cannon.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/siege_artillery/siege_hull.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/siege_artillery/siege_mount.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/siege_artillery/siege_track.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spider_walker/spider_abdomen.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spider_walker/spider_hull.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spider_walker/spider_leg_front.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spider_walker/spider_leg_mid.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spider_walker/spider_leg_rear.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spider_walker/spider_turret.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spiked_coupe/coupe_cabin.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spiked_coupe/coupe_hull.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/spiked_coupe/coupe_wheel.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/t05/t05_hull.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/t05/t05_track_left.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/t05/t05_track_right.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/engine_deck.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/glacis.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/heavy_cannon.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/hull.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/track.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/turret.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/tank/turret_ring.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/turbine_truck/turbine_battery.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/turbine_truck/turbine_cab.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/turbine_truck/turbine_chassis.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/turbine_truck/turbine_hold.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/turbine_truck/turbine_wheel.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/twin_track/twin_arm_claw.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/twin_track/twin_arm_drill.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/twin_track/twin_pelvis.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/twin_track/twin_torso.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/twin_track/twin_track.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/vehicle/vehicle_cabin.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/vehicle/vehicle_chassis.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/vehicle/vehicle_gun.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/vehicle/vehicle_ram.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/vehicle/vehicle_turret.glb
+remove	model	1	110-asset-gallery	workspace/2026-12-25_scrap-arena/gallery/files/game/data/models/vehicle/wheel.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/blockout-c04.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/blockout-c09.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/blockout-c46-r2.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/blockout-c46.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c01/C01-neutral.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c01/C01-raised.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c01/C01.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c49/C49-extended.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c49/C49-retracted.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c49/C49.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c50/C50-assembly.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c50/C50-optical-obstruction.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/c50/C50.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/combinations-01.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/combinations-02.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/combinations-03.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/combinations-04.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/combinations-05.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/corrections-industrial.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/corrections-normal.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/corrections-scrap.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C01-U27-test.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C01-U27-test.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C01-U29-test.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C01-U29-test.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C49-carry-test.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C49-pick-and-place.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/C49-release-test.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/U18.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/U20.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/U27.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/U29.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/Utility_Test_Kit.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/payload-tests/utility-kit.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/C01-W01-test.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/C01-W01-test.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/C04-W04-test.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/C04-W04-test.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W01.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W01.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W04.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W04.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W05.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W05.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W17.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W17.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W25.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W25.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W32.glb
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/W32.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/Weapon_Test_Kit.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V04-W09-limit.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V04-W09-neutral.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V05-W37-hinge.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V05-W37-limit.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V05-W37-neutral.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V06-W17-face.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V06-W17-limit.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/V06-W17-neutral.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/W09.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/W17.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/W37.glb
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/review-pass/Weapon_Model_Review.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V01-W01-mount.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V01-W01.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V01-W25-mount.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V01-W25.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V03-W04-offset.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V03-W04.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V04-W05-cells.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V04-W05.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V05-W32-low.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V05-W32.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V06-W17-face.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/V06-W17.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/vehicle-trials/Vehicle_Weapon_Trials.blend
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/module-review/weapon-kit/weapon-kit.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/vehicle-loadouts/v01-v06-normal-r2.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/vehicle-loadouts/v01-v06-normal-r3.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/media/vehicle-loadouts/v01-v06-normal.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-look-wasteland.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-skin-spike-comparison.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-skin-spike-silhouettes.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-style-l1-scrap.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-style-l2-clean.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-style-l3-painted.png
+remove	art on a Workspace card	1	concept	workspace/2026-12-25_scrap-arena/references/m2-style-mixed.png
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/suspension-bench/models/C46.blend
+remove	model	1	concept	workspace/2026-12-25_scrap-arena/suspension-bench/models/C46.glb

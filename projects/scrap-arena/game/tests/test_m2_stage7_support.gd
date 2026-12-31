@@ -53,9 +53,11 @@ const SHOT_DISTANCE := 8.0
 ## about 3.0 m over the floor; free, it reaches the floor in
 ## sqrt(2 x 3.0 / 9.81) = 0.78 s. Short of that drop, it must come to rest
 ## on static things only, unfrozen until the tank went (see
-## _rests_on_static): on the legs' fragments piled at its ends, or wedged
-## between the workshop's and the annex's front pillars, which stand 16 m
-## apart, as long as the deck.
+## _rests_on_static): wedged between the workshop's and the annex's front
+## pillars, which stand 16 m apart, as long as the deck. Until cube
+## structures 1b, task 5, it could also rest on the legs' fragments piled at
+## its ends; a broken leg's cubes now fly off as CubeFragments, which touch
+## only the world.
 const DROP := 1.0
 const FALL_SECONDS := 3.0
 ## How long the tank drives at the player, and the share of the distance it
@@ -172,11 +174,13 @@ func _check_the_deck_falls_when_the_tank_loses_its_core() -> void:
 ## anything, what the deck dealt in all, to anything, and in how many physics
 ## frames the tank's own moves met any piece still falling, such as a railing
 ## that slid off the deck before it was found on the tank.
-## The legs' fragments are cleared from the floor before it drives, since
-## they box the tank in between them whether the deck lies on it or not
-## (measured before the fix: 0.3 m in 5 s with the deck on it, and 0.3 m with
-## the deck and its railings removed), so only the catwalk's own pieces are
-## about it.
+## Any falling piece left on the arena's floor is cleared before it drives:
+## until cube structures 1b, task 5, the legs' fragments lay there and boxed
+## the tank in between them whether the deck lay on it or not (measured
+## before the fix: 0.3 m in 5 s with the deck on it, and 0.3 m with the deck
+## and its railings removed). A broken leg's cubes now fly off as
+## CubeFragments, which touch only the world, so none is left to clear (the
+## check's line counts them), and only the catwalk's own pieces are about it.
 func _check_the_deck_does_not_pin_a_driving_tank(staging: Vector2) -> void:
 	var where := "%.1f m along the deck, turned %.2f" % [staging.x, staging.y]
 	var standing := await _staged_tank(staging)

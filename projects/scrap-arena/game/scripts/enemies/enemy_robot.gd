@@ -15,9 +15,14 @@ extends RobotBody
 ## An enemy that has weapons but cannot fire from where it is, for PATIENCE
 ## seconds, looks for the nearest place it can fire from (FiringSpotSearch) and
 ## drives there, whatever its range, until it has fired.
+##
+## With no weapon left it is disarmed: it rams its target (RamAttack), and once
+## it cannot move either it is defeated, as if shot in the core.
 
 signal attack_started(enemy: EnemyRobot)
 signal shot_fired(enemy: EnemyRobot, weapon: RobotModule, velocity: Vector3)
+## Disarmed, it rammed its target; as PlayerRobot.rammed.
+signal rammed(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3, blow: float)
 
 enum Phase { WAITING, TELEGRAPH, FIRING }
 
@@ -66,6 +71,10 @@ var attacks_made := 0
 var unannounced_shots := 0
 ## The shortest time from a telegraph's start to one of its shots.
 var shortest_warning := INF
+## How it rams once it is disarmed.
+var ram := RamAttack.new(self)
+## The horizontal velocity its last move was made at, before what it met.
+var driven := Vector3.ZERO
 
 var _wait := 0.0
 var _time := 0.0
@@ -86,6 +95,7 @@ var _path: Array[Vector3] = []
 var _unreachable := {}
 var _nearest_yet := INF
 var _no_nearer_time := 0.0
+var _defeated := false
 
 
 func _ready() -> void:
@@ -105,6 +115,12 @@ func _physics_process(delta: float) -> void:
 	_time += delta
 	var engaged := alive and target != null and is_instance_valid(target) and target.alive
 	_look_for_a_spot(delta, engaged)
+	if is_disarmed():
+		if engaged and attacks_enabled and get_mobility() > 0.0:
+			phase = Phase.WAITING
+			ram.step(delta)
+			return
+		ram.stop()
 	_move(delta, engaged)
 	if not engaged or not attacks_enabled:
 		phase = Phase.WAITING
@@ -152,19 +168,30 @@ func attack_after(seconds: float) -> void:
 
 
 func is_telegraphing() -> bool:
-	return alive and phase == Phase.TELEGRAPH
+	return alive and (phase == Phase.TELEGRAPH or is_warning_of_ram())
 
 
-## 0 when a telegraph begins, 1 when the shots leave.
+## Whether it warns of a charge: disarmed, before it rams.
+func is_warning_of_ram() -> bool:
+	return alive and ram.phase == RamAttack.Phase.WARNING
+
+
+## Whether no weapon is left on it. One whose weapon only has no line, or no
+## arc, is not disarmed.
+func is_disarmed() -> bool:
+	return alive and get_weapons().is_empty()
+
+
+## 0 when a telegraph begins, 1 when the shots leave or the charge starts.
 func telegraph_progress() -> float:
-	if phase != Phase.TELEGRAPH:
+	if not is_telegraphing():
 		return 0.0
 	return clampf(telegraph_time / enemy_type.telegraph_seconds, 0.0, 1.0)
 
 
 ## True once the aim has stopped following the target, until the shots are out.
 func is_locked() -> bool:
-	return phase == Phase.FIRING or (phase == Phase.TELEGRAPH
+	return phase == Phase.FIRING or (is_telegraphing()
 		and telegraph_time >= enemy_type.telegraph_seconds - enemy_type.lock_seconds)
 
 
@@ -280,6 +307,8 @@ func _fire_round() -> void:
 ## Whether a shot at the target from a place on the ground would have a clear
 ## line, from the middle of the hull and from the height of its weapons.
 func can_fire_from(at: Vector3) -> bool:
+	if is_disarmed():
+		return can_charge_from(at)
 	var core := target.get_core_global()
 	if at.distance_to(target.global_position) > enemy_type.max_attack_range:
 		return false
@@ -292,7 +321,7 @@ func can_fire_from(at: Vector3) -> bool:
 
 ## Searches for a place to fire from once it has had none for PATIENCE seconds.
 func _look_for_a_spot(delta: float, engaged: bool) -> void:
-	if not engaged or not attacks_enabled or get_weapons().is_empty() or get_mobility() <= 0.0:
+	if not engaged or not attacks_enabled or get_mobility() <= 0.0:
 		_stop_looking()
 		return
 	if _search:
@@ -305,7 +334,7 @@ func _look_for_a_spot(delta: float, engaged: bool) -> void:
 			if _path.is_empty():
 				_unreachable.clear()
 		return
-	if phase != Phase.WAITING:
+	if phase != Phase.WAITING or (is_disarmed() and ram.phase != RamAttack.Phase.APPROACHING):
 		return
 	_look_timer -= delta
 	if _look_timer > 0.0:
@@ -313,12 +342,19 @@ func _look_for_a_spot(delta: float, engaged: bool) -> void:
 	_look_timer = STEER_INTERVAL
 	if not _path.is_empty():
 		return
-	if not _clear_line() or not get_weapons().any(_has_clear_shot) or _is_held_out_of_range():
+	if not _has_an_attack() or _is_held_out_of_range():
 		_no_shot_time += STEER_INTERVAL
 		if _no_shot_time >= PATIENCE:
 			_search = FiringSpotSearch.new(self, _unreachable)
 	else:
 		_no_shot_time = 0.0
+
+
+## Whether it could attack from where it is, but for the range.
+func _has_an_attack() -> bool:
+	if is_disarmed():
+		return can_charge_from(global_position)
+	return _clear_line() and get_weapons().any(_has_clear_shot)
 
 
 ## Too far to attack and getting nowhere.
@@ -363,20 +399,116 @@ func _move(delta: float, engaged: bool) -> void:
 	if may_move and not _path.is_empty():
 		wish = _along_path(delta)
 	elif may_move:
-		wish = _wanted_direction(delta)
-		_steer_timer -= delta
-		if wish != Vector3.ZERO and (_steer_timer <= 0.0 or _steer == Vector3.ZERO):
-			_steer_timer = STEER_INTERVAL
-			_steer = _way_round(wish)
-		wish = _steer if wish != Vector3.ZERO else Vector3.ZERO
+		wish = _steered(_wanted_direction(delta), delta)
 	if get_handling() == ModuleType.Handling.TRACKS:
-		_drive_tracks(wish, delta)
+		_drive_tracks(wish, delta, enemy_type.speed_scale)
 		return
 	drive(wish * enemy_type.speed_scale, delta)
 	if engaged and not is_locked() and get_mobility() > 0.0:
-		var to_target := target.global_position - global_position
-		if Vector2(to_target.x, to_target.z).length_squared() > 0.01:
-			rotation.y = lerp_angle(rotation.y, atan2(-to_target.x, -to_target.z), 1.0 - exp(-TURN_RATE * get_mobility() * delta))
+		turn_towards(target.global_position - global_position, delta)
+
+
+## The way to go, round what stands in it; looked at every STEER_INTERVAL.
+func _steered(wish: Vector3, delta: float) -> Vector3:
+	_steer_timer -= delta
+	if wish != Vector3.ZERO and (_steer_timer <= 0.0 or _steer == Vector3.ZERO):
+		_steer_timer = STEER_INTERVAL
+		_steer = _way_round(wish)
+	return _steer if wish != Vector3.ZERO else Vector3.ZERO
+
+
+## Turns it, where it stands, a step towards a direction: a robot on tracks at
+## their rate, one on legs faster the further it has to turn.
+func turn_towards(direction: Vector3, delta: float) -> void:
+	if Vector2(direction.x, direction.z).length_squared() <= 0.01:
+		return
+	var want := atan2(-direction.x, -direction.z)
+	if get_handling() == ModuleType.Handling.TRACKS:
+		_turn_hull(want, delta)
+	else:
+		rotation.y = lerp_angle(rotation.y, want, 1.0 - exp(-TURN_RATE * get_mobility() * delta))
+
+
+## The way straight to its target, flat and of length 1.
+func toward_target() -> Vector3:
+	return RamRule.side_of(target.global_position - global_position)
+
+
+## Drives a step that way, round what stands in it, at a share of its top
+## speed. On tracks it may be told not to go backwards.
+func steer_along(wish: Vector3, delta: float, share: float, may_reverse := true) -> void:
+	_drive_along(_steered(wish, delta), delta, share, may_reverse)
+
+
+## Drives a step along the path it has found; false when it has none.
+func follow_path(delta: float) -> bool:
+	if _path.is_empty():
+		return false
+	_drive_along(_along_path(delta), delta, enemy_type.speed_scale, true)
+	return true
+
+
+func _drive_along(wish: Vector3, delta: float, share: float, may_reverse: bool) -> void:
+	if get_handling() == ModuleType.Handling.TRACKS:
+		_drive_tracks(wish, delta, share, may_reverse)
+		return
+	drive(wish * share, delta)
+	turn_towards(toward_target(), delta)
+
+
+## Counts down the wait before its next attack; true once it is over.
+func ready_to_attack(delta: float) -> bool:
+	_wait -= delta
+	return _wait <= 0.0
+
+
+func has_clear_line() -> bool:
+	return _clear_line()
+
+
+## Whether its hull has a clear way straight to the target from a place on the
+## ground: in range, in sight, and nothing standing between as wide as it is.
+func can_charge_from(at: Vector3) -> bool:
+	var way := target.global_position - at
+	way.y = 0.0
+	if way.length() > enemy_type.max_attack_range \
+			or not _clear_between(at + (get_center_global() - global_position), target.get_core_global()):
+		return false
+	var bounds := get_bounds()
+	var other := target.get_bounds()
+	var shape := CylinderShape3D.new()
+	shape.radius = minf(bounds.size.x, bounds.size.z) * 0.5
+	shape.height = maxf(bounds.size.y - FiringSpotSearch.LIFT, 0.1)
+	# Up to where the two touch, so what stands beside the target is no matter.
+	var length := way.length() - shape.radius - minf(other.size.x, other.size.z) * 0.5
+	if length <= 0.0:
+		return true
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = shape
+	query.collision_mask = Layers.WORLD
+	query.transform.origin = Vector3(at.x, global_position.y + FiringSpotSearch.LIFT + shape.height * 0.5, at.z)
+	query.motion = way.normalized() * length
+	return get_world_3d().direct_space_state.cast_motion(query)[0] >= 1.0
+
+
+## Searches at once for another place to attack from.
+func look_for_another_way() -> void:
+	if _search == null:
+		_path.clear()
+		_search = FiringSpotSearch.new(self, _unreachable)
+
+
+func move_with(horizontal: Vector3, delta: float) -> void:
+	driven = horizontal
+	super.move_with(horizontal, delta)
+
+
+## Disarmed and unable to move, it is defeated at once: its core shuts down.
+func _update_function() -> void:
+	super._update_function()
+	if is_node_ready() and not _defeated and is_disarmed() and get_mobility() <= 0.0:
+		_defeated = true
+		destroy_module(get_core())
 
 
 ## Where it wants to go, flat and of length 1, or zero to stay.
@@ -406,24 +538,33 @@ func _wanted_direction(delta: float) -> Vector3:
 func _way_round(wish: Vector3) -> Vector3:
 	for detour in DETOURS:
 		var direction := wish.rotated(Vector3.UP, deg_to_rad(detour * _strafe_sign))
-		if not test_move(global_transform.translated(Vector3.UP * 0.2), direction * LOOK_AHEAD):
+		var met := KinematicCollision3D.new()
+		if not test_move(global_transform.translated(Vector3.UP * 0.2), direction * LOOK_AHEAD, met):
+			return direction
+		# What it rams is not in its way.
+		if is_disarmed() and met.get_collider() == target:
 			return direction
 	_strafe_sign = -_strafe_sign
 	return Vector3.ZERO
 
 
 ## Tracks turn the hull towards the way to go, or away from it to reverse, and
-## drive once the hull points near enough.
-func _drive_tracks(wish: Vector3, delta: float) -> void:
+## drive once the hull points near enough, at a share of their top speed.
+func _drive_tracks(wish: Vector3, delta: float, share: float, may_reverse := true) -> void:
 	var drive_along := 0.0
 	if wish != Vector3.ZERO and alive:
 		var want := atan2(-wish.x, -wish.z)
-		var reverse := absf(angle_difference(rotation.y, want)) > deg_to_rad(TRACK_REVERSE_DEGREES)
+		var reverse := may_reverse and absf(angle_difference(rotation.y, want)) > deg_to_rad(TRACK_REVERSE_DEGREES)
 		if reverse:
 			want = wrapf(want + PI, -PI, PI)
 		var difference := angle_difference(rotation.y, want)
-		var step := deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta
-		rotation.y = wrapf(rotation.y + clampf(difference, -step, step), -PI, PI)
+		_turn_hull(want, delta)
 		if absf(difference) < deg_to_rad(TRACK_ALIGN_DEGREES):
 			drive_along = (-1.0 if reverse else 1.0) * cos(difference)
-	drive(-global_basis.z * drive_along * enemy_type.speed_scale, delta)
+	drive(-global_basis.z * drive_along * share, delta)
+
+
+## Turns the hull a step towards a heading, at its tracks' rate.
+func _turn_hull(want: float, delta: float) -> void:
+	var step := deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta
+	rotation.y = wrapf(rotation.y + clampf(angle_difference(rotation.y, want), -step, step), -PI, PI)

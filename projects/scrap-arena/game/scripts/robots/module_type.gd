@@ -148,6 +148,11 @@ func is_weapon() -> bool:
 	return kind == Kind.WEAPON
 
 
+## A wheel: it carries the robot as a car's does.
+func is_wheel() -> bool:
+	return is_locomotion() and handling == Handling.CAR and wheel_radius > 0.0
+
+
 func is_core() -> bool:
 	return kind == Kind.CORE
 

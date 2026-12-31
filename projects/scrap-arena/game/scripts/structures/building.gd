@@ -76,6 +76,20 @@ static var _held := {}
 ## [part, damage], and the physics frame in which some last broke.
 static var _landed: Array[Array] = []
 static var _broke_frame := -1
+## While timing_support is on, the time of each support pass (the
+## SupportGraph.settle of _collapse) over every building, in microseconds,
+## appended as it runs: a measurement for the scale bench, which leaves the
+## pass as it is.
+static var timing_support := false
+static var support_pass_us := PackedFloat32Array()
+## While timing_contacts is on, the time add_piece spends reading contacts
+## (CubeContacts) over every building, in microseconds, summed as it runs:
+## between pieces (CubeContacts.between) and on the ground
+## (CubeContacts.ground_cells). A measurement for the scale bench's load
+## (plan 1c, D10), which leaves the reading as it is.
+static var timing_contacts := false
+static var contacts_between_us := 0.0
+static var contacts_ground_us := 0.0
 
 var _graph := SupportGraph.new()
 var _pieces := {}
@@ -174,8 +188,16 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	if piece.cubes:
 		type.built_health()
 		piece.cubes.cracks(0.0)
+	# Placed before it enters the tree, so its body is where it stands from the
+	# start: a body moved once in the tree is moved in the physics only when the
+	# scene's transforms are next flushed, so until then the ground query of a
+	# piece added later in the same frame (CubeContacts.ground_cells) would meet
+	# it at the building's origin.
+	piece.position = global_transform.affine_inverse() * center
 	add_child(piece)
-	piece.global_position = center
+	# Out of the tree, the ground query finds no ground (ground_cells), and
+	# the piece would fall at the first support pass.
+	assert(piece.is_inside_tree(), "%s: a building adds its pieces in the tree, on ground already there" % piece_name)
 	piece.record_rest_frame()
 	var box := piece.box()
 	var near := box.grow(SupportGraph.EPSILON)
@@ -184,10 +206,19 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 		if near.intersects(other.box()):
 			touching.append(other)
 	_pieces[piece.piece_id] = piece
-	_graph.add(piece.piece_id, CubeContacts.ground_cells(piece), piece.plan_centre(), piece.lowest())
+	var started := Time.get_ticks_usec() if timing_contacts else 0
+	var on_ground := CubeContacts.ground_cells(piece)
+	if timing_contacts:
+		contacts_ground_us += Time.get_ticks_usec() - started
+	_graph.add(piece.piece_id, on_ground, piece.plan_centre(), piece.lowest())
 	for other in touching:
-		_graph.add_contacts(piece.piece_id, other.piece_id, CubeContacts.between(piece, other))
-		_graph.add_contacts(other.piece_id, piece.piece_id, CubeContacts.between(other, piece))
+		started = Time.get_ticks_usec() if timing_contacts else 0
+		var above := CubeContacts.between(piece, other)
+		var below := CubeContacts.between(other, piece)
+		if timing_contacts:
+			contacts_between_us += Time.get_ticks_usec() - started
+		_graph.add_contacts(piece.piece_id, other.piece_id, above)
+		_graph.add_contacts(other.piece_id, piece.piece_id, below)
 	return piece
 
 
@@ -244,7 +275,10 @@ func get_falling() -> Array[FallingPiece]:
 ## piece noted (FallingPiece.take_hit) is drawn and collided anew too, and
 ## then freed with no cube left (part_broken) or split if its cubes came apart
 ## (see _after_fall_change). A batch called inside another joins the
-## outermost. Outside a batch all this runs at once, after each hit.
+## outermost. Outside a batch all this runs at once, after each hit. The
+## action must not await: an await returns from it at once, the batch ends
+## there, and the rest of the action runs later, outside it, each hit
+## followed at once.
 static func batch(action: Callable) -> void:
 	_batch_depth += 1
 	action.call()
@@ -283,8 +317,11 @@ static func hold_fragments(holder: Node3D, view: PieceView, cells: Array[Vector3
 
 ## Runs what follows the hits of a batch, piece by piece in batch order (see
 ## batch), until nothing is left noted. What it runs is a batch of its own, so
-## anything it changes waits for the next round. A piece freed meanwhile, or
-## about to be with its building or level (a restart), is dropped.
+## anything it changes waits for the next round. A piece stays noted until its
+## turn in the round comes: one that falls before then, let fall by a piece
+## earlier in the round, has its note moved to its falling body (_fall), whose
+## change the next round follows. A piece freed meanwhile, or about to be with
+## its building or level (a restart), is dropped.
 static func _end_batch() -> void:
 	_batch_depth += 1
 	while not _changed.is_empty() or not _held.is_empty():
@@ -297,10 +334,18 @@ static func _end_batch() -> void:
 		var shares := CubeHits.share_budget(counts)
 		for i in held.size():
 			CubeHits.throw(held[i][0], held[i][1], held[i][2], held[i][3], shares[i])
-		var pieces := _changed.values().filter(_is_live)
-		_changed = {}
+		var pieces := []
+		for key: int in _changed.keys():
+			if _is_live(_changed[key]):
+				pieces.append(_changed[key])
+			else:
+				_changed.erase(key)
 		pieces.sort_custom(_in_batch_order)
 		for holder: Node3D in pieces:
+			# Its note was moved to the body it fell as, or it was followed
+			# already.
+			if not _changed.erase(holder.get_instance_id()):
+				continue
 			var body := holder as FallingPiece
 			if body:
 				if body.building:
@@ -454,8 +499,9 @@ func _part_name(origin: int, fallback: String) -> String:
 ## budget (D5). The body and its parts are drawn and collided as they are now,
 ## each weighing its share (D6); the body moves on as its own cubes' centre
 ## did. A settled body that split wakes (D10), and the new parts are reported
-## in pieces_fell. No support pass runs: what a falling piece rests on holds
-## it by the physics (D8).
+## in pieces_fell. A body that lost cubes wakes the settled pieces resting on
+## it (FallingPiece.wake_what_rests_on), which come to rest anew. No support
+## pass runs: what a falling piece rests on holds it by the physics (D8).
 func _after_fall_change(body: FallingPiece) -> void:
 	if body.cubes.standing_count() == 0:
 		_part_broken(body)
@@ -463,7 +509,7 @@ func _after_fall_change(body: FallingPiece) -> void:
 	var groups := body.cubes.groups()
 	var parts: Array[FallingPiece] = []
 	if groups.size() > 1:
-		var kept_velocity := body.point_velocity(body.global_transform * body._centre_of(groups[0]))
+		var kept_velocity := body.point_velocity(body.global_transform * body.centre_of(groups[0]))
 		var crumbs: Array[Vector3i] = []
 		for group: Array[Vector3i] in groups.slice(1):
 			if group.size() > CRUMBLE_CUBES:
@@ -475,7 +521,10 @@ func _after_fall_change(body: FallingPiece) -> void:
 		CubeHits.fly_off(body, body.cubes, crumbs, Vector3.ZERO)
 		if not body.is_settled:
 			body.linear_velocity = kept_velocity
+	var redraws := body.cubes.redraws
 	body.show_cubes()
+	if body.cubes.redraws != redraws:
+		body.wake_what_rests_on()
 	for part in parts:
 		part.show_cubes()
 		part.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
@@ -540,10 +589,12 @@ func _break_part(body: FallingPiece, damage: float) -> bool:
 
 
 ## A piece that fell lost its last cube: it says so (part_broken) and goes,
-## out of the way at once, so nothing lands on it before it is freed.
+## out of the way at once, so nothing lands on it before it is freed, and the
+## settled pieces resting on it wake (FallingPiece.wake_what_rests_on).
 func _part_broken(body: FallingPiece) -> void:
 	_falling.erase(body)
 	part_broken.emit(body)
+	body.wake_what_rests_on()
 	body.collision_layer = 0
 	body.visible = false
 	body.queue_free()
@@ -587,7 +638,11 @@ func knock_over(piece: BuildingPiece, push: Vector3) -> void:
 ## Lets fall every piece that no longer stands, and reports them, after the
 ## pieces that started to fall already, if there are any.
 func _collapse(fallen: Array[FallingPiece]) -> void:
-	for id in _graph.settle():
+	var started := Time.get_ticks_usec() if timing_support else 0
+	var unsupported := _graph.settle()
+	if timing_support:
+		support_pass_us.append(Time.get_ticks_usec() - started)
+	for id in unsupported:
 		var piece: BuildingPiece = _pieces[id]
 		_pieces.erase(id)
 		fallen.append(_fall(piece))
@@ -597,11 +652,16 @@ func _collapse(fallen: Array[FallingPiece]) -> void:
 
 ## A standing piece, already taken out of the building, falls in its place as
 ## a FallingPiece, with its cubes, which counts among the falling until it
-## settles.
+## settles. A piece noted in the batch running whose change was not followed
+## yet, as one hit in the batch that cuts what holds it, has its note moved to
+## its body: the batch's next round follows it there (_after_fall_change), so
+## it splits or goes as it falls.
 func _fall(piece: BuildingPiece) -> FallingPiece:
 	var body := FallingPiece.replace(piece)
 	body.settled.connect(func(settled_body: FallingPiece) -> void: piece_settled.emit(settled_body))
 	_falling.append(body)
+	if body.cubes and _changed.erase(piece.get_instance_id()):
+		note_changed(body)
 	piece.queue_free()
 	return body
 

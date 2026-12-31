@@ -147,7 +147,45 @@ in nora-game-designer's chat on 2026-12-31 and asked whether this is enough or
 the tower should come down more: "basta cosi." (that is enough). They judged the
 clip, not a building brought down in play. Both are in the comments of PR #185.
 
-## Frame time: not settled
+## Frame time
+
+### On the gate's build: three runs, all under the limit
+
+`fdc0909` is this rule on `0a2c1aa`, the build the scale gate of #65 was
+recorded on, where the tower falls. Its script and its three runs were set
+before the first one started; all three count. Reference PC, 1600x900,
+2026-12-31, started 13:10:10, 13:11:13 and 13:12:14, with
+`evidence/cubes-stage-2/gate_runs.ps1`. Frame times in ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Falling parts at most, with fragments | Other programs, mean CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10.15 s | 13.667, 31.406 | 12.859, 26.444 | 8.245, 13.117 | 11.036, 25.738 | 206, 366 | 19.9 % |
+| 2 | 9.12 s | 10.939, 43.670 | **15.130**, 29.341 | 8.487, 13.362 | 6.756, 16.513 | 206, 366 | 18.1 % |
+| 3 | 8.41 s | 9.903, 83.191 | 9.512, 22.665 | 6.981, 12.791 | 6.562, 16.791 | 153, 313 | 10.0 % |
+
+The worst collapse leaves 1.6 ms under the 16.7. Without the rule, on `22edafc`
+a few minutes later, the collapse's p95 was 8.7 to 8.9 ms with 102 parts at most.
+Runs 1 and 2 had both more parts falling and more other work on the PC, so these
+three do not say how much each accounts for.
+
+**The Claude sessions were open.** The owner chose that on 2026-12-31, in the
+programmer's chat (ilan-gameplay-programmer), when asked to close them and start
+the runs: "avvia pure tu, a me da problemi. claude non occupa cosi tanto,
+abbiamo 64 gb di ram, poche macchine da gaming lo hanno" (start them yourself,
+it gives me trouble; Claude does not take that much, we have 64 GB of RAM, few
+gaming machines do). The video queue was stopped.
+
+### On this branch, after its merge from concept: which runs count
+
+Written before any of them. The gate for this rule is three runs of the scale
+bench on the head this paragraph is committed in, made one after the other with
+`gate_runs.ps1`, no other Godot or Blender running and the video queue stopped.
+**All three count, whatever they give, and none is made again.** Every phase's
+p95 must be under 16.7 ms and the load under 20 s. If a p95 is over, `MAX_CRACKS`
+goes to 2, as the design says. The runs on `fdc0909` above stay in the record
+either way.
+
+### The first runs, before the bench measured a collapse
 
 `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`, on
 2026-12-31.
@@ -157,7 +195,8 @@ city the tower has no piece on the ground, so none breaks: nothing falls, and
 the p95 of about 7.8 ms it gives, with or without this rule, means nothing. A
 piece moved after it enters the tree is met at the origin by the ground query of
 the pieces built later in the frame. `31-final-fixes` (PR #63) has the fix. The
-runs below are of two copies with that one fix, not committed here.
+runs below are of two copies with that one fix, not committed here. None of them
+counts.
 
 | Run | Rule | Collapse p50 | Collapse p95 | Slowest | Most loose bodies | Dig p50 | CPU in use before the start |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -178,5 +217,4 @@ three the design asks for.
 
 ## Not done
 
-- Measurement 1: three runs of the scale bench on a quiet machine, once the fix
-  of PR #63 is on this branch.
+- Measurement 1 on this branch's own head: the three runs set out above.
