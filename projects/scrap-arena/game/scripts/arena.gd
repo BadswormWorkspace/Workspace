@@ -660,6 +660,7 @@ func _spawn_enemy(index: int, at: Vector3) -> void:
 	var to_player := player.global_position - at
 	enemy.rotation.y = atan2(-to_player.x, -to_player.z)
 	enemy.destroyed.connect(_on_enemy_destroyed.bind(index, enemy))
+	enemy.rammed.connect(effects.on_rammed)
 	enemy.weapon_fired.connect(effects.on_fired.bind(enemy))
 	_watch_for_salvage(enemy)
 	enemies[index] = enemy

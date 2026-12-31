@@ -6,7 +6,7 @@ extends SceneTree
 ## group of more than Building.CRUMBLE_CUBES cubes becomes a part, a piece of
 ## the same type holding only its own cubes, named <origin name>Part<n>, and
 ## every smaller group crumbles into fragments (D5). Parts stand or fall by
-## the box support graph, read on the boxes of their cubes. A part weighs its
+## the support graph, read on their cubes (CubeContacts). A part weighs its
 ## share of its piece (D6). The last check measures how long each weapon with
 ## data takes to cut each kind of column (D11). Each check builds its pieces in
 ## a bare world of its own: a 100 x 1 x 100 m floor on Layers.WORLD, its top at
@@ -77,6 +77,7 @@ func _run() -> void:
 	_check_a_part_weighs_its_share()
 	_check_a_part_carries_its_look()
 	await _check_a_freed_piece_in_a_batch()
+	_check_a_slab_hit_in_the_batch_that_drops_it()
 	await _check_each_weapon_cuts_a_column()
 
 	print("cubes split: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
@@ -424,6 +425,82 @@ func _check_a_freed_piece_in_a_batch() -> void:
 				% [how, left, splits.size(), made[0]])
 		if is_instance_valid(level):
 			level.free()
+
+
+# One batch cuts a concrete_pillar through at its fifth layer and hits the
+# floor_slab it holds (both of HARD cube health): the pillar's part above the
+# cut and the slab fall in that batch's support pass, the slab before its own
+# change is followed. Cut through at x = 10, the slab falls and then splits
+# at the batch's end into its x < 10 cubes and a falling part SlabPart1 of
+# the x > 10 ones; with every cube destroyed, its body emits part_broken and
+# goes, with no cube left drawn or collided. Either way the batch runs one
+# support pass (Building.support_pass_us), the pillar's: the slab's change is
+# followed on its falling body, which needs none (Review Focus 1).
+func _check_a_slab_hit_in_the_batch_that_drops_it() -> void:
+	for emptied: bool in [false, true]:
+		var pillar_type: PieceType = CONCRETE_PILLAR.duplicate()
+		pillar_type.cube_health = HARD
+		var slab_type: PieceType = FLOOR_SLAB.duplicate()
+		slab_type.cube_health = HARD
+		var world := _world()
+		var building := _building(world)
+		var pillar := building.add_piece(pillar_type, "Pillar", Vector3(0.0, pillar_type.size.y / 2.0, 0.0), pillar_type.size)
+		var slab := building.add_piece(slab_type, "Slab", Vector3(0.0, pillar_type.size.y + slab_type.size.y / 2.0, 0.0), slab_type.size)
+		var bodies: Array[FallingPiece] = []
+		var masses: Array[float] = []
+		building.pieces_fell.connect(func(falling: Array[FallingPiece]) -> void:
+			for body in falling:
+				bodies.append(body)
+				masses.append(body.mass))
+		var broken: Array[FallingPiece] = []
+		building.part_broken.connect(func(body: FallingPiece) -> void: broken.append(body))
+		var cut := slab_type.cube_cells().filter(func(cell: Vector3i) -> bool: return emptied or cell.x == 10)
+		var timing := Building.timing_support
+		Building.timing_support = true
+		Building.support_pass_us.clear()
+		Building.batch(func() -> void:
+			for cell in pillar_type.cube_cells():
+				if cell.y == 4:
+					pillar.damage_cell(cell, INF)
+			for cell: Vector3i in cut:
+				slab.damage_cell(cell, INF))
+		var passes := Building.support_pass_us.size()
+		Building.timing_support = timing
+		Building.support_pass_us.clear()
+		var left := Building._changed.size() + Building._held.size()
+		var body := _falling_named(bodies, "Slab")
+		var names: Array = bodies.map(func(b: FallingPiece) -> String: return String(b.name) if is_instance_valid(b) else "freed")
+		var weighed := masses.all(func(mass: float) -> bool: return mass > 0.0)
+		if emptied:
+			var gone: bool = body != null and broken == [body] and body.is_queued_for_deletion() and body.collision_layer == 0 \
+				and not body.visible and not building.get_falling().has(body)
+			_expect(gone and passes == 1 and left == 0 and weighed,
+				"a slab emptied in the batch that cuts the pillar under it falls in that batch and its body goes, emitting part_broken once (%d, %s), out of the way (layer %d, %s) and no longer among the falling; one support pass ran (%d), nothing is left noted (%d), and every falling body weighed more than 0 (%s)"
+					% [broken.size(), "it" if gone else "not it", body.collision_layer if body else -1, "hidden" if body and not body.visible else "drawn",
+						passes, left, masses])
+		else:
+			var part := _falling_named(bodies, "SlabPart1")
+			var lower := slab_type.cube_cells().filter(func(cell: Vector3i) -> bool: return cell.x < 10)
+			var upper := slab_type.cube_cells().filter(func(cell: Vector3i) -> bool: return cell.x > 10)
+			var share := func(b: FallingPiece, cells: Array) -> bool:
+				return b != null and is_equal_approx(b.mass, slab.built_mass() * cells.size() / float(slab_type.cube_cells().size()))
+			var split: bool = body != null and part != null and body.cubes.standing_cells() == lower and part.cubes.standing_cells() == upper \
+				and body.cubes.groups().size() == 1 and part.cubes.groups().size() == 1 and share.call(body, lower) and share.call(part, upper) \
+				and part.origin_id == slab.piece_id and broken.is_empty()
+			_expect(split and passes == 1 and left == 0 and weighed,
+				"a slab cut through at x = 10 in the batch that cuts the pillar under it falls in that batch (%s) and splits as it falls: its body keeps the %d cubes at x < 10 (%d groups), a falling part SlabPart1 holds the %d at x > 10 (%d groups), each weighing its share (%.1f and %.1f); one support pass ran (%d) and nothing is left noted (%d)"
+					% [names, body.cubes.standing_count() if body else 0, body.cubes.groups().size() if body else 0,
+						part.cubes.standing_count() if part else 0, part.cubes.groups().size() if part else 0,
+						body.mass if body else 0.0, part.mass if part else 0.0, passes, left])
+		world.free()
+
+
+## The body of a name among bodies, or null.
+func _falling_named(bodies: Array[FallingPiece], body_name: String) -> FallingPiece:
+	for body in bodies:
+		if is_instance_valid(body) and String(body.name) == body_name:
+			return body
+	return null
 
 
 # D11, per weapon: in the bare world, each of concrete_pillar,

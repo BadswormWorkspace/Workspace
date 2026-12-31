@@ -15,12 +15,19 @@ const PIECES_UNDER := 8
 ## Most bodies the query round a piece's box reports, when looking whether any
 ## static ground lies there at all (see ground_cells).
 const NEAR_BODIES := 32
+## Two faces whose boxes in plan view overlap by less than this on either axis,
+## in metres, only touch: between does not work out their contact. The overlap
+## of the faces lies inside that of their boxes, so it is less than EPSILON
+## across and never a contact (face_contact); half of EPSILON leaves the other
+## half to rounding.
+const TOUCH := SupportGraph.EPSILON / 2.0
 
 
 ## The contacts where a cube of top rests on a cube of below, as
 ## [top_cell, below_cell, points], points being the corners of the contact
 ## in world x and z (see face_contact). Only the cubes in the box where the
-## two pieces' boxes meet are read.
+## two pieces' boxes meet are read, and faces that only touch, as a cell's
+## neighbours do, are passed over (TOUCH).
 static func between(top: BuildingPiece, below: BuildingPiece) -> Array:
 	var contacts := []
 	var region := top.box().grow(SupportGraph.EPSILON).intersection(below.box().grow(SupportGraph.EPSILON))
@@ -47,7 +54,10 @@ static func between(top: BuildingPiece, below: BuildingPiece) -> Array:
 		candidates.sort()
 		for i: int in candidates:
 			var high: Array = highs[i]
-			if not (high[2] as Rect2).grow(SupportGraph.EPSILON).intersects(rect):
+			# Without size where the boxes do not meet. This skip saves time only:
+			# face_contact gives such a pair nothing, so no test fails without it.
+			var shared := (high[2] as Rect2).intersection(rect).size
+			if shared.x < TOUCH or shared.y < TOUCH:
 				continue
 			var points := face_contact(low[1], high[1])
 			if not points.is_empty():
@@ -139,15 +149,24 @@ static func faces(piece: BuildingPiece, up: bool, region: AABB) -> Array:
 ## less than EPSILON across in plan view, as a face beside another, or not
 ## within EPSILON anywhere, as a gap. Level faces meet over all their overlap
 ## or nowhere; a tilted face meeting an edge meets along that edge, over the
-## strip where the two are within EPSILON, however thin, at any angle.
+## strip where the two are within EPSILON, however thin, at any angle between
+## the faces up to where a face is itself under EPSILON across in plan view,
+## as a face beside another: acos(EPSILON / 0.5) = 88.85 degrees for a 0.5 m
+## cell face.
 static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -> PackedVector2Array:
 	var none := PackedVector2Array()
-	var a := _height_plane(upper)
-	var b := _height_plane(lower)
+	# Worked out round a corner of the upper face: vectors hold 32-bit numbers,
+	# too coarse for areas and offsets read from the world's origin over about
+	# a kilometre away (issue #107).
+	var origin := upper[0]
+	var near_upper := _moved(upper, -origin)
+	var near_lower := _moved(lower, -origin)
+	var a := _height_plane(near_upper)
+	var b := _height_plane(near_lower)
 	if a.is_empty() or b.is_empty():
 		return none
-	var overlap := _plan(upper)
-	var clip := _plan(lower)
+	var overlap := _plan(near_upper)
+	var clip := _plan(near_lower)
 	var turn := signf(_area(clip))
 	for i in clip.size():
 		var from := clip[i]
@@ -170,6 +189,8 @@ static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -
 	overlap = _clip(overlap, -g, -c - SupportGraph.EPSILON)
 	if overlap.size() < 3:
 		return none
+	for i in overlap.size():
+		overlap[i] += Vector2(origin.x, origin.z)
 	return overlap
 
 
@@ -215,6 +236,13 @@ static func _height_plane(corners: PackedVector3Array) -> PackedFloat64Array:
 	var u := normal.x / normal.y
 	var w := normal.z / normal.y
 	return PackedFloat64Array([u, w, corners[0].y + u * corners[0].x + w * corners[0].z])
+
+
+static func _moved(corners: PackedVector3Array, by: Vector3) -> PackedVector3Array:
+	var moved := PackedVector3Array()
+	for corner in corners:
+		moved.append(corner + by)
+	return moved
 
 
 static func _plan(corners: PackedVector3Array) -> PackedVector2Array:
@@ -268,7 +296,8 @@ static func _area(polygon: PackedVector2Array) -> float:
 
 
 ## The width of a convex polygon: the least, over its edges, of how far its
-## farthest corner lies from the edge's line.
+## farthest corner lies from the edge's line; 0 for one that is a point, as
+## where two turned faces meet at one corner.
 static func _width(polygon: PackedVector2Array) -> float:
 	var width := INF
 	for i in polygon.size():
@@ -280,4 +309,4 @@ static func _width(polygon: PackedVector2Array) -> float:
 		for p in polygon:
 			far = maxf(far, absf(normal.dot(p - polygon[i])))
 		width = minf(width, far)
-	return width
+	return width if width < INF else 0.0

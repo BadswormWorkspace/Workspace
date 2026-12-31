@@ -91,6 +91,9 @@ func setup(piece_type: PieceType, piece_size: Vector3, yaw := 0, piece_turn := B
 		max_health = 0.0
 		health = 0.0
 		return
+	# A piece without cubes (D12) has the box of its quarter turns (box), which
+	# a turn would not follow.
+	assert(turn == Basis.IDENTITY, "%s: a piece without cubes takes no turn" % type.id)
 	var narrow := piece_size - Vector3(JOINT, 0.0, JOINT)
 	if type.model_mesh():
 		view = MeshInstance3D.new()
