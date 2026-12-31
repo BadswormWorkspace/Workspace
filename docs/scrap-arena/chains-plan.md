@@ -280,8 +280,11 @@ Built or decided since it was written, and what each asks of it:
   it instead of making its own.
 - **Audio is in the game** (owner, 2026-12-30,
   `projects/scrap-arena/direction.md`, "Audio and effects, 2026-12-30"). The
-  rule that kept it out of this plan is gone. Two sounds are missing, and are
-  asked of the audio role: the fuse's hiss (Task 2) and the fire (Task 3).
+  rule that kept it out of this plan is gone. Two sounds are missing: the
+  fuse's hiss (Task 2) and the fire (Task 3). The owner chose both on
+  2026-12-31 (#181), and the audio role prepares the files. The fire is a loop,
+  which `ImpactSounds` cannot play yet: it has single takes only, so Task 3
+  adds the start and the stop.
 - **A landing does not throw a part up** (#162,
   `landing-damage-design.md`, D9c). A part that a blast sends up keeps the
   speed the blast gave it. Whichever of the two is built second makes the
@@ -952,6 +955,7 @@ an explosive that catches fire burns its fuse.
 - Modify: `game/scripts/chains/reactor.gd`
 - Create: `game/scripts/effects/fire_effects.gd`
 - Create: `game/scenes/effects/flames.tscn`, `game/scenes/effects/smoke.tscn`
+- Modify: `game/scripts/effects/impact_sounds.gd` (loops, Step 4)
 - Modify: `game/scripts/arena.gd` (`FireEffects` made and connected; the
   reactor paused while the workshop is open)
 - Test: `game/tests/test_chains_stage3.gd`
@@ -972,6 +976,9 @@ an explosive that catches fire burns its fuse.
 - Produces: `class_name FireEffects extends Node3D` with
   `const MAX_FIRES := 32`, `func on_ignited(thing: Node3D) -> void` and
   `func on_charred(thing: Node3D) -> void`.
+- Produces, on `ImpactSounds`: `func start_loop(sound: StringName, source:
+  Node3D) -> void` and `func stop_loop(source: Node3D) -> void`. A source has
+  one loop at most. Stopping one that has none does nothing.
 
 **A thing's boxes** are the boxes of the standing cubes of each of its parts
 (B5). The distance between two things is the least distance between any box
@@ -1045,6 +1052,12 @@ The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
       # open_workshop(): over 3 s no heat damage, no cube health lost to the
       # fire, and the fire's burn time does not advance; close it: burning
       # resumes
+  func _check_the_fire_sound_starts_and_stops() -> void
+      # with a take made in the test: one loop from ignited, still playing
+      # after the take's own length; none 1 s after the thing is charred,
+      # burnt through or freed, and none after clear(). Six things burning:
+      # four loops, on the nearest to the camera. In the workshop: silent, and
+      # playing again once it closes. Without a take: no loop and no error
   func _check_smoke_stays_low() -> void
       # the smoke scene's visibility AABB top is no higher than 4 m above its
       # emitter
@@ -1057,7 +1070,17 @@ The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
 - [ ] **Step 3: Implement the fire rules in `Reactor`.**
 
 - [ ] **Step 4: `FireEffects`.**
-  - A looping fire sound on each, wired by name as the fuse's is (Task 2).
+  - The fire's sound is a loop (owner, 2026-12-31, #181), wired by name as the
+    fuse's is (Task 2), and silent without its files. `ImpactSounds.play` starts
+    a take that ends by itself, so a loop needs both ends:
+    - **Start:** `start_loop` on `ignited`. The take repeats without a gap, and
+      follows the burning thing's largest part as it falls or splits.
+    - **Stop:** `stop_loop`, fading over 0.5 s (first value), when the thing is
+      charred, burns through or is freed. `clear` ends every loop at once.
+    - **Pause:** silent while `reactor.paused`, and on again after.
+    - At most 4 loops play at once (first value), on the burning things nearest
+      the camera, chosen again as it moves. Loops have players of their own:
+      no other sound takes one, and they take none.
   - Looping flames on each burning thing, sized to the box of each of its
     parts, with thin, low smoke. At most `MAX_FIRES` at once; past that the
     oldest are reused.
