@@ -1,8 +1,10 @@
 extends EncounterYard
 
 ## The old-town square: 18 x 18 m among brick houses, with a siege tank in it.
-## No way out is wide enough for the tank: the alley south is 3.5 m, and each
-## opening a player can make in one panel of a wall is 4 m, the tank's width.
+## No way out is wide enough for the tank, whatever the player brings down: the
+## alley south is 3.5 m, and solid jambs on the square's side of the two
+## breakable walls leave each panel an opening of 3.75 m (the tank is 4 m wide,
+## the vehicle 3).
 ## The west house is open to the south and faces the square with a window wall
 ## and a brick wall; the east side is a run of two brick panels between
 ## concrete pillars.
@@ -15,6 +17,11 @@ const HOUSE_CORNER := Vector3(-19.0, 0.0, -15.0)
 const RUN_X := 9.5
 const RUN_PILLARS: Array[float] = [-15.0, -10.0, -5.0]
 const RUN_PANELS: Array[float] = [-12.5, -7.5]
+## The faces the jambs stand against, on the square's side of the two walls, and
+## how far each jamb comes into the square.
+const EAST_FACE := 9.0
+const WEST_FACE := -9.0
+const JAMB := 0.5
 
 
 func yard_size() -> Vector2:
@@ -25,8 +32,11 @@ func player_spawn() -> Vector3:
 	return Vector3(0.0, 0.05, 30.0)
 
 
+## Towards the square's corners, so a vehicle standing to one side of it leaves
+## the tank room to appear; one across the very middle leaves none (the tank
+## needs a clear square of nearly 10 m), and the wave waits for it to move.
 func enemy_spawns() -> Array[Vector3]:
-	return [Vector3(0.0, 0.05, -12.0), Vector3(0.0, 0.05, -8.0)]
+	return [Vector3(-3.5, 0.05, -14.0), Vector3(3.5, 0.05, -6.0), Vector3(3.5, 0.05, -14.0), Vector3(-3.5, 0.05, -6.0)]
 
 
 func _build_yard() -> void:
@@ -40,6 +50,12 @@ func _build_yard() -> void:
 	_block("WestSideSouth", -10.0, -9.0, -5.0, -1.0)
 	_block("EastSideNorth", 9.0, 10.0, -19.0, -15.5)
 	_block("EastSideSouth", 9.0, 10.0, -4.5, -1.0)
+	_block("EastJambNorth", EAST_FACE - JAMB, EAST_FACE, -15.5, -14.375)
+	_block("EastJambMiddle", EAST_FACE - JAMB, EAST_FACE, -10.625, -9.375)
+	_block("EastJambSouth", EAST_FACE - JAMB, EAST_FACE, -5.625, -4.5)
+	_block("WestJambNorth", WEST_FACE, WEST_FACE + JAMB, -15.0, -13.875)
+	_block("WestJambMiddle", WEST_FACE, WEST_FACE + JAMB, -10.125, -9.875)
+	_block("WestJambSouth", WEST_FACE, WEST_FACE + JAMB, -6.125, -5.0)
 	layout_building = DistrictLevel._building(self, "WestHouse", _house())
 	DistrictLevel._building(self, "EastRun", _east_run())
 
