@@ -6,7 +6,7 @@ extends SceneTree
 ## bursts at the player's vehicle. Run from the game folder with a window
 ## (rendering needs one); Godot's movie writer records picture and sound, at
 ## its own 1152 x 648:
-##   godot --path . --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_cannon_shot.gd
+##   godot --path . --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_cannon_shot.gd -- --sound
 ## It prints when each part starts and each shot leaves, in seconds of the
 ## movie. It is not part of the test suite.
 
@@ -30,6 +30,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if AudioServer.is_bus_mute(0):
+		printerr("this records sound, and the game starts muted: add -- --sound")
+		quit(2)
+		return
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	InputActions.ensure()

@@ -50,6 +50,27 @@ sound whose files are missing is silent, and so the game and its tests run
 without any of them. All of it plays on the `Effects` bus, and the master bus ends in a limiter
 (`game/default_bus_layout.tres`).
 
+## Mute
+
+The game starts muted, in every scene and every test run (#262):
+`game/scripts/sound_mute.gd`, an autoload, closes the `Master` bus, which every
+other bus sends to. The player opens and closes it with `M`, or with the button
+at the top right, which says which it is; a click on the button does not fire.
+Nothing is saved: the next start is muted again.
+
+**For audio tests, start with the sound on** with `--sound` after `--`:
+
+```
+godot --path . -- --sound
+godot --path . --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_cannon_shot.gd -- --sound
+```
+
+The scripts that record sound stop with an error without it, rather than record
+silence. The button is left out of measuring and capture runs (`--bench…`,
+`--capture…`, `--autoplay…`, the `bench_` and `capture_` scripts and the scale
+bench), so their frames compare with those already recorded; `M` still works.
+Checked by `game/tests/test_sound_mute.gd`.
+
 ## Files, sources and licences
 
 Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.

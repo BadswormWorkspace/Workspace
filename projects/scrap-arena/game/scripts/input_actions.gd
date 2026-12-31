@@ -25,6 +25,8 @@ const SCRAP := &"scrap"
 ## Debug hangar: drive the copy of the design in the yard, and come back to the
 ## editor. Only the debug hangar reads it.
 const TEST_DRIVE := &"test_drive"
+## The global mute: sound off and on (SoundMute).
+const TOGGLE_SOUND := &"toggle_sound"
 
 
 static func ensure() -> void:
@@ -47,6 +49,7 @@ static func ensure() -> void:
 	_add_key(UPGRADE, KEY_U)
 	_add_key(SCRAP, KEY_X)
 	_add_key(TEST_DRIVE, KEY_T)
+	_add_key(TOGGLE_SOUND, KEY_M)
 
 
 ## Adds a key to an action, creating the action if needed; a key it already

@@ -21,6 +21,7 @@ signal rammed(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3,
 
 ## The design of a player robot given none: the game's first, the vehicle.
 const DESIGN_PATH := "res://data/robots/vehicle.tres"
+const GameMute := preload("res://scripts/sound_mute.gd")
 
 @export var turn_rate := 8.0
 
@@ -319,10 +320,13 @@ func _is_aiming() -> bool:
 ## frame is pressed and released between two of them, so it is no longer held
 ## when they look; it still fires once. That includes the click that captures
 ## the mouse again (CameraRig), which the rig consumes as an event: the press
-## still reaches Input, which this reads.
+## still reaches Input, which this reads. So does a click on the sound button
+## (SoundMute), which must not fire.
 func _is_firing() -> bool:
 	if controls:
 		return controls.fire
+	if GameMute.has_the_click():
+		return false
 	return Input.is_action_pressed(InputActions.FIRE) or Input.is_action_just_pressed(InputActions.FIRE)
 
 
