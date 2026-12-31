@@ -277,7 +277,8 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ## time of the field's make_real_within, called with the camera where the phase
 ## starts, before its first frame and in none of its frames' times, and
 ## jump_made, the buildings it made real; made_real, those that became real in
-## the phase's frames, and real, those real at its end; field_us, the field's
+## the phase's frames, some of them queued in the phase before, and real, those
+## real at its end; field_us, the field's
 ## work in each frame, in microseconds; and for the drive field_radius, the
 ## field's radius, within_frames, the frames with a stand-in within it of the
 ## camera, and nearest_stand_in, the distance of the nearest one in any frame,
