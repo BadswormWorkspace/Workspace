@@ -1,7 +1,8 @@
 # Scrap Arena: the Art Bible
 
 Issue #215, astra, 2026-12-31. **Status: proposed.** The owner approved the
-artistic direction on 2026-12-31. This document puts it in order, adds what is
+artistic direction on 2026-12-31, in a private document (**[Direction]** below).
+This document puts it in order, adds what is
 needed to work from it, and marks which is which:
 
 - **[Direction]** the owner decided it, in the direction handed to the art
@@ -174,7 +175,7 @@ logo. They mean "danger, moving part" and identify nobody.
 
 ## Colour
 
-The hues are approved; the values are **[Proposed]**. They live in
+The hues are **[Direction]**; the values are **[Proposed]**. They live in
 `projects/scrap-arena/art/bible/palette.json`, one per material slot of the
 models, and `check_palette.py` beside it draws them through the game's own bands
 and haze.
@@ -275,6 +276,9 @@ it is dead.
 - **[Direction]** Hierarchy: chassis, then mount points, then turret, arm,
   locomotion and equipment, then secondary modules. **[Proposed]** Detail and
   contrast follow it: a secondary module is never the brightest or busiest part.
+- **[Approved]** Every faction is made of cubes (`projects/scrap-arena/direction.md`,
+  2026-12-31). **[Proposed]** For the Martians the cubes stay underneath: the
+  curve is in the skin, and a broken shell shows the cubes.
 - **Contract.** `m2-bases-layout.md` for ports, anchors and cubes. Art changes
   the skin, never a cube, a port, a pivot or a collider.
 - **[Proposed]** A mount point looks the same on every faction, so that the
@@ -337,7 +341,7 @@ a faction adds one layer on top.
 
 ## Environments
 
-The three families are approved; the rest is **[Proposed]**.
+The three families are **[Direction]**; the rest is **[Proposed]**.
 
 | | Shapes | Ground and materials | Light and haze |
 | --- | --- | --- | --- |
@@ -452,8 +456,8 @@ Found while writing. Each has a proposal above or a decision below.
 - **`detail-target.md` asks every base for spikes and scrap.** It fits one
   faction of the three.
 - **`direction.md` has the third faction based in space**, and suggests floating
-  parts. The approved direction gives it outposts on the ground, and nothing
-  hovers. That file is vera-partner's, so it is not changed here.
+  parts. The owner's private direction (**[Direction]**) gives it outposts on the
+  ground, and nothing hovers. That file is vera-partner's, so it is not changed here.
 - **Board 03 is lit in magenta and shows a craft in the air.** The written
   direction says violet, and wheels, tracks or limbs. This document follows the
   writing. Drones are equipment, and are designed in #258.
