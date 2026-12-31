@@ -1,13 +1,14 @@
 # Scrap Arena: balance matrix of the modules
 
 Issue #220, 2026-12-31, by iris (balance and systems designer). It changes no
-game code and no value: everything under "Proposals" waits for the owner.
+game code and no value. Of the proposals, the owner approved P1 to P3 on
+2026-12-31 and left P4 open (see "Proposals").
 
 Each number is marked **data** (read from the game), **measured** (run on the
 game's own code, with the command), **worked out** (arithmetic on data) or
 **proposal**.
 
-All numbers are at `432c3dd` of `concept/scrap-arena`, Godot 4.8, headless. The
+All numbers are at `f9b6679` of `concept/scrap-arena`, Godot 4.8, headless. The
 full tables are in `projects/scrap-arena/evidence/balance-220/results.md`,
 printed by `balance_matrix.gd` beside it:
 
@@ -20,11 +21,11 @@ The simulation is seeded: consecutive runs print the same output.
 
 ## What the matrix says
 
-1. **The joint is the best target, and nothing tells the player.** From the front
+1. **The joint is the quickest way to disarm, and nothing tells the player.** From the front
    or the side, shooting an enemy's turret ring silences it in about half the
-   shots a core kill takes, and drops turret and cannon whole. A silenced enemy does nothing today, so it can
-   be finished at leisure; the owner has decided it will ram instead (#183,
-   open). Shooting the weapon itself is the worst choice: it
+   shots a core kill takes, and drops turret and cannon whole. A disarmed enemy then charges and rams (#183);
+   one that cannot move either counts as defeated. Shooting the weapon itself is
+   the worst choice: it
    takes more shots than killing the core, and destroys the part wanted.
 2. **Stacking salvaged cannons costs nothing that matters.** It multiplies
    firepower and, from the front, the tank's survival, with no loss of speed.
@@ -83,8 +84,8 @@ The third column is not a trade-off: it is the dominant choice the role exists
 to remove. A run gives one cannon per siege tank destroyed, so it is within
 reach before the last wave (worked out from `DistrictLevel`'s waves).
 
-**In whole runs** the two shipped designs do differ (measured by
-pip-playtester's bot in the district's three waves, five seeds for the sweeping
+**In whole runs** the two shipped designs do differ (measured, before the
+disarmed enemy's charge, by pip-playtester's bot in the district's three waves, five seeds for the sweeping
 aim, `evidence/playtest-172.md`). Sweeping its aim over the enemy while
 circling, it clears one wave at most with the vehicle and one or two with the
 tank. Aiming at the core while circling or dodging it wins with both, the tank
@@ -163,6 +164,7 @@ the side.
 |---|---|---|
 | A siege tank while it attacks | 45 every 4.7 s, 9.6 damage per second | worked out |
 | The leader | 2 x 63 every 5 s, 25.2 damage per second | worked out |
+| A disarmed enemy's charge | its mass x the closing speed x 0.0125, after a warning; nothing under 4 m/s | data |
 | A core kill of a siege tank, from any side | all its modules but the core come off as salvage | measured |
 | Scrap if they are all scrapped | 170 | measured |
 | Scrap from the tanks before the last wave | up to 510 (three tanks, all salvage collected and scrapped) | worked out |
@@ -187,8 +189,9 @@ None of these is in the numbers above. Each changes the matrix when it lands.
 | What | State | What to check then |
 |---|---|---|
 | Damage kinds (shots, blades, impacts) | approved, planned (`damage-kinds-plan.md`); robots take every kind normally at first | the column table |
-| Ammunition: 300 rounds, 24 solid shots, specials | designed (`weapons-and-damage-design.md`) | a full stock is 3000 damage for the gun and 1080 for the cannon (worked out), which weakens the cannon further |
-| Disarmed enemies charge and ram; one that cannot move either counts as defeated | decided by the owner (`direction.md`, 2026-12-31), open (#183) | silencing first stops being free, and silencing then stopping becomes a second way to win |
+| The cannon's explosive shell, the enemies' too | decided by the owner (`direction.md`, 2026-12-31), next to be built (#243, `explosive-shell-plan.md`) | a direct hit on a tank or the vehicle deals what it does today (measured by that plan), so the duels hold; the blast adds damage around it, a job the gun does not do |
+| Ammunition: 480 rounds; 60 solid and 8 explosive shots; incendiaries | planned (`ammunition-plan.md`) | a full stock is 4800 damage for the gun and 3060 for the cannon (worked out, direct damage) |
+| Blocks for the starting vehicle, unlocked by recovering one whole | decided by the owner (`direction.md`, 2026-12-31), not built | fits P1: a block is then unlocked only by shooting it off |
 | Three enemy factions | decided by the owner (`direction.md`, 2026-12-31), no game data | each faction's weapons need rows here |
 | Chain bounty, rubble, metal | decided in part, not built | the scrap economy |
 | W09, W17, W37 and the module catalogue | concepts and models, no game data | each needs its row here before its values are set |
@@ -201,20 +204,27 @@ None of these is in the numbers above. Each changes the matrix when it lands.
 | Firepower gained by one added weapon | x1.9 on the vehicle, x2.4 on the tank | at most x1.5, or paid for in speed |
 | Shots to kill, a loadout over its base, front | up to x3.1 (tank + 2 cannons) | at most x1.5 without a stat paid |
 | Shots to kill the vehicle, side over front, cannon | 0.36 | 0.5 to 1 |
-| Shots to silence at the joint over shots to kill, front, shipped designs | 0.4 to 0.6 | 0.6 to 1, and a silenced enemy that still matters |
+| Shots to silence at the joint over shots to kill, front, shipped designs | 0.4 to 0.6 | 0.6 to 1; play-test whether the charge already makes it a real choice |
 | Scrap before the last wave over scrap to max a design | up to 1.4 (vehicle), 1.6 (tank) | 0.4 to 0.7 |
 
 ## Proposals (none applied)
 
-In the order I would take them. P1 and P3 are design choices, for the owner with
-nora-game-designer.
+Asked about the four in iris's chat, 2026-12-31, the owner answered: "si a
+tutto, ma la cadenza del cannone non ne sono sicuro". So **P1, P2 and P3 are
+approved and P4 is open**. Nothing is applied here: each change needs its own
+issue. nora-game-designer designs P1.
 
-| # | Proposal | Effect (worked out) | Where |
-|---|---|---|---|
-| P1 | A module is salvage whole only if it came off while the core still stood; what a core kill leaves is scrap | parts are earned by shooting them off: the joint gives turret and cannon, the core gives scrap. It needs the joint to be readable | code, and the readout of #144 |
-| P2 | `heavy_cannon.cube_mass` 1.25 → 10, so a cannon weighs 120 kg | one salvaged cannon takes the vehicle from 14 to 11.5 m/s, two to 9; on the tank, one takes it from 7 to 6.8, two to 5.7. The shipped tanks get heavier and keep their speed; checks that state masses change with it, and the charge of #183 needs checking against the new mass | data |
-| P3 | Upgrade costs 12 and 24 → 24 and 48 | the ratio of scrap to a maxed design goes to 0.7 (vehicle) and 0.8 (tank); the wheel price, 12 by #164 because a level 2 costs that, would be decided again | code |
-| P4 | `heavy_cannon.fire_interval` 1.5 → 0.9, after P2 | the cannon over gun ratio goes to about 1.0 to 1.6. Enemy attacks do not use this field, so their pressure is unchanged | data |
+**On P4,** the recommendation is to decide after the explosive shell (#243) is in
+the game and play-tested: with an area of effect, a slow cannon may be fair.
+Until then P2 makes a salvaged cannon cost speed while it still kills robots more
+slowly than the gun, so expect it to be mounted less.
+
+| # | Proposal | Effect (worked out) | Where | Owner |
+|---|---|---|---|---|
+| P1 | A module is salvage whole only if it came off while the core still stood; what a core kill leaves is scrap | parts are earned by shooting them off: the joint gives turret and cannon, the core gives scrap. It needs the joint to be readable | code, and the core readout | approved |
+| P2 | `heavy_cannon.cube_mass` 1.25 → 10, so a cannon weighs 120 kg | one salvaged cannon takes the vehicle from 14 to 11.5 m/s, two to 9; on the tank, one takes it from 7 to 6.8, two to 5.7. The shipped tanks get heavier and keep their speed; checks that state masses change with it. A disarmed enemy's charge does not change: it has no cannon left | data | approved |
+| P3 | Upgrade costs 12 and 24 → 24 and 48 | the ratio of scrap to a maxed design goes to 0.7 (vehicle) and 0.8 (tank); the wheel price, 12 by #164 because a level 2 costs that, would be decided again | code | approved |
+| P4 | `heavy_cannon.fire_interval` 1.5 → 0.9, after P2 | the cannon over gun ratio goes to about 1.0 to 1.6. Enemy attacks do not use this field, so their pressure is unchanged | data | open |
 
 P4 without P2 would make the stack stronger still.
 
