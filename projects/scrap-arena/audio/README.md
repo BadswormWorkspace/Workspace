@@ -1,7 +1,7 @@
 # Scrap Arena audio
 
 Which event plays which sound and effect, where each file comes from, and what
-the owner has decided about it. Work: issues #100 and #103.
+the owner has decided about it. Work: issues #100, #103 and #181.
 
 The direction, from the owner on 2026-12-30: heavy, not "bullet-hell" style. A
 hit must have mass.
@@ -24,11 +24,20 @@ hit must have mass.
 | A window breaks | `Building.piece_broken` | glass | `glass_burst_*` | `shards` | wired, library |
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
 | Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon_*` | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; sounds chosen by the owner |
+| A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; not in Git |
+| A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
 
 "Library" sounds are not in the repository: see below. The thresholds are in
 `impact_effects.gd`.
 
 A face laid open by a cut sounds as the piece it belongs to.
+
+**For the chains.** A fuse take lasts 1.0 s, the plan's `fuse_seconds`, and
+grows towards the blast: `ImpactSounds` shifts the pitch of every take a little,
+which would also move the fuse's end, so play it at its own pitch. A fire take
+repeats by itself, as its file holds its loop points and Godot's default import
+reads them: it has to be stopped. All of them are in
+`library/`, so adding `fuse` and `fire` to `ImpactSounds.LIBRARY` finds them.
 
 A heavy shell and a light shot sound the same for now: nothing reads
 `ProjectileSystem.hit_damage`, the damage of a hit, yet.
@@ -50,14 +59,16 @@ libraries the owner has. This repository is public, so the owner chose on
 2026-12-30 to keep them out of it: `game/data/audio/library/` is ignored. The
 published terms found since say the same (see
 [Licences of the library sounds](#licences-of-the-library-sounds)). A clone
-without them plays the synthesised hits and the heavy cannon only.
+without them plays the synthesised hits and the heavy cannon only, and will have
+no fuse and no fire unless it makes them: the synthesised fuses need no library.
 `library_sounds.json` says which file each one is cut from.
 
 | Files | Source | Third-party material | Licence |
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
-| `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
+| `library/fuse_1.wav` to `fuse_3.wav` (not in Git) | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
+| the other `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 
 No generation provider was used.
 
@@ -79,6 +90,7 @@ python audio/build_impacts.py takes game/data/audio/impact
 python audio/build_impacts.py candidates audio/candidates/impact
 python audio/build_impacts.py steel-round-2 audio/candidates/steel-round-2
 python audio/build_cannon.py <folder of the videos> game/data/audio/cannon
+python audio/build_fuses.py game/data/audio/library
 python audio/cut_library.py <folder of the libraries> game/data/audio/library
 ```
 
@@ -111,7 +123,8 @@ where the packs were bought.
 | `fistandfuryultimatefightpack` | SwishSwoosh: metadata | yes: "video game", with no limit on the number of products ([licence](https://www.swish-swoosh.com/pages/license-agreement)) | no: not to "upload to a server or make copies available to other un-licensed users" |
 | `sportssoundeffectsbundle` | Fusehive: the folder in the archive | yes: "unlimited projects, worldwide, and forever" ([terms](https://www.fusehive.com/terms/)) | no: "sharing our audio as standalone files is prohibited" |
 | `bulletsoundfxcollection` | Tom Winandy: the product sheet; sold by High Impact Media | yes: "unlimited commercial and non-commercial projects" ([agreement](https://docs.google.com/document/d/1LPXeZS7uFktK4ZbK96Tqgs-u7SlJfR_kE8AFIHi2HtM/edit), linked from the [store page](https://high-impact-media.itch.io/bullet-sound-fx-basic-collection)) | no: nor "in an open-source project" from which the raw files are easily extracted |
-| `industrialsoundeffectsbundle` | Stormwave Audio: metadata | not found: the [store page](https://stormwave-audio.itch.io/industrial-sound-effects-bundle) says "Royalty Free"; its licence is a PDF given to buyers | not found |
+| `magicsoundeffectsmastercollection` | Tom Winandy, High Impact Media: metadata | not established: the terms above are by the same maker, and its [store](https://high-impact-media.itch.io) sells packs named as this archive's folders, but no terms were found for this collection | not established |
+| `industrialsoundeffectsbundle`, `scifigamesoundeffectsbundle` | Stormwave Audio: metadata | not found: the [store page](https://stormwave-audio.itch.io/industrial-sound-effects-bundle) of the first says "Royalty Free"; its licence is a PDF given to buyers | not found |
 | `battleinventorysfx`, `stealthassassinsounds` | SHASHIRAJproductions: the packs sold under the names of the folders in the archives, on [Unity's](https://assetstore.unity.com/packages/slug/298643) and [GameDev Market's](https://www.gamedevmarket.net/asset/battle-inventory-sfx-pack1) stores | not found: it depends on the store they were bought from | not found |
 
 Audio Hero's EULA allows changes "in length, pitch and/or format", while its
@@ -123,9 +136,9 @@ bought through Humble Bundle.
 
 What this leaves:
 
-- The terms of sale of the owner's copies were not seen. For Stormwave Audio and
-  SHASHIRAJproductions no published terms were found either, so for these the
-  owner's statement is the only basis.
+- The terms of sale of the owner's copies were not seen. For Stormwave Audio,
+  SHASHIRAJproductions and the magic sounds of High Impact Media no published
+  terms were found either, so for these the owner's statement is the only basis.
 - A build given to anyone must hold the sounds inside the game's package, not as
   loose files: that is what the terms found allow.
 
@@ -146,6 +159,12 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-30 | the same, heard in the game (`capture_collapse_and_blast.gd`) | levels as they are | good as a whole |
 | 2026-12-31 | heavy cannon, real guns against the library's | R1 to R7 with added low end, V1 to V10 as recorded, two of the libraries, K1 to K8 of the first list | R1, R3, R7, V5, V9: takes 1 to 5, in this order; the library's are dropped |
 | 2026-12-31 | the same, heard and seen in the game (`capture_cannon_shot.gd`, recorded with the library sounds in place) | level, flash, smoke and recoil as they are | approved |
+| 2026-12-31 | fuse | M1 to M5 synthesised, one of them with a public domain fire; four of the libraries | M1, M2, M3, and the libraries' ML1 and ML4: takes 1 to 5, in this order |
+| 2026-12-31 | fire | F1 to F5 from free recordings and synthesis, four of the libraries | the libraries' FL1 to FL4: takes 1 to 4 |
+
+The fuse and the fire were auditioned on a page, not yet in the game. On the same
+day the owner asked to put no asset on GitHub, so the synthesised fuses are not
+in Git either.
 
 **No bells.** The steel of the first round was made of ringing modes. The second
 round (`STEEL_ROUND_2`) keeps C's blow and roll with metal that does not ring.
