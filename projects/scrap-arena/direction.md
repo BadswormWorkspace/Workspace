@@ -43,18 +43,22 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   had advised against it: the shell uses the chains' blast, so building it first
   could mean a temporary explosion, made again later. This changes "The code
   order" below for the shell only; the rest of the ammunition stays at step 4.
+- **The shell is the next thing to build.** In the partner's chat, 2026-12-31,
+  the partner listed the choices still to come, the first being: "Dove mettere
+  il proiettile esplosivo nell'ordine del codice: te lo propone Nora (#235)."
+  The owner answered: "1 prossima cosa, aggiungere il colpo esplosivo al carro."
 
-**Not decided:** the genre; whether demolition can win a run; what else the
-vehicles need; and where exactly the shell goes in the order.
+**Not decided:** the genre; whether demolition can win a run; and what else the
+vehicles need.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
-the chains plan's own blast first, straight after the damage kinds, and the
-shell on top of it, so no temporary explosion is made. Whoever builds it checks
-first that the blast can be taken out of the chains plan on its own.
+only what the shell needs, taking the blast from the chains plan rather than
+making a temporary one. Whoever plans it checks first that the blast can be
+taken out on its own, and what it needs of the damage kinds.
 
 Issue #234 brings progression between runs into the spec
-(`projects/scrap-arena/README.md`). Issue #235 works out the shell's place in
-the code order, for the owner to choose.
+(`projects/scrap-arena/README.md`). Issue #235 brings the shell's place into the
+plans.
 
 ## 2026-12-31: three enemy factions; no bullet hell for now
 
@@ -455,8 +459,8 @@ to the partner, following nora-game-designer's recommendation in
 6. the proving city in cubes;
 7. materials and pickup.
 
-*Changed on 2026-12-31: the cannon's high-explosive shell is brought forward.
-See "demolition, progression between runs, and the explosive shell" above.*
+*Changed on 2026-12-31: the cannon's high-explosive shell is built next. See
+"demolition, progression between runs, and the explosive shell" above.*
 
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.
