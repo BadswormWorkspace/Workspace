@@ -148,6 +148,13 @@ var _crosshair: Crosshair
 var _hint: Label
 ## Enemies of the wave still waiting for a free spot to appear at.
 var _pending_enemies := 0
+## Those of them that found no room at two looks or more, by their place in the
+## wave, first the one that has waited longest.
+var _waiting: Array[int] = []
+var _waiting_line: Label
+var _waiting_marker: WaitingMarker
+## Which of the wave the line and the marker are for; -1 for none.
+var _marked := -1
 ## The player's design; it survives the restart that choosing one triggers. A
 ## path set by a check, or by --design, is used as it is; with none set the
 ## level's first design is.
@@ -278,6 +285,7 @@ func _process(delta: float) -> void:
 	if not is_over() and phase != Phase.WORKSHOP:
 		run_seconds += delta
 	_update_leader_label()
+	_show_waiting()
 	if player == null:
 		_status.text = ""
 		return
@@ -532,7 +540,8 @@ func _leader_type(wave_number: int) -> EnemyType:
 
 ## Spawns an enemy as soon as there is a free spot for it, looking again every
 ## SPOT_RETRY_SECONDS while every spot is taken: a robot that appears inside a
-## loose body climbs it without end (see RobotBody).
+## loose body climbs it without end (see RobotBody). From its second look
+## without room the player is told (_show_waiting).
 func _spawn_enemy_when_free(index: int) -> void:
 	_pending_enemies += 1
 	var spot: Variant = _free_enemy_spot(index)
@@ -541,10 +550,36 @@ func _spawn_enemy_when_free(index: int) -> void:
 		await get_tree().create_timer(SPOT_RETRY_SECONDS).timeout
 		if not is_inside_tree() or wave != starting_wave:
 			_pending_enemies -= 1
+			_waiting.erase(index)
 			return
 		spot = _free_enemy_spot(index)
+		if spot == null and not _waiting.has(index):
+			_waiting.append(index)
 	_pending_enemies -= 1
+	_waiting.erase(index)
 	_spawn_enemy(index, spot)
+
+
+## Names the first enemy waiting for room in a line, and marks on the ground
+## the spot it looks at first, as wide as the room it needs; neither with none
+## waiting, or once the run is over.
+func _show_waiting() -> void:
+	var first := _waiting[0] if phase == Phase.FIGHT and not is_over() and not _waiting.is_empty() else -1
+	_waiting_line.visible = first >= 0
+	if first == _marked:
+		return
+	_marked = first
+	if _waiting_marker:
+		_waiting_marker.queue_free()
+		_waiting_marker = null
+	if first < 0:
+		return
+	var type: EnemyType = load(wave_types()[first])
+	_waiting_line.text = "%s waiting: make room at the marker" % type.display_name
+	var room := _room_for(type.design)
+	_waiting_marker = WaitingMarker.new(layout.enemy_spawns[first % layout.enemy_spawns.size()] + ENEMY_SPOT_OFFSETS[0],
+		Vector2(room.x, room.z))
+	add_child(_waiting_marker)
 
 
 ## Opens the workshop where the player's robot stands: the robot as it is now,
@@ -861,10 +896,21 @@ func _build_hud() -> void:
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_message.visible = false
 	hud.add_child(_message)
+	_waiting_line = _centred_label(24, WaitingMarker.COLOR)
+	_waiting_line.name = "WaitingLine"
+	_waiting_line.offset_top = 150.0
+	_waiting_line.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_waiting_line.visible = false
+	hud.add_child(_waiting_line)
 	end_screen = EndScreen.new()
 	end_screen.show_design_keys(keys)
 	end_screen.restart_requested.connect(restart)
 	hud.add_child(end_screen)
+
+
+## The line that says an enemy is waiting for room to appear, shown or not.
+func waiting_line() -> Label:
+	return _waiting_line
 
 
 ## Whether the leader's line is on the screen.

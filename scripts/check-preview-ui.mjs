@@ -3,6 +3,7 @@
 import { createServer } from 'vite';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { launchBrowser } from '../desktop/service/test/browser.mjs';
@@ -34,7 +35,25 @@ const { entities: owned } = JSON.parse(await readFile(path.join(root, 'workspace
 // only to this browser, keeps the report, Markdown, theme and recovery checks
 // independent of the cards the owner keeps. Nothing is written to workspace/.
 const fixture = { id: 'preview-fixture', title: 'Preview fixture', type: 'group', category: 'dev', status: 'active', created: localDay(), folder: '_preview-fixture', defaultStep: 0, steps: [{ name: 'Fixture report', path: 'report.html' }, { name: 'Fixture notes', path: 'notes.md' }] };
-const entities = [...owned, fixture];
+// Models, sounds and art are kept outside Git (docs/asset-store/README.md). In a
+// checkout that was not restored, such as CI's, a step that shows one cannot
+// render: it is left out of what is served here. A restored checkout has them all.
+const manifest = await readFile(path.join(root, 'assets.manifest'), 'utf8').catch(error => { if (error.code === 'ENOENT') return ''; throw error; });
+const absent = new Set(manifest.split(/\r?\n/).filter(line => line && !line.startsWith('#')).map(line => path.join(root, line.split('\t')[2])).filter(file => !existsSync(file)));
+async function showsAbsentAsset(entity, step) {
+  const file = path.join(root, 'workspace', entity.folder, step.path);
+  const names = (await readFile(file, 'utf8')).match(/[\w%./-]+\.(?:png|jpe?g|webp|gif|svg|mp4|webm|glb|gltf|wav|ogg|mp3)\b/gi) ?? [];
+  return names.some(name => absent.has(path.resolve(path.dirname(file), decodeURIComponent(name))));
+}
+let skipped = 0;
+const shown = [];
+for (const entity of owned) {
+  const steps = [];
+  for (const step of entity.steps) if (await showsAbsentAsset(entity, step)) skipped++; else steps.push(step);
+  if (steps.length === entity.steps.length) shown.push(entity);
+  else if (steps.length) shown.push({ ...entity, steps, defaultStep: undefined });
+}
+const entities = [...shown, fixture];
 const fixtureFiles = {
   'report.html': ['text/html', '<!doctype html>\n<html lang="en" data-mak-report="document"><head><meta charset="utf-8"><title>Preview fixture</title><link rel="stylesheet" href="../_shared/report.css"><script defer src="../_shared/report.js"></script></head><body><main class="container"><h1>Preview fixture</h1><p>Served only to the preview check.</p></main></body></html>'],
   'notes.md': ['text/plain', '# Preview fixture notes\n\nServed only to the preview check.'],
@@ -184,7 +203,7 @@ try {
   await failed.getByRole('button', { name: 'Reload page', exact: true }).click();
   await failed.locator('.report-document[aria-busy=false]').waitFor();
   assert.equal(await failed.getByRole('alert').count(), 0);
-  console.log(`Browser preview passed: ${owned.length} Workspace cards plus one fixture, ${steps} steps and failed-module recovery.`);
+  console.log(`Browser preview passed: ${shown.length} Workspace cards plus one fixture, ${steps} steps and failed-module recovery${skipped ? `; ${skipped} steps left out, their assets are not restored` : ''}.`);
 } catch (error) {
   if (current) console.error(`Failed in step ${current}`);
   throw error;

@@ -101,6 +101,23 @@ WHEELED = {
         "volumes": (),
         "keep_clear_free": False,
     },
+    # Fixed axles that end inside the wheels, as on the coupe.
+    "skull_buggy": {
+        "wheels": ("buggy_wheel",),
+        "fixed": ("buggy_hull", "buggy_cage"),
+        "linkage": {"buggy_hull": (), "buggy_cage": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
+    "fang_truck": {
+        "wheels": ("fang_wheel",),
+        "fixed": ("fang_hull", "fang_cab"),
+        "linkage": {"fang_hull": (), "fang_cab": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
 }
 
 

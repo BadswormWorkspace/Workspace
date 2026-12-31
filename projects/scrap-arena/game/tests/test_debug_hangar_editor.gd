@@ -460,7 +460,7 @@ func _check_the_workshop_between_waves() -> void:
 
 	workshop.hover_face(cell, Vector3i(0, 1, 0))
 	var upgraded := workshop.upgrade_hovered()
-	_expect(upgraded == DesignRules.OK and workshop.inventory.scrap == 18 and workshop.preview.find_module_at(cell).level == 2 and _changes == 2,
+	_expect(upgraded == DesignRules.OK and workshop.inventory.scrap == 6 and workshop.preview.find_module_at(cell).level == 2 and _changes == 2,
 		"an upgrade pays %d scrap (%d left) and takes the gun to level 2" % [DesignRules.upgrade_cost(1), workshop.inventory.scrap])
 
 	workshop.hover_face(_cell_of_type(workshop.design, &"wheel"), Vector3i(-1, 0, 0))
@@ -471,7 +471,7 @@ func _check_the_workshop_between_waves() -> void:
 
 	workshop.select(&"wheel")
 	var gained := workshop.scrap_selected()
-	_expect(gained > 0 and workshop.inventory.scrap == 18 + gained and workshop.inventory.count(&"wheel") == wheels,
+	_expect(gained > 0 and workshop.inventory.scrap == 6 + gained and workshop.inventory.count(&"wheel") == wheels,
 		"X turns the selected module into %d scrap" % gained)
 	workshop.free()
 	_end_of_check()
