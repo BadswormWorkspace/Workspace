@@ -1,0 +1,20 @@
+{
+  "about": "Proposed faction colours, one per material slot of art/shared/base_pipeline.py. sRGB. check_palette.py draws them through the game's own light. Explained in docs/scrap-arena/art-bible.md.",
+  "slots": ["paint", "panel", "steel", "accent", "marking", "lamp"],
+  "dominant": ["paint", "panel"],
+  "factions": {
+    "scavengers": {
+      "paint": "#cf9432", "panel": "#a8402b", "steel": "#554f4b", "accent": "#7d8a86", "marking": "#d8c6a4", "lamp": "#ffd58a"
+    },
+    "fortress": {
+      "paint": "#4a68a5", "panel": "#8f979f", "steel": "#565b62", "accent": "#e5ab43", "marking": "#e7d6b8", "lamp": "#ffb52e"
+    },
+    "martians": {
+      "paint": "#ece3d2", "panel": "#25252b", "steel": "#34323a", "accent": "#b5653a", "marking": "#5a2a82", "lamp": "#a855ff"
+    }
+  },
+  "grounds_as_drawn": { "asphalt": "#342d2b", "sky": "#f7b46a" },
+  "reserved": {
+    "enemy warning, tank": "#ff8c1a", "enemy shot": "#ff404d", "salvage module": "#4dff8c", "salvage scrap": "#ffd940"
+  }
+}
