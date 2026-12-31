@@ -130,11 +130,15 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   armi". So the tank's cannon fires explosive shots whoever uses it, and the
   other weapons stay as they are.
 
-The next three were given in other chats on 2026-12-31. The same day, in the
-partner's chat, the partner asked: "confermi la forma delle esplosioni con il
-cannone tondo, l'energia come quarto tipo di danno e i droni dopo le munizioni?"
-The owner answered: "si confermo per un tipo di proiettile". The partner reads it
-as a yes to the three, with "per un tipo di proiettile" on the first.
+The next three were given in other chats on 2026-12-31, and confirmed the same
+day in the partner's chat, in two answers. The partner first asked: "confermi la
+forma delle esplosioni con il cannone tondo, l'energia come quarto tipo di danno
+e i droni dopo le munizioni?" The owner answered: "si confermo per un tipo di
+proiettile", which names the first only. So the partner asked again for the other
+two, as points of a list of six: "**Energia:** è il quarto tipo di danno, forte
+contro droni ed elettronica, debole contro le corazze pesanti" and "**Droni e
+difese:** sono una tappa a sé dopo le munizioni, quindi la città arriva più
+tardi". The owner answered: "sì a tutti e sei".
 
 - **Explosive shots have different shapes, by type of projectile.** In
   nora-game-designer's chat, as nora relayed it, the owner said without being
@@ -152,8 +156,7 @@ as a yes to the three, with "per un tipo di proiettile" on the first.
   The summary said that energy goes into the damage kinds step.
 - **Drones and their defences are a step of their own, after the ammunition.** The
   same summary, with the same answer, said: "I droni e le loro difese sono un
-  passo a parte, dopo le munizioni, perché usano la scorta." The partner told the
-  owner that the city then comes later. The partner's advice, not a condition set
+  passo a parte, dopo le munizioni, perché usano la scorta." The partner's advice, not a condition set
   by the owner: build the attack drones and the gun that shoots them down first,
   try them, then decide on the rest.
 
