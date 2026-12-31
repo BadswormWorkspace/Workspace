@@ -17,41 +17,29 @@ extends Node3D
 ## Everything goes to the bus BUS, and the master bus ends in a limiter
 ## (default_bus_layout.tres), so many at once do not clip.
 ##
-## The sounds in LIBRARY come from libraries that may not be in the public
-## repository. Their files are in LIBRARY_DIR where they have been cut
-## (audio/cut_library.py), and a sound whose files are missing is silent.
+## None of the files is in the repository, which is public. Each sound plays
+## the takes whose files are here, and one with none is silent, so the game and
+## its tests run without them.
 ##
 ## The files, where they come from and their licence are listed in
 ## projects/scrap-arena/audio/README.md.
 
 const BUS := &"Effects"
-const TAKES := {
-	&"steel": [
-		preload("res://data/audio/impact/impact_steel_1.wav"),
-		preload("res://data/audio/impact/impact_steel_2.wav"),
-		preload("res://data/audio/impact/impact_steel_3.wav"),
-		preload("res://data/audio/impact/impact_steel_4.wav"),
-	],
-	&"concrete": [
-		preload("res://data/audio/impact/impact_concrete_1.wav"),
-		preload("res://data/audio/impact/impact_concrete_2.wav"),
-		preload("res://data/audio/impact/impact_concrete_3.wav"),
-		preload("res://data/audio/impact/impact_concrete_4.wav"),
-	],
-	&"cannon": [
-		preload("res://data/audio/cannon/cannon_1.wav"),
-		preload("res://data/audio/cannon/cannon_2.wav"),
-		preload("res://data/audio/cannon/cannon_3.wav"),
-		preload("res://data/audio/cannon/cannon_4.wav"),
-		preload("res://data/audio/cannon/cannon_5.wav"),
-	],
+## Where each sound's takes are: files <path>_1.wav, <path>_2.wav and so on.
+const FILES := {
+	&"steel": "res://data/audio/impact/impact_steel",
+	&"concrete": "res://data/audio/impact/impact_concrete",
+	&"cannon": "res://data/audio/cannon/cannon",
+	&"rumble": "res://data/audio/library/rumble",
+	&"collapse": "res://data/audio/library/collapse",
+	&"steel_bend": "res://data/audio/library/steel_bend",
+	&"steel_crash": "res://data/audio/library/steel_crash",
+	&"debris": "res://data/audio/library/debris",
+	&"glass": "res://data/audio/library/glass",
+	&"glass_burst": "res://data/audio/library/glass_burst",
+	&"blast": "res://data/audio/library/blast",
+	&"blast_metal": "res://data/audio/library/blast_metal",
 }
-const LIBRARY_DIR := "res://data/audio/library"
-## The library's sounds, each in files <sound>_1.wav, <sound>_2.wav and so on.
-const LIBRARY: Array[StringName] = [
-	&"rumble", &"collapse", &"steel_bend", &"steel_crash", &"debris",
-	&"glass", &"glass_burst", &"blast", &"blast_metal",
-]
 ## What a sound has other than VOICES, MIN_GAP, HIT_DB, UNIT_SIZE and
 ## MAX_DISTANCE: its players, the seconds between two starts, its level, and
 ## in metres how far it is at full level and how far it reaches.
@@ -110,12 +98,10 @@ class Voice:
 
 func _ready() -> void:
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	takes = TAKES.duplicate()
-	for sound in LIBRARY:
-		var found := _library_takes(sound)
+	for sound: StringName in FILES:
+		var found := _takes_at(FILES[sound])
 		if not found.is_empty():
 			takes[sound] = found
-	for sound: StringName in takes:
 		var voices: Array[Voice] = []
 		for i in int(_setting(sound, "voices", VOICES)):
 			var voice := Voice.new()
@@ -204,13 +190,13 @@ static func _setting(sound: StringName, what: String, otherwise: float) -> float
 	return (SETTINGS.get(sound, {}) as Dictionary).get(what, otherwise)
 
 
-## The takes of a library sound whose files are here.
-static func _library_takes(sound: StringName) -> Array:
+## The takes whose files are here, of the sound with this path.
+static func _takes_at(path: String) -> Array:
 	var found := []
-	var path := "%s/%s_1.wav" % [LIBRARY_DIR, sound]
-	while ResourceLoader.exists(path):
-		found.append(load(path))
-		path = "%s/%s_%d.wav" % [LIBRARY_DIR, sound, found.size() + 1]
+	var file := path + "_1.wav"
+	while ResourceLoader.exists(file):
+		found.append(load(file))
+		file = "%s_%d.wav" % [path, found.size() + 1]
 	return found
 
 
