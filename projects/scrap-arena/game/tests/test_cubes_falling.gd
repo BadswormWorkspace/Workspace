@@ -8,7 +8,8 @@ extends SceneTree
 ## that loses its last cube is freed (Building.part_broken). Its crush digs
 ## the standing pieces and robots it strikes at the contact; a hard landing
 ## breaks it (D9b, test_landing_break.gd); a ram digs a standing piece or a settled part at the
-## contact, and a light prop is still knocked over whole. Each check builds its pieces in a bare
+## contact, and a light prop is still knocked over whole, as is a light part
+## settled upright (#284). Each check builds its pieces in a bare
 ## world of its own: a 100 x 1 x 100 m floor on Layers.WORLD, its top at
 ## y = 0. Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_cubes_falling.gd
@@ -54,6 +55,8 @@ const RAM_SPEED := 12.0
 const RAM_GAP := 0.05
 const RAM_Z := -10.0
 const RAM_SECONDS := 2.0
+## What the vehicle weighs (its modules' mass in all).
+const VEHICLE_MASS := 320.0
 ## The settled-on-settled and settled-on-standing checks: how many of the lower slab's columns of
 ## cells, from x = 0, its dig destroys, which leaves its cubes under x > 1 m,
 ## right of the upper slab's centre; and how near the floor, in metres, the
@@ -66,7 +69,7 @@ const ON_FLOOR := 0.05
 ## velocity), the settled-on-settled check's two (the lower slab freed
 ## and the lower slab dug) and the settled-on-standing check's three (the
 ## standing slab broken, dug, and fallen).
-const EXPECTED_CHECKS := 15
+const EXPECTED_CHECKS := 19
 const TOLERANCE := 1e-4
 
 var _failures := 0
@@ -83,6 +86,7 @@ func _run() -> void:
 	await _check_a_fallen_part_splits_again()
 	await _check_a_crush_digs_at_the_contact()
 	await _check_a_ram_digs_at_the_contact()
+	await _check_a_ram_knocks_over_a_loose_upright_part()
 	await _check_the_last_cube_of_a_falling_part()
 	await _check_a_falling_part_carries_its_look()
 	await _check_a_part_settled_on_a_dug_part()
@@ -320,6 +324,8 @@ func _check_a_ram_digs_at_the_contact() -> void:
 	var face := -INF
 	for cell in cells:
 		face = maxf(face, body.to_global(PieceType.cell_center(cell, CONCRETE_WALL.size)).z + PieceType.CELL / 2.0)
+	# Too heavy to be knocked over (RamRule.gives_way).
+	body.mass = VEHICLE_MASS * RamRule.LOOSE_SHARE * 1.5
 	var ram: Array = await _ram_from_south(world, face)
 	var still := is_instance_valid(body) and body.is_settled and body.freeze
 	var damaged := cells.filter(func(cell: Vector3i) -> bool:
@@ -327,18 +333,69 @@ func _check_a_ram_digs_at_the_contact() -> void:
 	var far := damaged.filter(func(cell: Vector3i) -> bool:
 		return body.to_global(PieceType.cell_center(cell, CONCRETE_WALL.size)).distance_to(ram[1]) > HoleRule.REACH)
 	_expect(whole and ram[0] == body and not damaged.is_empty() and far.is_empty() and still,
-		"a concrete wall knocked over where it stands settles whole (%s, %d cubes, health share 1) and, rammed the same way as a settled part (%s), loses health on %d cubes, all within %.1f m of the contact at %s (farther: %s), and stays settled (%s)"
+		"a concrete wall knocked over where it stands settles whole (%s, %d cubes, health share 1) and, too heavy to go over and rammed the same way as a settled part (%s), loses health on %d cubes, all within %.1f m of the contact at %s (farther: %s), and stays settled (%s)"
 			% ["yes" if whole else "no", cells.size(), "yes" if ram[0] == body else "no", damaged.size(), HoleRule.REACH, ram[1], far,
 				"yes" if still else "no"])
 	world.free()
 
 
+# A brick wall cut along its foot drops upright onto the floor and settles
+# there, loose. The vehicle knocks it over whole, as a light prop, when it
+# weighs at most RamRule.LOOSE_SHARE of the vehicle: not below MIN_RAM_SPEED,
+# and not a hair heavier. One lying flat is dug, as before (#284).
+func _check_a_ram_knocks_over_a_loose_upright_part() -> void:
+	# What it weighs against the most that gives way, the vehicle's speed,
+	# whether it lies flat, and whether it goes over.
+	for case: Array in [[0.95, RamRule.MIN_RAM_SPEED + 0.5, false, true], [0.95, RamRule.MIN_RAM_SPEED - 0.5, false, false],
+			[1.05, RAM_SPEED, false, false], [0.95, RAM_SPEED, true, false]]:
+		await _physics_frames(1)
+		var world := _world()
+		var building := _building(world)
+		var type := BRICK_WALL.duplicate() as PieceType
+		var piece := building.add_piece(type, "Loose", Vector3(0.0, type.size.y / 2.0, RAM_Z), type.size)
+		var fell := _record_falls(building)
+		Building.batch(func() -> void:
+			for cell in piece.cubes.standing_cells():
+				if cell.y == 0:
+					piece.damage_cell(cell, INF))
+		var body := _body_named(fell, "Loose")
+		if body == null or not await _wait_settled([body]):
+			_expect(false, "a brick wall cut along its foot falls and settles (it did not)")
+			world.free()
+			continue
+		if case[2]:
+			body.global_transform = Transform3D(Basis(Vector3.RIGHT, PI / 2.0), Vector3(0.0, type.size.z / 2.0, RAM_Z))
+		body.mass = VEHICLE_MASS * RamRule.LOOSE_SHARE * float(case[0])
+		await _physics_frames(2)
+		var cubes := body.cubes.standing_count()
+		var face := -INF
+		for cell in body.cubes.standing_cells():
+			var at := body.global_transform * PieceType.cell_center(cell, type.size)
+			face = maxf(face, at.z + PieceType.CELL / 2.0)
+		var ram: Array = await _ram_from_south(world, face, case[1])
+		var vehicle := world.get_node("Vehicle") as PlayerRobot
+		var weighs := vehicle.get_mass()
+		# Whole as it goes over; landing may break it (D9b).
+		var whole := is_instance_valid(body) and body.cubes.standing_count() == cubes
+		await _physics_frames(int(2.0 * Engine.physics_ticks_per_second))
+		var gone := not is_instance_valid(body)
+		var tilt := 90.0 if gone else rad_to_deg(body.global_basis.y.angle_to(Vector3.UP))
+		var over := not gone and tilt > 45.0
+		var met: bool = ram[0] != null
+		var passed: bool = (over and whole and met) if case[3] else (over == bool(case[2]) and met == (float(case[1]) >= RamRule.MIN_RAM_SPEED))
+		_expect(passed and is_equal_approx(weighs, VEHICLE_MASS),
+			"a loose brick wall %s, weighing %.0f, met at %.1f m/s by the vehicle of %.0f: %s, with all its %d cubes just after: %s, and tilted %.0f degrees 2 s later (expected %s)" % [
+				"lying flat" if case[2] else "standing on the floor", VEHICLE_MASS * RamRule.LOOSE_SHARE * float(case[0]), case[1], weighs,
+				"rammed" if met else "not rammed", cubes, whole, tilt, "over, whole" if case[3] else "not knocked over"])
+		world.free()
+
+
 ## Puts the vehicle, driven by RobotControls with no key held, facing north
-## (-z) with its front RAM_GAP short of the face at z, its car at RAM_SPEED,
+## (-z) with its front RAM_GAP short of the face at z, its car at speed,
 ## and waits for its first ram, RAM_SECONDS at most, and 10 physics frames
 ## more: that ram's [collider, point, closing speed, blow], or [null, origin,
 ## 0, 0] with none.
-func _ram_from_south(world: Node3D, face: float) -> Array:
+func _ram_from_south(world: Node3D, face: float, speed := RAM_SPEED) -> Array:
 	var vehicle := PlayerRobot.new()
 	vehicle.name = "Vehicle"
 	vehicle.design = load(VEHICLE_DESIGN)
@@ -351,7 +408,7 @@ func _ram_from_south(world: Node3D, face: float) -> Array:
 	vehicle.global_position = Vector3(0.0, 0.05, face + RAM_GAP - vehicle.get_bounds().position.z)
 	vehicle.rotation.y = 0.0
 	vehicle.velocity = Vector3.ZERO
-	vehicle.car.forward_speed = RAM_SPEED
+	vehicle.car.forward_speed = speed
 	vehicle.car.lateral_speed = 0.0
 	vehicle.reset_physics_interpolation()
 	var waited := 0

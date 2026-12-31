@@ -325,6 +325,29 @@ func wake() -> void:
 	_sent_up = 0.0
 
 
+## Knocks a settled piece over whole, as a vehicle ramming it does (see
+## RamRule.gives_way): it wakes and falls again, moving at push, and what
+## rested on it wakes too.
+func knock_over(push: Vector3) -> void:
+	if not is_settled:
+		return
+	wake()
+	linear_velocity = push
+	sent_up(push.y)
+	wake_what_rests_on(get_tree(), [get_instance_id()] as Array[int])
+
+
+## How high it stands and its thinner side across, in metres, by the box of its
+## standing cubes along its own axes, the one nearest upright as its height;
+## zero without cubes.
+func stance() -> Vector2:
+	if cubes == null:
+		return Vector2.ZERO
+	var size := cubes.cell_bounds().size
+	var up := (global_basis.inverse() * Vector3.UP).abs().max_axis_index()
+	return Vector2(size[up], minf(size[(up + 1) % 3], size[(up + 2) % 3]))
+
+
 ## Wakes every settled piece that rests on one of the bodies with these
 ## instance ids, standing pieces or fallen ones, as it found them under it
 ## when it settled (_under), and every settled piece resting on those in turn:

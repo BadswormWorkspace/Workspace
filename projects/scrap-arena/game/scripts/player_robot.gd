@@ -152,8 +152,8 @@ func _drive_car(input: Vector2, delta: float) -> void:
 
 
 ## Rams what the last move, made at wanted, ran into at speed (see RamRule):
-## robots and standing pieces take the blow, light props are knocked over and
-## the robot drives on through them, and its own cubes where it touched take
+## robots and standing pieces take the blow, light props, and light parts
+## standing loose, are knocked over and the robot drives on through them, and its own cubes where it touched take
 ## their share. Floors and slopes it can drive on, loose bodies and whatever
 ## it rammed within the cooldown are not rammed. A contact is taken along its
 ## side (RamRule.side_of), which is the normal the blow and the signal carry;
@@ -204,7 +204,20 @@ func _ram(wanted: Vector3, delta: float) -> void:
 		var blow := RamRule.damage(mass, closing)
 		_rammed_at[id] = _ram_clock
 		var piece := collider as BuildingPiece
-		if piece and piece.type.light and piece.building:
+		var part := collider as FallingPiece
+		if part:
+			var stance := part.stance()
+			if not RamRule.gives_way(mass, part.mass, stance.x, stance.y):
+				part = null
+		if part:
+			# A loose part standing upright gives way as a light prop does.
+			var part_share := RamRule.speed_kept(mass, part.mass)
+			kept *= part_share
+			part.knock_over(wanted * part_share * RamRule.KNOCK_SPEED)
+			_drive_through(part)
+			blow *= RamRule.LIGHT_SHARE
+			knocked = true
+		elif piece and piece.type.light and piece.building:
 			# It gives way: thrown ahead, whole, at what is left of the speed.
 			var parent := piece.get_parent()
 			var piece_name := piece.name
@@ -213,11 +226,7 @@ func _ram(wanted: Vector3, delta: float) -> void:
 			piece.building.knock_over(piece, wanted * RamRule.speed_kept(mass, prop_mass) * RamRule.KNOCK_SPEED)
 			var body := parent.get_node_or_null(NodePath(piece_name)) as FallingPiece
 			if body:
-				# While it falls it neither stops the robot that knocked it
-				# over nor crushes it; at rest, clear of it, they collide again.
-				add_collision_exception_with(body)
-				body.add_collision_exception_with(self)
-				_knocked.append(body)
+				_drive_through(body)
 				collider = body
 			blow *= RamRule.LIGHT_SHARE
 			knocked = true
@@ -236,6 +245,14 @@ func _ram(wanted: Vector3, delta: float) -> void:
 	if knocked and not blocked and alive:
 		velocity.x = wanted.x * kept
 		velocity.z = wanted.z * kept
+
+
+## While a piece it knocked over falls, it neither stops this robot nor crushes
+## it; at rest, clear of it, they collide again (_let_go_of_settled).
+func _drive_through(body: FallingPiece) -> void:
+	add_collision_exception_with(body)
+	body.add_collision_exception_with(self)
+	_knocked.append(body)
 
 
 ## Ends the collision exception with each piece it knocked over that has
