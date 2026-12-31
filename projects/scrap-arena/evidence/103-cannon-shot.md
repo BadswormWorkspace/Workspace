@@ -33,8 +33,32 @@ The owner's answers, in teo-audio-vfx's chat on 2026-12-31: the five sounds
 smoke and recoil.
 
 Both recordings are older than the merge of #157 (a vehicle leans where it lost
-wheels) and #161 (the camera keeps off walls). The recoil goes on over the lean:
-`tests/test_cannon_shot.gd` checks it, and nobody has looked at it yet.
+wheels) and #161 (the camera keeps off walls). The recoil goes on over the lean,
+as `tests/test_cannon_shot.gd` checks and the next section shows.
+
+## On a machine that leans
+
+`workspace/2026-12-25_scrap-arena/captures/103-recoil-leaning.jpg` has six frames
+of one shot, from 4 frames before it to 210 after, at 60 a second.
+
+**The machine is made up for this.** No design in `data/robots/` has both wheels
+and the heavy cannon: the tanks have tracks. This is the game's vehicle with the
+heavy cannon in place of its gun, in a place `DesignRules.check_place` accepts,
+and its front left wheel destroyed. It was filmed at a42cdec from the left, from
+the front left and from behind, by a temporary script that is not in the
+repository.
+
+teo-audio-vfx looked at frames of the three views: cannon, turret and hull tip
+back together, the wheels stay on the ground, and the machine comes back to its
+lean. In the drawn meshes, over two shots in each view:
+
+| Part | Most it moved | Most it turned | From its lean at the end |
+| --- | --- | --- | --- |
+| heavy cannon | 0.721 m | 3.11° | 0.0000 m, 0.000° |
+| roof turret, chassis | 0.078 m | 3.11° | 0.0000 m, 0.000° |
+| a wheel left on | 0.000 m | 0.00° | 0.0000 m, 0.000° |
+
+The owner has not seen this one.
 
 ## Seen only
 
