@@ -1,8 +1,8 @@
 class_name ImpactSounds
 extends Node3D
 
-## The sounds of shots, rams, collapses and explosions, played where they
-## happen, on the same call that throws their burst (see ImpactEffects). A
+## The sounds of heavy guns, hits, rams, collapses and explosions, played where
+## they happen, on the same call that throws their burst (see ImpactEffects). A
 ## surface plays one of its sound's takes, never the same twice running, a
 ## little higher or lower each time.
 ##
@@ -38,6 +38,13 @@ const TAKES := {
 		preload("res://data/audio/impact/impact_concrete_3.wav"),
 		preload("res://data/audio/impact/impact_concrete_4.wav"),
 	],
+	&"cannon": [
+		preload("res://data/audio/cannon/cannon_1.wav"),
+		preload("res://data/audio/cannon/cannon_2.wav"),
+		preload("res://data/audio/cannon/cannon_3.wav"),
+		preload("res://data/audio/cannon/cannon_4.wav"),
+		preload("res://data/audio/cannon/cannon_5.wav"),
+	],
 }
 const LIBRARY_DIR := "res://data/audio/library"
 ## The library's sounds, each in files <sound>_1.wav, <sound>_2.wav and so on.
@@ -58,6 +65,7 @@ const SETTINGS := {
 	&"glass_burst": {"voices": 2, "gap": 0.2, "db": -8.0},
 	&"blast": {"voices": 4, "gap": 0.08, "db": 0.0, "near": 30.0, "reach": 300.0},
 	&"blast_metal": {"voices": 4, "gap": 0.08, "db": -7.0, "near": 20.0, "reach": 200.0},
+	&"cannon": {"voices": 6, "gap": 0.08, "db": 0.0, "near": 30.0, "reach": 300.0},
 }
 ## The sound of each surface (see Look.MATERIALS and ImpactEffects.ROBOT). A
 ## surface missing here plays OTHER_SOUND.

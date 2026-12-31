@@ -148,6 +148,8 @@ their letter.
   `&"break"` when it splits a piece or destroys its last standing cube, at
   most once per piece per consequence. Destroying cubes is never a link by
   itself, so a blast that digs a bowl does not add a link for every cube.
+  Nor is a part that breaks because it landed hard ("What has changed around
+  this plan").
 - **D8. Blast numbers are per cube.** The first values of Tasks 2 and 6 are
   set against the cube health of the destructible world's part 1 (data,
   `destructible-world-design.md`, part 1: glass 1, wood 10, brick 15,
@@ -277,8 +279,10 @@ Built or decided since it was written, and what each asks of it:
   speed the blast gave it. Whichever of the two is built second makes the
   blast's push known to that limit.
 - **A hard landing breaks the part** (#163, the same design, D9b), some
-  physics frames later. It runs under the part's own chain and links
-  `&"break"`. An explosive part does not break: its fuse starts (Task 4).
+  physics frames later. **That is no link of the chain** (D9b): otherwise one
+  collapse would raise the multiplier and the bounty once for every floor. The
+  parts it breaks into keep the part's chain, so what they strike is still a
+  link (Task 1). An explosive part does not break: its fuse starts (Task 4).
 - **A disarmed enemy rams** (`disarmed-enemy-design.md`). Its ram starts an
   enemy chain, as its shots do: whichever of the two is built second passes
   `Chains.owner_of(self)` where Task 1 passes `PLAYER`.
@@ -567,6 +571,15 @@ is a destroyed cube by itself (D7).
   # through in one run: two &"break" links, one for each.
   func _check_two_buildings_are_two_pieces() -> void
 
+  # D9b of the landing design: a part that breaks on landing is no link.
+  func _check_a_break_on_landing_is_no_link() -> void:
+      # a floor_slab on a column 1 x 9 x 1 (cube_box); every cube of the column
+      # is destroyed by B1 damage inside Chains.run(start(PLAYER), ..., true).
+      # expect, once all is at rest: the slab in two parts or more, each with
+      # the chain that let it fall; the links are [&"fall"] and nothing else.
+      # The same with a one-cube glass box on the floor under the slab: the
+      # links are [&"fall", &"break"], the break being the box's
+
   # Outside any action (a test calling B1 directly) nothing is linked and no
   # error is printed.
   func _check_no_chain_outside_an_action() -> void
@@ -601,6 +614,10 @@ is a destroyed cube by itself (D7).
     Chains.current`. When a body that already fell comes apart
     (`_after_fall_change`), it and its new parts take `Chains.current` if
     there is one, and otherwise keep the body's chain.
+  - The break of a part that landed hard (#163, `Building._break_part` on its
+    branch) stays outside any `Chains.run`, unlike the crush below. With no
+    chain current nothing is linked, and the new parts keep the body's chain
+    by the rule above.
   - `FallingPiece._physics_process`: run each pending crush (B6) inside
     `Chains.run(chain, ..., false)`.
   - `Building._collapse`: `Chains.link(&"fall", body.global_position)` for

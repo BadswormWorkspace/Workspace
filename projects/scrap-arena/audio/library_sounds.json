@@ -65,15 +65,5 @@
     {"code": "L3", "start": 0.0, "seconds": 1.1, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_w_Debris_Low_Resonance_Arcade_002.wav"},
     {"code": "L4", "start": 0.0, "seconds": 1.2, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_Late_Resonance_Arcade_001.wav"},
     {"code": "L5", "start": 0.0, "seconds": 1.0, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Hit_02_Natural_001.wav"}
-  ],
-  "cannon": [
-    {"code": "K1", "start": 0.04, "seconds": 2.7, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 8.wav"},
-    {"code": "K2", "start": 0.02, "seconds": 3.5, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 11.wav"},
-    {"code": "K3", "start": 0.02, "seconds": 2.8, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 7.wav"},
-    {"code": "K4", "start": 0.03, "seconds": 3.0, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Light Naval Cannon Blast 5.wav"},
-    {"code": "K5", "start": 0.01, "seconds": 1.2, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Sci-Fi Heavy Ballistic Cannon Shot 1.wav"},
-    {"code": "K6", "start": 0.01, "seconds": 0.9, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Weapons/Ballistic Weapons/Sci-Fi Heavy Ballistic Cannon Shot 3.wav"},
-    {"code": "K7", "start": 0.01, "seconds": 2.5, "archive": "Audiohero - Game Audio Collection/explosionzone.zip", "path": "Explosions Zone/1x2OzBlackPowderB EXP013604.wav"},
-    {"code": "K8", "start": 0.02, "seconds": 5.0, "archive": "Game Audio Collection/battleinventorysfx_row.zip", "path": "Battle_Inventory_SFX_Pack1/Wave/44_1kHz-24bit/Big Explosion, Bomb, Blast, Cannon, Demolish 10.wav"}
   ]
 }

@@ -127,6 +127,8 @@ func _apply_hit(result: Dictionary, velocity: Vector3, damage: float) -> void:
 	var body := collider as RigidBody3D
 	if body:
 		body.apply_impulse(velocity * impulse_per_speed, hit_position - body.global_position)
+		if body is FallingPiece:
+			(body as FallingPiece).sent_up(velocity.y * impulse_per_speed / body.mass)
 	hit_damage = damage
 	hit.emit(collider, hit_position, hit_normal, velocity)
 	hit_damage = 0.0
