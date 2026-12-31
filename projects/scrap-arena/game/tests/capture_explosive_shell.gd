@@ -13,8 +13,10 @@ const DISTRICT_SCENE := "res://scenes/district.tscn"
 const TANK_DESIGN := "res://data/robots/tank.tres"
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const SIEGE_TANK := preload("res://data/enemies/siege_tank.tres")
-const FROM := Vector3(5.0, 0.05, -34.75)
-const WALL := "Bay1GroundWallRight1"
+const FROM := Vector3(1.0, 0.05, -39.25)
+const WALL := "Bay1GroundWallRight0"
+## Where the near view of the hole looks from, from the point struck.
+const NEAR := Vector3(4.5, 0.6, 1.5)
 const AIM_TICKS := 90
 const YARD := Vector3(0.0, 0.05, 0.0)
 const TANKS: Array[Vector3] = [Vector3(-7.0, 0.05, -20.0), Vector3(7.0, 0.05, -20.0)]
@@ -60,7 +62,11 @@ func _shell_the_wall(arena: Arena) -> void:
 	arena.teleport_player(FROM, PI / 2.0)
 	var wall := (arena.get_node("Workshop") as Building).find_piece(WALL)
 	var point := wall.global_position + Vector3(0.25, 0.0, 0.25)
-	arena.projectiles.hit.connect(func(_collider: Object, _at: Vector3, _normal: Vector3, _velocity: Vector3) -> void: _landed += 1)
+	arena.projectiles.hit.connect(func(collider: Object, _at: Vector3, _normal: Vector3, _velocity: Vector3) -> void:
+		_landed += 1
+		if collider != wall:
+			_failures += 1
+			push_error("the shell met %s, not the wall" % collider))
 	for i in AIM_TICKS:
 		await _aim(arena, point)
 	await _capture("wall-before")
@@ -73,6 +79,17 @@ func _shell_the_wall(arena: Arena) -> void:
 	for i in 171:
 		await _aim(arena, point)
 	await _capture("wall-3s")
+	# The hole itself, from nearer: the tank hides part of it.
+	var near := Camera3D.new()
+	arena.add_child(near)
+	near.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	Look.add_outlines(near)
+	near.look_at_from_position(point + NEAR, point)
+	near.make_current()
+	await _aim(arena, point)
+	await _capture("wall-3s-near")
+	near.queue_free()
+	arena.camera_rig.camera.make_current()
 	arena.effects.blast(point)
 	for i in 9:
 		await _aim(arena, point)

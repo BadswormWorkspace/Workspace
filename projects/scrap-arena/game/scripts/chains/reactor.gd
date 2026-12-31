@@ -27,7 +27,7 @@ func watch_building(building: Building) -> void:
 ## takes its cubes' shares like any other.
 func blast_at(center: Vector3, blast: Reaction, struck: Node3D = null, along := Vector3.ZERO) -> void:
 	var holders := _holders_near(center, blast.blast_radius)
-	var blows := _read_cubes(holders, center, blast)
+	var blows := _read_cubes(holders, center, blast, along)
 	var hits := []
 	var pushes := []
 	_read_bodies(holders, center, blast, struck, hits, pushes)
@@ -75,8 +75,10 @@ static func _add_if_near(holder: Node3D, cubes: PieceView, center: Vector3, reac
 
 
 ## What each standing cube in the radius takes, as [its piece, its cell, the
-## damage, the way it flies off].
-static func _read_cubes(holders: Array, center: Vector3, blast: Reaction) -> Array:
+## damage, the way it flies off]: along the shot, as what a hit destroys, or away
+## from the centre without one. Pushed from a shell's point of impact, the cubes
+## beside it would go into the wall and stay in the hole.
+static func _read_cubes(holders: Array, center: Vector3, blast: Reaction, along: Vector3) -> Array:
 	var blows := []
 	var reach := Vector3.ONE * blast.blast_radius
 	for near: Array in holders:
@@ -95,7 +97,7 @@ static func _read_cubes(holders: Array, center: Vector3, blast: Reaction) -> Arr
 				continue
 			var at := holder.global_transform * middle
 			var damage := Explosion.damage_at(blast, distance, _crossed(holders, center, at, holder, cell))
-			blows.append([holder, cell, damage, center.direction_to(at)])
+			blows.append([holder, cell, damage, center.direction_to(at) if along.is_zero_approx() else along])
 	return blows
 
 

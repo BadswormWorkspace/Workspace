@@ -31,7 +31,7 @@ const RANGE := 8.0
 const FLIGHT := 12
 ## The most shells a column may take (the plan's step 5).
 const MOST_SHELLS := 4
-const EXPECTED_CHECKS := 33
+const EXPECTED_CHECKS := 34
 
 var _failures := 0
 var _checks_run := 0
@@ -51,6 +51,7 @@ func _run() -> void:
 	await _check_a_shell_hurts_its_own_side()
 	await _check_the_blast_outlives_what_it_struck()
 	await _check_a_shell_meets_its_targets()
+	await _check_the_hole_is_clear()
 	await _check_a_blast_has_a_size()
 	await _check_the_district_is_wired()
 	await _check_a_restart_leaves_nothing()
@@ -287,6 +288,34 @@ func _check_a_shell_meets_its_targets() -> void:
 		for type: PieceType in [CONCRETE_PILLAR, WATER_TOWER_LEG]:
 			var cut := await _shell_a_piece(type, Vector3(0.25, 1.75, 0) + corner, MOST_SHELLS)
 			_expect(cut["fell"], "%s: cut by %d shells %s" % [type.id, cut["shells"], where])
+
+
+# The cubes beside the one struck must leave their places too: pushed away from
+# the centre they went into the wall, and filled the hole until they vanished.
+# A fragment's scatter is random, so one may still be caught: eight shells.
+func _check_the_hole_is_clear() -> void:
+	const WALLS := 8
+	seed(1)
+	var world := await _world()
+	var building := _building(world)
+	var shots := _shots(world, [building])
+	var walls: Array[BuildingPiece] = []
+	for i in WALLS:
+		walls.append(building.add_piece(BRICK_WALL, "Wall%d" % i, Vector3(6 * i - 21, 2.25, 0), BRICK_WALL.size))
+	await _physics_frames(2)
+	for wall in walls:
+		_fire(shots, wall.position + Vector3(0.25, 0, 0), Vector3.FORWARD)
+	await _physics_frames(FLIGHT + 60)
+	var gone := 0
+	var inside := 0
+	var fragments := world.find_children("*", "CubeFragment", true, false)
+	for wall in walls:
+		gone += BRICK_WALL.cube_cells().filter(func(cell: Vector3i) -> bool: return not wall.cubes.is_standing(cell)).size()
+		for fragment: Node3D in fragments:
+			inside += int(AABB(-BRICK_WALL.size / 2.0, BRICK_WALL.size).has_point(wall.to_local(fragment.global_position)))
+	_expect(gone == 5 * WALLS and fragments.size() == gone and inside * 5 <= gone,
+		"1 s after %d shells %d of the %d fragments are still in the walls" % [WALLS, inside, gone])
+	world.free()
 
 
 func _check_a_blast_has_a_size() -> void:
