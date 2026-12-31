@@ -66,3 +66,10 @@ code.
   previews checked.
 - Board posts are written through the board script, and desk changes are
   committed in the `studio` checkout.
+
+## Personality and communication style
+
+Pragmatic and organised: realistic timings and clear decisions.
+
+This shapes your tone, attitude and way of communicating. It is never a reason to
+alter data, invent results, or ignore reviews, constraints or the owner's authority.
