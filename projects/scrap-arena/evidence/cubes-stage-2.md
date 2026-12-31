@@ -4471,6 +4471,28 @@ burst: frame ms (1200 frames) mean 7.919 | p50 7.108 | p95 13.706 | max 37.218 (
 memory after the burst: static 545.4 MB, video 257.1 MB (textures 135.4 MB, buffers 102.1 MB)
 ```
 
+**Again after the merge from `concept/scrap-arena`.** The branch took in #193
+(contacts worked out near the faces) and other work before its own merge, so
+three more runs were made on that head, `22edafc`. Reference PC, 2026-12-31,
+started 13:16:07, 13:17:05 and 13:18:03. **The Claude sessions were open**,
+unlike the gate's last cold set. The owner chose that on 2026-12-31, in the
+programmer's chat (ilan-gameplay-programmer), when asked to close them and start
+the runs: "avvia pure tu, a me da problemi. claude non occupa cosi tanto,
+abbiamo 64 gb di ram, poche macchine da gaming lo hanno" (start them yourself,
+it gives me trouble; Claude does not take that much, we have 64 GB of RAM, few
+gaming machines do). The video queue was stopped, and the runner's limit of
+30 % before each run was met. Other programs used 12.0, 11.3 and 12.6 % of the
+CPU on average. Frame times in ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Nearest stand-in |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8.35 s | 9.759, 69.473 | 8.733, 24.232 | 8.015, 14.784 | 6.664, 18.177 | 422.5 m |
+| 2 | 8.47 s | 10.649, 22.465 | 8.784, 22.617 | 6.864, 12.865 | 6.738, 15.071 | 421.1 m |
+| 3 | 8.27 s | 10.507, 16.766 | 8.881, 25.758 | 7.539, 11.963 | 6.462, 17.611 | 421.0 m |
+
+Every limit holds. They are a check of the merge, not a new set of the gate,
+which stays the one recorded above on `0a2c1aa`.
+
 ### How the runs were made
 
 ```text
@@ -4938,11 +4960,30 @@ frames within the radius are the result.
 60.3 ms at 47 ms a frame. Its mean work is about the same, as it is the same
 buildings.
 
-**What this does not show.** The frames are slowed here, not the processor: a
-run on the laptop is still to be made. No rendered run was made with the
-change. On the reference PC nothing should differ while a frame takes 1/60 s or
-less and the nearest building stays beyond half of `LEAD`; the gate's cold set
-had both but for single frames.
+**Rendered on the reference PC, nothing differs.** Three runs of the scale bench
+on `f3fe8c6`, 2026-12-31, started 13:13:13, 13:14:11 and 13:15:09, just before
+those of `22edafc`, which has not this change ("Again after the merge" above),
+under the same conditions. Other programs used 10.4, 12.4 and 14.2 % of the CPU
+on average. Frame times in ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Field's longest work in the drive | Nearest stand-in |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8.75 s | 10.057, 22.499 | 8.762, 22.288 | 7.066, 13.534 | 6.467, 15.025 | 9.4 ms | 421.6 m |
+| 2 | 8.26 s | 9.557, 84.392 | 8.654, 25.724 | 6.852, 12.644 | 6.745, 16.163 | 9.6 ms | 422.4 m |
+| 3 | 8.25 s | 10.535, 22.642 | 8.883, 24.892 | 8.717, 16.342 | 6.655, 17.419 | 10.4 ms | 420.8 m |
+
+The 84 ms frame is the drive's second one, which the build without the change
+has too: 69 ms there, up to 81 ms in the gate's runs.
+
+**The owner chose the long frame** (2026-12-31, in the programmer's chat). Asked
+"Per la #236 ti chiedo ancora una conferma: tengo lo scatto breve sui PC lenti?"
+(shall I keep the short stutter on slow PCs?), the owner answered "si".
+
+**What this does not show.** The slow drives hold up the frames, not the
+processor: a run on the laptop is still to be made. In the rendered runs the
+nearest stand-in stayed about 95 m outside the radius, so the growth of the
+budget within half of `LEAD` never came into play there; only the slow drives
+and the tests cover it.
 
 **The tests** (`test_stand_ins.gd`): the budget's values; a drive in frames of
 1/15 s with every piece held up to 3 ms; and one frame that leaves no stand-in

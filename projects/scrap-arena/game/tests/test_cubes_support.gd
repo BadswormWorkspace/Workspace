@@ -86,6 +86,7 @@ func _run() -> void:
 	await _check_ground_at_several_heights()
 	await _check_the_district_lies_on_the_grid()
 	await _check_the_district_stands_as_before()
+	_check_same_contacts_tells_areas_apart()
 	await _check_the_kits_contacts_are_as_before()
 	if _district:
 		_district.free()
@@ -699,6 +700,33 @@ func _check_the_district_stands_as_before() -> void:
 	_expect(not recorded.is_empty() and differ.is_empty(),
 		"each of the district's %d pieces rests on the same pieces, and is on the ground or not, read on its cubes as the box graph had it (differ: %s)"
 			% [recorded.size(), ", ".join(differ) if not differ.is_empty() else "none"])
+
+
+# The comparison of _check_the_kits_contacts_are_as_before: a corner more on a
+# straight side and a start from another corner are the same contact; the area
+# 0.2 mm aside, half of it, another cube and a contact less are not.
+func _check_same_contacts_tells_areas_apart() -> void:
+	var square := PackedVector2Array([Vector2(40.0, 30.0), Vector2(40.5, 30.0), Vector2(40.5, 30.5), Vector2(40.0, 30.5)])
+	var again := PackedVector2Array([square[1], square[2], square[3], square[0], Vector2(40.2, 30.0)])
+	var aside := PackedVector2Array()
+	for corner in square:
+		aside.append(corner + Vector2(0.0002, 0.0))
+	var half := PackedVector2Array([square[0], Vector2(40.25, 30.0), Vector2(40.25, 30.5), square[3]])
+	var before := [[Vector3i.ZERO, Vector3i.ONE, square]]
+	var others := {
+		"0.2 mm aside": [[Vector3i.ZERO, Vector3i.ONE, aside]],
+		"half the area": [[Vector3i.ZERO, Vector3i.ONE, half]],
+		"another cube": [[Vector3i.ONE, Vector3i.ONE, square]],
+		"no contact": [],
+	}
+	var taken := PackedStringArray()
+	for other: String in others:
+		if _same_contacts(others[other], before, Tally.new()):
+			taken.append(other)
+	var same := _same_contacts([[Vector3i.ZERO, Vector3i.ONE, again]], before, Tally.new())
+	_expect(same and taken.is_empty(),
+		"the comparison of contacts takes the same area with other corners for the same (%s), and not %s (taken: %s)" % [
+			same, ", ".join(others.keys()), ", ".join(taken) if not taken.is_empty() else "none"])
 
 
 # For every two pieces that touch in the kit's layouts, the contacts between
