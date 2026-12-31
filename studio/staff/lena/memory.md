@@ -1,0 +1,1 @@
+- 2026-12-31 #217: the owner said not to design the workshop on today's way of linking modules; what can be changed on the vehicle is decided first. Read the approved attachment designs (`m2-machines-design.md`, `debug-hangar-design.md`) before mocking up a screen that edits the robot.

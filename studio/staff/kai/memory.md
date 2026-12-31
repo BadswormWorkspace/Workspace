@@ -1,4 +1,8 @@
 - 2026-12-31 #213: I searched the whole user profile for the Godot executable while ilan was measuring #65. Do not run disk-wide searches: it is in `%LOCALAPPDATA%\Programs\Godot\4.8-stable\`. Before anything heavy, check for running measurements.
 - 2026-12-31 #213: Steam's `appreviews` endpoint redirects to the home page; `IStoreBrowseService/GetItems` gives review summaries without a key (`projects/scrap-arena/research/213-benchmark/steam_numbers.py`).
 - 2026-12-31 #213: search summaries add facts the pages do not carry. Read the page before citing it.
-- 2026-12-31 #213: report in PR #226, waiting for QA and the owner; the owner's answers to its questions are not in yet. Record their corrections here.
+- 2026-12-31 #213, owner: collapsing buildings is a bonus that can also win, not the main way; the machines need work first (the tank fires no explosive round). Do not rank a proposal that assumes demolition is the core above the machines and the run.
+- 2026-12-31 #213, owner: progression between runs is part of the game and they like the roguelike structure; the spec still says out of scope. Check the owner's intent before treating a spec exclusion as settled.
+- 2026-12-31 #213: report in PR #226, waiting for QA and the owner's merge.
+- 2026-12-31 #213, owner: between runs, blocks are unlocked for the machine's starting configuration. How they are unlocked is not decided.
+- 2026-12-31 #213, owner: asked whether the rule "no assets on GitHub" also covers game captures, answered "no". The answer covers captures only, not other assets.

@@ -103,3 +103,11 @@
   ground it drags itself and shoots. The owner passed over my recommended
   option in all five: ask before writing, and check rules that come from
   physics on the real models (`evidence/saw-contact-damage-201/limbs.py`).
+- 2026-12-31 #235: The cannon's shell always explodes until there is
+  ammunition ("sempre esplosivo"), enemies with that cannon included (PR
+  #246, `docs/scrap-arena/explosive-shell-plan.md`). Solid shot returns with
+  the ammunition plan ("Tutti e due"). I first removed it for good, from an
+  answer relayed without its question: read the question before acting on a
+  relayed answer.
+- 2026-12-31 #234: Blocks recovered whole from an enemy are unlocked for the
+  starting configuration (PR #247). I read a block as a module.
