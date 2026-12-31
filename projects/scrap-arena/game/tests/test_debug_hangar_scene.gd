@@ -20,8 +20,6 @@ const DISTRICT_SCENE := "res://scenes/district.tscn"
 const M1_SCENE := "res://scenes/arena.tscn"
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const STARTER_DESIGN := "res://tests/fixtures/prototypes/robots/player_starter.tres"
-## The save the checks use in place of the hangar's own.
-const TEST_SAVE := "user://test_debug_hangar_scene_design.tres"
 ## How long W is held in the driven test, and what the copy covers from rest
 ## in that time, at least.
 const SECONDS := 1.0
@@ -30,6 +28,10 @@ const MIN_DISTANCE := 2.0
 const START_LINE := "Debug hangar: editing"
 
 var _failures := 0
+
+## The save the checks use in place of the hangar's own: this process's alone,
+## as every working copy on the PC shares user:// (#251).
+var _test_save := "user://test_debug_hangar_scene_design_%d.tres" % OS.get_process_id()
 
 
 func _initialize() -> void:
@@ -41,7 +43,7 @@ func _run() -> void:
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	InputActions.ensure()
-	DebugHangar.save_path = TEST_SAVE
+	DebugHangar.save_path = _test_save
 	_delete_save()
 	_check_the_action()
 	await _check_the_scene()
@@ -208,7 +210,7 @@ func _check_damage_stays_in_the_test() -> void:
 func _check_the_save_is_used() -> void:
 	var saved: RobotDesign = (load(VEHICLE_DESIGN) as RobotDesign).duplicate(true)
 	saved.modules = saved.modules.filter(func(entry: Dictionary) -> bool: return entry["type"] != &"vehicle_gun")
-	ResourceSaver.save(saved, TEST_SAVE)
+	ResourceSaver.save(saved, _test_save)
 	var arena := await _hangar()
 	_expect(arena.debug_hangar.workshop.design.modules == saved.modules and arena.player.design.modules == saved.modules,
 		"with a save that builds, the workshop and the copy start from it (%d modules)" % saved.modules.size())
@@ -222,15 +224,15 @@ func _check_a_broken_save() -> void:
 	var vehicle := (load(VEHICLE_DESIGN) as RobotDesign).modules
 	var unknown: RobotDesign = (load(VEHICLE_DESIGN) as RobotDesign).duplicate(true)
 	unknown.modules.append({"type": &"no_such_module", "cell": Vector3i(0, 8, 0), "facing": Vector3i(0, 0, -1)})
-	ResourceSaver.save(unknown, TEST_SAVE)
+	ResourceSaver.save(unknown, _test_save)
 	var arena := await _hangar()
 	_expect(arena.debug_hangar.workshop.design.modules == vehicle and arena.player.design.modules == vehicle,
 		"with a save naming an unknown module type, the hangar starts from the vehicle")
 	arena.free()
 	await _physics_frames(2)
-	FileAccess.open(TEST_SAVE, FileAccess.WRITE).close()
+	FileAccess.open(_test_save, FileAccess.WRITE).close()
 	arena = await _hangar()
-	_expect(FileAccess.file_exists(TEST_SAVE) and arena.debug_hangar.workshop.design.modules == vehicle
+	_expect(FileAccess.file_exists(_test_save) and arena.debug_hangar.workshop.design.modules == vehicle
 		and arena.player.design.modules == vehicle, "with an empty save file, the hangar starts from the vehicle")
 	arena.free()
 	await _physics_frames(2)
@@ -256,11 +258,11 @@ func _check_enter_saves_and_starts_the_district() -> void:
 		"the gun comes off in the editor (%s) and the copy in the yard is built again without it" % removed)
 	await _press_key(KEY_ENTER)
 	await _physics_frames(10)
-	var saved := ResourceLoader.load(TEST_SAVE, "", ResourceLoader.CACHE_MODE_IGNORE) as RobotDesign
+	var saved := ResourceLoader.load(_test_save, "", ResourceLoader.CACHE_MODE_IGNORE) as RobotDesign
 	_expect(saved != null and saved.modules == edited, "Enter writes the edited design to the save (%d modules)" % [
 		saved.modules.size() if saved else -1])
 	var district := current_scene as Arena
-	_expect(district != null and district.level == "district" and Arena.player_design_path == TEST_SAVE
+	_expect(district != null and district.level == "district" and Arena.player_design_path == _test_save
 		and not is_instance_valid(arena), "and starts the district with the save as the player's design (%s)" % Arena.player_design_path)
 	if district and district.player:
 		_expect(_signature(DesignRules.design_of(district.player).modules) == _signature(edited),
@@ -365,8 +367,8 @@ func _press_key(key: Key) -> void:
 
 
 func _delete_save() -> void:
-	if FileAccess.file_exists(TEST_SAVE):
-		DirAccess.remove_absolute(TEST_SAVE)
+	if FileAccess.file_exists(_test_save):
+		DirAccess.remove_absolute(_test_save)
 
 
 func _release_keys() -> void:
