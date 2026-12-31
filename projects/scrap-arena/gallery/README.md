@@ -1,8 +1,8 @@
 # Asset gallery
 
 A page in the Scrap Arena card, `workspace/2026-12-25_scrap-arena/gallery/index.html`,
-that shows every image, video, sound and 3D model of the project with what the
-owner has decided about it, and a page for each vehicle with the stages of its
+that shows the images, videos, sounds and 3D models of the project with what the
+owner has decided about them, and a page for each vehicle with the stages of its
 design. A stage with no file is shown as missing.
 
 ## Updating it
@@ -27,6 +27,8 @@ What it says about each asset comes from [gallery.json](gallery.json):
   note and the record of the decision. `approved`, `waiting` and `old` are the
   statuses. A file that no rule matches is listed as waiting for the owner, and
   the script names it.
+  A rule with `skip` leaves its files out and says why: among them `art/studies`,
+  but for the sheets the vehicles' pages show as sketches.
 - `vehicles`: each vehicle's page, in order.
 - `planned`: vehicles the owner has asked for and nobody has modelled.
 

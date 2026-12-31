@@ -61,15 +61,12 @@
   {"match": "^project:game/data/models/", "skip": "A vehicle's module: its vehicle's page shows them put together."},
   {"match": "^card:references/m2-look-wasteland", "subject": "Look studies", "status": "approved", "note": "The cel shaded wasteland look the owner chose on 2026-12-26."},
   {"match": "^card:references/", "subject": "Look studies", "status": "old", "note": "Studies that led to the look and to the skin of the machines."},
-  {"match": "^project:art/studies/vehicle-loadouts/evidence/", "skip": "Screenshots of a Workspace page."},
-  {"match": "^(card:media/vehicle-loadouts|project:art/studies/vehicle-loadouts)/", "subject": "Vehicle loadouts", "status": "old", "note": "Generated boards: the starting point of the machine variants."},
-  {"match": "^project:art/studies/chassis-candidates/", "subject": "Chassis candidates", "status": "old", "note": "Generated sheets. R03, R07, T05 and M04 come from them."},
+  {"match": "^card:media/vehicle-loadouts/", "subject": "Vehicle loadouts", "status": "old", "note": "Generated boards: the starting point of the machine variants."},
+  {"match": "^project:art/studies/chassis-candidates/(wheels|tracks|mechs)-01\\.png$", "subject": "Chassis candidates", "status": "old", "note": "Generated sheets. R03, R07, T05 and M04 come from them."},
+  {"match": "^project:art/studies/", "skip": "The owner left the studies out on 2026-12-31 (#110): their copies would take about 100 MB of every checkout. The sheets the vehicles' pages name are above."},
   {"match": "^card:media/module-review/weapon-kit/", "subject": "Weapon and module studies", "status": "waiting", "note": "Weapon models on their mounts, in review."},
   {"match": "^card:media/module-review/", "subject": "Weapon and module studies", "status": "waiting", "note": "Assembly and mount studies, in review."},
-  {"match": "^project:art/studies/module-catalog/(.*superseded|suspension-blockout/|weapon-test-kit/alternate-concepts/)", "subject": "Weapon and module studies", "status": "old", "note": "A study that a later one replaced."},
-  {"match": "^project:art/studies/module-catalog/(weapons|joints|utility)-0", "subject": "Weapon and module studies", "status": "old", "note": "The generated catalog sheets, corrected by the mechanical review."},
-  {"match": "^(project:art/studies/module-catalog/|card:(carriage|suspension)-bench/)", "subject": "Weapon and module studies", "status": "waiting", "note": "Assembly and mount studies, in review."},
-  {"match": "^project:art/studies/", "subject": "Look studies", "status": "old", "note": "Generated boards from the start of the project."}
+  {"match": "^card:(carriage|suspension)-bench/", "subject": "Weapon and module studies", "status": "waiting", "note": "Assembly and mount studies, in review."}
 ],
 "vehicles": [
   {"id": "vehicle", "name": "Vehicle", "about": "The wheeled vehicle the player drives in the district.", "layout": "art/vehicle/vehicle_layout.json", "status": {"state": "approved", "date": "2026-12-28", "text": "The owner accepted the look of the district, judged in the game.", "evidence": "evidence/m2-stage-7.md"}},
