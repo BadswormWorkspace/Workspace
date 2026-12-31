@@ -112,6 +112,14 @@ func burn() -> void:
 		(mesh.mesh.surface_get_material(surface) as ShaderMaterial).set_shader_parameter(&"burnt", BURNT)
 
 
+## Covers the module with a flat colour, by a strength from 0, not at all, to 1.
+func light_up(color: Color, strength: float) -> void:
+	for surface in mesh.mesh.get_surface_count():
+		var material: ShaderMaterial = mesh.mesh.surface_get_material(surface)
+		material.set_shader_parameter(&"lit_color", color)
+		material.set_shader_parameter(&"lit", strength)
+
+
 func upload() -> void:
 	_texture.update(_image)
 

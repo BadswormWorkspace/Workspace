@@ -204,12 +204,14 @@ func _check_the_m1_rule() -> void:
 	var slab_top := building.find_piece("Slab").box().end.y
 	building.break_piece(building.find_piece("PillarA"))
 	building.break_piece(building.find_piece("PillarB"))
-	fell.sort()
+	# Those that fall now: landing breaks them into parts (D9b), which fall anew.
+	var fell_first := fell.duplicate()
+	fell_first.sort()
 	await _wait_for_rest([building])
 	var dropped := building.get_node_or_null("Slab") as FallingPiece
 	var drop := slab_top - (dropped.global_position.y + slab.size.y * 0.5) if dropped else 0.0
-	_expect(fell == ["Slab", "Wall"] and building.get_pieces().is_empty() and drop > pillar.size.y * 0.5,
-		"breaking both pillars drops the slab and the wall, the pillars gone as their cubes (fell: %s; the slab came down %.1f m)" % [fell, drop])
+	_expect(fell_first == ["Slab", "Wall"] and building.get_pieces().is_empty() and drop > pillar.size.y * 0.5,
+		"breaking both pillars drops the slab and the wall, the pillars gone as their cubes (fell: %s; the slab came down %.1f m)" % [fell_first, drop])
 	building.queue_free()
 	await _physics_frames(1)
 
@@ -526,17 +528,17 @@ func _check_a_framed_wall_falls_out() -> void:
 ## dropped on the spawn. A cube fragment is on no layer and meets only the
 ## world, so a robot spawned on one is not blocked by it; and it leaves after
 ## CubeFragment.LIFETIME and SHRINK_SECONDS. The check waits that long from the
-## break and asserts no cube fragment is left anywhere in the arena before it
+## rest, as a landing breaks parts too (D9b), and asserts no cube fragment is left anywhere in the arena before it
 ## asks for the wave's spots, so none lies on a spawn spot.
 func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 	var arena := await _arena(DISTRICT_SCENE)
 	var workshop := arena.get_node("Workshop") as Building
 	var total := workshop.get_pieces().size()
 	var ground := workshop.ground_pieces()
-	var broken_at := Engine.get_physics_frames()
 	for piece in ground:
 		workshop.break_piece(piece)
 	var seconds := await _wait_for_rest([workshop])
+	var at_rest_at := Engine.get_physics_frames()
 	_expect(workshop.get_pieces().is_empty() and not ground.is_empty() and workshop.get_falling().is_empty(),
 		"breaking the workshop's %d ground pieces brings all %d down, at rest %.1f s later" % [ground.size(), total, seconds])
 	# A barrier, whole, standing on the first enemy spawn, its box centred on
@@ -558,13 +560,13 @@ func _check_spawns_stay_clear_after_the_workshop_falls() -> void:
 		if body.is_settled and body.collision_layer == Layers.WORLD:
 			boxes.append(body.global_transform * body.view.get_aabb())
 	var fragment_frames := ceili((CubeFragment.LIFETIME + CubeFragment.SHRINK_SECONDS) * Engine.physics_ticks_per_second)
-	while Engine.get_physics_frames() - broken_at <= fragment_frames:
+	while Engine.get_physics_frames() - at_rest_at <= fragment_frames:
 		await physics_frame
 	await _physics_frames(2)
 	var fragments_left := arena.find_children("*", "CubeFragment", true, false).size()
 	_expect(fragments_left == 0,
-		"%.1f s after the break no cube fragment is left in the arena (%d), so none lies on a spawn spot" % [
-			float(Engine.get_physics_frames() - broken_at) / Engine.physics_ticks_per_second, fragments_left])
+		"%.1f s after the workshop is at rest no cube fragment is left in the arena (%d), so none lies on a spawn spot" % [
+			float(Engine.get_physics_frames() - at_rest_at) / Engine.physics_ticks_per_second, fragments_left])
 	var first_type: EnemyType = load(arena.wave_types()[0])
 	var debris_box := debris.global_transform * debris.view.get_aabb()
 	var on_spawn := debris.is_settled and debris.collision_layer == Layers.WORLD and debris.extent >= SMALL \

@@ -1,7 +1,7 @@
 class_name RamRule
 extends RefCounted
 
-## How a robot on wheels rams what it drives into: computed, not simulated, by
+## How a robot rams what it drives into: computed, not simulated, by
 ## the same kind of rule as a falling piece's crush (see FallingPiece). The
 ## closing speed is the speed at which the two meet, relative to a robot that
 ## moves, along the side of the contact (side_of): the normal's horizontal
@@ -22,7 +22,8 @@ extends RefCounted
 ## wall or settled debris, gives the vehicle its share and takes nothing; loose
 ## bodies, such as salvage, crates and pieces still falling, are not rammed.
 ## A thing struck is rammed once per COOLDOWN, however long the vehicle stays
-## pressed against it. Pure rules: PlayerRobot applies them after each move.
+## pressed against it. Pure rules: PlayerRobot applies them after each move on
+## wheels; RamAttack, for an enemy with no weapon left, to its target alone.
 
 ## Slower than this, in metres per second, a contact is no ram.
 const MIN_RAM_SPEED := 4.0

@@ -47,3 +47,51 @@ studio/staff/*/record.md
 
 # Night shift queue: requests, workflows and outputs of local generation jobs
 /jobs/
+
+# Models, sounds and art live in the shared store, not in Git (#230):
+# `npm run assets -- restore` fills a checkout. See docs/asset-store/README.md.
+*.glb
+*.gltf
+*.blend
+*.fbx
+*.obj
+*.mtl
+*.wav
+*.ogg
+*.mp3
+*.flac
+/projects/scrap-arena/art/**/*.png
+/projects/scrap-arena/art/**/*.jpg
+/projects/scrap-arena/import/**/*.jpg
+/projects/scrap-arena/import/**/*.jpeg
+/projects/scrap-arena/import/**/*.png
+/projects/scrap-arena/evidence/variants*/**/*.jpg
+/projects/scrap-arena/evidence/variants*/**/*.png
+/projects/scrap-arena/evidence/rubble/*.jpg
+/projects/scrap-arena/evidence/faction-boards/*.jpg
+/workspace/*/media/**/*.png
+/workspace/*/media/**/*.jpg
+/workspace/*/references/**/*.png
+/workspace/*/references/**/*.jpg
+/workspace/*/candidates/**/*.svg
+/workspace/*/gallery/**/*.png
+/workspace/*/gallery/**/*.jpg
+# Built on each computer by projects/scrap-arena/gallery/build.mjs.
+/workspace/2026-12-25_scrap-arena/gallery/files/
+/workspace/2026-12-25_scrap-arena/gallery/list.js
+# The owner's reference images: third-party pictures, never committed.
+/projects/scrap-arena/import/
+/workspace/2026-12-25_scrap-arena/gallery/local/
+/workspace/*/captures/*-l[123]-*
+/workspace/*/captures/*-model-*
+/workspace/*/captures/*-silhouette[-.]*
+/workspace/*/captures/*-silhouettes[-.]*
+/workspace/*/captures/*-sketches-*
+/workspace/*/captures/m04-before-*
+/workspace/*/captures/m04-after-*
+/workspace/*/captures/r03-before-*
+/workspace/*/captures/r03-after-*
+/workspace/*/captures/r07-before-*
+/workspace/*/captures/r07-after-*
+/workspace/*/captures/t05-hull-*
+/workspace/*/captures/m2-bases-*

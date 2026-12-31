@@ -4,6 +4,166 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-31: demolition, progression between runs, and the explosive shell
+
+The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
+relayed them to the partner; the quotes are as relayed. On the same day, in the
+partner's chat, the partner listed them as four points and asked: "Confermi i
+quattro punti, con il 2 aggiornato così?" The owner answered: "anticipiamo e
+confermo" ("anticipiamo" answers the question on the shell, below).
+
+- **Demolition is a bonus.** Kai asked whether bringing buildings down is the
+  way to win or a bonus. The owner answered: "e' un bonus ma potrebbe essere
+  anche un modo per vincere." A second way to win is a possibility, not a
+  decision.
+- **Something stays between runs.** The owner said: "la progressione fra le
+  partite esiste, mi piace la struttura roguelike." Kai asked: "cosa deve
+  restare da una partita all'altra? Io propongo solo i pezzi scoperti, senza
+  bonus alle statistiche." The owner answered: "si, si sbloccano blocchi per la
+  configurazione iniziale del mezzo". So blocks for the vehicle's starting
+  configuration are unlocked, and there are no bonuses to statistics.
+- **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
+  proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
+  prima volta", and asked whether the owner liked it: "la passo a Nora solo con
+  il tuo sì." The owner answered: "si mi piace".
+- **Only a whole block unlocks.** For a block that is battered but still works,
+  the partner advised against it and asked: "Solo intero, sì o no?" The owner
+  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
+  way: what counts is the block's state when it is recovered, so repairing it
+  later does not unlock it. Otherwise the workshop, which repairs the mounted
+  modules, would unlock every battered one.
+- **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
+  mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
+- **The demolition trial session is postponed.** Kai had proposed one without
+  code. The owner answered: "la sessione di prova possiamo rimandarla per il
+  momento."
+- **The tank's explosive shell is brought forward.** The partner asked: "Il
+  proiettile esplosivo del carro resta al suo posto nella coda, come ti
+  consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
+  had advised against it: the shell uses the chains' blast, so building it first
+  could mean a temporary explosion, made again later. This changes "The code
+  order" below for the shell only; the rest of the ammunition stays at step 4.
+- **The shell is the next thing to build.** In the partner's chat, 2026-12-31,
+  the partner listed the choices still to come, the first being: "Dove mettere
+  il proiettile esplosivo nell'ordine del codice: te lo propone Nora (#235)."
+  The owner answered: "1 prossima cosa, aggiungere il colpo esplosivo al carro."
+- **Every shot of the tank's cannon is explosive, the enemies' cannon included.**
+  In the partner's chat, 2026-12-31, the partner asked whether, until there is
+  ammunition, "A. Tutti i colpi del tuo carro sono esplosivi" or "B. Un tasto
+  cambia tra colpo normale ed esplosivo". The owner answered in the producer's
+  chat the same day, as the producer relayed it: "sempre esplosivo". Back in the
+  partner's chat, the partner asked: "Confermi che, finché non ci sono le
+  munizioni, tutti i colpi del tuo carro sono esplosivi, e quelli dei carri
+  nemici no?" The owner answered: "anche i nemici fanno colpi esplosivi". The
+  partner had suggested the player's tank only. The question was about enemy
+  tanks, so the partner reads "nemici" as the enemies that fire the tank's
+  cannon; enemies' other guns stay as they are.
+
+**Not decided:** the genre; whether demolition can win a run; and what else the
+vehicles need.
+
+The partner's suggestion for the shell, not a condition set by the owner: build
+only what the shell needs, taking the blast from the chains plan rather than
+making a temporary one. Whoever plans it checks first that the blast can be
+taken out on its own, and what it needs of the damage kinds.
+
+The partner's suggestion for the play test, not a condition set by the owner:
+check with enemies' explosive shots how long a new player survives the first
+wave, and how much of the cover is left (issue #145); if it is too hard, lower
+the blast's damage on enemies' shots first.
+
+Issue #234 brings progression between runs into the spec
+(`projects/scrap-arena/README.md`). Issue #235 brings the shell's place into the
+plans.
+
+## 2026-12-31: three enemy factions; no bullet hell for now
+
+Decided by the owner in the partner's chat, 2026-12-31. The owner opened the
+subject: "Ci sono tre fazioni, ci sono quelli che stanno fuori della città, che
+sono quelli più stili del Mad Max. Ci sono quelli nelle citta' fortezza, con
+stile tecnologico, e c'e' una fazione che a base nello spazio e sono piu'
+sci/fi."
+
+- **Three factions.** Outside the cities, in the style of Mad Max; in the
+  fortress cities, with a technological style; based in space, more sci-fi.
+- **The factions are enemies and fight for control.** The partner asked: "Le
+  fazioni sono tutte nemiche, o si può scegliere con chi stare?" The owner
+  answered: "Le fazioni sono nemiche e combattono per il controllo e la
+  supremazia."
+- **The player has no faction.** The partner asked: "Chi è il giocatore?" The
+  owner answered: "Non ha fazione, ma cosa fa magari dipende da dove va il
+  videogioco come genere."
+- **No bullet hell for now.** The partner asked: "Togliamo del tutto il bullet
+  hell, o lo lasciamo a una sola fazione, per esempio lo spazio?" The owner
+  answered: "Togliamo per il momento il bullet hell".
+
+- **Three style boards, one per faction** (mira-artist). The partner proposed
+  "una tavola per fazione, solo immagini: la stessa macchina nei tre stili" and
+  asked: "facciamo preparare a Mira le tre tavole di stile delle fazioni?" The
+  owner answered: "si". The boards are for the owner to choose from; no models
+  and no game work follow from them yet.
+
+The partner's suggestions for the boards, not conditions set by the owner:
+
+| | Outside the cities | Fortress cities | Space |
+| --- | --- | --- | --- |
+| Character | raiders: chaotic, bold, live on salvage | order and control, defend what they have | cold and distant, come down and take |
+| Shapes | asymmetric, spikes, pipes, bare engines | square, symmetric, plated | smooth, curved, floating parts |
+| Colours | rust, sand, chipped paint | grey and blue, yellow markings, white lights | black and white, one violet or green light |
+| Weapons | rams, blades, fire, explosives | cannons, missiles, front shields | lasers, energy, magnets |
+
+- Shape and colour say the faction; the finish (L1 scrap, L2 clean industrial,
+  L3 painted) keeps saying the module's level.
+- Every faction is made of cubes and drawn in the wasteland cel shading.
+
+**Not decided:** the genre. The owner wrote: "Survival? Action? Non e' il
+momento per decidere, anche se mi piace la struttura roguelike". Also open: each
+faction's look, character and machines, and whether the overworld keeps its
+isometric camera.
+
+The spec (`projects/scrap-arena/README.md`) follows this decision since pull
+request #227 (issue #210). This decision does not change the code order.
+
+## 2026-12-31: collapses, opening waves, enemies, lost wheels and brick rubble
+
+The owner gave these answers on 2026-12-30 and 2026-12-31 in other employees'
+chats (issue #171). On 2026-12-31 the partner listed all six in the partner's
+chat, asking: "Basta un "sì a tutto", o dimmi il numero da correggere." The
+owner answered: "sì a tutto". The shorter answers quoted below are as the design
+or the issue named relays them.
+
+- **A falling part can break on landing** (nora-game-designer's chat,
+  2026-12-30; `docs/scrap-arena/landing-damage-design.md`). Whether it breaks:
+  "Dipende dal materiale e dalla caduta". All the glass of a part that lands
+  hard breaks: "Si rompono tutti". The bounce goes: "Sì, toglilo". This settles
+  "revisit D9" below.
+- **Opening waves** (nora-game-designer's chat, 2026-12-31;
+  `docs/scrap-arena/opening-waves-design.md`). One siege tank, then two, then
+  the leader: "1, poi 2, poi il capo".
+- **An enemy with no weapons rams the player** (nora-game-designer's chat,
+  2026-12-31; `docs/scrap-arena/disarmed-enemy-design.md`): "Ti viene addosso".
+  One that cannot move either counts as defeated.
+- **The enemy's core is shown** (nora-game-designer's chat, 2026-12-31;
+  `docs/scrap-arena/enemy-core-readout-design.md`). On the enemy the player aims
+  at, a mark where the core is and a line with how much of it is left: "Segno e
+  scritta".
+- **A lost wheel is bought back with scrap**
+  (`docs/scrap-arena/buy-back-wheels-design.md`), in the workshop: "Si ricompra
+  coi rottami" (nora-game-designer's chat, 2026-12-31). With no wheels left and
+  not enough scrap to pay, the workshop takes the scrap there is and gives one
+  wheel: "Sì, tienila" (the producer's chat, 2026-12-31).
+- **Brick rubble stays red**, not grey like concrete: "Restano rosse" (the
+  producer's chat, 2026-12-30; issue #86).
+
+The other numbers in those designs are the designer's, not the owner's
+decisions: the price of 12 scrap for a wheel is one of them.
+
+The partner's suggestions for the play test, not conditions set by the owner:
+
+- whether a vehicle given back a single wheel, at 4 m/s, can still win the next
+  wave;
+- the frame time of a collapse, now that more parts break.
+
 ## 2026-12-30: revisit D9, so a falling part can break on landing
 
 The owner tested a tall building that loses a lower wall section: the upper
@@ -19,6 +179,7 @@ avviarla." The owner answered: "procediamo".
 What is approved: **revisit D9**, through the design, by nora-game-designer.
 The draft in the board post is a starting point, not the approved wording.
 The rule's new text is nora's to write.
+*Settled since: see "2026-12-31" above.*
 
 The partner's suggestions, not conditions set by the owner:
 
@@ -161,10 +322,11 @@ Decided by the owner in the partner's chat, 2026-12-29:
   esplosioni e fuoco il modulo si salva se funziona ancora, non solo se è
   perfetto". In the game's states (`robot_module.gd`), the partner proposed
   intact and working as salvage, damaged and destroyed as metal.
-  nora-game-designer brings the design to it (issue #84). 
-- **A battered module adds less to the bounty.** On the same day the partner
-  asked: "**Taglia dei moduli ammaccati:** in proporzione ai cubi rimasti, sì o
-  no?" The owner answered: "si". An intact module adds its full value.
+  nora-game-designer brings the design to it (issue #84).
+- **A battered module adds less to the bounty.** On 2026-12-30, in the partner's
+  chat, the partner asked: "**Taglia dei moduli ammaccati:** in proporzione ai
+  cubi rimasti, sì o no?" The owner answered: "si". An intact module adds its
+  full value.
 - **Still open:** the length of the banking window, the bounty numbers, and how
   many rubble cubes a piece leaves.
   `docs/scrap-arena/chains-and-materials-design.md` has first values for them,
@@ -312,6 +474,9 @@ to the partner, following nora-game-designer's recommendation in
 5. speeds;
 6. the proving city in cubes;
 7. materials and pickup.
+
+*Changed on 2026-12-31: the cannon's high-explosive shell is built next. See
+"demolition, progression between runs, and the explosive shell" above.*
 
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.

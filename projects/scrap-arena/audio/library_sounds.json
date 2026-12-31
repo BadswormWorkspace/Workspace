@@ -65,5 +65,15 @@
     {"code": "L3", "start": 0.0, "seconds": 1.1, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_w_Debris_Low_Resonance_Arcade_002.wav"},
     {"code": "L4", "start": 0.0, "seconds": 1.2, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Break_Late_Resonance_Arcade_001.wav"},
     {"code": "L5", "start": 0.0, "seconds": 1.0, "archive": "Game Audio Collection/fistandfuryultimatefightpack_row.zip", "path": "Fist & Fury Ultimate Fight Pack/16-bit 44.1 kHz Designed/AUDIO/BREAKABLES/Metal/SFX_METAL_IMPACT_BARREL_Hit_02_Natural_001.wav"}
+  ],
+  "fuse": [
+    {"code": "ML1", "take": 4, "shape": "fuse", "start": 0.0910625, "seconds": 1.0, "from": 0.3, "bend": 1.2, "archive": "Game Audio Collection/industrialsoundeffectsbundle_row.zip", "path": "13411 - Industrial Sound Effects Bundle/Power Tools/Arc Welder Sparks 1.wav"},
+    {"code": "ML4", "take": 5, "shape": "fuse", "start": 0.565875, "seconds": 1.0, "from": 0.12, "bend": 1.6, "archive": "Game Audio Collection/sportssoundeffectsbundle_row.zip", "path": "Fusehive - SPORTS BUNDLE [SD WAV]/BICYCLE and CAR RACING, SKATEBOARDING, MOTORCYCLES and TRUCKS [SD WAV]/Nitro Reloading Hiss - Replenishing Lost Power Constant Hissing Loop.wav"}
+  ],
+  "fire": [
+    {"code": "FL1", "shape": "loop", "start": 1.0, "seconds": 7.0, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Energy/Sci-Fi Burning Structure Loop 2.wav"},
+    {"code": "FL2", "shape": "loop", "start": 1.0, "seconds": 7.0, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Energy/Sci-Fi Burning Structure Loop 4.wav"},
+    {"code": "FL3", "shape": "loop", "start": 1.0, "seconds": 7.0, "archive": "Game Audio Collection/scifigamesoundeffectsbundle_row.zip", "path": "Stormwave Audio Sci-Fi Sound Effects Bundle/Vehicles/Sci-Fi Burning Vehicle Loop 1.wav"},
+    {"code": "FL4", "shape": "loop", "start": 0.0, "seconds": 6.723583, "archive": "Game Audio Collection/magicsoundeffectsmastercollection_row.zip", "path": "Elemental/Magic Sound Effects - Elemental - OnFireLoop_03.wav"}
   ]
 }

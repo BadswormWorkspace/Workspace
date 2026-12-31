@@ -41,6 +41,19 @@ request #39:
   owner's: plan 1b, the damage kinds, chains on cubes, the ammunition,
   speeds, the proving city, then materials and pickup.
 
+### The owner's later answers
+
+Given on 2026-12-31, on the heavy cannon:
+
+- **Its shell is the next thing to build**
+  (`projects/scrap-arena/direction.md`), before the damage kinds:
+  `docs/scrap-arena/explosive-shell-plan.md`.
+- **Until there is ammunition, every shot explodes** ("sempre esplosivo", in the
+  producer's chat). With the ammunition, the cannon has both solid shot and the
+  shell ("Tutti e due", in nora-game-designer's chat).
+- **Enemies fire it too** ("si se sono carri o usano un cannone di quel tipo",
+  in nora-game-designer's chat).
+
 ## Intent
 
 The kinds should give each weapon a job, not a hidden table to learn. So:
@@ -141,7 +154,8 @@ proposed here so the table is complete when that project starts
 - **Enemies** have no limit *(agent's call)*. Their attacks are already paced
   by the telegraph and `attack_cooldown` (`EnemyType`). An enemy that ran dry
   would be a change the player could not read. Their shots deal shots, and hit
-  structures by the table above.
+  structures by the table above. An enemy with the heavy cannon fires its
+  explosive shell ("The owner's later answers").
 
 ### The ammunition types
 
@@ -340,8 +354,10 @@ D11's lower bound, with the kind and the ammunition added:
   1.3 m of the impact, a hole about 2.6 m across. The cube hit takes the hit's
   half plus the blast's centre damage, about 42 against steel's 40, so the
   steel column is cut, but only just. It digs the near face of a 2 x 2 column
-  and takes more shells than solid shot to cut it through. The later plan
-  measures how many.
+  and takes as many shells as solid shot to cut it through: 3 for the concrete
+  pillar and 4 for the water tower's leg. The hole in brick is about 1.5 m
+  across, not 2.6 m, since the cubes beside the impact shield those beyond them
+  (`projects/scrap-arena/evidence/explosive-shell-235.md`).
 - **Blades.** No weapon in the data deals them. When one enters, its band is
   set by how it fights (D11's split: sustained, single blows, or contact). It
   takes twice the time of a shot weapon of equal damage on concrete and steel.
@@ -394,9 +410,12 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
    bands and this table. W09 fires today's scrap until materials and pickup
    exist.
 
-So the order is cube structures (plan 1b), the damage kinds, chains on
-cubes, the ammunition, speeds, the proving city, then materials and pickup.
-It is the owner's decision as given to the producer in chat on 2026-12-29.
+**Changed on 2026-12-31:** the cannon's explosive shell, with the chains' blast
+alone, is built next, before the damage kinds ("The owner's later answers").
+
+The order given on 2026-12-29 is cube structures (plan 1b), the damage kinds,
+chains on cubes, the ammunition, speeds, the proving city, then materials and
+pickup. It is the owner's decision as given to the producer in chat on 2026-12-29.
 The partner, vera, records it in `direction.md` in a later pull request;
 until that lands, this section and "The owner's answers" are where it is
 written down.

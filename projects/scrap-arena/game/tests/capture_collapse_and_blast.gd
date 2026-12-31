@@ -3,7 +3,7 @@ extends SceneTree
 ## A native capture, with its sound, of what falls and what explodes, for the
 ## evidence of #100: shots through the annex's windows, the workshop brought
 ## down, the water tower brought down, and the barrel of scenes/blast_bench.tscn
-## going off three times. Without the library's files (see ImpactSounds.LIBRARY)
+## going off three times. Without the library's files (see ImpactSounds.FILES)
 ## most of it is silent. Run from the game folder with a window:
 ##   godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_collapse_and_blast.gd
 ## It prints when each part starts, in seconds of the movie. It is not part of

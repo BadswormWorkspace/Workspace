@@ -54,7 +54,8 @@ func _check_a_shot(arena: Arena) -> void:
 			and (-seen[0].global_basis.z).is_equal_approx(-player.global_basis.z),
 		"a shot of the heavy cannon throws one blast (%d), at its muzzle and along its barrel" % seen.size())
 	var heard := effects.sounds.active_count_of(&"cannon")
-	_expect(heard == 1, "and sounds once (%d)" % heard)
+	var expected := int(effects.sounds.takes.has(&"cannon"))
+	_expect(heard == expected, "and sounds once if its files are here (%d of %d)" % [heard, expected])
 
 	var slid := 0.0
 	var tipped := 0.0

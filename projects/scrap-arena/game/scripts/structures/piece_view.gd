@@ -23,6 +23,12 @@ extends RefCounted
 ## has, apart from its position).
 const _PER_VERTEX := [Mesh.ARRAY_NORMAL, Mesh.ARRAY_TANGENT, Mesh.ARRAY_COLOR, Mesh.ARRAY_TEX_UV, Mesh.ARRAY_TEX_UV2]
 
+## The longest side a part must have for a landing to crack it, in metres, and
+## the most cracks a landing opens in it (D9b of
+## docs/scrap-arena/landing-damage-design.md).
+const CRACK_MIN_SIDE := 3.0
+const MAX_CRACKS := 3
+
 ## What the pieces of a type share, by type: a painted copy of a type is a type
 ## of its own, so is made on its own.
 static var _shared_by_type := {}
@@ -139,7 +145,9 @@ func health_share() -> float:
 ## The face-connected groups of the standing cubes, two cubes joined where
 ## they share a face (six neighbours; an edge or a corner does not join them):
 ## each group's cells in cube_cells order, and the groups in the order of
-## their first cells. Found again only once another cube has gone.
+## their first cells. Found again only once another cube has gone. The array
+## and its groups are the view's own, kept until then: read them, do not
+## modify them (copy first).
 func groups() -> Array[Array]:
 	if _grouped_hidden == _hidden.size():
 		return _groups
@@ -169,6 +177,92 @@ func groups() -> Array[Array]:
 		(_groups[label[cell]] as Array[Vector3i]).append(cell)
 	_grouped_hidden = _hidden.size()
 	return _groups
+
+
+## The standing cubes of glass, in cube_cells order: a hard landing breaks them
+## all (D9b).
+func glass_cells() -> Array[Vector3i]:
+	return standing_cells().filter(func(cell: Vector3i) -> bool: return _type.cube_material(cell) == &"glass")
+
+
+## The cracks a landing of that much damage opens in the standing cubes, its
+## glass gone, at most `most` of them: each the cells of a layer to destroy.
+## They open in the order of _find_cracks while the damage left pays for the
+## next, which the damage does not change.
+func cracks(damage_dealt: float, most := MAX_CRACKS) -> Array[Array]:
+	var found := _shared.cracks_of(self) if _hidden.is_empty() and _health.is_empty() else _find_cracks()
+	var opened: Array[Array] = []
+	var left := damage_dealt
+	for crack: Array in found:
+		if opened.size() >= most or crack[1] > left:
+			break
+		left -= crack[1]
+		opened.append(crack[0])
+	return opened
+
+
+## The cracks a landing can open, in order, each [its cells, what it costs]:
+## a layer of cubes one cube thick across the longest side of the biggest part
+## left, in the middle third of that side, where it costs least; on a tie the
+## layer nearest the middle, then the lowest. It costs the health its cubes
+## have left, against impacts (PieceType.IMPACT_MULTIPLIER). None in a part
+## under CRACK_MIN_SIDE. Of two parts as big, the one with the first cell by
+## x, y and z.
+func _find_cracks() -> Array:
+	var cost := {}
+	for cell in standing_cells():
+		if _type.cube_material(cell) != &"glass":
+			cost[cell] = health(cell) / float(PieceType.IMPACT_MULTIPLIER.get(_type.cube_material(cell), 1.0))
+	var parts := _parts_of(cost.keys())
+	var found := []
+	while found.size() < MAX_CRACKS and not parts.is_empty():
+		parts.sort_custom(func(a: Array, b: Array) -> bool:
+			return a.size() > b.size() if a.size() != b.size() else a.min() < b.min())
+		var part: Array = parts[0]
+		var low: Vector3i = part[0]
+		var high: Vector3i = part[0]
+		for cell: Vector3i in part:
+			low = low.min(cell)
+			high = high.max(cell)
+		var sides := high - low + Vector3i.ONE
+		var axis := sides.max_axis_index()
+		if sides[axis] * PieceType.CELL < CRACK_MIN_SIDE:
+			break
+		var layers := {}
+		for cell: Vector3i in part:
+			layers[cell[axis]] = layers.get(cell[axis], 0.0) + cost[cell]
+		var middle := low[axis] + (sides[axis] - 1) / 2.0
+		var best := -1
+		for layer in range(low[axis], high[axis] + 1):
+			var away := absf(layer - middle)
+			if away <= sides[axis] / 6.0 and (best < 0 or layers[layer] < layers[best]
+					or layers[layer] == layers[best] and away < absf(best - middle)):
+				best = layer
+		found.append([part.filter(func(cell: Vector3i) -> bool: return cell[axis] == best), layers[best]])
+		parts.remove_at(0)
+		parts.append_array(_parts_of(part.filter(func(cell: Vector3i) -> bool: return cell[axis] != best)))
+	return found
+
+
+## The face-connected groups of some cells.
+static func _parts_of(cells: Array) -> Array:
+	var left := {}
+	for cell: Vector3i in cells:
+		left[cell] = true
+	var parts := []
+	for first: Vector3i in cells:
+		if not left.erase(first):
+			continue
+		var part := [first]
+		var at := 0
+		while at < part.size():
+			for face in _FACES:
+				var next: Vector3i = part[at] + face
+				if left.erase(next):
+					part.append(next)
+			at += 1
+		parts.append(part)
+	return parts
 
 
 ## A view of its own for some of the standing cubes, a part's, under parent:
@@ -207,13 +301,17 @@ func split_off(cells: Array[Vector3i], parent: Node3D) -> PieceView:
 
 
 ## Stops drawing the cube at a cell, and counts it as gone (hide_cells).
+## For tests only, as hide_cells.
 func hide_cell(cell: Vector3i) -> void:
 	hide_cells([cell])
 
 
 ## Stops drawing the cubes at cells, with one redraw, and counts them as gone,
 ## with the health they had. The colliders stay as they are until
-## rebuild_colliders, so many cubes can go at once.
+## rebuild_colliders, so many cubes can go at once. Only tests call it: it
+## goes round the rules, so no cube flies off as a fragment, and the support
+## graph, the split and the support pass never hear of it. A cube is
+## destroyed in play through its piece (BuildingPiece.damage_cell, take_hit).
 func hide_cells(cells: Array[Vector3i]) -> void:
 	for cell in cells:
 		if is_standing(cell):
@@ -340,6 +438,19 @@ static func _collider_boxes(cells: Array[Vector3i], piece_size: Vector3) -> Arra
 	return boxes
 
 
+## The mesh with every cube that every undamaged piece of a type draws, the
+## same one its pieces' views draw until they hide a cube; made once, as for
+## the type's first piece. A stand-in draws a piece with it (StandIn).
+static func shared_mesh(type: PieceType) -> ArrayMesh:
+	return _shared_of(type).mesh
+
+
+## The box round every cube's cell of a type, in a piece's model space: what
+## cell_bounds gives for an undamaged piece of it.
+static func shared_cell_box(type: PieceType) -> AABB:
+	return _shared_of(type).cell_box
+
+
 static func _shared_of(type: PieceType) -> Shared:
 	if not _shared_by_type.has(type):
 		_shared_by_type[type] = Shared.new(type)
@@ -363,6 +474,10 @@ class Shared:
 	## The surface lookup of the mesh with every cube (see
 	## PieceView.surface_lookup), made when first asked for.
 	var _lookup := []
+	## The cracks of an untouched piece (PieceView._find_cracks), found once for
+	## the cube_health they were found with.
+	var _cracks := []
+	var _cracks_for := -1.0
 
 
 	func _init(type: PieceType) -> void:
@@ -373,12 +488,14 @@ class Shared:
 			var centre := PieceType.cell_center(cell, type.size)
 			var box := piece.get_aabb()
 			cube_boxes[cell] = AABB(box.position + centre, box.size)
+			# Read once, and the type measures the cube's material from them.
+			var arrays := type.cube_arrays(cell)
 			for i in piece.get_surface_count():
 				var material := piece.surface_get_material(i)
 				if not by_material.has(material):
 					by_material[material] = Surface.new(material)
 					surfaces.append(by_material[material])
-				(by_material[material] as Surface).add_cube(cell, centre, piece.surface_get_arrays(i))
+				(by_material[material] as Surface).add_cube(cell, centre, arrays[i])
 		for surface in surfaces:
 			assert(surface.length_problem() == "", "%s: %s" % [type.id, surface.length_problem()])
 		draw_into(mesh, {})
@@ -398,6 +515,14 @@ class Shared:
 			low = low.min(cell)
 			high = high.max(cell)
 		return AABB(-piece_size / 2.0 + Vector3(low) * PieceType.CELL, Vector3(high - low + Vector3i.ONE) * PieceType.CELL)
+
+
+	## The cracks a landing can open in an untouched piece, asked for by one.
+	func cracks_of(untouched: PieceView) -> Array:
+		if _cracks_for != untouched.type.cube_health:
+			_cracks_for = untouched.type.cube_health
+			_cracks = untouched._find_cracks()
+		return _cracks
 
 
 	## The surface lookup of the mesh with every cube, made once.
