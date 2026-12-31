@@ -64,6 +64,7 @@ func _run() -> void:
 	await _check_a_sloped_piece_on_two_supports()
 	await _check_a_sloped_piece_collides_as_its_shape()
 	_check_steep_faces_meet_on_an_edge()
+	_check_faces_meet_far_from_the_origin_as_near_it()
 	await _check_a_slab_on_ridges_tilted_the_other_way()
 	await _check_ground_at_several_heights()
 	await _check_the_district_lies_on_the_grid()
@@ -286,6 +287,44 @@ func _check_a_sloped_piece_collides_as_its_shape() -> void:
 			% [count, worst, ON_PLANE, missed])
 	world.free()
 	await _physics_frames(1)
+
+
+# CubeContacts.face_contact on pairs of level 0.5 m faces turned by any angle:
+# one half over the other meets it over half its area, and one 0.1 m beside it
+# does not meet it, as far from the origin as FAR as at it (issue #107).
+func _check_faces_meet_far_from_the_origin_as_near_it() -> void:
+	const FAR: Array[float] = [0.0, 1000.0, 1500.0, 4000.0, 8000.0]
+	const PAIRS := 2000
+	var half := PieceType.CELL * PieceType.CELL / 2.0
+	for far in FAR:
+		var random := RandomNumberGenerator.new()
+		random.seed = 107
+		var false_ones := 0
+		var wrong_ones := 0
+		for i in PAIRS:
+			var turned := Basis(Vector3.UP, random.randf() * TAU)
+			var place := Vector3(far, 3.0, -far)
+			var face := _level_face(place, turned)
+			var beside := CubeContacts.face_contact(face, _level_face(place + turned.x * (PieceType.CELL + 0.1), turned))
+			if not beside.is_empty():
+				false_ones += 1
+			var over := CubeContacts.face_contact(face, _level_face(place + turned.x * PieceType.CELL / 2.0, turned))
+			# Read round one of its points, as its area is as hard to work out there.
+			var points := PackedVector2Array()
+			for point in over:
+				points.append(point - over[0])
+			if over.is_empty() or absf(absf(CubeContacts._area(points)) / 2.0 - half) > 0.01 * half * maxf(1.0, far / 1000.0):
+				wrong_ones += 1
+		_expect(false_ones == 0 and wrong_ones == 0,
+			"%.0f m from the origin on each axis, of %d pairs of faces %d beside each other meet, and %d half over each other do not meet over half a face" % [
+				far, PAIRS, false_ones, wrong_ones])
+
+
+func _level_face(centre: Vector3, turned: Basis) -> PackedVector3Array:
+	var corners := PackedVector3Array()
+	for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+		corners.append(centre + turned * corner * PieceType.CELL / 2.0)
+	return corners
 
 
 # CubeContacts.face_contact on one 0.5 m cell face: a face tilted about x
