@@ -43,10 +43,10 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   had advised against it: the shell uses the chains' blast, so building it first
   could mean a temporary explosion, made again later. This changes "The code
   order" below for the shell only; the rest of the ammunition stays at step 4.
-- **The shell is the next thing to build.** Later the same day the partner said
-  that nora-game-designer would propose the shell's place in the code order
-  (issue #235). The owner answered: "prossima cosa, aggiungere il colpo
-  esplosivo al carro."
+- **The shell is the next thing to build.** In the partner's chat, 2026-12-31,
+  the partner listed the choices still to come, the first being: "Dove mettere
+  il proiettile esplosivo nell'ordine del codice: te lo propone Nora (#235)."
+  The owner answered: "1 prossima cosa, aggiungere il colpo esplosivo al carro."
 
 **Not decided:** the genre; whether demolition can win a run; and what else the
 vehicles need.
