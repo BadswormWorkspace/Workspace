@@ -150,7 +150,7 @@ silent, until it moves.
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
 | What its water tank destroys on a siege tank | 290 to 1441 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
 | Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
-| Time to shoot off the cannon | 13.6 to 13.8 s (overpass `duel`) |
+| Time to shoot off the cannon | 13.5 to 13.8 s (overpass `duel`) |
 
 ### The breach
 
