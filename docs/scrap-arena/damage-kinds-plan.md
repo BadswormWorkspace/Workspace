@@ -14,6 +14,13 @@
 > Not checked, since it is not merged yet: plan 1b's Task 6 and its final
 > fixes (#61, #63) and the stand-ins (branch `65-stand-ins`).
 
+> **To be updated before it runs** (issue #258). On 2026-12-31 the owner added a
+> fourth kind, energy, to this step. Its resistances, the class of each robot
+> module and its hit effect are proposed in
+> `docs/scrap-arena/weapon-system-design.md`, section 3, and wait for the owner's
+> approval. Once approved, this plan gains the kind, its rows and D5's exception
+> for robots. Do not start it before that.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Every source of damage deals one of the three kinds: shots, blades or

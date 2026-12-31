@@ -53,6 +53,15 @@ Given on 2026-12-31, on the heavy cannon:
   shell ("Tutti e due", in nora-game-designer's chat).
 - **Enemies fire it too** ("si se sono carri o usano un cannone di quel tipo",
   in nora-game-designer's chat).
+- **Each explosive shot has its own footprint in 3D,** and the cannon's is the
+  round one ("Tonda", in nora-game-designer's chat).
+- **Energy is a fourth kind,** strong against drones and electronics and weak
+  against heavy armour, and **drones are a step of their own** after the
+  ammunition (in the producer's chat).
+
+The last two are designed in [`weapon-system-design.md`](weapon-system-design.md),
+proposed for the owner's approval. Where this document says three kinds, energy
+is the fourth, with the resistances given there.
 
 ## Intent
 
@@ -410,8 +419,13 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
    bands and this table. W09 fires today's scrap until materials and pickup
    exist.
 
-**Changed on 2026-12-31:** the cannon's explosive shell, with the chains' blast
-alone, is built next, before the damage kinds ("The owner's later answers").
+**Changed on 2026-12-31** ("The owner's later answers"):
+
+- the cannon's explosive shell, with the chains' blast alone, is built next,
+  before the damage kinds;
+- energy joins the damage kinds step;
+- **drones and their defences** are a new step, right after the ammunition and
+  before speeds.
 
 The order given on 2026-12-29 is cube structures (plan 1b), the damage kinds,
 chains on cubes, the ammunition, speeds, the proving city, then materials and
