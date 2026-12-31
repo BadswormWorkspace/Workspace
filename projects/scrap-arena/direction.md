@@ -50,8 +50,8 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   reading that repairing a block later does not unlock it goes with it.
 - **After a core kill, the blocks still attached and working leave scrap, and
   unlock.** *Changed the same day: only one of them unlocks, see "A core kill
-  unlocks one block" below.* This is the exception to the first row of the table: they are not
-  recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
+  unlocks one block" below.* This is the exception to the first row of the table:
+  they are not recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
   "Se uccidi un nemico colpendo il nucleo, che cosa ottieni dai pezzi ancora
   attaccati che funzionano?", with three choices: "1. Li recuperi e si
   sbloccano", "2. Solo rottami, nessuno sblocco" and "3. Rottami, ma si
@@ -61,8 +61,9 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   `docs/scrap-arena/balance-matrix.md`, and the unlock is added to P1. For blocks
   that no longer work or are destroyed, the partner reads the table as unchanged.
 
-  **"3" is the answer that holds.** It came last, and it replaces three earlier
-  answers of 2026-12-31 that disagreed; nobody acts on those. Times are UTC:
+  **"3" is the answer that holds among these,** with the later change to the
+  unlock below. It came last, and it replaces three earlier answers of 2026-12-31
+  that disagreed; nobody acts on those. Times are UTC:
 
   1. In lena's chat, relayed to the partner at 16:02: "dipende. se viene
      distrutto e il modulo era distrutto non lo recupera. altrimenti solo se era
@@ -93,9 +94,10 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   partita, i pezzi che hai sbloccato durante quella partita restano sbloccati per
   le successive?" The owner chose "Sì, restano (Recommended)" over "No, solo se
   vinci" and "Solo le ondate superate".
-- **The first prey is the cannon with its turret.** In the same chat, nora asked
-  which piece the single tank of the first wave teaches the player to take off
-  before the core is destroyed. The owner chose "Cannone con torretta
+- **The first prey is the cannon with its turret.** In the same chat, nora asked:
+  "«Prima preda»: nella prima ondata un solo carro insegna a staccare un pezzo
+  prima di distruggere il nucleo. Quale pezzo deve essere la prima preda?" The
+  owner chose "Cannone con torretta
   (Recommended)" over "Un pezzo nuovo, solo suo" and "La piastra frontale".
 - **A mark on the neck and a short line teach it.** In the same chat, nora asked:
   "Come fa il giocatore a capire dove sparare per staccare la prima preda? Finora
