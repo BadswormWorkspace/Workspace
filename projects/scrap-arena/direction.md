@@ -49,7 +49,8 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   and the owner had answered: "si, quindi neanche riparandolo?" The partner's
   reading that repairing a block later does not unlock it goes with it.
 - **After a core kill, the blocks still attached and working leave scrap, and
-  unlock.** This is the exception to the first row of the table: they are not
+  unlock.** *Changed the same day: only one of them unlocks, see "A core kill
+  unlocks one block" below.* This is the exception to the first row of the table: they are not
   recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
   "Se uccidi un nemico colpendo il nucleo, che cosa ottieni dai pezzi ancora
   attaccati che funzionano?", with three choices: "1. Li recuperi e si
@@ -77,6 +78,39 @@ confermo" ("anticipiamo" answers the question on the shell, below).
        sbloccano".
   3. In the partner's chat, at 16:09, with both answers in front of the owner:
      "3".
+- **A core kill unlocks one block, chosen by the player.** In nora-game-designer's
+  chat, 2026-12-31, as nora relayed it, nora asked: "Con le regole decise, uccidere
+  il primo carro al nucleo sblocca quasi tutti i tipi di pezzo che esistono oggi:
+  dopo, nelle partite seguenti resta poco da sbloccare. Che cosa limita gli
+  sblocchi?" The owner chose "Uno scelto per nucleo (Recommended)" over "Nessun
+  limite, com'è deciso" and "Solo i pezzi staccati". At the end of the wave the
+  player picks one block to unlock among those left on the wreck; the blocks that
+  came off before the core was destroyed all unlock. This replaces the unlock in
+  the answer "3" above; the scrap stays as it was. The blocks to choose from
+  include the incapacitated ones: nora's reading, which the partner put to the
+  owner with the rest.
+- **A lost run keeps its unlocks.** In the same chat, nora asked: "Se perdi la
+  partita, i pezzi che hai sbloccato durante quella partita restano sbloccati per
+  le successive?" The owner chose "Sì, restano (Recommended)" over "No, solo se
+  vinci" and "Solo le ondate superate".
+- **The first prey is the cannon with its turret.** In the same chat, nora asked
+  which piece the single tank of the first wave teaches the player to take off
+  before the core is destroyed. The owner chose "Cannone con torretta
+  (Recommended)" over "Un pezzo nuovo, solo suo" and "La piastra frontale".
+- **A mark on the neck and a short line teach it.** In the same chat, nora asked:
+  "Come fa il giocatore a capire dove sparare per staccare la prima preda? Finora
+  avevi scelto frasi brevi al momento giusto, non un tutorial guidato." The owner
+  chose "Segno sul collo e frase (Recommended)" over "Solo la frase" and "Un
+  relitto da guardare": on the tank aimed at, a second mark, different from the
+  core's, on the neck of the turret, with the line "Rompi il collo: il cannone
+  cade intero". Both go after the first prey.
+
+  The owner confirmed these four in the partner's chat the same day. The partner
+  listed them among six points, with the choice after a core kill worded as "a
+  fine ondata scegli **un solo pezzo** da sbloccare tra quelli rimasti sul
+  relitto, compresi quelli incapacitati. Quelli staccati prima si sbloccano
+  tutti". The owner answered: "sì a tutti e sei". The rest of the design (issue
+  #303, pull request #316) waits for the owner's approval.
 - **The level of damage decides a block's state, and an incapacitated block stops
   working.** In the partner's chat, 2026-12-31, the partner asked what "non
   temporaneamente" meant: "Se un pezzo è fermo solo per un momento (per esempio
