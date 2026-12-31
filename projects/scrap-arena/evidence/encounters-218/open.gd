@@ -6,8 +6,8 @@ extends SceneTree
 ## game folder:
 ##   godot --headless --fixed-fps 60 --path . -s <this file> -- EastRun Panel0 20 -12.5 0
 ## Args: building, piece, the player's x and z, lowest height, then half the
-## lane's width (default 1.6), in metres. The
-## player faces the wall from x.
+## lane's width (default 1.6) and the highest cube centre to shoot (default 3.6;
+## the vehicle is 3.5 high), in metres. The player faces the wall from x.
 
 const LIMIT := 90.0
 
@@ -28,6 +28,7 @@ func _run() -> void:
 	var lane := float(args[3])
 	var lowest := float(args[4])
 	var half := float(args[5]) if args.size() > 5 else 1.6
+	var highest := float(args[6]) if args.size() > 6 else 3.6
 	var wall := building.find_piece(args[1])
 	var x := float(args[2])
 	var wall_x := wall.global_position.x
@@ -55,7 +56,7 @@ func _run() -> void:
 			var cubes: PieceView = body.cubes
 			for cell in cubes.standing_cells():
 				var at := body.global_transform * PieceType.cell_center(cell, cubes.type.size)
-				if absf(at.z - lane) > half or at.y < lowest or at.y > 3.6:
+				if absf(at.z - lane) > half or at.y < lowest or at.y > highest:
 					continue
 				left += 1
 				var key := at.y * 10.0 + absf(at.z - lane)
@@ -69,7 +70,11 @@ func _run() -> void:
 		arena.player.shots_fired, left])
 	arena.player.controls.fire = false
 	arena.player.controls.move = Vector2(0.0, -1.0)
+	var ahead := -60.0 if x > wall_x else 60.0
 	for i in 300:
+		# The gun looks where the vehicle drives: left on the last cube shot, it
+		# turns sideways while passing and catches on the gap's sides.
+		arena.player.controls.aim_point = Vector3(arena.player.global_position.x + ahead, 3.0, lane)
 		await physics_frame
 	var at := arena.player.global_position
 	var past := at.x < wall_x if x > wall_x else at.x > wall_x

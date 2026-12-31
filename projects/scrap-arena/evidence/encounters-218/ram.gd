@@ -58,7 +58,11 @@ func _run() -> void:
 	arena.player.controls.move = Vector2(0.0, -1.0)
 	var from_outside := ram_x > RUN_X
 	var top := 0.0
+	var ahead := Vector3(-60.0 if from_outside else 60.0, 0.0, 0.0)
 	for i in 300:
+		# The gun looks where the vehicle drives: left on the last cube shot, it
+		# turns sideways while passing and catches on the gap's sides.
+		arena.player.controls.aim_point = Vector3(arena.player.global_position.x, 3.0, z) + ahead
 		await physics_frame
 		top = maxf(top, absf(arena.player.car.forward_speed))
 		if (arena.player.global_position.x < 6.0) if from_outside else (arena.player.global_position.x > 13.0):

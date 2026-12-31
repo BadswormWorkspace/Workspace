@@ -19,7 +19,7 @@ fit the numbers.
 | Square | the alley, standing at its mouth | **no** |
 | Square | the window | **no** |
 | Square | the window's wall, opened | yes |
-| Square | the breach, shooting through it | yes; the vehicle does not get through it |
+| Square | the breach, shooting through it or driving through | yes (driving through: measured, not played by the script) |
 | Depot | bring the tower down | **no** |
 | Depot | one at a time from cover | yes |
 | Depot | disarm | **no** |
@@ -152,7 +152,7 @@ it moves. Since #283 the game says so and marks the spot.
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
 | The vehicle passes the alley, the tank cannot | yes (`test_yard_square.gd`), with 0.25 m to spare on each side of the vehicle |
 | Time to open a hole to shoot through | east run panel, 3.2 m lane: 15.3 s. House panel, at or above 1 m: 10.1 s from x = -17, a place inside the back wall, so it times the wall only |
-| Whether a breach lets the vehicle through | shot open down to the ground, no; foot cut and rammed, from inside only (below) |
+| Whether a breach lets the vehicle through | yes: foot cut and rammed, or shot open wide and high enough (below) |
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
 | What its water tank destroys on a siege tank | 290 to 1630 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
 | Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
@@ -160,31 +160,34 @@ it moves. Since #283 the game says so and marks the spot.
 
 ### The breach
 
-`open.gd` from x = 20 and x = 24, then five seconds of driving at the gap:
+**The vehicle can drive through.** An earlier version of this record said it
+could not, and that a jamb stopped it after a ram. Both were errors of the
+measure scripts: the gun stayed on the last cube shot, turned sideways as the
+vehicle passed and caught on the sides of the gap. `open.gd` and `ram.gd` now
+hold the gun forward while driving.
 
-| Lane shot out | Time | Vehicle gets past |
-|---|---|---|
-| 3.2 m (`half` 1.6) | 15.3 s | no |
-| 3.6 m (`half` 1.8) | 22.5 s | no |
+Both east panels shot open from x = 20 and x = 24, then five seconds of driving
+(`open.gd`; the same for both panels):
 
-A panel broken whole does let the vehicle through (`test_yard_square.gd`);
-shot open down to the ground, what is left of it and the jambs' narrower opening
-stop the vehicle. So **the third way of the square is a shot through the
-breach**, as the design says for this case, and the scripted wins were all won
-that way.
+| Lane shot out, up to | Time to open | From x = 20 | From x = 24 |
+|---|---|---|---|
+| 3.2 m, 3.6 m high | 15.3 to 15.4 s | past | stopped |
+| 3.2 m, 4.1 m high | 16.8 to 16.9 s | past | stopped |
+| 3.6 m, 3.6 m high | 22.5 s | stopped | stopped |
+| 3.6 m, 4.1 m high | a cube or two left after 90 s | past | past |
+
+What stops it is what is left of the panel: a cube at its side, or one over its
+roof (the vehicle is 3.5 m high). A hole opened wide and above the roof lets it
+through. A panel broken whole does too (`test_yard_square.gd`).
 
 Since #284, a panel with **only its foot** shot away gives way to the vehicle
-at 4 m/s or more. Here it depends on the side (`ram.gd`, both panels):
+at 4 m/s or more. It drives through both panels, from inside the square (shot
+and rammed from x = -3 and x = 1: nothing holds the panel, it goes over whole)
+and from outside (runs from x = 15, 20 and 26: the panel breaks) (`ram.gd`).
 
-| Run | Vehicle gets past |
-|---|---|
-| From inside the square, shot and rammed from x = -3 and x = 1 | yes: nothing holds the panel, it goes over whole |
-| From outside, run from x = 15, 20 and 26 | **no: the panel breaks, and the vehicle catches on the middle jamb** |
-| From outside, run from x = 20, the east jambs taken away | yes |
-
-The ram moves the vehicle a few tenths of a metre sideways, and an opening of
-3.75 m leaves it 0.375 m a side. **This is a defect of the yard**, not of the
-rule: the jambs that keep the tank in also stop the vehicle. Not fixed here.
+So **the third way of the square can be the drive through the breach** that the
+design first asked for, besides the shot through it. The scripted `breach` wins
+were won by shooting, and were not run again with this correction in mind.
 
 ## For the gameplay programmer
 
