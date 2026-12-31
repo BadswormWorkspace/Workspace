@@ -31,7 +31,10 @@ In nora-game-designer's chat, on explosive damage:
 - **each explosive shot has a footprint in 3D**: "il danno esplosivo fa danno con
   una certa impronta 3d, alcuni colpi sono piu' profondi e circoscritti, altri
   hanno aree ampie ma colpiscono poco in profondità.";
-- the tank's cannon has the **round** one ("Tonda"), as it is built.
+- the tank's cannon has the **round** one ("Tonda"), as it is built;
+- **the shape goes with the type of projectile.** Asked in the partner's chat to
+  confirm the shapes, energy and the drones' place, the owner answered "si
+  confermo per un tipo di proiettile" (as the partner relayed and reads it, #313).
 
 ## Intent
 
@@ -103,8 +106,10 @@ jammer.** The four new modules below need a concept before a model.
 
 ## 2. Footprints: the shape of an explosion
 
-Four numbers give an explosive shot its shape. They belong to the shot, so to the
-weapon today and to the ammunition type when there is ammunition:
+Four numbers give an explosive shot its shape. They belong to the type of
+projectile, not to the weapon. Today each weapon fires one type, so they stand in
+the weapon's data; with the ammunition they move to the ammunition type, and one
+weapon can then fire two shapes:
 
 | Number | What it is |
 |---|---|
