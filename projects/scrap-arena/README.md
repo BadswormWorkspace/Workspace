@@ -697,5 +697,8 @@ re-verified.
   persona", with a centred camera and one that turns without moving the aim. The
   partner asked to confirm it "come scelta in più, dopo la telecamera centrale";
   the owner answered "s i" (pull request #329, for `direction.md`).
-- The view from behind the robot stays the main one. Where the eye is in first
-  person is put to the owner in the design (#327).
+- The view from behind the robot stays the main one.
+- In nora-game-designer's chat the owner chose where the player sits: "Posto del
+  cannoniere", in the turret with the gun at the right and the edges of a small
+  cabin around the view; and then "A e B, si puo' cambiare", read as the driver's
+  cabin too, with a key that changes between them (#327).

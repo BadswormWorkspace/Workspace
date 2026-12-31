@@ -72,3 +72,14 @@ for n in ('vehicle','tank'):
                     p+=1
                 res.append(p)
             print('  side',side,'up',up,'ahead',res[0],'worst',min(res),'ground ahead m',round((top+up)/math.tan(math.radians(max(res[0],1))),1),'worst',round((top+up)/math.tan(math.radians(max(min(res),1))),1))
+
+# The driver's eye in the vehicle's cabin: its own cabin left out, since from
+# inside it is windows, posts and roof. Hull ahead, the view straight ahead.
+rest=[(tuple(v*H for v in c),tuple((v+1)*H for v in c)) for t,cs,_ in load('vehicle') if t!='vehicle_cabin' for c in cs]
+for height in (2.0,2.15,2.25):
+    o=(-.6,height,0.0)
+    if any(all(a<v<b for a,v,b in zip(lo,o,hi)) for lo,hi in rest):
+        print('driver',height,'inside another module'); continue
+    p=0
+    while p<56 and not hit(o,(0,-math.sin(math.radians(p)),-math.cos(math.radians(p))),rest): p+=1
+    print('driver',height,'down to',p,'ground m',round(height/math.tan(math.radians(max(p,1))),1),'roof edge at',round(math.degrees(math.atan((2.5-height)/1.0)),1),'up')

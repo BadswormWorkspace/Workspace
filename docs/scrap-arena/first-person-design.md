@@ -1,8 +1,8 @@
 # Scrap Arena: playing in first person
 
-Design for issue #327, 2026-12-31, by nora-game-designer. A **proposal**: one
-choice is still the owner's (at the end), and the build is a later issue, which
-starts only when the owner has approved this.
+Design for issue #327, 2026-12-31, by nora-game-designer. A **proposal**: the
+owner has chosen where the player sits, and has still to approve the whole. The
+build is a later issue and starts only after that.
 
 Marks: **owner** (decided by the owner, cited), **data** (read from the game),
 **worked out** (arithmetic on data), **first value** (the game designer's call,
@@ -20,11 +20,13 @@ lena's design (#325, `camera-view-design.md`).
 
 ## In one paragraph
 
-In a fight the player presses **V** and looks out from the top of the machine,
-beside the gun, instead of from behind it. The same mouse, the same crosshair,
-the same shots. They see more precisely where the gun is about to fire, and they
-lose the sight of their own machine and of what is behind it. V again goes back.
-Third person stays the view the game starts with.
+In a fight the player presses **V** and sits in the gunner's seat: the gun at
+the right, the edges of a small cabin around the view, both turning with the
+aim. V again, and they are in the driver's cabin, looking through its windows. V
+once more goes back behind the machine, the view the game starts with. The
+mouse, the crosshair and the shots are the same in all three. From the gunner's
+seat they see more precisely where the gun is about to fire; from both they lose
+the sight of their own machine and of what is behind it.
 
 ## What changes and what does not
 
@@ -35,26 +37,50 @@ Third person stays the view the game starts with.
 | Mouse, view limits | 55° down, 25° up, more under a structure (data) | the same |
 | Driving | the keys as today; the view does not turn with the hull | the same |
 | Looking round (right button, #325) | the aim stays on its point | the same |
-| Own machine | whole | the gun at the right of the view, the nose when looking down |
+| Own machine | whole | from the gunner's seat the gun and the nose; from the cabin its inside and the bonnet |
 | Walls behind and beside | the camera has to keep out of them | no problem: the eye is inside the machine's own footprint |
 
 Workshop, debug hangar and the overworld do not have it. When the player's
 machine is destroyed, the view goes back behind it, so that the end is seen.
 
-## Where the eye is
+## Two seats
 
-**On top of the machine, beside the gun** (recommended; the owner's choice, at
-the end). One rule for every machine, whatever it is built from:
+**The owner's choice.** Offered the eye on top of the machine beside the gun (A)
+or inside the cabin (B), the owner first answered the producer "dentro la
+cabina, accanto al cannone". On today's machines the two are apart: the
+vehicle's gun is on the roof, above the cabin, and the tank has a turret and no
+cabin. Told so in nora-game-designer's chat, on 2026-12-31, the owner chose
+"Posto del cannoniere", in the turret with the gun at the right and the edges of
+a small cabin around the view; and then wrote "A e B, si puo' cambiare". Read
+as: both places are there, and the player changes between them.
+
+**V goes round:** behind the machine, gunner's seat, driver's cabin, behind. A
+machine without a cabin skips it: today the tank has only the gunner's seat.
+
+### The gunner's seat
+
+One rule for every machine, whatever it is built from:
 
 - over the axis the gun's turret turns on, or over the core if there is none;
 - **1 m to the left** of it as the player looks, and **0.75 m above** the
   machine's highest cube (first values);
 - set when the wave starts, and it stays there. If the turret comes off, the
-  player sees it go and keeps the same view: losing a part never costs the
-  sight.
+  player sees it go, the cabin's edges go with it, and the view stays: losing a
+  part never costs the sight.
 
-Why beside and not above the gun (worked out from the modules' cubes, taken as
-full boxes: `python projects/scrap-arena/evidence/first-person-327/eye.py`):
+**The cabin's edges** are one new model, the same for every machine, in the
+machine's colour:
+
+- two posts, a lower edge and a roof edge, all within the outer 15% of the
+  screen (first value). Nothing crosses the middle, and nothing covers the gun
+  or the HUD;
+- they turn with the aim. Looking round with the right button, the head turns
+  and they stay, so the player always knows where the gun is;
+- they are drawn in first person only. They are no module: they take no hits,
+  weigh nothing, and nobody else sees them.
+
+**Why beside and not above the gun** (worked out from the modules' cubes, taken
+as full boxes: `python projects/scrap-arena/evidence/first-person-327/eye.py`):
 
 | | Eye at | The crosshair is clear of the own machine down to | Nearest ground under the crosshair |
 |---|---|---|---|
@@ -66,12 +92,35 @@ full boxes: `python projects/scrap-arena/evidence/first-person-327/eye.py`):
 Above the gun, the barrel would cover any target on the ground nearer than about
 14 m. Beside it, the gun is where a shooter's gun usually is on the screen.
 
-- **Nothing of the machine is hidden.** The gun, the ram and the armour in view
-  are the real ones: when a cube goes, the player sees the hole.
+- **Nothing of the machine is hidden** but what the edges cover. The gun, the
+  ram and the armour in view are the real ones: when a cube goes, the player
+  sees the hole.
 - Under something low, the eye comes down to stay clear of it, as the camera
   does today.
 - Looking further down than the table says, the machine is in the way, as it is
   in third person.
+
+### The driver's cabin
+
+- **The eye** is where a driver sits: 0.6 m left of the middle and 2.25 m from
+  the ground in the vehicle (first values), looking through the windows.
+- **The cabin does not turn with the aim.** The view does, as everywhere, so to
+  aim aside is to look out of the side window. The gun on the roof is hardly
+  seen.
+- **It sees less, and that is its price.** Straight ahead the bonnet hides what
+  is more than 5° below level, so the ground nearer than about 26 m; and the
+  roof hides what is more than 14° above it (worked out, same script). A pillar,
+  a tank from 20 m on: yes. An upper floor or a target under the nose: from the
+  other seat. The aim still passes through the cabin, so shooting blind is
+  possible.
+- **It needs an inside.** The vehicle's cabin gets a second model, cut into the
+  same cubes as the outside, so that a hole shot in it lets the light in. It is
+  drawn in this view only, in place of the outside.
+- **If the cabin comes off or is destroyed,** the view goes to the gunner's
+  seat.
+
+It is built second: the gunner's seat needs one simple model and works on every
+machine, the cabin needs its inside.
 
 ## How it feels
 
@@ -102,8 +151,10 @@ from each other and from the threat arrows, never by colour alone.
 
 - **#326 first:** the free view gives the camera angles of its own, and first
   person uses the same.
-- `CameraRig` with a second place for the camera, no spring arm in it; `V` as an
-  action, free today (data, `input_actions.gd`).
+- The model of the gunner's edges, then the inside of the vehicle's cabin, for
+  the art side. The view can be built and tried without it.
+- `CameraRig` with two more places for the camera, no spring arm in it; `V` as
+  an action, free today (data, `input_actions.gd`).
 - The three HUD marks above. `stopped` needs the incapacitated state (#289);
   until then only `lost` is shown.
 
@@ -111,14 +162,20 @@ from each other and from the threat arrows, never by colour alone.
 
 **On the build, without a person**
 
-- Pressing V twice at ten places of the district: the point under the crosshair
-  moves by less than 0.1 m on what both views can see.
-- On every machine the player can choose, with the turret turned any way:
-  nothing of the machine within 24 px of the crosshair down to 25° below level.
+- Going round with V at ten places of the district: the point under the
+  crosshair moves by less than 0.1 m on what all the views can see.
+- From the gunner's seat of every machine the player can choose, with the turret
+  turned any way: nothing of the machine within 24 px of the crosshair down to
+  25° below level.
 - Driving along walls, under the bridge and through a gate: the eye is never
   inside a cube or a wall.
 - The same bot, with the same shots, does the same damage in both views.
-- With the turret off, the eye has not moved.
+- With the turret off, the gunner's eye has not moved and the edges are gone.
+  With the cabin off, V skips it, and a player who was in it is in the gunner's
+  seat.
+- In the cabin, a cube shot off it leaves a hole seen from inside.
+- In captures at 16:9 and 21:9 the edges stay in the outer 15% and cover no part
+  of the HUD.
 - From the start of every warned attack its arrow is on the screen, with the
   enemy ahead, beside and behind.
 
@@ -130,20 +187,16 @@ from each other and from the threat arrows, never by colour alone.
 | Do they know what they have lost? | asked in the fight, they say which part is gone |
 | Do they know where the nose points? | they ram on purpose, and hit |
 | Is it comfortable? | after ten minutes they report no sickness; if they do, shake and kick go first |
-| Is it worth it? | they say when they would use it |
+| Is it worth it? | they say when they would use each seat, and nobody is stuck in the cabin without knowing how to leave |
 
 ## Not in this design
 
-- A cockpit to look around in, hands, instruments.
+- Hands, instruments, a driver who is seen.
+- Glass that cracks, or gunner's edges that take damage.
+- A driver's place on the tank.
 - Zoom or a gun sight.
 - A view for each gun, or a camera on a drone.
 
-## For the owner: where is the eye?
+## For the owner
 
-- **A. On top of the machine, beside the gun (recommended).** The widest view,
-  the gun always on the screen. It works on any machine the player builds, with
-  no new model.
-- **B. Inside the cabin, looking through its windows.** It feels more like
-  sitting in the machine. The view is narrower, the gun on the roof is not seen,
-  each machine needs a cabin with an inside to be modelled, and a machine
-  without a cabin needs another rule. The tank has none.
+Where the player sits is decided. What is left is the approval of the whole.
