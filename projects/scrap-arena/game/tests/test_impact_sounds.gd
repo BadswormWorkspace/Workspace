@@ -6,8 +6,10 @@ extends SceneTree
 ## sounds as heavy as it is, and a building that collapses rumbles; a blast
 ## plays, ends and is used again; and the sounds go through the Effects bus to
 ## a master bus that ends in a limiter. How they sound is not checked here.
-## The library's sounds are not in the repository (see ImpactSounds.LIBRARY):
-## without their files, those checks are that nothing plays and nothing fails.
+## The files are not in the repository (see ImpactSounds). Without those of
+## steel and concrete, silent takes made here stand in for them, as the limits
+## need something to play; without the others, the checks are that nothing plays
+## and nothing fails.
 ## Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_impact_sounds.gd
 ## Prints one line per check and exits with code 0 only when all pass.
@@ -17,6 +19,10 @@ const DISTRICT_SCENE := "res://scenes/district.tscn"
 const SHOT_SPEED := 70.0
 ## Physics frames between two hits that are both to be heard.
 const APART := 5
+## The sounds that get stand-ins without their files, how many and how long.
+const STAND_INS: Array[StringName] = [&"steel", &"concrete"]
+const STAND_IN_TAKES := 4
+const STAND_IN_SECONDS := 1.6
 
 var _failures := 0
 
@@ -34,6 +40,7 @@ func _run() -> void:
 	var arena: Arena = load(DISTRICT_SCENE).instantiate()
 	root.add_child(arena)
 	await _physics_frames(10)
+	_stand_in(arena.effects.sounds)
 	await _check_each_surface(arena)
 	await _check_the_limits(arena)
 	await _check_the_takes(arena)
@@ -232,6 +239,24 @@ func _check_a_collapse(arena: Arena) -> void:
 			missing.append(sound)
 	_expect(missing.is_empty() and over.is_empty(), "the workshop's collapse is heard (missing: %s), each sound within its players (at most %s)" % [
 		", ".join(missing) if not missing.is_empty() else "none", heard])
+
+
+## Gives silent takes to the sounds of STAND_INS that have no files here.
+func _stand_in(sounds: ImpactSounds) -> void:
+	for sound in STAND_INS:
+		if sounds.takes.has(sound):
+			continue
+		var made := []
+		for i in STAND_IN_TAKES:
+			var take := AudioStreamWAV.new()
+			take.format = AudioStreamWAV.FORMAT_16_BITS
+			take.mix_rate = 48000
+			var silence := PackedByteArray()
+			silence.resize(int(STAND_IN_SECONDS * take.mix_rate) * 2)
+			take.data = silence
+			made.append(take)
+		sounds.takes[sound] = made
+		print("note  no files of %s here: %d silent takes stand in" % [sound, STAND_IN_TAKES])
 
 
 ## A sound if its files are here, else none.
