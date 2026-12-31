@@ -1,7 +1,9 @@
 # The district's three waves (#145)
 
-Date: 2026-12-31, Godot 4.8, headless, on `35e70cf` of `concept/scrap-arena`.
-It builds `docs/scrap-arena/opening-waves-design.md`.
+Date: 2026-12-31, Godot 4.8, headless. It builds
+`docs/scrap-arena/opening-waves-design.md`. The bot's runs and the bench are
+from `dcffee6` of `145-opening-waves-build`, the suite from `8155ed6`; between
+the two only the scripted run (`autoplay_run.gd`) changes.
 
 ## What changed
 
@@ -21,18 +23,23 @@ the left of the middle, as the first of the three did.
 ## Played by a bot
 
 `opening-145/opening_bot.gd`, without `waves=`, so with the game's own waves,
-one run each:
+one run each, with the row's values in this command:
 
-| Play | Aim | Robot | Outcome | Seconds in the arena |
+```
+godot --headless --fixed-fps 60 --path game -s <absolute path>/evidence/opening-145/opening_bot.gd -- \
+  policy=<policy> design=<design> aim=<aim> seed=1 limit=400
+```
+
+| `policy` | `aim` | `design` | Outcome | Seconds in the arena |
 |---|---|---|---|---|
 | circle | core | vehicle | won, 3 waves | 206.1 |
 | circle | core | tank | won, 3 waves | 176.9 |
 | dodge | core | vehicle | won, 3 waves | 149.1 |
 | dodge | core | tank | won, 3 waves | 205.4 |
-| stands still, does not fire | | vehicle | lost in wave 1 | 41.8 |
-| stands still, does not fire | | tank | lost in wave 1 | 51.3 |
+| idle | center | vehicle | lost in wave 1 | 41.8 |
+| idle | center | tank | lost in wave 1 | 51.3 |
 
-It is a bot that never misses. Whether the first wave is too easy, and whether
+`idle` stands still and does not fire. It is a bot that never misses. Whether the first wave is too easy, and whether
 the run is fun, a person has to say.
 
 ## Checks
