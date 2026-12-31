@@ -104,6 +104,20 @@ confermo" ("anticipiamo" answers the question on the shell, below).
 - **The demolition trial session is postponed.** Kai had proposed one without
   code. The owner answered: "la sessione di prova possiamo rimandarla per il
   momento."
+- **The arena's camera is centred, turns without moving the aim, and first person
+  is one more way to play.** In lena's chat, 2026-12-31, as the producer relayed
+  it, the owner said: "già che ci siamo la telecamera e' come sulla spalla,
+  starebbe meglio centrale. e la possibilità di ruotare la telecamera senza
+  spostare la mira attuale. e la possibilità da giocare in prima persona". The
+  same day, in the partner's chat, the partner quoted those words, read them as a
+  centred camera behind the vehicle, free to turn to look around without moving
+  the aim, with the view from behind staying the main one, and asked: "Confermi 1
+  e 2, con la prima persona come scelta in più, dopo la telecamera centrale?",
+  the cameras being the second. The owner answered: "s i". So first person is
+  built after the centred camera. The partner had warned that from inside the
+  player sees much less of the vehicle changing and losing pieces, and that aim
+  and indicators need more work. The camera's design is issue #325, first
+  person's is #327; the spec still says third person until #327.
 - **The tank's explosive shell is brought forward.** The partner asked: "Il
   proiettile esplosivo del carro resta al suo posto nella coda, come ti
   consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
@@ -129,21 +143,6 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   owner answered: "dipende dall'arma. giocatore e nemici possono usare le stesse
   armi". So the tank's cannon fires explosive shots whoever uses it, and the
   other weapons stay as they are.
-
-- **The arena's camera is centred, turns without moving the aim, and first person
-  is one more way to play.** In lena's chat, 2026-12-31, as the producer relayed
-  it, the owner said: "già che ci siamo la telecamera e' come sulla spalla,
-  starebbe meglio centrale. e la possibilità di ruotare la telecamera senza
-  spostare la mira attuale. e la possibilità da giocare in prima persona". The
-  same day, in the partner's chat, the partner quoted those words, read them as a
-  centred camera behind the vehicle, free to turn to look around without moving
-  the aim, with the view from behind staying the main one, and asked: "Confermi 1
-  e 2, con la prima persona come scelta in più, dopo la telecamera centrale?",
-  the cameras being the second. The owner answered: "s i". So first person is
-  built after the centred camera. The partner had warned that from inside the
-  player sees much less of the vehicle changing and losing pieces, and that aim
-  and indicators need more work. The camera's design is issue #325, first
-  person's is #327; the spec still says third person until #327.
 
 **Not decided:** the genre; whether demolition can win a run; what else the
 vehicles need; how much "half or less" of the scrap is; and how much scrap a working
