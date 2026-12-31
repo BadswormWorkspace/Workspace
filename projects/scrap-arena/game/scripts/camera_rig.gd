@@ -203,16 +203,19 @@ func get_flat_forward() -> Vector3:
 ## as without shake: the ray starts where the view would be unshaken.
 ## Call from physics processing.
 func get_aim_point(exclude: Array[RID]) -> Vector3:
+	return get_aim_hit(exclude)["position"]
+
+
+## What the crosshair's ray meets first, as intersect_ray gives it; only the
+## far point, as position, when it meets nothing.
+func get_aim_hit(exclude: Array[RID]) -> Dictionary:
 	var center := get_viewport().get_visible_rect().size * 0.5
 	var view := camera.global_transform.orthonormalized().basis
 	var origin := camera.project_ray_origin(center) - view.x * camera.h_offset - view.y * camera.v_offset
 	var far_point := origin + camera.project_ray_normal(center) * aim_distance
 	var query := PhysicsRayQueryParameters3D.create(origin, far_point, Layers.AIMABLE, exclude)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return far_point
-	var position_hit: Vector3 = hit["position"]
-	return position_hit
+	return {"position": far_point} if hit.is_empty() else hit
 
 
 ## A world body within cover_height of the pivot, straight above it or along

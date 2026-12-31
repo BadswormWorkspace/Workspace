@@ -107,6 +107,7 @@ var enemies: Array[EnemyRobot] = []
 ## The leader of the final wave while it is in the arena.
 var leader: EnemyRobot
 var threat_indicator: ThreatIndicator
+var aimed_enemy: AimedEnemy
 ## The projectile system of each enemy type, by type id.
 var enemy_projectiles_by_type := {}
 
@@ -584,7 +585,7 @@ func _close_workshop(robot_design: RobotDesign) -> void:
 
 ## Shows or hides what the HUD shows during a fight; the workshop has its own.
 func _set_fight_hud(shown: bool) -> void:
-	for control: Control in [_crosshair, threat_indicator, _hint, _status]:
+	for control: Control in [_crosshair, threat_indicator, aimed_enemy, _hint, _status]:
 		control.visible = shown
 	_banner.visible = false
 	_message_left = 0.0
@@ -798,6 +799,10 @@ func _build_hud() -> void:
 	var hud := CanvasLayer.new()
 	hud.name = "HUD"
 	add_child(hud)
+	aimed_enemy = AimedEnemy.new()
+	aimed_enemy.name = "AimedEnemy"
+	aimed_enemy.arena = self
+	hud.add_child(aimed_enemy)
 	_crosshair = Crosshair.new()
 	hud.add_child(_crosshair)
 	threat_indicator = ThreatIndicator.new()
@@ -843,13 +848,16 @@ func _build_hud() -> void:
 	hud.add_child(end_screen)
 
 
+## Whether the leader's line is on the screen.
+func is_leader_shown() -> bool:
+	return leader != null and is_instance_valid(leader) and leader.alive and phase == Phase.FIGHT
+
+
 ## The leader's name, core and weapons at the top of the screen while it fights.
 func _update_leader_label() -> void:
-	var shown := leader != null and is_instance_valid(leader) and leader.alive and phase == Phase.FIGHT
-	_leader_label.visible = shown
-	if shown:
-		_leader_label.text = "%s   |   Core %d/%d   |   Weapons %d" % [String(leader.enemy_type.display_name).to_upper(),
-			ceili(leader.core_health()), roundi(leader.core_max_health()), leader.get_weapons().size()]
+	_leader_label.visible = is_leader_shown()
+	if _leader_label.visible:
+		_leader_label.text = AimedEnemy.text_of(leader)
 		_leader_label.add_theme_color_override("font_color", leader.enemy_type.color)
 
 
