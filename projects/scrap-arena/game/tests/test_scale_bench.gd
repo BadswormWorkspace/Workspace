@@ -132,6 +132,8 @@ func _check_the_collapse(bench: ScaleBench) -> void:
 	var distance := Vector2(bench.camera.global_position.x, bench.camera.global_position.z).distance_to(
 		Vector2(_lot_centre(1), _lot_centre(1)))
 	_expect(is_equal_approx(distance, 60.0), "during the collapse the camera is 60 m from the tower (%.2f m)" % distance)
+	_expect(result.falling_peak >= bench.tower.get_falling().size() and result.loose_peak > result.falling_peak,
+		"the collapse counts its falling parts (%d at most) and the fragments with them (%d)" % [result.falling_peak, result.loose_peak])
 	_expect(bench.tower.get_falling().size() > 0 and bench.tower.get_pieces().size() < built,
 		"after the collapse the tower has falling pieces (%d falling, %d of %d standing)" % [
 			bench.tower.get_falling().size(), bench.tower.get_pieces().size(), built])

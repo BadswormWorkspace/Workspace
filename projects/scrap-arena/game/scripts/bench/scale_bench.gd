@@ -156,6 +156,8 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 	var chunk_rebuild_us := PackedFloat32Array()
 	var dig := Dig.new()
 	dig.rng.seed = SEED
+	var falling_peak := 0
+	var loose_peak := 0
 	var travelled := 0.0
 	var last := Time.get_ticks_usec()
 	for frame in frames:
@@ -165,6 +167,9 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		last = now
 		frame_ms.append(seconds * 1000.0)
 		draw_calls.append(RenderingServer.get_rendering_info(RenderingServer.RENDERING_INFO_TOTAL_DRAW_CALLS_IN_FRAME))
+		var falling := get_tree().get_node_count_in_group(FallingPiece.FALLING)
+		falling_peak = maxi(falling_peak, falling)
+		loose_peak = maxi(loose_peak, falling + CubeFragment.count_alive())
 		match phase:
 			&"drive":
 				travelled += DRIVE_SPEED * seconds
@@ -182,7 +187,7 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 			await RenderingServer.frame_post_draw
 			get_viewport().get_texture().get_image().save_png(capture_dir.path_join("cubes-stage-1-scale-%s.png" % phase))
 	var result := {"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
-		"chunk_rebuild_us": chunk_rebuild_us}
+		"chunk_rebuild_us": chunk_rebuild_us, "falling_peak": falling_peak, "loose_peak": loose_peak}
 	if phase == &"dig":
 		result["dig_expected"] = dig.expected
 		result["dig_piece_cubes"] = dig.piece_cubes
@@ -229,7 +234,8 @@ func _run_as_scene() -> void:
 
 ## A phase's line of the report: the mean, median, 95th percentile and
 ## slowest of its frame times, the 95th percentile of its draw calls, the
-## mean and slowest of its rebuilds, and for the dig the cubes it owed beside
+## mean and slowest of its rebuilds, the most falling parts at once and the most
+## of them and of fragments together, and for the dig the cubes it owed beside
 ## those of each kind it removed.
 static func report_line(phase: StringName, result: Dictionary) -> String:
 	var frames: PackedFloat32Array = result.frame_ms
@@ -238,9 +244,10 @@ static func report_line(phase: StringName, result: Dictionary) -> String:
 	var draws: PackedInt32Array = result.draw_calls
 	var sorted_draws := draws.duplicate()
 	sorted_draws.sort()
-	return "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f | draw calls p95 %d | piece rebuild us %s | chunk rebuild us %s" % [
+	return "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f | draw calls p95 %d | piece rebuild us %s | chunk rebuild us %s | at most %d falling at once, %d with fragments" % [
 		phase, frames.size(), _mean(frames), _percentile(sorted, 0.5), _percentile(sorted, 0.95), sorted[sorted.size() - 1],
-		sorted_draws[int(sorted_draws.size() * 0.95)], _rebuilds(result.piece_rebuild_us), _rebuilds(result.chunk_rebuild_us)] + _dig_counts(result)
+		sorted_draws[int(sorted_draws.size() * 0.95)], _rebuilds(result.piece_rebuild_us), _rebuilds(result.chunk_rebuild_us),
+		result.falling_peak, result.loose_peak] + _dig_counts(result)
 
 
 ## The dig's part of its report line: the cubes it owed, DIG_PER_SECOND over

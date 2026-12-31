@@ -6,8 +6,8 @@ extends SceneTree
 ## take_hit, standing or settled; a falling or settled part whose cubes come
 ## apart splits again (D4, D5), a settled one waking to fall anew (D10); one
 ## that loses its last cube is freed (Building.part_broken). Its crush digs
-## the standing pieces and robots it strikes at the contact, and never its
-## own cubes (D9); a ram digs a standing piece or a settled part at the
+## the standing pieces and robots it strikes at the contact; a hard landing
+## breaks it (D9b, test_landing_break.gd); a ram digs a standing piece or a settled part at the
 ## contact, and a light prop is still knocked over whole. Each check builds its pieces in a bare
 ## world of its own: a 100 x 1 x 100 m floor on Layers.WORLD, its top at
 ## y = 0. Run headless from the game folder:
@@ -205,7 +205,7 @@ func _check_a_fallen_part_splits_again() -> void:
 
 # A slab falling from 4 m onto a brick_wall copy (cube_health 15) destroys
 # cubes at the wall's top where it struck and none at its foot; the slab
-# loses none (D9).
+# cracks (D9b), and no cube left in it is worn.
 func _check_a_crush_digs_at_the_contact() -> void:
 	await _physics_frames(1)
 	var wall_type: PieceType = BRICK_WALL.duplicate()
@@ -221,7 +221,7 @@ func _check_a_crush_digs_at_the_contact() -> void:
 	var body := _body_named(fell, "Slab")
 	if body:
 		body.struck.connect(func(at: Vector3, damage: float) -> void: strikes.append([at, damage]))
-	var settled := await _wait_settled([body])
+	var settled := await _wait_settled(fell)
 	# Destroyed: the wall's cells that no piece or part of its origin holds
 	# any more (a crush that cut the wall through would split it).
 	var held := {}
@@ -245,14 +245,19 @@ func _check_a_crush_digs_at_the_contact() -> void:
 	var within := destroyed.all(func(cell: Vector3i) -> bool:
 		return top - (cell.y + 0.5) * PieceType.CELL <= reach + PieceType.CELL)
 	var struck_wall := strikes.any(func(strike: Array) -> bool: return absf((strike[0] as Vector3).y - top) < 0.1)
-	var slab_whole: bool = body != null and body.cubes != null and body.cubes.standing_count() == FLOOR_SLAB.cube_cells().size() \
-		and is_equal_approx(body.cubes.health_share(), 1.0)
-	_expect(settled and struck_wall and not destroyed.is_empty() and at_top > 0 and at_foot == 0 and within and slab_whole,
-		"a floor slab falling from %.0f m onto a brick wall of cube health %.0f strikes its top (%s; strikes %s) and destroys %d of its cubes there: %d in its top row, the deepest in row %d of %d, none deeper than the hole rule reaches from the top (%.1f m), none at its foot (%d); the slab loses none (%d of %d standing, health share %.3f) and settles (%s)"
+	var slab_parts := fell.filter(func(part: FallingPiece) -> bool: return part.kind == FLOOR_SLAB.id)
+	var slab_left := 0
+	var slab_unworn := true
+	for part: FallingPiece in slab_parts:
+		slab_left += part.cubes.standing_count()
+		for cell in part.cubes.standing_cells():
+			slab_unworn = slab_unworn and is_equal_approx(part.cubes.health(cell), FLOOR_SLAB.cube_max_health(cell))
+	var slab_cracked := slab_parts.size() > 1 and slab_left < FLOOR_SLAB.cube_cells().size() and slab_unworn
+	_expect(settled and struck_wall and not destroyed.is_empty() and at_top > 0 and at_foot == 0 and within and slab_cracked,
+		"a floor slab falling from %.0f m onto a brick wall of cube health %.0f strikes its top (%s; strikes %s) and destroys %d of its cubes there: %d in its top row, the deepest in row %d of %d, none deeper than the hole rule reaches from the top (%.1f m), none at its foot (%d); the slab cracks into %d parts (%d of %d cubes standing, none worn: %s) and all settle (%s)"
 			% [CRUSH_DROP, CRUSH_WALL_HEALTH, "yes" if struck_wall else "no", strikes.map(func(strike: Array) -> String:
 				return "%.0f at y %.2f" % [strike[1], (strike[0] as Vector3).y]), destroyed.size(), at_top, deepest, rows, reach, at_foot,
-				body.cubes.standing_count() if body and body.cubes else 0, FLOOR_SLAB.cube_cells().size(),
-				body.cubes.health_share() if body and body.cubes else 0.0, "yes" if settled else "no"])
+				slab_parts.size(), slab_left, FLOOR_SLAB.cube_cells().size(), "yes" if slab_unworn else "no", "yes" if settled else "no"])
 	world.free()
 
 

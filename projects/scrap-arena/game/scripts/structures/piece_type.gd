@@ -15,6 +15,11 @@ const CELL := 0.5
 ## hit, a steel member takes the most.
 const CUBE_HEALTH := {&"glass": 1.0, &"wood": 10.0, &"brick": 15.0, &"concrete": 25.0, &"steel": 40.0, &"asphalt": 20.0}
 
+## How much harder an impact hits a cube of a material than its health says:
+## brick is weak to impacts (docs/scrap-arena/weapons-and-damage-design.md,
+## section 2). 1 for a material not listed.
+const IMPACT_MULTIPLIER := {&"brick": 2.0}
+
 @export var id: StringName
 @export var display_name := ""
 ## The whole health of a piece per cubic metre of its box, for the M1 arena's

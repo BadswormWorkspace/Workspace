@@ -18,7 +18,8 @@ extends Node3D
 ## (FallingPiece.cubes): shots dig it, falling or settled, and whatever
 ## follows runs here too, at the end of the batch: with no cube left it is
 ## freed (part_broken); come apart, it splits into falling parts, reported in
-## pieces_fell, and a settled one wakes to fall again (D10). The M1 arena's house is built of boxes
+## pieces_fell, and a settled one wakes to fall again (D10). One that lands hard
+## breaks in its turn (break_on_landing). The M1 arena's house is built of boxes
 ## (build_house); the district's buildings are built from the kit's pieces
 ## (build_from).
 
@@ -57,6 +58,12 @@ const RUBBLE_SIZE := 0.8
 ## makes no part: it crumbles, its cubes destroyed and thrown as fragments
 ## (D5), so the bodies stay few.
 const CRUMBLE_CUBES := 2
+## The landings' limits (docs/scrap-arena/landing-damage-design.md, "Keeping
+## the frame time"), across every building: breaking takes this long in a
+## physics step, in milliseconds, the part under way finished; and with this
+## many parts falling at once a landing breaks the glass and opens no crack.
+const BREAK_BUDGET_MS := 3.0
+const MAX_BROKEN_FALLING := 300
 
 ## Inside a batch (see batch): how deep its calls are nested, the pieces whose
 ## cubes changed, and the fragments of the cubes destroyed, each by the
@@ -64,6 +71,10 @@ const CRUMBLE_CUBES := 2
 static var _batch_depth := 0
 static var _changed := {}
 static var _held := {}
+## The parts that landed hard and wait to break, of every building, each
+## [part, damage], and the physics frame in which some last broke.
+static var _landed: Array[Array] = []
+static var _broke_frame := -1
 
 var _graph := SupportGraph.new()
 var _pieces := {}
@@ -158,9 +169,10 @@ func add_piece(type: PieceType, piece_name: String, center: Vector3, piece_size:
 	piece.building = self
 	piece.setup(type, piece_size, yaw_quarters, turn)
 	# Made now, once per type, rather than in the frame it is first hit or
-	# breaks: its cubes' materials and health.
+	# breaks: its cubes' materials and health, and where a landing cracks it.
 	if piece.cubes:
 		type.built_health()
+		piece.cubes.cracks(0.0)
 	add_child(piece)
 	piece.global_position = center
 	piece.record_rest_frame()
@@ -471,6 +483,56 @@ func _after_fall_change(body: FallingPiece) -> void:
 		return
 	body.wake()
 	pieces_fell.emit(parts)
+
+
+## A part of this building landed hard, with that much damage (D9b): it breaks
+## in its turn, in a physics step (_break_landed).
+func break_on_landing(body: FallingPiece, damage: float) -> void:
+	_landed.append([body, damage])
+	set_physics_process(true)
+
+
+func _ready() -> void:
+	# Only while parts wait to break.
+	set_physics_process(false)
+
+
+func _physics_process(_delta: float) -> void:
+	if _broke_frame != Engine.get_physics_frames():
+		_broke_frame = Engine.get_physics_frames()
+		_break_landed()
+	if _landed.is_empty():
+		set_physics_process(false)
+
+
+## Breaks the parts that wait, the heaviest first, until BREAK_BUDGET_MS is
+## spent.
+func _break_landed() -> void:
+	var started := Time.get_ticks_usec()
+	_landed = _landed.filter(func(entry: Array) -> bool: return _is_live(entry[0]))
+	_landed.sort_custom(func(a: Array, b: Array) -> bool:
+		return a[0].mass > b[0].mass if a[0].mass != b[0].mass else _in_batch_order(a[0], b[0]))
+	while not _landed.is_empty() and Time.get_ticks_usec() - started < BREAK_BUDGET_MS * 1000.0:
+		var entry: Array = _landed.pop_front()
+		_break_part(entry[0], entry[1])
+
+
+## Breaks a part that landed hard with that much damage: all its glass, and
+## the cracks the damage pays for (PieceView.cracks). One at rest by now, or
+## with MAX_BROKEN_FALLING parts falling, gets no crack.
+func _break_part(body: FallingPiece, damage: float) -> void:
+	var gone := body.cubes.glass_cells()
+	if not body.is_settled and not body.is_held:
+		var room := MAX_BROKEN_FALLING - get_tree().get_node_count_in_group(FallingPiece.FALLING)
+		for crack in body.cubes.cracks(damage, clampi(room, 0, PieceView.MAX_CRACKS)):
+			gone.append_array(crack)
+	if gone.is_empty():
+		return
+	batch(func() -> void:
+		for cell in gone:
+			body.cubes.damage(cell, INF)
+		CubeHits.fly_off(body, body.cubes, gone, Vector3.ZERO)
+		note_changed(body))
 
 
 ## A piece that fell lost its last cube: it says so (part_broken) and goes,
