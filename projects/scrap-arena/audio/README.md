@@ -57,7 +57,7 @@ without them plays the synthesised hits and the heavy cannon only.
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
-| `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | **not established**, see [below](#licences-of-the-library-sounds) |
+| `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 
 No generation provider was used.
 
@@ -90,6 +90,11 @@ After the last one, open the project in Godot once to import the files.
 Searched on 2026-12-31, in the packs and on their makers' public pages. This is
 a reading of the terms, not legal advice.
 
+**The owner's statement**, given on 2026-12-31 in teo-audio-vfx's chat: these
+sounds may be used, and may not be published. No proof of purchase will be
+added. The library sounds are used in the game on this statement, and stay out
+of this repository. The rest of this section is what was found besides it.
+
 **In the packs: no licence.** None of the archives the game's sounds come from
 holds a licence text. The only documents in them are a product sheet in
 `bulletsoundfxcollection`, and a sound list, a guide and a promotion sheet in
@@ -116,14 +121,13 @@ the FAQ says the licence is perpetual, and the company has
 [answered the same](https://ca.trustpilot.com/review/audiohero.com) for those
 bought through Humble Bundle.
 
-What is open, before a build with these sounds is given to anyone:
+What this leaves:
 
-1. Where the packs were bought, with the receipt or order page. The archives'
-   names suggest a bundle; nothing found proves which.
-2. The terms of that sale, and the licence PDF of Stormwave Audio, which a buyer
-   can download.
-3. How a build ships the sounds. The terms found allow them inside a game, not
-   as loose files.
+- The terms of sale of the owner's copies were not seen. For Stormwave Audio and
+  SHASHIRAJproductions no published terms were found either, so for these the
+  owner's statement is the only basis.
+- A build given to anyone must hold the sounds inside the game's package, not as
+  loose files: that is what the terms found allow.
 
 The Humble Bundle and GameDev Market pages could not be read by the tools used.
 
