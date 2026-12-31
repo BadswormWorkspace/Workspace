@@ -141,7 +141,7 @@ func _check_a_won_run() -> void:
 		"Enter starts the final wave: the Warlord and a gunner, after the player (%s)" % [types])
 	await _physics_frames(1)
 	_expect(arena._message.text == "Final wave: destroy the Warlord" and arena._leader_label.visible
-		and arena._leader_label.text.begins_with("WARLORD") and arena._status.text.contains("Final wave"),
+		and arena._leader_label.text.begins_with("WARLORD") and arena.combat_hud.wave.text.begins_with("Final wave"),
 		"the screen names the leader to destroy and shows its core: %s" % arena._leader_label.text)
 
 	var gunner: EnemyRobot = arena.get_enemies().filter(func(enemy: EnemyRobot) -> bool: return enemy != leader)[0]
@@ -163,7 +163,7 @@ func _check_a_won_run() -> void:
 		"destroying the Warlord's core wins the run: %s / %s" % [screen.title.text, screen.reason.text])
 	_expect(screen.summary.text.contains("Waves cleared 2 of 2") and screen.summary.text.contains("Enemies destroyed 5"),
 		"the end screen sums up the run: %s" % screen.summary.text.replace("\n", " | "))
-	_expect(not arena._crosshair.visible and not arena._status.visible and not arena.threat_indicator.visible
+	_expect(not arena._crosshair.visible and not arena.combat_hud.visible and not arena.threat_indicator.visible
 		and not arena._leader_label.visible and not arena._message.visible,
 		"the fight's HUD is hidden behind it")
 	_expect(markers_before > 0 and _markers(arena) == 0, "the salvage markers are gone (%d before)" % markers_before)

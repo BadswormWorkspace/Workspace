@@ -237,10 +237,10 @@ func _check_the_district_has_no_dummy() -> void:
 	for enemies in [false, true]:
 		Arena.enemies_enabled = enemies
 		var arena := await _arena(DISTRICT_SCENE, "", 30)
-		var status: String = arena._status.text
+		var status: String = "\n".join([arena.combat_hud.wave.text, arena.combat_hud.state.text])
 		_expect(arena.dummy == null and not arena.layout.has_dummy and arena.get_node_or_null("Dummy") == null
 			and arena.find_children("*", "DummyRobot", true, false).is_empty() and not status.to_lower().contains("dummy") and not status.is_empty(),
-			"the district has no dummy, with enemies %s: none stands and the status line has no dummy (%s)" % [
+			"the district has no dummy, with enemies %s: none stands and the HUD has no dummy (%s)" % [
 				"on" if enemies else "off", status.replace("\n", " / ")])
 		_expect(arena._hint.text == DISTRICT_HINT, "its hint says how the vehicle drives and names only it and the tank (%s)" % arena._hint.text)
 		_expect(arena.end_screen.hint.text.ends_with(": 1 vehicle, 2 tank"),

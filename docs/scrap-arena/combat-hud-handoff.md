@@ -4,7 +4,8 @@ By lena, 2026-12-31. The third improvement of
 [`onboarding-salvage-audit.md`](onboarding-salvage-audit.md) (F7 of
 [`first-ten-minutes-design.md`](first-ten-minutes-design.md)). **Approved by the
 owner**, 2026-12-31, in lena's chat: asked whether to have the combat HUD built,
-the owner answered "si". Not built. Sizes and positions below are lena's.
+the owner answered "si". Built in #324 (`combat_hud.gd`), except the stopped
+part, which waits for #289. Sizes and positions below are lena's.
 
 ## Layout
 
