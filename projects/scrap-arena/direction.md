@@ -48,6 +48,16 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   only a whole block unlocks. The partner had asked: "Solo intero, sì o no?",
   and the owner had answered: "si, quindi neanche riparandolo?" The partner's
   reading that repairing a block later does not unlock it goes with it.
+- **The table holds after a core kill too.** In lena's chat, 2026-12-31, as lena
+  relayed it, lena asked whether whole parts turn to scrap or are recovered after
+  a hit to the core. The owner answered: "dipende. se viene distrutto e il modulo
+  era distrutto non lo recupera. altrimenti solo se era funzionante (non
+  temporaneamente) lo recupera". The same day, in the partner's chat, the partner
+  quoted those words and asked: "se distruggi il nucleo vale sempre la tabella, e
+  la regola approvata con Iris cade?" The owner answered: "si". So each block's
+  own state counts, however the enemy was destroyed. This withdraws P1 of
+  `docs/scrap-arena/balance-matrix.md`, approved in iris's chat the same day: what
+  a core kill leaves is scrap. The partner had advised keeping P1.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -80,10 +90,14 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   other weapons stay as they are.
 
 **Not decided:** the genre; whether demolition can win a run; what else the
-vehicles need; how much "half or less" of the scrap is; and how the table above
-sits with the rule that a core kill leaves only scrap (P1 in
-`docs/scrap-arena/balance-matrix.md`, issue #255). The game also has no state yet
-for a block that no longer works but is not destroyed.
+vehicles need; how much "half or less" of the scrap is; and what "non
+temporaneamente" covers, which lena is asking the owner. The game also has no
+state yet for a block that no longer works but is not destroyed.
+
+The partner's suggestion for the play test, not a condition set by the owner: if
+aiming at the core turns out to be almost always the best choice, let the core's
+explosion damage the blocks still attached, so that shooting them off first
+still pays.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
