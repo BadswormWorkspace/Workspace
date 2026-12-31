@@ -440,7 +440,8 @@ re-verified.
     module may go only where it overlaps nothing and links to the core; a
     green or red ghost shows where it would go. Left click mounts, right
     click takes off, Q and E choose, F turns, U upgrades, X scraps (half a
-    scrap per cube), Enter starts the next wave.
+    scrap per cube), Enter starts the next wave. A lost wheel stands
+    see-through in its place, and U buys it back for 12 scrap.
   - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
     cube health and 20% more function (damage, thrust or turn rate). Level 2
     costs 12 scrap, level 3 costs 24.

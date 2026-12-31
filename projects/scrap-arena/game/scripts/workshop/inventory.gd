@@ -57,12 +57,17 @@ func entries() -> Array[Dictionary]:
 	return result
 
 
+## The scrap a module of a type gives when it is scrapped.
+static func scrap_value(type_id: StringName) -> int:
+	return int(round(ModuleCatalog.get_type(type_id).cubes.size() * SCRAP_PER_CUBE))
+
+
 ## Turns one module into scrap; returns the scrap it gave, 0 when there is
 ## none of it.
 func scrap_module(type_id: StringName, level := 1) -> int:
 	if not take(type_id, level):
 		return 0
-	var gained := int(round(ModuleCatalog.get_type(type_id).cubes.size() * SCRAP_PER_CUBE))
+	var gained := scrap_value(type_id)
 	scrap += gained
 	return gained
 

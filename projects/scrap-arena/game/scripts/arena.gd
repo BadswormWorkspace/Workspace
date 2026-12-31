@@ -134,6 +134,8 @@ var run_seconds := 0.0
 var inventory := Inventory.new()
 ## Debris that can be collected.
 var salvage: Array[Debris] = []
+## The design the run began with, whose lost wheels the workshop offers.
+var started_with: RobotDesign
 ## The workshop while it is open.
 var workshop: Workshop
 var _banner: Label
@@ -238,7 +240,8 @@ func _ready() -> void:
 		_spawn_player(debug_hangar.design.duplicate(true), Transform3D(Basis.IDENTITY, layout.player_spawn))
 	else:
 		var design_path := player_design_path if not player_design_path.is_empty() else layout.player_designs[0]
-		_spawn_player(load(design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
+		started_with = load(design_path)
+		_spawn_player(started_with, Transform3D(Basis.IDENTITY, layout.player_spawn))
 	add_child(camera_rig)
 
 	enemies_on = enemies_enabled and not layout.waves.is_empty() and (dev_options == null or dev_options.wants_enemies())
@@ -559,6 +562,7 @@ func open_workshop() -> void:
 			left_behind += 1
 	salvage.clear()
 	workshop = Workshop.new(robot_design, inventory, at)
+	workshop.started_with = started_with
 	workshop.next_wave = wave + 1
 	var next_leader := _leader_type(wave + 1)
 	if next_leader:
