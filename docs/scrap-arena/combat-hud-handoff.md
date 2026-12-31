@@ -7,6 +7,10 @@ owner**, 2026-12-31, in lena's chat: asked whether to have the combat HUD built,
 the owner answered "si". Built in #324 (`combat_hud.gd`), except the stopped
 part, which waits for #289. Sizes and positions below are lena's.
 
+Waves are only a test for now: the game may not have them (the owner, relayed by
+the producer, 2026-12-31). Only the wave line depends on them. The panel, which
+is the rest of this HUD, does not; with no wave to name, that line is hidden.
+
 ## Layout
 
 Sizes at 900 lines; every size and margin scales with the window's height. Every
