@@ -24,11 +24,11 @@ hit must have mass.
 | A window breaks | `Building.piece_broken` | glass | `glass_burst_*` | `shards` | wired, library |
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
 | Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon_*` | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; sounds chosen by the owner |
-| A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; not in Git |
+| A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; takes 4 and 5 library |
 | A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
 
-"Library" sounds are not in the repository: see below. The thresholds are in
-`impact_effects.gd`.
+No sound file is in the repository, and "library" ones may not be published:
+see below. The thresholds are in `impact_effects.gd`.
 
 A face laid open by a cut sounds as the piece it belongs to.
 
@@ -37,7 +37,7 @@ grows towards the blast: `ImpactSounds` shifts the pitch of every take a little,
 which would also move the fuse's end, so play it at its own pitch. A fire take
 repeats by itself, as its file holds its loop points and Godot's default import
 reads them: it has to be stopped. All of them are in
-`library/`, so adding `fuse` and `fire` to `ImpactSounds.LIBRARY` finds them.
+`library/`: add `fuse` and `fire` to `ImpactSounds.FILES`.
 
 A heavy shell and a light shot sound the same for now: nothing reads
 `ProjectileSystem.hit_damage`, the damage of a hit, yet.
@@ -46,29 +46,35 @@ A heavy shell and a light shot sound the same for now: nothing reads
 
 `game/scripts/effects/impact_sounds.gd` holds the limits: how many players a
 sound has, the shortest time between two starts, the reach and the level. A
-sound whose files are missing is silent. All
-of it plays on the `Effects` bus, and the master bus ends in a limiter
+sound whose files are missing is silent, and so the game and its tests run
+without any of them. All of it plays on the `Effects` bus, and the master bus ends in a limiter
 (`game/default_bus_layout.tres`).
 
 ## Files, sources and licences
 
 Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.
 
-**The library sounds are not in Git.** They are cut from commercial sound
-libraries the owner has. This repository is public, so the owner chose on
-2026-12-30 to keep them out of it: `game/data/audio/library/` is ignored. The
-published terms found since say the same (see
-[Licences of the library sounds](#licences-of-the-library-sounds)). A clone
-without them plays the synthesised hits and the heavy cannon only, and will have
-no fuse and no fire unless it makes them: the synthesised fuses need no library.
+**None of them is in Git.** The owner's rule of 2026-12-31: written in
+teo-audio-vfx's chat ("non mettiamo nessun asset su github") and confirmed in
+the producer's chat, with the removal of the assets already there
+(«Sì, confermo la 2», #230).
+They are in the shared store, and `npm run assets -- restore` puts them in
+place ([how](../../../docs/asset-store/README.md)). The impact and cannon files
+of before stay in Git's history. A clone without the store is silent, unless it
+makes the synthesised sounds and the cannon again with the commands below.
+
+**The library sounds may not be published at all.** They are cut from
+commercial sound libraries the owner has. The owner chose on 2026-12-30 to keep
+them out of this public repository, and the published terms found since say the
+same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 `library_sounds.json` says which file each one is cut from.
 
 | Files | Source | Third-party material | Licence |
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
-| `library/fuse_1.wav` to `fuse_3.wav` (not in Git) | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
-| the other `library/*.wav` (not in Git) | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
+| `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
+| the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 
 No generation provider was used.
 
@@ -94,7 +100,9 @@ python audio/build_fuses.py game/data/audio/library
 python audio/cut_library.py <folder of the libraries> game/data/audio/library
 ```
 
-After the last one, open the project in Godot once to import the files.
+After the last one, open the project in Godot once to import the files. A new
+or changed sound goes to the store with `npm run assets -- add <path>`, which
+also records it in `assets.manifest`.
 `candidates/` is not in Git.
 
 ## Licences of the library sounds
@@ -162,9 +170,9 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-31 | fuse | M1 to M5 synthesised, one of them with a public domain fire; four of the libraries | M1, M2, M3, and the libraries' ML1 and ML4: takes 1 to 5, in this order |
 | 2026-12-31 | fire | F1 to F5 from free recordings and synthesis, four of the libraries | the libraries' FL1 to FL4: takes 1 to 4 |
 
-The fuse and the fire were auditioned on a page, not yet in the game. On the same
-day, in the same chat, the owner asked to put no asset on GitHub, so the
-synthesised fuses are not in Git either.
+The fuse and the fire were auditioned on a page, not yet in the game. The
+synthesised fuses are not in Git either, by the owner's rule on assets (see
+[Files, sources and licences](#files-sources-and-licences)).
 
 **No bells.** The steel of the first round was made of ringing modes. The second
 round (`STEEL_ROUND_2`) keeps C's blow and roll with metal that does not ring.

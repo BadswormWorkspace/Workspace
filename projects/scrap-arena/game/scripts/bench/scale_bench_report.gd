@@ -8,7 +8,8 @@ extends RefCounted
 
 ## A phase's line of the report: the mean, median, 95th percentile and
 ## slowest of its frame times, with the slowest frame's index, the 95th
-## percentile of its draw calls, the most falling parts at once in any frame,
+## percentile of its draw calls, the most falling parts at once in any frame
+## and the most of them and of fragments together,
 ## the mean and slowest of its rebuilds, and what its phase adds: the
 ## collapse's cut, the dig's cubes owed beside those of each kind it removed,
 ## the bursts' times and the support passes'. Then what it gives of the
@@ -20,9 +21,9 @@ static func line(phase: StringName, result: Dictionary) -> String:
 	var draws: PackedInt32Array = result.draw_calls
 	var sorted_draws := draws.duplicate()
 	sorted_draws.sort()
-	var text := "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f (frame %d) | draw calls p95 %d | falling parts at most %d | piece rebuild us %s | chunk rebuild us %s" % [
+	var text := "%s: frame ms (%d frames) mean %.3f | p50 %.3f | p95 %.3f | max %.3f (frame %d) | draw calls p95 %d | falling parts at most %d, %d with fragments | piece rebuild us %s | chunk rebuild us %s" % [
 		phase, frames.size(), mean(frames), percentile(sorted, 0.5), percentile(sorted, 0.95), sorted[sorted.size() - 1],
-		int(result.get("slowest_frame", -1)), sorted_draws[int(sorted_draws.size() * 0.95)], int(result.get("falling_peak", 0)),
+		int(result.get("slowest_frame", -1)), sorted_draws[int(sorted_draws.size() * 0.95)], int(result.get("falling_peak", 0)), int(result.get("loose_peak", 0)),
 		rebuilds(result.piece_rebuild_us), rebuilds(result.chunk_rebuild_us)]
 	if result.has("cut_us"):
 		text += " | cut us %.0f (%d cubes of %d pieces, in one batch)" % [result.cut_us, result.cut_cubes, result.cut_pieces]

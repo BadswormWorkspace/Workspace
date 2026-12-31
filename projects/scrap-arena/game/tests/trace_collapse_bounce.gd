@@ -137,6 +137,7 @@ func _follow(part: FallingPiece) -> void:
 	if _all_debris:
 		part.settled.connect(func(settled: FallingPiece) -> void: settled.collision_layer = Layers.DEBRIS)
 	_tracks[part.get_instance_id()] = {"part": part, "name": String(part.name), "from": _tick, "vy": 0.0,
+		"centre": PhysicsServer3D.body_get_direct_state(part.get_rid()).center_of_mass_local,
 		"low": INF, "climb": 0.0, "fastest": 0.0, "end": 0.0, "stopped": 0, "woke_at": -1, "woke_up": 0.0, "open": -1, "layer": part.collision_layer, "settled": false, "touching": {}}
 
 
@@ -148,6 +149,15 @@ func _step(track: Dictionary) -> void:
 	if state == null:
 		return
 	var y := (state.transform.origin + state.center_of_mass).y
+	# A part that breaks has its centre of mass elsewhere at once: that is no
+	# climb.
+	var centre := state.center_of_mass_local
+	if centre != track["centre"]:
+		var jump := (state.transform.basis * (centre - (track["centre"] as Vector3))).y
+		track["low"] += jump
+		if track["open"] >= 0:
+			_rebounds[track["open"]]["from"] += jump
+		track["centre"] = centre
 	var velocity := state.linear_velocity
 	if part.is_settled != track["settled"] or part.collision_layer != track["layer"]:
 		_changes.append("t %d %s settled %s layer %d to %d" % [_tick, track["name"], part.is_settled, track["layer"], part.collision_layer])
