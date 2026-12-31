@@ -4138,6 +4138,12 @@ highest 10.102 ms (the drive, `third1`); every load is under 20 s, the longest
 the cold run's 9.55 s; no line reports an error; and no stand-in came within
 the real radius in any frame.
 
+**On a slow machine D3 is not met yet.** On the reference PC no stand-in comes
+within the real radius. On the laptop one did, in every run: its frames are
+longer, so the field has less time for each metre driven. Issue #206 corrects
+that in a pull request of its own, to be merged right after this work, so that
+the code measured here is the code that is merged.
+
 **Why it had failed (D9a, Step 6).** Two sets made before that one on the same
 build missed the frame time target, the highest p95 28.956 ms, and the plan
 allows no other set on an unchanged build. The owner allowed both of the sets

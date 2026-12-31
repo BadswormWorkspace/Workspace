@@ -675,7 +675,8 @@ an error, and no stand-in came within the 325.5 m radius (nearest 423.2 m).
   rebound.
 - **What the gate does not show.** The rendered drive covers some 320 m of the
   loop's 1872 m; the whole loop was driven headless only, on `c5d3c57`. On a
-  slower machine a stand-in does come within the radius: issue #206.
+  slower machine a stand-in does come within the radius, so D3 is not met there
+  yet: issue #206 corrects it in a pull request of its own, right after this.
 
 Evidence: `projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the gate
 on stand-ins".
