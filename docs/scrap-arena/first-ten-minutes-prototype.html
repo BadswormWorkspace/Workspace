@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrap Arena — first ten minutes (prototype)</title>
+<style>
+  :root {
+    --panel: rgba(22, 17, 15, .86); --line: #6b5a4d; --text: #fff3df; --dim: #c9b8a3;
+    --accent: #ffb04a; --good: #7dffa6; --bad: #ff8a7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f0c0b; color: var(--text); font: 15px/1.4 system-ui, "Segoe UI", sans-serif; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  button { font: inherit; background: #241c18; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); color: #1a120c; border-color: var(--accent); }
+  button[aria-pressed="true"] kbd { border-color: #1a120c; }
+  button:focus-visible { outline: 2px solid var(--good); }
+  #name { font-weight: 600; min-width: 22em; }
+  #note { padding: 0 14px 10px; color: var(--dim); max-width: 100ch; min-height: 3em; }
+  #frame { position: relative; overflow: hidden; margin: 0 14px 14px; }
+  #stage { position: absolute; top: 0; left: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+  #stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: absolute; background: var(--panel); border: 2px solid var(--line); border-radius: 6px; padding: 12px 18px; font-size: 20px; }
+  .center { left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  h1 { font-size: 52px; letter-spacing: .08em; }
+  h2 { font-size: 22px; color: var(--accent); margin-bottom: 6px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .dim { color: var(--dim); }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+  kbd { display: inline-block; min-width: 1.8em; text-align: center; border: 1px solid var(--dim); border-bottom-width: 3px; border-radius: 4px; padding: 0 6px; font: 600 .9em ui-monospace, Consolas, monospace; }
+  .bar { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .bar i { width: 22px; height: 20px; background: var(--good); }
+  .bar i.off { background: #4a3d35; }
+  .hint { bottom: 170px; border-color: var(--accent); font-size: 24px; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 0; }
+  td + td { text-align: right; padding-left: 18px; }
+  li { list-style: none; padding: 3px 8px; display: flex; justify-content: space-between; gap: 24px; }
+  li.sel { background: var(--accent); color: #1a120c; border-radius: 3px; font-weight: 700; }
+  .action { cursor: pointer; }
+</style>
+</head>
+<body>
+<nav aria-label="Prototype controls">
+  <button id="prev">◀ Previous</button>
+  <button id="next">Next ▶</button>
+  <span id="name"></span>
+  <button id="today" aria-pressed="false">Today <kbd>T</kbd></button>
+  <button id="proposed" aria-pressed="true">Proposed <kbd>T</kbd></button>
+  <button id="lines" aria-pressed="true">Teaching lines <kbd>H</kbd></button>
+</nav>
+<p id="note"></p>
+<div id="frame"><div id="stage"><img id="shot" alt=""><div id="layer"></div></div></div>
+
+<script>
+const DIR = "../../projects/scrap-arena/evidence/first-ten-minutes/";
+
+const core = (n) => `<span class="bar">${Array.from({length: 10}, (_, i) => `<i class="${i < n ? "" : "off"}"></i>`).join("")}</span>`;
+const hud = ({wave = "Wave 1 · 1 enemy", weapons = 1, steering = "Car steering"} = {}) => `
+  <div class="ui" style="left:24px;top:24px">${wave}</div>
+  <div class="ui" style="left:24px;bottom:24px">
+    <div class="big">CORE ${core(10)} 80/80</div>
+    <div class="dim">Weapons ${weapons} · Mobility 100% · ${steering}</div>
+  </div>
+  <div class="ui" style="right:24px;bottom:24px"><kbd>Esc</kbd> Pause</div>`;
+const line = (text, on) => on ? `<div class="ui center hint">${text}</div>` : "";
+
+const parts = (selected, list) => `
+  <div class="ui" style="left:24px;top:110px;width:330px">
+    <h2>PARTS <span class="dim">Q / E</span></h2>
+    <ul>${list.map(([n, c]) => `<li class="${n === selected ? "sel" : ""}"><span>${n}</span><span>${c}</span></li>`).join("")}</ul>
+  </div>`;
+const PARTS = [["Engine deck", 1], ["Glacis plate", 1], ["Heavy cannon", 1], ["Hull", 1], ["Track", 2], ["Turret", 1], ["Turret ring", 1]];
+const stats = (title, rows, verdict) => `
+  <div class="ui" style="right:24px;top:110px;width:420px">
+    <h2>${title}</h2>
+    <table>${rows.map(([n, v, c = ""]) => `<tr><td>${n}</td><td class="${c}">${v}</td></tr>`).join("")}</table>
+    <div style="margin-top:10px">${verdict}</div>
+  </div>`;
+const shop = (next) => `
+  <div class="ui" style="left:24px;top:24px"><span class="big">WORKSHOP</span> &nbsp;next: ${next}</div>
+  <div class="ui action" data-go="next" style="right:24px;top:24px"><kbd>Enter</kbd> Start the wave</div>
+  <div class="ui center" style="bottom:24px;font-size:18px">Click mount · Right click remove · <kbd>F</kbd> turn · <kbd>U</kbd> upgrade · <kbd>X</kbd> scrap · <kbd>A</kbd><kbd>D</kbd> <kbd>W</kbd><kbd>S</kbd> view</div>`;
+
+// Each screen: its captures, what the player would do, and the proposed overlay.
+const SCREENS = [
+  {name: "1 · Ready card (new)", today: "01-start-today", clean: "01-start-clean",
+   note: "Today the fight starts at once. Proposed: the level waits for a click and shows the controls of the current robot.",
+   draw: () => `
+    <div class="ui center" style="top:190px;padding:34px 60px">
+      <h1>SCRAP ARENA</h1>
+      <p style="margin:10px 0 26px">Destroy the enemies. Take their parts.</p>
+      <p><kbd>W</kbd> <kbd>S</kbd> drive &nbsp; <kbd>A</kbd> <kbd>D</kbd> steer &nbsp; Mouse aim &nbsp; Click fire</p>
+      <p style="margin:28px 0"><button data-go="next" style="font-size:28px;padding:10px 40px">Click to start</button></p>
+      <p class="dim">Change robot: <kbd>1</kbd> vehicle &nbsp; <kbd>2</kbd> tank</p>
+    </div>`},
+  {name: "2 · First warned shot", today: "02-fight-today", clean: "02-fight-clean",
+   note: "Proposed: the core is a bar, the rest is short, and one line explains the orange line the first time it shows.",
+   draw: (on) => hud() + `<div class="ui center" style="top:24px">SIEGE TANK &nbsp; core ${core(10)}</div>` +
+    line("Orange line: a shot is coming. Drive out of it.", on)},
+  {name: "3 · Wave cleared, wreck behind", today: "03-cleared-today", clean: "03-cleared-clean",
+   note: "Proposed: an arrow at the edge points to the salvage, with its distance. Today nothing does. (Distance shown is an example.)",
+   draw: (on) => hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui center" style="top:110px"><div class="big good">WAVE 1 CLEARED</div></div>
+    <div class="ui good" style="right:24px;top:420px">◆ 34 m ►</div>` + line("Drive to the ◆ to take its parts", on)},
+  {name: "4 · Wreck in view", today: "04-salvage-today", clean: "04-salvage-clean",
+   note: "The diamond that exists stays. The line goes once the parts are taken.",
+   draw: (on) => hud({wave: "Wave 1 cleared"}) + line("Drive to the ◆ to take its parts", on)},
+  {name: "5 · Parts collected", today: "05-collected-today", clean: "05-collected-clean",
+   note: "Proposed: a short panel of what came, instead of one long sentence that fades. Enter asks again if parts are still on the floor.",
+   draw: () => hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui" style="left:50%;transform:translateX(-50%);top:110px;width:520px">
+      <h2>+ 8 PARTS</h2>
+      <table>${PARTS.map(([n, c]) => `<tr><td>${n}</td><td>×${c}</td></tr>`).join("")}</table>
+    </div>
+    <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`},
+  {name: "6 · Workshop, first visit", today: "06-workshop-today", clean: "06-workshop-clean",
+   note: "Proposed: parts left, effect right, keys below, each on a solid panel. One line at a time: choose, point, click.",
+   draw: (on) => shop("wave 2, two siege tanks") + parts("Heavy cannon", PARTS) +
+    stats("YOUR ROBOT", [["Firepower", "50 dmg/s"], ["Mass", "320 kg"], ["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">Point at your robot</span>`) +
+    line("<kbd>Q</kbd> / <kbd>E</kbd>: choose a part, then point at your robot", on)},
+  {name: "7 · The part fits", today: "07-fits-today", clean: "07-fits-clean",
+   note: "Proposed: the verdict is a word and a mark as well as a colour.",
+   draw: (on) => shop("wave 2, two siege tanks") + parts("Heavy cannon", PARTS) +
+    stats("WITH THIS PART", [["Firepower", "50 → 80 ▲", "good"], ["Mass", "320 → 335 kg"], ["Top speed", "14 → 14 m/s"], ["Steering", "car"]], `<span class="big good">✔ Fits</span><br><span class="dim">Firing arc: drawn on the robot, as in the debug hangar (not in this mock-up)</span>`) +
+    line("Left click to mount it", on)},
+  {name: "8 · The part does not fit", today: "08-refused-today", clean: "08-refused-clean",
+   note: "The reason the game already gives, where the eye is.",
+   draw: () => shop("wave 2, two siege tanks") + parts("Heavy cannon", PARTS) +
+    stats("YOUR ROBOT", [["Firepower", "50 dmg/s"], ["Mass", "320 kg"], ["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="big bad">✕ Overlaps a part</span>`)},
+  {name: "9 · Mounted", today: "09-mounted-today", clean: "09b-mounted-no-ghost-clean",
+   note: "Today the ghost stays, turns red and says it does not fit, right after a success. Proposed: it hides until the mouse moves, and the panel confirms.",
+   draw: () => shop("wave 2, two siege tanks") + parts("Hull", PARTS.filter(([n]) => n !== "Heavy cannon")) +
+    stats("YOUR ROBOT", [["Firepower", "80 dmg/s", "good"], ["Mass", "335 kg"], ["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="big good">✔ Mounted: Heavy cannon</span>`)},
+  {name: "10 · A part that changes the steering", today: "10-track-today", clean: "10-track-clean",
+   note: "One track makes the car steer like a tank and halves its top speed. Today only the speed is shown, among the other numbers.",
+   draw: () => shop("wave 2, two siege tanks") + parts("Track", PARTS.filter(([n]) => n !== "Heavy cannon")) +
+    stats("WITH THIS PART", [["Firepower", "80 dmg/s"], ["Mass", "335 → 377 kg"], ["Top speed", "14 → 7 m/s ▼", "bad"], ["Steering", "car → tank", "bad"]], `<span class="big good">✔ Fits</span><br><span class="big bad">⚠ Steering changes: A and D turn on the spot</span>`)},
+  {name: "11 · Wave 2, the robot changed", today: "11-wave2-today", clean: "11-wave2-clean",
+   note: "Proposed: the HUD states the steering the robot has now. Today the hint still reads “A D steer”.",
+   draw: (on) => hud({wave: "Wave 2 · 2 enemies", weapons: 2, steering: "Tank steering"}) +
+    line("<kbd>W</kbd> <kbd>S</kbd> drive, <kbd>A</kbd> <kbd>D</kbd> turn: your robot now steers like a tank", on)},
+  {name: "12 · Pause (new)", today: "02-fight-today", clean: "02-fight-clean",
+   note: "Today Esc frees the mouse and the fight goes on. Proposed: it stops the game, and restart and robot change live here and ask once. “Today” shows the fight that keeps running.",
+   draw: () => `
+    <div class="ui center" style="top:180px;width:640px;padding:28px">
+      <div class="big">PAUSED</div>
+      <p style="margin:18px 0"><button data-go="prev" style="font-size:24px">Resume <kbd>Esc</kbd></button></p>
+      <p><kbd>W</kbd> <kbd>S</kbd> drive · <kbd>A</kbd> <kbd>D</kbd> steer · Mouse aim · Click fire</p>
+      <p class="dim" style="margin:14px 0">Shielded: an armoured neighbour takes part of the damage.</p>
+      <p>Restart run… · Change robot… · Teaching lines: on</p>
+    </div>`},
+  {name: "13 · Defeat", today: "12-defeat-today", clean: "12-defeat-clean",
+   note: "The end screen that exists, plus what the player changed and one tip from what happened.",
+   draw: () => `
+    <div class="ui center" style="top:200px;width:720px;padding:30px">
+      <h1 class="bad">Defeat</h1>
+      <p>Your robot is destroyed in wave 2</p>
+      <p class="dim" style="margin:12px 0">Waves cleared 1 of 3 · Enemies destroyed 1 · Modules collected 8</p>
+      <p>You mounted: Heavy cannon, Track</p>
+      <p style="color:var(--accent);margin:12px 0">Tip: the ring on an enemy is its core. Shoot there.</p>
+      <p><button data-go="first" style="font-size:26px;padding:8px 36px">Play again <kbd>Enter</kbd></button></p>
+      <p style="margin-top:12px"><button>Change robot</button></p>
+    </div>`},
+];
+
+const $ = (id) => document.getElementById(id);
+const state = {s: 0, proposed: true, lines: true};
+
+function read() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.has("s")) state.s = Math.min(Math.max(+q.get("s") - 1 || 0, 0), SCREENS.length - 1);
+  if (q.has("m")) state.proposed = q.get("m") !== "today";
+  if (q.has("h")) state.lines = q.get("h") !== "0";
+}
+
+function render() {
+  const screen = SCREENS[state.s];
+  const file = state.proposed ? screen.clean : screen.today;
+  $("shot").src = DIR + file + ".jpg";
+  $("shot").alt = screen.name + (state.proposed ? ", proposed" : ", today");
+  $("layer").innerHTML = state.proposed ? screen.draw(state.lines) : "";
+  $("name").textContent = screen.name;
+  $("note").textContent = screen.note;
+  $("today").setAttribute("aria-pressed", !state.proposed);
+  $("proposed").setAttribute("aria-pressed", state.proposed);
+  $("lines").setAttribute("aria-pressed", state.lines);
+}
+
+function go(where) {
+  const n = SCREENS.length;
+  state.s = where === "first" ? 1 : (state.s + (where === "prev" ? -1 : 1) + n) % n;
+  render();
+}
+
+function fit() {
+  const width = Math.min(innerWidth - 28, (innerHeight - 140) * 16 / 9);
+  const scale = Math.max(width, 320) / 1600;
+  $("stage").style.transform = `scale(${scale})`;
+  $("frame").style.width = 1600 * scale + "px";
+  $("frame").style.height = 900 * scale + "px";
+}
+
+$("prev").onclick = () => go("prev");
+$("next").onclick = () => go("next");
+$("today").onclick = () => { state.proposed = false; render(); };
+$("proposed").onclick = () => { state.proposed = true; render(); };
+$("lines").onclick = () => { state.lines = !state.lines; render(); };
+$("layer").onclick = (e) => {
+  const target = e.target.closest("[data-go]");
+  if (target) go(target.dataset.go);
+};
+addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  if (key === "arrowright" || (key === "enter" && e.target === document.body)) go("next");
+  else if (key === "arrowleft") go("prev");
+  else if (key === "t") { state.proposed = !state.proposed; render(); }
+  else if (key === "h") { state.lines = !state.lines; render(); }
+});
+addEventListener("resize", fit);
+addEventListener("hashchange", () => { read(); render(); });
+read();
+fit();
+render();
+</script>
+</body>
+</html>

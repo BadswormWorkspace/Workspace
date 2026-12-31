@@ -1,0 +1,269 @@
+# Scrap Arena: the first ten minutes
+
+UX design for issue #217, 2026-12-31, by lena. It changes no game code. Screens
+and wording are **proposals** until the owner approves them.
+
+- **Observed on** `concept/scrap-arena` at `432c3dd`, Godot 4.8 stable, the
+  district, the vehicle, 1600x900.
+- **Prototype:** [`first-ten-minutes-prototype.html`](first-ten-minutes-prototype.html).
+  Open it in a browser; it compares each screen as it is today with the
+  proposal.
+- **Captures:** [`projects/scrap-arena/evidence/first-ten-minutes/`](../../projects/scrap-arena/evidence/first-ten-minutes/),
+  made by `capture_states.gd` in the same folder (the command is in its header).
+  The script places the robot and the enemies to reach each state; it is not a
+  person playing.
+
+Marks used below: **exists** is in the game today, **proposal** is not.
+
+## The goal
+
+A new player fights, understands why they won or lost, takes a part from the
+enemy, mounts it, and sees that their robot changed. Ten minutes hold several
+runs: a won run took 137 to 209 s for a bot
+([`opening-145.md`](../../projects/scrap-arena/evidence/opening-145.md)), and a
+new player is likely to lose before winning. So a defeat must lead into the
+next run, and help already seen must not come back.
+
+## The journey today
+
+| Step | What the player gets (exists) | Capture |
+|---|---|---|
+| Launch | The fight starts at once, the mouse captured. No title, no pause. | `01-start-today.jpg` |
+| Wave 1 | One siege tank; an orange line warns of its shot; a ring marks its core when aimed at. Three lines of small text top left. | `02-fight-today.jpg` |
+| Wave cleared | A banner: collect the salvage, then press Enter. | `03-cleared-today.jpg` |
+| Salvage | A green diamond over the wreck. Driving within 2.5 m takes everything in it. | `04-salvage-today.jpg`, `05-collected-today.jpg` |
+| Workshop | A text list and the robot. Q/E choose, F turn, click mount, Enter leaves. | `06-workshop-today.jpg` to `10-track-today.jpg` |
+| Wave 2 | The changed robot, two siege tanks. | `11-wave2-today.jpg` |
+| Defeat | Counts, "Play again". | `12-defeat-today.jpg` |
+
+The first change of the robot is rich already: a siege tank killed at its core
+leaves all its other modules (two tracks, glacis, hull, engine deck, turret
+ring, turret and heavy cannon), and each finds a place on the vehicle. The
+problem is not what the player can do, it is finding out that they can.
+
+## What gets in the way
+
+Ordered by how much each one hurts the goal.
+
+| # | Finding | Evidence |
+|---|---|---|
+| F1 | **Mounting one track turns the car into a tank** for steering and halves its top speed (14 to 7 m/s), and the hint still says "W S drive, A D steer". The workshop shows the speed, not the steering. | Printed by `capture_states.gd`; `10-track-today.jpg`, `11-wave2-today.jpg` |
+| F2 | **One key press ends or restarts a run.** R, 1 and 2 restart at any moment. Enter after a wave opens the workshop and throws away the salvage still on the floor, and says so only afterwards. | `arena.gd` (`RestartKeys`, `open_workshop`) |
+| F3 | **No pause.** Esc frees the mouse and the fight goes on. | `camera_rig.gd`; the arena pauses only when a run ends |
+| F4 | **Salvage out of view cannot be found.** The diamond has no arrow at the screen's edge, unlike an enemy, and the wreck can be far: the first enemy appears 56 m from the player's start. | `03-cleared-today.jpg`; `district_level.gd` |
+| F5 | **The workshop is hard to read and to start.** Small text on a bright sky with no panel; no order of actions; inventory, messages, stats and keys in one column. | `06-workshop-today.jpg` |
+| F6 | **A successful mount looks like an error.** The ghost stays where the part now is, turns red and says "Does not fit here: it overlaps another module". | `09-mounted-today.jpg` |
+| F7 | **The fight HUD hides what matters.** Core, the one value that ends the run, is one number in a long line of values; "shielded 1" is not explained. | `02-fight-today.jpg` |
+| F8 | **Nothing teaches the controls, the warning line or the core** beyond one line of text. Standing still loses wave 1 in 41.8 s. | `opening-145.md` |
+| F9 | **A weapon's arc is not shown in the workshop**, so a weapon can be mounted where it rarely fires. The debug hangar already draws arcs. | `workshop.gd` (markers only in sandbox mode) |
+| F10 | **Text does not scale with the window**, so it shrinks on a larger screen. | `project.godot` has no stretch setting |
+
+F1 is also a question of rules, for the game designer: should one track change
+how a wheeled vehicle steers? This design only asks that the player be told.
+
+## Approaches to teaching
+
+`opening-waves-design.md` says "No tutorial text. The first wave does the
+teaching." The first wave gives the time to learn; it does not say what the
+orange line or the core ring are.
+
+| Approach | What it gives | What it costs |
+|---|---|---|
+| A. Better signals only, no text | Keeps the rule as written. | Controls, the core and mounting stay guesses. |
+| **B. One short line at the moment it is needed (recommended)** | Teaches without stopping the fight; gone once the player does it. | Changes "No tutorial text": the owner's call. |
+| C. A guided tutorial before wave 1 | The most certain. | Delays the fight, needs a scripted level, is replayed by those who know. |
+
+The design below follows B. Without its lines it is A: the signals, the panels
+and the safety rules stand on their own, so the owner can take them and refuse
+the text. The prototype has a switch for it.
+
+## The proposed flow
+
+```
+Launch
+  └─> [Ready card*]  click ──> Wave 1 ──> Wave cleared ──> Take the salvage
+                                 │                              │
+                                 │            Enter (asks again if salvage is left*)
+                                 │                              v
+                                 │                        Workshop: choose > point > click
+                                 │                              │ Enter
+                                 │                              v
+                                 │                     Wave 2 > Workshop > Final wave
+                                 │                              │
+                                 └───────> Defeat / Victory <───┘
+                                                │ Play again
+                                                └──> Wave 1 (no ready card, no seen lines)
+  Esc, in any fight ──> [Pause*]: resume, controls, restart, change robot, hints on/off
+* proposal: a new screen or a new step
+```
+
+## Screens
+
+All wording is English, as the game's is. Sizes are at 900 lines and scale
+with the window.
+
+### Ready card (proposal)
+
+The level behind it, the fight not yet started, one card.
+
+```
++--------------------------------------------------+
+|                  SCRAP ARENA                     |
+|   Destroy the enemies. Take their parts.         |
+|                                                  |
+|   W S drive   A D steer   Mouse aim   Click fire |
+|                                                  |
+|              [ Click to start ]                  |
+|            Change robot: 1 vehicle  2 tank       |
++--------------------------------------------------+
+```
+
+Shown once per launch.
+
+### Fight
+
+```
+  [WAVE 1 · 1 enemy]            [SIEGE TANK  core ▮▮▮▮▮▮▱▱]
+
+                              (+)
+                     hint line, one at a time
+
+  CORE ▮▮▮▮▮▮▮▮▱▱ 64/80
+  Weapons 1 · Mobility 100% · Car steering          Esc  Pause
+```
+
+- Core is a bar, bottom left, with its number. It flashes when it loses health.
+- Weapons, mobility and the steering kind sit under it.
+- Module counts and bonuses move to the pause screen and the workshop.
+- The key line goes to the pause screen.
+
+### Wave cleared
+
+```
+                    WAVE 1 CLEARED
+           Drive to the ◆ to take its parts
+                                                  
+        ◄ ◆ 34 m        (arrow at the edge when the wreck is out of view)
+
+  after driving close:            [Enter]  Workshop
+  +------------------------------+
+  | + 8 parts                    |
+  | Heavy cannon    Turret       |
+  | Track x2        Hull  ...    |
+  +------------------------------+
+```
+
+Enter with salvage still on the floor asks once: "Parts are still on the floor.
+Press Enter again to leave them."
+
+### Workshop
+
+```
+ WORKSHOP · next: wave 2, two siege tanks              [Enter] Start wave 2
+ +-------------------+                          +------------------------+
+ | PARTS          Q/E|                          | WITH THIS PART         |
+ | > Heavy cannon  1 |                          | Firepower  50 -> 80  ▲ |
+ |   Turret        1 |        (robot and        | Mass      320 -> 335 ▼ |
+ |   Track         2 |         ghost)           | Top speed  14 -> 14    |
+ |   Hull          1 |                          | ✔ Fits                 |
+ |   ...             |                          | Fires: arc on robot    |
+ +-------------------+                          +------------------------+
+   Click mount · Right click remove · F turn · U upgrade · X scrap · A/D W/S view
+```
+
+- A solid panel behind the text.
+- The verdict is a word and a mark, "✔ Fits" or "✕ Overlaps a part", not only
+  green or red.
+- A change of steering is a warning of its own: "⚠ Steering: car -> tank. Top
+  speed 14 -> 7 m/s".
+- After a mount the ghost hides until the mouse moves, and the panel says
+  "Mounted: Heavy cannon" (F6).
+- A weapon shows its arc on the robot, as in the debug hangar.
+- No parts: "No parts yet. After a wave, drive to the ◆ on a wreck."
+
+### Pause (proposal)
+
+Resume; controls for the current robot; restart and change robot, each asking
+once; hints on or off; the module states and bonuses with a line on what each
+means.
+
+### End of run
+
+The screen that exists, plus one line on what the player changed ("You mounted:
+Heavy cannon") and one tip picked from what happened: never aimed at the core,
+salvage left behind, nothing mounted. "Play again" stays the default. Changing
+robot becomes a button.
+
+## The lines of approach B
+
+Each shows once per launch, one at a time, and goes when its condition is met.
+
+| When | Line | Goes when |
+|---|---|---|
+| Wave 1 starts | "W S drive, A D steer" (the current robot's) | the robot has moved |
+| Then | "Mouse aims, hold left click to fire" | the player has fired |
+| First warning line | "Orange line: a shot is coming. Drive out of it." | the shot is fired |
+| First core ring | "The ring is the core. Destroy it." | the core is hit |
+| Wave cleared | "Drive to the ◆ to take its parts" | parts are taken |
+| First workshop | "Q / E: choose a part" | a part is chosen |
+| Then | "Point at your robot" | a ghost is shown |
+| Then | "Left click to mount it" | a part is mounted |
+
+## Usability criteria
+
+For a player who has not seen the game, with no help from anyone. The numbers
+are first values: no person has been measured. The owner's play test judges
+them.
+
+| # | Criterion |
+|---|---|
+| U1 | Moves, aims and fires within 30 s of starting. |
+| U2 | Drives out of at least one warned shot in wave 1. |
+| U3 | Takes the salvage within 30 s of the wave being cleared. |
+| U4 | Mounts a part within 60 s of the first workshop, and can say what it changed. |
+| U5 | No single key press ends a run, restarts it or throws salvage away. |
+| U6 | The controls on screen match how the robot steers, always. |
+| U7 | Every text is at least 16 px at 900 lines, scales with the window, and reads at 4.5:1 against its backing. |
+| U8 | Fits against refused, and parts against scrap, read without colour. |
+| U9 | After a defeat, starts the next run within 10 s, and can say why they lost. |
+
+Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
+
+## Handoff
+
+**Interface code, mine once a screen is approved** (no rule changes):
+
+| Piece | Where |
+|---|---|
+| Fight HUD, key line, text scale | `arena.gd` (`_build_hud`), `project.godot` |
+| Salvage arrow | a new control beside `threat_indicator.gd` |
+| Lines of approach B | a new control that reads `arena.phase`, the player's input, `EnemyRobot.is_telegraphing()`, `AimedEnemy.enemy` |
+| Workshop panel, verdict, ghost after a mount, arcs | `workshop.gd` |
+| End screen | `end_screen.gd` |
+
+**Asked of ilan-gameplay-programmer:**
+
+- A signal when salvage is collected, with the module types and the scrap: the
+  arena only shows a sentence today.
+- Ready card and pause stop the game, and the confirmations change when the
+  arena restarts or opens the workshop. They are menus, but they live in
+  `arena.gd`: to agree before building.
+- `arena.gd` also changes in open pull requests of the chains and the disarmed
+  enemy; the HUD should be built after them.
+
+**For the owner to decide:**
+
+1. Approach A, B or C.
+2. The two new screens, ready card and pause.
+3. Whether Enter asks again when salvage is left.
+
+**For nora-game-designer:** should one track on a wheeled vehicle change its
+steering (F1)?
+
+**Proposed build order**, one issue each: safety (U5, F3); what the screen says
+(F1, F4, F6); workshop panel; fight HUD; lines of approach B.
+
+## Not covered
+
+Gamepad, rebinding keys, mouse sensitivity, sound settings, a main menu, the
+tank's own first run beyond its key hint. Nothing was tested with a person.
