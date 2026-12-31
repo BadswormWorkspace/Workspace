@@ -160,9 +160,19 @@ tardi". The owner answered: "sì a tutti e sei".
   advice, not a condition set by the owner: build the attack drones and the gun
   that shoots them down first, try them, then decide on the rest.
 
-The rest of the design (issue #258, pull request #299), with its numbers, the
-drones' programmes and its questions, waits for the owner's approval; the summary
-said: "Lo approvi tu prima che si scriva codice."
+**The design is approved** (issue #258, pull request #299). In
+nora-game-designer's chat, 2026-12-31, as nora relayed it, nora asked: "Approvi il
+design di armi e droni (PR #299)? Restano i tre punti di prima, con i miei
+consigli". The owner answered for this design and the first prey's together: "si a
+entrambi". The same day, in the partner's chat, the partner listed the three
+points and asked: "Li hai approvati entrambi con «si a entrambi»?", then:
+"Confermi 1 e 2", this being the first. The owner answered: "s i". So these are
+approved too, nora's advice:
+
+- the wide and the deep shape arrive with the first weapon that uses each;
+- each drone module has one programme, chosen in the workshop and not changed
+  during a fight;
+- the pulse cannon arrives with the drones.
 
 **Not decided:** the genre; whether demolition can win a run; what else the
 vehicles need; how much "half or less" of the scrap is; and how much scrap a working
