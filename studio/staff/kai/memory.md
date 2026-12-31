@@ -1,0 +1,2 @@
+- 2026-12-31 #213: paused for a PC restart. Resume from `projects/scrap-arena/research/213-notes.md` in my worktree (branch `213-research-benchmark`, uncommitted).
+- 2026-12-31 #213: I searched the whole user profile for the Godot executable while ilan was measuring #65. Do not run disk-wide searches: the path is in `%LOCALAPPDATA%\Programs\Godot\4.8-stable\`. Before anything heavy, check for running measurements.
