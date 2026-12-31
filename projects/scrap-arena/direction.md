@@ -47,6 +47,17 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   the partner listed the choices still to come, the first being: "Dove mettere
   il proiettile esplosivo nell'ordine del codice: te lo propone Nora (#235)."
   The owner answered: "1 prossima cosa, aggiungere il colpo esplosivo al carro."
+- **Every shot of the tank's cannon is explosive, the enemies' cannon included.**
+  In the partner's chat, 2026-12-31, the partner asked whether, until there is
+  ammunition, "A. Tutti i colpi del tuo carro sono esplosivi" or "B. Un tasto
+  cambia tra colpo normale ed esplosivo". The owner answered in the producer's
+  chat the same day, as the producer relayed it: "sempre esplosivo". Back in the
+  partner's chat, the partner asked: "Confermi che, finché non ci sono le
+  munizioni, tutti i colpi del tuo carro sono esplosivi, e quelli dei carri
+  nemici no?" The owner answered: "anche i nemici fanno colpi esplosivi". The
+  partner had suggested the player's tank only. The question was about enemy
+  tanks, so the partner reads "nemici" as the enemies that fire the tank's
+  cannon; enemies' other guns stay as they are.
 
 **Not decided:** the genre; whether demolition can win a run; and what else the
 vehicles need.
@@ -55,6 +66,11 @@ The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
 making a temporary one. Whoever plans it checks first that the blast can be
 taken out on its own, and what it needs of the damage kinds.
+
+The partner's suggestion for the play test, not a condition set by the owner:
+check with enemies' explosive shots how long a new player survives the first
+wave, and how much of the cover is left (issue #145); if it is too hard, lower
+the blast's damage on enemies' shots first.
 
 Issue #234 brings progression between runs into the spec
 (`projects/scrap-arena/README.md`). Issue #235 brings the shell's place into the
