@@ -190,9 +190,7 @@ func _ram(wanted: Vector3, delta: float) -> void:
 	for id: int in _rammed_at.keys():
 		if _ram_clock - float(_rammed_at[id]) >= RamRule.COOLDOWN:
 			_rammed_at.erase(id)
-	var mass := 0.0
-	for module in get_modules():
-		mass += module.mass()
+	var mass := get_mass()
 	var kept := 1.0
 	var knocked := false
 	for id: int in strikes:
@@ -234,10 +232,7 @@ func _ram(wanted: Vector3, delta: float) -> void:
 				# blow at the contact, on its cubes, as a standing piece does.
 				(collider as FallingPiece).take_hit(blow, at, -normal * closing)
 		rammed.emit(collider, at, normal, relative, blow)
-		var inward := global_basis.inverse() * normal
-		var struck := _module_struck(to_local(at), inward)
-		var share := RamRule.RAM_SHARE if struck and struck.type.ram else RamRule.SELF_SHARE
-		take_hit(blow * share, at, normal * closing)
+		take_ram_share(blow, at, normal, closing)
 	if knocked and not blocked and alive:
 		velocity.x = wanted.x * kept
 		velocity.z = wanted.z * kept
@@ -293,17 +288,6 @@ func _can_ram(collider: Object) -> bool:
 static func _horizontal_velocity_of(collider: Object) -> Vector3:
 	var robot := collider as RobotBody
 	return Vector3(robot.velocity.x, 0.0, robot.velocity.z) if robot else Vector3.ZERO
-
-
-## The module whose cube a blow at a robot-space point, coming in along
-## inward, strikes first: the cube there, or the nearest, as take_hit finds it.
-func _module_struck(local: Vector3, inward: Vector3) -> RobotModule:
-	var entry := local + inward.normalized() * HIT_PROBE
-	var found := find_cube_at_point(entry)
-	if not found.is_empty():
-		return found[0]
-	var near := _cubes_near(entry, inward.normalized())
-	return near[0][1] if not near.is_empty() else null
 
 
 ## Fires every weapon covering the crosshair once, ignoring cooldowns.

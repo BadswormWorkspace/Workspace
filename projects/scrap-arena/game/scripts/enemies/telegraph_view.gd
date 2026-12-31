@@ -3,7 +3,8 @@ extends Node3D
 
 ## What an enemy shows while it telegraphs an attack: a line from each weapon
 ## that will fire to where it aims, or a glow growing at each muzzle. Both turn
-## solid and wider once the aim is locked, the glow flashing.
+## solid and wider once the aim is locked, the glow flashing. An enemy with no
+## weapon left, about to charge, shows a line along the ground to its target.
 
 ## Opacity of a line as the telegraph begins and just before the lock.
 const LINE_ALPHA_START := 0.25
@@ -11,11 +12,15 @@ const LINE_ALPHA_END := 0.6
 const GLOW_RADIUS_START := 0.15
 const GLOW_RADIUS_END := 0.7
 const FLASH_SECONDS := 0.08
+## The width of the line of a charge, and its height above the ground.
+const RAM_LINE_WIDTH := 0.5
+const RAM_LINE_LIFT := 0.1
 
 var enemy: EnemyRobot
 
 var _material: StandardMaterial3D
 var _marks: Array[MeshInstance3D] = []
+var _ram_mark: MeshInstance3D
 
 
 func _init(owner_enemy: EnemyRobot) -> void:
@@ -34,28 +39,27 @@ func _ready() -> void:
 	_material.emission = enemy.enemy_type.color
 	_material.emission_energy_multiplier = 3.0
 	_material.no_depth_test = false
+	_ram_mark = _new_mark(BoxMesh.new())
 	visible = false
 
 
 ## How many marks are showing, for checks.
 func shown_marks() -> int:
-	return _marks.filter(func(mark: MeshInstance3D) -> bool: return mark.visible).size() if visible else 0
+	return (_marks + [_ram_mark]).filter(func(mark: MeshInstance3D) -> bool: return mark.visible).size() if visible else 0
 
 
 func _process(_delta: float) -> void:
 	visible = enemy.is_telegraphing()
 	if not visible:
 		return
+	_ram_mark.visible = enemy.is_warning_of_ram()
+	if _ram_mark.visible:
+		_show_the_charge()
+		return
 	var weapons := enemy.attack_weapons()
 	while _marks.size() < weapons.size():
-		var mark := MeshInstance3D.new()
-		mark.mesh = BoxMesh.new() if enemy.enemy_type.telegraph == EnemyType.Telegraph.LINE else SphereMesh.new()
-		mark.material_override = _material
-		mark.top_level = true
-		mark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mark)
-		_marks.append(mark)
+		var line := enemy.enemy_type.telegraph == EnemyType.Telegraph.LINE
+		_marks.append(_new_mark(BoxMesh.new() if line else SphereMesh.new()))
 	var progress := enemy.telegraph_progress()
 	var locked := enemy.is_locked()
 	var robot := enemy.get_global_transform_interpolated()
@@ -84,3 +88,33 @@ func _process(_delta: float) -> void:
 			var flash := int(enemy.telegraph_time / FLASH_SECONDS) % 2 == 0
 			color.a = (1.0 if flash else 0.35) if locked else lerpf(0.5, 0.9, progress)
 	_material.albedo_color = color
+
+
+## The line of a charge, from under the enemy to its target, on the ground.
+func _show_the_charge() -> void:
+	for mark in _marks:
+		mark.visible = false
+	var locked := enemy.is_locked()
+	var from := enemy.get_global_transform_interpolated().origin + Vector3.UP * RAM_LINE_LIFT
+	var to := Vector3(enemy.aim_point.x, from.y, enemy.aim_point.z)
+	var length := from.distance_to(to)
+	if length < 0.01:
+		_ram_mark.visible = false
+		return
+	var width := RAM_LINE_WIDTH * (2.0 if locked else 1.0)
+	_ram_mark.global_transform = Transform3D(Basis.looking_at(to - from) * Basis.from_scale(Vector3(width, 0.02, length)),
+		(from + to) * 0.5)
+	var color := enemy.enemy_type.color
+	color.a = 1.0 if locked else lerpf(LINE_ALPHA_START, LINE_ALPHA_END, enemy.telegraph_progress())
+	_material.albedo_color = color
+
+
+func _new_mark(mesh: Mesh) -> MeshInstance3D:
+	var mark := MeshInstance3D.new()
+	mark.mesh = mesh
+	mark.material_override = _material
+	mark.top_level = true
+	mark.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mark)
+	return mark
