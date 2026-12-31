@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CARD, PROJECT, listAssets, pagePath, readFinishes, render, titleOf, vehiclePage } from '../build.mjs';
+import { CARD, PROJECT, hasSound, listAssets, pagePath, readFinishes, render, titleOf, vehiclePage } from '../build.mjs';
 
 const file = (path, blob = path, date = '2026-12-30') => ({ file: path, blob, date });
 const all = [{ match: '.', subject: 'Any', status: 'approved', note: 'Fine.' }];
@@ -18,6 +18,20 @@ test('lists media only, newest first, and never the gallery itself', () => {
 test('never lists a sound from the commercial libraries, even a tracked one', () => {
   const sounds = ['library/bought.wav', 'impact/made.wav'].map(name => file(PROJECT + 'game/data/audio/' + name));
   assert.deepEqual(paths(listAssets(sounds, all)), [PROJECT + 'game/data/audio/impact/made.wav']);
+});
+
+test('a video with sound is listed only if its own sound is accounted for', () => {
+  const videos = [{ ...file(CARD + 'captures/said.mp4'), sound: true }, { ...file(CARD + 'captures/not-said.mp4'), sound: true }, file(CARD + 'captures/silent.mp4')];
+  const list = listAssets(videos, all, { 'card:captures/said.mp4': 'Synthesised.' });
+  assert.deepEqual(paths(list), [CARD + 'captures/said.mp4', CARD + 'captures/silent.mp4']);
+  assert.deepEqual(list.unheard, [CARD + 'captures/not-said.mp4']);
+});
+
+test('finds the audio track of a video', () => {
+  const handler = kind => Buffer.from(`\0\0\0\x21hdlr\0\0\0\0\0\0\0\0${kind}\0\0`, 'latin1');
+  assert.equal(hasSound(Buffer.concat([handler('vide'), handler('soun')])), true);
+  assert.equal(hasSound(handler('vide')), false);
+  assert.equal(hasSound(Buffer.from('V_VP9 A_OPUS')), true);
 });
 
 test('lists the same content once, where the card has it', () => {

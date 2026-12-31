@@ -8,13 +8,14 @@
 //
 // It lists every tracked image, video, sound and 3D model of the project and of its card.
 // gallery.json says what each one is and what the owner has decided about it; a file no
-// rule matches is listed as waiting for the owner's judgement, and named on the way.
+// rule matches is listed as waiting for the owner's judgement, and named on the way. A video
+// with sound is listed only if gallery.json says where its sound comes from.
 //
 // Workspace lets a page read its own card's folder only, so files that live elsewhere are
 // copied into the card. Git stores a copy of a file it already has at no cost.
 import { execFileSync } from 'node:child_process';
 import { cp, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -41,6 +42,9 @@ export const shortPath = file => file.startsWith(CARD) ? 'card:' + file.slice(CA
 /** Where the page finds a file, from the gallery's own folder. */
 export const pagePath = file => file.startsWith(CARD) ? '../' + file.slice(CARD.length) : 'files/' + file.slice(PROJECT.length);
 
+/** Whether a video has an audio track: a sound handler in an MP4, an audio codec in a WebM. */
+export const hasSound = bytes => /hdlr[\s\S]{8}soun|A_(OPUS|VORBIS|AAC|MPEG|PCM|FLAC)/.test(bytes.toString('latin1'));
+
 /** The name of the file in words, without what its rule already says. */
 export function titleOf(file) {
   const words = path.posix.basename(file).replace(/\.\w+$/, '').replace(/[-_]+/g, ' ').trim();
@@ -56,18 +60,21 @@ export function readFinishes(source) {
 }
 
 /**
- * The assets, newest first. files: [{ file, blob, date }], tracked files with the date of
- * the last commit that changed them. A file with the same content as another is listed once,
+ * The assets, newest first. files: [{ file, blob, date, sound }], tracked files with the date
+ * of the last commit that changed them; sound marks a video with an audio track. soundFrom says
+ * where such a video's sound comes from, by short path; one it does not name is left out and
+ * returned in unheard. A file with the same content as another is listed once,
  * where the card has it if it does; same says which listed file stands for it. A before and an after of the same view are one asset.
  */
-export function listAssets(files, rules) {
-  const seen = new Map(), same = new Map(), unmatched = [];
+export function listAssets(files, rules, soundFrom = {}) {
+  const seen = new Map(), same = new Map(), unmatched = [], unheard = [];
   for (const entry of [...files].sort((a, b) => Number(b.file.startsWith(CARD)) - Number(a.file.startsWith(CARD)) || (a.file < b.file ? -1 : 1))) {
     const type = typeOf(entry.file);
     if (!type || entry.file.startsWith(GALLERY) || entry.file.startsWith(PRIVATE)) continue;
     const short = shortPath(entry.file);
     const rule = rules.find(candidate => new RegExp(candidate.match).test(short));
     if (rule?.skip) continue;
+    if (entry.sound && !soundFrom[short]) { unheard.push(entry.file); continue; }
     if (seen.has(entry.blob)) { same.set(entry.file, seen.get(entry.blob).path); continue; }
     if (!rule) unmatched.push(entry.file);
     const { match, skip, ...said } = rule || { subject: 'Not sorted yet', status: 'waiting' };
@@ -86,7 +93,7 @@ export function listAssets(files, rules) {
     paired.add(before);
   }
   return {
-    unmatched, same,
+    unmatched, unheard, same,
     assets: assets.filter(asset => !paired.has(asset)).sort((a, b) => a.date === b.date ? (a.path < b.path ? -1 : 1) : a.date < b.date ? 1 : -1),
   };
 }
@@ -130,7 +137,8 @@ export function trackedFiles(repo) {
   return git(repo, 'ls-files', '-s', '--', PROJECT, CARD).split('\n').filter(Boolean).map(line => {
     const [head, file] = line.split('\t');
     return { file, blob: head.split(' ')[1], date: dates.get(file) || today };
-  }).filter(entry => typeOf(entry.file));
+  }).filter(entry => typeOf(entry.file))
+    .map(entry => typeOf(entry.file) === 'video' ? { ...entry, sound: hasSound(readFileSync(path.join(repo, entry.file))) } : entry);
 }
 
 /** The gallery's data, one asset a line, so that two branches that add assets merge easily. */
@@ -149,7 +157,7 @@ async function below(folder) {
 export async function build(repo, { check = false } = {}) {
   const text = file => readFile(path.join(repo, file), 'utf8');
   const config = JSON.parse(await text(PROJECT + 'gallery/gallery.json'));
-  const { assets, unmatched, same: doubles } = listAssets(trackedFiles(repo), config.rules);
+  const { assets, unmatched, unheard, same: doubles } = listAssets(trackedFiles(repo), config.rules, config.soundFrom);
   const vehicles = [];
   for (const vehicle of config.vehicles) {
     const layout = JSON.parse(await text(PROJECT + vehicle.layout));
@@ -183,7 +191,7 @@ export async function build(repo, { check = false } = {}) {
     for (const [copy, source] of stale) { await mkdir(path.dirname(copy), { recursive: true }); await cp(source, copy); }
     for (const file of orphans) await rm(file);
   }
-  return { assets, vehicles, unmatched, problems };
+  return { assets, vehicles, unmatched, unheard, problems };
 }
 
 /**
@@ -208,8 +216,9 @@ export async function copyReferences(repo, folder, vehicles) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
   const check = process.argv.includes('--check');
-  const { assets, vehicles, unmatched, problems } = await build(repo, { check });
+  const { assets, vehicles, unmatched, unheard, problems } = await build(repo, { check });
   for (const file of unmatched) console.log(`No rule in gallery.json: ${file}`);
+  for (const file of unheard) console.log(`Left out, soundFrom in gallery.json does not say where its sound comes from: ${file}`);
   for (const problem of problems) console.log(`${check ? 'Out of date' : 'Updated'}: ${problem}`);
   const at = process.argv.indexOf('--references');
   if (at > 0) console.log('References on this computer: ' + (await copyReferences(repo, path.resolve(process.argv[at + 1]), vehicles)).join(', '));

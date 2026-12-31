@@ -29,6 +29,10 @@ What it says about each asset comes from [gallery.json](gallery.json):
   the script names it.
   A rule with `skip` leaves its files out and says why: among them `art/studies`,
   but for the sheets the vehicles' pages show as sketches.
+- `soundFrom`: where the sound of each video that has any comes from, file by
+  file, with the note that shows it. A video with an audio track that is not
+  named here is left out, and the script names it: the library sounds must not
+  reach the page inside a capture. Name only a video none of them is heard in.
 - `vehicles`: each vehicle's page, in order.
 - `planned`: vehicles the owner has asked for and nobody has modelled.
 

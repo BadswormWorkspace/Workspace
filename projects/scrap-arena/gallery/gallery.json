@@ -1,5 +1,8 @@
 {
 "about": "What build.mjs says about each asset. The first rule that matches a file wins: card: is the project's card in workspace/, project: is projects/scrap-arena/. status is approved, waiting (for the owner's judgement) or old. A turntable video named captures/turntable-<vehicle>.mp4 reaches its vehicle's page by itself.",
+"soundFrom": {
+  "card:captures/100-impact.mp4": "Synthesised by audio/build_impacts.py, before the library sounds existed: evidence/100-sound-and-effects.md"
+},
 "rules": [
   {"match": "^card:captures/turntable-vehicle\\.", "subject": "Vehicles", "status": "waiting", "note": "The model turning.", "vehicle": "vehicle"},
   {"match": "^card:captures/turntable-tank\\.", "subject": "Vehicles", "status": "waiting", "note": "The model turning.", "vehicle": "tank"},
