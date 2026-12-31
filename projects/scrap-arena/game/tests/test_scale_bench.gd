@@ -41,7 +41,7 @@ const DRIVE_TOLERANCE := 0.01
 ## of it (plan 1c, Task 1).
 const PARTS_SHARE := 0.01
 ## How many check lines the file prints when every check runs to its end.
-const EXPECTED_CHECKS := 67
+const EXPECTED_CHECKS := 68
 
 var _failures := 0
 var _checks_run := 0
@@ -404,6 +404,8 @@ func _check_the_collapse(bench: ScaleBench) -> void:
 	_expect(bench.tower.get_falling().size() > 0 and bench.tower.get_pieces().size() < tower.built and int(result.falling_peak) >= bench.tower.get_falling().size(),
 		"after the collapse the tower has falling pieces, which the phase's peak of falling parts counts (%d falling, peak %d, %d of %d standing)" % [
 			bench.tower.get_falling().size(), int(result.falling_peak), bench.tower.get_pieces().size(), tower.built])
+	_expect(int(result.loose_peak) > int(result.falling_peak),
+		"the collapse counts the fragments with its falling parts (%d with them, %d without)" % [int(result.loose_peak), int(result.falling_peak)])
 
 
 func _check_the_dig(bench: ScaleBench) -> void:
@@ -541,7 +543,7 @@ func _check_the_breaks() -> void:
 func _check_the_report() -> void:
 	var frame_ms := PackedFloat32Array([5.0, 9.0, 31.5, 7.0])
 	var result := {"frame_ms": frame_ms, "draw_calls": PackedInt32Array([1, 2, 3, 4]), "piece_rebuild_us": PackedFloat32Array(),
-		"chunk_rebuild_us": PackedFloat32Array(), "falling_peak": 7, "slowest_frame": 2, "burst_us": PackedFloat32Array([100.0, 300.0]),
+		"chunk_rebuild_us": PackedFloat32Array(), "falling_peak": 7, "loose_peak": 9, "slowest_frame": 2, "burst_us": PackedFloat32Array([100.0, 300.0]),
 		"bursts": [{}, {}]}
 	var line := ScaleBenchReport.line(&"burst", result)
 	result.merge({"jump_us": 1500.0, "jump_made": 3, "real": 12, "made_real": 2, "field_us": PackedFloat32Array([100.0, 500.0, 300.0, 300.0]),
@@ -550,7 +552,7 @@ func _check_the_report() -> void:
 	_expect(with_field == line + " | jump us 1500 (3 made real) | real 12 | made real 2 | field us mean 300 | p95 500 | max 500"
 		+ " | stand-in within 325.5 m in 0 frames, nearest 384.5 m",
 		"a phase's report line gives its jump's time, the real buildings, those made real and the field's work per frame, and the drive's the nearest stand-in (%s)" % with_field)
-	_expect(line.begins_with("burst: frame ms (4 frames)") and line.contains("max 31.500 (frame 2)") and line.contains("falling parts at most 7")
+	_expect(line.begins_with("burst: frame ms (4 frames)") and line.contains("max 31.500 (frame 2)") and line.contains("falling parts at most 7, 9 with fragments")
 		and line.contains("bursts us mean 200 | max 300 (2)"),
 		"a phase's report line gives its slowest frame's index, its peak of falling parts and its bursts' times (%s)" % line)
 

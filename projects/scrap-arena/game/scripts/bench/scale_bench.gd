@@ -259,7 +259,8 @@ static func tower_placements(storeys: int) -> Array[Dictionary]:
 ## frame_ms, each frame's time in milliseconds; draw_calls, the draw calls of
 ## each frame; slowest_frame, the index of its slowest frame; falling_peak,
 ## the most pieces and parts falling at once at the end of a frame, over
-## every building (Building.get_falling); piece_rebuild_us and
+## every building (Building.get_falling); loose_peak, the most of them and of
+## fragments (CubeFragment) together; piece_rebuild_us and
 ## chunk_rebuild_us, the time of each piece rebuild (the dig's damage_cell on
 ## a piece, with what follows it on the rules: its redraw and colliders, its
 ## split and the support pass) and each chunk rebuild (GroundGrid.remove_cell)
@@ -339,11 +340,13 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 	var travelled := 0.0
 	var phase_seconds := 0.0
 	var falling_peak := 0
+	var loose_peak := 0
 	var slowest := 0
 	var last := Time.get_ticks_usec()
 	for frame in frames:
 		await get_tree().process_frame
 		var now := Time.get_ticks_usec()
+		# What the bench itself does here counts in the next frame's time.
 		var seconds := (now - last) / 1e6
 		last = now
 		frame_ms.append(seconds * 1000.0)
@@ -376,7 +379,9 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 				if phase_seconds >= burst.next_at:
 					burst.next_at += BURST_INTERVAL
 					_burst(burst, bursts, burst_us)
-		falling_peak = maxi(falling_peak, _falling_count())
+		var falling := _falling_count()
+		falling_peak = maxi(falling_peak, falling)
+		loose_peak = maxi(loose_peak, falling + CubeFragment.count_alive())
 		if not capture_dir.is_empty() and frame == frames / 2:
 			await RenderingServer.frame_post_draw
 			save_capture(frame_image(), CAPTURE_PREFIX + phase)
@@ -386,7 +391,7 @@ func run_phase(phase: StringName, frames: int) -> Dictionary:
 		result["support_pass_us"] = Building.support_pass_us
 		Building.support_pass_us = PackedFloat32Array()
 	result.merge({"frame_ms": frame_ms, "draw_calls": draw_calls, "piece_rebuild_us": piece_rebuild_us,
-		"chunk_rebuild_us": chunk_rebuild_us, "slowest_frame": slowest, "falling_peak": falling_peak,
+		"chunk_rebuild_us": chunk_rebuild_us, "slowest_frame": slowest, "falling_peak": falling_peak, "loose_peak": loose_peak,
 		"slow_frames": slow.lines if slow else PackedStringArray(),
 		"real": buildings.size(), "made_real": watch.made.size(), "field_us": field_us})
 	if phase == &"drive":
