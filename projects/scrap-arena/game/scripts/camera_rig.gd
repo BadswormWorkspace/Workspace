@@ -105,8 +105,6 @@ var _probe := SphereShape3D.new()
 ## How far the camera may rise now and how far it has, in metres.
 var _rise_limit := 0.0
 var _rise := 0.0
-## Whether the arm has been cast yet: until then its length reads 0.
-var _arm_cast := false
 ## Seconds of shaking, which the wandering of its direction follows.
 var _shake_time := 0.0
 var _shake_noise := FastNoiseLite.new()
@@ -287,23 +285,32 @@ func _follow_target() -> void:
 
 
 ## Draws the shoulder in from a wall beside the robot, and finds how far the
-## camera may rise from the end of the arm.
+## camera may rise from the end of the arm. The arm is cast anew here, for the
+## view as it is now: the arm's own end is a step old, and once the view has
+## turned it can lie in a wall or a ceiling, which a cast from there does not
+## see. A ceiling brings a camera already higher down at once.
 func _keep_off_walls() -> void:
 	if spring_arm == null:
 		return
 	spring_arm.position.x = signf(shoulder_offset) * _free_way(global_position,
 		global_basis.x * signf(shoulder_offset), absf(shoulder_offset))
 	var wanted := 0.0
-	var short := spring_arm.spring_length - spring_arm.get_hit_length()
+	var from := spring_arm.global_position
+	var back := spring_arm.global_basis.z
+	var length := _free_way(from, back, spring_arm.spring_length)
+	var short := spring_arm.spring_length - length
+	var arm_end := from + back * length
 	var robot := target as RobotBody
-	if robot and short > 0.01 and _arm_cast:
+	if robot and short > 0.01:
 		var bounds := robot.get_bounds()
-		var end := robot.to_local(_mount.global_position)
+		var end := robot.to_local(arm_end)
 		var away := end.distance_to(end.clamp(bounds.position, bounds.end))
 		wanted = minf(RISE * clampf(1.0 - away / RISE_WITHIN, 0.0, 1.0), short)
 		wanted *= clampf(1.0 - pitch / deg_to_rad(max_pitch_degrees), 0.0, 1.0)
-	_arm_cast = true
-	_rise_limit = _free_way(_mount.global_position, Vector3.UP, wanted) if wanted > 0.0 else 0.0
+	var highest := maxf(wanted, _rise)
+	var free := _free_way(arm_end, Vector3.UP, highest) if highest > 0.0 else 0.0
+	_rise_limit = minf(wanted, free)
+	_rise = minf(_rise, free)
 
 
 ## How far, up to length, the camera's ball can go from a point before it is
