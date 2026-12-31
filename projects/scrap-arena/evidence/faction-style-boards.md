@@ -1,55 +1,46 @@
 # Faction style boards (#209)
 
-**Status:** the owner has chosen (2026-12-31). The final boards are still to be
-composed.
+**Status:** done. The owner chose on 2026-12-31 and the three boards are composed.
 
-The images are local and not in the repository: the owner's rule is that no
-asset goes to GitHub. The table below names files in the artist's worktree.
+The images are not in the repository: the owner's rule is that no asset goes to
+GitHub. They are in the asset store, under
+`projects/scrap-arena/evidence/faction-boards/`.
 
-Three boards, one per faction, of one machine: four large wheels, a low hood, a
-closed cab, an engine deck and a turret on the roof. Images only: no models and
-no game work follow from them.
+| Board | File | Chosen picture | Job |
+| --- | --- | --- | --- |
+| Outside the cities | `faction-boards/board-raiders.jpg` | 5 (2, 3 and 4 kept too) | `faction-board-raiders-04` |
+| Fortress cities | `faction-boards/board-fortress.jpg` | 2 | `faction-board-fortress-03` |
+| Space | `faction-boards/board-space.jpg` | 1 | `faction-board-space-03` |
+| The three chosen, side by side | `faction-boards/compare.jpg` | | |
 
-| Board | File |
-| --- | --- |
-| Outside the cities | `faction-boards/board-raiders.jpg` |
-| Fortress cities | `faction-boards/board-fortress.jpg` |
-| Space | `faction-boards/board-space.jpg` |
-| Picture 3 of each, side by side | `faction-boards/compare.jpg` |
+Each board shows the chosen picture large and three others of the same job
+under it. `faction-boards/all-latest.jpg` has all six of the jobs of the second
+and third rounds, except that its raiders row is the one before the cel redraw.
 
-Picture 3 is large on each board because the three pictures with that number
-share their pose and layout, so they compare. The other pictures stay under it.
+Images only: no models and no game work follow from the boards.
 
 ## How they were made
 
-Local ComfyUI, `flux1-schnell-fp8`, no paid service. One job per faction, four
-pictures each, 1344x896, 4 steps, `euler`/`simple`, seed 20900 in all three.
-Only the style sentences of the prompt differ. The job folders
-(`jobs/night/faction-board-*-01`) are local and not in the repository.
-`faction-boards/build_boards.py` composes the boards; it also paints out the
-black bands and the invented logos and signatures the model added.
+Local ComfyUI, `flux1-schnell-fp8`, no paid service, 1344x896, 4 steps,
+`euler`/`simple`. The job folders (`jobs/night/faction-board-*`) are local and
+not in the repository. `faction-boards/build_boards.py` composes the boards.
+
+The first round drew one machine (four large wheels, a low hood, a closed cab,
+an engine deck and a turret on the roof) in three styles, with only the style
+sentences differing and the same seed. The owner found the three too alike.
 
 Character, shapes, colours and weapons come from the partner's suggestions in
 `direction.md` (PR #194), which are not the owner's decisions.
 
-## Where the pictures fall short of the prompt
+## Where the chosen pictures fall short
 
-- Outside the cities: little asymmetry, and no clear spikes, ram blade or
-  flamethrower. It reads as a rugged expedition truck more than a raider.
-- Space: flat plates more than curves, and no floating parts.
-- Fortress cities: no clear front shield or missile pods on picture 3.
-- Some of the unused pictures have six wheels, and some carry garbled lettering.
+- They are three drawings, not one machine in three styles.
+- Fortress cities: the riot shields read as bulkheads, and the lettering is
+  garbled.
+- Space: none of the energy shields asked for appeared.
+- Each is one view: the other sides are not designed.
 
-## The owner's choice
-
-| Faction | Chosen | Job |
-| --- | --- | --- |
-| Outside the cities | picture 5 (variants 2, 3 and 4 kept too) | `faction-board-raiders-04` |
-| Fortress cities | picture 2 | `faction-board-fortress-03` |
-| Space | picture 1 | `faction-board-space-03` |
-
-The three side by side are `faction-boards/picks.jpg`; all six of each of those
-jobs are `faction-boards/all-latest.jpg`.
+## The rounds
 
 The raiders were first chosen as picture 3 of `faction-board-raiders-02`, which
 was painted rather than cel shaded. Redrawing that picture from itself

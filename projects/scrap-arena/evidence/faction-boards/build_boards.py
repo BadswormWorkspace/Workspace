@@ -1,62 +1,51 @@
-"""Compose the faction style boards from the generated images (#209).
+"""Compose the final faction style boards from the generated images (#209).
 
     python -I build_boards.py <jobs/night folder of the worktree> <output folder>
 
-Each board shows picture 3 large and pictures 1, 2 and 4 under it, numbered.
-The model draws black bands and invented logos or signatures that the prompt
-did not ask for: black rows are painted white and the bottom right corner is
-covered.
+Each board shows the owner's chosen picture large and three others of the same
+job under it, numbered as the owner saw them.
 """
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFont, ImageStat
+from PIL import Image, ImageDraw, ImageFont
 
-BOARDS = (("raiders", "Outside the cities"), ("fortress", "Fortress cities"), ("space", "Space"))
+# key, title, job, chosen picture, the pictures shown under it
+BOARDS = (
+    ("raiders", "Outside the cities", "faction-board-raiders-04", 5, (2, 3, 4)),
+    ("fortress", "Fortress cities", "faction-board-fortress-03", 2, (1, 3, 6)),
+    ("space", "Space", "faction-board-space-03", 1, (4, 5, 6)),
+)
 
 
-def cleaned(path):
-    im = Image.open(path).convert("RGB")
-    w, h = im.size
-    draw = ImageDraw.Draw(im)
-    paper = im.getpixel((w - 4, h // 2))
-    if sum(paper) < 600:
-        paper = (255, 255, 255)
-    bands = [y for y in list(range(0, 80)) + list(range(h - 80, h))
-             if ImageStat.Stat(im.crop((0, y, w, y + 1)).convert("L")).mean[0] < 70]
-    for y in bands:
-        # Three rows each way take the band's soft edge with it.
-        draw.rectangle((0, y - 3, w, y + 3), fill=paper)
-    draw.rectangle((w - 250, h - 120, w, h), fill=paper)
-    return im
+def picture(jobs, job, number):
+    # One job saves numbered files; a job of several prompts saves one per "-vN".
+    assets = jobs / job / "assets"
+    found = list(assets.glob(f"{job}-v{number}_*.png")) or list(assets.glob(f"{job}_{number:05d}_.png"))
+    return Image.open(found[0]).convert("RGB")
 
 
 def label(draw, xy, text, size):
-    font = ImageFont.load_default(size)
-    draw.text(xy, text, fill="black", font=font)
+    draw.text(xy, text, fill="black", font=ImageFont.load_default(size))
 
 
 def main(jobs, out):
     out.mkdir(parents=True, exist_ok=True)
-    heroes = []
-    for key, title in BOARDS:
-        name = f"faction-board-{key}-01"
-        pictures = [cleaned(jobs / name / "assets" / f"{name}_0000{n}_.png") for n in range(1, 5)]
+    strip = Image.new("RGB", (3 * 896, 670), "white")
+    strip_draw = ImageDraw.Draw(strip)
+    for slot, (key, title, job, chosen, others) in enumerate(BOARDS):
+        hero = picture(jobs, job, chosen)
         board = Image.new("RGB", (1344, 1420), "white")
         draw = ImageDraw.Draw(board)
+        board.paste(hero, (0, 80))
         label(draw, (28, 18), title, 48)
-        board.paste(pictures[2], (0, 80))
-        label(draw, (28, 92), "3", 36)
-        for slot, n in enumerate((0, 1, 3)):
-            board.paste(pictures[n].resize((448, 299)), (slot * 448, 1050))
-            label(draw, (slot * 448 + 16, 1012), str(n + 1), 32)
+        label(draw, (28, 92), str(chosen), 36)
+        for place, number in enumerate(others):
+            board.paste(picture(jobs, job, number).resize((448, 299)), (place * 448, 1050))
+            label(draw, (place * 448 + 16, 1012), str(number), 32)
         board.save(out / f"board-{key}.jpg", quality=90)
-        heroes.append((title, pictures[2]))
-    strip = Image.new("RGB", (3 * 896, 670), "white")
-    draw = ImageDraw.Draw(strip)
-    for slot, (title, picture) in enumerate(heroes):
-        label(draw, (slot * 896 + 24, 16), title, 40)
-        strip.paste(picture.resize((896, 597)), (slot * 896, 73))
+        label(strip_draw, (slot * 896 + 24, 16), title, 40)
+        strip.paste(hero.resize((896, 597)), (slot * 896, 73))
     strip.save(out / "compare.jpg", quality=90)
 
 
