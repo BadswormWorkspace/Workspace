@@ -1,7 +1,7 @@
 # Faction style boards (#209)
 
-**Status:** the owner has chosen (2026-12-31). The raiders picture is still to be
-redrawn in cel shading, and the final boards composed.
+**Status:** the owner has chosen (2026-12-31). The final boards are still to be
+composed.
 
 The images are local and not in the repository: the owner's rule is that no
 asset goes to GitHub. The table below names files in the artist's worktree.
@@ -44,12 +44,17 @@ Character, shapes, colours and weapons come from the partner's suggestions in
 
 | Faction | Chosen | Job |
 | --- | --- | --- |
-| Outside the cities | picture 3 | `faction-board-raiders-02` |
+| Outside the cities | picture 5 (variants 2, 3 and 4 kept too) | `faction-board-raiders-04` |
 | Fortress cities | picture 2 | `faction-board-fortress-03` |
 | Space | picture 1 | `faction-board-space-03` |
 
 The three side by side are `faction-boards/picks.jpg`; all six of each of those
 jobs are `faction-boards/all-latest.jpg`.
+
+The raiders were first chosen as picture 3 of `faction-board-raiders-02`, which
+was painted rather than cel shaded. Redrawing that picture from itself
+(`faction-board-raiders-03`) kept the painted look; drawing the subject again,
+with the drawing style first in the prompt, gave cel (`faction-board-raiders-04`).
 
 What the owner asked between the rounds:
 
@@ -97,3 +102,9 @@ large wheels, a cab and a roof weapon, not one body.
 Six prompts in one job, one picture each. Picture 1 is:
 
 > Flat 2D cel shaded anime game concept art with bold black ink outlines and hard shadow bands. An aggressive, menacing science fiction combat vehicle of a space faction: a low predatory wedge shaped like a manta ray, with swept blade wings of armour and a forked violet energy ram on the nose. It is an armed military off-road vehicle with exactly four large wheels, two per side, a clearly visible closed cab with a dark windscreen in the middle, a big weapon turret on the roof. Curved hard armour, gloss white and matte black with violet energy light. Three-quarter front view from the left, the whole vehicle in frame, plain off-white background.
+
+### faction-board-raiders-04
+
+Six pictures of one prompt, seeds 20931 to 20936:
+
+> Flat 2D cel shaded anime game concept art with bold black ink outlines and hard shadow bands. A raider war truck built from scrap by outlaws of the wasteland: a huge round spiked scrap shield on the nose, a skull wrapped in a black hose on the flank, exhaust stacks and fuel tanks at the back. It has exactly four large off-road wheels, two per side, a closed cab in the middle, a gun turret on the roof. Rust brown, sand and peeling red paint, clean unmarked surfaces with no writing. Three-quarter front view from the left, the whole vehicle in frame, plain off-white background.
