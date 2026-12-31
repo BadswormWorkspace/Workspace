@@ -54,7 +54,7 @@ const RAM_SPEED := 12.0
 const RAM_GAP := 0.05
 const RAM_Z := -10.0
 const RAM_SECONDS := 2.0
-## The settled-on-settled check: how many of the lower slab's columns of
+## The settled-on-settled and settled-on-standing checks: how many of the lower slab's columns of
 ## cells, from x = 0, its dig destroys, which leaves its cubes under x > 1 m,
 ## right of the upper slab's centre; and how near the floor, in metres, the
 ## upper slab's lowest point must come once it has fallen off.
@@ -63,9 +63,10 @@ const ON_FLOOR := 0.05
 ## How many check lines the file prints when every check runs to its end:
 ## one for each check, but the ram's three (a wall, a light pole and a
 ## settled part), the split part's two (its look and the kept body's
-## velocity) and the settled-on-settled check's two (the lower slab freed
-## and the lower slab dug).
-const EXPECTED_CHECKS := 12
+## velocity), the settled-on-settled check's two (the lower slab freed
+## and the lower slab dug) and the settled-on-standing check's three (the
+## standing slab broken, dug, and fallen).
+const EXPECTED_CHECKS := 15
 const TOLERANCE := 1e-4
 
 var _failures := 0
@@ -85,6 +86,7 @@ func _run() -> void:
 	await _check_the_last_cube_of_a_falling_part()
 	await _check_a_falling_part_carries_its_look()
 	await _check_a_part_settled_on_a_dug_part()
+	await _check_a_part_settled_on_a_standing_piece()
 
 	if _checks_run != EXPECTED_CHECKS:
 		print("FAIL  %d check lines ran of %d: a check stopped before its line, as on a script error" % [_checks_run, EXPECTED_CHECKS])
@@ -509,6 +511,61 @@ func _check_a_part_settled_on_a_dug_part() -> void:
 				"a floor slab settled on another (%s), whose lower slab loses its %d columns of cells from x = 0 in one batch and stays settled, one group (%s), wakes at once (%s) and tips off it to the floor, where it settles again (%s, its lowest cube's bottom at %.3f m)"
 					% ["yes" if lying else "no", DUG_COLUMNS, "yes" if low_kept else "no", "yes" if woke else "no",
 						"yes" if again else "no", bottom])
+		world.free()
+
+
+# A floor_slab copy of HARD cube health standing on the floor, and another
+# one knocked over just on top of it, which settles there (#64). Then, in one
+# batch, every cube of the standing one is destroyed: it breaks, and the
+# settled one wakes at once and falls to the floor. Staged anew, the standing
+# one's DUG_COLUMNS columns of cells from x = 0 are destroyed instead: it
+# still stands, and the settled one, its centre now over nothing, wakes and
+# tips off it to the floor. Staged a third time with the standing slab on a
+# concrete pillar, the pillar is destroyed: the slab falls, and the one
+# settled on it wakes at once and comes down with it.
+func _check_a_part_settled_on_a_standing_piece() -> void:
+	for how: String in ["broken", "dug", "fallen"]:
+		await _physics_frames(1)
+		var slab_type: PieceType = FLOOR_SLAB.duplicate()
+		slab_type.cube_health = HARD
+		var world := _world()
+		# The floor is there for the ground query from the next physics frame.
+		await _physics_frames(1)
+		var building := _building(world)
+		var half := slab_type.size.y / 2.0
+		var base := CONCRETE_PILLAR.size.y if how == "fallen" else 0.0
+		var dug_piece: BuildingPiece = null
+		if how == "fallen":
+			dug_piece = building.add_piece(CONCRETE_PILLAR, "Pillar", Vector3(0.0, base / 2.0, 0.0), CONCRETE_PILLAR.size)
+		var low := building.add_piece(slab_type, "Low", Vector3(0.0, base + half, 0.0), slab_type.size)
+		var high_piece := building.add_piece(slab_type, "High", Vector3(0.0, base + slab_type.size.y + half, 0.0), slab_type.size)
+		if dug_piece == null:
+			dug_piece = low
+		var fell := _record_falls(building)
+		building.knock_over(high_piece, Vector3.ZERO)
+		var high := _body_named(fell, "High")
+		var settled := await _wait_settled([high])
+		var lying := settled and building.find_piece("Low") == low \
+			and absf(high.global_position.y - (base + slab_type.size.y + half)) < ON_FLOOR
+		Building.batch(func() -> void:
+			for cell: Vector3i in dug_piece.type.cube_cells():
+				if how != "dug" or cell.x < DUG_COLUMNS:
+					dug_piece.damage_cell(cell, INF))
+		var woke := high != null and not high.is_settled
+		var low_after := "stands" if building.find_piece("Low") else "falls" if _body_named(fell, "Low") else "is gone"
+		var again := await _wait_settled([high])
+		var bottom := INF
+		if high and high.cubes:
+			for cell in high.cubes.standing_cells():
+				bottom = minf(bottom, (high.global_transform * PieceType.cell_center(cell, slab_type.size)).y - PieceType.CELL / 2.0)
+		# On the slab that fell, or against it, it ends no higher than its top.
+		var down := again and bottom < (slab_type.size.y if how == "fallen" else 0.0) + ON_FLOOR
+		var expected: String = {"broken": "is gone", "dug": "stands", "fallen": "falls"}[how]
+		var what: String = {"broken": "is destroyed whole in one batch", "dug": "loses its %d columns of cells from x = 0 in one batch" % DUG_COLUMNS,
+			"fallen": "loses the pillar it stands on"}[how]
+		_expect(lying and low_after == expected and woke and down,
+			"a floor slab settled on a standing one (%s), which %s and %s (%s expected), wakes at once (%s) and comes down, where it settles again (%s, its lowest cube's bottom at %.3f m)"
+				% ["yes" if lying else "no", what, low_after, expected, "yes" if woke else "no", "yes" if again else "no", bottom])
 		world.free()
 
 

@@ -4,9 +4,6 @@ Date: 2026-12-31, Godot 4.8, headless, on the commit of
 `163-break-on-landing` that brings this note. It builds D9a and D9b of
 `docs/scrap-arena/landing-damage-design.md`, on top of #162.
 
-**Not measured yet: the frame time.** The design does not accept this rule
-without it (measurement 1).
-
 ## What changed
 
 - **The landing.** A falling part keeps the speeds of its last steps. When it
@@ -200,6 +197,19 @@ in ms, p95 and longest:
 session's Godot to end, and started once the PC was quiet. The commit that adds
 this table changes this note only.
 
+### On the laptop: no slower with the rule
+
+pip-playtester's runs of 2026-12-31 (#197), Ryzen 7 4800H and GTX 1650 Ti, three
+of each, on the builds of the first table above and without the rule:
+
+| Build | Collapse p95 | Falling parts at most |
+| --- | --- | --- |
+| `0a2c1aa`, without the rule | 35.02, 35.19, 35.59 ms | 102, 102, 102 |
+| `fdc0909`, with it | 35.21, 35.33, 35.30 ms | 206, 191, 200 |
+
+The laptop is over 16.7 ms either way. By the owner's choice its numbers do not
+count for the gate.
+
 ### The first runs, before the bench measured a collapse
 
 `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`, on
@@ -232,4 +242,4 @@ three the design asks for.
 
 ## Not done
 
-- Frame times on the laptop.
+- The merged head on the laptop: only `fdc0909` was run there.
