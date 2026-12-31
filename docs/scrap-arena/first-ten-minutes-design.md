@@ -254,10 +254,13 @@ unlocks too.
 
 `direction.md` records both answers, with the earlier ones they replace.
 
-**Open, for nora-game-designer:** the game has no state for the middle case. A
-damaged module still works, at half (`damaged_function`), and one that stops
-working is destroyed (`robot_module.gd`, `robot_body.gd`). Also how much "half
-or less" is, and how much scrap a working block leaves after a core kill.
+The middle case is now decided, not built: the owner made "incapacitated" take
+the place of the damaged state (#287, #289). What that changes on screen is in
+[`onboarding-salvage-audit.md`](onboarding-salvage-audit.md), with a new wording
+for the line at the first core ring.
+
+**Open, for nora-game-designer:** how much "half or less" is, and how much scrap
+a working block leaves after a core kill.
 
 The unlock is the reason to start the next run, so the first ten minutes show
 it (**proposal**):
@@ -355,8 +358,7 @@ counts only when a part was shot off.
 
 **For nora-game-designer**, to take into the design: the slot list of each
 machine, which parts fit which slot across machines, and what becomes of a part
-with no slot; and the state of a module that does not work but is not
-destroyed.
+with no slot.
 
 **Proposed build order**, one issue each: safety (U5, F3); salvage arrow and
 collected panel (F4); slots, rules then workshop screen; fight HUD; lines of
