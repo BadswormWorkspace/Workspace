@@ -77,6 +77,28 @@ confermo" ("anticipiamo" answers the question on the shell, below).
        sbloccano".
   3. In the partner's chat, at 16:09, with both answers in front of the owner:
      "3".
+- **The level of damage decides a block's state, and an incapacitated block stops
+  working.** In the partner's chat, 2026-12-31, the partner asked what "non
+  temporaneamente" meant: "Se un pezzo è fermo solo per un momento (per esempio
+  surriscaldato) quando lo stacchi, come lo consideriamo?" The owner answered:
+  "funzionante. dipende sempre dal livello di danno. nuovo, danneggiato,
+  incapacitato, distrutto mi pare erano". So a block stopped only for a moment
+  counts as working.
+
+  The game's four states are intact, working, damaged (works at half) and
+  destroyed, with none for "incapacitato". The partner said so and asked: "Dove
+  mettiamo l'incapacitato?", adding that it holds for the blocks of the player's
+  vehicle too. The choices were "A. Lo aggiungiamo tra danneggiato e distrutto (te
+  lo consiglio)" and "B. Prende il posto del danneggiato di oggi. Sotto il 60% il
+  pezzo si ferma del tutto". The owner answered: "B".
+
+  So the state the game calls damaged becomes incapacitated: the block no longer
+  works, for the player and for enemies, but is not destroyed. The 60% is the
+  usual share of cubes left (`working_threshold` in `module_type.gd`). The partner
+  reads the owner's four names onto the game's states in order: intact is "nuovo",
+  working is "danneggiato", damaged becomes "incapacitato", destroyed is
+  "distrutto". The partner had warned that B is harder on the player, whose
+  weapons and wheels stop much sooner.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -109,10 +131,12 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   other weapons stay as they are.
 
 **Not decided:** the genre; whether demolition can win a run; what else the
-vehicles need; how much "half or less" of the scrap is; how much scrap a working
-block leaves after a core kill; and what "non temporaneamente" covers, which lena
-is asking the owner. The game also has no state yet for a block that no longer
-works but is not destroyed.
+vehicles need; how much "half or less" of the scrap is; and how much scrap a working
+block leaves after a core kill. The incapacitated state is decided but not built.
+
+The partner's suggestion for the play test, not a condition set by the owner:
+check how often the player is left without weapons or unable to move, and if it
+is too often, change the threshold, which holds for both sides.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
