@@ -48,6 +48,7 @@
   {"match": "^card:captures/stage-\\d", "subject": "Arena (M1)", "status": "old", "note": "M1, accepted by the owner on 2026-12-26. The M2 look replaced it.", "evidence": "evidence/stage-7.md"},
   {"match": "^card:captures/100-", "subject": "Sound and effects", "status": "approved", "note": "The owner listened on 2026-12-30: hits approved, the rest \"good as a whole\".", "evidence": "evidence/100-sound-and-effects.md"},
   {"match": "^project:game/data/audio/impact/", "subject": "Sound and effects", "status": "approved", "note": "A shot hitting. The owner approved the sound and its level on 2026-12-30.", "evidence": "audio/README.md"},
+  {"match": "^(card:captures/103-|project:game/data/audio/)", "subject": "Sound and effects", "status": "waiting", "note": "A sound of the game.", "evidence": "audio/README.md"},
   {"match": "^card:captures/cubes-stage-", "subject": "Structures in cubes", "status": "waiting", "note": "Buildings that break cube by cube.", "evidence": "evidence/cubes-stage-2.md"},
   {"match": "^card:captures/93-", "subject": "Structures in cubes", "status": "waiting", "note": "How a collapse bounces.", "evidence": "evidence/93-collapse-bounce.md"},
   {"match": "^card:captures/debug-hangar-", "subject": "Debug hangar", "status": "approved", "note": "The owner accepted the debug hangar as built on 2026-12-27 (\"si va bene\").", "evidence": "evidence/debug-hangar-stage-7.md"},
