@@ -2,7 +2,9 @@
 
 Plan for issue #295, by iris. Nothing was run for it and no game file changed.
 It extends the indicators and the tests T1 to T4 of
-[`balance-matrix.md`](balance-matrix.md). Values were read at `ae32957`.
+[`balance-matrix.md`](balance-matrix.md). Values and file paths, under
+`projects/scrap-arena/`, were read at `ae32957`; the branch has moved since, and
+each run reads them again.
 
 The plan does not depend on #289 (an incapacitated module stops). Its results
 do: the values depend on #289, on #255 (salvage after a core kill and the
@@ -26,27 +28,34 @@ where to look first.
 
 **1. Cutting a track gives more scrap than salvaging it whole.** A track is
 destroyed as soon as one slice is gone, and every cube still standing falls as
-scrap at one scrap each. A whole module scrapped in the workshop gives half a
-scrap per cube.
+scrap. The working:
 
-| Module | Scrapped whole | Cut | Cost of the cut | Kind |
-|---|---|---|---|---|
-| `track` | 24 | 44 | one slice of 4 cubes | the cut is asserted by `test_m2_stage3b.gd`; the whole is worked out |
+- A `track` has 48 cubes in 12 slices of 4 (`game/data/modules/track.tres`:
+  `cubes`, `section_axes`).
+- Whole: scrapped in the workshop at half a scrap per cube, 48 × 0.5 = 24
+  (`SCRAP_PER_CUBE` and `scrap_value` in `game/scripts/workshop/inventory.gd`;
+  worked out).
+- Cut: one slice gone, 48 − 4 = 44 cubes fall as scrap
+  (`game/tests/test_m2_stage3b.gd` asserts the 44), and collecting them adds one
+  scrap per cube (`_collect` in `game/scripts/arena.gd`; read in the code).
 
 The owner's rule for a destroyed block is "si recupera meta o meno dei
 materiali" (`direction.md`, 2026-12-31). Read as half of what the whole block
-is worth, which is my reading, a cut track gives nearly twice the whole and
-nearly four times the most the rule allows. A wheel breaks the same way (4 for
-one cube, against 3 whole), but the enemies carry none. `glacis` is destroyed
-below 30% of its cubes, so it can give up to about 60% of the whole (worked
-out).
+is worth, which is my reading, the rule allows 12 and a cut track gives 44. A
+wheel breaks the same way (4 for one cube, against 3 whole), but the enemies
+carry none. `glacis` is destroyed below 30% of its cubes
+(`damaged_threshold = 0.3` in `game/data/modules/glacis.tres`), so it can give
+up to about 60% of the whole (worked out).
 
-**2. With today's enemies, one kill can unlock everything they carry.** The
-siege tank and the leader are built from the same module types. A core kill
-leaves every other module of a siege tank attached (measured,
-`balance-matrix.md`), and the rule decided for a core kill unlocks the ones that
-still work (`direction.md`; not built, #255). If nearly all of them do,
-unlocking would be complete after the first enemy.
+**2. With today's enemies, the first tank killed at its core unlocks everything
+they carry** (raised by rex too). The siege tank and the leader are built from
+the same module types (`game/data/robots/tank.tres`, `tank_leader.tres`). A
+core kill leaves every other module of a siege tank attached, none of them
+destroyed (measured, `balance-matrix.md`). The decided rules unlock every such
+block, working or not; only a destroyed one gives nothing (`direction.md`; the
+partner's reading for the blocks that no longer work; not built, #255). So the
+unlock does not reward taking a tank apart, and from the next run all the enemies
+carry is available (worked out).
 
 **3. Upgrades and income are already in the matrix.** At today's costs the
 scrap from the tanks before the last wave exceeds the cost of a fully upgraded
@@ -61,8 +70,8 @@ All thresholds in "Passes when" are **my proposals**, not decisions.
 |---|---|---|---|
 | E1 | Scrap in hand at each workshop, against the price of every upgrade of the design and of a lost wheel | at the first workshop at least one upgrade can be paid; at no workshop can all of them | #255, #257 |
 | E2 | Scrap per module: destroyed by the cheapest cut, against scrapped whole, with the shots each takes | destroying gives at most half of the whole | nothing |
-| E3 | Three ways to kill one enemy: the core only; the turret ring first, then the core; strip it, then the core. For each: shots, seconds, attacks taken while it is armed, modules recovered, types unlocked, scrap | no way gives at least as much of everything for no more cost than every other | #255, #289 |
-| E4 | Kills and runs until every unlockable type is unlocked, for each way in E3 | the owner's target (question 1) | #255 |
+| E3 | Three ways to kill one enemy: the core only; the turret ring first, then the core; strip it, then the core. For each: shots, seconds, attacks taken while it is armed, modules recovered, scrap. Types unlocked are the same for all three unless a way destroys blocks | no way gives at least as much of everything for no more cost than every other | #255, #289 |
+| E4 | Types newly unlocked by each enemy killed and by each run, with today's enemies (all at the first, known above) and with any other enemy or unlock rule proposed | the owner's target (question 1) | a proposal to compare |
 | E5 | Starting configurations the unlocked blocks allow: firepower, HP, speed, turning on the spot, arc | none is at least as good as every other on all of them; the dominated ones are listed as traps | the limit (question 2) |
 | E6 | What each purchase buys per scrap: every upgrade, and the wheel | no purchase is best on every measure; none buys nothing | #257 |
 | E7 | Whole runs with a loadout and purchases, several seeds | T3, and a run with nothing unlocked can still be won on both designs | #289, #255, #257 |
@@ -80,7 +89,8 @@ All thresholds in "Passes when" are **my proposals**, not decisions.
 A test passes or fails on the table above. A failure is reported with the
 numbers and at most a proposed change; no value changes without the owner.
 
-Order: E2 and T5's first part can run today. E1, E3 and E4 can run before #255
+Order: E2 and T5's first part can run today. E5 matters most, since everything
+is available from the second run. E1, E3 and E4 can run before #255
 with the rule applied by the script, marked theoretical, and again once built.
 E7 comes last.
 
@@ -100,13 +110,14 @@ chain bounty and the score (`chains-and-materials-design.md`).
 
 ## What needs the owner
 
-1. **How long should unlocking last?** Today's data allow one kill. A longer
-   progression needs enemies with different blocks, or a rule that unlocks less
-   per kill.
+1. **How long should unlocking last?** With today's enemies and the decided
+   rules it ends with the first tank killed. A longer progression needs enemies
+   with different blocks, or a rule that unlocks less per kill.
 2. **What limits the starting configuration?** A mass, a number of blocks or
    fixed places. Without a limit, two salvaged cannons can be there from the
    start of the next run.
-3. **At what level is a block unlocked?** The leader's modules are level 3.
+3. **At what level is a block unlocked?** The leader's modules are level 3
+   (`"level": 3` in `game/data/robots/tank_leader.tres`).
    `direction.md` says "there are no bonuses to statistics"; a block that starts
    at level 3 would be one, as I read it. I suggest level 1.
 4. **Is the scrap from a cut track intended?** If not, the change is a rule for
