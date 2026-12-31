@@ -191,6 +191,28 @@ and haze.
 
 `track`, `rubber`, `glass` and the cut face of a broken cube stay common to all.
 
+### The player's greys
+
+**[Approved]** by the owner in astra's chat, 2026-12-31: the player's machine is
+grey, in several shades, with no emblem, and a recovered module keeps the colours
+of its faction. The shades are **[Proposed]**:
+
+| Slot | Shade |
+| --- | --- |
+| `paint` | light grey `#a8abad` |
+| `panel` | middle grey `#777a7c` |
+| `steel` | dark grey `#4a4d50` |
+| `accent` | palest grey, on edges only `#c6c9ca` |
+| `marking` | `#8f9294`, for seams and hatches: there is no emblem |
+| `lamp` | cold white `#f2f4f5` |
+
+- **Checked at 10 m**, since the camera stays close to the player. The three
+  main shades stay apart from each other, and the light one from the paint of
+  every faction and from the asphalt.
+- **Not for an enemy.** At 54 m no grey stays clear of all three factions at
+  once, so no other machine is mostly grey.
+- The purple shadow warms these greys towards mauve, as it does today's vehicle.
+
 ### What the check says
 
 Run `python projects/scrap-arena/art/bible/check_palette.py`. Its arithmetic
@@ -381,14 +403,15 @@ short, and made with the game's engine.
 
 ## The visual benchmark
 
-The issue asks for a small playable one. **[Open]** It is not built: it would
-test the values of this document, so the document comes first.
-
-**[Proposed]** content, with models that exist and no new one:
+The issue asks for a small playable one. **[Approved]** by the owner in astra's
+chat, 2026-12-31, as described here and as an issue of its own. It is not built
+yet. Content, with models that exist and no new one:
 
 - the present district, unchanged, reached through a development option;
 - the vehicle, the tank and R03, each in the three palettes, so that shape and
   colour are judged separately;
+- the vehicle in the player's greys, alone and with modules in the colours of
+  each faction;
 - the three in a row at 10, 25 and 54 m, in sun and in shade, and from above;
 - for the Martians, colour only, on borrowed shapes: there is no Martian model.
 
@@ -455,7 +478,8 @@ Found while writing. Each has a proposal above or a decision below.
   spiked coupe is close to Martian ivory.
 - **Rank uses hue too.** The siege tank is tinted cream and the leader red.
 - **The player has the look of a faction.** The first vehicle is pale with amber
-  edges: with this direction it reads as fortress.
+  edges: with this direction it reads as fortress. Settled by the player's greys,
+  not carried out yet.
 - **`detail-target.md` asks every base for spikes and scrap.** It fits one
   faction of the three.
 - **`direction.md` has the third faction based in space**, and suggests floating
@@ -473,14 +497,14 @@ Found while writing. Each has a proposal above or a decision below.
 
 | # | Question | Recommendation |
 | --- | --- | --- |
-| 1 | What does the player's machine look like? | Plain grey and unmarked, while recovered modules keep their faction's colours. The machine tells the player's story |
+| 1 | What does the player's machine look like? | **Decided, 2026-12-31:** grey in several shades and unmarked, while recovered modules keep their faction's colours |
 | 2 | Does the finish stop changing hue? | Yes, by the table above |
 | 3 | May each place have its own light and haze? | Yes, keeping the bands, the outlines and the flat wear |
 | 4 | Which rules if a pick of #209 and the approved boards disagree? | The boards for identity; the picks of #209 for proportions and drawing |
 | 5 | How are the siege tank and its leader told from the player's tank? | By shape: another base for the enemy when one enters the game. The tints stay until then |
 | 6 | R07 and M04: Scavengers or fortress? | Scavengers, as they were approved |
 | 7 | What replaces "Terre di Mezzo"? | "Terre aperte", in English "the Outlands", after a search |
-| 8 | Is the visual benchmark built as described? | Yes, as an issue of its own, after this document |
+| 8 | Is the visual benchmark built as described? | **Decided, 2026-12-31:** yes, as an issue of its own |
 | 9 | What is modelled next? | One Martian machine before more Scavenger ones |
 
 The issue's first two points asked for three directions to choose from. The owner
