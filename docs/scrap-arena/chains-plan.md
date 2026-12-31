@@ -24,6 +24,12 @@
 > What waits is named where it matters: the damage kinds (K1 to K5, not
 > built), plan 1b's Task 6 and final fixes (#61, #63), and the stand-ins
 > (`65-stand-ins`).
+>
+> **The blast is built before this plan** (owner, 2026-12-31): the cannon's
+> explosive shell comes first, and `docs/scrap-arena/explosive-shell-plan.md`
+> (#235, code #243) builds this plan's `Explosion`, `Reaction` and
+> `Reactor.blast_at` for it. Task 2 here extends them. See "What has changed
+> around this plan".
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -206,9 +212,9 @@ their letter.
   by shooting, the owner answered "sparando 7" ("by shooting, 7"), then
   "dipende da con cosa si spara" ("it depends on what you shoot with"). The
   share does both: it counts cubes, not seconds, so each weapon takes its own
-  time. The heavy cannon's solid shot takes 10.5 s (same evidence). Its
-  high-explosive shell, which comes with `ammunition-plan.md`, starts the
-  fuse with one hit, because a blast lights the explosives it reaches (D3).
+  time. The heavy cannon starts the fuse with one shell, because a blast
+  lights the explosives it reaches (D3). Solid shot, which comes back beside
+  the shell with `ammunition-plan.md`, takes 10.5 s (same evidence).
   A drum's fuse starts at its third cube gone, 12 shots (Task 6, first
   value).
 
@@ -274,6 +280,21 @@ each one again** once #61, #63 and the stand-ins are merged. Paths are under
 
 Built or decided since it was written, and what each asks of it:
 
+- **The cannon's shell explodes, whoever fires it** (owner, 2026-12-31;
+  `explosive-shell-plan.md`), and it is built before this plan. So:
+  - `reaction.gd`, `explosion.gd`, `reactor.gd` and `Building.get_fallen()`
+    exist when Task 2 starts. `Reaction` holds the three blast numbers, and
+    `Reactor` has `watch_building` and `blast_at`, which is Task 2's blast
+    steps 2 and 3. Task 2 adds the rest to them, and the fuse calls
+    `blast_at` too: there is one blast.
+  - **A shell's blast is part of the shot.** Task 1 runs it in the same
+    `Chains.run(..., true)` as the hit, so what it breaks is no link, and it
+    links no `&"explode"`. What it sets off, or lets fall, is a link. The fuse
+    calls `blast_at` with `Chains.direct` false.
+  - **A shell sets off what it reaches** (D3), once Task 2 moves step 4 ("Set
+    off") into `blast_at`: one shell within 2 m of a storage tank or a drum
+    starts its fuse, and lights what is flammable. An enemy's shell does the
+    same, under an enemy chain.
 - **The explosion can already be seen and heard** (#100):
   `ImpactEffects.blast(at, of_steel)` plays `scenes/effects/blast.tscn`, its
   sound and the camera's shake, for this plan's reactor to call. Task 2 uses
@@ -613,7 +634,8 @@ is a destroyed cube by itself (D7).
 - [ ] **Step 3: Implement `chains.gd`** with the interface above.
 
 - [ ] **Step 4: Thread the chain through the actions.**
-  - `ProjectileSystem._apply_hit`: run the `take_hit` call inside
+  - `ProjectileSystem._apply_hit`: run the `take_hit` call, and the
+    `blast_at` of a shell after it, inside one
     `Chains.run(Chains.start(chain_owner), ..., true)`, with the projectile's
     kind as it passes it (K5).
   - `PlayerRobot._ram`: run each strike's blow (the `take_hit` on a robot, a
@@ -660,9 +682,9 @@ distance, shielded by the cubes in front, so it digs a bowl. It also hits
 robots, pushes loose bodies and sets off what it reaches.
 
 **Files:**
-- Create: `game/scripts/chains/reaction.gd`
-- Create: `game/scripts/chains/explosion.gd`
-- Create: `game/scripts/chains/reactor.gd`
+- Modify: `game/scripts/chains/reaction.gd`, `explosion.gd` and `reactor.gd`,
+  which the explosive shell's plan made with the blast alone ("What has
+  changed around this plan")
 - Create: `game/scenes/effects/fuse.tscn`
 - Modify: `game/scripts/effects/blast.gd` (a size, Step 5)
 - Modify: `game/scripts/effects/impact_sounds.gd` (the fuse's sound, Step 5)
@@ -743,7 +765,10 @@ in `_physics_process` unless `paused`. During its fuse an explosive still
 stands, with whatever cubes it has left, and holds up what rests on it. More
 damage during the fuse neither shortens nor restarts it (Review Focus 2).
 
-**The blast**, run when a fuse ends, under the fuse's chain:
+**The blast**, run when a fuse ends, under the fuse's chain. Steps 2 and 3 are
+`Reactor.blast_at`, built by the explosive shell's plan. This task gives it the
+source to leave out and moves step 4 into it, so a shell sets things off too.
+The shell's tests pass untouched:
 
 1. **Centre.** The centre of the standing cubes of the source's largest part
    (D5). If none is left, the centre where its last cube stood.
@@ -834,6 +859,13 @@ before this plan, in the owner's code order.
       # D3: a second explosive whose nearest cube lies within the radius, with
       # cube health 1000 so it loses none below its share: it starts its fuse
       # under the same chain
+  func _check_a_shell_sets_off_what_it_reaches() -> void:
+      # a heavy_cannon shell on a wall with an explosive's cube within 2 m of
+      # the impact: its fuse starts, under the shooter's chain
+  func _check_a_shell_is_a_direct_shot() -> void:
+      # a shell that cuts a plain wall through adds no &"break" and no
+      # &"explode"; one that sets off an explosive: the first link is that
+      # one's &"explode"
   func _check_explosives_set_each_other_off_once_each() -> void:
       # Review Focus 1: three explosives 2 m apart; set off the first; all
       # three explode exactly once (count exploded); each exploded on the
