@@ -142,6 +142,11 @@ storey, on `985f42c` without this rule on the left, with it on the right.
 - No part is seen rising, or stopped in the air. No falling body went up
   faster than 0.5 m/s.
 
+nora-game-designer accepts it with no number changed. The owner, shown the clip
+in nora-game-designer's chat on 2026-12-31 and asked whether this is enough or
+the tower should come down more: "basta cosi." (that is enough). They judged the
+clip, not a building brought down in play. Both are in the comments of PR #185.
+
 ## Frame time: not settled
 
 `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`, on
@@ -175,4 +180,3 @@ three the design asks for.
 
 - Measurement 1: three runs of the scale bench on a quiet machine, once the fix
   of PR #63 is on this branch.
-- The owner's human check: whether a tall building now breaks as they expect.
