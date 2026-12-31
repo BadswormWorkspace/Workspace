@@ -128,10 +128,46 @@ draw each part anew and give it its colliders.
   check failed once in 30 runs, on the same pillar of the M1 house, whose pieces
   have no cubes and do not break.
 
+## The tower, seen
+
+`163-tower-before-after.mp4` (normal speed, no sound) and
+`163-tower-before-after.png` (3 s after the break, and at rest), in the Scrap
+Arena card's `captures/`: the bench's tower of ten storeys loses its ground
+storey, on `985f42c` without this rule on the left, with it on the right.
+
+- Without it the tower comes down one storey, stands, and loses two wall panels.
+- With it all the glass goes and the upper half of one corner comes down in
+  pieces, from about 3 to 10 s after the break. **Most of the tower still
+  stands:** the lower storeys lose their glass and keep their walls and pillars.
+- No part is seen rising, or stopped in the air. No falling body went up
+  faster than 0.5 m/s.
+
+## Frame time: not settled
+
+`godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`, on
+2026-12-31.
+
+**The bench on `concept/scrap-arena` does not measure a collapse.** In its 1 km
+city the tower has no piece on the ground, so none breaks: nothing falls, and
+the p95 of about 7.8 ms it gives, with or without this rule, means nothing. A
+piece moved after it enters the tree is met at the origin by the ground query of
+the pieces built later in the frame. `31-final-fixes` (PR #63) has the fix. The
+runs below are of two copies with that one fix, not committed here.
+
+| Run | Rule | p50 | p95 | Slowest | Most loose bodies | The machine |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | yes | 10.3 ms | 20.1 ms | 125 ms | 392 | already busy: 46% of the CPU before the start |
+| 2 | no | 7.3 ms | 9.9 ms | 34 ms | not counted | quieter |
+| 3 | yes | 7.1 ms | 10.7 ms | 24 ms | 393 | quiet: 13% |
+| 4 | no | 16.3 ms | 17.3 ms | 38 ms | not counted | another program took about six cores |
+| 5 | yes | 16.7 ms | 22.8 ms | 151 ms | 390 | the same program |
+
+Loose bodies are falling parts and fragments, 233 of them parts. Runs 2 and 3
+say the rule may well fit under 16.7 ms; one clean run is not the three the
+design asks for, and run 1 is over.
+
 ## Not done
 
-- Measurement 1, the p95 of the tower's collapse in three runs of the scale
-  bench, and measurement 2, the most loose bodies in them.
-- Captures of the tower before and after, and a video at normal speed for
-  nora-game-designer to judge how its slow rise looks.
+- Measurement 1: three runs of the scale bench on a quiet machine, once the fix
+  of PR #63 is on this branch.
 - The owner's human check: whether a tall building now breaks as they expect.
