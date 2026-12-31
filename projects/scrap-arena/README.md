@@ -41,6 +41,9 @@ work under pressure.
    opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
    destroyed (loss).
+6. Start the next run, won or lost, with more to choose from: the parts you took
+   off the enemies, and one for each core you destroyed, are unlocked for your
+   vehicle's starting configuration.
 
 ## Pillars
 
@@ -61,6 +64,33 @@ work under pressure.
   pillar, an upper floor or the gun on an enemy's back. Enemy attacks are few,
   slow and heavy, and they are telegraphed so they can be read from behind the
   robot.
+
+## Between runs
+
+- **Blocks are unlocked, and nothing else stays.** An unlocked block can go into
+  the vehicle's starting configuration. There are no bonuses to statistics.
+- **What an enemy's block gives depends on its state** when it comes off
+  *(when it is read: the game designer's reading)*:
+
+  | The block | Recovered, to use at once | Unlocked for the next runs | Scrap |
+  |---|---|---|---|
+  | still works, even battered | yes | yes | no |
+  | no longer works, not destroyed | no | yes | no |
+  | destroyed | no | no | half of its materials, or less |
+
+- **After a core kill** the blocks still attached and working leave scrap, and
+  the player picks **one** block of that enemy to unlock. To use a block at once,
+  take it off before the core is destroyed. An incapacitated block still attached
+  can be picked too, and a destroyed one leaves scrap *(the game designer's
+  reading)*.
+- **A lost run keeps its unlocks.**
+- In the rules below a block is a module *(the game designer's reading)*. It
+  still works when it is Intact or Working, and no longer works when it is
+  Incapacitated. One stopped only for a moment, such as overheated, counts as
+  working.
+
+Decided, not built yet; what is open is under "Open questions". The whole rule,
+with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
 
 ## Decided technical rules
 
@@ -105,8 +135,11 @@ work under pressure.
   |---|---|---|---|---|
   | Intact | all | full | gives and receives all, circuit bonuses included | links its neighbours |
   | Working | down to 60% | full | its own and neighbour bonuses, no circuit bonuses | links its neighbours |
-  | Damaged | down to 25% | reduced | none | links its neighbours |
+  | Incapacitated | down to 25% | none | none | links its neighbours |
   | Destroyed | below 25% | none | none | its remaining cubes fall as debris |
+
+  Incapacitated is decided and not built (#289): the build still calls that state
+  Damaged, and a module in it works at a reduced rate.
 
   A circuit bonus needs every module in the circuit intact, so the first hit on
   a key module breaks an enemy's circuit while its weapons keep firing.
@@ -131,7 +164,6 @@ work under pressure.
   between the two cameras.
 - Procedural world generation.
 - Multiplayer, local or online.
-- Progression between runs.
 - Story.
 - Final art direction and audio.
 
@@ -284,7 +316,10 @@ re-verified.
   installable modules, both technological and biological. This would raise art
   production a lot: each module needs its own model, and organic modules may
   need animation.
-- Progression between runs, if any.
+- Progression between runs: which blocks are there from the first run, how much
+  of the starting configuration the player chooses, and when it is built. How
+  much scrap a block leaves in the field has a first value, at most half of its
+  worth, for the play test to judge.
 - Final name.
 - Handling for wheels. Agent proposal: they steer like a car, with momentum,
   and weapons fixed to the hull are aimed with it. Real ramming would need
@@ -458,7 +493,7 @@ re-verified.
     see-through in its place, and U buys it back for 12 scrap.
   - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
     cube health and 20% more function (damage, thrust or turn rate). Level 2
-    costs 12 scrap, level 3 costs 24.
+    costs 24 scrap, level 3 costs 48.
   - **Bonus rules,** the same for every robot. Shielded: a module linked to
     an armour or glacis plate takes 75% of the damage. Paired: a weapon
     linked to another weapon deals 120%. Fire control: weapons a head
@@ -621,3 +656,49 @@ re-verified.
   overworld keeps its isometric camera.
 - Source: `direction.md`, "2026-12-31: three enemy factions; no bullet hell for
   now".
+
+**2026-12-31, progression between runs (owner)**
+
+- It exists: "la progressione fra le partite esiste, mi piace la struttura
+  roguelike" (in kai's chat). What stays is blocks for the vehicle's starting
+  configuration, without bonuses to statistics: "si, si sbloccano blocchi per la
+  configurazione iniziale del mezzo".
+- What a block gives follows its state, in lena's chat: "se non si distrugge o
+  danneggia fino al farlo smettere di funzionare, si recupera. se non funziona
+  ma non e' distrutto, solo si sblocca. altrimenti se distrutto, si recupera
+  meta o meno dei materiali." That a block that still works unlocks too was
+  lena's and the partner's reading, confirmed in the partner's chat ("si
+  confermo"). This replaces an earlier answer of the same day, that only a whole
+  block unlocks.
+- After a core kill, in the partner's chat: the blocks still attached and
+  working leave scrap, but unlock ("3", which was "Rottami, ma si sbloccano").
+- "Between runs" above has the rules. Progression leaves "Out of scope for now".
+- Source: `direction.md`, "2026-12-31: demolition, progression between runs, and
+  the explosive shell".
+
+**2026-12-31, an incapacitated module stops (owner)**
+
+- In the partner's chat: the states are "nuovo, danneggiato, incapacitato,
+  distrutto", and "incapacitato" takes the place of the state called Damaged
+  until then ("B"). Below 60% of its cubes a module stops completely, the
+  player's and the enemies'. The state table above says so.
+- The partner had warned that this is harder on the player. The partner's
+  suggestion for the play test: check how often the player is left without
+  weapons or unable to move, and if it is too often, change the threshold, which
+  holds for both sides.
+- The build still has the old Damaged state; issue #289 changes it. An
+  incapacitated module keeps linking its neighbours, as a Damaged one did, until
+  someone decides otherwise.
+- Source: pull request #287, for `direction.md`.
+
+**2026-12-31, one unlock for each core kill (owner)**
+
+- In nora-game-designer's chat, told that the first tank killed at its core would
+  unlock nearly every type there is, the owner chose "Uno scelto per nucleo": for
+  each enemy killed at its core the player picks one block to unlock, and the
+  blocks taken off before all unlock. This replaces the "3" recorded above, by
+  which all the working ones unlocked.
+- In the same chat, asked whether what was unlocked stays after a defeat: "Sì,
+  restano".
+- "Between runs" above has the rules. Design:
+  `docs/scrap-arena/salvage-rule-design.md`.

@@ -613,7 +613,7 @@ func _detach(group: Array[RobotModule], types: Array[ModuleType], scrap: int) ->
 	var debris := Debris.new()
 	debris.name = "Debris"
 	debris.collision_layer = Layers.PROPS
-	debris.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES
+	debris.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.ON_ROBOTS
 	debris.module_types = types
 	debris.scrap_cubes = scrap
 	var mass := 0.0

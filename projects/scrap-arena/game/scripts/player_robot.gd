@@ -22,6 +22,12 @@ signal rammed(collider: Object, at: Vector3, normal: Vector3, velocity: Vector3,
 ## The design of a player robot given none: the game's first, the vehicle.
 const DESIGN_PATH := "res://data/robots/vehicle.tres"
 
+## A cube the robot is inside by less than this, in metres, only touches it: the
+## engine takes two boxes 0.02 m apart as meeting.
+const TOUCH := 0.03
+## How far from a part it broke through, in metres, it meets that part again.
+const LET_GO := 1.0
+
 @export var turn_rate := 8.0
 
 var camera_rig: CameraRig
@@ -39,6 +45,10 @@ var _ram_clock := 0.0
 var _rammed_at := {}
 # The pieces it knocked over that still let it through (see _let_go_of_settled).
 var _knocked: Array[FallingPiece] = []
+## Those of _knocked that were loose parts of a building, by instance id, and
+## whether each is held up, so that it breaks where the robot meets it (see
+## _break_through).
+var _loose := {}
 
 
 func _ready() -> void:
@@ -86,6 +96,7 @@ func put_back(at: Transform3D) -> void:
 			remove_collision_exception_with(_knocked[i])
 			_knocked[i].remove_collision_exception_with(self)
 	_knocked.clear()
+	_loose.clear()
 	shots_fired = 0
 	for module in get_modules():
 		module.yaw = 0.0
@@ -142,6 +153,7 @@ func _drive_car(input: Vector2, delta: float) -> void:
 		get_acceleration(), WheelMotion.wheelbase(self), delta)
 	rotation.y = wrapf(rotation.y + yaw, -PI, PI)
 	var wanted := car.velocity(global_basis)
+	_break_through(wanted, delta)
 	move_with(wanted, delta)
 	_ram(wanted, delta)
 	# What it hit, or what pushed it, changes how it moves on.
@@ -152,9 +164,10 @@ func _drive_car(input: Vector2, delta: float) -> void:
 
 
 ## Rams what the last move, made at wanted, ran into at speed (see RamRule):
-## robots and standing pieces take the blow, light props are knocked over and
-## the robot drives on through them, and its own cubes where it touched take
-## their share. Floors and slopes it can drive on, loose bodies and whatever
+## robots and standing pieces take the blow, light props, and light parts
+## standing loose, are knocked over and the robot drives on through them, or
+## breaks through a part that is held up (_break_through), and its own cubes
+## where it touched take their share. Floors and slopes it can drive on, loose bodies and whatever
 ## it rammed within the cooldown are not rammed. A contact is taken along its
 ## side (RamRule.side_of), which is the normal the blow and the signal carry;
 ## one on a face above or below the robot has none, and is taken along the
@@ -204,7 +217,23 @@ func _ram(wanted: Vector3, delta: float) -> void:
 		var blow := RamRule.damage(mass, closing)
 		_rammed_at[id] = _ram_clock
 		var piece := collider as BuildingPiece
-		if piece and piece.type.light and piece.building:
+		var part := collider as FallingPiece
+		if part:
+			var stance := part.stance()
+			if not RamRule.gives_way(mass, part.mass, stance.x, stance.y):
+				part = null
+		if part:
+			# A loose part standing upright gives way as a light prop does. Held
+			# up, it is not thrown: it breaks where the robot meets it.
+			var part_share := RamRule.speed_kept(mass, part.mass)
+			kept *= part_share
+			var held := part.is_held_from(RamRule.side_of(wanted), RamRule.HOLD_REACH, get_rid())
+			part.knock_over(Vector3.ZERO if held else wanted * part_share * RamRule.KNOCK_SPEED)
+			_drive_through(part)
+			_loose[part.get_instance_id()] = held
+			blow *= RamRule.LIGHT_SHARE
+			knocked = true
+		elif piece and piece.type.light and piece.building:
 			# It gives way: thrown ahead, whole, at what is left of the speed.
 			var parent := piece.get_parent()
 			var piece_name := piece.name
@@ -213,11 +242,7 @@ func _ram(wanted: Vector3, delta: float) -> void:
 			piece.building.knock_over(piece, wanted * RamRule.speed_kept(mass, prop_mass) * RamRule.KNOCK_SPEED)
 			var body := parent.get_node_or_null(NodePath(piece_name)) as FallingPiece
 			if body:
-				# While it falls it neither stops the robot that knocked it
-				# over nor crushes it; at rest, clear of it, they collide again.
-				add_collision_exception_with(body)
-				body.add_collision_exception_with(self)
-				_knocked.append(body)
+				_drive_through(body)
 				collider = body
 			blow *= RamRule.LIGHT_SHARE
 			knocked = true
@@ -238,19 +263,95 @@ func _ram(wanted: Vector3, delta: float) -> void:
 		velocity.z = wanted.z * kept
 
 
+## While a piece it knocked over falls, it neither stops this robot nor crushes
+## it; at rest, clear of it, they collide again (_let_go_of_settled).
+func _drive_through(body: FallingPiece) -> void:
+	add_collision_exception_with(body)
+	body.add_collision_exception_with(self)
+	_knocked.append(body)
+
+
+## Before a move at wanted: a loose part it rammed that still stands in its
+## way, because something standing holds it up, breaks where the robot would
+## meet it, and so do the parts it then comes apart into (#284). The price was
+## paid at the ram. A part that goes over is left whole.
+func _break_through(wanted: Vector3, delta: float) -> void:
+	if _loose.is_empty() or wanted.is_zero_approx():
+		return
+	var ahead := RamRule.side_of(wanted)
+	var met := {}
+	var origins := {}
+	for part in _knocked:
+		if not is_instance_valid(part) or part.is_queued_for_deletion() or not _loose.has(part.get_instance_id()):
+			continue
+		var cells := _cells_met(part, wanted * delta)
+		var id := part.get_instance_id()
+		if not _loose[id] and not cells.is_empty():
+			var stance := part.stance()
+			_loose[id] = stance.x > stance.y * RamRule.UPRIGHT and part.is_held_from(ahead, RamRule.HOLD_REACH, get_rid())
+		if _loose[id]:
+			met[part] = cells
+			origins[part.origin_id] = part.building
+	Building.batch(func() -> void:
+		for part: FallingPiece in met:
+			for cell: Vector3i in met[part]:
+				part.damage_cell(cell, INF, wanted))
+	for origin: int in origins:
+		if origins[origin] == null:
+			continue
+		for part: FallingPiece in (origins[origin] as Building).get_falling():
+			if part.origin_id == origin and not _knocked.has(part):
+				_drive_through(part)
+				_loose[part.get_instance_id()] = true
+
+
+## The standing cubes of a part that the robot's colliders meet where they are
+## or moved by motion.
+func _cells_met(part: FallingPiece, motion: Vector3) -> Array[Vector3i]:
+	var met: Array[Vector3i] = []
+	var space := get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.collision_mask = collision_layer
+	var box := BoxShape3D.new()
+	box.size = Vector3.ONE * (PieceType.CELL - 2.0 * TOUCH)
+	query.shape = box
+	for cell in _cells_near(part, PieceType.CELL + motion.length()):
+		var at := part.global_transform * Transform3D(Basis.IDENTITY, PieceType.cell_center(cell, part.cubes.type.size))
+		for back: Vector3 in [Vector3.ZERO, -motion]:
+			query.transform = at.translated(back)
+			if space.intersect_shape(query).any(func(hit: Dictionary) -> bool: return hit["collider"] == self):
+				met.append(cell)
+				break
+	return met
+
+
+## The standing cubes of a part whose centres are within reach of the box round
+## the robot.
+func _cells_near(part: FallingPiece, reach: float) -> Array[Vector3i]:
+	var bounds := get_bounds().grow(reach)
+	var to_robot := global_transform.affine_inverse() * part.global_transform
+	return part.cubes.standing_cells().filter(func(cell: Vector3i) -> bool:
+		return bounds.has_point(to_robot * PieceType.cell_center(cell, part.cubes.type.size)))
+
+
 ## Ends the collision exception with each piece it knocked over that has
 ## settled clear of it: from then on it meets that piece as it meets any
 ## settled debris. One that settled with the robot inside it keeps letting it
 ## through until the robot has driven out of it, checked each tick, so the
 ## robot is never trapped inside a piece; one that settled as small debris, on
-## a layer the robot never meets, is let go at once. A piece gone is forgotten.
+## a layer the robot never meets, is let go at once. A part it breaks through
+## is let go once the robot is LET_GO away, so it pays for that part once. A
+## piece gone is forgotten.
 func _let_go_of_settled() -> void:
 	for i in range(_knocked.size() - 1, -1, -1):
 		if not is_instance_valid(_knocked[i]):
 			_knocked.remove_at(i)
 			continue
 		var body := _knocked[i]
+		if _loose.get(body.get_instance_id(), false) and not _cells_near(body, LET_GO).is_empty():
+			continue
 		if body.is_settled and ((body.collision_layer & collision_mask) == 0 or not _overlaps(body)):
+			_loose.erase(body.get_instance_id())
 			remove_collision_exception_with(body)
 			body.remove_collision_exception_with(self)
 			_knocked.remove_at(i)

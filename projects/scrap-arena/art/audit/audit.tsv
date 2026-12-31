@@ -1,0 +1,63 @@
+# Proposed asset audit of Scrap Arena (#215). A proposal: nothing here is approved or carried out.
+# Read by check_audit.py, explained in docs/scrap-arena/art-audit.md. The first rule that matches a path wins.
+# pattern	group	class	faction	step	work proposed
+^projects/scrap-arena/game/data/models/vehicle/	vehicle model	adapt	fortress	1	Palette by slot; fewer amber edges; wear kept low. Shape and grid unchanged.
+^projects/scrap-arena/art/vehicle/vehicle\.blend$	vehicle model	adapt	fortress	1	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/tank/	tank model	adapt	fortress	1	Palette by slot. Player, siege tank and leader share this one shape: decision 5.
+^projects/scrap-arena/art/tank/tank\.blend$	tank model	adapt	fortress	1	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/kit/	district kit	keep	neutral	1	The ruins of a human district: belongs to no faction. Other places are new pieces, not changes to these.
+^projects/scrap-arena/art/kit/kit\.blend$	district kit	keep	neutral	1	The source of the kit.
+^projects/scrap-arena/game/data/audio/	game sounds	keep	neutral	1	The physical sounds the game uses, or has ready. Faction layers would be added, not replace them.
+^projects/scrap-arena/game/data/models/r03/	R03 model	adapt	scavengers	2	Palette by slot. From the front at 54 m, R03 and T05 are told apart only by size: test with the palette and a payload before touching the shape.
+^projects/scrap-arena/art/r03/r03\.blend$	R03 model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/t05/	T05 model	adapt	scavengers	2	Palette by slot. From the front at 54 m, R03 and T05 are told apart only by size: test with the palette and a payload before touching the shape.
+^projects/scrap-arena/art/t05/t05\.blend$	T05 model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/r07/	R07 model	adapt	scavengers	2	Palette by slot. A convoy lorry; its plain cab-over shape could serve the fortress instead: decision 6.
+^projects/scrap-arena/art/r07/r07\.blend$	R07 model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/m04/	M04 model	adapt	scavengers	2	Palette by slot. A lorry cab on legs is a self-made walker; the fortress is the alternative: decision 6.
+^projects/scrap-arena/art/m04/m04\.blend$	M04 model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/m31/	M31 model	adapt	fortress	2	Palette by slot. The most orderly shape of the walkers; gives the fortress its limbs.
+^projects/scrap-arena/art/m31/m31\.blend$	M31 model	adapt	fortress	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/roller_tank/	roller tank model	adapt	scavengers	2	Palette by slot; the blue-grey finish leaves the vehicle.
+^projects/scrap-arena/art/roller_tank/roller_tank\.blend$	roller tank model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/siege_artillery/	siege artillery model	adapt	scavengers	2	Palette by slot; the green finish leaves the vehicle.
+^projects/scrap-arena/art/siege_artillery/siege_artillery\.blend$	siege artillery model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/skull_buggy/	skull buggy model	adapt	scavengers	2	Palette by slot. The model still waits for the owner (#76).
+^projects/scrap-arena/art/skull_buggy/skull_buggy\.blend$	skull buggy model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/spider_walker/	spider walker model	adapt	scavengers	2	Palette by slot. Six legs do not make it Martian: hull, teeth and stacks are Scavenger. Finishes still wait for the owner.
+^projects/scrap-arena/art/spider_walker/spider_walker\.blend$	spider walker model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/spiked_coupe/	spiked coupe model	adapt	scavengers	2	Palette by slot; the cream finish reads as Martian ivory and leaves the vehicle.
+^projects/scrap-arena/art/spiked_coupe/spiked_coupe\.blend$	spiked coupe model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/turbine_truck/	turbine truck model	adapt	scavengers	2	Palette by slot; the green finish leaves the vehicle.
+^projects/scrap-arena/art/turbine_truck/turbine_truck\.blend$	turbine truck model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/twin_track/	twin-track mech model	adapt	scavengers	2	Palette by slot; the ochre finish is the closest to the proposed palette.
+^projects/scrap-arena/art/twin_track/twin_track\.blend$	twin-track mech model	adapt	scavengers	2	The source follows the model, as a new version.
+^workspace/2026-12-25_scrap-arena/captures/m2-bases-	base captures, superseded	reclassify	none	4	Label: history. Evidence of earlier stages.
+^workspace/2026-12-25_scrap-arena/captures/(r03|r07|m04)-before-	base captures, superseded	reclassify	none	4	Label: history. The before of the detail revisions.
+^workspace/2026-12-25_scrap-arena/captures/t05-hull-(?!detail)	base captures, superseded	reclassify	none	4	Label: history. The hull before the detail pass.
+^workspace/2026-12-25_scrap-arena/captures/[a-z0-9]+-l[13]-	finish captures L1 and L3	reclassify	none	4	Label: history once the finish table is approved: these finishes change hue, the table changes condition. Kept as the approved record until then.
+^workspace/2026-12-25_scrap-arena/captures/	current vehicle captures	keep	none	4	Evidence of a look the owner approved or is judging.
+^workspace/2026-12-25_scrap-arena/references/m2-look-wasteland	style references	keep	none	4	The drawing method, approved on 2026-12-26.
+^workspace/2026-12-25_scrap-arena/references/m2-style-	style references	reclassify	none	4	Label: finish reference. Read for condition and care, no longer for hue.
+^workspace/2026-12-25_scrap-arena/references/	style references	reclassify	none	4	Label: history. The skin spike.
+^projects/scrap-arena/art/studies/module-catalog/[a-z]+-0\d-scrap\.png$	module catalogue sheets	reclassify	scavengers	3	Label: Scavenger reference for the modules.
+^projects/scrap-arena/art/studies/module-catalog/[a-z]+-0\d-industrial\.png$	module catalogue sheets	reclassify	fortress	3	Label: fortress reference for the modules; graphite moves to the blue of the palette.
+^projects/scrap-arena/art/studies/module-catalog/[a-z]+-0\d\.png$	module catalogue sheets	keep	neutral	3	The function and mount of each module, whatever the faction.
+^projects/scrap-arena/art/studies/module-catalog/review/	module combinations	keep	neutral	3	How modules join. Function, not livery.
+^projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/(models/|review-pass/.*\.(glb|blend)$)	weapon blockouts	rework	neutral	3	Blockouts that proved size and mount: a final weapon needs its own shape per faction, on the same mount. Only when the weapon enters the game.
+^projects/scrap-arena/art/studies/module-catalog/payload-test-kit/models/	payload blockouts	rework	neutral	3	As the weapon blockouts.
+^projects/scrap-arena/art/studies/module-catalog/vehicle-assembly-blockouts/models/	assembly blockouts	reclassify	none	3	Label: mechanical reference. Not a look.
+^projects/scrap-arena/art/studies/module-catalog/(carriage|suspension)-blockouts?/models/	mechanism blockouts	reclassify	none	3	Label: mechanical reference. Not a look.
+^projects/scrap-arena/art/studies/module-catalog/gimbal-blockout/models/	mechanism blockouts	reclassify	none	3	Label: mechanical reference. Not a look.
+^projects/scrap-arena/art/studies/module-catalog/weapon-test-kit/alternate-concepts/	weapon concepts	reclassify	scavengers	3	Label: Scavenger reference.
+^projects/scrap-arena/art/studies/module-catalog/	catalogue evidence	keep	none	4	Evidence of the blockouts.
+^projects/scrap-arena/art/studies/chassis-candidates/	chassis candidates	keep	neutral	3	Shapes to choose from, faction still to be given when one is chosen.
+^projects/scrap-arena/art/studies/vehicle-loadouts/evidence/	loadout studies	reclassify	none	4	Label: history. Captures of a review page.
+^projects/scrap-arena/art/studies/vehicle-loadouts/	loadout studies	reclassify	neutral	3	Label: assembly reference. Shows how loadouts change a silhouette.
+^projects/scrap-arena/art/studies/(iena|portaferro|telaio-nove)-	vehicle studies	reclassify	scavengers	3	Label: Scavenger reference.
+^projects/scrap-arena/art/studies/	vehicle studies	reclassify	neutral	3	Label: early study, before the factions.
+^workspace/2026-12-25_scrap-arena/media/module-review/blockout-c46-r2\.png$	review copies	keep	none	4	No other copy of it is recorded.
+^workspace/2026-12-25_scrap-arena/media/	review copies	reclassify	none	4	Label: copy for the review pages. The studies are the originals.
+^workspace/2026-12-25_scrap-arena/(carriage|suspension)-bench/models/	review copies	reclassify	none	4	Label: copy for the review pages. The blockouts are the originals.
+^projects/scrap-arena/evidence/variants-	readability evidence	keep	none	4	Batch A and its measures; the owner has not chosen yet.
+^projects/scrap-arena/evidence/	other evidence	keep	none	4	Evidence of a finished step.

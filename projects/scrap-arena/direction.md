@@ -25,13 +25,80 @@ confermo" ("anticipiamo" answers the question on the shell, below).
 - **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
   proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
   prima volta", and asked whether the owner liked it: "la passo a Nora solo con
-  il tuo sì." The owner answered: "si mi piace".
-- **Only a whole block unlocks.** For a block that is battered but still works,
-  the partner advised against it and asked: "Solo intero, sì o no?" The owner
-  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
-  way: what counts is the block's state when it is recovered, so repairing it
-  later does not unlock it. Otherwise the workshop, which repairs the mounted
-  modules, would unlock every battered one.
+  il tuo sì." The owner answered: "si mi piace". The next point changes the
+  "intero": the block no longer has to be whole.
+- **What an enemy's block gives depends on its state.** The owner gave this rule
+  in lena's chat, 2026-12-31, as lena relayed it. Lena had asked whether a part
+  recovered battered and then repaired stays locked. The owner answered: "no.
+  funzionerà cosi. se non si distrugge o danneggia fino al farlo smettere di
+  funzionare, si recupera. se non funziona ma non e' distrutto, solo si sblocca.
+  altrimenti se distrutto, si recupera meta o meno dei materiali." The same day,
+  in the partner's chat, the partner quoted those words, laid them out as the
+  table below, and asked: "È giusta così, compreso il «sì» nella prima riga?"
+  That "sì" was lena's and the partner's reading: a part that still works
+  unlocks too. The owner answered: "si confermo".
+
+  | The block's state | Recovered, to use at once | Unlocked for the next runs | Scrap |
+  |---|---|---|---|
+  | Still works, even battered | yes | yes | no |
+  | No longer works, but not destroyed | no | yes | no |
+  | Destroyed | no | no | half or less |
+
+  This replaces the answer given earlier that day in the partner's chat, that
+  only a whole block unlocks. The partner had asked: "Solo intero, sì o no?",
+  and the owner had answered: "si, quindi neanche riparandolo?" The partner's
+  reading that repairing a block later does not unlock it goes with it.
+- **After a core kill, the blocks still attached and working leave scrap, and
+  unlock.** This is the exception to the first row of the table: they are not
+  recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
+  "Se uccidi un nemico colpendo il nucleo, che cosa ottieni dai pezzi ancora
+  attaccati che funzionano?", with three choices: "1. Li recuperi e si
+  sbloccano", "2. Solo rottami, nessuno sblocco" and "3. Rottami, ma si
+  sbloccano (te lo consiglio)". The partner said that the answer would be the
+  final one. The owner answered: "3". So a block has to come off before the core
+  is destroyed to be used at once, as in P1 of
+  `docs/scrap-arena/balance-matrix.md`, and the unlock is added to P1. For blocks
+  that no longer work or are destroyed, the partner reads the table as unchanged.
+
+  **"3" is the answer that holds.** It came last, and it replaces three earlier
+  answers of 2026-12-31 that disagreed; nobody acts on those. Times are UTC:
+
+  1. In lena's chat, relayed to the partner at 16:02: "dipende. se viene
+     distrutto e il modulo era distrutto non lo recupera. altrimenti solo se era
+     funzionante (non temporaneamente) lo recupera".
+  2. Recorded within a minute of each other, in two chats; which was given first
+     is not known, and "3" came after both:
+     - in the partner's chat, at 16:05, to "se distruggi il nucleo vale sempre la
+       tabella, e la regola approvata con Iris cade?": "si";
+     - in the producer's chat, recorded on issue #255 at 16:05: "1", which there
+       meant that such modules are left as scrap, and that to get parts whole the
+       enemy has to be dismantled first. The unlock was not asked. In the
+       partner's later question "1" meant the opposite, "Li recuperi e si
+       sbloccano".
+  3. In the partner's chat, at 16:09, with both answers in front of the owner:
+     "3".
+- **The level of damage decides a block's state, and an incapacitated block stops
+  working.** In the partner's chat, 2026-12-31, the partner asked what "non
+  temporaneamente" meant: "Se un pezzo è fermo solo per un momento (per esempio
+  surriscaldato) quando lo stacchi, come lo consideriamo?" The owner answered:
+  "funzionante. dipende sempre dal livello di danno. nuovo, danneggiato,
+  incapacitato, distrutto mi pare erano". So a block stopped only for a moment
+  counts as working.
+
+  The game's four states are intact, working, damaged (works at half) and
+  destroyed, with none for "incapacitato". The partner said so and asked: "Dove
+  mettiamo l'incapacitato?", adding that it holds for the blocks of the player's
+  vehicle too. The choices were "A. Lo aggiungiamo tra danneggiato e distrutto (te
+  lo consiglio)" and "B. Prende il posto del danneggiato di oggi. Sotto il 60% il
+  pezzo si ferma del tutto". The owner answered: "B".
+
+  So the state the game calls damaged becomes incapacitated: the block no longer
+  works, for the player and for enemies, but is not destroyed. The 60% is the
+  usual share of cubes left (`working_threshold` in `module_type.gd`). The partner
+  reads the owner's four names onto the game's states in order: intact is "nuovo",
+  working is "danneggiato", damaged becomes "incapacitato", destroyed is
+  "distrutto". The partner had warned that B is harder on the player, whose
+  weapons and wheels stop much sooner.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -63,8 +130,13 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   armi". So the tank's cannon fires explosive shots whoever uses it, and the
   other weapons stay as they are.
 
-**Not decided:** the genre; whether demolition can win a run; and what else the
-vehicles need.
+**Not decided:** the genre; whether demolition can win a run; what else the
+vehicles need; how much "half or less" of the scrap is; and how much scrap a working
+block leaves after a core kill. The incapacitated state is decided but not built.
+
+The partner's suggestion for the play test, not a condition set by the owner:
+check how often the player is left without weapons or unable to move, and if it
+is too often, change the threshold, which holds for both sides.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
