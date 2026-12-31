@@ -57,6 +57,11 @@ const RAM_Z := -10.0
 const RAM_SECONDS := 2.0
 ## What the vehicle weighs (its modules' mass in all).
 const VEHICLE_MASS := 320.0
+## The jammed check: how far each pillar reaches behind the wall's end, how far
+## behind the wall it stands, in metres, and how long the vehicle drives.
+const JAMMED := 0.25
+const JAMB_GAP := 0.25
+const JAMMED_SECONDS := 4.0
 ## The settled-on-settled and settled-on-standing checks: how many of the lower slab's columns of
 ## cells, from x = 0, its dig destroys, which leaves its cubes under x > 1 m,
 ## right of the upper slab's centre; and how near the floor, in metres, the
@@ -69,7 +74,7 @@ const ON_FLOOR := 0.05
 ## velocity), the settled-on-settled check's two (the lower slab freed
 ## and the lower slab dug) and the settled-on-standing check's three (the
 ## standing slab broken, dug, and fallen).
-const EXPECTED_CHECKS := 19
+const EXPECTED_CHECKS := 23
 const TOLERANCE := 1e-4
 
 var _failures := 0
@@ -87,6 +92,7 @@ func _run() -> void:
 	await _check_a_crush_digs_at_the_contact()
 	await _check_a_ram_digs_at_the_contact()
 	await _check_a_ram_knocks_over_a_loose_upright_part()
+	await _check_a_ram_breaks_through_a_jammed_part()
 	await _check_the_last_cube_of_a_falling_part()
 	await _check_a_falling_part_carries_its_look()
 	await _check_a_part_settled_on_a_dug_part()
@@ -388,6 +394,95 @@ func _check_a_ram_knocks_over_a_loose_upright_part() -> void:
 				"lying flat" if case[2] else "standing on the floor", VEHICLE_MASS * RamRule.LOOSE_SHARE * float(case[0]), case[1], weighs,
 				"rammed" if met else "not rammed", cubes, whole, tilt, "over, whole" if case[3] else "not knocked over"])
 		world.free()
+
+
+# The same loose wall with a concrete pillar behind each end, as a panel wider
+# than the gap it closes: it cannot go over, so the vehicle breaks the cubes it
+# meets and drives on, never through one, at the price of a light prop once.
+# The pillars lose nothing, and what the vehicle does not meet stays: half the
+# wall or more. Below MIN_RAM_SPEED nothing happens (#284).
+func _check_a_ram_breaks_through_a_jammed_part() -> void:
+	for speed: float in [4.4, 5.6, 12.3, 3.5]:
+		await _physics_frames(1)
+		var world := _world()
+		var building := _building(world)
+		var size := BRICK_WALL.size
+		var piece := building.add_piece(BRICK_WALL, "Loose", Vector3(0.0, size.y / 2.0, RAM_Z), size)
+		var pillar := CONCRETE_PILLAR.size
+		var pillars: Array[BuildingPiece] = []
+		for side: float in [-1.0, 1.0]:
+			pillars.append(building.add_piece(CONCRETE_PILLAR, "Jamb%d" % int(side),
+				Vector3(side * (size.x / 2.0 + pillar.x / 2.0 - JAMMED), pillar.y / 2.0, RAM_Z - size.z / 2.0 - JAMB_GAP - pillar.z / 2.0), pillar))
+		var fell := _record_falls(building)
+		Building.batch(func() -> void:
+			for cell in piece.cubes.standing_cells():
+				if cell.y == 0:
+					piece.damage_cell(cell, INF))
+		var body := _body_named(fell, "Loose")
+		if body == null or not await _wait_settled([body]):
+			_expect(false, "a brick wall cut along its foot falls and settles in front of the pillars (it did not)")
+			world.free()
+			continue
+		body.mass = VEHICLE_MASS * RamRule.LOOSE_SHARE * 0.95
+		var kept := RamRule.speed_kept(VEHICLE_MASS, body.mass)
+		var cubes := body.cubes.standing_count()
+		var vehicle := PlayerRobot.new()
+		vehicle.name = "Vehicle"
+		vehicle.design = load(VEHICLE_DESIGN)
+		vehicle.controls = RobotControls.new()
+		world.add_child(vehicle)
+		var rams := []
+		vehicle.rammed.connect(func(collider: Object, _at: Vector3, _normal: Vector3, _velocity: Vector3, _blow: float) -> void:
+			rams.append(collider))
+		await _physics_frames(5)
+		vehicle.global_position = Vector3(0.0, 0.05, RAM_Z + size.z / 2.0 + RAM_GAP - vehicle.get_bounds().position.z)
+		vehicle.rotation.y = 0.0
+		vehicle.velocity = Vector3.ZERO
+		vehicle.car.forward_speed = speed
+		vehicle.reset_physics_interpolation()
+		var through := 0
+		var after := INF
+		var end := RAM_Z - size.z / 2.0 - JAMB_GAP - pillar.z - vehicle.get_bounds().end.z
+		for i in int(JAMMED_SECONDS * Engine.physics_ticks_per_second):
+			# It keeps its speed, as with the key held, but gains none.
+			vehicle.controls.move = Vector2(0.0, -1.0) if vehicle.car.forward_speed < speed * kept * 0.98 and i > 10 else Vector2.ZERO
+			await physics_frame
+			through = maxi(through, _cubes_inside(vehicle, building))
+			if not rams.is_empty() and after == INF:
+				after = vehicle.car.forward_speed
+		var passed := vehicle.global_position.z < end
+		var sound := pillars.all(func(jamb: BuildingPiece) -> bool: return is_instance_valid(jamb) and is_equal_approx(jamb.cubes.health_share(), 1.0))
+		var left := 0
+		for part in building.find_children("Loose*", "FallingPiece", true, false):
+			left += (part as FallingPiece).cubes.standing_count()
+		if speed >= RamRule.MIN_RAM_SPEED:
+			_expect(passed and through == 0 and sound and left < cubes and left * 2 >= cubes and rams.size() == 1 and absf(after / speed - kept) < 0.03,
+				"a loose brick wall held by two pillars, met at %.1f m/s: the vehicle is past it (%s), inside at most %d of its cubes at any step, rams once (%d), at %.2f of its speed just after (a light prop leaves %.2f); %d of %d cubes are left and the pillars are whole (%s)" % [
+					speed, passed, through, rams.size(), after / speed, kept, left, cubes, sound])
+		else:
+			_expect(not passed and through == 0 and sound and left == cubes and rams.is_empty(),
+				"met at %.1f m/s it stops the vehicle (past it: %s, inside at most %d cubes, %d rams) and keeps its %d cubes (%d), as the pillars theirs (%s)" % [
+					speed, passed, through, rams.size(), cubes, left, sound])
+		world.free()
+
+
+## How many standing cubes of the parts named Loose the vehicle is inside, by
+## more than 0.05 m: the engine counts one that only touches as inside by 0.02.
+func _cubes_inside(vehicle: PlayerRobot, building: Building) -> int:
+	var query := PhysicsShapeQueryParameters3D.new()
+	var box := BoxShape3D.new()
+	box.size = Vector3.ONE * (PieceType.CELL - 0.1)
+	query.shape = box
+	query.collision_mask = Layers.PLAYER
+	var inside := 0
+	for part: FallingPiece in building.find_children("Loose*", "FallingPiece", true, false):
+		if part.is_queued_for_deletion():
+			continue
+		for cell in part.cubes.standing_cells():
+			query.transform = part.global_transform * Transform3D(Basis.IDENTITY, PieceType.cell_center(cell, part.cubes.type.size))
+			if not vehicle.get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty():
+				inside += 1
+	return inside
 
 
 ## Puts the vehicle, driven by RobotControls with no key held, facing north

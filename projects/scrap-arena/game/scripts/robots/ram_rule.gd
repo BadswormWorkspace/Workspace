@@ -20,7 +20,10 @@ extends RefCounted
 ## the speed the prop takes off it (speed_kept), until the prop has settled
 ## clear of it (PlayerRobot._let_go_of_settled). So does a settled part of a
 ## building that stands loose, light and upright, as a wall cut along its foot
-## (gives_way). Any other settled part takes the blow in its cubes; loose
+## (gives_way); but one that something standing holds up, as a panel wider than
+## the gap behind it, cannot go over, and the vehicle breaks the cubes it meets
+## instead, at the same price, paid once (PlayerRobot._break_through). Any other
+## settled part takes the blow in its cubes; loose
 ## bodies, such as salvage, crates and pieces still falling, are not rammed.
 ## A thing struck is rammed once per COOLDOWN, however long the vehicle stays
 ## pressed against it. Pure rules: PlayerRobot applies them after each move on
@@ -43,6 +46,9 @@ const LIGHT_SHARE := 0.25
 ## high as its thinner side is wide (see gives_way; #284).
 const LOOSE_SHARE := 0.25
 const UPRIGHT := 2.0
+## A loose part is held up by what stands within this far ahead of it, in
+## metres (FallingPiece.is_held_from).
+const HOLD_REACH := 0.5
 ## A light prop knocked over leaves at this many times the vehicle's speed
 ## after the blow, the way the vehicle drove: thrown clear ahead of it.
 const KNOCK_SPEED := 1.5
