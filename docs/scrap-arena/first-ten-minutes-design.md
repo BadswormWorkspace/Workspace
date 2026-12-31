@@ -73,6 +73,8 @@ orange line or the core ring are.
 | **B. One short line at the moment it is needed (recommended)** | Teaches without stopping the fight; gone once the player does it. | Changes "No tutorial text": the owner's call. |
 | C. A guided tutorial before wave 1 | The most certain. | Delays the fight, needs a scripted level, is replayed by those who know. |
 
+**The owner chose B**, 2026-12-31, in lena's chat.
+
 The design below follows B. Without its lines it is A: the signals, the panels
 and the safety rules stand on their own, so the owner can take them and refuse
 the text. The prototype has a switch for it.
@@ -157,6 +159,17 @@ Enter with salvage still on the floor asks once: "Parts are still on the floor.
 Press Enter again to leave them."
 
 ### Workshop
+
+**Provisional.** On 2026-12-31 the owner said that what can be changed on the
+vehicle is still to be decided, and not to judge it by today's way of linking
+modules (lena's chat: "non valuterei l'attuale sistema di collegamento"). The
+screen below, and screens 6 to 10 of the prototype, show today's cube faces
+only to place the panels; choosing where a part goes is to be redrawn.
+
+What is already written: `m2-machines-design.md` (approved 2026-12-27) puts
+add-ons on attachment ports instead of cube faces, not built yet, and
+`debug-hangar-design.md` locks the base in the hangar. The game's workshop
+applies neither, so a track, a base part, can be mounted on the vehicle (F1).
 
 ```
  WORKSHOP · next: wave 2, two siege tanks              [Enter] Start wave 2
@@ -253,7 +266,7 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 
 **For the owner to decide:**
 
-1. Approach A, B or C.
+1. What can be changed on the vehicle (see "Workshop").
 2. The two new screens, ready card and pause.
 3. Whether Enter asks again when salvage is left.
 
