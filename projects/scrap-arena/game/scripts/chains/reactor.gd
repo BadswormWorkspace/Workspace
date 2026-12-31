@@ -17,6 +17,7 @@ var _buildings: Array[Building] = []
 
 ## Has the blasts reach a building's pieces, those that fell included.
 func watch_building(building: Building) -> void:
+	_buildings = _buildings.filter(func(other: Variant) -> bool: return is_instance_valid(other))
 	_buildings.append(building)
 
 

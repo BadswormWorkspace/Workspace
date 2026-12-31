@@ -68,7 +68,7 @@ The game designer's calls, which the owner can overturn at the trial (Task 3).
 - **D6. It hurts whoever stands there,** its own side and the one who fired
   included: a shell fired into a wall within 2 m hurts the player. A shell that
   misses a machine by 1 m deals it about 11, where today's deals none (worked
-  out). A wall between the two shields it.
+  out; 6.5 as built, see the evidence). A wall between the two shields it.
 - **D7. No limit, no key and no counter** until the ammunition plan. Nothing in
   the HUD changes.
 - **D8. Before the damage kinds, brick takes the blast once.** A shell opens 4

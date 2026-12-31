@@ -15,10 +15,12 @@ extends Node3D
 
 ## What grows with the size of a blast (start), in its particles' materials: the
 ## sizes as it does, and the speeds as its root, so that against the same
-## damping they go as far.
+## damping they go as far. No damping slows the radial speeds, so they grow as
+## the sizes.
 const SIZES: Array[StringName] = [&"scale_min", &"scale_max", &"emission_sphere_radius", &"emission_ring_radius",
-	&"emission_ring_inner_radius", &"emission_ring_height"]
-const SPEEDS: Array[StringName] = [&"initial_velocity_min", &"initial_velocity_max", &"radial_velocity_min", &"radial_velocity_max"]
+	&"emission_ring_inner_radius", &"emission_ring_height",
+	&"radial_velocity_min", &"radial_velocity_max"]
+const SPEEDS: Array[StringName] = [&"initial_velocity_min", &"initial_velocity_max"]
 
 ## Seconds since it started; at seconds or over, it is not playing.
 var _age := INF

@@ -31,7 +31,7 @@ const RANGE := 8.0
 const FLIGHT := 12
 ## The most shells a column may take (the plan's step 5).
 const MOST_SHELLS := 4
-const EXPECTED_CHECKS := 30
+const EXPECTED_CHECKS := 32
 
 var _failures := 0
 var _checks_run := 0
@@ -54,6 +54,7 @@ func _run() -> void:
 	await _check_a_blast_has_a_size()
 	await _check_the_district_is_wired()
 	await _check_a_restart_leaves_nothing()
+	await _check_the_hangar_s_new_buildings_take_it()
 
 	if _checks_run != EXPECTED_CHECKS:
 		print("FAIL  %d check lines ran of %d: a check stopped before its line, as on a script error" % [_checks_run, EXPECTED_CHECKS])
@@ -297,6 +298,11 @@ func _check_a_blast_has_a_size() -> void:
 	var big := (effects._blasts[0].get_node(^"Fire") as GPUParticles3D).process_material as ParticleProcessMaterial
 	var small := (effects._blasts[1].get_node(^"Fire") as GPUParticles3D).process_material as ParticleProcessMaterial
 	var share := small.scale_max / big.scale_max
+	# The ring, whose speed along the ground no damping slows.
+	var big_ring := (effects._blasts[0].get_node(^"Ring") as GPUParticles3D).process_material as ParticleProcessMaterial
+	var small_ring := (effects._blasts[1].get_node(^"Ring") as GPUParticles3D).process_material as ParticleProcessMaterial
+	var ring := [small_ring.emission_ring_radius / big_ring.emission_ring_radius, small_ring.radial_velocity_max / big_ring.radial_velocity_max]
+	_expect(is_equal_approx(ring[0], 0.4) and is_equal_approx(ring[1], 0.4), "its ring of dust starts and spreads as far in proportion (%s)" % [ring])
 	effects._blasts[1].start(Vector3.ZERO)
 	_expect(is_equal_approx(share, 0.4) and is_equal_approx(small.scale_max, big.scale_max),
 		"a shell's blast is drawn %.2f as big as a barrel's, and the next one in its place is full size again" % share)
@@ -341,6 +347,27 @@ func _check_a_restart_leaves_nothing() -> void:
 		and again.reactor._buildings == here,
 		"a restart with shells in the air leaves none, and the new reactor watches the new level's %d buildings only" % here.size())
 	again.free()
+
+
+# The debug hangar builds its targets and its walls again, in each loop, for a
+# test and after it.
+func _check_the_hangar_s_new_buildings_take_it() -> void:
+	DebugHangar.save_path = "user://no_such_hangar.json"
+	Arena.enemies_enabled = false
+	var arena: Arena = load("res://scenes/debug_hangar.tscn").instantiate()
+	root.add_child(arena)
+	await _physics_frames(3)
+	var watched := []
+	for step: Callable in [func() -> void: pass, arena.debug_hangar.start_test, arena.debug_hangar.end_test]:
+		step.call()
+		await _physics_frames(3)
+		var here: Array = arena.get_children().filter(func(child: Node) -> bool: return child is Building)
+		watched.append("%d of %d" % [here.filter(func(building: Building) -> bool: return arena.reactor._buildings.has(building)).size(), here.size()])
+		if here.any(func(building: Building) -> bool: return not arena.reactor._buildings.has(building)):
+			watched.append("some not")
+	_expect(watched.size() == 3, "the debug hangar's buildings take a blast in the editor, in a test and after it (%s)" % [watched])
+	arena.free()
+	DebugHangar.save_path = DebugHangar.SAVE_PATH
 
 
 # --- Staging.

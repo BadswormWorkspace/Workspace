@@ -11,7 +11,7 @@ executable of Godot 4.8 as `godot`.
 ## The blast
 
 `Explosion` is the rule, `Reaction` its numbers, `Reactor.blast_at` what it does
-to a level. Nothing in the game calls it yet.
+to a level. At the end of this task nothing in the game called it.
 
 ```
 godot --headless --fixed-fps 60 --path . -s res://tests/test_blast.gd
@@ -21,7 +21,7 @@ godot --headless --fixed-fps 60 --path . -s res://tests/test_blast.gd
   classes. It counts the cubes a line crosses on its own, by sampling the line,
   and compares every cube's loss with that.
 - **The whole suite passes,** 53 files of 53, at a fixed 60 frames a second with
-  the runner of #244, which is not on this branch yet.
+  the runner of #244, which was not on this branch then.
 
 Three things the plan left open, as built:
 
@@ -78,8 +78,9 @@ cubes that one hit of 45 took, from four sides.
 | `steel_column` | 1 | 1 |
 
 The water tower leg now takes one shot fewer than plan 1b's lower bound of 4,
-which counted damage on one layer of cubes: the blast also wears the layers
-beside it, and the shots that follow find them worn. It is still within the
+which counted damage on one layer of cubes. The likely reason, not measured, is
+that the blast also wears the layers beside it, and the shots that follow find
+them worn. It is still within the
 cannon's band of 2 to 4 shots. The catwalk leg was over the band already.
 
 ### Near misses
