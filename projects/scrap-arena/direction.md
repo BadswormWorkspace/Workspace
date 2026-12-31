@@ -130,6 +130,37 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   armi". So the tank's cannon fires explosive shots whoever uses it, and the
   other weapons stay as they are.
 
+The next three were given in other chats on 2026-12-31. The same day, in the
+partner's chat, the partner asked: "confermi la forma delle esplosioni con il
+cannone tondo, l'energia come quarto tipo di danno e i droni dopo le munizioni?"
+The owner answered: "si confermo per un tipo di proiettile". The partner reads it
+as a yes to the three, with "per un tipo di proiettile" on the first.
+
+- **Explosive shots have different shapes, by type of projectile.** In
+  nora-game-designer's chat, as nora relayed it, the owner said without being
+  asked: "il danno esplosivo fa danno con una certa impronta 3d, alcuni colpi
+  sono piu' profondi e circoscritti, altri hanno aree ampie ma colpiscono poco in
+  profondità." Nora then asked: "Quale impronta ha il colpo del cannone del
+  carro?", with "Tonda (Recommended)", "Stretta e profonda" and "Larga e poco
+  profonda". The owner chose "Tonda (Recommended)". The partner reads the shape as
+  belonging to the projectile, not to the weapon: the round one is that of the
+  shot the tank's cannon fires today.
+- **Energy is a fourth kind of damage,** beside shots, blades and impacts: strong
+  against drones and electronics, weak against heavy armour. In the producer's
+  chat, as the producer relayed it, the producer asked: "Armi e droni: il
+  riepilogo va bene, e apro l'issue per Nora?" The owner answered: "si a tutto".
+  The summary said that energy goes into the damage kinds step.
+- **Drones and their defences are a step of their own, after the ammunition.** The
+  same summary, with the same answer, said: "I droni e le loro difese sono un
+  passo a parte, dopo le munizioni, perché usano la scorta." The partner told the
+  owner that the city then comes later. The partner's advice, not a condition set
+  by the owner: build the attack drones and the gun that shoots them down first,
+  try them, then decide on the rest.
+
+The rest of the design (issue #258, pull request #299), with its numbers, the
+drones' programmes and its questions, waits for the owner's approval; the summary
+said: "Lo approvi tu prima che si scriva codice."
+
 **Not decided:** the genre; whether demolition can win a run; what else the
 vehicles need; how much "half or less" of the scrap is; and how much scrap a working
 block leaves after a core kill. The incapacitated state is decided but not built.
@@ -552,7 +583,9 @@ to the partner, following nora-game-designer's recommendation in
 7. materials and pickup.
 
 *Changed on 2026-12-31: the cannon's high-explosive shell is built next. See
-"demolition, progression between runs, and the explosive shell" above.*
+"demolition, progression between runs, and the explosive shell" above. In the same
+section, energy joins step 2, the damage kinds, and drones with their defences
+become a new step between 4, ammunition, and 5, speeds.*
 
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.
