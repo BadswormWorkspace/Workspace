@@ -156,9 +156,9 @@ tardi". The owner answered: "sì a tutti e sei".
   The summary said that energy goes into the damage kinds step.
 - **Drones and their defences are a step of their own, after the ammunition.** The
   same summary, with the same answer, said: "I droni e le loro difese sono un
-  passo a parte, dopo le munizioni, perché usano la scorta." The partner's advice, not a condition set
-  by the owner: build the attack drones and the gun that shoots them down first,
-  try them, then decide on the rest.
+  passo a parte, dopo le munizioni, perché usano la scorta." The partner's
+  advice, not a condition set by the owner: build the attack drones and the gun
+  that shoots them down first, try them, then decide on the rest.
 
 The rest of the design (issue #258, pull request #299), with its numbers, the
 drones' programmes and its questions, waits for the owner's approval; the summary
