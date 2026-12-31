@@ -22,6 +22,10 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   bonus alle statistiche." The owner answered: "si, si sbloccano blocchi per la
   configurazione iniziale del mezzo". So blocks for the vehicle's starting
   configuration are unlocked, and there are no bonuses to statistics.
+- **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
+  proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
+  prima volta", and asked whether the owner liked it: "la passo a Nora solo con
+  il tuo sì." The owner answered: "si mi piace".
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -34,9 +38,9 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   could mean a temporary explosion, made again later. This changes "The code
   order" below for the shell only; the rest of the ammunition stays at step 4.
 
-**Not decided:** how blocks are unlocked; the genre; whether demolition can win
-a run; what else the vehicles need; and where exactly the shell goes in the
-order.
+**Not decided:** whether a block that is battered but still works unlocks too,
+or only a whole one; the genre; whether demolition can win a run; what else the
+vehicles need; and where exactly the shell goes in the order.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 the chains plan's own blast first, straight after the damage kinds, and the
