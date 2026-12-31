@@ -9,7 +9,7 @@ next. It changes no code, and the game was not started for it.
 
 | Change | State | What it does to what the player reads |
 |---|---|---|
-| A module below 60% of its cubes stops, instead of working at half ("incapacitated") | decided; recorded in [#287](https://github.com/BadswormWorkspace/Workspace/pull/287), not merged; code is #289 | A gun or a wheel can stop mid-fight. The screen's words no longer match the owner's four names: on the partner's reading, its "working" is "danneggiato" and its "damaged" is the state that stops. |
+| A module below 60% of its cubes stops, instead of working at half ("incapacitated") | decided; recorded in [#287](https://github.com/BadswormWorkspace/Workspace/pull/287), merged; code is #289, not built | A gun or a wheel can stop mid-fight. The screen's words no longer match the owner's four names: on the partner's reading, its "working" is "danneggiato" and its "damaged" is the state that stops. |
 | After a core kill, working blocks still attached leave scrap and unlock | in `direction.md`, not built | To use a part at once, the player has to break what holds it before the core. |
 | Blocks unlocked in one run can start the next | in `direction.md`, not built; the spec text is [#247](https://github.com/BadswormWorkspace/Workspace/pull/247) | The end of a run has something to say. |
 
