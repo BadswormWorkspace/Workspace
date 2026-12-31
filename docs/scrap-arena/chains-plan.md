@@ -62,8 +62,9 @@ once cube structures part 1 is merged and played.
 
 The chains design's part 2 (materials and repair) runs as the destructible
 world's part 5 and gets its own plan after the owner's play test of the chains
-(Task 8). Its multiplier is no longer part 2's: the damage kinds plan builds
-it, before this plan (K2).
+(Task 8). The chain multiplier, the chain bounty and "How a machine dies" are
+part of it. The multiplier the damage kinds plan builds before this plan (K2)
+is another thing: what a material does to a kind of damage.
 
 ## How numbers are marked
 
@@ -256,8 +257,8 @@ section and the tasks that name it.
 - The ground as a blast target, and blasts that dig hollows. That is part 3,
   in the proving city (see the coverage table).
 - Networks (power, gas, oil) and their links. That is part 4.
-- Materials, mounds and repair. That is part 5, which is the chains design's
-  part 2. The multiplier is the damage kinds plan's (K2).
+- Materials, mounds, how a machine dies, the chain multiplier and bounty, and
+  repair. That is part 5, which is the chains design's part 2.
 
 ## Global Constraints
 

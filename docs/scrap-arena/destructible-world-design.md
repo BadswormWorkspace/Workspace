@@ -428,8 +428,8 @@ Built together with the proving city design's third piece of work, the
 technological and electrical materials: what they yield is added to the
 kinds below by that work's own design.
 
-The chains design's part 2 applies (kinds of material, the chain multiplier,
-repair in the field), with these changes:
+The chains design's part 2 applies (kinds of material, how a machine dies, the
+chain multiplier and bounty, repair in the field), with these changes:
 
 - A destroyed cube drops its material's share into a mound where it was
   destroyed. Mounds within 2 m of each other merge. A fallen part that has
