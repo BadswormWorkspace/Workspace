@@ -23,7 +23,8 @@ The simulation is seeded: consecutive runs print the same output.
 1. **The joint is the best target, and nothing tells the player.** From the front
    or the side, shooting an enemy's turret ring silences it in about half the
    shots a core kill takes, and drops turret and cannon whole. A silenced enemy does nothing today, so it can
-   be finished at leisure. Shooting the weapon itself is the worst choice: it
+   be finished at leisure; the owner has decided it will ram instead (#183,
+   open). Shooting the weapon itself is the worst choice: it
    takes more shots than killing the core, and destroys the part wanted.
 2. **Stacking salvaged cannons costs nothing that matters.** It multiplies
    firepower and, from the front, the tank's survival, with no loss of speed.
@@ -187,7 +188,8 @@ None of these is in the numbers above. Each changes the matrix when it lands.
 |---|---|---|
 | Damage kinds (shots, blades, impacts) | approved, planned (`damage-kinds-plan.md`); robots take every kind normally at first | the column table |
 | Ammunition: 300 rounds, 24 solid shots, specials | designed (`weapons-and-damage-design.md`) | a full stock is 3000 damage for the gun and 1080 for the cannon (worked out), which weakens the cannon further |
-| Disarmed enemies charge and ram | open (#183) | silencing first then stops being free |
+| Disarmed enemies charge and ram; one that cannot move either counts as defeated | decided by the owner (`direction.md`, 2026-12-31), open (#183) | silencing first stops being free, and silencing then stopping becomes a second way to win |
+| Three enemy factions | decided by the owner (`direction.md`, 2026-12-31), no game data | each faction's weapons need rows here |
 | Chain bounty, rubble, metal | decided in part, not built | the scrap economy |
 | W09, W17, W37 and the module catalogue | concepts and models, no game data | each needs its row here before its values are set |
 
