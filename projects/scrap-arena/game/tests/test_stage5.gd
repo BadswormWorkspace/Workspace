@@ -95,8 +95,8 @@ func _check_upgrade_levels() -> void:
 	_expect(is_equal_approx(leg.level_factor(), 1.4) and is_equal_approx(leg.max_cube_health(), leg.type.cube_health * 1.5),
 		"a level 3 leg pushes 1.4 times as hard, its cubes 1.5 times as strong")
 	_expect(RobotModule.new(ModuleCatalog.get_type(&"cannon"), Vector3i.ZERO, Vector3i(0, 0, -1), 9).level == RobotModule.MAX_LEVEL
-		and DesignRules.upgrade_cost(1) == 12 and DesignRules.upgrade_cost(2) == 24 and DesignRules.upgrade_cost(3) == -1,
-		"levels stop at %d; level 2 costs 12 scrap, level 3 costs 24" % RobotModule.MAX_LEVEL)
+		and DesignRules.upgrade_cost(1) == 24 and DesignRules.upgrade_cost(2) == 48 and DesignRules.upgrade_cost(3) == -1,
+		"levels stop at %d; level 2 costs 24 scrap, level 3 costs 48" % RobotModule.MAX_LEVEL)
 
 
 func _check_the_inventory() -> void:
@@ -351,10 +351,10 @@ func _check_a_module_from_an_enemy_works_in_the_next_wave() -> void:
 		"left click mounts the collected cannon")
 	workshop.hover_face(CANNON_ON_ARMOR, Vector3i(0, 1, 0))
 	_expect(workshop.upgrade_hovered() != DesignRules.OK, "an upgrade without scrap is refused")
-	arena.inventory.scrap = 20
+	arena.inventory.scrap = 32
 	_expect(workshop.upgrade_hovered() == DesignRules.OK and arena.inventory.scrap == 8
 		and workshop.preview.find_module_at(CANNON_ON_ARMOR).level == 2,
-		"U upgrades the mounted cannon to level 2 for 12 scrap")
+		"U upgrades the mounted cannon to level 2 for 24 scrap")
 	var left_cannon := DesignRules.index_at(workshop.design, Vector3i(-3, 2, -1))
 	workshop.hover_face(Vector3i(-3, 2, -1), Vector3i(-1, 0, 0))
 	_expect(workshop.hovered == left_cannon and workshop.remove_hovered() == DesignRules.OK

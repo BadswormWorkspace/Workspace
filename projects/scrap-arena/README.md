@@ -458,7 +458,7 @@ re-verified.
     see-through in its place, and U buys it back for 12 scrap.
   - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
     cube health and 20% more function (damage, thrust or turn rate). Level 2
-    costs 12 scrap, level 3 costs 24.
+    costs 24 scrap, level 3 costs 48.
   - **Bonus rules,** the same for every robot. Shielded: a module linked to
     an armour or glacis plate takes 75% of the damage. Paired: a weapon
     linked to another weapon deals 120%. Fire control: weapons a head
