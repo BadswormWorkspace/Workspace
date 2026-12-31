@@ -8,8 +8,9 @@ and wording are **proposals** until the owner approves them.
 - **Prototype:** [`first-ten-minutes-prototype.html`](first-ten-minutes-prototype.html).
   Open it in a browser; it compares each screen as it is today with the
   proposal.
-- **Captures:** [`projects/scrap-arena/evidence/first-ten-minutes/`](../../projects/scrap-arena/evidence/first-ten-minutes/),
-  made by `capture_states.gd` in the same folder (the command is in its header).
+- **Captures:** [`projects/scrap-arena/evidence/first-ten-minutes/captures/`](../../projects/scrap-arena/evidence/first-ten-minutes/captures/),
+  game captures saved as JPEG from what `capture_states.gd`, one folder up,
+  writes (the command is in its header).
   The script places the robot and the enemies to reach each state; it is not a
   person playing.
 
@@ -60,7 +61,7 @@ Ordered by how much each one hurts the goal.
 
 F1 is also a question of rules, for the game designer: should one track change
 how a wheeled vehicle steers? With the slots below, where wheels take only
-wheels (proposed), it cannot.
+wheels, it cannot.
 
 ## Approaches to teaching
 
@@ -176,10 +177,13 @@ cube face.
 | Tank | hull, engine deck, core | turret, gun, front; tracks *(see below)* |
 | Mech (M04, not in the game yet) | torso, core | limbs: legs, and arms where it has them |
 
+**Also the owner's**, the same day: wheels, tracks and legs are slots too and
+take only their own kind (asked "Va bene la regola «stesso tipo» per ruote,
+cingoli e gambe?", the owner answered "si."). The steering then never changes
+under the player, and F1 goes.
+
 **Proposals, not yet confirmed:**
 
-- Wheels, tracks and legs are slots too and take only their own kind. The
-  steering then never changes under the player, and F1 goes.
 - A part fits by its kind, whichever machine it came from: the tank's cannon
   goes on the vehicle's turret.
 - A salvaged part with no slot on the current machine (from the first wreck,
@@ -207,6 +211,25 @@ cube face.
   arc (data, `vehicle_gun.tres` and `heavy_cannon.tres`).
 - A weapon shows its arc on the robot, as in the debug hangar.
 - A lost wheel is an empty slot with its price, as the buy-back does today.
+
+### What stays between runs
+
+Decided by the owner on 2026-12-31 and recorded in `direction.md`, not built
+yet: a part recovered whole from an enemy for the first time is unlocked for the
+machine's starting configuration; a battered one is not, even after a repair;
+no bonuses to statistics. It is the reason to start the next run, so the first
+ten minutes show it (**proposal**):
+
+- The collected panel marks each part "UNLOCKED" the first time, and "battered"
+  when it cannot unlock.
+- The end screen lists what this run unlocked, after a defeat too.
+- "Play again" opens the start of the next run when something was unlocked: the
+  same slots as the workshop, each with its unlocked parts. With nothing
+  unlocked it goes straight to wave 1.
+
+Also decided that day and not built: the tank's cannon fires explosive shots,
+whoever uses it. The workshop's comparison says so for the swap, and the line
+on the new gun warns of the blast.
 
 ### Pause (proposal)
 
@@ -266,6 +289,7 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 | Salvage arrow | a new control beside `threat_indicator.gd` |
 | Lines of approach B | a new control that reads `arena.phase`, the player's input, `EnemyRobot.is_telegraphing()`, `AimedEnemy.enemy` |
 | Workshop: slot markers, part list, comparison, arcs | `workshop.gd` |
+| Unlocked marks, the list at the end, the start of a run | `workshop.gd`, `end_screen.gd` |
 | End screen | `end_screen.gd` |
 
 **Asked of ilan-gameplay-programmer:**
@@ -273,6 +297,7 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 - Slots as data: which slots each machine has and which parts each takes, with
   a check in `DesignRules`. The workshop screen waits for this; the interface
   adds no rule of its own.
+- What is unlocked, kept between runs, readable by the interface.
 
 - A signal when salvage is collected, with the module types and the scrap: the
   arena only shows a sentence today.
@@ -284,13 +309,12 @@ Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
 
 **For the owner to decide:**
 
-1. Whether wheels, tracks and legs are slots that take only their own kind.
-2. The two new screens, ready card and pause.
-3. Whether Enter asks again when salvage is left.
+1. The two new screens, ready card and pause.
+2. Whether Enter asks again when salvage is left.
 
 **For nora-game-designer**, to take into the design: the slot list of each
 machine, which parts fit which slot across machines, and what becomes of a part
-with no slot.
+with no slot, including whether it still unlocks.
 
 **Proposed build order**, one issue each: safety (U5, F3); salvage arrow and
 collected panel (F4); slots, rules then workshop screen; fight HUD; lines of

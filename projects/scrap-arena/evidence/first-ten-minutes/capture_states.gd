@@ -3,7 +3,8 @@ extends SceneTree
 ## "<state>-today.png" with the game's HUD and "<state>-clean.png" without it,
 ## as the background of the prototype's proposed screens. It also prints what
 ## the salvage of the first wave is, and what mounting one track on the vehicle
-## does to its steering. Changes nothing in the game.
+## does to its steering. Changes nothing in the game. The captures kept in
+## captures/ beside this file are these, saved as JPEG.
 ##
 ##   godot --path game --resolution 1600x900 -s <absolute path>/capture_states.gd -- shots=<absolute folder>
 
