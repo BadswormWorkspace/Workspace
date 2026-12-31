@@ -4,6 +4,46 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-31: collapses, opening waves, enemies, lost wheels and brick rubble
+
+The owner gave these answers on 2026-12-30 and 2026-12-31 in other employees'
+chats (issue #171). On 2026-12-31 the partner listed all six in the partner's
+chat, asking: "Basta un "sì a tutto", o dimmi il numero da correggere." The
+owner answered: "sì a tutto". The shorter answers quoted below are as the design
+or the issue named relays them.
+
+- **A falling part can break on landing** (nora-game-designer's chat,
+  2026-12-30; `docs/scrap-arena/landing-damage-design.md`). Whether it breaks:
+  "Dipende dal materiale e dalla caduta". All the glass of a part that lands
+  hard breaks: "Si rompono tutti". The bounce goes: "Sì, toglilo". This settles
+  "revisit D9" below.
+- **Opening waves** (nora-game-designer's chat, 2026-12-31;
+  `docs/scrap-arena/opening-waves-design.md`). One siege tank, then two, then
+  the leader: "1, poi 2, poi il capo".
+- **An enemy with no weapons rams the player** (nora-game-designer's chat,
+  2026-12-31; `docs/scrap-arena/disarmed-enemy-design.md`): "Ti viene addosso".
+  One that cannot move either counts as defeated.
+- **The enemy's core is shown** (nora-game-designer's chat, 2026-12-31;
+  `docs/scrap-arena/enemy-core-readout-design.md`). On the enemy the player aims
+  at, a mark where the core is and a line with how much of it is left: "Segno e
+  scritta".
+- **A lost wheel is bought back with scrap**
+  (`docs/scrap-arena/buy-back-wheels-design.md`), in the workshop: "Si ricompra
+  coi rottami" (nora-game-designer's chat, 2026-12-31). With no wheels left and
+  not enough scrap to pay, the workshop takes the scrap there is and gives one
+  wheel: "Sì, tienila" (the producer's chat, 2026-12-31).
+- **Brick rubble stays red**, not grey like concrete: "Restano rosse" (the
+  producer's chat, 2026-12-30; issue #86).
+
+The other numbers in those designs are the designer's, not the owner's
+decisions: the price of 12 scrap for a wheel is one of them.
+
+The partner's suggestions for the play test, not conditions set by the owner:
+
+- whether a vehicle given back a single wheel, at 4 m/s, can still win the next
+  wave;
+- the frame time of a collapse, now that more parts break.
+
 ## 2026-12-30: revisit D9, so a falling part can break on landing
 
 The owner tested a tall building that loses a lower wall section: the upper
@@ -19,6 +59,7 @@ avviarla." The owner answered: "procediamo".
 What is approved: **revisit D9**, through the design, by nora-game-designer.
 The draft in the board post is a starting point, not the approved wording.
 The rule's new text is nora's to write.
+*Settled since: see "2026-12-31" above.*
 
 The partner's suggestions, not conditions set by the owner:
 
@@ -161,8 +202,8 @@ Decided by the owner in the partner's chat, 2026-12-29:
   esplosioni e fuoco il modulo si salva se funziona ancora, non solo se è
   perfetto". In the game's states (`robot_module.gd`), the partner proposed
   intact and working as salvage, damaged and destroyed as metal.
-  nora-game-designer brings the design to it (issue #84). 
-- **A battered module adds less to the bounty.** On the same day the partner
+  nora-game-designer brings the design to it (issue #84).
+- **A battered module adds less to the bounty.** On 2026-12-30 the partner
   asked: "**Taglia dei moduli ammaccati:** in proporzione ai cubi rimasti, sì o
   no?" The owner answered: "si". An intact module adds its full value.
 - **Still open:** the length of the banking window, the bounty numbers, and how
