@@ -23,6 +23,8 @@ func _run() -> void:
 	BonusRules.enabled = false
 	await _check_it_warns_charges_hits_and_backs_off()
 	await _check_it_is_dodged()
+	await _check_it_does_not_chase()
+	await _check_it_hits_from_near_and_far()
 	await _check_it_goes_round_a_building()
 	await _check_a_wall_takes_no_blow()
 	await _check_it_takes_no_turn()
@@ -115,6 +117,61 @@ func _check_it_is_dodged() -> void:
 	_expect(charged and over > 0 and tank.ram.charges_made == 0,
 		"a player who sets off across its way when it is 16 m off is missed, and the charge is over after %.1f s" % (over / 60.0))
 	arena.free()
+
+
+## The player's tank, as fast as the enemy, is hit once and drives off across its
+## way 0.5 s into the next warning, to the edge of the yard: the charge is over
+## before the tank stops there.
+func _check_it_does_not_chase() -> void:
+	var arena := await _arena("tank")
+	var tank := _staged(arena)
+	_disarm(tank)
+	arena.player.controls = RobotControls.new()
+	arena.player.rotation.y = -PI * 0.5
+	var ticks := 0
+	while ticks < 15 * 60 and not (tank.ram.charges_made == 1 and tank.ram.phase == RamAttack.Phase.WARNING):
+		await physics_frame
+		ticks += 1
+	var hit_once := tank.ram.blows_made == 1
+	await _physics_frames(30)
+	arena.player.controls.move = Vector2(0.0, -1.0)
+	while ticks < 20 * 60 and tank.ram.phase != RamAttack.Phase.CHARGING:
+		await physics_frame
+		ticks += 1
+	var charged := tank.ram.phase == RamAttack.Phase.CHARGING
+	var lasted := 0
+	while lasted < 10 * 60 and tank.ram.phase == RamAttack.Phase.CHARGING:
+		await physics_frame
+		lasted += 1
+	_expect(hit_once and charged and tank.ram.blows_made == 1,
+		"a player's tank that drives off across its way is not hit by the second charge, over after %.1f s" % (lasted / 60.0))
+	arena.free()
+
+
+## Their middles are 5 m apart when they touch. Nearer than 9 m the cannon it
+## has just lost can lie wedged between the two, and stop its first charges.
+func _check_it_hits_from_near_and_far() -> void:
+	for off: float in [9.0, 34.0]:
+		var arena := await _arena()
+		var tank := _staged(arena)
+		arena.teleport_player(Vector3(0.0, 0.05, 20.0), 0.0)
+		_place(tank, Vector3(0.0, 0.05, 20.0 - off), Vector3(0.0, 0.05, 20.0))
+		_disarm(tank)
+		var speeds: Array[float] = []
+		tank.rammed.connect(func(_collider: Object, _at: Vector3, _normal: Vector3, velocity: Vector3, _blow: float) -> void:
+			speeds.append(velocity.length()))
+		var charges := 0
+		var was := tank.ram.phase
+		var ticks := 0
+		while ticks < 20 * 60 and speeds.is_empty():
+			await physics_frame
+			ticks += 1
+			if tank.ram.phase != was:
+				was = tank.ram.phase
+				charges += int(was == RamAttack.Phase.CHARGING)
+		_expect(charges == 1 and not speeds.is_empty(),
+			"from %.0f m its first charge hits a player who stands still, at %.1f m/s" % [off, speeds[0] if not speeds.is_empty() else 0.0])
+		arena.free()
 
 
 ## The player beside a container, the tank round the east fence: where an armed
@@ -277,9 +334,9 @@ func _wall(arena: Arena, size: Vector3, at: Vector3) -> void:
 	arena.add_child(body)
 
 
-## The district with the vehicle, its first wave all there.
-func _arena() -> Arena:
-	Arena.player_design_path = "res://data/robots/vehicle.tres"
+## The district with the player in a design, its first wave all there.
+func _arena(design := "vehicle") -> Arena:
+	Arena.player_design_path = "res://data/robots/%s.tres" % design
 	var arena: Arena = load(DISTRICT).instantiate()
 	root.add_child(arena)
 	await _physics_frames(10)

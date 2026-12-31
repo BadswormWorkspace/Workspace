@@ -6,7 +6,7 @@ extends RefCounted
 ## line along the ground, charges at full speed, and backs off for the next
 ## one. A charge ends when it touches the target, with a blow by the rule the
 ## player's vehicle has (RamRule), or when it has missed: the target is behind
-## it, out of its sight, or it comes no nearer. So no blow comes without a
+## it, out of its sight, or it hardly comes nearer. So no blow comes without a
 ## whole warning before it. It takes no turn to attack
 ## (docs/scrap-arena/disarmed-enemy-design.md).
 
@@ -16,8 +16,10 @@ enum Phase { APPROACHING, WARNING, CHARGING, BACKING_OFF }
 const BACK_OFF := 6.0
 ## It backs off no longer than this, in seconds, when something is behind it.
 const BACK_OFF_SECONDS := 3.0
-## A charge that comes no nearer to the target for this long is over.
+## A charge that comes less than NEARER metres nearer to the target in this
+## long is over: it has missed, and only follows it.
 const NO_NEARER_SECONDS := 1.0
+const NEARER := 1.0
 ## Slower than this, in metres per second, it does not yet drive past anything.
 const PASSING_SPEED := 1.0
 ## Slower than this, in metres per second, it stands still and may warn.
@@ -99,7 +101,7 @@ func _charge(delta: float) -> void:
 		stop()
 		return
 	var distance := _enemy.global_position.distance_to(_enemy.target.global_position)
-	if distance < _nearest - 0.1:
+	if distance < _nearest - NEARER:
 		_nearest = distance
 		_no_nearer_time = 0.0
 	else:

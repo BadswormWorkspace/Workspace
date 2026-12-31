@@ -44,7 +44,10 @@ is not: it looks for a place to fire from, as since #143.
 3. **It hits by the rule the vehicle has** (data, `RamRule`): mass × closing
    speed × 0.0125, nothing below 4 m/s, and half the blow on its own cubes
    where it touched.
-4. **It backs off 6 m, then warns again** (first value). Tracks reach 7 m/s in
+4. **It gives up a charge that is not working.** When the player is behind it
+   or out of its sight, or when it has not come at least 1 m nearer in 1 s
+   (first value), the charge is over, and the next one needs a new warning.
+5. **It backs off 6 m, then warns again** (first value). Tracks reach 7 m/s in
    2 m (worked out from their 12 m/s², data), so 6 m is room for a full blow.
 
 | Siege tank without its cannon | |
