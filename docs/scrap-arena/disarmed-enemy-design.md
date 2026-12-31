@@ -34,7 +34,9 @@ is not: it looks for a place to fire from, as since #143.
 
 1. **It warns.** It stops and shows its line along the ground towards the
    player for its type's telegraph time, 1.2 s for the siege tank (data,
-   `telegraph_seconds`; first value to reuse it). The threat arrow shows too
+   `telegraph_seconds`; first value to reuse it). Its body pulses in its colour
+   too, and stays lit once the line locks, because from close the line is
+   hidden (first value). The threat arrow shows too
    when it is out of view. No attack in this game comes unannounced.
 2. **It charges.** It drives at the player at its full speed: 7 m/s for the
    siege tank (data, `track.tres`), and not the 80% it uses to hold its

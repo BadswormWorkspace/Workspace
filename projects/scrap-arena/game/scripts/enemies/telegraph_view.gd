@@ -4,7 +4,9 @@ extends Node3D
 ## What an enemy shows while it telegraphs an attack: a line from each weapon
 ## that will fire to where it aims, or a glow growing at each muzzle. Both turn
 ## solid and wider once the aim is locked, the glow flashing. An enemy with no
-## weapon left, about to charge, shows a line along the ground to its target.
+## weapon left, about to charge, shows a line along the ground to its target,
+## and its whole body pulses in its colour, then stays lit once locked: from
+## close the line is hidden (docs/scrap-arena/disarmed-enemy-design.md).
 
 ## Opacity of a line as the telegraph begins and just before the lock.
 const LINE_ALPHA_START := 0.25
@@ -15,12 +17,18 @@ const FLASH_SECONDS := 0.08
 ## The width of the line of a charge, and its height above the ground.
 const RAM_LINE_WIDTH := 0.5
 const RAM_LINE_LIFT := 0.1
+## How much its colour covers the body before a charge, from 0 to 1.
+const BODY_LIGHT := 0.6
+## How long the body is lit, and then not, in each pulse, in seconds. A whole
+## robot must flash less than three times a second.
+const BODY_PULSE_SECONDS := 0.2
 
 var enemy: EnemyRobot
 
 var _material: StandardMaterial3D
 var _marks: Array[MeshInstance3D] = []
 var _ram_mark: MeshInstance3D
+var _lit: Array[ModuleView] = []
 
 
 func _init(owner_enemy: EnemyRobot) -> void:
@@ -48,7 +56,19 @@ func shown_marks() -> int:
 	return (_marks + [_ram_mark]).filter(func(mark: MeshInstance3D) -> bool: return mark.visible).size() if visible else 0
 
 
+## How much of its colour covers the body now, from 0 to 1.
+func body_light() -> float:
+	if not enemy.is_warning_of_ram():
+		return 0.0
+	return BODY_LIGHT if enemy.is_locked() or int(enemy.telegraph_time / BODY_PULSE_SECONDS) % 2 == 0 else 0.0
+
+
+func _exit_tree() -> void:
+	_light_the_body(0.0)
+
+
 func _process(_delta: float) -> void:
+	_light_the_body(body_light())
 	visible = enemy.is_telegraphing()
 	if not visible:
 		return
@@ -107,6 +127,22 @@ func _show_the_charge() -> void:
 	var color := enemy.enemy_type.color
 	color.a = 1.0 if locked else lerpf(LINE_ALPHA_START, LINE_ALPHA_END, enemy.telegraph_progress())
 	_material.albedo_color = color
+
+
+## Lights the modules still on the enemy, and puts out those knocked off it. A
+## destroyed one has no mesh left.
+func _light_the_body(strength: float) -> void:
+	var lit: Array[ModuleView] = []
+	if strength > 0.0:
+		for module in enemy.get_modules():
+			lit.append(module.view)
+	for view in _lit:
+		if view not in lit and is_instance_valid(view.mesh):
+			view.light_up(enemy.enemy_type.color, 0.0)
+	for view in lit:
+		if view not in _lit:
+			view.light_up(enemy.enemy_type.color, strength)
+	_lit = lit
 
 
 func _new_mark(mesh: Mesh) -> MeshInstance3D:

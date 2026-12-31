@@ -19,6 +19,10 @@ the second charge's rule, the last one to change `ram_attack.gd`. It builds `doc
 
 Where the design left room:
 
+- Its whole body warns too (nora-game-designer, on the captures): 60% of its
+  colour, 0.2 s on and 0.2 s off, then steady from the lock to the charge.
+  With the line alone the warning was all but hidden at 12 m, between the
+  player's vehicle and the tank's nose, and a second charge starts about there.
 - While it warns it turns its hull towards the player, but for the last 0.4 s
   (`lock_seconds`), when its line turns solid.
 - A charge is over, and needs a new warning, when the player is behind it, when
@@ -98,11 +102,19 @@ pieces carrying robots again, and nothing else changed, it is won as before.
   in, the turn to attack, hold fire, and the defeat in both orders.
 - `game/tests/test_stage4.gd`: a disarmed enemy on legs charges too. Until now
   the test asked that it did nothing.
-- The headless suite: every file exits 0.
+- The body's light: two pulses, steady once locked, none for a shot, and out on
+  the modules knocked off it.
+- The headless suite: every file exits 0, no script error.
+
+## Captures
+
+`168-charge-warning.png`, in the Scrap Arena card's `captures/`: on a pulse
+(above) and locked, at 12 m, at the second warning of a charge that struck and
+backed off (13 m), and at 20 m. They were taken with #144's build merged in, for
+its ring: it still reads over the lit hull.
 
 ## Not done yet
 
-- The line of the warning has not been seen drawn: captures after 07:00.
 - The owner judges the charge in play.
 - Frame time not measured. While it looks for a way, a disarmed enemy makes one
   ray and one shape cast a tick.

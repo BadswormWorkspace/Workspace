@@ -22,6 +22,7 @@ func _run() -> void:
 	Arena.enemies_enabled = true
 	BonusRules.enabled = false
 	await _check_it_warns_charges_hits_and_backs_off()
+	await _check_its_body_warns_too()
 	await _check_it_is_dodged()
 	await _check_it_does_not_chase()
 	await _check_it_hits_from_near_and_far()
@@ -238,6 +239,79 @@ func _check_it_takes_no_turn() -> void:
 	_expect(pair[0].is_warning_of_ram() and pair[1].phase == EnemyRobot.Phase.TELEGRAPH,
 		"while it warns the other enemy may begin its attack")
 	arena.free()
+
+
+## Its whole body pulses in its colour while it warns of a charge, stays lit
+## from the lock, and is never lit for a shot. What is knocked off it goes out.
+func _check_its_body_warns_too() -> void:
+	var arena := await _arena()
+	var tank := _staged(arena)
+	var view := tank.get_node("Telegraph") as TelegraphView
+	var lit_for_a_shot := 0.0
+	var telegraphed := false
+	tank.attack_after(0.0)
+	for i in 5 * 60:
+		await physics_frame
+		view._process(0.0)
+		if tank.is_telegraphing():
+			telegraphed = true
+			lit_for_a_shot = maxf(lit_for_a_shot, _light_on(_views(tank)).max())
+		elif telegraphed:
+			break
+	_expect(telegraphed and lit_for_a_shot == 0.0, "the warning of a shot does not light its body")
+	_disarm(tank)
+	await _until_it_warns(tank)
+	var pulses := 0
+	var steady := true
+	var even := true
+	var before := 0.0
+	while tank.is_warning_of_ram():
+		view._process(0.0)
+		var lights := _light_on(_views(tank))
+		even = even and lights.min() == lights.max()
+		if tank.is_locked():
+			steady = steady and lights.min() == TelegraphView.BODY_LIGHT
+		elif lights.min() > 0.0 and before == 0.0:
+			pulses += 1
+		before = lights.min()
+		await physics_frame
+	view._process(0.0)
+	_expect(even and pulses == 2 and steady and _light_on(_views(tank)).max() == 0.0,
+		"before a charge its whole body pulses (%d times), stays lit once locked, and goes out as it sets off" % pulses)
+	await _until_it_warns(tank)
+	view._process(0.0)
+	var views := _views(tank)
+	var all_lit: bool = _light_on(views).min() > 0.0
+	for module in tank.get_modules():
+		if module.type.is_joint():
+			tank.destroy_module(module)
+	view._process(0.0)
+	var gone := views.filter(func(each: ModuleView) -> bool:
+		return is_instance_valid(each.mesh) and not each.mesh.is_queued_for_deletion() and each not in _views(tank))
+	_expect(all_lit and gone.size() == 2 and _light_on(gone).max() == 0.0,
+		"the turret and its ring, knocked off it while it is lit, go out (%d)" % gone.size())
+	arena.free()
+
+
+func _until_it_warns(tank: EnemyRobot) -> void:
+	for i in 30 * 60:
+		if tank.is_warning_of_ram():
+			return
+		await physics_frame
+
+
+static func _views(tank: EnemyRobot) -> Array:
+	return tank.get_modules().map(func(module: RobotModule) -> ModuleView: return module.view)
+
+
+## How much of the enemy's colour covers each surface of the modules.
+static func _light_on(views: Array) -> Array:
+	var lights := []
+	for view: ModuleView in views:
+		for surface in view.mesh.mesh.get_surface_count():
+			var strength: Variant = (view.mesh.mesh.surface_get_material(surface) as ShaderMaterial).get_shader_parameter(&"lit")
+			lights.append(strength if strength != null else 0.0)
+	return lights
 
 
 func _check_it_holds_fire() -> void:
