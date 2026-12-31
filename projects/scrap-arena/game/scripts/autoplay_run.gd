@@ -1,9 +1,10 @@
 class_name AutoplayRun
 extends AutoplayWaves
 
-## A scripted run for stage 6, through the input actions a player uses: wave
-## 1, the salvage, the workshop and the final wave against the Warlord, played
-## as the waves session plays them, until the run is won or lost. It captures
+## A scripted run for stage 6, through the input actions a player uses: each
+## wave with the salvage and the workshop after it, and the final wave against
+## the leader, played as the waves session plays them, until the run is won or
+## lost. It captures
 ## the end screen once the game has stopped, presses Enter, and the restarted
 ## arena checks that a new run has begun. With lose set, the robot stands still
 ## in the final wave without firing back, so the run is lost there. Started by
@@ -18,7 +19,9 @@ var lose := false
 func _session() -> void:
 	_log("start: %s | %s" % [arena.player.get_status_text(), _enemies_text()])
 	await _ticks(30)
-	if await _fight_wave():
+	for i in Arena.run_waves.size() - 1:
+		if not await _fight_wave():
+			break
 		await _collect_salvage()
 		await _use_workshop()
 		if arena.phase != Arena.Phase.FIGHT:
@@ -26,6 +29,7 @@ func _session() -> void:
 			_finish()
 			return
 		await _ticks(30)
+	if arena.is_final_wave():
 		_log("final wave: %s | %s" % [arena.player.get_status_text(), _enemies_text()])
 		await _capture("final-wave")
 		passive = lose

@@ -382,6 +382,11 @@ static func from_command_line() -> DevRunOptions:
 	return options
 
 
+## Whether this run measures frame times: it fights the level's bench wave.
+func is_bench() -> bool:
+	return bench_count > 0 or bench_collapse
+
+
 ## Whether the arena brings its enemies: only for the modes about them, so the
 ## earlier modes measure and show what they always did.
 func wants_enemies() -> bool:
