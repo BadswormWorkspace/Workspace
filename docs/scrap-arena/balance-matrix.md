@@ -1,0 +1,234 @@
+# Scrap Arena: balance matrix of the modules
+
+Issue #220, 2026-12-31, by iris (balance and systems designer). It changes no
+game code and no value: everything under "Proposals" waits for the owner.
+
+Each number is marked **data** (read from the game), **measured** (run on the
+game's own code, with the command), **worked out** (arithmetic on data) or
+**proposal**.
+
+All numbers are at `432c3dd` of `concept/scrap-arena`, Godot 4.8, headless. The
+full tables are in `projects/scrap-arena/evidence/balance-220/results.md`,
+printed by `balance_matrix.gd` beside it:
+
+```
+godot --headless --fixed-fps 60 --path projects/scrap-arena/game \
+  -s <absolute path>/projects/scrap-arena/evidence/balance-220/balance_matrix.gd
+```
+
+The simulation is seeded: consecutive runs print the same output.
+
+## What the matrix says
+
+1. **The joint is the best target, and nothing tells the player.** From the front
+   or the side, shooting an enemy's turret ring silences it in about half the
+   shots a core kill takes, and drops turret and cannon whole. A silenced enemy does nothing today, so it can
+   be finished at leisure. Shooting the weapon itself is the worst choice: it
+   takes more shots than killing the core, and destroys the part wanted.
+2. **Stacking salvaged cannons costs nothing that matters.** It multiplies
+   firepower and, from the front, the tank's survival, with no loss of speed.
+3. **The heavy cannon is weaker than the turret gun** against robots and against
+   every measured column but the one-cube steel one.
+4. **Salvage outruns upgrades.** The waves before the last one can pay more
+   scrap than it takes to raise every module to level 3.
+5. **Some choices are traps or worth nothing:** one salvaged track, a wheel
+   upgrade, and the fire-control bonus, which no module can start.
+
+## The modules (data)
+
+| Module | Role | HP | Mass | HP per kg | Function | In a run the player gets it from | A level adds |
+|---|---|---|---|---|---|---|---|
+| `core` | life | 80 | 10 | 8 | losing it loses the robot | cannot be mounted | HP |
+| `vehicle_chassis` | structure | 1000 | 180 | 5.6 | base | own vehicle | HP |
+| `hull` | structure | 700 | 126 | 5.6 | base | tanks | HP |
+| `turret` | structure | 495 | 82.5 | 6 | carries the tank's cannon | tanks | HP |
+| `vehicle_cabin` | structure | 360 | 60 | 6 | base | own vehicle | HP |
+| `glacis` | armour | 140 | 28 | 5 | shields neighbours | tanks | HP |
+| `vehicle_ram` | armour, ram | 105 | 21 | 5 | shields neighbours, rams | own vehicle | HP |
+| `engine_deck` | structure | 130 | 26 | 5 | base | tanks | HP |
+| `turret_ring` | joint | 135 | 18 | 7.5 | turns what it carries | tanks | HP, turn rate |
+| `vehicle_turret` | joint | 180 | 24 | 7.5 | turns what it carries | own vehicle | HP, turn rate |
+| `track` | locomotion | 1440 | 42 | 34 | thrust 300, 7 m/s, turns on the spot | tanks | HP, thrust |
+| `wheel` | locomotion | 150 | 4.4 | 34 | thrust 90, 14 m/s, car handling | own vehicle; a lost one is bought back for 12 scrap | HP, thrust |
+| `heavy_cannon` | weapon | 720 | 15 | 48 | 45 every 1.5 s, arc 16°, pitch -10° to 20°, 90 m/s | tanks | HP, damage |
+| `vehicle_gun` | weapon | 720 | 7.5 | 96 | 10 every 0.2 s, arc 120°, pitch -30° to 85°, 70 m/s | own vehicle | HP, damage |
+
+**Weapons are the best armour.** A weapon holds many times more HP per kilogram
+than the parts made to protect. The 60 HP of a gun cube is the owner's ruling
+("guns too fragile", `direction.md`, 2026-12-28); this matrix does not ask to
+undo it, only to keep in mind what it does when weapons stack.
+
+**Bonuses in the shipped designs (measured).** The vehicle's chassis is
+shielded by its ram; the tank's hull and tracks by its glacis. No design starts
+with a paired weapon. No module in the game leads fire control, so that bonus
+cannot happen.
+
+## Three archetypes
+
+Firepower is damage per second, standing still (measured).
+
+| | Raider: the vehicle | Bastion: the tank | Gun stack: either, plus salvaged cannons |
+|---|---|---|---|
+| Parts | as shipped | as shipped | +2 `heavy_cannon` on the joint |
+| Mass, thrust | 320, 360 | 389.5, 600 | vehicle 350, 360; tank 419.5, 600 |
+| Top speed | 14 m/s | 7 m/s | unchanged |
+| Firepower | 50 | 30 | vehicle 132; tank 108 |
+| HP | 3045 | 5280 | vehicle 4485; tank 6720 |
+| Gets | speed, a wide arc, the ram | HP, turning on the spot | firepower, and on the tank a thicker front |
+| Pays | a weak side, and no turning on the spot | speed, rate of fire, a 16° arc carried by the joint | nothing measurable |
+| Weak to | a hit from the side | a hit from the rear | the same weak sides as its base |
+
+The third column is not a trade-off: it is the dominant choice the role exists
+to remove. A run gives one cannon per siege tank destroyed, so it is within
+reach before the last wave (worked out from `DistrictLevel`'s waves).
+
+**In whole runs** the two shipped designs do differ (measured by
+pip-playtester's bot in the district's three waves, five seeds for the sweeping
+aim, `evidence/playtest-172.md`). Sweeping its aim over the enemy while
+circling, it clears one wave at most with the vehicle and one or two with the
+tank. Aiming at the core while circling or dodging it wins with both, the tank
+faster when circling and the vehicle when dodging; standing still it wins only
+with the vehicle. So the tank forgives poor aim, and neither is clearly ahead
+with good aim. Those times include waits on disarmed enemies, and the bot buys
+nothing, so no loadout has been played this way.
+
+**Traps (measured):**
+
+| Mounted on the vehicle | What happens |
+|---|---|
+| one `track` | the strongest locomotion decides the handling: it steers like a tank, at 7 m/s instead of 14 |
+| wheel upgrades | no speed while thrust already exceeds mass; only the wheel's HP |
+
+**The one real trade-off found (measured):** a `hull` on the vehicle's side.
+The vehicle carries 446 kg on 360 of thrust, so it drops from 14 to 11.3 m/s,
+and from that side it takes about twice the gun shots and nearly three times the
+cannon shots to kill.
+
+## Duels (measured)
+
+A robot stands still; every shot goes at the same aim from the same side, from
+30 m. It is a lower bound for comparing loadouts, not a fight length. A few
+shots of difference come from where cubes happen to stand; read ratios, not
+single shots.
+
+**Shots to destroy the core, level 1**, as turret gun / heavy cannon:
+
+| Target | Front | Side | Rear |
+|---|---|---|---|
+| vehicle | 29 / 11 | 15 / 4 | 27 / 7 |
+| tank | 29 / 9 | 31 / 8 | 19 / 7 |
+| leader (level 3 tank) | 45 / 13 | 47 / 13 | 30 / 9 |
+| vehicle + hull | 29 / 11 | 29 / 11 | 27 / 7 |
+| vehicle + 2 cannons | 29 / 11 | 15 / 4 | 27 / 7 |
+| tank + 2 cannons | 89 / 17 | 31 / 8 | 19 / 7 |
+
+In seconds of steady fire, the cannon takes 1.6 to 2.7 times as long as the gun
+on the vehicle, the tank and the leader, and longer in every other case
+measured.
+
+**Where to aim, from the front**, as shots to kill at the core / shots to
+silence at the weapon / shots to silence at the joint:
+
+| Target | Turret gun | Heavy cannon |
+|---|---|---|
+| vehicle | 29 / 60 / 17 | 11 / 14 / 5 |
+| tank | 29 / 60 / 14 | 9 / 14 / 5 |
+| leader | 45 / 90 / 20 | 13 / 20 / 5 |
+| tank + 2 cannons | 89 / 180 / 74 | 17 / 41 / 19 |
+
+At the joint the weapons come off whole: the tank's turret with its cannon, the
+vehicle's gun. Stacked cannons shield the ring from the front only: from the
+side the tank with two more still loses it in 14 gun shots or 5 cannon shots,
+and drops all three cannons.
+
+A tank's track takes about six times the shots of its core from the side: there
+it is not a target. A vehicle's wheels are within reach: with the gun, stopping
+it takes 24 shots from the front against 29 to kill it, and 16 against 15 from
+the side.
+
+**Cutting a column**, measured by the game's own check
+(`godot --headless --fixed-fps 60 --path projects/scrap-arena/game -s res://tests/test_cubes_split.gd`):
+
+| Column | Turret gun | Heavy cannon | Ram |
+|---|---|---|---|
+| `concrete_pillar` | 1.8 s | 3.0 s | 0.5 s |
+| `water_tower_leg` | 3.0 s | 4.5 s | 1.0 s |
+| `catwalk_leg` | 3.8 s | 6.0 s | 3.0 s |
+| `steel_column` | 0.6 s | first shot | first blow |
+
+## Pressure, salvage, upgrades
+
+| What | Value | Kind |
+|---|---|---|
+| A siege tank while it attacks | 45 every 4.7 s, 9.6 damage per second | worked out |
+| The leader | 2 x 63 every 5 s, 25.2 damage per second | worked out |
+| A core kill of a siege tank, from any side | all its modules but the core come off as salvage | measured |
+| Scrap if they are all scrapped | 170 | measured |
+| Scrap from the tanks before the last wave | up to 510 (three tanks, all salvage collected and scrapped) | worked out |
+| Scrap to raise every module to level 3 | vehicle 360, tank 324 | measured |
+| A lost wheel bought back | 12 scrap; all the scrap there is for a vehicle with no wheel that cannot pay | data |
+
+Salvage keeps a module's type and level, not its cubes: a battered module comes
+back whole. The owner's rule for blasts and fire, that only intact and working
+modules are salvage (`direction.md`, 2026-12-29), is not built.
+
+**How far to trust the duels.** The district's idle bot, which stands still
+against one siege tank, was lost at 41.8 s in the vehicle and 51.3 s in the
+tank (measured, `evidence/145-opening-waves.md`). The duels' shot counts and the
+tank's attack cycle give 18 to 51 s for the vehicle and 32 to 41 s for the tank,
+by side. The tank's measured time is outside that range, so the duels compare
+loadouts and do not predict a fight.
+
+## Not in the game yet (theoretical)
+
+None of these is in the numbers above. Each changes the matrix when it lands.
+
+| What | State | What to check then |
+|---|---|---|
+| Damage kinds (shots, blades, impacts) | approved, planned (`damage-kinds-plan.md`); robots take every kind normally at first | the column table |
+| Ammunition: 300 rounds, 24 solid shots, specials | designed (`weapons-and-damage-design.md`) | a full stock is 3000 damage for the gun and 1080 for the cannon (worked out), which weakens the cannon further |
+| Disarmed enemies charge and ram | open (#183) | silencing first then stops being free |
+| Chain bounty, rubble, metal | decided in part, not built | the scrap economy |
+| W09, W17, W37 and the module catalogue | concepts and models, no game data | each needs its row here before its values are set |
+
+## Indicators and ranges to verify (proposals)
+
+| Indicator | Today | Proposed range |
+|---|---|---|
+| Time to kill, cannon over gun, same target and side | 1.6 to 2.7 | 0.8 to 1.25, or a named job the cannon wins |
+| Firepower gained by one added weapon | x1.9 on the vehicle, x2.4 on the tank | at most x1.5, or paid for in speed |
+| Shots to kill, a loadout over its base, front | up to x3.1 (tank + 2 cannons) | at most x1.5 without a stat paid |
+| Shots to kill the vehicle, side over front, cannon | 0.36 | 0.5 to 1 |
+| Shots to silence at the joint over shots to kill, front, shipped designs | 0.4 to 0.6 | 0.6 to 1, and a silenced enemy that still matters |
+| Scrap before the last wave over scrap to max a design | up to 1.4 (vehicle), 1.6 (tank) | 0.4 to 0.7 |
+
+## Proposals (none applied)
+
+In the order I would take them. P1 and P3 are design choices, for the owner with
+nora-game-designer.
+
+| # | Proposal | Effect (worked out) | Where |
+|---|---|---|---|
+| P1 | A module is salvage whole only if it came off while the core still stood; what a core kill leaves is scrap | parts are earned by shooting them off: the joint gives turret and cannon, the core gives scrap. It needs the joint to be readable | code, and the readout of #144 |
+| P2 | `heavy_cannon.cube_mass` 1.25 → 10, so a cannon weighs 120 kg | one salvaged cannon takes the vehicle from 14 to 11.5 m/s, two to 9; on the tank, one takes it from 7 to 6.8, two to 5.7. The shipped tanks get heavier and keep their speed; checks that state masses change with it, and the charge of #183 needs checking against the new mass | data |
+| P3 | Upgrade costs 12 and 24 → 24 and 48 | the ratio of scrap to a maxed design goes to 0.7 (vehicle) and 0.8 (tank); the wheel price, 12 by #164 because a level 2 costs that, would be decided again | code |
+| P4 | `heavy_cannon.fire_interval` 1.5 → 0.9, after P2 | the cannon over gun ratio goes to about 1.0 to 1.6. Enemy attacks do not use this field, so their pressure is unchanged | data |
+
+P4 without P2 would make the stack stronger still.
+
+## Test plan
+
+| # | Test | How | Passes when |
+|---|---|---|---|
+| T1 | The matrix after any change of module data or damage rules | run `balance_matrix.gd`, compare with `results.md` | every changed number is expected |
+| T2 | Column cuts | `test_cubes_split.gd`, above | each weapon stays in its band (`cube-structures-plan-1b.md`, D11) |
+| T3 | Loadouts in a fight | the bot of `evidence/opening-145/`, extended to take a loadout, several seeds | no loadout wins faster than every other on every seed |
+| T4 | Play test, by pip-playtester or the owner | ask: did a mount ever cost you something you wanted? did you ever aim at something other than the core, and did you find the turret ring? which of vehicle and tank, and why? | the answers are recorded on the issue |
+
+T3 needs the bot extended: today it takes only the vehicle or the tank.
+
+## What this matrix does not measure
+
+Movement, aim error, arcs during a fight, two enemies at once, loadouts placed
+differently (the script picks one place for each mounted module), and the
+debug hangar, where nothing is scarce.
