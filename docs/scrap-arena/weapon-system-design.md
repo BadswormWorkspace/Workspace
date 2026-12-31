@@ -1,7 +1,9 @@
 # Scrap Arena: the system of weapons, projectiles and drones
 
-Status: proposed by nora-game-designer (issue #258), for the owner's approval.
-No code follows before that. It extends
+Status: **approved by the owner** on 2026-12-31, by nora-game-designer (issue
+#258). Asked whether to approve this design with the three recommendations of
+section 7, and that of the first prey (#303), the owner answered "si a entrambi".
+Each step's own plan comes before its code. It extends
 [`weapons-and-damage-design.md`](weapons-and-damage-design.md), which keeps the
 damage kinds, the materials and the ammunition.
 
@@ -193,7 +195,9 @@ kind for which modules differ, by a class in the module's data:
   switch modules off.
 
 **What the player sees.** Weak: arcs run over the module. Resists: the light
-slides off and fades. Normal: a scorch mark.
+slides off and fades. Normal: a scorch mark. These effects come with the pulse
+cannon, the first weapon that shows them. Until then the damage kinds step tells
+the three apart by the size of today's sparks.
 
 ## 4. Drones
 
@@ -288,9 +292,9 @@ Three modules, each strong against one thing:
 | Step | What this design adds |
 |---|---|
 | Explosive shell (#243) | nothing; the round footprint is what it builds |
-| Damage kinds | energy: its column, the module classes, the hit effect. No weapon deals it yet, as with blades |
+| Damage kinds | energy: its column, the module classes, the size of the hit effect. No weapon deals it yet, as with blades |
 | Chains, then ammunition | nothing. The footprint moves to the ammunition type with the ammunition |
-| **Drones and defences** (new, owner) | the bay with its programmes, the marks, the three defences, one enemy that carries a bay, and the pulse cannon W03, so that energy has a weapon when its best target arrives |
+| **Drones and defences** (new, owner) | the bay with its programmes, the marks, the three defences, one enemy that carries a bay, and the pulse cannon W03 with energy's own hit effect, so that energy has a weapon when its best target arrives |
 | Speeds, the proving city, materials and pickup | nothing |
 | Weapons batch (`m2-machines-design.md`, stage 7) | the wide and the deep footprint, each with its first weapon; the card with family, role and shape |
 
@@ -298,15 +302,17 @@ The drones step is large, so its plan splits it: the bay with the attack
 programme and the defence gun first, playable on its own; then suicide drones and
 nets; then repair, the jammer and the enemy that carries a bay.
 
-## 7. Questions for the owner
+## 7. What the owner approved with it
 
-1. **When do the wide and the deep footprint arrive?** Recommended: with the
-   first weapon that uses each. The alternative is to build the rule right after
-   the explosive shell and try the three shapes in the debug hangar.
-2. **Is one drone programme for each bay enough,** changed in the workshop? The
-   alternative is a key that changes it during a fight.
-3. **Does the pulse cannon come with the drones?** Without it energy has no
-   weapon until the weapons batch.
+Three choices were put to the owner with a recommendation, and approved with the
+design:
+
+1. **The wide and the deep footprint arrive with the first weapon that uses
+   each,** not right after the explosive shell.
+2. **One drone programme for each bay,** chosen in the workshop. No key changes
+   it during a fight.
+3. **The pulse cannon comes with the drones,** so energy has a weapon as soon as
+   its best target exists.
 
 ## 8. Checks for the later plans
 

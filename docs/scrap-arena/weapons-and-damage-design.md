@@ -60,8 +60,8 @@ Given on 2026-12-31, on the heavy cannon:
   ammunition (in the producer's chat).
 
 The last two are designed in [`weapon-system-design.md`](weapon-system-design.md),
-proposed for the owner's approval. Where this document says three kinds, energy
-is the fourth, with the resistances given there.
+which the owner approved on 2026-12-31. Where this document says three kinds,
+energy is the fourth, with the resistances given there.
 
 ## Intent
 
