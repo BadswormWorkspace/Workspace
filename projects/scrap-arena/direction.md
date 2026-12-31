@@ -4,6 +4,59 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-31: demolition, progression between runs, and the explosive shell
+
+The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
+relayed them to the partner; the quotes are as relayed. On the same day, in the
+partner's chat, the partner listed them as four points and asked: "Confermi i
+quattro punti, con il 2 aggiornato così?" The owner answered: "anticipiamo e
+confermo" ("anticipiamo" answers the question on the shell, below).
+
+- **Demolition is a bonus.** Kai asked whether bringing buildings down is the
+  way to win or a bonus. The owner answered: "e' un bonus ma potrebbe essere
+  anche un modo per vincere." A second way to win is a possibility, not a
+  decision.
+- **Something stays between runs.** The owner said: "la progressione fra le
+  partite esiste, mi piace la struttura roguelike." Kai asked: "cosa deve
+  restare da una partita all'altra? Io propongo solo i pezzi scoperti, senza
+  bonus alle statistiche." The owner answered: "si, si sbloccano blocchi per la
+  configurazione iniziale del mezzo". So blocks for the vehicle's starting
+  configuration are unlocked, and there are no bonuses to statistics.
+- **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
+  proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
+  prima volta", and asked whether the owner liked it: "la passo a Nora solo con
+  il tuo sì." The owner answered: "si mi piace".
+- **Only a whole block unlocks.** For a block that is battered but still works,
+  the partner advised against it and asked: "Solo intero, sì o no?" The owner
+  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
+  way: what counts is the block's state when it is recovered, so repairing it
+  later does not unlock it. Otherwise the workshop, which repairs the mounted
+  modules, would unlock every battered one.
+- **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
+  mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
+- **The demolition trial session is postponed.** Kai had proposed one without
+  code. The owner answered: "la sessione di prova possiamo rimandarla per il
+  momento."
+- **The tank's explosive shell is brought forward.** The partner asked: "Il
+  proiettile esplosivo del carro resta al suo posto nella coda, come ti
+  consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
+  had advised against it: the shell uses the chains' blast, so building it first
+  could mean a temporary explosion, made again later. This changes "The code
+  order" below for the shell only; the rest of the ammunition stays at step 4.
+
+**Not decided:** the genre; whether demolition can win a run; what else the
+vehicles need; and where exactly the shell goes in the order.
+
+The partner's suggestion for the shell, not a condition set by the owner: build
+the chains plan's own blast first, straight after the damage kinds, and the
+shell on top of it, so no temporary explosion is made. Whoever builds it checks
+first that the blast can be taken out of the chains plan on its own.
+
+Not changed yet: the spec (`projects/scrap-arena/README.md`) still lists
+progression between runs under "Out of scope for now", and
+`docs/scrap-arena/ammunition-plan.md` still puts the shell after the chains
+plan.
+
 ## 2026-12-31: three enemy factions; no bullet hell for now
 
 Decided by the owner in the partner's chat, 2026-12-31. The owner opened the
@@ -403,6 +456,9 @@ to the partner, following nora-game-designer's recommendation in
 5. speeds;
 6. the proving city in cubes;
 7. materials and pickup.
+
+*Changed on 2026-12-31: the cannon's high-explosive shell is brought forward.
+See "demolition, progression between runs, and the explosive shell" above.*
 
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.
