@@ -5,27 +5,30 @@ Level and encounter designer (rex), 2026-12-31. Design:
 
 ## Result
 
-The three yards are playable. **Not every approved way holds, and head-on is the
-fastest way in two yards.** Both ask for the owner's decision; nothing in the
-approved design was removed or changed to fit these numbers.
+The three yards are playable. **The depot does not offer three ways, the
+square's alley does not hold, and head-on is the fastest way in two yards.**
+These ask for the owner's decision; no approved way was removed or redrawn to
+fit the numbers.
 
 | Yard | Way | Holds (wins at least two seeds) |
 |---|---|---|
 | Overpass | drop the deck | yes, but the deck is not what wins it |
 | Overpass | flank | yes |
 | Overpass | duel: shoot off the cannon | yes |
-| Square | the alley | **not clear**: see "Runs do not always repeat" |
-| Square | the window, as it stands | **no** |
+| Square | the alley, standing at its mouth | **no** |
+| Square | the window | yes, slowly |
 | Square | the window's wall, opened | yes |
-| Square | the breach, shooting through it | yes; driving through it is unreliable |
+| Square | the breach, shooting through it | yes; the vehicle does not get through it |
 | Depot | bring the tower down | **no** |
 | Depot | one at a time from cover | yes |
 | Depot | disarm | **no** |
 
 ## How it was measured
 
-- Yards as of commit `adb6cad`, scripts as of `9b6fd11`; Godot 4.8, headless,
-  fixed 60 fps. Run from `projects/scrap-arena/game/`.
+- Yards as of the commit "Hold the tank in the square whatever is brought down
+  (#218)", scripts as of "Let the scripted player use the vehicle's whole turret
+  (#218)"; Godot 4.8, headless, fixed 60 fps. Run from
+  `projects/scrap-arena/game/`.
 - `evidence/encounters-218/runs.gd` plays one way with one seed by pressing the
   game's own actions; its header lists the arguments. The seed moves the start
   by a metre. A run is stopped at 240 s.
@@ -40,36 +43,40 @@ way it fails may still work for a person; only a person's play settles it.
 
 ## Runs
 
-Winning times are seconds; "core" is what was left of the player's 80.
+Winning times are seconds; "core" is what was left of the player's 80, in the
+order of the times.
 
 | Yard | Way (`way=`) | Wins of 3 | Winning times | Core left |
 |---|---|---|---|---|
 | Overpass | `headon` | 2 | 7.7, 8.1 | 80, 80 |
 | Overpass | `drop` | 2 | 17.3, 19.3 | 43, 40 |
-| Overpass | `flank` | 3 | 78.7, 97.8, 98.3 | 44, 43, 43 |
-| Overpass | `duel` | 3 | 30.4, 31.4, 32.1 | 80, 80, 70 |
-| Square | `headon` (the alley) | 1 | 74.6 | 80 |
-| Square | `window` | 1 | 87.8 | 80 |
-| Square | `hole` | 2 | 67.6, 79.8 | 70, 40 |
-| Square | `breach` | 3 | 34.9, 44.1, 44.9 | 70, 60, 70 |
-| Depot | `headon` | 3 | 13.9, 20.7, 25.9 | 80, 80, 40 |
+| Overpass | `flank` | 3 | 60.3, 71.4, 71.5 | 40, 33, 13 |
+| Overpass | `duel` | 3 | 30.4, 31.4, 32.1 | 80, 70, 80 |
+| Square | `headon` (the alley) | 0 | — | — |
+| Square | `window` | 3 | 73.7, 82.6, 147.5 | 80, 80, 80 |
+| Square | `hole` | 2 | 69.7, 72.0 | 40, 40 |
+| Square | `breach` | 3 | 37.8, 43.4, 50.7 | 78, 50, 55 |
+| Depot | `headon` | 3 | 13.7, 20.7, 25.9 | 80, 80, 40 |
 | Depot | `tower` | 0 | — | — |
 | Depot | `cover` | 2 | 56.5, 65.0 | 40, 25 |
-| Depot | `disarm` | 1 | 84.9 | 25 |
+| Depot | `disarm` | 0 | — | — |
 
-### Runs do not always repeat
+### How far to trust a row
 
-The same way and seed can end differently in another process: the square's
-`headon` with seed 1 gave a win at 78.1 s and a timeout, alternately, and won
-two seeds in an earlier pass against one in the table. The overpass's `headon`
-with seed 1 repeated three times over. The cause was not looked for. A way
-between one and two wins of three is therefore within the noise.
+- The same way and seed can end differently in another process: with an earlier
+  version of the script, the square's `headon` with seed 1 gave a win and a
+  timeout alternately. The cause was not looked for. A way between one and two
+  wins of three is within the noise.
+- The script decides much of the result. An earlier version turned the whole
+  vehicle towards an enemy behind it, although the turret turns all the way
+  round; the branch's review changed only that and `window` won two seeds
+  instead of one, `disarm` none instead of one.
 
 ### Head-on
 
 The design asks that driving up and shooting never be the fastest way.
 
-- **Square: met.** The breach is faster.
+- **Square: met.** Standing at the alley's mouth does not win at all.
 - **Overpass and depot: not met.** From about 22 m the vehicle gun reaches a
   siege tank's core from the front, and the tank dies within seconds. Every
   other way spends longer than that getting into place.
@@ -82,13 +89,10 @@ programmer for a core harder to reach from the front.
 
 ## Why the failing ways fail
 
-**The window** (`window`). The vehicle's gun sits about 3.3 m up, above the
-opening: the line from it to the tank's core meets the house's wall at about
-2.2 m. From inside the house, aiming down, the camera also rises into the roof
-slab and the aim point falls on the camera itself. Both were read from the log
-of a scripted run; no person has tried. Opening the brick panel beside the
-window (`hole`) wins, though the vehicle is too long for the house to stand far
-enough back: at x = -15 the gun cannot pitch down to the panel.
+**The alley.** The script stands at the mouth and shoots; the tank in the square
+shoots back down the same line. The design has the player step out between
+volleys, which the script does not do, so this says the mouth cannot be held by
+standing in it, not that the way cannot be won.
 
 **The tower** (`tower`). Two tanks shoot while the player waits, and in two
 seeds the script died before the legs were cut. When the blow lands it is
@@ -96,6 +100,39 @@ usually small (below).
 
 **Disarm** (`disarm`). The cannon takes too long to shoot off with the second
 tank firing, for a player that does not dodge.
+
+**The window**, though it wins, is slow. The vehicle's gun sits about 3.3 m up,
+above the opening, and the line from it to the tank's core meets the house's
+wall at about 2.2 m. The house is also too short for the vehicle to stand far
+enough back to pitch down to its own brick panel.
+
+## The camera
+
+The game's camera rises into a roof or a deck above the vehicle and stays there,
+with the crosshair on the slab:
+
+- **Under the overpass.** The script's one loss head-on: the vehicle stops just
+  past the deck, the camera sits inside the slab at y 4.9, the crosshair rests
+  on the deck just in front of it, no shot reaches the tank and the vehicle is
+  killed where it stands. `runs.gd yard=overpass way=headon seed=1`.
+- **In the west house**, aiming down: the aim point falls on the camera itself.
+
+Stopping there to shoot is the natural move in both places. The camera is shared
+code, so nothing was changed here; no person has tried it.
+
+## The square's walls
+
+The design says an opening is one panel at most. As first built, two
+neighbouring panels gone let the tank out (on the east, with the pillar between
+them). Solid concrete jambs now stand on the square's
+side of the two breakable walls, so each panel opens 3.75 m, and
+`test_yard_square.gd` checks that with both sides down a siege tank still has no
+way out.
+
+The second wave needs a clear square of nearly 10 m for the tank to appear in.
+The spots now lie towards the corners, so a vehicle to one side does not block
+them; **a vehicle across the very middle still does**, and the wave waits,
+silent, until it moves.
 
 ## The design's measures
 
@@ -109,10 +146,10 @@ tank firing, for a player that does not dodge.
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
 | The vehicle passes the alley, the tank cannot | yes (`test_yard_square.gd`), with 0.25 m to spare on each side of the vehicle |
 | Time to open a hole to shoot through | east run panel, 3.2 m lane: 15.3 s. House panel, at or above 1 m: 10.1 s from x = -17, a place inside the back wall, so it times the wall only |
-| Whether a breach lets the vehicle through | not reliably, see below |
+| Whether a breach lets the vehicle through | no, see below |
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
 | What its water tank destroys on a siege tank | 290 to 1441 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
-| Whether an enemy shot finishes a leg | not measured |
+| Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
 | Time to shoot off the cannon | 13.6 to 13.8 s (overpass `duel`) |
 
 ### The breach
@@ -121,14 +158,27 @@ tank firing, for a player that does not dodge.
 
 | Lane shot out | Time | Vehicle gets past |
 |---|---|---|
-| 3.2 m (`half` 1.6) | 15.3 s | neither: the end columns left standing are 3.0 m apart, the vehicle's width |
-| 3.6 m (`half` 1.8) | 22.5 s | from x = 24, not from x = 20 |
+| 3.2 m (`half` 1.6) | 15.3 s | no |
+| 3.6 m (`half` 1.8) | 22.5 s | no |
 
+A panel broken whole does let the vehicle through (`test_yard_square.gd`);
+shot open, what is left of it and the jambs' narrower opening stop the vehicle.
 Shooting across the whole foot of a panel also drops what is above it: it comes
 loose after about 5 s, stands half a metre lower as a body the vehicle cannot
-push, and has to be shot away too. As the design says for this case, the third
-way of the square is **a shot through the breach**; the scripted wins were all
+push, and has to be shot away too. As the design says for this case, **the third
+way of the square is a shot through the breach**, and the scripted wins were all
 won that way.
+
+## For the gameplay programmer
+
+Found here, in shared code, and left alone:
+
+- The camera rises into a slab above the vehicle and stays (above).
+- An enemy with no room to appear waits without a word; a siege tank asks for a
+  square of nearly 10 m.
+- A wall panel cut along its foot stands on as a body the vehicle cannot push.
+- A water tank that lands on a siege tank rides on it, and the tank sinks about
+  0.2 m (seen by the branch's review).
 
 ## Captures
 

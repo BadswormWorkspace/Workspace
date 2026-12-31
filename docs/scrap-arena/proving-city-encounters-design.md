@@ -250,6 +250,10 @@ Changed from the first values above:
 - **Square.** The yard is 56 x 76 and the player starts at (0, 30), with the
   screen before the alley at z 21: from the designed start a vehicle had no
   room to turn.
+- **Square.** Solid jambs on the square's side of the two breakable walls make
+  each panel's opening 3.75 m: with plain kit pillars, two neighbouring panels
+  gone let the tank out. The tank can appear towards the square's corners, so
+  that a vehicle to one side does not block the second wave.
 - **Depot.** The water tank comes down nearly where it stood, so the blow is for
   a tank under the tower, not beside it.
 
