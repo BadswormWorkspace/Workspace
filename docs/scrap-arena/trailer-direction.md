@@ -225,7 +225,8 @@ takes in this order: 2, 4, 5, with the seed increased by 100. By the estimate in
 
 ## Reviewing the keyframes
 
-I look at each one before its job is queued. It passes if:
+Each one is looked at before its job is queued. astra made the composites, so the
+verdict is quinn-qa's, in the comments of #273. A keyframe passes if:
 
 - [ ] shrunk to 320 pixels, the main action is understood without explanation;
 - [ ] the faction of each machine is told without colour, by its outline;
@@ -238,12 +239,12 @@ I look at each one before its job is queued. It passes if:
 
 | Shot | Keyframe | Verdict |
 | --- | --- | --- |
-| 1 | not received | |
-| 2 | not received | |
-| 3 | not received | |
-| 4 | not received | |
-| 5 | not received | |
-| 6 | not received | |
+| 1 | composite of the boards | passes |
+| 2 | composite of the boards | passes on the second review: the blade was moved to the cut |
+| 3 | composite of the boards | passes on the second review: the bastion was redone |
+| 4 | composite of the boards | passes on the second review: the chain was redone |
+| 5 | composite of the boards | passes; the striped mark on the tower stays unless the owner reads it as a flag |
+| 6 | composite of the boards | passes |
 
 ## Points for the owner
 
