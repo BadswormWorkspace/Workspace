@@ -12,21 +12,43 @@ players stay as if it were measured.
 ## Summary
 
 The build has the parts of a fight and a rebuild, and little reason to start a
-second run. **[H]** In order of expected impact:
+second run. **[H]** In order of expected impact, revised after the owner's answers below:
 
-1. **Make bringing something down the best move in a fight.** The pitch says
-   the arena is a weapon; today a run can be won without touching a building.
-2. **Make the salvage between fights a choice**, with a carry limit and enemies
+1. **Make the salvage between fights a choice**, with a carry limit and enemies
    that carry different things.
-3. **Let the player pick the next fight** from short contracts with different
+2. **Let the player pick the next fight** from short contracts with different
    objectives and rewards.
-4. **Leave something behind after a run:** parts discovered and records, not
+3. **Leave something behind after a run:** parts discovered and records, not
    stat boosts.
+4. **Make bringing something down a second way to win**, beside the guns.
 5. **Radical: the fight is not the goal.** Demolition and salvage raids, where
    enemies are the pressure and what you drive out with is the score.
 
-The cheapest thing to try first is the no-code session of proposal 5, then the
-one-setup prototype of proposal 1.
+## The owner's answers (2026-12-31)
+
+Given in my chat, after the first version of this report. That version put the
+collapse first and asked three questions: whether felling buildings is how
+fights are won or a bonus, whether progression between runs is still out, and
+whether to run a no-code demolition session. The answer, in the owner's words:
+
+> "e' un bonus ma potrebbe essere anche un modo per vincere. dobbiamo ancora
+> sistemare i mezzi, ora il carro non lancia un proiettile esplosivo per
+> esempio. la progressione fra le partite esiste, mi piace la struttura
+> roguelike. la sessione di prova possiamo rimandarla per il momento."
+
+What I take from it **[H]**:
+
+- A collapse is a bonus that can also win. It does not have to be the way.
+- The machines need work first; the tank fires no explosive round, for one.
+- Progression between runs is part of the game, and so is the roguelike
+  structure. The spec still lists progression as out of scope, and the build
+  played saves nothing between runs.
+- The demolition session is put off.
+
+The explosive round is planned in the
+[ammunition plan](../../../docs/scrap-arena/ammunition-plan.md), and ammunition
+comes after the damage kinds and the chains in the code order of
+`direction.md`. Changing that order is the owner's call.
 
 ## Where the build is
 
@@ -248,36 +270,7 @@ chosen risk of this kind. It is a strength to keep.
 The order is my judgment **[H]**. Costs are guesses in the studio's sizes; the
 producer sizes.
 
-### 1. Bringing something down is the best move
-
-- **Problem.** The hook is that the arena is a weapon. In the build, shooting
-  the enemy is enough, and a building is hard to fell by hand.
-- **Evidence.** My run and the playtests above **[E]**; Teardown needed an
-  objective for its destruction, Brigador pays for it **[E]**.
-- **Mechanic.** Each building shows a few supports, painted apart, that the
-  starting weapon cuts quickly. Enemies take firing positions under a floor,
-  the catwalk or the tower. The leader's armour resists direct fire, and a
-  falling structure goes through it.
-- **Example.** The leader parks under the water tower and starts its aim line.
-  The player circles, cuts the two marked legs on the far side, and the tank
-  comes down on it. What the fall tears off is salvage, not metal, as the design
-  of "How a machine dies" has it.
-- **What is ours.** Felling things on enemies is Red Faction's ground. Ours
-  would be that how you kill decides what you may bolt on, which is already
-  designed.
-- **Compatibility.** Serves the README's pillar and the chains design's
-  district setups. Armour by damage kind belongs to the damage-kinds step. The
-  code order does not change.
-- **Cost.** M.
-- **Risks.** One right answer per fight; enemies that look stupid for standing
-  there; frame time of collapses.
-- **Smallest prototype.** One setup in today's district: the leader holds under
-  the water tower, and two of its legs are marked and weak. No armour change.
-- **Validation.** The owner plays three runs without being told. It passes if
-  in at least two they use the collapse against the leader, and want to do it
-  again.
-
-### 2. Salvage is a choice
+### 1. Salvage is a choice
 
 - **Problem.** The floor offers the same tank parts, and taking or mounting
   them asks no question.
@@ -303,7 +296,7 @@ producer sizes.
 - **Validation.** Over five runs, the final machines differ, and the owner can
   name a module they were sorry to leave.
 
-### 3. The player picks the next fight
+### 2. The player picks the next fight
 
 - **Problem.** A run is one district and a fixed order of waves.
 - **Evidence.** Nimbatus and Legion are criticised for samey missions or thin
@@ -327,7 +320,7 @@ producer sizes.
 - **Validation.** Over five runs both cards get picked, and the player can say
   why.
 
-### 4. Something stays after the run
+### 3. Something stays after the run
 
 - **Problem.** The end screen offers only "Play again".
 - **Evidence.** Vampire Survivors carries unlocks between runs; a Rogue Shift
@@ -338,8 +331,9 @@ producer sizes.
   score and the longest chain against the best so far.
 - **Example.** "New in the yard: saw arm. Longest chain 14, best 17."
 - **What is ours.** The yard fills with what you physically saved from a wreck.
-- **Compatibility.** **Goes against the spec**, which puts progression between
-  runs out of scope. It needs the owner. Uses the decided score.
+- **Compatibility.** The owner says progression between runs is part of the
+  game; the spec still puts it out of scope and needs updating. Uses the
+  decided score. What carries over is still to be chosen.
 - **Cost.** M, after the score exists.
 - **Risks.** Unlocks dilute the pool; a record means little before chains are
   in.
@@ -347,6 +341,36 @@ producer sizes.
   time, shown on the end screen.
 - **Validation.** In five sessions, note whether the player starts another run
   unasked. This is a small sign, not retention.
+
+### 4. Bringing something down is a second way to win
+
+- **Problem.** The hook is that the arena is a weapon. In the build, shooting
+  the enemy is enough, and a building is hard to fell by hand.
+- **Evidence.** My run and the playtests above **[E]**; Teardown needed an
+  objective for its destruction, Brigador pays for it **[E]**.
+- **Mechanic.** Each building shows a few supports, painted apart, that the
+  starting weapon cuts quickly. Enemies take firing positions under a floor,
+  the catwalk or the tower. The guns still win; a well placed collapse is
+  faster.
+- **Example.** The leader parks under the water tower and starts its aim line.
+  The player can shoot it out, or circle, cut the two marked legs on the far
+  side and bring the tank down on it. What the fall tears off is salvage, not
+  metal, as the design of "How a machine dies" has it.
+- **What is ours.** Felling things on enemies is Red Faction's ground. Ours
+  would be that how you kill decides what you may bolt on, which is already
+  designed.
+- **Compatibility.** Serves the README's pillar, the chains design's district
+  setups and the owner's answer. The code order does not change. The machines'
+  weapons, the explosive round among them, decide how easily a support is cut,
+  so judge it once they are in.
+- **Cost.** M.
+- **Risks.** A bonus nobody bothers with; enemies that look stupid for standing
+  there; frame time of collapses.
+- **Smallest prototype.** One setup in today's district: the leader holds under
+  the water tower, and two of its legs are marked and weak.
+- **Validation.** The owner plays three runs without being told. It passes if
+  they use the collapse in at least one and the guns still feel like a fair way
+  to win.
 
 ### 5. Radical: the raid, where the fight is not the goal
 
@@ -368,24 +392,24 @@ producer sizes.
   pursuit.
 - **Compatibility.** **Questions the concept.** It changes the core loop and the
   role of combat, and the owner accepted M1 as fun for breaking enemies and
-  rebuilding (2026-12-26). It keeps the rebuild, the chains, the bounty and
-  stopping to collect.
+  rebuilding (2026-12-26). It also goes further than the owner's answer, where
+  a collapse is a bonus that can win. It keeps the rebuild, the chains, the
+  bounty and stopping to collect. It is here as the radical option the issue
+  asks for.
 - **Cost.** L, several issues, and it leans on chains and materials.
 - **Risks.** A puzzle that is solved once; a quiet phase that bores; the fight
   the owner liked gets weaker.
 - **Smallest prototype.** No code. The owner plays today's build with
   `-- --hold-fire` and tries to fell the workshop as fast as they can, then
   again another way. It tests only whether demolition alone is enjoyable, and
-  chains are not in yet.
+  chains are not in yet. The owner put this session off on 2026-12-31.
 - **Validation.** It goes on if the owner asks for a third try to beat their
   time. It stops if the first is a chore.
 
-## Questions for the owner
+## Open question
 
-1. Is felling buildings meant to be how fights are won, or a bonus? Proposal 1
-   assumes the first.
-2. Is progression between runs still out of scope?
-3. Would you try the no-code session of proposal 5?
+What should carry over between runs: parts discovered, as proposal 3 has it, or
+something else too?
 
 ## Limits
 
