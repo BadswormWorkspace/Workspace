@@ -25,13 +25,29 @@ confermo" ("anticipiamo" answers the question on the shell, below).
 - **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
   proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
   prima volta", and asked whether the owner liked it: "la passo a Nora solo con
-  il tuo sì." The owner answered: "si mi piace".
-- **Only a whole block unlocks.** For a block that is battered but still works,
-  the partner advised against it and asked: "Solo intero, sì o no?" The owner
-  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
-  way: what counts is the block's state when it is recovered, so repairing it
-  later does not unlock it. Otherwise the workshop, which repairs the mounted
-  modules, would unlock every battered one.
+  il tuo sì." The owner answered: "si mi piace". The next point changes the
+  "intero": the block no longer has to be whole.
+- **What an enemy's block gives depends on its state.** The owner gave this rule
+  in lena's chat, 2026-12-31, as lena relayed it. Lena had asked whether a part
+  recovered battered and then repaired stays locked. The owner answered: "no.
+  funzionerà cosi. se non si distrugge o danneggia fino al farlo smettere di
+  funzionare, si recupera. se non funziona ma non e' distrutto, solo si sblocca.
+  altrimenti se distrutto, si recupera meta o meno dei materiali." The same day,
+  in the partner's chat, the partner quoted those words, laid them out as the
+  table below, and asked: "È giusta così, compreso il «sì» nella prima riga?"
+  That "sì" was lena's and the partner's reading: a part that still works
+  unlocks too. The owner answered: "si confermo".
+
+  | The block's state | Recovered, to use at once | Unlocked for the next runs | Scrap |
+  |---|---|---|---|
+  | Still works, even battered | yes | yes | no |
+  | No longer works, but not destroyed | no | yes | no |
+  | Destroyed | no | no | half or less |
+
+  This replaces the answer given earlier that day in the partner's chat, that
+  only a whole block unlocks. The partner had asked: "Solo intero, sì o no?",
+  and the owner had answered: "si, quindi neanche riparandolo?" The partner's
+  reading that repairing a block later does not unlock it goes with it.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
@@ -63,8 +79,11 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   armi". So the tank's cannon fires explosive shots whoever uses it, and the
   other weapons stay as they are.
 
-**Not decided:** the genre; whether demolition can win a run; and what else the
-vehicles need.
+**Not decided:** the genre; whether demolition can win a run; what else the
+vehicles need; how much "half or less" of the scrap is; and how the table above
+sits with the rule that a core kill leaves only scrap (P1 in
+`docs/scrap-arena/balance-matrix.md`, issue #255). The game also has no state yet
+for a block that no longer works but is not destroyed.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
