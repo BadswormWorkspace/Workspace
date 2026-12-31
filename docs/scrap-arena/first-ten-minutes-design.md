@@ -40,8 +40,7 @@ next run, and help already seen must not come back.
 
 The first change of the robot is rich already: a siege tank killed at its core
 leaves all its other modules (two tracks, glacis, hull, engine deck, turret
-ring, turret and heavy cannon), and each finds a place on the vehicle (today;
-see P1 under "What stays between runs"). The
+ring, turret and heavy cannon), and each finds a place on the vehicle. The
 problem is not what the player can do, it is finding out that they can.
 
 ## What gets in the way
@@ -239,12 +238,18 @@ the repair. The rule above replaces it. The change there is the partner's and
 was passed to vera-partner on 2026-12-31; until it is made the two disagree, and
 this document follows the later answer.
 
-**To reconcile (#255):** the owner also approved P1 in iris's chat
-([`balance-matrix.md`](balance-matrix.md)): a module is salvaged whole only if it
-came off while the core still stood, and what a core kill leaves is scrap. If it
-holds for the table above, the first enemy killed at its core gives no parts.
-The first ten minutes then have to teach shooting a part off, and the collected
-panel and the end-of-run tip about the core change.
+**After a core kill:** asked in lena's chat, the same day, whether the parts
+still whole then become scrap or are recovered, the owner answered: "dipende. se
+viene distrutto e il modulo era distrutto non lo recupera. altrimenti solo se
+era funzionante (non temporaneamente) lo recupera". lena reads it as: the
+module's own state decides, core kill or not, so the table above holds then too.
+
+**This differs from P1** (#255, [`balance-matrix.md`](balance-matrix.md)),
+approved in iris's chat: there, what a core kill leaves is scrap. P1 and #255
+have to follow the later answer, for nora-game-designer and iris.
+
+**Open:** what "funzionante (non temporaneamente)" leaves out. The game has no
+temporary loss of function today.
 
 **lena's reading, not said by the owner:** a recovered part is unlocked too, and
 "materials" are the game's scrap.
