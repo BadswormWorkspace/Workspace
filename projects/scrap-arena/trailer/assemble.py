@@ -2,12 +2,16 @@
 
     python projects/scrap-arena/trailer/assemble.py --clips <jobs/night folder> --sound <folder of build_sound.py> --out <folder>
 
+The typeface is Anton (SIL Open Font License), kept in the asset store:
+"npm run assets -- restore" brings it into the checkout.
+
 The clips are those of the night jobs, <jobs/night folder>/trailer-s1 to
 trailer-s6, each with its video in assets/ (#273). A shot whose clip is not
 there yet gets a slate that says so, and the files are then named "animatic",
 so it cannot pass for the trailer. The end card is set in type and laid over
 the last 1.5 s. Picture and counts are those of
-docs/scrap-arena/trailer-30s-storyboard.md.
+docs/scrap-arena/trailer-30s-storyboard.md; the card follows
+docs/scrap-arena/trailer-direction.md.
 
 It writes <name>.mp4 (with the music) and <name>-no-music.mp4, where <name> is
 "draft" or "animatic", and needs ffmpeg and Pillow.
@@ -25,9 +29,10 @@ FPS = 24
 SIZE = (1280, 720)
 SHOTS = 6
 FRAMES = 120  # a shot
-CARD_FROM = 28.5
-CARD_FADE = 0.25
-FONTS = Path("C:/Windows/Fonts")
+CARD_FROM = 28.5  # the single hit; the card comes in that frame, without a fade
+CARD_INK = (231, 215, 184)  # white-cream #e7d6b8
+CARD_LEFT = 56  # the left of shot 6 is its calm, dark side: the machine is on the right
+FONT = Path(__file__).resolve().parents[3] / "workspace/2026-12-25_scrap-arena/trailer/fonts/Anton-Regular.ttf"
 VIDEO = ["-c:v", "libx264", "-preset", "slow", "-crf", "17", "-pix_fmt", "yuv420p"]
 ACTIONS = [
     "Badlands: the buggy drives in; a Martian machine on the horizon",
@@ -39,35 +44,42 @@ ACTIONS = [
 ]
 
 
-def font(name, size):
-    return ImageFont.truetype(str(FONTS / name), size)
+def font(size):
+    return ImageFont.truetype(str(FONT), size)
 
 
-def centred(draw, y, text, face, fill, stroke=0):
+def centred(draw, y, text, face, fill):
     width = draw.textlength(text, font=face)
-    draw.text(((SIZE[0] - width) / 2, y), text, font=face, fill=fill, stroke_width=stroke, stroke_fill=(0, 0, 0, 230))
+    draw.text(((SIZE[0] - width) / 2, y), text, font=face, fill=fill)
+
+
+def line(draw, top, text, size):
+    """Sets one line of the card; "top" is where its capitals begin."""
+    face = font(size)
+    draw.text((CARD_LEFT, top - face.getbbox("H")[1]), text, font=face, fill=CARD_INK)
 
 
 def card(path):
-    image = Image.new("RGBA", SIZE, (0, 0, 0, 0))
+    """Cream type straight on the shot: no box, no outline, no glow.
+
+    The payoff is a third of the name's height; the concept line's capitals are
+    over 20 pixels, so it stays readable.
+    """
+    image = Image.new("RGBA", SIZE, CARD_INK + (0,))
     draw = ImageDraw.Draw(image)
-    # A band behind the type, so it reads on whatever the last shot shows.
-    for y in range(200, 540):
-        strength = min(1.0, (y - 200) / 90, (540 - y) / 90)
-        draw.line([(0, y), (SIZE[0], y)], fill=(8, 8, 10, int(185 * strength)))
-    centred(draw, 252, "SCRAP ARENA", font("impact.ttf", 128), (244, 236, 220, 255), 4)
-    centred(draw, 408, "DISTRUGGI. RECUPERA. RICOSTRUISCI.", font("bahnschrift.ttf", 42), (255, 171, 64, 255), 2)
-    centred(draw, 668, "Concept trailer, not gameplay", font("bahnschrift.ttf", 22), (225, 225, 225, 235), 2)
+    line(draw, 72, "SCRAP ARENA", 96)
+    line(draw, 190, "DISTRUGGI. RECUPERA. RICOSTRUISCI.", 32)
+    line(draw, 650, "Concept trailer, not gameplay", 26)
     image.save(path)
 
 
 def slate(path, number):
     image = Image.new("RGB", SIZE, (30, 27, 26))
     draw = ImageDraw.Draw(image)
-    centred(draw, 250, f"SHOT {number}", font("impact.ttf", 96), (244, 236, 220))
-    centred(draw, 380, ACTIONS[number - 1], font("bahnschrift.ttf", 32), (255, 171, 64))
+    centred(draw, 230, f"SHOT {number}", font(96), (244, 236, 220))
+    centred(draw, 380, ACTIONS[number - 1], font(32), (255, 171, 64))
     centred(draw, 450, f"{(number - 1) * 5:02d}-{number * 5:02d} s | placeholder: the clip is not generated yet",
-            font("bahnschrift.ttf", 24), (170, 170, 170))
+            font(24), (170, 170, 170))
     image.save(path)
 
 
@@ -93,6 +105,8 @@ def main():
     parser.add_argument("--sound", type=Path, required=True)
     parser.add_argument("--out", type=Path, required=True)
     options = parser.parse_args()
+    if not FONT.is_file():
+        sys.exit(f"missing {FONT}: run 'npm run assets -- restore'")
     options.out.mkdir(parents=True, exist_ok=True)
 
     with tempfile.TemporaryDirectory() as temporary:
@@ -120,8 +134,7 @@ def main():
         listing.write_text("".join(f"file '{s.as_posix()}'\n" for s in segments), encoding="utf-8")
         ffmpeg("-f", "concat", "-safe", "0", "-i", listing, "-c", "copy", work / "picture.mp4")
         card(work / "card.png")
-        overlay = (f"[1:v]format=rgba,fade=in:st={CARD_FROM}:d={CARD_FADE}:alpha=1[card];"
-                   f"[0:v][card]overlay=enable='gte(t,{CARD_FROM})'[v]")
+        overlay = f"[0:v][1:v]overlay=enable='gte(n,{round(CARD_FROM * FPS)})'[v]"
         ffmpeg("-i", work / "picture.mp4", "-loop", "1", "-framerate", FPS, "-t", SHOTS * FRAMES / FPS, "-i", work / "card.png",
                "-filter_complex", overlay, "-map", "[v]", "-frames:v", SHOTS * FRAMES, *VIDEO, work / "titled.mp4")
 

@@ -11,6 +11,7 @@ Videos and sound stay out of Git, in the asset store under
 From the repository root, with Python (numpy, scipy, Pillow) and ffmpeg:
 
 ```
+npm run assets -- restore
 python projects/scrap-arena/trailer/build_sound.py workspace/2026-12-25_scrap-arena/trailer/sound
 python projects/scrap-arena/trailer/assemble.py --clips <mira's worktree>/jobs/night --sound workspace/2026-12-25_scrap-arena/trailer/sound --out workspace/2026-12-25_scrap-arena/trailer
 ```
@@ -34,8 +35,18 @@ not `draft`.
 ## Picture
 
 The clips are cropped to 1252×704, scaled to 1280×720 and cut to 120 frames
-each. The end card is set over the last 1.5 s in Impact and Bahnschrift, fonts
-of Windows, rendered into the video.
+each. The end card is set over the last 1.5 s, on the hit and without a fade:
+cream `#e7d6b8` on the left, dark side of shot 6, with no box and no glow, as
+`docs/scrap-arena/trailer-direction.md` (#279) asks.
+
+## Typeface
+
+| | |
+|---|---|
+| Face | Anton Regular, plain, heavy and condensed |
+| Licence | SIL Open Font License 1.1 |
+| Source | <https://github.com/google/fonts/tree/cee74d7ca45d66d5c1878c828645c862f2788d2d/ofl/anton> |
+| Files | `workspace/2026-12-25_scrap-arena/trailer/fonts/Anton-Regular.ttf`, from the asset store (`assets.manifest` holds its SHA-256); the licence is [`Anton-OFL.txt`](Anton-OFL.txt) |
 
 ## Not checked
 
