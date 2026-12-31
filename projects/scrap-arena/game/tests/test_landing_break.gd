@@ -17,7 +17,7 @@ const WINDOW_WALL := preload("res://data/structures/window_wall.tres")
 const CONCRETE_WALL := preload("res://data/structures/concrete_wall.tres")
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const SETTLE_SECONDS := 14.0
-const EXPECTED_CHECKS := 15
+const EXPECTED_CHECKS := 16
 
 var _failures := 0
 var _checks_run := 0
@@ -261,7 +261,16 @@ func _check_the_queue() -> void:
 	_expect(first_step == Building.BREAKS_PER_STEP
 		and order == ["floor_slab", "floor_slab", "floor_slab", "brick_wall", "brick_wall", "brick_wall"],
 		"six parts that land together break the heaviest first, %d of them in the first step: %s" % [first_step, order])
-	building.pieces_fell.disconnect(building.pieces_fell.get_connections()[-1]["callable"])
+	# A slab that opens no crack does not take the turn of a wall that does.
+	var pair := _record_falls(building)
+	for type: PieceType in [FLOOR_SLAB, BRICK_WALL]:
+		building.knock_over(building.add_piece(type, "Next%s" % type.id, Vector3(0.0, 30.0, 40.0 if type == FLOOR_SLAB else 60.0), type.size), Vector3.ZERO)
+	order.clear()
+	var both := pair.duplicate()
+	building.break_on_landing(both[0], 0.0)
+	building.break_on_landing(both[1], 10000.0)
+	await _frames(1)
+	_expect(order == ["brick_wall"], "a heavier part with nothing to break leaves its step to the next: %s" % [order])
 	var wall := _record_falls(building)
 	building.knock_over(building.add_piece(WINDOW_WALL, "Window", Vector3(0.0, WINDOW_WALL.size.y / 2.0, 20.0), WINDOW_WALL.size), Vector3.ZERO)
 	await _wait_settled(wall)

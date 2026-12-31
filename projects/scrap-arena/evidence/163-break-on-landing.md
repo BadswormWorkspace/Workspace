@@ -16,7 +16,8 @@ without it (measurement 1).
   (`PieceView.cracks`). The cubes go through the same path as a shot that cuts a
   part (`Building.batch`).
 - **The queue.** Parts wait across all buildings, the heaviest first, and one
-  breaks in a physics step (`Building._break_landed`). One at rest, or held on a
+  breaks in a physics step (`Building._break_landed`). One with nothing to break
+  leaves the step to the next. One at rest, or held on a
   robot, by its turn gets no crack. Nor does any with 300 falling.
 - **The time limit of a fall** (`FallingPiece.MAX_FALL_SECONDS`, 10 s, counted by
   each part from its own start) no longer freezes a part faster than 0.5 m/s. It
@@ -52,12 +53,12 @@ As in `162-no-landing-bounce.md`: the same places, 24 runs of each version, and
 
 | What the robot loses: mean (least to most) | Before #162 | Now | |
 | --- | --- | --- | --- |
-| Tank at the edge, north | 203 (201 to 205) | 238 (201 to 330) | 117 % |
-| Tank 3 m under the edge, the four sides summed | 730 (629 to 786) | 629 (619 to 642) | 86 % |
+| Tank at the edge, north | 203 (201 to 205) | 257 (201 to 337) | 127 % |
+| Tank 3 m under the edge, the four sides summed | 730 (629 to 786) | 630 (618 to 650) | 86 % |
 | of which north | 306 (207 to 364) | 201 (199 to 207) | 66 % |
-| Vehicle 3 m under the edge, the four sides summed | 167 (18 to 330) | 147 (18 to 330) | 88 % |
+| Vehicle 3 m under the edge, the four sides summed | 167 (18 to 330) | 173 (18 to 484) | 104 % |
 
-All the parts' damage goes from 1383 (1069 to 1603) to 1210 (1031 to 1596), 87 %.
+All the parts' damage goes from 1383 (1069 to 1603) to 1287 (1048 to 1683), 93 %.
 
 The one place under the design's 80 % is the one nora-game-designer accepted for
 #162. They also accepted that a tank at the edge loses more, on the figures of
@@ -70,7 +71,7 @@ elsewhere at once, so the tool now leaves that jump out of the climb.
 
 | Highest climb | Before #162 | With #162 | Now |
 | --- | --- | --- | --- |
-| Workshop | 0.39 m | 0.07 m | 0.05 m |
+| Workshop | 0.39 m | 0.07 m | 0.07 m |
 | Tower | 2.84 m | 0.52 m | 0.73 to 0.87 m |
 
 The tower's range is over 15 runs of the first version and those of this one,
@@ -122,7 +123,10 @@ draw each part anew and give it its colliders.
   along a wall no longer starts inside it.
 - `test_cubes_falling.gd`, `test_m2_stage4.gd` and `test_m2_stage7_support.gd`
   took a landing to leave a slab whole; they now follow its parts.
-- The headless suite: every file exits 0.
+- The headless suite: every file exits 0 but `test_stage3.gd`, which failed
+  once and passed 36 times after. It is not this change: without it the same
+  check failed once in 30 runs, on the same pillar of the M1 house, whose pieces
+  have no cubes and do not break.
 
 ## Not done
 

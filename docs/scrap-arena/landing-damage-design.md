@@ -147,7 +147,8 @@ D9 was there for a reason: "every collapse would grind its own rubble into
 fragments, and the frame time with it". These limits take its place.
 
 - **One part broken in a physics step** (first value, `BREAKS_PER_STEP := 1`).
-  Parts that landed wait their turn, the heaviest first. This was 3 ms a step
+  Parts that landed wait their turn, the heaviest first. One with nothing to
+  break does not take the step: the next has it. This was 3 ms a step
   (`BREAK_BUDGET_MS`) until #163: a budget read from the clock let the machine
   decide which parts had settled by their turn, so two runs of a collapse did not
   break the same parts.

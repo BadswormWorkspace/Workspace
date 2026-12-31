@@ -506,32 +506,37 @@ func _physics_process(_delta: float) -> void:
 		set_physics_process(false)
 
 
-## Breaks the BREAKS_PER_STEP heaviest of the parts that wait.
+## Breaks the BREAKS_PER_STEP heaviest of the parts that wait and have
+## something to break; the heavier ones that have nothing leave the queue.
 func _break_landed() -> void:
 	_landed = _landed.filter(func(entry: Array) -> bool: return _is_live(entry[0]))
 	_landed.sort_custom(func(a: Array, b: Array) -> bool:
 		return a[0].mass > b[0].mass if a[0].mass != b[0].mass else _in_batch_order(a[0], b[0]))
-	for i in mini(BREAKS_PER_STEP, _landed.size()):
+	var broken := 0
+	while broken < BREAKS_PER_STEP and not _landed.is_empty():
 		var entry: Array = _landed.pop_front()
-		_break_part(entry[0], entry[1])
+		if _break_part(entry[0], entry[1]):
+			broken += 1
 
 
 ## Breaks a part that landed hard with that much damage: all its glass, and
 ## the cracks the damage pays for (PieceView.cracks). One at rest by now, or
-## with MAX_BROKEN_FALLING parts falling, gets no crack.
-func _break_part(body: FallingPiece, damage: float) -> void:
+## with MAX_BROKEN_FALLING parts falling, gets no crack. Returns whether
+## anything broke.
+func _break_part(body: FallingPiece, damage: float) -> bool:
 	var gone := body.cubes.glass_cells()
 	if not body.is_settled and not body.is_held:
 		var room := MAX_BROKEN_FALLING - get_tree().get_node_count_in_group(FallingPiece.FALLING)
 		for crack in body.cubes.cracks(damage, clampi(room, 0, PieceView.MAX_CRACKS)):
 			gone.append_array(crack)
 	if gone.is_empty():
-		return
+		return false
 	batch(func() -> void:
 		for cell in gone:
 			body.cubes.damage(cell, INF)
 		CubeHits.fly_off(body, body.cubes, gone, Vector3.ZERO)
 		note_changed(body))
+	return true
 
 
 ## A piece that fell lost its last cube: it says so (part_broken) and goes,
