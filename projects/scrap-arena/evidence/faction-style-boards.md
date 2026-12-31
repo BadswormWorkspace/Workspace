@@ -3,7 +3,8 @@
 **Status:** done. The owner chose on 2026-12-31 and the three boards are composed.
 
 The images are not in the repository: the owner's rule is that no asset goes to
-GitHub. They are in the asset store, under
+GitHub. They are in the asset store and listed in `assets.manifest`: `npm run
+assets -- restore` puts them under
 `projects/scrap-arena/evidence/faction-boards/`.
 
 | Board | File | Chosen picture | Job |
@@ -14,8 +15,7 @@ GitHub. They are in the asset store, under
 | The three chosen, side by side | `faction-boards/compare.jpg` | | |
 
 Each board shows the chosen picture large and three others of the same job
-under it. `faction-boards/all-latest.jpg` has all six of the jobs of the second
-and third rounds, except that its raiders row is the one before the cel redraw.
+under it. `faction-boards/all-latest.jpg` has all six of each of the three jobs.
 
 Images only: no models and no game work follow from the boards.
 

@@ -3,7 +3,8 @@
     python -I build_boards.py <jobs/night folder of the worktree> <output folder>
 
 Each board shows the owner's chosen picture large and three others of the same
-job under it, numbered as the owner saw them.
+job under it, numbered as the owner saw them. all-latest.jpg has all six of each
+of those jobs, a row per faction.
 """
 import sys
 from pathlib import Path
@@ -33,6 +34,8 @@ def main(jobs, out):
     out.mkdir(parents=True, exist_ok=True)
     strip = Image.new("RGB", (3 * 896, 670), "white")
     strip_draw = ImageDraw.Draw(strip)
+    sheet = Image.new("RGB", (6 * 672, len(BOARDS) * 520), "white")
+    sheet_draw = ImageDraw.Draw(sheet)
     for slot, (key, title, job, chosen, others) in enumerate(BOARDS):
         hero = picture(jobs, job, chosen)
         board = Image.new("RGB", (1344, 1420), "white")
@@ -46,7 +49,13 @@ def main(jobs, out):
         board.save(out / f"board-{key}.jpg", quality=90)
         label(strip_draw, (slot * 896 + 24, 16), title, 40)
         strip.paste(hero.resize((896, 597)), (slot * 896, 73))
+        label(sheet_draw, (24, slot * 520 + 10), title, 48)
+        for number in range(1, 7):
+            corner = ((number - 1) * 672, slot * 520 + 72)
+            sheet.paste(picture(jobs, job, number).resize((672, 448)), corner)
+            label(sheet_draw, (corner[0] + 12, corner[1] + 2), str(number), 40)
     strip.save(out / "compare.jpg", quality=90)
+    sheet.save(out / "all-latest.jpg", quality=90)
 
 
 main(Path(sys.argv[1]), Path(sys.argv[2]))
