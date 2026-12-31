@@ -12,11 +12,11 @@ the same pinned commit, so before and after compare the same scenario.
   -Runs         runs of each set, except the cold one
   -ShowOnly     prints the command of each run and starts nothing
   -MaxGpuShare  the GPU's mean use, in percent, above which nothing starts
-  -AllowSessions  runs although a Claude process runs: for trying the script,
-                never for numbers that count
 
-Before the series: no process named claude, and the GPU free. Each run then
-waits for a quiet CPU as the gate's runner (gate_runs.ps1) does. The sets:
+Claude sessions may stay open, idle, with no message sent to any during the
+series (the owner, 2026-12-31); their number goes into machine.txt. Before the
+series the GPU must be free. Each run then waits for a quiet CPU as the gate's
+runner (gate_runs.ps1) does, which records the others' share. The sets:
 
   scale-cold   the scale bench once, first: after a restart, the cold load
   check        a short rendered run through the probe, which must give GPU times
@@ -36,8 +36,7 @@ param(
   [string]$Out = '',
   [ValidateRange(1, 10)] [int]$Runs = 3,
   [switch]$ShowOnly,
-  [double]$MaxGpuShare = 10,
-  [switch]$AllowSessions
+  [double]$MaxGpuShare = 10
 )
 $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
@@ -79,10 +78,6 @@ if (-not $ShowOnly) {
   if ($head -ne $Commit) { throw "$checkout is at $head, not $Commit" }
   if (git -C $checkout status --porcelain) { throw "$checkout is not clean" }
   if (-not (Test-Path -LiteralPath (Join-Path $game '.godot'))) { throw 'the checkout is not imported: run with -Setup first' }
-  $sessions = @(Get-Process -Name claude -ErrorAction SilentlyContinue)
-  if ($sessions.Count -and -not $AllowSessions) {
-    throw "$($sessions.Count) process(es) named claude are running: close every session and the desktop app"
-  }
   $shares = foreach ($i in 1..10) {
     [double](@(nvidia-smi --query-gpu=utilization.gpu --format=csv,noheader,nounits)[0])
     Start-Sleep -Seconds 1
@@ -109,6 +104,7 @@ if (-not $ShowOnly) {
     "cpu: $((Get-CimInstance Win32_Processor | Select-Object -First 1).Name)"
     'ram: {0:n1} GB' -f ($system.TotalVisibleMemorySize / 1MB)
     "windows: $($system.Version)"
+    "processes named claude at the start: $(@(Get-Process -Name claude -ErrorAction SilentlyContinue).Count)"
     "power: $(powercfg /getactivescheme)"
     "battery: $($battery.Count ? "status $($battery[0].BatteryStatus) (2 is on mains), $($battery[0].EstimatedChargeRemaining) %" : 'none')"
     "commit: $Commit, resolution: 1600x900, started: $(Get-Date -Format 's')"
@@ -141,8 +137,9 @@ foreach ($set in $sets) {
     }
     if ($ShowOnly) { & $runner @arguments -ShowOnly; continue }
 
-    $sampler = Start-Process -FilePath 'nvidia-smi' -NoNewWindow -PassThru -ArgumentList (
-      '--query-gpu=timestamp,utilization.gpu,memory.used,clocks.sr,temperature.gpu,power.draw --format=csv,noheader,nounits -lms 500 -f "{0}"' -f (Join-Path $Out "$tag-gpu.csv"))
+    # Redirected, not -f: nvidia-smi keeps -f lines in a buffer that stopping it loses.
+    $sampler = Start-Process -FilePath 'nvidia-smi' -NoNewWindow -PassThru -RedirectStandardOutput (Join-Path $Out "$tag-gpu.csv") -ArgumentList (
+      '--query-gpu=timestamp,utilization.gpu,memory.used,clocks.sm,temperature.gpu,power.draw --format=csv,noheader,nounits -lms 500')
     try {
       & $runner @arguments
       $code = $LASTEXITCODE

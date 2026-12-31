@@ -36,8 +36,11 @@ From the repository's root, in PowerShell 7:
 Godot is taken from `-Godot`, the `GODOT` variable or
 `%LOCALAPPDATA%\Programs\Godot\4.8-stable`, in this order.
 
-In the window, after a restart, with no Claude session, desktop app, Godot,
-Blender or ComfyUI running, the laptop on mains power:
+In the window, with the video queue stopped, no Godot, Blender or ComfyUI
+running and the laptop on mains power. Claude sessions may stay open but idle,
+and nobody sends them a message until the series is over. The programmer starts
+it, after telling the producer (the owner, 2026-12-31). `scale-cold` is a cold
+load only as the first run after a restart:
 
 ```powershell
 ./projects/scrap-arena/evidence/graphics-budget/baseline.ps1
@@ -57,10 +60,20 @@ run times. About 60 minutes on the laptop, a guess: no run on it has been timed.
 - On a slower machine the scale bench can report a stand-in inside the field's
   radius (#206). It is a finding of the run, not a fault of these tools.
 
-## Tried so far
+## Reference PC, 2026-12-31
 
-Headless only, so nothing rendered: the probe wrote its file from a short fight
-bench, the scale bench started once under it, the summary was made from that
-file, the series script printed its commands and refused to start with sessions
-open. GPU times, the adapter check, the `nvidia-smi` sampler and a full series
-have not run.
+`pc-rtx-4070/` holds the summary and the machine of the first full series, made
+with Claude sessions open and idle and the video queue stopped. No run logged an
+`ERROR` or a `WARNING`.
+
+- The GPU table is empty: the sampler asked `nvidia-smi` for a field that does
+  not exist, so the whole machine's video memory and the temperature were not
+  recorded. The game's own video memory was. The sampler is fixed, its field
+  and a lost output buffer, and tried alone; no run was made again.
+- `scale-cold` was the first run of the series, not of a restart: its load is
+  not a cold one.
+- The power plan was the balanced one.
+- Other processes used about 10 to 18 % of the CPU on average in each run.
+  `scale-probe-1`, the highest, is slower than its two repeats.
+
+The laptop has not been measured.
