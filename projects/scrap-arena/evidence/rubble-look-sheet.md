@@ -43,10 +43,12 @@ no marker: its colour shows the kind, distinct from the two.
 In mira-artist's chat on 2026-12-30, asked whether the wood and rubber colours
 are right: "si vanno bene" (yes, they are fine).
 
-## Open question
+## Brick rubble stays red
 
-A brick piece yields concrete, and the brick material is red. Should its rubble
-be grey concrete, so that the colour shows the kind, or stay red?
+A brick piece yields concrete, and the brick material is red. Asked whether its
+rubble should be grey concrete or stay red, the owner answered in the
+producer's chat on 2026-12-30: "Restano rosse" (they stay red), as the producer
+reports it.
 
 ## Limits
 
