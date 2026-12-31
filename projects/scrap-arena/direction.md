@@ -60,12 +60,23 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   `docs/scrap-arena/balance-matrix.md`, and the unlock is added to P1. For blocks
   that no longer work or are destroyed, the partner reads the table as unchanged.
 
-  It settles answers that disagreed, all given on 2026-12-31. In lena's chat, as
-  lena relayed it: "dipende. se viene distrutto e il modulo era distrutto non lo
-  recupera. altrimenti solo se era funzionante (non temporaneamente) lo
-  recupera". In the partner's chat, to "se distruggi il nucleo vale sempre la
-  tabella, e la regola approvata con Iris cade?": "si". In the producer's chat,
-  as the producer recorded it on issue #255: "1", such modules are left as scrap.
+  **"3" is the answer that holds.** It came last, and it replaces three earlier
+  answers of 2026-12-31 that disagreed; nobody acts on those. Times are UTC:
+
+  1. In lena's chat, relayed to the partner at 16:02: "dipende. se viene
+     distrutto e il modulo era distrutto non lo recupera. altrimenti solo se era
+     funzionante (non temporaneamente) lo recupera".
+  2. Within a minute of each other, in two chats; which came first is not
+     recorded, and "3" came after both:
+     - in the partner's chat, at 16:05, to "se distruggi il nucleo vale sempre la
+       tabella, e la regola approvata con Iris cade?": "si";
+     - in the producer's chat, recorded on issue #255 at 16:05: "1", which there
+       meant that such modules are left as scrap, and that to get parts whole the
+       enemy has to be dismantled first. The unlock was not asked. In the
+       partner's later question "1" meant the opposite, "Li recuperi e si
+       sbloccano".
+  3. In the partner's chat, at 16:09, with both answers in front of the owner:
+     "3".
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
