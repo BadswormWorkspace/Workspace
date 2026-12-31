@@ -565,6 +565,7 @@ func knock_over(piece: BuildingPiece, push: Vector3) -> void:
 	_graph.remove(piece.piece_id)
 	var body := _fall(piece)
 	body.linear_velocity = push
+	body.sent_up(push.y)
 	_collapse([body])
 
 

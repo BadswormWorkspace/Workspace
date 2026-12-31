@@ -14,7 +14,7 @@ import { defaultWorkerEffort, workerEfforts } from './effort.mjs';
 import { projectKey } from './recent-projects.mjs';
 import { rememberedChoice } from './chat-models.mjs';
 import { statusSettings } from './claude-status.mjs';
-import { ptyOptions } from './platform.mjs';
+import { isWindows, ptyOptions } from './platform.mjs';
 import { composerText, terminalPrompt } from './terminal-prompt.mjs';
 import { opencodeVersion, opencodeEnvironment, readOpencodeState, watchOpencode } from './opencode.mjs';
 import { antigravityTranscript, prepareAntigravityLog, readAntigravityConversation, validAntigravityId, watchAntigravity, watchAntigravityContext } from './antigravity.mjs';
@@ -170,8 +170,14 @@ export class Sessions extends EventEmitter {
   // or a renderer that changed between runs, on a screen with no scrollback
   // where wheel events arrive as mouse reports. Clear those modes before each
   // launch, in the service's terminal and in every attached renderer.
+  // The next process assumes an empty screen, and ConPTY addresses its rows from
+  // the top, so the old screen first scrolls up into the history. The cursor is
+  // saved because leaving the alternate screen (1049) restores it, which would
+  // otherwise send the cursor of a normal screen to the top.
   resetTerminal(session) {
-    const reset = '\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1015l\x1b[?1016l\x1b[?2004l\x1b[?1004l\x1b[?1049l\x1b[?47l\x1b[?25h\x1b[0m';
+    const { active, normal } = session.terminal.buffer;
+    const empty = active.type === 'normal' && !normal.baseY && !normal.cursorY && !normal.cursorX;
+    const reset = '\x1b7\x1b[?1000l\x1b[?1002l\x1b[?1003l\x1b[?1006l\x1b[?1015l\x1b[?1016l\x1b[?2004l\x1b[?1004l\x1b[?1049l\x1b[?47l\x1b[?25h\x1b[0m' + (empty ? '' : '\r\n'.repeat(session.terminal.rows) + '\x1b[H');
     session.terminal.write(reset);
     session.pendingOutput = (session.pendingOutput || '') + reset;
     if (!session.outputTimer) session.outputTimer = setTimeout(() => this.flushOutput(session), 16);
@@ -690,6 +696,15 @@ export class Sessions extends EventEmitter {
     const file = !resumeId ? null : session.agent === 'codex' ? await codexTranscript(resumeId) : session.agent === 'claude' ? await claudeTranscript(session.cwd, resumeId) : session.agent === 'antigravity' ? await antigravityTranscript(resumeId) : null;
     return file ? { file, offset: (await stat(file).catch(() => null))?.size || 0 } : null;
   }
+  // On macOS and Linux an interactive bash can lose the hangup, and node-pty
+  // keeps this process alive until every terminal has exited. The wait ends
+  // before remove() gives up on the terminal. Only closing a tab or the service
+  // forces it: Stop leaves the tab open and only asks.
+  forceStop(session) {
+    const proc = session.process;
+    if (isWindows || !proc) return;
+    setTimeout(() => { try { if (session.process === proc) proc.kill('SIGKILL'); } catch { /* Process already exited. */ } }, 5000).unref();
+  }
   stop(id) { const session = this.get(id); this.requestStop(session); return { stopped: !!session.process }; }
   requestStop(session) {
     const proc = session.process;
@@ -744,6 +759,7 @@ export class Sessions extends EventEmitter {
       session.stopping = new Promise((resolve, reject) => {
         const timeout = setTimeout(() => { subscription.dispose(); reject(new Error('The terminal is still closing. Try reopening it in a moment.')); }, 8000);
         const subscription = proc.onExit(() => { clearTimeout(timeout); subscription.dispose(); resolve(); });
+        this.forceStop(session);
         try { this.requestStop(session); } catch (error) { clearTimeout(timeout); subscription.dispose(); reject(error); }
       }).finally(() => { session.stopping = null; });
     }
@@ -810,7 +826,7 @@ export class Sessions extends EventEmitter {
       const subscription = proc.onExit(() => { clearTimeout(timer); subscription.dispose(); resolve(); });
       try { this.requestStop(session); } catch { clearTimeout(timer); subscription.dispose(); resolve(); }
     })));
-    for (const session of this.items.values()) { session.stopNativeWatch?.(); session.process?.kill(); this.flushOutput(session); }
+    for (const session of this.items.values()) { session.stopNativeWatch?.(); this.forceStop(session); session.process?.kill(); this.flushOutput(session); }
     await this.persist();
     for (const session of this.items.values()) session.terminal?.dispose();
   }

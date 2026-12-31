@@ -65,6 +65,12 @@ const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
 ## stops.
 const END_PAUSE_SECONDS := 2.0
+## What the movement keys do, for the hint, by how the player's robot moves.
+const DRIVE_HINTS := {
+	ModuleType.Handling.FREE: "WASD move",
+	ModuleType.Handling.TRACKS: "W S drive, A D turn",
+	ModuleType.Handling.CAR: "W S drive, A D steer",
+}
 ## Room a dummy needs, around its origin and above the floor, at any heading:
 ## its arm and barrels reach about 4 m from the centre, its armour 4 m up.
 const DUMMY_ROOM := Vector3(8.0, 4.5, 8.0)
@@ -194,6 +200,8 @@ func _ready() -> void:
 		return
 	dev_options = DevRunOptions.from_command_line()
 	_build_level()
+	if dev_options and dev_options.is_bench() and not layout.bench_wave.is_empty():
+		layout.waves = [layout.bench_wave]
 	_level_waves = layout.waves
 	if not _command_line_design_read:
 		_command_line_design_read = true
@@ -533,7 +541,9 @@ func open_workshop() -> void:
 		return
 	phase = Phase.WORKSHOP
 	var robot_design := DesignRules.design_of(player)
-	var at := Transform3D(Basis(Vector3.UP, player.rotation.y), player.global_position)
+	# On the ground, where wheels stand: without any, its hull lies on it.
+	var ground := player.global_position + Vector3.UP * player.get_bounds().position.y
+	var at := Transform3D(Basis(Vector3.UP, player.rotation.y), ground)
 	camera_rig.target = null
 	camera_rig.process_mode = Node.PROCESS_MODE_DISABLED
 	if dummy:
@@ -800,7 +810,8 @@ func _build_hud() -> void:
 	var keys := PackedStringArray()
 	for i in layout.player_designs.size():
 		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
-	_hint.text = "WASD move | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % ", ".join(keys)
+	_hint.text = "%s | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % [
+		DRIVE_HINTS[player.get_handling()], ", ".join(keys)]
 	if debug_hangar:
 		_hint.text = "WASD drive | Mouse aim | Left click fire | T back to the editor | Esc release mouse"
 	_hint.position = Vector2(16.0, 12.0)
@@ -829,6 +840,7 @@ func _build_hud() -> void:
 	_message.visible = false
 	hud.add_child(_message)
 	end_screen = EndScreen.new()
+	end_screen.show_design_keys(keys)
 	end_screen.restart_requested.connect(restart)
 	hud.add_child(end_screen)
 

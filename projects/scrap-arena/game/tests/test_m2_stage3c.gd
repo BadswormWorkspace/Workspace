@@ -23,12 +23,15 @@ const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## leave apart, not in one tick on one line.
 const LEADER_CHANGES: Array[StringName] = [&"id", &"display_name", &"design", &"leader", &"shots_per_weapon",
 	&"shot_spacing", &"tint"]
-const DISTRICT_HINT := "WASD move | Mouse aim | Left click fire | 1 vehicle, 2 tank | R restart | Esc release mouse"
+const DISTRICT_HINT := "W S drive, A D steer | Mouse aim | Left click fire | 1 vehicle, 2 tank | R restart | Esc release mouse"
 const M1_HINT := "WASD move | Mouse aim | Left click fire | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
 ## How long a wave may take to bring its enemies, in seconds.
 const WAVE_SECONDS := 10
 ## How many idle frames a scene reload may take before a check gives up on it.
 const RELOAD_FRAMES := 60
+
+## Which wave of the district's run is the final one.
+const FINAL_WAVE := 3
 
 var _failures := 0
 
@@ -49,6 +52,7 @@ func _run() -> void:
 	await _check_the_district_keys()
 	await _check_the_district_has_no_dummy()
 	await _check_the_district_waves()
+	await _check_a_run_in_the_district()
 	await _check_the_leader_fires_its_two_shells_apart()
 	await _check_the_waves_a_check_sets_are_used_as_they_are()
 	await _check_no_robot_of_the_district_is_plain_cubes()
@@ -217,6 +221,8 @@ func _check_the_district_keys() -> void:
 	var restarted := await _press_action(InputActions.RESTART)
 	_expect(restarted != vehicle and restarted.player.design.resource_path == TANK_DESIGN,
 		"R restarts the run with the design chosen, the tank (%s)" % restarted.player.design.resource_path)
+	_expect(restarted._hint.text == DISTRICT_HINT.replace("steer", "turn"),
+		"the hint says how the tank drives (%s)" % restarted._hint.text)
 	var before := Arena.player_design_path
 	for number in [3, 4]:
 		var after := await _press_key(number)
@@ -236,25 +242,27 @@ func _check_the_district_has_no_dummy() -> void:
 			and arena.find_children("*", "DummyRobot", true, false).is_empty() and not status.to_lower().contains("dummy") and not status.is_empty(),
 			"the district has no dummy, with enemies %s: none stands and the status line has no dummy (%s)" % [
 				"on" if enemies else "off", status.replace("\n", " / ")])
-		_expect(arena._hint.text == DISTRICT_HINT, "its hint names only the vehicle and the tank (%s)" % arena._hint.text)
+		_expect(arena._hint.text == DISTRICT_HINT, "its hint says how the vehicle drives and names only it and the tank (%s)" % arena._hint.text)
+		_expect(arena.end_screen.hint.text.ends_with(": 1 vehicle, 2 tank"),
+			"so does the end screen's, with the robots only (%s)" % arena.end_screen.hint.text)
 		arena.free()
 	Arena.enemies_enabled = false
 
 
-## Wave 1 is three siege tanks; the final wave is the leader, a tank with every
+## Wave 1 is a siege tank, wave 2 two of them; the final wave is the leader, a tank with every
 ## module at level 3, and a siege tank.
 func _check_the_district_waves() -> void:
 	Arena.enemies_enabled = true
 	var arena := await _arena(DISTRICT_SCENE, "", 0)
 	var layout := arena.layout
-	_expect(layout.waves == [[SIEGE_TANK, SIEGE_TANK, SIEGE_TANK], [LEADER_TYPE, SIEGE_TANK]] and Arena.run_waves == layout.waves,
-		"the district's run is wave 1 of three siege tanks, then a final wave of the leader and a siege tank, and it is the run's (%s)" % [layout.waves])
-	await _wait_for_enemies(arena, 3)
+	_expect(layout.waves == [[SIEGE_TANK], [SIEGE_TANK, SIEGE_TANK], [LEADER_TYPE, SIEGE_TANK]] and Arena.run_waves == layout.waves,
+		"the district's run is a siege tank, then two, then a final wave of the leader and a siege tank, and it is the run's (%s)" % [layout.waves])
+	await _wait_for_enemies(arena, 1)
 	var ids := arena.get_enemies().map(func(enemy: EnemyRobot) -> StringName: return enemy.enemy_type.id)
-	_expect(arena.enemies_on and ids == [&"siege_tank", &"siege_tank", &"siege_tank"] and arena.leader == null and not arena.is_final_wave(),
-		"with enemies on, wave 1 brings three siege tanks (%s)" % [ids])
+	_expect(arena.enemies_on and ids == [&"siege_tank"] and arena.leader == null and not arena.is_final_wave(),
+		"with enemies on, wave 1 brings one siege tank (%s)" % [ids])
 
-	arena.jump_to_wave(2)
+	arena.jump_to_wave(FINAL_WAVE)
 	await _wait_for_enemies(arena, 2)
 	var leader := arena.leader
 	var other: EnemyRobot
@@ -277,14 +285,47 @@ func _check_the_district_waves() -> void:
 	Arena.enemies_enabled = false
 
 
+## A run in the district, each wave's enemies destroyed as they stand: a tank,
+## the workshop, two tanks, the workshop, then the leader, whose end wins it.
+func _check_a_run_in_the_district() -> void:
+	Arena.enemies_enabled = true
+	Arena.enemies_hold_fire = true
+	var arena := await _arena(DISTRICT_SCENE, "", 0)
+	var sizes: Array[int] = []
+	var workshops := 0
+	while not arena.is_over() and sizes.size() < 5:
+		var final := arena.is_final_wave()
+		await _wait_for_enemies(arena, arena.wave_types().size())
+		sizes.append(arena.get_enemies().size())
+		for enemy in arena.get_enemies():
+			if not final or enemy == arena.leader:
+				enemy.destroy_module(enemy.get_core())
+		await _physics_frames(2)
+		if arena.phase == Arena.Phase.CLEARED:
+			arena.open_workshop()
+			if arena.workshop:
+				workshops += 1
+				arena.workshop.finish()
+			await _physics_frames(2)
+	_expect(sizes == [1, 2, 2] and workshops == 2 and arena.won,
+		"a run is one tank, two tanks, then the leader and a tank (%s), with the workshop after each of the first two (%d), and the leader's end wins it" % [
+			sizes, workshops])
+	_expect(arena.end_screen.summary.text.contains("Waves cleared 3 of 3") and arena.end_screen.summary.text.contains("Enemies destroyed 4"),
+		"the end screen counts its three waves (%s)" % arena.end_screen.summary.text.replace("\n", " | "))
+	arena.free()
+	paused = false
+	Arena.enemies_hold_fire = false
+	Arena.enemies_enabled = false
+
+
 ## The leader, alone in front of the player, fires its two shells its type's
 ## shot_spacing apart, from its one heavy cannon: two shells the player can
 ## see, not two in one tick on one line that look like one and hit twice.
 func _check_the_leader_fires_its_two_shells_apart() -> void:
 	Arena.enemies_enabled = true
 	var arena := await _arena(DISTRICT_SCENE, "", 0)
-	await _wait_for_enemies(arena, 3)
-	arena.jump_to_wave(2)
+	await _wait_for_enemies(arena, 1)
+	arena.jump_to_wave(FINAL_WAVE)
 	await _wait_for_enemies(arena, 2)
 	var leader := arena.keep_only_enemy(&"tank_leader")
 	if leader == null:
@@ -322,7 +363,7 @@ func _check_the_waves_a_check_sets_are_used_as_they_are() -> void:
 	district.free()
 	Arena.run_waves = []
 	var again := await _arena(DISTRICT_SCENE)
-	_expect(Arena.run_waves.size() == 2 and again.wave_types() == again.layout.waves[0],
+	_expect(Arena.run_waves.size() == FINAL_WAVE and again.wave_types() == again.layout.waves[0],
 		"an empty setting goes back to the level's waves (%s)" % [again.wave_types()])
 	again.free()
 
@@ -341,11 +382,11 @@ func _check_no_robot_of_the_district_is_plain_cubes() -> void:
 	var unmounted := PackedStringArray()
 	for design in [VEHICLE_DESIGN, TANK_DESIGN]:
 		var arena := await _arena(DISTRICT_SCENE, design, 0)
-		await _wait_for_enemies(arena, 3)
+		await _wait_for_enemies(arena, 1)
 		var seen := _count_plain(arena, plain)
 		robots += seen[0]
 		modules += seen[1]
-		arena.jump_to_wave(2)
+		arena.jump_to_wave(FINAL_WAVE)
 		await _wait_for_enemies(arena, 2)
 		seen = _count_plain(arena, plain)
 		robots += seen[0]
@@ -387,6 +428,8 @@ func _check_the_m1_arena_is_as_it_was() -> void:
 	_expect(layout.has_dummy and arena.dummy != null and arena.dummy.alive and arena.get_node_or_null("Dummy") != null,
 		"it spawns its dummy")
 	_expect(arena._hint.text == M1_HINT, "its hint is as it was (%s)" % arena._hint.text)
+	_expect(arena.end_screen.hint.text.ends_with(": 1 starter, 2 robot, 3 tank, 4 vehicle"),
+		"the end screen names its four robots (%s)" % arena.end_screen.hint.text)
 	current_scene = arena
 	var keys := PackedStringArray()
 	var designs: Array[String] = M1Level.PLAYER_DESIGNS

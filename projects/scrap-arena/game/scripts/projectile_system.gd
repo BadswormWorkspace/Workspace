@@ -5,7 +5,8 @@ extends Node3D
 ## and one MultiMesh draws them all. Every physics tick casts a ray along each
 ## projectile's path, so fast shots cannot pass through thin geometry.
 
-## Emitted when a projectile hits something.
+## Emitted when a projectile hits something. While it is, hit_damage is the
+## projectile's damage.
 signal hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, projectile_velocity: Vector3)
 
 ## How long a projectile flies before it is dropped, in seconds: the default
@@ -22,6 +23,9 @@ const LIFETIME := 3.0
 
 ## Duration of the last physics update of all projectiles, in microseconds.
 var last_physics_usec := 0
+## The damage of the projectile that hit is telling of, before what it hit has
+## its say. It is 0 again once hit has been emitted: read it during the signal.
+var hit_damage := 0.0
 
 var _positions := PackedVector3Array()
 var _velocities := PackedVector3Array()
@@ -128,7 +132,11 @@ func _apply_hit(result: Dictionary, velocity: Vector3, damage: float) -> void:
 	var body := collider as RigidBody3D
 	if body:
 		body.apply_impulse(velocity * impulse_per_speed, hit_position - body.global_position)
+		if body is FallingPiece:
+			(body as FallingPiece).sent_up(velocity.y * impulse_per_speed / body.mass)
+	hit_damage = damage
 	hit.emit(collider, hit_position, hit_normal, velocity)
+	hit_damage = 0.0
 	if damage > 0.0 and collider.has_method(&"take_hit"):
 		collider.call(&"take_hit", damage, hit_position, velocity)
 

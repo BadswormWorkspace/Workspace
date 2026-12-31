@@ -5,8 +5,10 @@ extends RefCounted
 ## the robot's speed, those ahead of its centre of mass steer, and each rides
 ## its suspension over the ground below it, within TRAVEL up or down. The body
 ## leans on them too: the outer wheels take the load in a turn and the rear
-## ones as it speeds up. Only the wheels' meshes move (see ModuleView.motion);
-## their colliders, and so how the robot stands and is hit, stay as built.
+## ones as it speeds up. The body also leans to the corners that have no wheel
+## left, by LOST_DROP at most. Only meshes move (see ModuleView.motion and
+## lean); the colliders, and so how the robot stands, aims and is hit, stay as
+## built. With no wheel left it does not lean: its colliders lie on the ground.
 ## One per robot, as it remembers the last speed.
 
 ## How far a wheel's suspension lets it ride up or drop, in metres.
@@ -16,10 +18,17 @@ const FOLLOW := 12.0
 ## How far the load moves a wheel for each m/s² across and along the robot.
 const ROLL_PER_ACCELERATION := 0.008
 const PITCH_PER_ACCELERATION := 0.005
+## How far the drawn body drops at most at a corner with no wheel, in metres:
+## half a cube, so a shot still strikes the cube it is seen to strike.
+const LOST_DROP := 0.25
+## A wheel no further than this from the middle holds up both sides, in metres.
+const MIDDLE := 0.25
 
 var _last_speed := 0.0
 # How far each wheel rides up now, by its instance id.
 var _rises := {}
+# How the body leans now, as lean_of gives it.
+var _lean := Vector3.ZERO
 
 
 ## The wheels of a robot: its locomotion that drives like a car and rolls.
@@ -84,6 +93,7 @@ func update(robot: RobotBody, steer_angle: float, forward_speed: float, delta: f
 	var wheels := wheels_of(robot)
 	var forward_acceleration := (forward_speed - _last_speed) / delta if delta > 0.0 else 0.0
 	_last_speed = forward_speed
+	_lean_body(robot, wheels, delta)
 	if wheels.is_empty():
 		return
 	var base := wheelbase(robot)
@@ -106,6 +116,80 @@ func update(robot: RobotBody, steer_angle: float, forward_speed: float, delta: f
 		var roll := Transform3D(Basis(Vector3.RIGHT, -wheel.spin), hub - Basis(Vector3.RIGHT, -wheel.spin) * hub)
 		wheel.view.motion = Transform3D(Basis.IDENTITY, Vector3(0.0, rise, 0.0)) * steer * roll
 		wheel.view.place()
+
+
+## Leans the drawn body a step further to where its lost wheels let it down.
+func _lean_body(robot: RobotBody, wheels: Array[RobotModule], delta: float) -> void:
+	var target := lean_of(robot)
+	if _lean == target:
+		return
+	_lean = _lean.lerp(target, 1.0 - exp(-FOLLOW * delta))
+	if wheels.is_empty() or _lean.is_equal_approx(target):
+		_lean = target
+	var lean := lean_transform(_lean)
+	for module in robot.get_modules():
+		if not wheels.has(module):
+			module.view.lean = lean
+			module.view.place()
+
+
+## How a robot's body leans to the corners it has no wheel at: how far it
+## drops at the robot's origin, in metres, and how much more for each metre to
+## the right and to the rear. Zero with a wheel at each corner, and with none
+## at all. The corners are those of the hull, and as for the steering, a wheel
+## ahead of the centre of mass is a front one.
+static func lean_of(robot: RobotBody) -> Vector3:
+	var wheels := wheels_of(robot)
+	if wheels.is_empty():
+		return Vector3.ZERO
+	var center := center_of_mass(robot)
+	var held := {}
+	for wheel in wheels:
+		var hub := wheel.footprint_center()
+		for side: float in ([-1.0, 1.0] if absf(hub.x - center.x) <= MIDDLE else [signf(hub.x - center.x)]):
+			held[Vector2(side, -1.0 if hub.z < center.z else 1.0)] = true
+	if held.size() == 4:
+		return Vector3.ZERO
+	# The flat plane nearest to all four corners, those with no wheel LOST_DROP
+	# down, then moved so that none rises and none drops further. A stiff body
+	# held at three corners could not lean at all, so corners that keep a wheel
+	# give too, by about half of LOST_DROP at most: less than TRAVEL.
+	var drop := 0.0
+	var across := 0.0
+	var along := 0.0
+	for corner: Vector2 in [Vector2(-1, -1), Vector2(1, -1), Vector2(-1, 1), Vector2(1, 1)]:
+		if not held.has(corner):
+			drop += LOST_DROP / 4.0
+			across += corner.x * LOST_DROP / 4.0
+			along += corner.y * LOST_DROP / 4.0
+	var reach := absf(across) + absf(along)
+	drop = clampf(drop, reach, LOST_DROP - reach)
+	var hull := _hull_of(robot)
+	var middle := hull.get_center()
+	across /= hull.size.x * 0.5
+	along /= hull.size.z * 0.5
+	return Vector3(drop - across * middle.x - along * middle.z, across, along)
+
+
+## The transform, in robot space, that leans a body as lean_of says.
+static func lean_transform(lean: Vector3) -> Transform3D:
+	if lean == Vector3.ZERO:
+		return Transform3D.IDENTITY
+	var up := Vector3(lean.y, 1.0, lean.z).normalized()
+	return Transform3D(Basis(Quaternion(Vector3.UP, up)), Vector3(0.0, -lean.x, 0.0))
+
+
+## The box round the cubes that no joint carries, wheels included, in robot
+## space.
+static func _hull_of(robot: RobotBody) -> AABB:
+	var box := AABB()
+	for module in robot.get_modules():
+		if module.mount:
+			continue
+		for cube in module.cubes:
+			var cell := AABB(Vector3(cube.cell) * RobotModule.CELL_SIZE, Vector3.ONE * RobotModule.CELL_SIZE)
+			box = cell if box.size == Vector3.ZERO else box.merge(cell)
+	return box
 
 
 ## How far the ground under a wheel's hub lifts it from where it was built, in

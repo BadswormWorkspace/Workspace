@@ -22,6 +22,11 @@ uniform float grime_amount : hint_range(0.0, 1.0) = 0.0;
 // How high the dirt reaches, on average, in metres of world height: above
 // the floor, which is at 0 in both levels.
 uniform float grime_height = 0.6;
+// How much soot covers it: 0 on a robot that works, more on the wreck of a
+// destroyed one (ModuleView.burn).
+uniform float burnt : hint_range(0.0, 1.0) = 0.0;
+
+const vec3 SOOT = vec3(0.022, 0.018, 0.016);
 
 varying vec3 tint;
 varying vec3 world_position;
@@ -51,4 +56,6 @@ void fragment() {
 		METALLIC = 0.0;
 		AO = 0.0;
 	}
+	ALBEDO = mix(ALBEDO, SOOT, burnt);
+	cel_shine *= 1.0 - burnt;
 }

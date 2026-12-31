@@ -4,6 +4,29 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2026-12-30: revisit D9, so a falling part can break on landing
+
+The owner tested a tall building that loses a lower wall section: the upper
+floors fall as one rigid body, bounce and do not break, windows included. In
+the partner's chat the owner wrote: "forse dovremmo rivedere la D9". D9 is in
+`docs/scrap-arena/cube-structures-plan-1b.md`: a falling part takes no damage
+from its own landing.
+
+The partner proposed the revision as board post `20261230-vera-partner-4`,
+with a draft for nora-game-designer to check, and asked: "Dimmi se vuoi
+avviarla." The owner answered: "procediamo".
+
+What is approved: **revisit D9**, through the design, by nora-game-designer.
+The draft in the board post is a starting point, not the approved wording.
+The rule's new text is nora's to write.
+
+The partner's suggestions, not conditions set by the owner:
+
+- measure the frame time of a collapse before the new rule is approved, against
+  the p95 under 16.7 ms of cube-structures-plan-1c's gate, and count the loose
+  bodies in play, which that gate does not measure;
+- treat the bounce as a separate question from D9.
+
 ## 2026-12-30: three goals for the staff with no open work
 
 Approved by the owner in the partner's chat, 2026-12-30. The partner asked:
@@ -105,6 +128,79 @@ Decided by the owner with the partner on 2026-12-29:
 Who does what is for the producer to propose: the combinations of modules
 for each machine are design work (nora-game-designer), the T05 model and the
 assemblies are art work (mira-artist), after the bases fix round (#11).
+
+## 2026-12-29: robots and vehicles leave material; intact modules add to the chain bounty
+
+Decided by the owner in the partner's chat, 2026-12-29:
+
+- **Robots and vehicles leave material.** The partner asked: "quanti cubi
+  maceria per pezzo, e se robot e veicolo del giocatore ne lasciano". The owner
+  answered: "non so quanti cubi maceria, ma robot e veicolo si, lasciano
+  materiale". So the player's vehicle and the enemies' robots leave material
+  like the buildings do. How many rubble cubes a piece leaves is still open:
+  the owner does not know yet.
+- **An intact module adds to the chain bounty.** The partner asked: "un modulo
+  recuperato intero dentro una catena aggiunge alla taglia, o resta un premio a
+  parte?" The owner answered: "un modulo recuperato intero dentro una catena
+  aggiunge alla taglia."
+- **Both rewards stay.** On the partner's proposal (board post
+  `20261229-vera-partner-11`, the chain bounty and the salvage by kind of
+  death), the owner said: "3 e 2 possono coesistere e mi piacciono entrambe."
+- **The bounty is banked by collecting.** On 2026-12-30, in the same chat, the
+  partner put two rules to the owner: "**La mia proposta:** incassi la taglia
+  solo se ti fermi a raccogliere la maceria in tempo, altrimenti la perdi." and
+  "**Il design di nora:** la taglia si incassa da sola quando la catena non ha
+  nuovi anelli per 3 secondi." Asked "Quale delle due vuoi?", the owner
+  answered: "prima". The design has this rule (issue #84).
+- **A module that still works survives a blast.** The design's first value
+  makes a module torn off by an explosion or a fire salvage only with every
+  cube standing. On 2026-12-30, in the partner's chat, the partner warned that
+  chains, made of explosions, could then leave almost only metal. The owner
+  asked "come possiamo risolvere il problema dei cubi?", and confirmed the
+  partner's answer by repeating it: "Si risolve cambiando la soglia: con
+  esplosioni e fuoco il modulo si salva se funziona ancora, non solo se è
+  perfetto". In the game's states (`robot_module.gd`), the partner proposed
+  intact and working as salvage, damaged and destroyed as metal.
+  nora-game-designer brings the design to it (issue #84). 
+- **A battered module adds less to the bounty.** On the same day the partner
+  asked: "**Taglia dei moduli ammaccati:** in proporzione ai cubi rimasti, sì o
+  no?" The owner answered: "si". An intact module adds its full value.
+- **Still open:** the length of the banking window, the bounty numbers, and how
+  many rubble cubes a piece leaves.
+  `docs/scrap-arena/chains-and-materials-design.md` has first values for them,
+  to be tuned.
+- **Answered since:** the owner's other answers on rubble and the bounty are in
+  that document, under "The owner's answers on rubble and the bounty".
+
+## 2026-12-29: rubble stays, and is collected by standing still
+
+Decided by the owner in the partner's chat, 2026-12-29:
+
+- **Rubble stays.** The owner's word is "maceria": rubble cubes stay on the
+  ground and get in the way until they are collected. The material a
+  destruction yields is left as rubble cubes.
+- **Collecting.** Stand still close to a rubble cube to collect it. One second
+  to start; the play test tunes it. The 2.5 m reach was the design's own; the
+  owner confirmed it on 2026-12-30 in nora-game-designer's chat ("2,5 m va
+  bene", as the design records it).
+- **Each rubble cube, not one mound per piece.** Asked by the partner in the
+  chat: "Non è chiaro se la regola vale per ogni cubo di maceria o per il cumulo
+  di un pezzo rotto, come prevede il documento." The owner answered: "si cambia.
+  vale per i cubi maceria, i cubi materiale che si ottengono dalle distruzioni".
+- **The rule, first given.** The owner's words, answering the partner's offer
+  to post it to the board: "si, i cubi "maceria" rimangono e ingombrano. per
+  raccoglierli bisogna stare fermi nelle vicinanze. io direi 1 secondo per
+  cominciar".
+
+Changed in `docs/scrap-arena/chains-and-materials-design.md`: "Materials from
+rubble", the rubble section and Part 2's steel piece. Still open, for the
+owner: how many rubble cubes a piece leaves, and whether this moves ahead of the
+code order (now step 7, materials and pickup). Board post
+`20261229-vera-partner-9`, titled "Scrap Arena: rubble stays and gets in the
+way; collected by standing still nearby, 1 second to start". It is on the board
+card in the primary checkout's `workspace/` folder, which is not in this
+branch; its status there is `done`, as superseded by `20261229-vera-partner-10`
+(PR #60).
 
 ## 2026-12-28: two tracks after M2 part 1, and the first staff assignments
 
@@ -220,11 +316,57 @@ to the partner, following nora-game-designer's recommendation in
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.
 
-Still open, for nora-game-designer to design: where ammunition comes from and
-how it is picked up, what each material resists, the ammunition types, and
-which weapons allow more than one. The per-weapon cut-time bands of plan 1b's
+Still open, for nora-game-designer to design: what each material resists, the
+ammunition types, and which weapons allow more than one. Where ammunition comes
+from and how it is picked up was decided on 2026-12-30: see "Ammunition,
+triangles and new vehicles" below. The per-weapon cut-time bands of plan 1b's
 D11 were set against one damage number, so they are checked again per weapon
 once the kinds exist.
+
+### Audio and effects, 2026-12-30
+
+In the partner's chat the owner wrote: "credo che abbiamo bisogno di qualcuno per
+occuparsi di audio e vfx". The partner proposed one person for both (board post
+`20261230-vera-partner-9`) and said that the hire "porta anche l'audio dentro il
+gioco". The owner answered: "si assumiamolo".
+
+- **One new employee for audio and effects.** The effects move from mira-artist,
+  who keeps models, renders and materials. The producer prepares the role and
+  the hire.
+- **Audio comes into the game.** The spec's "Out of scope for now"
+  (`projects/scrap-arena/README.md`) and `docs/scrap-arena/chains-plan.md`
+  ("Audio stays out") still say otherwise and are to be updated.
+- **First work, as proposed:** the exploding barrel, the collapse and the
+  impact, each with its sound and its effect.
+
+The code order does not change.
+
+### Ammunition, triangles and new vehicles, 2026-12-30
+
+The owner gave these answers in other employees' chats. The partner listed them
+in the partner's chat on 2026-12-30, asking for "un "sì a tutto", o dimmi cosa
+correggere", and the owner answered: "si a tutto". The words quoted below are as
+the producer, or the issue named, relays them.
+
+- **Ammunition** (nora-game-designer's chat). It comes from a free refill in the
+  workshop, boxes from destroyed enemies and crates in the level ("Sì, tutte e
+  tre"). Boxes and crates are collected by driving over them ("Passandoci
+  sopra"). A match starts with a full stock of special rounds ("Scorta piena").
+  The explosive round's hole stays about 1.5 m, to be judged at the play test
+  ("1,5 m, poi lo provo").
+- **Triangle budget of the bases** (the producer's chat). `TRIANGLE_BUDGET`
+  is to go from 120,000 to 200,000, on trial: "200000 e vediamo , forse siamo
+  stati conservativi". Not done yet: the constant is still 120,000 and is raised
+  in the R07 revision (#57), for which it was asked.
+- **New whole vehicles** (mira-artist's and the producer's chats; issues #76 to
+  #83). The vehicles of the owner's reference sheet become 3D models ("vorrei
+  che questi mezzi siano fatti come modelli 3d"), in addition to R03, T05, M04
+  and R07 ("nuovi mezzi, in aggiunta"), as cube bases like them ("Basi a cubi
+  come R03/T05/M04"). Row 4 of the sheet comes first, then row 3: the
+  owner confirmed that direction to the producer ("Sì, confermo", quoted in the
+  issues) and again to the partner, with the "si a tutto" above.
+- **Mira's order of work**, proposed by the partner in the same list: first R07
+  and the three machines, then one new vehicle as a trial, then the others.
 
 ### Publishing
 
