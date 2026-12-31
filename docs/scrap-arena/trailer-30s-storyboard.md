@@ -34,10 +34,12 @@ no franchise, film, vehicle, symbol or soundtrack is copied.
 
 ### Look
 
-The clips follow the approved boards, as the owner's request says. This differs
-from `projects/scrap-arena/direction.md`, which asks that every faction be made
-of cubes and drawn in the «wasteland» cel shading. Which look the trailer takes
-is open for the owner to change. The Martians and their outpost come from the
+The clips follow the approved boards, as the owner's request says.
+`projects/scrap-arena/direction.md` records the owner's choice that the game's
+look stays «wasteland» cel shading; the boards are more detailed illustrations,
+so how strongly the trailer is cel shaded is open for the owner. «Every faction
+is made of cubes», in the same document, is the partner's suggestion, not a
+condition set by the owner. The Martians and their outpost come from the
 owner's art-bible brief and are not yet in `direction.md`: concept, not canon.
 None of the three settings is a place in the game yet.
 
