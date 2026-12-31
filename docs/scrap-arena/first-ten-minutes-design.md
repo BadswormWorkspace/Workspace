@@ -40,7 +40,9 @@ next run, and help already seen must not come back.
 
 The first change of the robot is rich already: a siege tank killed at its core
 leaves all its other modules (two tracks, glacis, hull, engine deck, turret
-ring, turret and heavy cannon), and each finds a place on the vehicle. The
+ring, turret and heavy cannon), and each finds a place on the vehicle. That is
+today: under the rule for a core kill (below, not built) they would be scrap and
+unlocks. The
 problem is not what the player can do, it is finding out that they can.
 
 ## What gets in the way
@@ -232,38 +234,30 @@ distrutto, si recupera meta o meno dei materiali."
 An unlocked part can be chosen for the machine's starting configuration, with no
 bonuses to statistics (`direction.md`).
 
-**`direction.md` is not updated yet.** On `concept/scrap-arena` it still records
-the earlier answer, "Only a whole block unlocks", with the partner's reading of
-the repair. The rule above replaces it. The change there is the partner's and
-was passed to vera-partner on 2026-12-31; until it is made the two disagree, and
-this document follows the later answer.
+**After a core kill**, settled by the owner: the blocks still attached and
+working leave scrap, and unlock. To use a block at once it has to come off
+before the core is destroyed. Asked in the partner's chat, 2026-12-31, the owner
+answered "3", which was "Rottami, ma si sbloccano". It is P1 (#255,
+[`balance-matrix.md`](balance-matrix.md)) with the unlock added, and it replaces
+the answers of that day that disagreed, the one given in lena's chat included.
+The owner also confirmed there ("si confermo") that a block that still works
+unlocks too.
 
-**After a core kill:** asked in lena's chat, the same day, whether the parts
-still whole then become scrap or are recovered, the owner answered: "dipende. se
-viene distrutto e il modulo era distrutto non lo recupera. altrimenti solo se
-era funzionante (non temporaneamente) lo recupera". lena reads it as: the
-module's own state decides, core kill or not, so the table above holds then too.
-
-**This differs from P1** (#255, [`balance-matrix.md`](balance-matrix.md)),
-approved in iris's chat: there, what a core kill leaves is scrap. P1 and #255
-have to follow the later answer, for nora-game-designer and iris.
-
-**Open:** what "funzionante (non temporaneamente)" leaves out. The game has no
-temporary loss of function today.
-
-**lena's reading, not said by the owner:** a recovered part is unlocked too, and
-"materials" are the game's scrap.
+**`direction.md` is not updated yet** on `concept/scrap-arena`: pull request
+#259 records both answers. Until it is merged, this document follows them.
 
 **Open, for nora-game-designer:** the game has no state for the middle case. A
 damaged module still works, at half (`damaged_function`), and one that stops
-working is destroyed (`robot_module.gd`, `robot_body.gd`). And how much "half
-or less" is.
+working is destroyed (`robot_module.gd`, `robot_body.gd`). Also how much "half
+or less" is, and how much scrap a working block leaves after a core kill.
 
 The unlock is the reason to start the next run, so the first ten minutes show
 it (**proposal**):
 
-- The collected panel lists the three outcomes apart: recovered, unlocked only,
-  materials. "UNLOCKED" marks the first time.
+- The collected panel lists the outcomes apart: recovered, scrapped but
+  unlocked (left on the wreck by a core kill), unlocked only, and scrap.
+  "UNLOCKED" marks the first time.
+- A first workshop with nothing to mount says why, and shows what was unlocked.
 - The end screen lists what this run unlocked, after a defeat too.
 - "Play again" opens the start of the next run when something was unlocked: the
   same slots as the workshop, each with its unlocked parts. With nothing
@@ -283,7 +277,7 @@ means.
 
 The screen that exists, plus one line on what the player changed ("You mounted:
 Heavy cannon") and one tip picked from what happened: never aimed at the core,
-salvage left behind, nothing mounted. "Play again" stays the default. Changing
+no part shot off before the core, salvage left behind, nothing mounted. "Play again" stays the default. Changing
 robot becomes a button.
 
 ## The lines of approach B
@@ -295,7 +289,7 @@ Each shows once per launch, one at a time, and goes when its condition is met.
 | Wave 1 starts | "W S drive, A D steer" (the current robot's) | the robot has moved |
 | Then | "Mouse aims, hold left click to fire" | the player has fired |
 | First warning line | "Orange line: a shot is coming. Drive out of it." | the shot is fired |
-| First core ring | "The ring is the core. Destroy it." | the core is hit |
+| First core ring | "The ring is the core. Shoot a part off first to take it." | a part comes off, or the core is destroyed |
 | Wave cleared | "Drive to the ◆ to take its parts" | parts are taken |
 | First workshop | "A new part fits the marked slot. Click it." | a slot is chosen |
 | Then | "Click the new part to swap it in" | a part is swapped |
@@ -318,8 +312,10 @@ them.
 | U7 | Every text is at least 16 px at 900 lines, scales with the window, and reads at 4.5:1 against its backing. |
 | U8 | A slot with a new part, and parts against scrap, read without colour. |
 | U9 | After a defeat, starts the next run within 10 s, and can say why they lost. |
+| U10 | After the first enemy, can say how to take a part to use at once. |
 
-Checked on the build: U5 to U8, by QA. With a person: U1 to U4 and U9.
+Checked on the build: U5 to U8, by QA. With a person: U1 to U4, U9 and U10. U4
+counts only when a part was shot off.
 
 ## Handoff
 
