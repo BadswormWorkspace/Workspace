@@ -166,6 +166,15 @@ Shown once per launch.
 Enter with salvage still on the floor asks once: "Parts are still on the floor.
 Press Enter again to leave them."
 
+**Approved by the owner**, 2026-12-31, in lena's chat, not built: the double
+press is asked "solo quando ci sono pezzi ancora sul terreno; un solo Invio se
+non rimane nulla" (only while pieces are still on the floor; one Enter when
+nothing is left). The approval covers the interface only: it decides nothing
+about what a core kill gives.
+
+lena's detail, not said by the owner: a piece that holds only scrap counts too,
+and taking the last piece after the first press removes the warning.
+
 ### Workshop
 
 **The owner's choice**, 2026-12-31, in lena's chat: the base is fixed, and the
@@ -344,10 +353,6 @@ counts only when a part was shot off.
   `arena.gd`: to agree before building.
 - `arena.gd` also changes in open pull requests of the chains and the disarmed
   enemy; the HUD should be built after them.
-
-**For the owner to decide:**
-
-Whether Enter asks again when salvage is left.
 
 **For nora-game-designer**, to take into the design: the slot list of each
 machine, which parts fit which slot across machines, and what becomes of a part
