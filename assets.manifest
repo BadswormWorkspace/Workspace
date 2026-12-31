@@ -1,5 +1,6 @@
 # The assets this checkout needs from the store: sha256, bytes, path.
 # Written by `npm run assets -- add`; restored by `npm run assets -- restore`.
+2b1adca18450caa7439b4f0c8b2c6b694e40483762f63f65bfc1d506ca963be4	262831	projects/scrap-arena/art/fang_truck/fang_truck.blend
 f31ccc52b10e83c25fe5f7796a4510099e02c407c14b1e0e3ed3caa19db89f8c	222982	projects/scrap-arena/art/kit/kit.blend
 cb3aa039cf59031f3754d6bdb992fe0d2405cd38bc0cd9b1681a3b0342178e22	303339	projects/scrap-arena/art/m04/m04.blend
 7579cee43f9ffc8b772898fe76e5cf0fbf48ee19df36a9b7d64af00697205fc1	431775	projects/scrap-arena/art/m31/m31.blend
@@ -322,6 +323,11 @@ f354a0792a1fa157cca193b8f289a491253c6ab90aa17ef6a700687581c01e43	240042	projects
 6cc6262625b1815c16385544f0584b255f73f2ff382a60f470c832a57298b53b	345644	projects/scrap-arena/game/data/audio/library/steel_crash_3.wav
 337fc8d0dd79849e281c24be3e1b03e61de5e68e6c69bc280cd639df45a98724	342344	projects/scrap-arena/game/data/audio/library/steel_crash_4.wav
 7084e3c789064f688eacd04955260a9bb40af6fc50ec8d170c9df74e595d563e	576044	projects/scrap-arena/game/data/audio/library/steel_crash_5.wav
+26ff0ed9a62cf90ba8c867b791cf74ea5bfed8dd213e912e2af55f855b59ecfa	267092	projects/scrap-arena/game/data/models/fang_truck/fang_cab.glb
+9fecd393c5061dcc146c01a396d90a9daa87cd32cf9e9d37b90bc6ae2ad07aee	124592	projects/scrap-arena/game/data/models/fang_truck/fang_gun.glb
+b4bd5e86fe1a0cfb81e443894b1e5c129a80c491b8a82c5bd2a9fafcced202cc	1878692	projects/scrap-arena/game/data/models/fang_truck/fang_hull.glb
+d7bdad8c9497e3656aa5b9eacc66f7a0466ec0cf023a37026c9271e07037bcf7	38424	projects/scrap-arena/game/data/models/fang_truck/fang_turret.glb
+88cf23c61b6e2046a8b2b9a6b9aca690faf687bd87130e30b8ec2fc762686aa1	546320	projects/scrap-arena/game/data/models/fang_truck/fang_wheel.glb
 989c5ce21ab2f8148e7592e5ebc214cba001835f0f2e648b014762fb084881b4	35912	projects/scrap-arena/game/data/models/kit/barrier.glb
 43d54d96e2eb71ac618774826474993a403b6bc42ce182b945bde48fde15149a	113500	projects/scrap-arena/game/data/models/kit/barrier_cubes.glb
 dea72685767d6769c1c9d2c369267a852e53ac3095d1fcc1d45d96e8a09bc333	74136	projects/scrap-arena/game/data/models/kit/brick_wall.glb
@@ -467,6 +473,17 @@ cdd6155fdd549af71ea58a554c9229fb4d34a83891d541bc0c8dd630a77ac8b4	1896584	workspa
 45c3c67a40a1eb978e83e601601978162e17c0aad9f80b7a922c45bf56dac88d	1714271	workspace/2026-12-25_scrap-arena/captures/coupe-l3-painted-front.png
 6d4b412f9359c72932c6b133f7a9217feaa59bba69eef041cc6794973a91d66a	1635346	workspace/2026-12-25_scrap-arena/captures/coupe-l3-painted-side.png
 a67b9a8bce900c8e0a310d7f8fd590141377ec87f530155a1a56ac2058342a69	1890278	workspace/2026-12-25_scrap-arena/captures/coupe-l3-painted-three_quarter.png
+da79b6e5ae3df00e2d658deba611642e8a6d5043cc7099ea57cfd3b8563ec957	1640571	workspace/2026-12-25_scrap-arena/captures/fang-l1-scrap-front.png
+ca9377de1c5d9c4b868a5f214d2baefd244fff1570cc5f73e9a465d0455ea0be	1697399	workspace/2026-12-25_scrap-arena/captures/fang-l1-scrap-side.png
+dcb44d74a65802beb40ce8a07112ecf2bfe3abbdd77fcbde7654cf01bc03e0df	1873296	workspace/2026-12-25_scrap-arena/captures/fang-l1-scrap-three_quarter.png
+92d4b7c739cbce1e9a8d753fc21420c0407f7c51132efecc09b8f797872dd8d7	1619604	workspace/2026-12-25_scrap-arena/captures/fang-l2-war-front.png
+a789595f6a79dd52492faa3260c4ccffcea15a277d7b51da2a121b1c7a125fc5	1671980	workspace/2026-12-25_scrap-arena/captures/fang-l2-war-side.png
+ff54429caa2a4023310c7a95d254353575c18ed9a02aa4d21a6ba0a95baf6ab3	1863951	workspace/2026-12-25_scrap-arena/captures/fang-l2-war-three_quarter.png
+1a73c73b9981667ae2b260c628cb91d339ceda6ea5235f53d738ce1675bffc68	1595208	workspace/2026-12-25_scrap-arena/captures/fang-l3-painted-front.png
+6b73b9ae9dd84fe6ed175c0731a4c44a5f6d4921083e4a9f2e51fabb77a181e5	1626914	workspace/2026-12-25_scrap-arena/captures/fang-l3-painted-side.png
+d04d40ae41c4c099ff9206c559e855554c72324674173dca243d54cc8c911c49	1842996	workspace/2026-12-25_scrap-arena/captures/fang-l3-painted-three_quarter.png
+c54b97eb67e3b21b1c65bd38d339a55060ce474ce7a88c2fe10b43d561519d0f	1017813	workspace/2026-12-25_scrap-arena/captures/fang-model-front_left.png
+8cff5ced7c71b24c44df70209f3d12341e67c89048f71de478f3eaf4245cc6d1	1046354	workspace/2026-12-25_scrap-arena/captures/fang-model-rear_right.png
 f751ef4478c10d5ccc60c2fd9cbfc4a29500dac9d2a6df66d385317872494b7c	1530173	workspace/2026-12-25_scrap-arena/captures/m04-after-front.png
 1ca1a2a8b314fd5fdc3dc0675feeb7d989e806ebcf01a0051612bd223830c240	1520525	workspace/2026-12-25_scrap-arena/captures/m04-after-side.png
 49b7ab1698fe7bcd50e1970c0f779b6c9e8aedb6d2a4cf2249a1ac569bd66f4c	1880949	workspace/2026-12-25_scrap-arena/captures/m04-after-three_quarter.png

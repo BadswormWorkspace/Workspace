@@ -7,10 +7,9 @@ extends RefCounted
 ## a module counts only when it links to the core.
 
 ## Scrap an upgrade to each level costs: index 2 is the cost of level 2.
-const UPGRADE_COSTS: Array[int] = [0, 0, 12, 24]
+const UPGRADE_COSTS: Array[int] = [0, 0, 24, 48]
 
-## Scrap a lost wheel costs to buy back (docs/scrap-arena/buy-back-wheels-design.md):
-## what an upgrade to level 2 does.
+## Scrap a lost wheel costs to buy back (docs/scrap-arena/buy-back-wheels-design.md).
 const WHEEL_PRICE := 12
 
 ## Why an edit is refused, or OK.
