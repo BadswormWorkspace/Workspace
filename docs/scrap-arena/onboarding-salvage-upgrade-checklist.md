@@ -4,8 +4,16 @@ Issue #294, by pip-playtester, 2026-12-31. A document only. No game, test or
 benchmark was run to write it: the behaviour below is read from the code, and
 the numbers come from the evidence listed under "What is measured".
 
-- **Build described:** the game folder of `concept/scrap-arena` as of
-  `9ceb95e` (the last commit that changes it).
+- **Build described:** the game folder of `concept/scrap-arena` at `d8c7685`.
+  On a later build, check the figures again. The times measured by the bot come
+  from earlier builds and were not measured again.
+- **Waves are a test.** Asked about them, the owner told the partner on
+  2026-12-31, as the producer relayed it: "al momento e' test, non sappiamo se
+  il gioco avrà anche le ondate" (for now it is a test; we do not know whether
+  the game will have waves). No criterion here depends on waves staying: today's
+  waves are only how a scenario reaches a fight, its salvage and the workshop.
+  Where `U2` or `U3` name a wave, read the first fight and the end of a fight.
+  `direction.md` still records waves for the first version; this answer is newer.
 - **Pass criteria:** none are new. `U1` to `U10` are the usability criteria of
   [`first-ten-minutes-design.md`](first-ten-minutes-design.md); `T4` is in the
   test plan of [`balance-matrix.md`](balance-matrix.md). Where neither applies,
@@ -71,14 +79,15 @@ leaves scrap (and unlocks), and that what a block gives depends on its state
 | ID | Set up and do | What the build does | Judge with |
 |---|---|---|---|
 | UP-1 | First workshop after SA-2. Ask the tester to mount a part and say what changed. | A green ghost where it fits, red where it does not; the panel shows stats "now → with it". After mounting, the ghost stays and turns red (lena, F6). | U4, T4 |
-| UP-2 | Before scrapping anything, point at a mounted module and press `U`. | With less than 12 scrap: "Upgrading … needs 12 scrap, you have …". | record |
-| UP-3 | `X` on modules in the inventory until there is scrap; `U` on one mounted module, three times. | Level 2 costs 12, level 3 costs 24, then "… is at the highest level". Each level gives 25% more cube health and 20% more function. | record whether the tester can tell what got better |
+| UP-2 | Before scrapping anything, point at a mounted module and press `U`. | With less than 24 scrap: "Upgrading … needs 24 scrap, you have …". | record |
+| UP-3 | `X` on modules in the inventory until there is scrap; `U` on one mounted module, three times. | Level 2 costs 24, level 3 costs 48, then "… is at the highest level". Each level gives 25% more cube health and 20% more function. | record whether the tester can tell what got better |
 | UP-4 | Mount a track on the vehicle, start wave 2, read the key line. | The vehicle steers as a tank and its top speed halves; lena saw the key line still name car steering (F1, at `432c3dd`). | U6, T4 (did a mount cost something you wanted) |
 | UP-5 | With a wheel lost: point at the see-through wheel and press `U`. | 12 scrap buys it back; with no wheel at all and too little scrap, it takes what there is. | record |
 | UP-6 | Finish wave 2 or restart, then open the workshop again. | Parts, levels and scrap last one run. A restart clears them. | record what the tester expected |
 
-**UP-3 changes when #257 is built** (approved: 24 and 48; the wheel price is
-then to be decided again).
+**The wheel price (UP-5) stayed at 12** when #257 doubled the upgrades: the
+owner kept it, to be decided again after a play test. Record on UP-5 whether
+the tester finds it cheap or dear beside an upgrade.
 
 **UP-5 has no repeatable setup in a real window.** Losing a wheel in a fight is
 chance. `tests/test_buy_wheel.gd` covers the rule headless, and the laptop run
@@ -114,8 +123,8 @@ None of the bot or scripted rows says how the game feels.
 | Salvage | Loose scrap at the first workshop: 0 to 8 in runs that cleared wave 1, before scrapping any module | bot | [`workshop-scrap-164.md`](../../projects/scrap-arena/evidence/workshop-scrap-164.md) |
 | Salvage | Scrapping a whole siege tank gives 170; up to 510 before the last wave | measured, then worked out | [`balance-matrix.md`](balance-matrix.md) |
 | Salvage | Being hit can show "Collected 4 scrap" at once | scripted | [`playtest-142.md`](../../projects/scrap-arena/evidence/playtest-142.md) |
-| Upgrade | Raising every module to level 3: 360 (vehicle), 324 (tank) | measured | [`balance-matrix.md`](balance-matrix.md) |
-| Upgrade | Costs, salvage by driving over it, levels kept by a part that comes off | headless tests | [`stage-5.md`](../../projects/scrap-arena/evidence/stage-5.md) |
+| Upgrade | Raising every module to level 3: 720 (vehicle), 648 (tank) | measured | [`balance-matrix.md`](balance-matrix.md) |
+| Upgrade | Salvage by driving over it, levels kept by a part that comes off (the costs it records are the old ones) | headless tests | [`stage-5.md`](../../projects/scrap-arena/evidence/stage-5.md) |
 | Upgrade | A lost wheel bought back: scrap 15 to 3, top speed 8.1 to 12.0 m/s | state set by a script, then scripted | report on #197, item 2 |
 | All | Rebuilding between fights is fun: "yes"; upgrades and bonus rules: "don't know" | person (the owner), M1 build `e732bd3` | [`stage-7.md`](../../projects/scrap-arena/evidence/stage-7.md) |
 
