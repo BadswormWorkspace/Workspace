@@ -43,14 +43,16 @@ request #39:
 
 ### The owner's later answers
 
-Given on 2026-12-31. They change section 3 and section 6 for the heavy cannon.
+Given on 2026-12-31, on the heavy cannon:
 
-- **The cannon's shell is always explosive** ("sempre esplosivo", in the
-  producer's chat): it has no solid shot, and no key switches it.
+- **Its shell is the next thing to build**
+  (`projects/scrap-arena/direction.md`), before the damage kinds:
+  `docs/scrap-arena/explosive-shell-plan.md`.
+- **Until there is ammunition, every shot explodes** ("sempre esplosivo", in the
+  producer's chat). With the ammunition, the cannon has both solid shot and the
+  shell ("Tutti e due", in nora-game-designer's chat).
 - **Enemies fire it too** ("si se sono carri o usano un cannone di quel tipo",
   in nora-game-designer's chat).
-- **It is the next thing to build** (`projects/scrap-arena/direction.md`),
-  before the damage kinds: `docs/scrap-arena/explosive-shell-plan.md`.
 
 ## Intent
 
@@ -152,7 +154,8 @@ proposed here so the table is complete when that project starts
 - **Enemies** have no limit *(agent's call)*. Their attacks are already paced
   by the telegraph and `attack_cooldown` (`EnemyType`). An enemy that ran dry
   would be a change the player could not read. Their shots deal shots, and hit
-  structures by the table above.
+  structures by the table above. An enemy with the heavy cannon fires its
+  explosive shell ("The owner's later answers").
 
 ### The ammunition types
 
@@ -163,14 +166,14 @@ much damage the hit deals, and can add a fire or a blast.
 | Weapon (data) | Kind | Standard type | Special type |
 |---|---|---|---|
 | Turret gun, `vehicle_gun` | shots | **Rounds**: `vehicle_gun.damage` per hit | **Incendiary rounds**: the same damage. A hit on a flammable piece (wood, rubber) sets it alight, as fire from an explosion does in the chains design |
-| Heavy cannon, `heavy_cannon` | shots | **Explosive shell**: the hit deals half of `heavy_cannon.damage` as shots to the cube it reaches, and a blast of impacts at the point of impact, with half of `heavy_cannon.damage` at the centre and a radius of 2 m | none |
+| Heavy cannon, `heavy_cannon` | shots | **Solid shot**: `heavy_cannon.damage` per hit | **High-explosive shell**: the hit deals half of `heavy_cannon.damage` as shots to the cube it reaches, and a blast of impacts at the point of impact, with half of `heavy_cannon.damage` at the centre and a radius of 2 m |
 | Ram, `vehicle_ram` (`RamRule`) | impacts | none: no ammunition | none |
 | W09 Impact cannon (no data yet) | impacts | **Scrap slug**: fires material from the hold, one unit a slug (below) | none |
 | W17 Burst rocket pod (no data yet) | impacts | **Rockets**: each rocket is a small blast where it lands | none |
 | W37 Door bash shield (no data yet) | impacts, through `RamRule` if built with `ram = true` | none: no ammunition | none |
 
 The shares and the 2 m radius are the agent's call, first values for the
-owner's play test. The explosive shell's blast follows the chains plan's
+owner's play test. The high-explosive shell's blast follows the chains plan's
 blast exactly: linear fall-off, halved by each standing cube in between,
 lighting flammable things and setting off explosives within its radius.
 
@@ -178,11 +181,16 @@ That an ammunition type may carry a blast is the owner's decision ("The
 owner's answers"). Which types carry one, and their values, are the agent's
 call.
 
-**Why this special** *(agent's call)*. It gives the player a choice they can
-see: standard rounds kill and cut, and incendiary rounds light the wooden shed
-or the tyre stack from range, which starts a fire chain. The cannon offered a
-second choice, solid shot or high explosive, until the owner made its shell
-always explosive.
+**Why these two specials** *(agent's call)*. Each gives the player a choice
+they can see:
+
+- **Incendiary or standard.** Standard rounds kill and cut. Incendiary rounds
+  light the wooden shed or the tyre stack from range, which starts a fire
+  chain.
+- **Solid shot or high explosive.** Solid shot is concentrated: it holes a
+  robot and cuts a column. High explosive is spread out: it digs a bowl into
+  brick, breaks a wall open and sets off what stands near it, but each cube
+  takes less.
 
 **W09 fires salvage** *(agent's call)*. The impact cannon throws a slug of
 scrap from the hold: any material kind, taken from the kind held in the
@@ -211,21 +219,21 @@ bound today (`scripts/input_actions.gd`).
   |---|---|---|
   | Rounds | 480 | 96 s of continuous fire |
   | Incendiary rounds | 60 | twelve seconds |
-  | Explosive shells | 60 | 90 s |
+  | Solid shot | 60 | 90 s |
+  | High-explosive shell | 8 | 12 s |
   | Rockets (W17) | set with its data | |
 
   The third column is computed from `vehicle_gun.fire_interval` and
-  `heavy_cannon.fire_interval` at `5c7acb9`. Rounds and the cannon's shot were
-  300 and 24 until 2026-12-31: a bot with perfect aim ran out of the cannon's
-  in one wave
+  `heavy_cannon.fire_interval` at `5c7acb9`. Rounds and solid shot were 300 and
+  24 until 2026-12-31: a bot with perfect aim ran out of solid shot in one wave
   (`projects/scrap-arena/evidence/ammunition-plan-check-198.md`).
 - **The workshop refills the standard types, free, after every wave.** As it
   repairs the robot today (`Arena`, "the robot is repaired and edited"). A
   player is never short of standard rounds at the start of a wave.
 - **Special types are not refilled free.** In the field they come from supply
   crates (below). Once materials exist (destructible world, part 5), the
-  workshop also sells them for metal *(first value: 1 metal for 5 incendiary
-  rounds)*.
+  workshop also sells them for metal *(first values: 1 metal for 5 incendiary
+  rounds, 2 metal for a high-explosive shell)*.
 - **Ammunition boxes in the fight.** A destroyed enemy drops one box where its
   core was. A box gives each of the player's weapons a quarter of its standard
   type's stock, so a box is never the wrong ammunition *(the same reason the
@@ -303,7 +311,7 @@ and resisted by rubber. So:
 (`burn_share_per_second` in the chains plan's reactions), and only flammable
 materials burn. It is already a property of the material, so a resistance
 would count the material twice. Fire stays outside the three kinds. The
-incendiary rounds and the explosive shell only light it, by the chains
+incendiary rounds and the high-explosive shell only light it, by the chains
 design's own rules.
 
 ## 5. Plan 1b's cut-time bands, checked again
@@ -339,16 +347,17 @@ D11's lower bound, with the kind and the ammunition added:
   seconds as Task 2's evidence.
 - **Incendiary rounds: identical.** The same damage. The fire it lights is no
   part of cutting a steel or concrete column.
-- **Explosive shell: a cutting round after all.** 3 shells cut the concrete
-  pillar and 4 the water tower's leg, as many as today's shot of 45, so D11's
-  band holds (`projects/scrap-arena/evidence/explosive-shell-235.md`). It also
-  has a target of its own *(agent's call)*: **one shell opens a hole through a
-  brick wall one cube thick**, and **cuts a one-cube steel column**. From
-  `heavy_cannon.damage` at `5c7acb9`, the blast would destroy brick within
-  about 1.3 m of the impact, but the cubes beside the impact shield those beyond
-  them: the hole is about 1.5 m across. The cube hit takes the hit's
+- **High-explosive shell: not a cutting round.** It is judged against its own
+  target instead *(agent's call)*: **one shell opens a hole through a brick
+  wall one cube thick**, and **cuts a one-cube steel column**. From
+  `heavy_cannon.damage` at `5c7acb9`, the blast destroys brick within about
+  1.3 m of the impact, a hole about 2.6 m across. The cube hit takes the hit's
   half plus the blast's centre damage, about 42 against steel's 40, so the
-  steel column is cut, but only just.
+  steel column is cut, but only just. It digs the near face of a 2 x 2 column
+  and takes as many shells as solid shot to cut it through: 3 for the concrete
+  pillar and 4 for the water tower's leg. The hole in brick is about 1.5 m
+  across, not 2.6 m, since the cubes beside the impact shield those beyond them
+  (`projects/scrap-arena/evidence/explosive-shell-235.md`).
 - **Blades.** No weapon in the data deals them. When one enters, its band is
   set by how it fights (D11's split: sustained, single blows, or contact). It
   takes twice the time of a shot weapon of equal damage on concrete and steel.
@@ -363,7 +372,7 @@ D11's lower bound, with the kind and the ammunition added:
 
 After #31 is merged, by the damage kinds plan (section 6). That plan extends
 `_check_each_weapon_cuts_a_column` to read the multiplier, and to loop over
-each weapon's ammunition types. The explosive shell's plan adds the shell's
+each weapon's ammunition types. The ammunition plan adds the high-explosive
 target. D11's text stays the record of the bands at one damage number.
 
 ## 6. Where this sits in the code order
@@ -388,7 +397,7 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
      setups at one kind and then tune them again.
 2. **Ammunition, right after the chains plan and before speeds.** It comes
    after the chains because its specials need them: incendiary rounds light
-   fire, and the explosive shell was the chains' blast. This step covers
+   fire, and the high-explosive shell is the chains' blast. This step covers
    the stocks, the standard and special types, the A/B key, the boxes and
    crates, the workshop refill and the HUD. Speeds touch handling,
    collision, the camera and enemies, and none of that depends on
@@ -402,12 +411,11 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
    exist.
 
 **Changed on 2026-12-31:** the cannon's explosive shell, with the chains' blast
-alone, comes before all of these that are not built ("The owner's later
-answers").
+alone, is built next, before the damage kinds ("The owner's later answers").
 
-So the order was cube structures (plan 1b), the damage kinds, chains on
-cubes, the ammunition, speeds, the proving city, then materials and pickup.
-It is the owner's decision as given to the producer in chat on 2026-12-29.
+The order given on 2026-12-29 is cube structures (plan 1b), the damage kinds,
+chains on cubes, the ammunition, speeds, the proving city, then materials and
+pickup. It is the owner's decision as given to the producer in chat on 2026-12-29.
 The partner, vera, records it in `direction.md` in a later pull request;
 until that lands, this section and "The owner's answers" are where it is
 written down.
@@ -421,8 +429,8 @@ The owner's anti-goal is a player who cannot read what is happening.
   amber below a quarter of the stock and red at none, reading `EMPTY`. The
   HUD's status line shows every type held, beside the salvage line.
 - **Which type.** Each type has its own tracer: standard rounds pale yellow,
-  incendiary orange with embers, explosive shells ending in their
-  blast. The counter's letter is A or B, and switching flashes
+  incendiary orange with embers, solid shot grey, high explosive red-tipped,
+  ending in its blast. The counter's letter is A or B, and switching flashes
   it. The colours are first values for the `game-vfx-workflow` skill
   *(agent's call)*.
 - **Running dry** flashes the counter and makes the dry click. An automatic
@@ -467,7 +475,7 @@ and the damage kinds come right after plan 1b and before the chains plan.
   half. A ram blow on a tyre stack takes half. A shot on asphalt takes half.
 - A blast's brick radius matches section 4's table within one cube.
 - An incendiary round lights a wooden piece on its first hit, and lights no
-  steel or concrete piece. An explosive shell opens a hole through a
+  steel or concrete piece. A high-explosive shell opens a hole through a
   one-cube brick wall and lights a plank wall within its radius.
 - A weapon whose selected type runs out switches to its other type. One with
   none left does not fire and reads `EMPTY`. The ram still rams.

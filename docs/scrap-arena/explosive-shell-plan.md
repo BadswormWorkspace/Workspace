@@ -29,14 +29,17 @@ assets: the explosion's effect and sound are in the game (#100).
 
 All on 2026-12-31.
 
-1. **Always explosive.** In the producer's chat, asked whether the tank's shot
-   is always explosive or switched with a key: "sempre esplosivo". It replaces
-   "Tutti e due", given earlier the same day in nora-game-designer's chat, so
-   the cannon has no solid shot and no key.
+1. **Always explosive, until there is ammunition.** Asked whether, until then,
+   every shot of the tank explodes or a key switches normal and explosive, the
+   owner answered in the producer's chat: "sempre esplosivo". So this plan
+   builds no key and no solid shot. Both come with `ammunition-plan.md` ("Tutti
+   e due", given earlier the same day in nora-game-designer's chat).
 2. **Enemies too.** In nora-game-designer's chat, asked whether the enemy tanks
    fire it as well, against the advice to keep it to the player for now: "si se
    sono carri o usano un cannone di quel tipo" ("yes, if they are tanks or use
-   a cannon of that type").
+   a cannon of that type"). In the partner's chat, to the same question:
+   "anche i nemici fanno colpi esplosivi" ("enemies fire explosive shots too").
+   Enemies' other guns stay as they are.
 
 ## Decisions this plan takes
 
@@ -66,8 +69,8 @@ The game designer's calls, which the owner can overturn at the trial (Task 3).
   included: a shell fired into a wall within 2 m hurts the player. A shell that
   misses a machine by 1 m deals it about 11, where today's deals none (worked
   out). A wall between the two shields it.
-- **D7. No limit and no counter** until the ammunition plan. Nothing in the
-  HUD changes.
+- **D7. No limit, no key and no counter** until the ammunition plan. Nothing in
+  the HUD changes.
 - **D8. Before the damage kinds, brick takes the blast once.** A shell opens 4
   or 5 cubes of a brick wall, 1 to 1.5 m across. After the damage kinds it will
   open 7, 1.5 m across. Concrete, steel and machines do not change (measured).
@@ -301,8 +304,10 @@ Three details those steps leave open:
   (`evidence/ammunition-plan-198/`) for the vehicle and the tank with
   `aim=core`, both policies, and `aim=sweep` with its three seeds, on the
   commit before this plan and on this one. Record waves won and lost side by
-  side. It is no gate, but if a design that won its run now loses it, tell the
-  game designer before the trial.
+  side, and how long the first wave lasts for a sweeping player (#145). It is no
+  gate, but if a design that won its run now loses it, tell the game designer
+  before the trial. If the enemies' shells make it too hard, the first number to
+  lower is their blast's damage (the partner's suggestion, `direction.md`).
 - [ ] **Step 3: Frame time.** p95 under 16.7 ms at 1600 x 900 in the M2
   benches, and with the player's tank firing without pause at the district's
   buildings while two siege tanks fire back. Record the time of one `blast_at`
@@ -310,7 +315,8 @@ Three details those steps leave open:
 - [ ] **Step 4: The trial.** A build and its command lines for the tank and the
   vehicle. The owner judges:
   - whether the hole and the explosion are the size they had in mind;
-  - whether enemy shells landing close are fair, and can be dodged;
+  - whether enemy shells landing close are fair, and can be dodged, and
+    whether enough cover is left standing;
   - whether hurting yourself at close range is right;
   - whether the sound tires at a shot every 1.5 s.
 - [ ] **Step 5:** Record the answers word for word, with the date and the chat.

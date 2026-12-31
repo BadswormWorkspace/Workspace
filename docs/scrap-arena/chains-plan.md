@@ -213,8 +213,8 @@ their letter.
   "dipende da con cosa si spara" ("it depends on what you shoot with"). The
   share does both: it counts cubes, not seconds, so each weapon takes its own
   time. The heavy cannon starts the fuse with one shell, because a blast
-  lights the explosives it reaches (D3). (Its solid shot, which would have
-  taken 10.5 s, is gone: `explosive-shell-plan.md`.)
+  lights the explosives it reaches (D3). Solid shot, which comes back beside
+  the shell with `ammunition-plan.md`, takes 10.5 s (same evidence).
   A drum's fuse starts at its third cube gone, 12 shots (Task 6, first
   value).
 
