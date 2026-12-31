@@ -151,6 +151,13 @@ Numbers in this plan are of three kinds, and each says which it is:
     Keeping the contacts of a pair of types and using them again stays out:
     it needs a store and a key for the relative position, and this may be
     enough without it.
+  - **D5b, amendment of 2026-12-31 (issue #206): the budget follows the
+    frame.** A fixed 3 ms a frame gives a slow machine less time for each metre
+    driven, and there a stand-in came within the radius. `REAL_BUDGET_MS` is
+    the budget of a frame of 1/60 s or less. A longer frame has as many times
+    more as it is longer, up to four times. Within half of `LEAD` the budget
+    also grows as the building nears the radius, and at the radius it has no
+    end, so D3 holds however slow the machine is, at the price of a long frame.
 - **D6. A real building stays real.** It never goes back to a stand-in, so
   no damage can be undone. Memory grows as the player covers the city. The
   bench records it after each phase, with the count of real buildings.

@@ -4471,6 +4471,28 @@ burst: frame ms (1200 frames) mean 7.919 | p50 7.108 | p95 13.706 | max 37.218 (
 memory after the burst: static 545.4 MB, video 257.1 MB (textures 135.4 MB, buffers 102.1 MB)
 ```
 
+**Again after the merge from `concept/scrap-arena`.** The branch took in #193
+(contacts worked out near the faces) and other work before its own merge, so
+three more runs were made on that head, `22edafc`. Reference PC, 2026-12-31,
+started 13:16:07, 13:17:05 and 13:18:03. **The Claude sessions were open**,
+unlike the gate's last cold set. The owner chose that on 2026-12-31, in the
+programmer's chat (ilan-gameplay-programmer), when asked to close them and start
+the runs: "avvia pure tu, a me da problemi. claude non occupa cosi tanto,
+abbiamo 64 gb di ram, poche macchine da gaming lo hanno" (start them yourself,
+it gives me trouble; Claude does not take that much, we have 64 GB of RAM, few
+gaming machines do). The video queue was stopped, and the runner's limit of
+30 % before each run was met. Other programs used 12.0, 11.3 and 12.6 % of the
+CPU on average. Frame times in ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Nearest stand-in |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8.35 s | 9.759, 69.473 | 8.733, 24.232 | 8.015, 14.784 | 6.664, 18.177 | 422.5 m |
+| 2 | 8.47 s | 10.649, 22.465 | 8.784, 22.617 | 6.864, 12.865 | 6.738, 15.071 | 421.1 m |
+| 3 | 8.27 s | 10.507, 16.766 | 8.881, 25.758 | 7.539, 11.963 | 6.462, 17.611 | 421.0 m |
+
+Every limit holds. They are a check of the merge, not a new set of the gate,
+which stays the one recorded above on `0a2c1aa`.
+
 ### How the runs were made
 
 ```text
@@ -4901,3 +4923,70 @@ lead grows to 104 m", with no cause found. The slowest collapse frames since:
 logged runs, 27.4, 29.7 and 155.7 ms in the counted ones, the last on a busy
 machine. The capture run's 233.8 ms is the frame after its capture was saved.
 The 736 ms frame stays unexplained.
+
+## Slow machines: the field's budget follows the frame (#206)
+
+Date: 2026-12-31, reference PC, headless, branch `206-stand-ins-slow-frames`.
+
+**The defect.** On the laptop a stand-in came within the 325.5 m radius in
+every rendered run, as near as 261.3 m (issue #206). The field worked 3 ms a
+frame, whatever the frame took. At 38.9 m/s a frame of 1/60 s is 0.65 m and one
+of 26 ms is 1.0 m, so the laptop had that much less time for each metre, and
+each piece costs it about 1.6 times as much.
+
+**The change** (`StandInField.budget_ms`). The budget is 3 ms for a frame of
+1/60 s or less, as before, and longer with the frame, up to four times at 15
+frames a second. Within half of `LEAD` it also grows as the building nears the
+radius, and at the radius it has no end: the building is finished in that
+frame. A very slow machine pays with a long frame, not with a stand-in that can
+be hit.
+
+**The same drive, before and after.** `cubes-stage-2/slow_drive.gd` drives the
+whole city with every frame held up, 1000 frames each. Other sessions were at
+work and their share was not recorded, so the times are only indicative; the
+frames within the radius are the result.
+
+```text
+> godot --headless --path . -s ../evidence/cubes-stage-2/slow_drive.gd
+```
+
+| Frame, mean | Before: frames within, nearest | After: frames within, nearest | Field's work, mean and max, before | After |
+| --- | --- | --- | --- | --- |
+| 19 to 23 ms | 0, 340.2 m | 0, 384.9 m | 3.98, 22.9 ms | 4.74, 30.5 ms |
+| 47 ms | **713**, 91.1 m | 0, 370.5 m | 4.65, 25.9 ms | 5.79, 60.3 ms |
+| 61 to 63 ms | **573**, 108.5 m | 0, 359.8 m | 4.39, 21.2 ms | 5.24, 49.1 ms |
+
+**The price is longer single frames:** the field's longest went from 25.9 to
+60.3 ms at 47 ms a frame. Its mean work is about the same, as it is the same
+buildings.
+
+**Rendered on the reference PC, nothing differs.** Three runs of the scale bench
+on `f3fe8c6`, 2026-12-31, started 13:13:13, 13:14:11 and 13:15:09, just before
+those of `22edafc`, which has not this change ("Again after the merge" above),
+under the same conditions. Other programs used 10.4, 12.4 and 14.2 % of the CPU
+on average. Frame times in ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Field's longest work in the drive | Nearest stand-in |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8.75 s | 10.057, 22.499 | 8.762, 22.288 | 7.066, 13.534 | 6.467, 15.025 | 9.4 ms | 421.6 m |
+| 2 | 8.26 s | 9.557, 84.392 | 8.654, 25.724 | 6.852, 12.644 | 6.745, 16.163 | 9.6 ms | 422.4 m |
+| 3 | 8.25 s | 10.535, 22.642 | 8.883, 24.892 | 8.717, 16.342 | 6.655, 17.419 | 10.4 ms | 420.8 m |
+
+The 84 ms frame is the drive's second one, which the build without the change
+has too: 69 ms there, up to 81 ms in the gate's runs.
+
+**The owner chose the long frame** (2026-12-31, in the programmer's chat). Asked
+"Per la #236 ti chiedo ancora una conferma: tengo lo scatto breve sui PC lenti?"
+(shall I keep the short stutter on slow PCs?), the owner answered "si".
+
+**What this does not show.** The slow drives hold up the frames, not the
+processor: a run on the laptop is still to be made. In the rendered runs the
+nearest stand-in stayed about 95 m outside the radius, so the growth of the
+budget within half of `LEAD` never came into play there; only the slow drives
+and the tests cover it.
+
+**The tests** (`test_stand_ins.gd`): the budget's values; a drive in frames of
+1/15 s with every piece held up to 3 ms; and one frame that leaves no stand-in
+within the radius. With the fixed 3 ms put back, the last two fail, the drive
+with a stand-in as near as 21.0 m to a radius of 30 m, in 50 frames. The whole
+headless suite passes.

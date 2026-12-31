@@ -22,7 +22,7 @@ const FAST_ID := &"stand_in_test_fast_gun"
 ## The instance uniforms of the surface shader that pin a piece's wear.
 const REST_PARAMETERS: Array[StringName] = [&"rest_x", &"rest_y", &"rest_z", &"rest_origin"]
 ## How many check lines the file prints when every check runs to its end.
-const EXPECTED_CHECKS := 33
+const EXPECTED_CHECKS := 38
 ## How long the check of the slowest piece holds up a frame's first piece, in
 ## microseconds: longer than nearly any piece takes, and short enough that
 ## others follow it in the frame's budget.
@@ -37,11 +37,24 @@ const CITY_RADIUS := 30.0
 ## lot is within the field's radius and lead.
 const DRIVE_SPEED := 38.9
 const DRIVE_STEP := 1.0 / 60.0
+## The drive on a slow machine (#206): its frames, in seconds, and the least
+## time a piece takes there, in microseconds, as much as REAL_BUDGET_MS.
+const SLOW_STEP := 1.0 / 15.0
+const SLOW_PIECE_US := 3000
 const DRIVE_FROM := 118.0 + StandInField.LEAD
 const DRIVE_Z := -2.0
 ## A place inside the city, nearest to a lot in the middle of the order the
 ## lots are built in, so nearest first is neither that order nor its reverse.
 const NEAR_EAST := Vector3(15.0, 2.0, -8.0)
+## Places outside the city, for a field with no radius and a lead of FAR_LEAD
+## (_new_far_field): every lot is within the lead and none within half of it, so
+## every frame has the plain budget (StandInField.budget_ms). From FAR_EAST the
+## lots by distance are in neither the order they are built in nor its reverse;
+## the nearest to FAR_TOWER is the tower, to FAR_WEST Lot_0_1.
+const FAR_LEAD := 210.0
+const FAR_EAST := Vector3(170.0, 2.0, -30.0)
+const FAR_TOWER := Vector3(170.0, 2.0, 30.0)
+const FAR_WEST := Vector3(-160.0, 2.0, 30.0)
 ## The most frames the test waits for the field to empty its queue: more than
 ## the city has pieces, as each frame adds one at least.
 const MOST_FRAMES := 2000
@@ -61,6 +74,7 @@ func _initialize() -> void:
 func _run() -> void:
 	_check_the_radius()
 	_check_the_radius_is_live()
+	_check_the_budget()
 	_check_the_stand_in()
 
 	var bench := ScaleBench.new()
@@ -77,6 +91,8 @@ func _run() -> void:
 	await _check_the_drive("west to east", -1.0)
 	# The tower is the first it meets, with the lot across the street.
 	await _check_the_drive("east to west", 1.0)
+	await _check_the_drive_on_a_slow_machine()
+	_check_none_is_left_within_the_radius()
 	await _check_the_jump()
 	bench.free()
 
@@ -264,6 +280,14 @@ func _new_field() -> StandInField:
 	return field
 
 
+# One whose frames all have the plain budget with the player at a FAR_ place.
+func _new_far_field() -> StandInField:
+	var field := _new_field()
+	field.real_radius_override = 0.0
+	field.lead_override = FAR_LEAD
+	return field
+
+
 func _new_player(field: StandInField, at: Vector3) -> Node3D:
 	var player := Node3D.new()
 	root.add_child(player)
@@ -341,8 +365,8 @@ func _piece_total(field: StandInField) -> int:
 # its last: here the first piece of every frame is held up for SLOWED_US as it
 # enters the tree, and those after it are not.
 func _check_the_slowest_piece() -> void:
-	var field := _new_field()
-	var player := _new_player(field, NEAR_EAST)
+	var field := _new_far_field()
+	var player := _new_player(field, FAR_EAST)
 	# The pieces that entered this frame, as [their building, the piece].
 	var entered := []
 	field.child_entered_tree.connect(func(child: Node) -> void:
@@ -383,11 +407,31 @@ func _check_the_slowest_piece() -> void:
 	field.free()
 
 
+# #206: a frame's budget follows the time the frame stands for, so the field
+# has as much time for each metre driven at any frame rate, and grows as the
+# building worked on nears the radius.
+func _check_the_budget() -> void:
+	var base := StandInField.REAL_BUDGET_MS
+	var lead := StandInField.LEAD
+	var step := StandInField.BUDGET_STEP
+	_expect(StandInField.budget_ms(step, lead, lead) == base and StandInField.budget_ms(step / 4.0, lead, lead) == base,
+		"at 60 frames a second or more a building far from the radius has REAL_BUDGET_MS, %.1f ms (%s and %s)" % [
+			base, StandInField.budget_ms(step, lead, lead), StandInField.budget_ms(step / 4.0, lead, lead)])
+	_expect(is_equal_approx(StandInField.budget_ms(3.0 * step, lead, lead), 3.0 * base) and is_equal_approx(StandInField.budget_ms(1.0, lead, lead), 4.0 * base),
+		"a frame three times as long has three times as much (%s ms), and one of a second no more than one of %.3f s (%s ms)" % [
+			StandInField.budget_ms(3.0 * step, lead, lead), StandInField.LONGEST_STEP, StandInField.budget_ms(1.0, lead, lead)])
+	var near: Array[float] = []
+	for margin: float in [lead / 2.0, lead / 4.0, 0.0, -10.0]:
+		near.append(StandInField.budget_ms(step, margin, lead))
+	_expect(near[0] == base and is_equal_approx(near[1], 2.0 * base) and near[2] == INF and near[3] == INF,
+		"from half the lead the budget grows as the margin shrinks, without end at the radius and within it (%s ms)" % [near])
+
+
 # D3, D5: every lot is queued at the first frame. Frame by frame, as each is
 # about to be drawn (Probe), until all are real.
 func _check_made_real_over_frames() -> void:
-	var field := _new_field()
-	var at := NEAR_EAST
+	var field := _new_far_field()
+	var at := FAR_EAST
 	var player := _new_player(field, at)
 	var expected := _left_by_distance(field, at)
 	var signalled: Array[String] = []
@@ -401,9 +445,8 @@ func _check_made_real_over_frames() -> void:
 	field.child_entered_tree.connect(func(child: Node) -> void:
 		if child is Building:
 			child.child_entered_tree.connect(func(_piece: Node) -> void: entered.append(Time.get_ticks_usec())))
-	var budget := StandInField.REAL_BUDGET_MS * 1000.0
 	# Kept in a dictionary, as a lambda changes only its own copy of a number.
-	var seen := {"frames": 0, "pieces": 0, "hidden": 0, "longest_us": 0, "over_us": 0.0, "frame_us": 0}
+	var seen := {"frames": 0, "pieces": 0, "hidden": 0, "longest_us": 0, "budget_us": 0.0, "frame_us": 0}
 	var drawn := PackedStringArray()
 	var unfinished := PackedStringArray()
 	var idle := PackedStringArray()
@@ -412,6 +455,8 @@ func _check_made_real_over_frames() -> void:
 	var out_of_order := PackedStringArray()
 	var probe := Probe.new(func() -> void:
 		var frame: int = seen.frames
+		var budget := field.last_budget_ms * 1000.0
+		seen.budget_us = maxf(seen.budget_us, budget)
 		seen.frames += 1
 		for problem in _drawn_wrong(field):
 			drawn.append("frame %d: %s" % [frame, problem])
@@ -457,8 +502,8 @@ func _check_made_real_over_frames() -> void:
 	_expect(drawn.is_empty(), "in every frame each lot is drawn once, by its stand-in or by its whole building, never by both or neither (wrong: %s)" % "; ".join(drawn))
 	_expect(seen.hidden > 0 and unfinished.is_empty(), "a building not finished is hidden, and its stand-in drawn (in %d frames; wrong: %s)" % [seen.hidden, "; ".join(unfinished)])
 	_expect(idle.is_empty(), "every frame with a queue adds at least one piece, and last_frame_pieces counts them (wrong: %s)" % "; ".join(idle))
-	_expect(late.is_empty(), "no piece but a frame's first is begun once the frame's work has reached the budget, %.1f ms (longest frame %d us, longest last piece %d us; wrong: %s)" % [
-		StandInField.REAL_BUDGET_MS, seen.frame_us, seen.longest_us, "; ".join(late)])
+	_expect(late.is_empty(), "no piece but a frame's first is begun once the frame's work has reached its budget, at most %.1f ms (longest frame %d us, longest last piece %d us; wrong: %s)" % [
+		seen.budget_us / 1000.0, seen.frame_us, seen.longest_us, "; ".join(late)])
 	_expect(early.is_empty(), "a frame that leaves a queue has used its budget (wrong: %s)" % "; ".join(early))
 	var order: Array[String] = []
 	for building in field.buildings:
@@ -550,14 +595,60 @@ func _check_the_drive(way: String, side: float) -> void:
 	player.free()
 
 
+# #206: the same drive in frames of SLOW_STEP, every piece held up to
+# SLOW_PIECE_US. The field's frames are called here, each with the step it
+# stands for, so the outcome does not hang on the speed of this machine.
+func _check_the_drive_on_a_slow_machine() -> void:
+	var field := _new_field()
+	var player := _new_player(field, Vector3(-DRIVE_FROM, 2.0, DRIVE_Z))
+	field.set_process(false)
+	field.child_entered_tree.connect(func(child: Node) -> void:
+		if child is Building:
+			child.child_entered_tree.connect(func(_piece: Node) -> void:
+				var until := Time.get_ticks_usec() + SLOW_PIECE_US
+				while Time.get_ticks_usec() < until:
+					pass))
+	var within := PackedStringArray()
+	var nearest := INF
+	var steps := ceili(2.0 * DRIVE_FROM / (DRIVE_SPEED * SLOW_STEP))
+	for step in steps:
+		player.global_position.x += DRIVE_SPEED * SLOW_STEP
+		field._process(SLOW_STEP)
+		for stand_in in field.stand_ins:
+			var distance := _plan_distance(stand_in.box(), player.global_position)
+			nearest = minf(nearest, distance)
+			if distance <= CITY_RADIUS:
+				within.append("%s at %.1f m in frame %d" % [stand_in.name, distance, step])
+		await process_frame
+	_expect(within.is_empty() and field.stand_ins.is_empty(),
+		"driving at %.1f m/s in frames of %.3f s, each piece at least %d us, no stand-in has its box within %.0f m of the player (the nearest at %.1f m; within, in %d: %s)" % [
+			DRIVE_SPEED, SLOW_STEP, SLOW_PIECE_US, CITY_RADIUS, nearest, within.size(), "; ".join(within.slice(0, 3))])
+	field.free()
+	player.free()
+
+
+# #206: whatever a frame's budget, it leaves no stand-in within the radius.
+func _check_none_is_left_within_the_radius() -> void:
+	var field := _new_field()
+	field.set_process(false)
+	var player := _new_player(field, NEAR_EAST)
+	var before := field.stand_ins.filter(func(stand_in: StandIn) -> bool: return _plan_distance(stand_in.box(), NEAR_EAST) <= CITY_RADIUS).size()
+	field._process(DRIVE_STEP)
+	var after := field.stand_ins.filter(func(stand_in: StandIn) -> bool: return _plan_distance(stand_in.box(), NEAR_EAST) <= CITY_RADIUS).size()
+	_expect(before > 1 and after == 0, "one frame of the field leaves no stand-in within the radius (%d before, %d after, in %d us)" % [
+		before, after, field.last_frame_us])
+	field.free()
+	player.free()
+
+
 # D7: a jump makes real at once, a building begun over frames included: the
 # tower, begun, then left for a stand-in the player came nearer to.
 func _check_the_jump() -> void:
-	var field := _new_field()
-	var player := _new_player(field, _lot_box("Tower").get_center())
+	var field := _new_far_field()
+	var player := _new_player(field, FAR_TOWER)
 	await _frames(2)
 	var begun := _pieces_begun(field, "Tower")
-	player.global_position = _lot_box("Lot_0_1").get_center()
+	player.global_position = FAR_WEST
 	var waited := 0
 	while field.buildings.is_empty() and waited < MOST_FRAMES:
 		waited += 1
