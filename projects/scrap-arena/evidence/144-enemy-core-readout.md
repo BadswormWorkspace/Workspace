@@ -35,8 +35,15 @@ At 720 lines the ring is 15 pixels wide 10 m from the player, and at its least,
 - Frame time not measured. It adds one physics ray a tick, and a second one
   while the aimed enemy is no longer under the crosshair.
 
+## Captures
+
+`144-core-ring.png`, in the Scrap Arena card's `captures/`: the tank from the
+front (above) and from the side, at 10, 25 and 45 m, cut from the middle of a
+1280 by 720 window and drawn at twice the size. The ring is found in all six,
+also at its least size and beside the crosshair. nora-game-designer accepted
+them; the least of 10 pixels stays.
+
 ## Not done yet
 
-- The captures at 10, 25 and 45 m, front and side.
 - Someone who was not told about the core clears the first wave: the owner or
   pip judges it.
