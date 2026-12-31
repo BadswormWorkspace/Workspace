@@ -6,7 +6,8 @@ Level and encounter designer (rex), 2026-12-31. Design:
 ## Result
 
 The three yards are playable. **The depot does not offer three ways, the
-square's alley does not hold, and head-on is the fastest way in two yards.**
+square's alley and window do not hold, and head-on is the fastest way in two
+yards.**
 These ask for the owner's decision; no approved way was removed or redrawn to
 fit the numbers.
 
@@ -16,7 +17,7 @@ fit the numbers.
 | Overpass | flank | yes |
 | Overpass | duel: shoot off the cannon | yes |
 | Square | the alley, standing at its mouth | **no** |
-| Square | the window | yes, slowly |
+| Square | the window | **no** |
 | Square | the window's wall, opened | yes |
 | Square | the breach, shooting through it | yes; the vehicle does not get through it |
 | Depot | bring the tower down | **no** |
@@ -25,9 +26,10 @@ fit the numbers.
 
 ## How it was measured
 
-- Yards as of the commit "Hold the tank in the square whatever is brought down
-  (#218)", scripts as of "Let the scripted player use the vehicle's whole turret
-  (#218)"; Godot 4.8, headless, fixed 60 fps. Run from
+- Yards after the commit "Merge concept/scrap-arena into
+  218-proving-city-encounters (#218)", which brings the fixes of #282, #283,
+  #284 and #285; scripts as of "Let the scripted player use the vehicle's whole
+  turret (#218)"; Godot 4.8, headless, fixed 60 fps. Run from
   `projects/scrap-arena/game/`.
 - `evidence/encounters-218/runs.gd` plays one way with one seed by pressing the
   game's own actions; its header lists the arguments. The seed moves the start
@@ -48,17 +50,17 @@ order of the times.
 
 | Yard | Way (`way=`) | Wins of 3 | Winning times | Core left |
 |---|---|---|---|---|
-| Overpass | `headon` | 2 | 7.7, 8.1 | 80, 80 |
+| Overpass | `headon` | 3 | 6.9, 7.0, 7.2 | 80, 80, 80 |
 | Overpass | `drop` | 2 | 17.3, 19.3 | 43, 40 |
 | Overpass | `flank` | 3 | 60.3, 71.4, 71.5 | 40, 33, 13 |
-| Overpass | `duel` | 3 | 30.4, 31.4, 32.1 | 80, 70, 80 |
+| Overpass | `duel` | 3 | 24.6, 25.3, 27.5 | 80, 70, 80 |
 | Square | `headon` (the alley) | 0 | — | — |
-| Square | `window` | 3 | 73.7, 82.6, 147.5 | 80, 80, 80 |
-| Square | `hole` | 2 | 69.7, 72.0 | 40, 40 |
-| Square | `breach` | 3 | 37.8, 43.4, 50.7 | 78, 50, 55 |
-| Depot | `headon` | 3 | 13.7, 20.7, 25.9 | 80, 80, 40 |
+| Square | `window` | 1 | 63.0 | 80 |
+| Square | `hole` | 3 | 69.7, 72.0, 118.0 | 40, 40, 80 |
+| Square | `breach` | 3 | 37.8, 43.9, 50.2 | 78, 50, 55 |
+| Depot | `headon` | 3 | 13.9, 20.7, 26.2 | 80, 80, 40 |
 | Depot | `tower` | 0 | — | — |
-| Depot | `cover` | 2 | 56.5, 65.0 | 40, 25 |
+| Depot | `cover` | 2 | 52.3, 56.5 | 25, 40 |
 | Depot | `disarm` | 0 | — | — |
 
 ### How far to trust a row
@@ -71,6 +73,11 @@ order of the times.
   vehicle towards an enemy behind it, although the turret turns all the way
   round; the branch's review changed only that and `window` won two seeds
   instead of one, `disarm` none instead of one.
+- The merge above changed rows without any change to the yards or the script:
+  overpass `headon` went from two wins to three, `window` from three to one and
+  `hole` from two to three. In the two `window` seeds now lost, neither side is
+  hurt much and the run times out. Which of the four fixes moves them was not
+  looked for.
 
 ### Head-on
 
@@ -101,24 +108,16 @@ usually small (below).
 **Disarm** (`disarm`). The cannon takes too long to shoot off with the second
 tank firing, for a player that does not dodge.
 
-**The window**, though it wins, is slow. The vehicle's gun sits about 3.3 m up,
+**The window** is a tight line. The vehicle's gun sits about 3.3 m up,
 above the opening, and the line from it to the tank's core meets the house's
 wall at about 2.2 m. The house is also too short for the vehicle to stand far
 enough back to pitch down to its own brick panel.
 
 ## The camera
 
-The game's camera rises into a roof or a deck above the vehicle and stays there,
-with the crosshair on the slab:
-
-- **Under the overpass.** The script's one loss head-on: the vehicle stops just
-  past the deck, the camera sits inside the slab at y 4.9, the crosshair rests
-  on the deck just in front of it, no shot reaches the tank and the vehicle is
-  killed where it stands. `runs.gd yard=overpass way=headon seed=1`.
-- **In the west house**, aiming down: the aim point falls on the camera itself.
-
-Stopping there to shoot is the natural move in both places. The camera is shared
-code, so nothing was changed here; no person has tried it.
+The first pass found the game's camera rising into the overpass deck and the
+west house's roof and staying there, which lost a head-on run. #282 fixed it in
+shared code; that run is now won. Nobody has looked at either place on screen.
 
 ## The square's walls
 
@@ -131,16 +130,16 @@ way out.
 
 The second wave needs a clear square of nearly 10 m for the tank to appear in.
 The spots now lie towards the corners, so a vehicle to one side does not block
-them; **a vehicle across the very middle still does**, and the wave waits,
-silent, until it moves.
+them; **a vehicle across the very middle still does**, and the wave waits until
+it moves. Since #283 the game says so and marks the spot.
 
 ## The design's measures
 
 | To measure | Measured |
 |---|---|
 | The tank stops under the deck | yes, at z 1.3 (`test_yard_overpass.gd`) |
-| What the slab destroys on a siege tank | 192 to 250 of 5280 (4 to 5 percent) in three placements; never disarms; the tank drives on (`blow.gd`) |
-| How much sooner the fight ends | not sooner than head-on: `drop` median 18.3 s, `duel` 31.4 s, `headon` 7.9 s. The drop runs are won by the gun |
+| What the slab destroys on a siege tank | 198 to 250 of 5280 (4 to 5 percent) with the tank at (0, 0) yaw 180, (0, 0) yaw 0 and (1, -1) yaw 180; never disarms; the tank drives on (`blow.gd`, both south pillars) |
+| How much sooner the fight ends | not sooner than head-on: `drop` median 18.3 s, `duel` 25.3 s, `headon` 7.0 s. The drop runs are won by the gun |
 | What the player loses while cutting the deck | 34, 68 and 197 of 3045 cube health |
 | Salvage under the slab | not measured: the script does not collect salvage |
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
@@ -148,7 +147,7 @@ silent, until it moves.
 | Time to open a hole to shoot through | east run panel, 3.2 m lane: 15.3 s. House panel, at or above 1 m: 10.1 s from x = -17, a place inside the back wall, so it times the wall only |
 | Whether a breach lets the vehicle through | no, see below |
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
-| What its water tank destroys on a siege tank | 290 to 1441 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
+| What its water tank destroys on a siege tank | 290 to 1630 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
 | Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
 | Time to shoot off the cannon | 13.5 to 13.8 s (overpass `duel`) |
 
@@ -162,29 +161,31 @@ silent, until it moves.
 | 3.6 m (`half` 1.8) | 22.5 s | no |
 
 A panel broken whole does let the vehicle through (`test_yard_square.gd`);
-shot open, what is left of it and the jambs' narrower opening stop the vehicle.
-Shooting across the whole foot of a panel also drops what is above it: it comes
-loose after about 5 s, stands half a metre lower as a body the vehicle cannot
-push, and has to be shot away too. As the design says for this case, **the third
-way of the square is a shot through the breach**, and the scripted wins were all
-won that way.
+shot open down to the ground, what is left of it and the jambs' narrower opening
+stop the vehicle. So **the third way of the square is a shot through the
+breach**, as the design says for this case, and the scripted wins were all won
+that way.
+
+Since #284, a panel with **only its foot** shot away breaks where the vehicle
+rams it at 4 m/s or more, and the vehicle drives through; before, it stood as a
+body the vehicle could not push. The change that did it (PR #317) checked this on
+this panel. It is not measured here and no scripted run tries it, so the drive
+through the breach that the design first asked for may now work.
 
 ## For the gameplay programmer
 
-Found here, in shared code, and left alone:
+Found here in shared code, left alone by this branch, and fixed since:
 
-- The camera rises into a slab above the vehicle and stays (above).
-- An enemy with no room to appear waits without a word; a siege tank asks for a
-  square of nearly 10 m.
-- A wall panel cut along its foot stands on as a body the vehicle cannot push.
-- A water tank that lands on a siege tank rides on it, and the tank sinks about
-  0.2 m (seen by the branch's review).
+- The camera rising into a slab above the vehicle (#282).
+- An enemy waiting for room without a word (#283).
+- A wall panel cut along its foot that the vehicle could not move (#284).
+- A water tank riding on a siege tank and pressing it down (#285).
 
 ## Captures
 
 `tests/capture_yards.gd` writes each yard standing and after its test's wreck,
 plus the square's east run, to a folder outside the repository; no image is
-committed. Looked at: the places read from above, the deck lands tilted across
+committed. Looked at, before the merge above: the places read from above, the deck lands tilted across
 the street, the tower's tank and roof come down between the stacks, the breach
 is visible between the pillars, and nothing was seen floating or sunk into
 anything. From above the district's haze washes out the far side. These are
