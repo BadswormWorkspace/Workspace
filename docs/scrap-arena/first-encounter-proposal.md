@@ -121,17 +121,24 @@ yard before wave 1 (a guided tutorial, which the owner did not choose).
 
 ## Pacing: one new thing per encounter
 
-| Encounter | The new thing | What the place does (proposal) | What we know |
-|---|---|---|---|
-| Wave 1 | the warning, and the neck | the wreck; the open yard as today | a vehicle standing still lasts 41.8 s (**measured**, `opening-145.md`) |
-| Wave 2 | two lines of fire | cover that lets the player face one tank at a time; needs its own places for enemies | one of eight sweeping-aim runs that reached it cleared it (**measured**, `opening-waves-design.md`) |
-| Final wave | bringing something down, as a bonus | the leader near a structure | see below |
+Waves are a test: the owner said on 2026-12-31, in vera-partner's chat, «al
+momento e' test, non sappiamo se il gioco avrà anche le ondate». So this is a
+sequence of encounters, however the game ends up joining them. Waves 1, 2 and
+the final one are where today's build can try them, and wherever this document
+says "wave 1" it means the first encounter.
 
-**The final wave's choice (assumption).** A collapse can cost loot. In the #218
-depot yard, a tower brought down on a siege tank destroyed 290 to 1441 of its
-5280 cube health, and its cannon in three placements of five (**measured**, the
-record on PR #264, not merged). A destroyed block unlocks nothing. So the player
-would weigh a quicker end against the parts. The leader was not measured.
+| Encounter | The new thing | What the place does (proposal) | What we know, from today's waves |
+|---|---|---|---|
+| First | the warning, and the neck | the wreck; open ground, as the district's yard is today | a vehicle standing still lasts 41.8 s against one siege tank (**measured**, `opening-145.md`) |
+| Second | two lines of fire | cover that lets the player face one tank at a time; needs its own places for enemies | of the eight sweeping-aim runs that got past one tank, one cleared the two that followed (**measured**, `opening-145.md`) |
+| Closing | bringing something down, as a bonus | the strongest enemy near a structure | see below |
+
+**The closing encounter's choice (assumption).** A collapse can cost loot. In the
+#218 depot yard, a tower brought down on a siege tank destroyed 290 to 1441 of
+its 5280 cube health, and its cannon in three placements of five (**measured**,
+the record on PR #264, not merged). A destroyed block unlocks nothing. So the
+player would weigh a quicker end against the parts. Today's leader was not
+measured.
 
 The yards of #218 are candidates for later places once their open problems are
 decided, not before.
