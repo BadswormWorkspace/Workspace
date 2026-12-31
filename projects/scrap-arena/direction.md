@@ -52,10 +52,9 @@ the chains plan's own blast first, straight after the damage kinds, and the
 shell on top of it, so no temporary explosion is made. Whoever builds it checks
 first that the blast can be taken out of the chains plan on its own.
 
-Not changed yet: the spec (`projects/scrap-arena/README.md`) still lists
-progression between runs under "Out of scope for now", and
-`docs/scrap-arena/ammunition-plan.md` still puts the shell after the chains
-plan.
+Issue #234 brings progression between runs into the spec
+(`projects/scrap-arena/README.md`). Issue #235 works out the shell's place in
+the code order, for the owner to choose.
 
 ## 2026-12-31: three enemy factions; no bullet hell for now
 
@@ -102,9 +101,8 @@ momento per decidere, anche se mi piace la struttura roguelike". Also open: each
 faction's look, character and machines, and whether the overworld keeps its
 isometric camera.
 
-Not changed yet: the spec (`projects/scrap-arena/README.md`) still describes
-bullet-hell combat on the overworld, in its pitch, core loop and pillars. The
-code order does not change.
+The spec (`projects/scrap-arena/README.md`) follows this decision since pull
+request #227 (issue #210). This decision does not change the code order.
 
 ## 2026-12-31: collapses, opening waves, enemies, lost wheels and brick rubble
 
