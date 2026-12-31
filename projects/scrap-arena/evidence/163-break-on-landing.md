@@ -185,6 +185,21 @@ p95 must be under 16.7 ms and the load under 20 s. If a p95 is over, `MAX_CRACKS
 goes to 2, as the design says. The runs on `fdc0909` above stay in the record
 either way.
 
+**The three runs, on `c5e20c9`: every limit holds.** Reference PC, 1600x900,
+2026-12-31, started 13:43:09, 13:44:09 and 13:45:07, the Claude sessions open and
+the video queue stopped. Each exited with 0 and no error in its log. Frame times
+in ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Falling parts at most, with fragments | Other programs, mean CPU |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 10.32 s | **10.738**, 75.514 | 9.481, 25.644 | 7.919, 12.450 | 6.591, 29.801 | 153, 313 | 12.9 % |
+| 2 | 8.21 s | 10.329, 16.991 | 9.601, 24.042 | 6.963, 13.372 | 6.508, 15.971 | 174, 334 | 11.8 % |
+| 3 | 8.34 s | 10.369, 17.582 | 9.823, 29.928 | 7.939, 13.290 | 6.614, 18.604 | 181, 341 | 13.8 % |
+
+`MAX_CRACKS` stays as it is. The script had waited about 11 minutes for another
+session's Godot to end, and started once the PC was quiet. The commit that adds
+this table changes this note only.
+
 ### The first runs, before the bench measured a collapse
 
 `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`, on
@@ -217,4 +232,4 @@ three the design asks for.
 
 ## Not done
 
-- Measurement 1 on this branch's own head: the three runs set out above.
+- Frame times on the laptop.
