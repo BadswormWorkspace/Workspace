@@ -107,6 +107,7 @@ var enemies: Array[EnemyRobot] = []
 ## The leader of the final wave while it is in the arena.
 var leader: EnemyRobot
 var threat_indicator: ThreatIndicator
+var aimed_enemy: AimedEnemy
 ## The projectile system of each enemy type, by type id.
 var enemy_projectiles_by_type := {}
 
@@ -134,6 +135,8 @@ var run_seconds := 0.0
 var inventory := Inventory.new()
 ## Debris that can be collected.
 var salvage: Array[Debris] = []
+## The design the run began with, whose lost wheels the workshop offers.
+var started_with: RobotDesign
 ## The workshop while it is open.
 var workshop: Workshop
 var _banner: Label
@@ -238,7 +241,8 @@ func _ready() -> void:
 		_spawn_player(debug_hangar.design.duplicate(true), Transform3D(Basis.IDENTITY, layout.player_spawn))
 	else:
 		var design_path := player_design_path if not player_design_path.is_empty() else layout.player_designs[0]
-		_spawn_player(load(design_path), Transform3D(Basis.IDENTITY, layout.player_spawn))
+		started_with = load(design_path)
+		_spawn_player(started_with, Transform3D(Basis.IDENTITY, layout.player_spawn))
 	add_child(camera_rig)
 
 	enemies_on = enemies_enabled and not layout.waves.is_empty() and (dev_options == null or dev_options.wants_enemies())
@@ -460,6 +464,7 @@ func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
 	player.projectiles = projectiles
 	player.destroyed.connect(_on_player_destroyed)
 	player.rammed.connect(effects.on_rammed)
+	player.weapon_fired.connect(effects.on_fired.bind(player))
 	_watch_for_salvage(player)
 	add_child(player)
 	# A taller robot needs a higher camera to see over itself.
@@ -558,6 +563,7 @@ func open_workshop() -> void:
 			left_behind += 1
 	salvage.clear()
 	workshop = Workshop.new(robot_design, inventory, at)
+	workshop.started_with = started_with
 	workshop.next_wave = wave + 1
 	var next_leader := _leader_type(wave + 1)
 	if next_leader:
@@ -586,7 +592,7 @@ func _close_workshop(robot_design: RobotDesign) -> void:
 
 ## Shows or hides what the HUD shows during a fight; the workshop has its own.
 func _set_fight_hud(shown: bool) -> void:
-	for control: Control in [_crosshair, threat_indicator, _hint, _status]:
+	for control: Control in [_crosshair, threat_indicator, aimed_enemy, _hint, _status]:
 		control.visible = shown
 	_banner.visible = false
 	_message_left = 0.0
@@ -654,6 +660,8 @@ func _spawn_enemy(index: int, at: Vector3) -> void:
 	var to_player := player.global_position - at
 	enemy.rotation.y = atan2(-to_player.x, -to_player.z)
 	enemy.destroyed.connect(_on_enemy_destroyed.bind(index, enemy))
+	enemy.rammed.connect(effects.on_rammed)
+	enemy.weapon_fired.connect(effects.on_fired.bind(enemy))
 	_watch_for_salvage(enemy)
 	enemies[index] = enemy
 	if type.leader:
@@ -800,6 +808,10 @@ func _build_hud() -> void:
 	var hud := CanvasLayer.new()
 	hud.name = "HUD"
 	add_child(hud)
+	aimed_enemy = AimedEnemy.new()
+	aimed_enemy.name = "AimedEnemy"
+	aimed_enemy.arena = self
+	hud.add_child(aimed_enemy)
 	_crosshair = Crosshair.new()
 	hud.add_child(_crosshair)
 	threat_indicator = ThreatIndicator.new()
@@ -845,13 +857,16 @@ func _build_hud() -> void:
 	hud.add_child(end_screen)
 
 
+## Whether the leader's line is on the screen.
+func is_leader_shown() -> bool:
+	return leader != null and is_instance_valid(leader) and leader.alive and phase == Phase.FIGHT
+
+
 ## The leader's name, core and weapons at the top of the screen while it fights.
 func _update_leader_label() -> void:
-	var shown := leader != null and is_instance_valid(leader) and leader.alive and phase == Phase.FIGHT
-	_leader_label.visible = shown
-	if shown:
-		_leader_label.text = "%s   |   Core %d/%d   |   Weapons %d" % [String(leader.enemy_type.display_name).to_upper(),
-			ceili(leader.core_health()), roundi(leader.core_max_health()), leader.get_weapons().size()]
+	_leader_label.visible = is_leader_shown()
+	if _leader_label.visible:
+		_leader_label.text = AimedEnemy.text_of(leader)
 		_leader_label.add_theme_color_override("font_color", leader.enemy_type.color)
 
 

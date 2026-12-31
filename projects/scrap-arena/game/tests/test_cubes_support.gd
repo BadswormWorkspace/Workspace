@@ -54,6 +54,8 @@ const BLOCKERS := CubeContacts.PIECES_UNDER
 const CORNER_TURNS: Array[float] = [PI / 4.0, 0.4]
 ## A contact whose corners all lie this close together, in metres, is a point.
 const POINT_SPAN := 1e-6
+# How far apart two contacts' outlines may lie and be the same area, in metres.
+const SAME_AREA := 0.0001
 
 var _failures := 0
 var _district: Arena
@@ -74,6 +76,7 @@ func _run() -> void:
 	await _check_a_pillar_dug_at_its_top_drops_what_it_held()
 	await _check_the_centre_of_mass_is_the_parts()
 	await _check_a_piece_turned_by_a_free_angle()
+	_check_faces_meet_far_from_the_origin_as_near_it()
 	await _check_a_sloped_piece_on_two_supports()
 	await _check_a_sloped_piece_collides_as_its_shape()
 	_check_steep_faces_meet_on_an_edge()
@@ -305,6 +308,51 @@ func _check_a_piece_turned_by_a_free_angle() -> void:
 			% [health, hit, cell, unturned])
 	world.free()
 	await _physics_frames(1)
+
+
+# CubeContacts.face_contact on pairs of level 0.5 m faces turned by any angle:
+# one half over the other meets it over half its area, and one 0.1 m beside it
+# does not meet it, as far from the origin as FAR as at it (issue #107). The
+# area may be wrong by 1 % of the half face, the same at every distance. What is
+# left of the error is the corners' own rounding, before face_contact sees them:
+# 0.25 mm at most on each axis at 8000 m, where 32-bit numbers lie 0.49 mm apart.
+func _check_faces_meet_far_from_the_origin_as_near_it() -> void:
+	const FAR: Array[float] = [0.0, 1000.0, 1500.0, 4000.0, 8000.0]
+	const PAIRS := 2000
+	const AREA_ERROR := 0.00125
+	var half := PieceType.CELL * PieceType.CELL / 2.0
+	for far in FAR:
+		var random := RandomNumberGenerator.new()
+		random.seed = 107
+		var false_ones := 0
+		var wrong_ones := 0
+		var worst := 0.0
+		for i in PAIRS:
+			var turned := Basis(Vector3.UP, random.randf() * TAU)
+			var place := Vector3(far, 3.0, -far)
+			var face := _level_face(place, turned)
+			var beside := CubeContacts.face_contact(face, _level_face(place + turned.x * (PieceType.CELL + 0.1), turned))
+			if not beside.is_empty():
+				false_ones += 1
+			var over := CubeContacts.face_contact(face, _level_face(place + turned.x * PieceType.CELL / 2.0, turned))
+			# Read round one of its points, as its area is as hard to work out there.
+			var points := PackedVector2Array()
+			for point in over:
+				points.append(point - over[0])
+			var error := absf(absf(CubeContacts._area(points)) / 2.0 - half)
+			worst = maxf(worst, error)
+			if over.is_empty() or error > AREA_ERROR:
+				wrong_ones += 1
+		_expect(false_ones == 0 and wrong_ones == 0,
+			"%.0f m from the origin on each axis, of %d pairs of faces %d beside each other meet, and %d half over each other do not meet over half a face within %.5f square metres (worst %.6f)" % [
+				far, PAIRS, false_ones, wrong_ones, AREA_ERROR, worst])
+
+
+func _level_face(centre: Vector3, turned: Basis) -> PackedVector3Array:
+	var corners := PackedVector3Array()
+	for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+		corners.append(centre + turned * corner * PieceType.CELL / 2.0)
+	return corners
 
 
 # A floor_slab copy tilted (turn about x) so one end rests on a
@@ -655,7 +703,11 @@ func _check_the_district_stands_as_before() -> void:
 
 # For every two pieces that touch in the kit's layouts, the contacts between
 # them, both ways, are those the loop before D5a gave (_between_as_before), in
-# the same order, except those that were a single point, which are gone. The
+# the same order, except those that were a single point, which are gone: the
+# same cubes, over the same area to SAME_AREA. Not the same numbers, since the
+# contacts are worked out near the faces and the loop from the world's origin
+# (issue #107): they round differently, and a corner may come or go on a
+# straight side. SupportGraph reads only the hull of the corners. The
 # layouts: DistrictBuildings' own and the scale bench's tower, as they are laid
 # and turned whole about the origin by each of CORNER_TURNS, and every building
 # of the district.
@@ -699,21 +751,23 @@ func _check_the_kits_contacts_are_as_before() -> void:
 
 ## What a comparison of contacts found: contacts, how many the loop before D5a
 ## gave; pairs, the types that rest on each other, as a set; points, the
-## contacts of it that were a single point; and differ, the pieces whose
-## contacts are not the others, in their order.
+## contacts of it that were a single point; differ, the pieces whose contacts
+## are not the others, in their order; and farthest, how far at most a corner
+## of a contact lies from the other's outline, in metres.
 class Tally:
 	var contacts := 0
 	var pairs := {}
 	var points := PackedStringArray()
 	var differ := PackedStringArray()
+	var farthest := 0.0
 
 
 func _expect_as_before(tally: Tally, where: String) -> void:
 	var pairs := tally.pairs.keys()
 	pairs.sort()
 	_expect(tally.contacts > 0 and tally.differ.is_empty(),
-		"in %s, every piece has the contacts it had, in the same order, but for the single points: %d contacts before, %d of them points (%s; differ: %s)"
-			% [where, tally.contacts, tally.points.size(), ", ".join(pairs), ", ".join(tally.differ) if not tally.differ.is_empty() else "none"])
+		"in %s, every piece has the contacts it had, in the same order, but for the single points: %d contacts before, %d of them points, no corner over %.6f m off (%s; differ: %s)"
+			% [where, tally.contacts, tally.points.size(), tally.farthest, ", ".join(pairs), ", ".join(tally.differ) if not tally.differ.is_empty() else "none"])
 
 
 ## Compares the contacts between a building's pieces with those the loop
@@ -734,8 +788,35 @@ func _compare_contacts(building: Building, label: String, tally: Tally) -> void:
 					tally.points.append("%s: %s %s on %s %s" % [label, top.name, contact[0], below.name, contact[1]])
 			if not kept.is_empty():
 				tally.pairs["%s on %s" % [top.type.id, below.type.id]] = true
-			if CubeContacts.between(top, below) != kept:
+			if not _same_contacts(CubeContacts.between(top, below), kept, tally):
 				tally.differ.append("%s: %s on %s" % [label, top.name, below.name])
+
+
+## Whether two lists of contacts are of the same cubes in the same order, over
+## the same areas: every corner of each within SAME_AREA of the other's outline.
+static func _same_contacts(now: Array, before: Array, tally: Tally) -> bool:
+	if now.size() != before.size():
+		return false
+	var same := true
+	for i in now.size():
+		if now[i][0] != before[i][0] or now[i][1] != before[i][1]:
+			return false
+		var off := maxf(_off_outline(now[i][2], before[i][2]), _off_outline(before[i][2], now[i][2]))
+		tally.farthest = maxf(tally.farthest, off)
+		same = same and off <= SAME_AREA
+	return same
+
+
+## The farthest a corner of points lies from the outline of polygon, in metres.
+static func _off_outline(points: PackedVector2Array, polygon: PackedVector2Array) -> float:
+	var farthest := 0.0
+	for point in points:
+		var nearest := INF
+		for i in polygon.size():
+			nearest = minf(nearest, point.distance_to(
+				Geometry2D.get_closest_point_to_segment(point, polygon[i], polygon[(i + 1) % polygon.size()])))
+		farthest = maxf(farthest, nearest)
+	return farthest
 
 
 ## The farthest two corners of a contact lie from each other, in metres.

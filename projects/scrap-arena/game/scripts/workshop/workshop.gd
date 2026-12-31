@@ -10,6 +10,10 @@ extends Node3D
 ## DesignRules). U upgrades the module pointed at with scrap, X turns the
 ## selected inventory module into scrap. Enter ends the workshop.
 ##
+## A wheel the robot lost since the run began stands see-through in its place:
+## U buys the one pointed at back with scrap (DesignRules.lost_wheels and
+## wheel_price). A module can still be mounted on what lies behind it.
+##
 ## Controls: Q and E choose the module, F turns it, A and D turn the camera
 ## round the robot, W and S raise and lower it, the mouse wheel zooms.
 ##
@@ -37,6 +41,10 @@ const ZOOM_STEP := 0.8
 const FACE_PROBE := 0.1
 const GHOST_OK := Color(0.3, 1.0, 0.45, 0.45)
 const GHOST_REFUSED := Color(1.0, 0.25, 0.2, 0.45)
+## A lost wheel, neither of the ghost's colours.
+const OFFER_COLOR := Color(0.75, 0.78, 0.82, 0.4)
+## Said before the player points at anything: without a wheel it cannot drive.
+const NO_WHEELS := "No wheels: point at a see-through wheel, U buys it back"
 ## How many rows of the catalogue the sandbox panel shows at once.
 const CATALOGUE_ROWS := 9
 const SANDBOX_TITLE := "DEBUG HANGAR: T drives it, Enter leaves."
@@ -62,6 +70,9 @@ var place: Transform3D
 ## it is the final wave.
 var next_wave := 2
 var next_leader := ""
+## The design the run began with; without one, no lost wheel is offered. Set
+## before the workshop is ready.
+var started_with: RobotDesign
 
 var preview: RobotBody
 var camera: Camera3D
@@ -76,6 +87,10 @@ var candidate := {}
 var candidate_reason := ""
 ## Index in design.modules of the module pointed at, or -1.
 var hovered := -1
+## The lost wheels that can be bought back, as design entries, and the index of
+## the one pointed at, or -1.
+var offers: Array[Dictionary] = []
+var offered := -1
 ## What the last action did, for the panel.
 var last_message := ""
 
@@ -85,6 +100,9 @@ var _distance := 9.0
 var _ghost: MultiMeshInstance3D
 var _ghost_material: StandardMaterial3D
 var _panel: Label
+## A see-through wheel for each of offers.
+var _offer_bodies: Array[StaticBody3D] = []
+var _offer_material: StandardMaterial3D
 var _mouse := Vector2(-1.0, -1.0)
 var _pointing := false
 var _beside := Vector3i.ZERO
@@ -115,6 +133,8 @@ func _ready() -> void:
 	_ghost_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_ghost_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_ghost_material.albedo_color = GHOST_OK
+	_offer_material = _ghost_material.duplicate()
+	_offer_material.albedo_color = OFFER_COLOR
 	var box := BoxMesh.new()
 	box.size = Vector3.ONE * RobotModule.CELL_SIZE * 0.96
 	box.material = _ghost_material
@@ -238,7 +258,19 @@ func turn() -> void:
 func hover_screen(point: Vector2) -> void:
 	var origin := camera.project_ray_origin(point)
 	var query := PhysicsRayQueryParameters3D.create(origin, origin + camera.project_ray_normal(point) * 100.0, Layers.PLAYER)
-	var hit := get_world_3d().direct_space_state.intersect_ray(query)
+	var space := get_world_3d().direct_space_state
+	var hit := space.intersect_ray(query)
+	var offer := _offer_bodies.find(hit.get("collider") as StaticBody3D)
+	if offer >= 0:
+		query.exclude = _offer_bodies.map(func(body: StaticBody3D) -> RID: return body.get_rid())
+		hit = space.intersect_ray(query)
+	_point_at_robot(hit)
+	if offer >= 0:
+		hover_offer(offer)
+
+
+## Points at what a ray hit of the robot, or at nothing.
+func _point_at_robot(hit: Dictionary) -> void:
 	if hit.is_empty() or hit["collider"] != preview:
 		_point_at_nothing()
 		return
@@ -254,10 +286,18 @@ func hover_screen(point: Vector2) -> void:
 ## mouse would.
 func hover_face(cell: Vector3i, normal: Vector3i) -> void:
 	_pointing = true
+	offered = -1
 	_beside = cell + normal
 	_normal = normal
 	hovered = DesignRules.index_at(design, cell)
 	_refresh_candidate()
+
+
+## Points at a lost wheel. The module behind it is not pointed at, but the
+## ghost stays on it.
+func hover_offer(index: int) -> void:
+	offered = index
+	hovered = -1
 
 
 ## Mounts the selected module where the ghost shows it. Returns DesignRules.OK
@@ -299,10 +339,29 @@ func remove_hovered() -> String:
 	return DesignRules.OK
 
 
-## Raises the level of the module pointed at, paying scrap. In sandbox mode it
+## Buys back the lost wheel pointed at. Returns DesignRules.OK or why it was
+## refused.
+func buy_offered() -> String:
+	var price := DesignRules.wheel_price(design, inventory)
+	if inventory.scrap < price:
+		last_message = "A wheel needs %d scrap, you have %d" % [price, inventory.scrap]
+		return last_message
+	inventory.scrap -= price
+	design.modules.append(offers[offered])
+	last_message = "Bought back %s for %d scrap" % [_label(offers[offered]), price]
+	offered = -1
+	_rebuild()
+	design_changed.emit(design)
+	return DesignRules.OK
+
+
+## Raises the level of the module pointed at, paying scrap, or buys back the
+## lost wheel pointed at. In sandbox mode it
 ## takes the level to the next, from the highest back to the first, for free.
 ## Returns DesignRules.OK or why it was refused.
 func upgrade_hovered() -> String:
+	if offered >= 0:
+		return buy_offered()
 	if hovered < 0:
 		last_message = "Point at a module to upgrade it" if not sandbox else "Point at a module to change its level"
 		return last_message
@@ -340,6 +399,8 @@ func scrap_selected() -> int:
 		return 0
 	var gained := inventory.scrap_module(entry["type"], entry["level"])
 	last_message = "Scrapped %s for %d scrap" % [_label(entry), gained]
+	# A wheel scrapped is lost too.
+	_show_offers()
 	choose(selected)
 	return gained
 
@@ -361,6 +422,7 @@ func _rebuild() -> void:
 	add_child(preview)
 	if not sandbox:
 		_stand_on_its_wheels()
+		_show_offers()
 	_place_camera()
 	if _pointing and hovered >= design.modules.size():
 		hovered = -1
@@ -386,8 +448,32 @@ func _stand_on_its_wheels() -> void:
 		wheel.view.place()
 
 
+## Stands a see-through wheel on the ground at the place of each lost one.
+func _show_offers() -> void:
+	for body in _offer_bodies:
+		body.free()
+	_offer_bodies.clear()
+	offered = -1
+	offers.clear()
+	if started_with:
+		offers = DesignRules.lost_wheels(design, started_with, inventory)
+	for entry in offers:
+		var body := StaticBody3D.new()
+		body.name = "LostWheel"
+		body.collision_layer = Layers.PLAYER
+		body.collision_mask = 0
+		body.transform = place
+		add_child(body)
+		var wheel := RobotModule.new(ModuleCatalog.get_type(entry["type"]), entry["cell"], entry["facing"])
+		wheel.view = ModuleView.new(wheel, body, RobotBody.model_pieces(wheel.type))
+		wheel.view.mesh.material_override = _offer_material
+		wheel.view.mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_offer_bodies.append(body)
+
+
 func _point_at_nothing() -> void:
 	_pointing = false
+	offered = -1
 	hovered = -1
 	_refresh_candidate()
 
@@ -488,6 +574,8 @@ func _update_panel() -> void:
 		for i in entries.size():
 			lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i])])
 		lines.append("Scrap: %d   Facing: %s" % [inventory.scrap, FACING_NAMES[facing_index]])
+		if not offers.is_empty() and not DesignRules.has_wheel(design):
+			lines.append(NO_WHEELS)
 	if hovered >= 0:
 		var entry: Dictionary = design.modules[hovered]
 		var module: RobotModule = preview.find_module_at(entry["cell"]) if preview else null
@@ -497,6 +585,8 @@ func _update_panel() -> void:
 		lines.append("Pointing at: %s%s | U %s | right click take off" % [_label(entry),
 			" (%s)" % ", ".join(bonus_names) if not bonus_names.is_empty() else "",
 			"level %d" % _next_level(level) if sandbox else "upgrade: %s" % ("%d scrap" % cost if cost >= 0 else "highest level")])
+	if offered >= 0:
+		lines.append("Wheel lost | U buy back: %s" % _wheel_price_text())
 	if not candidate.is_empty() and candidate_reason != DesignRules.OK:
 		lines.append("Does not fit here: %s" % candidate_reason)
 	if not last_message.is_empty():
@@ -504,6 +594,13 @@ func _update_panel() -> void:
 	_append_stats(lines)
 	lines.append("A/D turn the camera, W/S raise it, wheel zoom")
 	_panel.text = "\n".join(lines)
+
+
+func _wheel_price_text() -> String:
+	var price := DesignRules.wheel_price(design, inventory)
+	if price == DesignRules.WHEEL_PRICE:
+		return "%d scrap" % price
+	return "the %d scrap you have" % price if price > 0 else "free, you have no scrap"
 
 
 ## The rows of the catalogue around the one selected, with a dot row on a side

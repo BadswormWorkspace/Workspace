@@ -5,7 +5,15 @@
 > This is the owner's order of 2026-12-29 (`projects/scrap-arena/direction.md`,
 > "The code order"). Neither the chains plan nor the damage kinds plan was
 > built when this was written, so "Assumptions" lists what this plan takes
+> built when this was written, so "Assumptions" lists what this plan takes
 > from them, and Task 0 checks each point before any code.
+>
+> **Checked against the code at `16b466e`** on 2026-12-31 (issue #198), and
+> against the two plans before it as they were corrected in #170 and #177. The
+> shots a wave takes and what a shell does to the kit's pieces were measured:
+> `projects/scrap-arena/evidence/ammunition-plan-check-198.md`. What waits is
+> named where it matters: the damage kinds and the chains (not built), and the
+> open pull requests listed under "Assumptions".
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -58,13 +66,13 @@ the plans before it, unless the owner chooses otherwise.
 - **owner**: decided by the owner, cited.
 
 Data was read at `cb04af6`, the head of `concept/scrap-arena` when this was
-written. A constant in a task's Interfaces is a first value unless it is
-marked otherwise.
+written, and again at `16b466e`. A constant in a task's Interfaces is a first
+value unless it is marked otherwise.
 
 ## The owner's answers
 
-Asked by nora-game-designer in its chat on 2026-12-30. The words in brackets
-are the options the owner chose. No question is open.
+Asked by nora-game-designer in its chat on 2026-12-30, the last on 2026-12-31.
+The words in brackets are the options the owner chose. No question is open.
 
 1. **Where ammunition comes from.** `direction.md` listed this as still open.
    The workshop refills the standard types free after every wave, a destroyed
@@ -79,6 +87,9 @@ are the options the owner chose. No question is open.
    with the chains plan's shielding (its D1), instead of the design's 2.6 m
    (D10). It stays so, and the owner judges it at the play test ("1,5 m, poi
    lo provo").
+5. **The heavy cannon keeps both types.** Asked again on 2026-12-31, in the
+   same chat: solid shot as the standard type and the high-explosive shell as
+   the special one, with C to switch ("Tutti e due"). (D1, D3)
 
 ## Coverage of the design
 
@@ -93,7 +104,7 @@ are the options the owner chose. No question is open.
 | Section 3: incendiary rounds | 3 | `_check_an_incendiary_round_lights_wood`, `_check_it_lights_nothing_else` |
 | Section 3: the high-explosive shell, on the chains' blast | 4 | `_check_a_shell_hits_and_then_blasts`, `_check_a_shell_sets_off_what_it_reaches`, `_check_a_shell_is_a_direct_shot` |
 | Section 5: the cut-time bands per weapon and type | 4 | `_check_each_weapon_cuts_a_column` (extended), `_check_a_shell_meets_its_own_target` |
-| Section 3: boxes, crates, collecting | 5 | `_check_a_destroyed_enemy_drops_a_box`, `_check_a_box_fits_every_gun`, `_check_a_crate_gives_special_types`, `_check_a_full_stock_leaves_the_box`, `_check_what_is_left_is_lost` |
+| Section 3: boxes, crates, collecting | 5 | `_check_a_destroyed_enemy_drops_a_box`, `_check_an_empty_robot_gets_a_box`, `_check_a_box_fits_every_gun`, `_check_a_crate_gives_special_types`, `_check_a_full_stock_leaves_the_box`, `_check_what_is_left_is_lost` |
 | Section 7: what is left, which type, running dry, pickups told apart | 6 | `_check_the_counter_reads_the_stock`, `_check_the_counter_warns`, `_check_a_switch_flashes` |
 | "Checks for the later plans": the waves can be won on the standard stock | 7 | the scripted run, with the rounds left printed |
 | Section 3: the workshop sells special types for metal | not here: step 7 of the code order | |
@@ -110,23 +121,30 @@ overturn any of them at the play test (Task 7).
 
   | Weapon | Slot | Type | Stock | Hit share | Extra |
   |---|---|---|---|---|---|
-  | `vehicle_gun` | A | `rounds` | 300 | 1.0 | |
+  | `vehicle_gun` | A | `rounds` | 480 | 1.0 | |
   | `vehicle_gun` | B | `incendiary_rounds` | 60 | 1.0 | lights a flammable piece |
-  | `heavy_cannon` | A | `solid_shot` | 24 | 1.0 | |
+  | `heavy_cannon` | A | `solid_shot` | 60 | 1.0 | |
   | `heavy_cannon` | B | `high_explosive` | 8 | 0.5 | blast: share 0.5, radius 2 m, push 4 m/s |
 
-  All are first values. The stocks and shares are the design's (section 3).
-  The push is this plan's: half of the 8 m/s the chains plan gives a fuel
-  drum.
+  All are first values. The shares and the special stocks are the design's
+  (section 3). The push is this plan's: half of the 8 m/s the chains plan gives
+  a fuel drum.
 
-  At the weapons' `fire_interval` (data: 0.2 s and 1.5 s) the stocks last
-  60 s, 12 s, 36 s and 12 s of continuous fire. Task 7 measures what a wave
-  really uses.
+  **The standard stocks are larger than the design's** 300 and 24. A bot that
+  holds FIRE and always aims at the core used up to 302 rounds and 36 solid
+  shot in one wave (measured, `ammunition-plan-check-198.md`). With 24, a
+  player with a cannon and perfect aim ran dry in two waves of three. With 480
+  and 60, that bot ends every wave with over a third of its stock.
+
+  At the weapons' `fire_interval` (data: 0.2 s and 1.5 s) the stocks last 96 s,
+  12 s, 90 s and 12 s of continuous fire. Task 7 measures it again on the
+  build.
 - **D2. The limit belongs to the player's robot, not to the gun.** Enemies
   carry the same `heavy_cannon` (data, `data/robots/tank.tres`) and must not
-  run dry. So `RobotBody.ammo` is null by default, and null means no limit
-  and the standard type. The dummy, and every test that builds a robot by
-  hand, keep working unchanged.
+  run dry. So `RobotBody.ammo` is null by default, and null means no limit and
+  the standard type. An `EnemyRobot` does not even ask: it spawns its shots
+  itself, not through `fire_weapons_at` (data, `enemy_robot.gd`). The dummy,
+  and every test that builds a robot by hand, keep working unchanged.
 - **D3. One switch, A or B, for every gun.** The key is **C**, or the mouse
   wheel either way. Neither is bound during a fight (data:
   `scripts/input_actions.gd`; only the workshop reads the wheel).
@@ -141,10 +159,15 @@ overturn any of them at the play test (Task 7).
   finds its standard type full too: the stock is per type, for every type in
   the data, whether or not a mounted gun uses it.
 - **D6. A destroyed enemy drops one box** where its core was, on the floor
-  below. It holds standard ammunition: a quarter of the full stock of the
-  standard type of each gun the player carries, rounded up, and once per type
-  however many guns share it (75 rounds, 6 solid shot; first values). What it
-  gives is decided when it is collected, so it always fits.
+  below, if other enemies of its wave are still to be destroyed. The last one
+  of a wave drops none, since the workshop's refill would make it worth
+  nothing, and neither does the leader, whose end wins the run. With the
+  district's waves (data, `DistrictLevel`: one siege tank, two, then the leader
+  and one) that is two boxes a run at most. A box holds standard ammunition: a
+  quarter of the full stock of the standard type of each gun the player
+  carries, rounded up, and once per type however many guns share it (120
+  rounds, 15 solid shot; first values). What it gives is decided when it is
+  collected, so it always fits.
 - **D7. Crates hold the special types.** A crate gives a quarter of the full
   stock of each special type of the guns carried, rounded up (15 incendiary
   rounds, 2 shells; first values). Each level lists its crate spots in
@@ -155,9 +178,10 @@ overturn any of them at the play test (Task 7).
 - **D8. Collected by driving over it** (owner, answer 2), within today's
   salvage reach: 2.5 m across the floor and 3 m in height (data,
   `Arena.PICKUP_RADIUS`, `PICKUP_HEIGHT`). A pickup that would add nothing
-  stays on the floor. What is left when the workshop opens is lost, as
-  salvage is. Boxes and crates have no collider: no shot, blast or machine
-  can hit, move or destroy them.
+  stays on the floor. What is left when the workshop opens is lost, as salvage
+  is. Boxes and crates have no collider: no shot, blast or machine can hit,
+  move or destroy them. When the run ends their markers go, as the salvage's do
+  (`Arena._end_run`).
 - **D9. Incendiary rounds light what is flammable, and nothing else.** The
   round deals its damage as a standard one, then calls `Reactor.ignite` on the
   piece it hit, if that piece's reaction is flammable. It does not start an
@@ -167,38 +191,69 @@ overturn any of them at the play test (Task 7).
   to the cube it reaches. Then the chains plan's blast runs at the point of
   impact, on what still stands, with its fall-off, its shielding, its impacts
   and its reach over robots. That includes the player's own machine: a shell
-  fired into a wall within 2 m of it hurts it.
+  fired into a wall within 2 m of it hurts it. A storage tank or a drum with a
+  standing cube within 2 m of the impact starts its fuse (chains plan, D3), so
+  one shell is enough to set it off.
+
+  **A robot the shell strikes takes the blast at the point of impact,** the
+  whole 22.5, so a shell deals it the 45 solid shot deals, in two hits. The
+  chains plan finds a robot's point with a ray from the blast's centre. From a
+  centre on the hull that ray enters the cube struck and stops at the face of
+  the next one, 0.5 to 1 m further in, where 11 to 17 are left (measured).
 
   What one shell does, computed from first values by the chains plan's rules,
   for shots at the centre and towards the corner of a cube, against a wall or
   column one cube thick:
-  - **brick:** 6 to 9 cubes, a hole of about 1.5 m. The design's figure of
-    2.6 m leaves out shielding: on the wall's own layer, the cubes beside the
-    impact shield those beyond them;
+  - **brick:** 6 to 9 cubes, a hole of about 1.5 m (measured on the kit's
+    `brick_wall`: 7 cubes, 1.5 m each way). The design's figure of 2.6 m leaves
+    out shielding: on the wall's own layer, the cubes beside the impact shield
+    those beyond them;
   - **a one-cube steel column:** cut. The cube takes 42 at best and just over
     40 when hit at a corner, against its 40, so there is almost no margin;
-  - **concrete:** one cube, as solid shot takes. The shell is not the tool
-    for concrete.
+  - **concrete:** one cube, as solid shot takes. The shell is not the tool for
+    concrete, but it is not worse than solid shot either: 3 shells cut the
+    concrete pillar and 4 the water tower's leg, as many as solid shot aimed at
+    a cube's centre (measured). Solid shot is the better one only because there
+    is more of it.
 
-  Task 4 measures all three. If the steel column is not cut, that goes to the
-  owner as a question, not into a quiet change of a number.
+  The hit comes from the game's code and the blast from the chains plan's
+  rules, not from a build. Task 4 measures all three. If the steel column is
+  not cut, that goes to the owner as a question, not into a quiet change of a
+  number.
 - **D11. A shell's blast is part of the shot.** In the chains design a direct
-  shot is never a link. So the shell's own blast adds no `&"explode"` link,
-  and a piece it breaks adds no `&"break"`. Otherwise shelling plain walls
-  would raise the chain count. What it sets off does link as usual: a piece
-  it lights (`&"ignite"`), a drum it sets off, a roof that falls. The same
-  holds for an incendiary round: the hit is no link, the fire it lights is.
+  shot is never a link. So the shell's own blast adds no `&"explode"` link, and
+  a piece it breaks adds no `&"break"`, nor does a part that breaks again as it
+  lands hard (#163). Otherwise shelling plain walls would raise the chain
+  count. What it sets off does link as usual: a piece it lights (`&"ignite"`),
+  a drum it sets off, a roof that falls. The same holds for an incendiary
+  round: the hit is no link, the fire it lights is.
 - **D12. Standard types keep today's tracer.** They stay in
-  `Arena.projectiles`, which the tests and benches read. Only the special
-  types get a colour of their own: orange for incendiary, red for high
-  explosive (first values). The design also wanted rounds and solid shot told
-  apart. They come from different guns, so this waits for the play test.
-- **D13. No sound.** The game has no audio yet, so the design's dry click is a
-  flash of the counter (as the damage kinds plan's D7 leaves its ring out).
+  `Arena.projectiles`, which the tests and benches read. Only the special types
+  get a colour of their own: violet, for both and for the crate that gives them
+  (first value), so that violet means special. Orange and red are taken: orange
+  is an enemy's warning and the siege tanks' shells
+  (`enemy-core-readout-design.md`; data, `siege_tank.tres`), next to the amber
+  of the player's own shots, and red is an enemy type's default. The design
+  also wanted rounds and solid shot told apart. They come from different guns,
+  so this waits for the play test.
+- **D13. The dry click is a flash and a sound.** The counter flashes, and
+  `ImpactSounds` plays `&"dry_fire"` at the gun, once for each press of FIRE.
+  Sounds are in the game since #100. This one is wired by name in
+  `ImpactSounds.LIBRARY`, where a sound without files is silent, as the chains
+  plan does for the fuse. Its takes are the audio role's. A gun sounds the same
+  with either type.
 - **D14. Benches, captures and the debug hangar have no limit.** Benches fire
   for minutes and their numbers must stay comparable. The debug hangar shows
   what a design does. Both still switch type. `Arena.ammo.unlimited` turns
   the limit off, and `--unlimited-ammo` does the same for a normal run.
+- **D15. An empty robot is not left without a way out.** In a fight, with every
+  type of every gun carried at 0, and nothing on the floor that would add to
+  one, a box like D6's appears at the crate spot nearest the player, or at the
+  player's start in a level with none. There is one at a time. A tank has no
+  ram: dry, against enemies that still stand, it could neither win nor end the
+  wave. The bot that does not know where the core is spent up to 88 solid shot
+  in a wave it cleared (measured), so some players will run dry whatever the
+  stock. The price is the drive to the box under fire.
 
 ## Assumptions
 
@@ -208,8 +263,11 @@ name it has, or "does not hold" with what there is instead.
 On the damage kinds plan:
 
 - **A1.** `ProjectileSystem.spawn(from, velocity, mask, damage, kind)` carries
-  the weapon's kind to `take_hit`. Every special type keeps its weapon's kind,
-  which is shots for both guns.
+  the weapon's kind to `take_hit`, and `hit_kind` tells it while `hit` is
+  emitted, as `hit_damage` does today. `Arena` connects `hit` to the effects
+  for each system (`_connect_effects`), so each special type's system goes
+  through it too. Every special type keeps its weapon's kind, which is shots
+  for both guns.
 - **A2.** `_check_each_weapon_cuts_a_column` in `tests/test_cubes_split.gd`
   reads each weapon's kind. The design's section 5 expected that plan to loop
   over the ammunition types as well. It could not, because none existed, so
@@ -222,15 +280,32 @@ On the chains plan:
   already burns or is charred.
 - **A4.** `ProjectileSystem._apply_hit` runs the hit inside
   `Chains.run(Chains.start(chain_owner), ..., true)`. The special effect runs
-  inside the same run.
+  inside the same run, after the hit has settled: its blast is a batch of its
+  own (`Building.batch`), and reads the cubes that stand by then.
 - **A5. The blast at a point is not public there.** The chains plan runs its
   blast when a fuse ends, with a source piece, and applies it with
-  `Chains.direct` false. This plan needs the same steps (read, apply, set
-  off) without a source and with `direct` true. Task 4 extracts them into
-  `Reactor.blast_at`, and the fuse calls it too, so there is one blast.
+  `Chains.direct` false, in five steps: centre, read, apply, set off, source.
+  This plan needs its steps 2 to 4 (read, apply, set off) without a source and
+  with `direct` true. Task 4 extracts them into `Reactor.blast_at`, and the
+  fuse calls it too, so there is one blast.
 - **A6.** `Arena.reactor` exists before the player's robot is spawned, and is
   paused while the workshop is open.
 - **A7.** Wood and rubber props stand in the district (its Tasks 6 and 7).
+- **A8.** `ImpactEffects.blast(at, of_steel)` is in the game with its scene,
+  its sound and its shake (#100), and `Blast.start` gains a size, `blast_radius
+  / 5`, in the chains plan's Task 2.
+
+**Not merged at `16b466e`, for Task 0:** these change files this plan changes.
+
+- #174, the cannon's shot: `ImpactEffects.on_fired`, wired to `weapon_fired` by
+  the weapon's id, so both of the cannon's types get it; other arguments of
+  `Blast.start`; the recoil in `camera_rig.gd`.
+- #182, the aimed enemy: a ring over its core and a line at the top of the
+  screen, in `Arena._build_hud` and `_set_fight_hud`.
+- #183, disarmed enemies ram, and #188, buying back wheels: `arena.gd`,
+  `robot_body.gd`, `player_robot.gd`, `module_type.gd`.
+- #61 and #63, the last of plan 1b: `dev_run_options.gd`, `impact_effects.gd`,
+  `player_robot.gd`.
 
 ## The boundary with step 7, materials and pickup
 
@@ -298,7 +373,7 @@ Each has its test in the task named.
 **Files:**
 - Modify: `docs/scrap-arena/ammunition-plan.md` (this plan)
 
-- [ ] **Step 1:** Check A1 to A7 against the code as built, and write the
+- [ ] **Step 1:** Check A1 to A8 against the code as built, and write the
   result under each. Update the tasks that use a name that changed.
 - [ ] **Step 2:** If the play tests before this one changed a cube health, a
   resistance or the shielding, compute D10's three cases again.
@@ -414,7 +489,7 @@ returned true.
 - [ ] **Step 1: Write the failing test** `tests/test_ammo_firing.gd`:
 
   ```gdscript
-  # The vehicle fires ten shots: 290 rounds left. With the point outside the
+  # The vehicle fires ten shots: 470 rounds left. With the point outside the
   # arc, or a full projectile pool: none is spent (Review Focus 2).
   func _check_each_shot_spends_one() -> void
 
@@ -440,7 +515,7 @@ returned true.
   func _check_the_hit_share() -> void
 
   # Rounds at 10 and incendiary at 10, then the workshop opens and closes:
-  # the robot is a new one, rounds 300, incendiary 10 (Review Focus 1).
+  # the robot is a new one, rounds 480, incendiary 10 (Review Focus 1).
   func _check_the_workshop_refills_the_standard_types() -> void
   ```
 
@@ -461,7 +536,10 @@ returned true.
 - Modify: `game/scripts/projectile_system.gd` (`ammo_type`, `reactor`,
   `_apply_hit`)
 - Modify: `game/scripts/arena.gd` (`_projectiles_for_ammo`, one system per
-  special type, connected as `_projectiles_for` connects an enemy type's)
+  special type, connected as `_projectiles_for` connects an enemy type's, with
+  `chain_owner` left at PLAYER)
+- Modify: `game/scripts/debug_hangar/debug_hangar.gd` (`_clear_yard` clears the
+  special types' systems too; today it clears `arena.projectiles` alone)
 - Test: `game/tests/test_ammo_special.gd`
 
 **Interfaces:**
@@ -512,15 +590,22 @@ returned true.
 
 **Interfaces:**
 - `Reactor.blast_at(center: Vector3, reaction: Reaction, direct: bool, source:
-  Node3D = null) -> void`: the chains plan's blast steps 2 to 4. The fuse
-  calls it with its source and `direct` false, and behaves as before. The
-  chains tests pass untouched. With `direct` true, it links no break (D11).
-  The caller links `&"explode"`, so only the fuse does.
+  Node3D = null, struck: RobotBody = null) -> void`: the chains plan's blast
+  steps 2 to 4. `struck` is the robot the shell hit, whose point is `center`
+  itself (D10). The fuse calls it with its source and `direct` false, and
+  behaves as before. The chains tests pass untouched. With `direct` true, it
+  links no break (D11). The caller links `&"explode"`, so only the fuse does.
 - The shell's `Reaction` is made at the hit: explosive, `blast_radius` and
   `blast_push` from the `AmmoType`, and `blast_damage` = the weapon's damage
   × `blast_share`. The projectile's damage already holds the weapon's damage
   × `damage_share`, so the system divides by that share.
-- The effect is the chains plan's blast scene, scaled by the radius.
+- With no `reactor`, the shell only hits.
+- The effect is `ImpactEffects.blast(at, false)`, called by `Arena` when the
+  system of a type with a blast emits `hit`. `blast` passes on the size (A8):
+  0.4 for a shell, and as much of the camera's shake. A cannon fires every 1.5
+  s and an explosion is drawn for `Blast.SECONDS`, 3.8 s, so one cannon keeps
+  up to three of the `MAX_BLASTS` four. If a drum's explosion is cut short by
+  shells, raise the limit, with the frame time measured.
 
 - [ ] **Step 1: Write the failing tests** in `tests/test_ammo_special.gd`:
 
@@ -537,6 +622,11 @@ returned true.
   # A shell that cuts a plain wall through adds no link. One that sets off a
   # drum: the first link is the drum's &"explode" (D11).
   func _check_a_shell_is_a_direct_shot() -> void
+
+  # A shell on a siege tank's hull, from the front, the back and the side: the
+  # robot takes 22.5 as shots and 22.5 as impacts, both at the point of impact
+  # (D10).
+  func _check_a_shell_on_a_robot() -> void
 
   # Fired into a wall 1 m ahead, the player's own robot loses health; 3 m
   # ahead, none.
@@ -584,8 +674,9 @@ returned true.
 **Files:**
 - Create: `game/scripts/ammo/ammo_pickup.gd`
 - Modify: `game/scripts/arena.gd` (`in_pickup_reach`, the box in
-  `_on_enemy_destroyed`, the crates in `_start_wave`, collecting in
-  `_physics_process`, clearing in `open_workshop`)
+  `_on_enemy_destroyed`, before the body is freed; the crates in `_start_wave`;
+  collecting and D15 in `_physics_process`; clearing in `open_workshop` and
+  `_end_run`)
 - Modify: `game/scripts/levels/arena_layout.gd` (`crate_spots`),
   `game/scripts/levels/district_level.gd`
 - Test: `game/tests/test_ammo_pickups.gd`
@@ -601,19 +692,26 @@ returned true.
 - The box's place: a ray straight down from the enemy's core on
   `Layers.WORLD`. If it meets nothing, the core's own position.
 
-- [ ] **Step 1:** Place the district's crate spots with the
-  `game-level-design` skill: out of the player's start, the enemies' spawn
-  spots and the storage tanks' blast radius, with one near something
-  flammable. Get the owner's approval of the plan before building it.
+- [ ] **Step 1:** Place the district's crate spots with the `game-level-design`
+  skill: out of the player's start, the enemies' spawn spots and the storage
+  tanks' blast radius (11 m from a tank's centre, first value of the chains
+  plan's D8), with one near something flammable. Get the owner's approval of
+  the plan before building it.
 - [ ] **Step 2: Write the failing test** `tests/test_ammo_pickups.gd`:
 
   ```gdscript
-  # A siege tank destroyed on the ground and one on a deck: one box each, on
-  # the surface below its core. A destroyed dummy leaves none.
+  # A siege tank destroyed on the ground and one on a deck, with a third
+  # alive: one box each, on the surface below its core. The third, the last of
+  # its wave, leaves none; nor do the leader and a destroyed dummy.
   func _check_a_destroyed_enemy_drops_a_box() -> void
 
-  # Stocks at 0, the vehicle drives through: 75 rounds, no solid shot. With
-  # both guns mounted: 75 and 6. With two vehicle_guns: 75, not 150.
+  # Every type at 0 and nothing on the floor: one box at the nearest crate
+  # spot, and no second one while it lies there. With one shot left of any
+  # type, or a crate still down: none (D15).
+  func _check_an_empty_robot_gets_a_box() -> void
+
+  # Stocks at 0, the vehicle drives through: 120 rounds, no solid shot. With
+  # both guns mounted: 120 and 15. With two vehicle_guns: 120, not 240.
   func _check_a_box_fits_every_gun() -> void
 
   # A crate gives the vehicle 15 incendiary rounds and nothing standard. It is
@@ -636,8 +734,8 @@ returned true.
   ```
 
 - [ ] **Step 3: Run it to verify it fails.**
-- [ ] **Step 4: Implement.** Collecting shows the message salvage shows
-  today, such as `Collected 75 rounds`.
+- [ ] **Step 4: Implement.** Collecting shows the message salvage shows today,
+  such as `Collected 120 rounds`.
 - [ ] **Step 5: Run the test** (`ammo pickups: PASS`), then the whole suite.
 - [ ] **Step 6: Evidence and commit.** Section "Boxes and crates", with the
   approved places; Result line; commit
@@ -662,31 +760,33 @@ The need: without looking away from the target, the player knows which type
 each gun fires, how much is left, and when that changes. The layout follows
 the `game-ui-workflow` skill.
 
-- **The counter**, at the lower right of the crosshair: one entry per kind of
-  gun carried, with the slot it is really firing, such as `GUN A 214`. White;
-  amber below a quarter of the full stock; red and `EMPTY` at none.
+- **The counter**, at the lower right of the crosshair, clear of it and of the
+  ring over the aimed enemy's core (#182), which is often near the middle: one
+  entry per kind of gun carried, with the slot it is really firing, such as
+  `GUN A 214`. White; amber below a quarter of the full stock; red and `EMPTY`
+  at none.
 - **It flashes** when the player switches, when a gun falls back to its other
-  type, and when FIRE is held on an empty gun (D13).
+  type, and when FIRE is pressed on an empty gun (D13).
 - **The status line** lists what is held of every type the guns carried can
   use.
 - **The markers:** a spinning box shape over a box and a larger one over a
   crate, both unlike the salvage diamond (green and yellow, data,
-  `salvage_marker.gd`). Pale blue for a box, orange for a crate (first
-  values).
+  `salvage_marker.gd`). Pale blue for a box, violet for a crate, as its shots
+  are (D12; first values).
 
 - [ ] **Step 1: Write the failing test** `tests/test_ammo_hud.gd`, reading the
   counter's entries (text, colour, flashing):
 
   ```gdscript
-  # GUN A 300; after one shot 299; slot B: GUN B 60. A robot with both guns
+  # GUN A 480; after one shot 479; slot B: GUN B 60. A robot with both guns
   # has two entries; one with two vehicle_guns has one.
   func _check_the_counter_reads_the_stock() -> void
 
-  # Rounds 75: white. 74: amber. Both types at 0: red, GUN EMPTY.
+  # Rounds 120: white. 119: amber. Both types at 0: red, GUN EMPTY.
   func _check_the_counter_warns() -> void
 
   # Slot A runs out with incendiary left: the entry reads GUN B and flashes.
-  # C flashes it. FIRE held when empty flashes it.
+  # C flashes it. FIRE pressed when empty flashes it.
   func _check_a_switch_flashes() -> void
 
   # Hidden in the workshop and on the end screen, as the crosshair is. A
@@ -698,8 +798,9 @@ the `game-ui-workflow` skill.
 - [ ] **Step 3: Implement.**
 - [ ] **Step 4: Run the test** (`ammo hud: PASS`), then the whole suite.
 - [ ] **Step 5: Captures** at 1600 x 900 in the district: the counter full,
-  amber and empty, over a light and a dark background; a box, a crate and
-  salvage in one view. `ammunition-hud-*.png`, `ammunition-pickups.png`.
+  amber and empty, over a light and a dark background, and with the aimed
+  enemy's ring beside it; a box, a crate and salvage in one view.
+  `ammunition-hud-*.png`, `ammunition-pickups.png`.
 - [ ] **Step 6: Evidence and commit.** Section "What the player reads"; Result
   line; commit `Show Scrap Arena's ammunition beside the crosshair (ammunition, task 6)`.
 
@@ -711,7 +812,8 @@ the `game-ui-workflow` skill.
 
 **Files:**
 - Modify: `game/scripts/autoplay_waves.gd` (`use_pickups`, on by default; the
-  stock printed at each wave's end)
+  stock printed at each wave's end; `autoplay_run.gd` plays its waves through
+  it)
 - Modify: `projects/scrap-arena/evidence/ammunition.md`
 
 - [ ] **Step 1: The stock is enough.** Play `--autoplay-session=run` in the
@@ -720,6 +822,12 @@ the `game-ui-workflow` skill.
   end. The gate: no standard type reaches 0, so no gun falls back to its
   special type. If one does, raise that type's stock in D1, say so, and run
   that design again.
+
+  That session always aims at the core. So also play `ammo_bot.gd`
+  (`projects/scrap-arena/evidence/ammunition-plan-198/`) with `aim=sweep`, as
+  its evidence did, and record how many waves ran dry and how often D15's box
+  came. It is no gate: it tells the owner what a player who has not found the
+  core meets.
 - [ ] **Step 2: Frame time.** The M2 benches, the chains plan's
   `--bench-chain`, and the player holding FIRE with each special type for its
   full stock. The gate is p95 under 16.7 ms in each. Compare with the numbers
@@ -734,7 +842,7 @@ the `game-ui-workflow` skill.
   - whether the special types are worth switching to, and the shell's hole
     (answer 4);
   - whether the fall-back to the other type helps, or wastes special shots;
-  - boxes and crates: how many and where;
+  - boxes and crates: how many and where, and the box for an empty robot (D15);
   - whether rounds and solid shot need tracers of their own (D12).
 - [ ] **Step 5:** Record the answers word for word, with the date. Apply a
   change of value with its test. Open an issue for anything larger.
