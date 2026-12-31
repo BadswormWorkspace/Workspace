@@ -4128,23 +4128,263 @@ run 6, after: drive: frame ms (1200 frames) mean 6.889 | p50 6.896 | p95 7.066 |
 
 ## Plan 1c: the gate on stand-ins
 
-Date: 2026-12-30, same machine and engine as above. Plan 1c, Task 5. Every run
-here is on `c5d3c57` of branch `65-stand-ins`, the tree clean after each
-rendered run.
+Date: 2026-12-30 and 2026-12-31, same machine and engine as above. Plan 1c,
+Task 5.
 
-**The outcome so far: the three counted runs hold, and the gate is still
-open.** In each of the three every phase's p95 is under 16.7 ms, the highest
-15.894 ms (the drive, `counted3`), 0.806 ms inside; every load is under 20 s,
-the longest 9.90 s (`counted3`), 10.10 s inside; no line reports an error; and
-no stand-in came within the real radius in any frame. The gate also asks for a
-cold run (D9), the first Godot run after a restart of the machine. It is not
-made yet, so the gate has neither passed nor failed.
+**The outcome: the gate holds.** In the cold run and in each of the three
+counted runs after it, on `0a2c1aa`, every phase's p95 is under 16.7 ms, the
+highest 10.102 ms (the drive, `third1`); every load is under 20 s, the longest
+the cold run's 9.55 s; no line reports an error; and no stand-in came within
+the real radius in any frame.
 
-### The cold run
+**By D9a and Step 6 as written, the gate had already failed.** Two sets made
+before them on the same build missed the frame time target, the highest p95
+28.956 ms, and the plan allows no other set on an unchanged build. The owner
+allowed one last set, with no Claude session open (issue #65, 2026-12-31). The
+gate holds on that set. All three are in "The gate on the aligned build", next.
 
-Not made yet. It needs the owner to restart the machine, not before 2026-12-31,
-and no Godot, the editor included, may start between that restart and the run.
-It must measure this same build. Its result goes here.
+The rest of this section, from "How the runs were made" on, is all on
+`c5d3c57`: the first set, of 2026-12-30, and the runs made round it. That set
+held too: every p95 under 16.7 ms, the highest 15.894 ms (the drive,
+`counted3`), every load under 20 s, the longest 9.90 s (`counted3`). It had no
+cold run, and the build changed after it.
+
+### The gate on the aligned build: the cold run and three sets
+
+Date: 2026-12-31, same machine and engine. The gate's runs were made again
+because the build changed: `65-stand-ins` took in `concept/scrap-arena` at
+`16b466e`. In the scripts of the bench and the structures it differs from
+`c5d3c57` by the limit on a falling part's rebound. Every run in the
+tables below is on `0a2c1aa`, the tree clean after each, made by
+`cubes-stage-2/gate_runs.ps1`. All ended with exit code 0, no log has an
+`ERROR`, a `WARNING` or a `Too many instances` line, and no stand-in was within
+the 325.5 m radius in any frame. p95 in ms, the others' share of the threads as
+mean, median and highest.
+
+**The set that settles it: the cold run, then three counted runs, no Claude
+session open.** Every target is met.
+
+| Run | Started | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 | Nearest stand-in (m) | Others, before | Others over the load | Others over the whole run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `cold` | 11:05:00 | 9.55 | 9.718 | 8.596 | 6.527 | 6.377 | 423.7 | 7.6, 3.4, 21.6 % | 7.4, 8.2, 13.8 % | 5.6, 3.4, 19.1 % |
+| `third1` | 11:05:59 | 8.00 | 10.102 | 8.574 | 6.841 | 6.375 | 423.6 | 7.3, 4.8, 19.2 % | 6.5, 4.2, 19.9 % | 6.6, 4.0, 20.1 % |
+| `third2` | 11:06:56 | 7.90 | 9.677 | 8.621 | 7.031 | 6.407 | 423.2 | 5.5, 4.2, 13.2 % | 4.9, 1.8, 24.2 % | 5.7, 1.8, 24.2 % |
+| `third3` | 11:07:53 | 8.01 | 9.493 | 8.564 | 6.727 | 6.422 | 423.4 | 6.5, 5.4, 14.0 % | 7.8, 7.0, 22.9 % | 6.5, 4.4, 22.9 % |
+
+- **The cold run is the first Godot run after the restart.** Windows had started
+  at 11:00:23. The game's own logs hold no run between `second3` (10:27) and
+  this one, and no Godot was among the processes listed before it. Two of
+  the studio's own programs were running, both `node`, started at 11:02:41: a
+  script that reads the staff's activity (1 to 2 % of the threads before each
+  run) and a local server (0 %).
+- **The order was changed on the owner's word** (issue #65, 2026-12-31): the
+  plan asks for the restart only once a set has held, and none had.
+
+**The two sets before it, on the same build, did not hold.** They were made
+with studio sessions open. The first has one run over the target, the second
+two:
+
+| Run | Started | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 | Nearest stand-in (m) | Others, before | Others over the load | Others over the whole run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `first1` | 10:12:23 | 9.74 | 11.681 | 9.166 | 9.248 | 9.307 | 420.9 | 19.7, 16.2, 37.2 % | 18.9, 15.6, 34.1 % | 22.3, 15.1, 144.5 % (1 counter error) |
+| `first2` | 10:13:24 | 8.89 | **17.447** | 15.661 | **18.202** | **28.956** | 401.1 | 18.1, 16.2, 38.0 % | 15.1, 13.4, 30.0 % | 59.9, 47.3, 566.1 % (2 counter errors) |
+| `first3` | 10:15:42 | 8.55 | 10.711 | 8.987 | 8.574 | 7.903 | 422.2 | 12.4, 10.2, 39.3 % | 14.7, 14.1, 24.5 % | 14.3, 12.4, 35.9 % |
+
+| Run | Started | Load (s) | Drive p95 | Collapse p95 | Dig p95 | Burst p95 | Nearest stand-in (m) | Others, before | Others over the load | Others over the whole run |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `second1` | 10:24:47 | 8.74 | 13.971 | 9.370 | 7.164 | 8.648 | 418.2 | 17.8, 15.9, 43.7 % | 17.0, 18.2, 26.8 % | 16.1, 13.4, 46.0 % |
+| `second2` | 10:25:52 | 9.18 | **16.815** | 14.413 | **21.050** | 13.778 | 403.6 | 14.7, 14.2, 33.3 % | 19.1, 18.6, 26.4 % | 34.2, 25.7, 82.4 % |
+| `second3` | 10:27:25 | 11.62 | **19.496** | **19.293** | **22.015** | 13.706 | 405.9 | 23.7, 23.4, 43.1 % | 49.2, 52.5, 69.5 % | 58.4, 54.6, 246.4 % (1 counter error) |
+
+- `first1` to `first3` began while other sessions showed as busy, against D9a's
+  first condition: a mistake in how they were run. `second1` to `second3` were
+  made on the owner's word, with every other session idle or waiting before
+  each run.
+- **Every frame over 90 ms was in a run that missed.** `first2`: 2596.191 ms in the
+  dig (frame 1137) and 2322.765 ms in the burst (frame 56). `second2`:
+  698.948 ms in the dig (frame 266), 208.618 ms in the collapse (frame 1157)
+  and 95.189 ms in the burst (frame 96). `second3`: 117.362 ms in the collapse
+  (frame 1179) and 114.003 ms in the dig (frame 1). No counters were logged in
+  these runs, so their cause is not known. The longest frame of the four runs
+  that settle the gate is 81.443 ms, the drive's second in `third1`.
+- **Beside each run that missed, a studio session had ended a turn.** On this
+  machine that starts a short Claude session (the `double-shot-latte` plugin),
+  whose start syncs an index (the `episodic-memory` plugin) in a `node`
+  process. By the times those sessions began: three during `first2`, one during
+  `second2`, two during `second3`; none during the other three, nor during the
+  four runs above. In `second3` the process was caught with its command line; in
+  the other two the busiest process was a `node` whose command line was not
+  kept. In these ten runs none goes the other way, but that is a
+  correlation, not proof. On `c5d3c57`, `counted3` and `logged1` met every
+  target with `node` processes taking most of the CPU; whether a session had
+  ended a turn beside them was not checked. The last set also followed a
+  restart, which ended other programs too, an orphaned `bash` of about one
+  thread among them.
+- The target holds on a quiet machine. It was missed only with much of the CPU
+  taken by others. Looking at the sessions before a run does not keep them
+  idle during it: a frame time set is best made with none open.
+
+**The laptop's runs do not count for the gate**, on the owner's word (issue
+#65, 2026-12-31): a Ryzen 7 4800H with a GTX 1650 Ti, six runs, three on
+`0a2c1aa` and three on `fdc0909` (with the landing break of pull request #185),
+load 14.28 to 15.53 s, no phase under 16.7 ms. In all six a stand-in did come
+within the radius, as near as 261.3 m, and the bench logs an `ERROR` line for
+it. That is a defect of its own, issue #206.
+
+**What was not made again on this build:** the logged runs, the captures, the
+switch pair, the district's run and the loop, all below, are on `c5d3c57`.
+
+The runs in full:
+
+`cold`:
+
+```text
+load: 9.55 s from start to the first frame drawn (before the build 2.85 s, build 6.40 s, first frame 0.30 s) | build: look 0.02 s, placements 0.01 s, types 1.13 s (meshes 0.55 s, cube arrays 0.57 s), ground 2.49 s, stand-ins 0.06 s, buildings 2.69 s (contacts 1.84 s: between pieces 1.37 s, on the ground 0.47 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 6.922 | p50 6.606 | p95 9.718 | max 67.739 (frame 2) | draw calls p95 3731 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 178 (0 made real) | real 236 | made real 79 | field us mean 1031 | p95 4318 | max 9181 | stand-in within 325.5 m in 0 frames, nearest 423.7 m
+memory after the drive: static 493.9 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.087 | p50 7.017 | p95 8.596 | max 27.782 (frame 1) | draw calls p95 3288 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 13223 (240 cubes of 8 pieces, in one batch) | jump us 1153606 (79 made real) | real 315 | made real 0 | field us mean 62 | p95 77 | max 131
+memory after the collapse: static 530.8 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 5.882 | p50 5.821 | p95 6.527 | max 12.300 (frame 1) | draw calls p95 3370 | falling parts at most 22 | piece rebuild us mean 1236 | max 3231 (212) | chunk rebuild us mean 972 | max 2366 (211) | dig expected 423.5 cubes (60 a second over 7.06 s), removed 212 cubes of pieces and 211 cells of the ground | support pass us mean 131 | max 336 (185) | jump us 61 (0 made real) | real 315 | made real 0 | field us mean 54 | p95 70 | max 110
+memory after the dig: static 537.8 MB, video 248.7 MB (textures 135.4 MB, buffers 93.6 MB)
+burst: frame ms (1200 frames) mean 5.773 | p50 5.723 | p95 6.377 | max 14.601 (frame 1) | draw calls p95 3616 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2270 | max 4163 (14) | support pass us mean 174 | max 202 (15) | jump us 47289 (4 made real) | real 319 | made real 0 | field us mean 55 | p95 75 | max 160
+memory after the burst: static 541.3 MB, video 253.0 MB (textures 135.4 MB, buffers 98.0 MB)
+```
+
+`third1`:
+
+```text
+load: 8.00 s from start to the first frame drawn (before the build 1.52 s, build 6.15 s, first frame 0.32 s) | build: look 0.00 s, placements 0.01 s, types 1.22 s (meshes 0.60 s, cube arrays 0.62 s), ground 2.43 s, stand-ins 0.06 s, buildings 2.43 s (contacts 1.81 s: between pieces 1.34 s, on the ground 0.47 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 6.921 | p50 6.596 | p95 10.102 | max 81.443 (frame 2) | draw calls p95 3738 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 172 (0 made real) | real 236 | made real 79 | field us mean 1053 | p95 4318 | max 9677 | stand-in within 325.5 m in 0 frames, nearest 423.6 m
+memory after the drive: static 493.9 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.086 | p50 7.019 | p95 8.574 | max 24.199 (frame 1) | draw calls p95 3289 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 11668 (240 cubes of 8 pieces, in one batch) | jump us 1182468 (79 made real) | real 315 | made real 0 | field us mean 59 | p95 76 | max 295
+memory after the collapse: static 530.8 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 5.921 | p50 5.813 | p95 6.841 | max 12.433 (frame 1) | draw calls p95 3367 | falling parts at most 22 | piece rebuild us mean 1256 | max 3249 (213) | chunk rebuild us mean 1011 | max 2431 (213) | dig expected 426.3 cubes (60 a second over 7.11 s), removed 213 cubes of pieces and 213 cells of the ground | support pass us mean 130 | max 223 (186) | jump us 57 (0 made real) | real 315 | made real 0 | field us mean 55 | p95 76 | max 123
+memory after the dig: static 537.8 MB, video 248.6 MB (textures 135.4 MB, buffers 93.5 MB)
+burst: frame ms (1200 frames) mean 5.774 | p50 5.724 | p95 6.375 | max 15.478 (frame 1) | draw calls p95 3615 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2254 | max 4059 (14) | support pass us mean 175 | max 208 (15) | jump us 47030 (4 made real) | real 319 | made real 0 | field us mean 56 | p95 72 | max 167
+memory after the burst: static 541.4 MB, video 253.1 MB (textures 135.4 MB, buffers 98.1 MB)
+```
+
+`third2`:
+
+```text
+load: 7.90 s from start to the first frame drawn (before the build 1.47 s, build 6.12 s, first frame 0.32 s) | build: look 0.00 s, placements 0.01 s, types 1.14 s (meshes 0.56 s, cube arrays 0.59 s), ground 2.43 s, stand-ins 0.06 s, buildings 2.47 s (contacts 1.83 s: between pieces 1.36 s, on the ground 0.47 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 6.948 | p50 6.748 | p95 9.677 | max 71.596 (frame 2) | draw calls p95 3746 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 170 (0 made real) | real 237 | made real 80 | field us mean 1081 | p95 4300 | max 9647 | stand-in within 325.5 m in 0 frames, nearest 423.2 m
+memory after the drive: static 494.4 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.095 | p50 7.011 | p95 8.621 | max 27.610 (frame 1) | draw calls p95 3273 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 12011 (240 cubes of 8 pieces, in one batch) | jump us 1147065 (78 made real) | real 316 | made real 1 | field us mean 79 | p95 78 | max 5529
+memory after the collapse: static 531.5 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 5.963 | p50 5.877 | p95 7.031 | max 12.588 (frame 1) | draw calls p95 3431 | falling parts at most 16 | piece rebuild us mean 1281 | max 3614 (215) | chunk rebuild us mean 1013 | max 2336 (214) | dig expected 429.4 cubes (60 a second over 7.16 s), removed 215 cubes of pieces and 214 cells of the ground | support pass us mean 133 | max 303 (187) | jump us 63 (0 made real) | real 316 | made real 0 | field us mean 60 | p95 73 | max 180
+memory after the dig: static 538.5 MB, video 248.6 MB (textures 135.4 MB, buffers 93.5 MB)
+burst: frame ms (1200 frames) mean 5.793 | p50 5.741 | p95 6.407 | max 14.772 (frame 1) | draw calls p95 3616 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2240 | max 3794 (14) | support pass us mean 174 | max 226 (15) | jump us 51820 (4 made real) | real 320 | made real 0 | field us mean 56 | p95 69 | max 132
+memory after the burst: static 542.1 MB, video 253.1 MB (textures 135.4 MB, buffers 98.1 MB)
+```
+
+`third3`:
+
+```text
+load: 8.01 s from start to the first frame drawn (before the build 1.53 s, build 6.18 s, first frame 0.30 s) | build: look 0.00 s, placements 0.01 s, types 1.25 s (meshes 0.62 s, cube arrays 0.64 s), ground 2.43 s, stand-ins 0.06 s, buildings 2.43 s (contacts 1.81 s: between pieces 1.34 s, on the ground 0.47 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 6.855 | p50 6.750 | p95 9.493 | max 17.379 (frame 459) | draw calls p95 3813 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 130 (0 made real) | real 235 | made real 78 | field us mean 1035 | p95 4229 | max 9570 | stand-in within 325.5 m in 0 frames, nearest 423.4 m
+memory after the drive: static 493.7 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.069 | p50 7.036 | p95 8.564 | max 22.867 (frame 1) | draw calls p95 3281 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 12094 (240 cubes of 8 pieces, in one batch) | jump us 1163346 (80 made real) | real 315 | made real 0 | field us mean 56 | p95 75 | max 204
+memory after the collapse: static 530.8 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 5.960 | p50 5.884 | p95 6.727 | max 11.294 (frame 1) | draw calls p95 3366 | falling parts at most 22 | piece rebuild us mean 1263 | max 3317 (215) | chunk rebuild us mean 1014 | max 2595 (214) | dig expected 429.1 cubes (60 a second over 7.15 s), removed 215 cubes of pieces and 214 cells of the ground | support pass us mean 131 | max 217 (187) | jump us 105 (0 made real) | real 315 | made real 0 | field us mean 57 | p95 80 | max 154
+memory after the dig: static 537.9 MB, video 248.6 MB (textures 135.4 MB, buffers 93.5 MB)
+burst: frame ms (1200 frames) mean 5.820 | p50 5.771 | p95 6.422 | max 15.955 (frame 1) | draw calls p95 3618 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2352 | max 4361 (14) | support pass us mean 186 | max 231 (15) | jump us 47171 (4 made real) | real 319 | made real 0 | field us mean 56 | p95 73 | max 111
+memory after the burst: static 541.4 MB, video 253.1 MB (textures 135.4 MB, buffers 98.1 MB)
+```
+
+`first1`:
+
+```text
+load: 9.74 s from start to the first frame drawn (before the build 2.30 s, build 7.11 s, first frame 0.33 s) | build: look 0.01 s, placements 0.01 s, types 1.50 s (meshes 0.74 s, cube arrays 0.76 s), ground 2.67 s, stand-ins 0.06 s, buildings 2.85 s (contacts 2.07 s: between pieces 1.55 s, on the ground 0.52 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 7.109 | p50 6.734 | p95 11.681 | max 17.459 (frame 24) | draw calls p95 3793 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 178 (0 made real) | real 238 | made real 81 | field us mean 1187 | p95 4638 | max 10840 | stand-in within 325.5 m in 0 frames, nearest 420.9 m
+memory after the drive: static 494.4 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.377 | p50 7.347 | p95 9.166 | max 26.560 (frame 1) | draw calls p95 3264 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 12725 (240 cubes of 8 pieces, in one batch) | jump us 1251468 (78 made real) | real 316 | made real 0 | field us mean 75 | p95 108 | max 154
+memory after the collapse: static 531.1 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 6.463 | p50 6.146 | p95 9.248 | max 12.879 (frame 437) | draw calls p95 3423 | falling parts at most 16 | piece rebuild us mean 1539 | max 4974 (233) | chunk rebuild us mean 1183 | max 2600 (232) | dig expected 465.3 cubes (60 a second over 7.76 s), removed 233 cubes of pieces and 232 cells of the ground | support pass us mean 154 | max 349 (203) | jump us 68 (0 made real) | real 316 | made real 0 | field us mean 71 | p95 96 | max 185
+memory after the dig: static 538.4 MB, video 248.8 MB (textures 135.4 MB, buffers 93.8 MB)
+burst: frame ms (1200 frames) mean 6.419 | p50 6.164 | p95 9.307 | max 16.749 (frame 1038) | draw calls p95 3613 | falling parts at most 7 | piece rebuild us none | chunk rebuild us none | bursts us mean 2559 | max 4029 (16) | support pass us mean 194 | max 275 (17) | jump us 50329 (4 made real) | real 320 | made real 0 | field us mean 71 | p95 102 | max 174
+memory after the burst: static 542.7 MB, video 254.1 MB (textures 135.4 MB, buffers 99.1 MB)
+```
+
+`first2`:
+
+```text
+load: 8.89 s from start to the first frame drawn (before the build 1.62 s, build 6.90 s, first frame 0.38 s) | build: look 0.00 s, placements 0.01 s, types 1.40 s (meshes 0.71 s, cube arrays 0.70 s), ground 2.65 s, stand-ins 0.06 s, buildings 2.76 s (contacts 2.02 s: between pieces 1.51 s, on the ground 0.51 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 8.973 | p50 8.621 | p95 17.447 | max 28.867 (frame 360) | draw calls p95 3793 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 176 (0 made real) | real 243 | made real 86 | field us mean 1797 | p95 5807 | max 14441 | stand-in within 325.5 m in 0 frames, nearest 401.1 m
+memory after the drive: static 496.4 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 9.484 | p50 8.888 | p95 15.661 | max 30.585 (frame 1) | draw calls p95 3271 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 16097 (240 cubes of 8 pieces, in one batch) | jump us 1393189 (75 made real) | real 318 | made real 0 | field us mean 107 | p95 174 | max 318
+memory after the collapse: static 531.6 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 14.076 | p50 9.656 | p95 18.202 | max 2596.191 (frame 1137) | draw calls p95 3460 | falling parts at most 17 | piece rebuild us mean 2210 | max 8638 (324) | chunk rebuild us mean 2396 | max 8469 (506) | dig expected 1013.5 cubes (60 a second over 16.89 s), removed 324 cubes of pieces and 506 cells of the ground | support pass us mean 189 | max 596 (279) | jump us 114 (0 made real) | real 318 | made real 0 | field us mean 100 | p95 178 | max 367
+memory after the dig: static 540.8 MB, video 250.2 MB (textures 135.4 MB, buffers 95.2 MB)
+burst: frame ms (1200 frames) mean 29.890 | p50 8.567 | p95 28.956 | max 2322.765 (frame 56) | draw calls p95 3820 | falling parts at most 36 | piece rebuild us none | chunk rebuild us none | bursts us mean 4207 | max 11576 (62) | support pass us mean 228 | max 488 (72) | jump us 58052 (2 made real) | real 320 | made real 0 | field us mean 94 | p95 164 | max 422
+memory after the burst: static 547.1 MB, video 272.1 MB (textures 135.4 MB, buffers 117.1 MB)
+```
+
+`first3`:
+
+```text
+load: 8.55 s from start to the first frame drawn (before the build 1.62 s, build 6.72 s, first frame 0.21 s) | build: look 0.00 s, placements 0.01 s, types 1.34 s (meshes 0.67 s, cube arrays 0.67 s), ground 2.58 s, stand-ins 0.06 s, buildings 2.73 s (contacts 2.00 s: between pieces 1.49 s, on the ground 0.51 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 7.099 | p50 6.689 | p95 10.711 | max 23.758 (frame 7) | draw calls p95 3788 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 168 (0 made real) | real 238 | made real 81 | field us mean 1184 | p95 4753 | max 12729 | stand-in within 325.5 m in 0 frames, nearest 422.2 m
+memory after the drive: static 494.4 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.304 | p50 7.139 | p95 8.987 | max 23.290 (frame 1) | draw calls p95 3269 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 12691 (240 cubes of 8 pieces, in one batch) | jump us 1243993 (78 made real) | real 316 | made real 0 | field us mean 70 | p95 96 | max 180
+memory after the collapse: static 531.1 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 6.375 | p50 6.039 | p95 8.574 | max 15.609 (frame 319) | draw calls p95 3423 | falling parts at most 16 | piece rebuild us mean 1370 | max 4745 (229) | chunk rebuild us mean 1086 | max 2431 (229) | dig expected 459.0 cubes (60 a second over 7.65 s), removed 229 cubes of pieces and 229 cells of the ground | support pass us mean 137 | max 263 (199) | jump us 70 (0 made real) | real 316 | made real 0 | field us mean 65 | p95 93 | max 150
+memory after the dig: static 538.3 MB, video 248.8 MB (textures 135.4 MB, buffers 93.8 MB)
+burst: frame ms (1200 frames) mean 6.166 | p50 5.849 | p95 7.903 | max 15.583 (frame 1) | draw calls p95 3616 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2445 | max 3997 (15) | support pass us mean 192 | max 315 (16) | jump us 49313 (4 made real) | real 320 | made real 0 | field us mean 64 | p95 90 | max 244
+memory after the burst: static 542.6 MB, video 253.7 MB (textures 135.4 MB, buffers 98.7 MB)
+```
+
+`second1`:
+
+```text
+load: 8.74 s from start to the first frame drawn (before the build 1.72 s, build 6.69 s, first frame 0.33 s) | build: look 0.00 s, placements 0.01 s, types 1.37 s (meshes 0.67 s, cube arrays 0.70 s), ground 2.61 s, stand-ins 0.06 s, buildings 2.64 s (contacts 1.93 s: between pieces 1.44 s, on the ground 0.49 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 7.322 | p50 6.572 | p95 13.971 | max 27.196 (frame 163) | draw calls p95 3788 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 344 (0 made real) | real 239 | made real 82 | field us mean 1262 | p95 4935 | max 12597 | stand-in within 325.5 m in 0 frames, nearest 418.2 m
+memory after the drive: static 494.7 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 7.444 | p50 7.255 | p95 9.370 | max 25.003 (frame 1) | draw calls p95 3262 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 12716 (240 cubes of 8 pieces, in one batch) | jump us 1237056 (78 made real) | real 317 | made real 0 | field us mean 74 | p95 116 | max 281
+memory after the collapse: static 531.3 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 6.183 | p50 6.023 | p95 7.164 | max 13.376 (frame 135) | draw calls p95 3439 | falling parts at most 16 | piece rebuild us mean 1350 | max 3553 (223) | chunk rebuild us mean 1091 | max 2633 (222) | dig expected 445.2 cubes (60 a second over 7.42 s), removed 223 cubes of pieces and 222 cells of the ground | support pass us mean 138 | max 285 (194) | jump us 65 (0 made real) | real 317 | made real 0 | field us mean 64 | p95 86 | max 197
+memory after the dig: static 538.6 MB, video 248.7 MB (textures 135.4 MB, buffers 93.7 MB)
+burst: frame ms (1200 frames) mean 6.226 | p50 5.849 | p95 8.648 | max 21.734 (frame 922) | draw calls p95 3613 | falling parts at most 5 | piece rebuild us none | chunk rebuild us none | bursts us mean 2430 | max 5560 (15) | support pass us mean 186 | max 279 (16) | jump us 41174 (3 made real) | real 320 | made real 0 | field us mean 66 | p95 95 | max 241
+memory after the burst: static 542.5 MB, video 253.7 MB (textures 135.4 MB, buffers 98.6 MB)
+```
+
+`second2`:
+
+```text
+load: 9.18 s from start to the first frame drawn (before the build 1.76 s, build 7.08 s, first frame 0.34 s) | build: look 0.01 s, placements 0.01 s, types 1.59 s (meshes 0.78 s, cube arrays 0.80 s), ground 2.59 s, stand-ins 0.07 s, buildings 2.81 s (contacts 2.03 s: between pieces 1.52 s, on the ground 0.52 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 7.642 | p50 6.455 | p95 16.815 | max 29.432 (frame 177) | draw calls p95 3757 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 130 (0 made real) | real 240 | made real 83 | field us mean 1392 | p95 5220 | max 12217 | stand-in within 325.5 m in 0 frames, nearest 403.6 m
+memory after the drive: static 495.5 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 9.263 | p50 7.886 | p95 14.413 | max 208.618 (frame 1157) | draw calls p95 3274 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 18361 (240 cubes of 8 pieces, in one batch) | jump us 1298493 (77 made real) | real 317 | made real 0 | field us mean 99 | p95 179 | max 437
+memory after the collapse: static 531.7 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 13.635 | p50 9.661 | p95 21.050 | max 698.948 (frame 266) | draw calls p95 3554 | falling parts at most 17 | piece rebuild us mean 2297 | max 10241 (324) | chunk rebuild us mean 2394 | max 8628 (490) | dig expected 981.7 cubes (60 a second over 16.36 s), removed 324 cubes of pieces and 490 cells of the ground | support pass us mean 194 | max 1113 (279) | jump us 118 (0 made real) | real 317 | made real 0 | field us mean 102 | p95 199 | max 383
+memory after the dig: static 540.1 MB, video 250.2 MB (textures 135.4 MB, buffers 95.2 MB)
+burst: frame ms (1200 frames) mean 8.299 | p50 7.327 | p95 13.778 | max 95.189 (frame 96) | draw calls p95 3679 | falling parts at most 6 | piece rebuild us none | chunk rebuild us none | bursts us mean 3709 | max 8765 (20) | support pass us mean 265 | max 525 (23) | jump us 56265 (3 made real) | real 320 | made real 0 | field us mean 91 | p95 146 | max 331
+memory after the burst: static 545.9 MB, video 257.2 MB (textures 135.4 MB, buffers 102.2 MB)
+```
+
+`second3`:
+
+```text
+load: 11.62 s from start to the first frame drawn (before the build 1.85 s, build 9.42 s, first frame 0.34 s) | build: look 0.01 s, placements 0.02 s, types 2.14 s (meshes 1.04 s, cube arrays 1.11 s), ground 3.54 s, stand-ins 0.10 s, buildings 3.62 s (contacts 2.40 s: between pieces 1.79 s, on the ground 0.61 s)
+city: 7536 pieces, 619016 cubes, 3969 chunks | real: 157 buildings of 361, 3122 pieces, 263892 cubes
+drive: frame ms (1200 frames) mean 9.116 | p50 8.226 | p95 19.496 | max 31.278 (frame 6) | draw calls p95 3711 | falling parts at most 0 | piece rebuild us none | chunk rebuild us none | jump us 257 (0 made real) | real 243 | made real 86 | field us mean 1659 | p95 5681 | max 11982 | stand-in within 325.5 m in 0 frames, nearest 405.9 m
+memory after the drive: static 496.8 MB, video 232.3 MB (textures 135.4 MB, buffers 77.3 MB)
+collapse: frame ms (1200 frames) mean 10.480 | p50 8.969 | p95 19.293 | max 117.362 (frame 1179) | draw calls p95 3269 | falling parts at most 102 | piece rebuild us none | chunk rebuild us none | cut us 17413 (240 cubes of 8 pieces, in one batch) | jump us 1796317 (75 made real) | real 318 | made real 0 | field us mean 118 | p95 228 | max 419
+memory after the collapse: static 531.9 MB, video 234.1 MB (textures 135.4 MB, buffers 79.0 MB)
+dig: frame ms (1200 frames) mean 11.623 | p50 10.277 | p95 22.015 | max 114.003 (frame 1) | draw calls p95 3453 | falling parts at most 17 | piece rebuild us mean 2600 | max 7575 (324) | chunk rebuild us mean 2221 | max 6199 (418) | dig expected 836.8 cubes (60 a second over 13.95 s), removed 324 cubes of pieces and 418 cells of the ground | support pass us mean 217 | max 762 (279) | jump us 89 (0 made real) | real 318 | made real 0 | field us mean 104 | p95 184 | max 403
+memory after the dig: static 539.9 MB, video 250.2 MB (textures 135.4 MB, buffers 95.1 MB)
+burst: frame ms (1200 frames) mean 7.919 | p50 7.108 | p95 13.706 | max 37.218 (frame 674) | draw calls p95 3664 | falling parts at most 6 | piece rebuild us none | chunk rebuild us none | bursts us mean 3292 | max 5830 (20) | support pass us mean 239 | max 552 (23) | jump us 46190 (2 made real) | real 320 | made real 0 | field us mean 94 | p95 164 | max 349
+memory after the burst: static 545.4 MB, video 257.1 MB (textures 135.4 MB, buffers 102.1 MB)
+```
 
 ### How the runs were made
 
@@ -4194,6 +4434,9 @@ burst came after them. The samples were up to 3.7 s apart in that stretch, 38
 over the run's 50.4 s, so the share is known less well there.
 
 ### The three runs (the gate)
+
+The first set, on `c5d3c57`. The set that settles the gate is in "The gate on
+the aligned build", above.
 
 Each run prints the same header:
 
@@ -4468,7 +4711,8 @@ distances.**
   edges, not in the frames, show the building's x 608 to 621 and y 425 to 452:
   a water tower, partly behind a nearer one.
 
-**The owner has not looked at the pair yet.** The plan leaves that to the owner.
+**The owner has not looked at the pair yet** (2026-12-31). The plan leaves that
+to the owner.
 
 ### The district
 
@@ -4541,7 +4785,8 @@ node mean 4.37
 - **A third of the same kind appeared during the gate.** It started at 14:25:30,
   after `counted1`, and used about one thread: 5.4 % on average in the samples
   before `counted2` and 5.3 % before `counted3`. It was still running when this
-  was written. The shares from `counted2` on include it.
+  was written. The shares from `counted2` on include it. It ran through both
+  sets of 2026-12-31 that missed, and ended with the restart.
 
 ### Once round the loop, headless
 
@@ -4557,7 +4802,9 @@ drive: frame ms (7200 frames) mean 6.898 | p50 6.895 | p95 7.034 | max 12.308 (f
 No stand-in came within the radius, the nearest at 424.3 m, and the city ended
 wholly real.
 
-**Task 4's collapse frame of 736 ms did not come back.** It is in "Plan 1c: the
+**On `c5d3c57`, Task 4's collapse frame of 736 ms did not come back** (on
+`0a2c1aa` long frames did, in the runs that missed: "The gate on the aligned
+build"). It is in "Plan 1c: the
 lead grows to 104 m", with no cause found. The slowest collapse frames since:
 19.8 and 14.7 ms in the final review's two headless runs, 22.3 to 26.3 ms in the
 logged runs, 27.4, 29.7 and 155.7 ms in the counted ones, the last on a busy

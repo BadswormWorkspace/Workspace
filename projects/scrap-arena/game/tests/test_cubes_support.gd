@@ -77,6 +77,7 @@ func _run() -> void:
 	await _check_a_sloped_piece_on_two_supports()
 	await _check_a_sloped_piece_collides_as_its_shape()
 	_check_steep_faces_meet_on_an_edge()
+	_check_a_point_has_no_width()
 	await _check_faces_that_meet_at_a_corner_do_not_rest()
 	await _check_a_slab_on_ridges_tilted_the_other_way()
 	await _check_ground_at_several_heights()
@@ -413,6 +414,15 @@ static func _on_edge(points: PackedVector2Array) -> bool:
 		if absf(point.y) > SupportGraph.EPSILON or point.x < -TOLERANCE or point.x > PieceType.CELL + TOLERANCE:
 			return false
 	return true
+
+
+# D5a: an overlap that is one point, whatever the rounding that leads to it,
+# has no width, so it is no contact; it was as wide as INF before.
+func _check_a_point_has_no_width() -> void:
+	var at := Vector2(3.0, -2.0)
+	var point := PackedVector2Array([at, at, at])
+	_expect(CubeContacts._width(point) == 0.0 and _width_as_before(point) == INF,
+		"an overlap of three equal corners is %s m wide, %s before" % [CubeContacts._width(point), _width_as_before(point)])
 
 
 # Two floor slabs, one on the other, turned alike (CORNER_TURNS) over the

@@ -54,7 +54,8 @@ static func between(top: BuildingPiece, below: BuildingPiece) -> Array:
 		candidates.sort()
 		for i: int in candidates:
 			var high: Array = highs[i]
-			# Without size where the boxes do not meet.
+			# Without size where the boxes do not meet. This skip saves time only:
+			# face_contact gives such a pair nothing, so no test fails without it.
 			var shared := (high[2] as Rect2).intersection(rect).size
 			if shared.x < TOUCH or shared.y < TOUCH:
 				continue
