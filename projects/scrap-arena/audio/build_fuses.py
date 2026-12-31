@@ -7,7 +7,8 @@ Run from projects/scrap-arena/:
 
     python audio/build_fuses.py game/data/audio/library
 
-The files stay out of Git, as the owner asked on 2026-12-31. Then open the project in Godot once to import the files.
+The files stay out of Git: the owner asked it on 2026-12-31, in
+teo-audio-vfx's chat. Then open the project in Godot once to import the files.
 """
 import sys
 from pathlib import Path

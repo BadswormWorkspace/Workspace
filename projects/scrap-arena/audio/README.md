@@ -163,8 +163,8 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-31 | fire | F1 to F5 from free recordings and synthesis, four of the libraries | the libraries' FL1 to FL4: takes 1 to 4 |
 
 The fuse and the fire were auditioned on a page, not yet in the game. On the same
-day the owner asked to put no asset on GitHub, so the synthesised fuses are not
-in Git either.
+day, in the same chat, the owner asked to put no asset on GitHub, so the
+synthesised fuses are not in Git either.
 
 **No bells.** The steel of the first round was made of ringing modes. The second
 round (`STEEL_ROUND_2`) keeps C's blow and roll with metal that does not ring.
