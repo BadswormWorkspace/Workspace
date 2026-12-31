@@ -43,6 +43,8 @@ const GHOST_OK := Color(0.3, 1.0, 0.45, 0.45)
 const GHOST_REFUSED := Color(1.0, 0.25, 0.2, 0.45)
 ## A lost wheel, neither of the ghost's colours.
 const OFFER_COLOR := Color(0.75, 0.78, 0.82, 0.4)
+## Said before the player points at anything: without a wheel it cannot drive.
+const NO_WHEELS := "No wheels: point at a see-through wheel, U buys it back"
 ## How many rows of the catalogue the sandbox panel shows at once.
 const CATALOGUE_ROWS := 9
 const SANDBOX_TITLE := "DEBUG HANGAR: T drives it, Enter leaves."
@@ -572,6 +574,8 @@ func _update_panel() -> void:
 		for i in entries.size():
 			lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i])])
 		lines.append("Scrap: %d   Facing: %s" % [inventory.scrap, FACING_NAMES[facing_index]])
+		if not offers.is_empty() and not DesignRules.has_wheel(design):
+			lines.append(NO_WHEELS)
 	if hovered >= 0:
 		var entry: Dictionary = design.modules[hovered]
 		var module: RobotModule = preview.find_module_at(entry["cell"]) if preview else null

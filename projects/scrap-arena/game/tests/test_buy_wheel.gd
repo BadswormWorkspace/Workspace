@@ -9,7 +9,7 @@ extends SceneTree
 
 const VEHICLE := "res://data/robots/vehicle.tres"
 const PRICE := DesignRules.WHEEL_PRICE
-const EXPECTED_CHECKS := 19
+const EXPECTED_CHECKS := 22
 
 var _failures := 0
 var _checks_run := 0
@@ -149,14 +149,22 @@ func _fits_over(design: RobotDesign, lost: Dictionary) -> Dictionary:
 
 
 func _check_no_wheels_and_nothing_to_pay() -> void:
+	var one := _workshop([0, 1, 2])
+	one._update_panel()
+	_expect(_shown(one) == 3 and not _panel(one).contains(Workshop.NO_WHEELS), "with one wheel left the panel does not call for one")
+	one.free()
 	var workshop := _workshop([0, 1, 2, 3])
 	workshop.inventory.scrap = 4
+	workshop._update_panel()
+	_expect(_panel(workshop).contains(Workshop.NO_WHEELS), "with no wheels it does, before the player points at anything")
 	workshop.hover_offer(0)
 	workshop._update_panel()
 	var said := _panel(workshop).contains("Wheel lost | U buy back: the 4 scrap you have")
 	var answer := workshop.upgrade_hovered()
 	_expect(said and answer == DesignRules.OK and workshop.inventory.scrap == 0 and _wheels(workshop) == 1 and _shown(workshop) == 3,
 		"with no wheels and 4 scrap it gives one for all the scrap (%d left, %d wheels)" % [workshop.inventory.scrap, _wheels(workshop)])
+	workshop._update_panel()
+	_expect(not _panel(workshop).contains(Workshop.NO_WHEELS), "once it is mounted the panel stops calling for one")
 	workshop.hover_offer(0)
 	_expect(workshop.upgrade_hovered() != DesignRules.OK and _wheels(workshop) == 1, "and no second one")
 	workshop.free()

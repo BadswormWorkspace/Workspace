@@ -72,6 +72,9 @@ metal, as the upgrades keep their numbers.
   already the key that spends scrap on what the player points at (data,
   `InputActions.UPGRADE`).
 - **U pays and mounts it there,** in the same place and direction, whole.
+- **With no wheel mounted** and one offered, the panel says it before the player
+  points at anything: `No wheels: point at a see-through wheel, U buys it back`.
+  Enter stays free (first value).
 - **Without enough scrap** the panel says so, as for an upgrade: `A wheel needs
   12 scrap, you have 4`. X, which turns a module into scrap, is in the same
   panel.

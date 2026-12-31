@@ -158,12 +158,16 @@ static func lost_wheels(design: RobotDesign, started_with: RobotDesign, held: In
 ## none, for a robot with no wheel, mounted or held, whose scrap and held
 ## modules would not pay for one. It could not drive to any salvage either.
 static func wheel_price(design: RobotDesign, held: Inventory) -> int:
-	if design.modules.any(_is_wheel) or _wheels_held(held) > 0:
+	if has_wheel(design) or _wheels_held(held) > 0:
 		return WHEEL_PRICE
 	var worth := held.scrap
 	for entry in held.entries():
 		worth += Inventory.scrap_value(entry["type"]) * int(entry["count"])
 	return held.scrap if worth < WHEEL_PRICE else WHEEL_PRICE
+
+
+static func has_wheel(design: RobotDesign) -> bool:
+	return design.modules.any(_is_wheel)
 
 
 static func _is_wheel(entry: Dictionary) -> bool:
