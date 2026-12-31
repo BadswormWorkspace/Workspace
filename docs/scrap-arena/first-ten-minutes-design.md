@@ -9,8 +9,9 @@ and wording are **proposals** until the owner approves them.
   Open it in a browser; it compares each screen as it is today with the
   proposal.
 - **Captures:** [`projects/scrap-arena/evidence/first-ten-minutes/captures/`](../../projects/scrap-arena/evidence/first-ten-minutes/captures/),
-  game captures saved as JPEG from what `capture_states.gd`, one folder up,
-  writes (the command is in its header).
+  game captures. `capture_states.gd`, one folder up, writes them as PNG (the
+  command is in its header); they were converted to JPEG (quality 82) by hand,
+  with a step that is not in the repository.
   The script places the robot and the enemies to reach each state; it is not a
   person playing.
 
@@ -219,9 +220,15 @@ under the player, and F1 goes.
 
 Decided by the owner on 2026-12-31 and recorded in `direction.md`, not built
 yet: a part recovered whole from an enemy for the first time is unlocked for the
-machine's starting configuration; a battered one is not, even after a repair;
-no bonuses to statistics. It is the reason to start the next run, so the first
-ten minutes show it (**proposal**):
+machine's starting configuration; a battered one is not; no bonuses to
+statistics.
+
+**The partner's reading, not an owner's decision:** repairing a battered part
+later does not unlock it either. The owner answered "si, quindi neanche
+riparandolo?", and `direction.md` records how the partner reads that.
+
+The unlock is the reason to start the next run, so the first ten minutes show
+it (**proposal**):
 
 - The collected panel marks each part "UNLOCKED" the first time, and "battered"
   when it cannot unlock.
