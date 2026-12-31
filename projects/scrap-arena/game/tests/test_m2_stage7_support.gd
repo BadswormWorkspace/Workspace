@@ -12,8 +12,10 @@ extends SceneTree
 ## drives from two stagings where a piece sliding off it once stopped it; a
 ## shot and the aim stop on the deck lying on the tank; and nothing lying on
 ## a driving tank crushes it (a pre-cut fragment until cube structures 1b,
-## task 5, a box of the M1 floor type knocked over whole since). Run headless
-## from the game folder:
+## task 5, a box of the M1 floor type knocked over whole since). Since issue
+## #285: a load on the tank's own torn-off turret, lying on its hull, neither
+## presses the tank into the floor nor is carried along. Run headless from the
+## game folder:
 ##   godot --headless --path . -s res://tests/test_m2_stage7_support.gd
 ## Prints one line per check and exits with code 0 only when all pass.
 
@@ -45,6 +47,13 @@ const RIDER_TYPE := "res://data/structures/floor.tres"
 ## How long a body dropped on the tank's top may take to come to rest there,
 ## in seconds.
 const RIDER_REST_SECONDS := 3.0
+## The load dropped on the tank's own turret, in metres, and its mass, in
+## kilograms: about the water tower's tank, which #285 was seen with.
+const LOAD_SIZE := Vector3(3.0, 1.0, 3.0)
+const LOAD_MASS := 490.0
+## How deep in the floor the tank may be pressed, in metres: the physics engine
+## lets bodies overlap by a little. #285 pressed it 0.2 m deep.
+const SUNK := 0.05
 ## How far from the deck the shots and the aim start, in metres: level with
 ## its middle, on the open side, towards TARGET_SPOT, over the tank's top.
 const SHOT_DISTANCE := 8.0
@@ -53,9 +62,11 @@ const SHOT_DISTANCE := 8.0
 ## about 3.0 m over the floor; free, it reaches the floor in
 ## sqrt(2 x 3.0 / 9.81) = 0.78 s. Short of that drop, it must come to rest
 ## on static things only, unfrozen until the tank went (see
-## _rests_on_static): on the legs' fragments piled at its ends, or wedged
-## between the workshop's and the annex's front pillars, which stand 16 m
-## apart, as long as the deck.
+## _rests_on_static): wedged between the workshop's and the annex's front
+## pillars, which stand 16 m apart, as long as the deck. Until cube
+## structures 1b, task 5, it could also rest on the legs' fragments piled at
+## its ends; a broken leg's cubes now fly off as CubeFragments, which touch
+## only the world.
 const DROP := 1.0
 const FALL_SECONDS := 3.0
 ## How long the tank drives at the player, and the share of the distance it
@@ -83,6 +94,8 @@ func _run() -> void:
 		await _check_the_deck_does_not_pin_a_driving_tank(staging)
 	await _check_shots_and_the_aim_stop_on_the_deck_on_the_tank()
 	await _check_a_falling_piece_riding_a_tank_does_not_crush_it()
+	for loaded: bool in [false, true]:
+		await _check_a_load_on_its_own_turret_does_not_hold_a_tank(loaded)
 	await _check_a_deck_on_the_floor_still_freezes()
 	Arena.enemies_enabled = true
 
@@ -172,11 +185,13 @@ func _check_the_deck_falls_when_the_tank_loses_its_core() -> void:
 ## anything, what the deck dealt in all, to anything, and in how many physics
 ## frames the tank's own moves met any piece still falling, such as a railing
 ## that slid off the deck before it was found on the tank.
-## The legs' fragments are cleared from the floor before it drives, since
-## they box the tank in between them whether the deck lies on it or not
-## (measured before the fix: 0.3 m in 5 s with the deck on it, and 0.3 m with
-## the deck and its railings removed), so only the catwalk's own pieces are
-## about it.
+## Any falling piece left on the arena's floor is cleared before it drives:
+## until cube structures 1b, task 5, the legs' fragments lay there and boxed
+## the tank in between them whether the deck lay on it or not (measured
+## before the fix: 0.3 m in 5 s with the deck on it, and 0.3 m with the deck
+## and its railings removed). A broken leg's cubes now fly off as
+## CubeFragments, which touch only the world, so none is left to clear (the
+## check's line counts them), and only the catwalk's own pieces are about it.
 func _check_the_deck_does_not_pin_a_driving_tank(staging: Vector2) -> void:
 	var where := "%.1f m along the deck, turned %.2f" % [staging.x, staging.y]
 	var standing := await _staged_tank(staging)
@@ -219,7 +234,7 @@ func _check_the_deck_does_not_pin_a_driving_tank(staging: Vector2) -> void:
 
 
 ## With the deck at rest on the tank, a shot of the player's and one of an
-## enemy's, fired level at the middle of the deck's side from SHOT_DISTANCE
+## enemy's, fired level at the deck's cube nearest its middle from SHOT_DISTANCE
 ## away, stop on it, and so does the aim's ray: the deck lying on a robot
 ## still stops shots, as a loose piece does (see Layers.ON_ROBOTS).
 func _check_shots_and_the_aim_stop_on_the_deck_on_the_tank() -> void:
@@ -229,8 +244,14 @@ func _check_shots_and_the_aim_stop_on_the_deck_on_the_tank() -> void:
 		return
 	var arena: Arena = staged["arena"]
 	var deck: FallingPiece = staged["deck"]
-	var from := deck.global_position + Vector3.BACK * SHOT_DISTANCE
-	var ray := PhysicsRayQueryParameters3D.create(from, deck.global_position + Vector3.FORWARD * SHOT_DISTANCE, Layers.AIMABLE)
+	# A cube still in the deck, the nearest its middle: landing on the tank
+	# cracks it there (D9b of docs/scrap-arena/landing-damage-design.md).
+	var cubes := deck.cubes.standing_cells().map(func(cell: Vector3i) -> Vector3:
+		return deck.global_transform * PieceType.cell_center(cell, deck.cubes.type.size))
+	var middle: Vector3 = cubes.reduce(func(a: Vector3, b: Vector3) -> Vector3:
+		return b if b.distance_to(deck.global_position) < a.distance_to(deck.global_position) else a)
+	var from := middle + Vector3.BACK * SHOT_DISTANCE
+	var ray := PhysicsRayQueryParameters3D.create(from, middle + Vector3.FORWARD * SHOT_DISTANCE, Layers.AIMABLE)
 	var aimed: Dictionary = deck.get_world_3d().direct_space_state.intersect_ray(ray)
 	var aim_on := String((aimed["collider"] as Node).name) if not aimed.is_empty() else "nothing"
 	var hits := {}
@@ -244,7 +265,7 @@ func _check_shots_and_the_aim_stop_on_the_deck_on_the_tank() -> void:
 		names.append(hits[key])
 	var held_on_tank := deck.is_held and not deck.freeze
 	_expect(held_on_tank and aim_on == String(deck.name) and names.size() == 2 and names[0] == String(deck.name) and names[1] == String(deck.name),
-		"the deck rests on the tank (%s), held %s, on layer %d; fired level at the middle of its side from %.0f m, the player's shot hits %s, the enemy's hits %s, and the aim meets %s (each the deck)" % [
+		"the deck rests on the tank (%s), held %s, on layer %d; fired level at its cube nearest the middle from %.0f m, the player's shot hits %s, the enemy's hits %s, and the aim meets %s (each the deck)" % [
 			staged["rest"], held_on_tank, deck.collision_layer, SHOT_DISTANCE, names[0] if names.size() > 0 else "nothing",
 			names[1] if names.size() > 1 else "nothing", aim_on])
 	arena.free()
@@ -291,6 +312,67 @@ func _check_a_falling_piece_riding_a_tank_does_not_crush_it() -> void:
 		"a falling piece of %.0f kg (RIDER_MASS %.0f) dropped on the tank's top is held there %s (%.2f s), and the tank drives at the player for %.0f s, %.1f m: the piece deals %.0f (none), the tank's health goes %.0f to %.0f (unchanged), and the piece ends %.2f m up, held %s, on layer %d" % [
 			rider.mass, RIDER_MASS, held, float(ticks) / Engine.physics_ticks_per_second, DRIVE_SECONDS, run["metres"], rider.damage_dealt - dealt, health, after,
 			_lowest(rider), rider.is_held, rider.collision_layer])
+	arena.free()
+	await _physics_frames(2)
+
+
+## The turret ring of the tank, moved MOVE_AWAY from the catwalk into the open,
+## is destroyed, so the turret and its cannon come off and lie on the hull; with
+## a load, a LOAD_SIZE box weighing LOAD_MASS then falls on them. The tank is not
+## pressed into the floor; and as it drives at the player for DRIVE_SECONDS it
+## leaves the turret, and the load, behind. Once off the tank, the turret is a
+## loose prop again, which robots meet; under the load it may take longer than
+## the drive to slide off.
+func _check_a_load_on_its_own_turret_does_not_hold_a_tank(loaded: bool) -> void:
+	var staged := await _staged_tank()
+	if staged.is_empty():
+		_expect(false, "a load on its own torn-off turret does not hold a tank (not staged)")
+		return
+	var arena: Arena = staged["arena"]
+	var tank: EnemyRobot = staged["tank"]
+	tank.global_position += Vector3(0.0, 0.0, MOVE_AWAY)
+	tank.reset_physics_interpolation()
+	await _physics_frames(10)
+	var torn: Array[Debris] = []
+	tank.modules_detached.connect(func(debris: Debris, _modules: Array[RobotModule]) -> void: torn.append(debris))
+	for module in tank.get_modules():
+		if module.type.id == &"turret_ring":
+			tank.destroy_module(module)
+			break
+	# Where it comes to lie depends on how it is thrown: it is put on the hull.
+	if torn.is_empty():
+		_expect(false, "a load on its own torn-off turret does not hold a tank (no turret came off)")
+		return
+	var turret := torn[0]
+	turret.linear_velocity = Vector3.ZERO
+	turret.angular_velocity = Vector3.ZERO
+	await _physics_frames(30)
+	var weight: FallingPiece = null
+	if loaded:
+		var type := (load(RIDER_TYPE) as PieceType).duplicate() as PieceType
+		type.density = LOAD_MASS / (LOAD_SIZE.x * LOAD_SIZE.y * LOAD_SIZE.z)
+		var holder := Building.new()
+		holder.name = "LoadBuilding"
+		arena.add_child(holder)
+		var over := turret.center_global()
+		var piece := holder.add_piece(type, "Load", Vector3(over.x, over.y + LOAD_SIZE.y * 3.0, over.z), LOAD_SIZE)
+		holder.knock_over(piece, Vector3.ZERO)
+		weight = holder.get_node("Load") as FallingPiece
+	var met := not loaded
+	var deepest := tank.global_position.y
+	for i in int(4.0 * Engine.physics_ticks_per_second):
+		await physics_frame
+		deepest = minf(deepest, tank.global_position.y)
+		met = met or _bodies_touching(weight).has(turret)
+	var run: Dictionary = await _drive(arena, tank, weight)
+	var last: Vector3 = weight.global_position if loaded else turret.center_global()
+	var apart := Vector2(last.x - tank.global_position.x, last.z - tank.global_position.z).length()
+	var prop_again := turret.collision_layer == Layers.PROPS
+	var still_on := not prop_again and turret.get_colliding_bodies().has(tank)
+	_expect(met and tank.alive and deepest > -SUNK and run["metres"] > 5.0 and apart > 5.0 and (prop_again or loaded and still_on),
+		"with its own torn-off turret on it%s, the tank is pressed %.2f m into the floor (under %.2f), then drives %.1f m in %.0f s and leaves %s %.1f m behind (over 5 each); the turret is a loose prop again: %s, or still on the tank: %s" % [
+			" and %.0f kg on the turret (it met it: %s)" % [weight.mass, met] if loaded else "", maxf(-deepest, 0.0), SUNK, run["metres"],
+			DRIVE_SECONDS, "the load" if loaded else "the turret", apart, prop_again, still_on])
 	arena.free()
 	await _physics_frames(2)
 

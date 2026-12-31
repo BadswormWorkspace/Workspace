@@ -20,7 +20,8 @@ const DEBRIS := 16
 ## under one, or through one, pushing it, rather than stopping against it;
 ## the piece still rests on the robot and is pushed by it, through its own
 ## mask. Shots and the aim stop on them, falling pieces meet them, and a
-## robot's respawn makes room for them, as for loose props.
+## robot's respawn makes room for them, as for loose props. What came off a
+## robot is here too while it lies on a live one (see Debris).
 const ON_ROBOTS := 64
 
 ## What the crosshair can point at.

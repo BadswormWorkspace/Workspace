@@ -1,9 +1,10 @@
 # Scrap Arena cube structures, plan 1c: distant stand-ins and the scale gate again
 
-> **Status: written, not started** (written in issue #66, carried out in
-> issue #65). It runs on `concept/scrap-arena` once plan 1b's Tasks 1 to 6
-> are merged (pull requests #61 and #63). Plan 1b's scale gate failed there
-> as written, and this plan replaces that gate.
+> **Status: done, the gate holds on a last set the owner allowed** (2026-12-31; written in issue #66, carried
+> out in issue #65, branch `65-stand-ins`). Still to come: the owner's look at
+> the switch pair (Task 5, Step 4). It is to be merged after plan 1b's Task 6
+> and final fixes (pull requests #61 and #63), whose own scale gate failed as
+> written: this plan replaces that gate.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -35,8 +36,9 @@ camera's in the bench). A stand-in whose box comes within the start radius
 is queued, nearest first. A queued stand-in is built as a real `Building`,
 hidden, a few pieces a frame within a time budget. When the building is
 complete, it is shown and its stand-in is freed in the same frame. A real
-building never goes back to a stand-in. `building.gd` is not changed: the
-chains plan changes it next.
+building never goes back to a stand-in. How `building.gd` builds is not
+changed, since the chains plan changes it next: Task 1 only added timers to
+it, off unless the bench asks.
 
 **Tech Stack:** Godot 4.8 (GDScript, Jolt Physics).
 
@@ -149,6 +151,13 @@ Numbers in this plan are of three kinds, and each says which it is:
     Keeping the contacts of a pair of types and using them again stays out:
     it needs a store and a key for the relative position, and this may be
     enough without it.
+  - **D5b, amendment of 2026-12-31 (issue #206): the budget follows the
+    frame.** A fixed 3 ms a frame gives a slow machine less time for each metre
+    driven, and there a stand-in came within the radius. `REAL_BUDGET_MS` is
+    the budget of a frame of 1/60 s or less. A longer frame has as many times
+    more as it is longer, up to four times. Within half of `LEAD` the budget
+    also grows as the building nears the radius, and at the radius it has no
+    end, so D3 holds however slow the machine is, at the price of a long frame.
 - **D6. A real building stays real.** It never goes back to a stand-in, so
   no damage can be undone. Memory grows as the player covers the city. The
   bench records it after each phase, with the count of real buildings.
@@ -330,25 +339,36 @@ anything changes the build.
 - Modify: `game/tests/test_scale_bench.gd`
 - Modify: `projects/scrap-arena/evidence/cubes-stage-2.md`
 
-- [ ] **Step 1: Extend the test.** The bench's result for the load has a time
+- [x] **Step 1: Extend the test.** The bench's result for the load has a time
   for each part of D10. The parts and what runs before the build add up to
   the build's time, within 1 %.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it
   (`scale bench: PASS`) and the whole suite.
-- [ ] **Step 3: Measure.** Two sets of three rendered runs, at least ten
+- [x] **Step 3: Measure.** Two sets of three rendered runs, at least ten
   minutes apart, nothing else running (record what runs, overlays included):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`. If
   the owner restarts the machine in this task's time, add a cold run (D9).
-- [ ] **Step 4: Name the cause** of a first run's longer build, by the part
+- [x] **Step 4: Name the cause** of a first run's longer build, by the part
   that grows. If it is a defect (work done twice, a cache built at the wrong
   time), fix it, test it, and run Step 3 again. If it is the disk or the
   driver, say so with the parts' numbers. In either case it goes to the
   evidence, and to the owner through the issue, before Task 2.
-- [ ] **Step 5: Evidence and commit.** Section "Plan 1c: the load by parts".
+- [x] **Step 5: Evidence and commit.** Section "Plan 1c: the load by parts".
   Commit "Report the Scrap Arena scale bench's load by parts (cube
   structures 1c, task 1)".
 
-**Result:**
+**Result:** done. The load line gives the build by its parts
+(`ScaleBenchReport.load_line`, `ScaleBench.load_us`, `Building.timing_contacts`).
+On a quiet machine the build is 12.65 to 12.88 s: contacts 7.7 s (between
+pieces 5.7 s, on the ground 2.0 s), ground 2.6 s, types 1.4 to 1.6 s, the rest
+of the buildings 0.9 s. A slower run grows every part, by 14 to 99 %: the cause
+is outside the game, not a defect, the disk, the file cache or the driver, and
+a quiet first run is not slower. The slowdown correlates with the share of the
+CPU other processes take (set 2's run 1: build 18.83 s, load 23.25 s, 82 % of
+the threads taken by others), not proven: in one diagnostic run a fixed piece of
+work was slower than the share of others (40 %) accounts for, unexplained, and
+Windows putting the main thread on a slow core (E-core) is not excluded. No fix; no cold run (no restart in the task's time). Evidence:
+`projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the load by parts".
 
 ---
 
@@ -369,7 +389,7 @@ anything changes the build.
 - `StandInField.real_radius() -> float` (static), D2;
   `StandInField.BLAST_AND_FIRE_MARGIN`.
 
-- [ ] **Step 1: Write the test** (`stand ins: PASS`):
+- [x] **Step 1: Write the test** (`stand ins: PASS`):
   - `real_radius()` equals the sum computed in the test from
     `ModuleCatalog.all_types()`, the files of `res://data/enemies/`,
     `ProjectileSystem.LIFETIME` and the margin;
@@ -382,12 +402,15 @@ anything changes the build.
     and no `CollisionShape3D` under it;
   - its `box()` equals `ScaleBench.box_of` of a `Building` built from the
     same placements.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it and
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it and
   the whole suite.
-- [ ] **Step 3: Commit** "Add the Scrap Arena stand-in and its real radius
+- [x] **Step 3: Commit** "Add the Scrap Arena stand-in and its real radius
   (cube structures 1c, task 2)".
 
-**Result:**
+**Result:** done. `real_radius()` is 325.5 m with today's data (90 m/s for
+3.0 s, plus 45 m, plus 10.5 m), computed at each call; a stand-in draws each
+piece with `PieceView.shared_mesh`, the real piece's transform and `rest_*`,
+`crack = 0`, no collider. Test: `tests/test_stand_ins.gd`.
 
 ---
 
@@ -407,7 +430,7 @@ anything changes the build.
   and swaps by D3 and D5, and notes the frame's time spent in
   `last_frame_us`.
 
-- [ ] **Step 1: Extend the test**, in a city of the bench's lots at
+- [x] **Step 1: Extend the test**, in a city of the bench's lots at
   `city_size = 120.0`, `real_radius_override = 30.0`:
   - a building made real through the field is the same as one built by
     `build_from` from the same placements (Global Constraints: pieces,
@@ -423,12 +446,18 @@ anything changes the build.
   - `make_real_within` leaves no stand-in within its radius, in one call;
   - a building that became real is not made a stand-in again when the player
     moves away.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it and
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it and
   the whole suite.
-- [ ] **Step 3: Commit** "Make Scrap Arena's stand-ins real over frames
+- [x] **Step 3: Commit** "Make Scrap Arena's stand-ins real over frames
   before anything can reach them (cube structures 1c, task 3)".
 
-**Result:**
+**Result:** done. The field queues, builds hidden, nearest first, and swaps in
+one frame; its buildings are the ones `build_from` makes. The enemy types stay
+loaded, so `real_radius()` costs about 6 us a call. In the 120 m city no
+stand-in comes within the radius at 38.9 m/s. A throwaway headless run of the
+full city, at a fixed 1/60 s a frame, does break D3's rule with `LEAD` 52 m
+(nearest 280.0 m, radius 325.5 m) and holds it with 104 m (384.5 m); `LEAD` is
+unchanged here, for Task 4's runs to settle. Test: `tests/test_stand_ins.gd`.
 
 ---
 
@@ -455,7 +484,7 @@ anything changes the build.
   - the field's work per frame, mean and slowest, in µs.
 - The load line is D10's, with the stand-ins' part.
 
-- [ ] **Step 1: Extend the test** (`city_size = 120.0`, the field's
+- [x] **Step 1: Extend the test** (`city_size = 120.0`, the field's
   `real_radius_override` set so some lots start as stand-ins):
   - the city has stand-ins and real buildings after `build()`;
   - every phase's checks of plan 1b hold;
@@ -463,12 +492,22 @@ anything changes the build.
     of the camera;
   - each phase reports `jump us`, `real`, `made real` and the field's work;
   - the tower is real at the collapse's first frame.
-- [ ] **Step 2: Run it to verify it fails**, then implement, then run it
+- [x] **Step 2: Run it to verify it fails**, then implement, then run it
   (`scale bench: PASS`) and the whole suite.
-- [ ] **Step 3: Commit** "Run the Scrap Arena scale bench on distant
+- [x] **Step 3: Commit** "Run the Scrap Arena scale bench on distant
   stand-ins (cube structures 1c, task 4)".
 
-**Result:**
+**Result:** done. The bench builds a stand-in for each lot and makes real
+those near each phase's camera before its first frame. `LEAD` grows from 52 m
+to 104 m, by D3's rule: in Task 3's headless drive over the full city, at 38.9
+m/s and 1/60 s a frame, a stand-in was within the 325.5 m radius in 570 of
+2399 frames with 52 m (nearest 280.0 m) and in none with 104 m (384.5 m). With
+it the bench's own headless drives broke the rule in no frame (nearest
+414.1 m); the bench reports a break as an error. The field has a
+`lead_override` beside `real_radius_override`: with a 104 m lead no lot of the
+test's 120 m city would start as a stand-in. Evidence:
+`projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the lead grows to
+104 m". Test: `tests/test_scale_bench.gd`.
 
 ---
 
@@ -480,7 +519,7 @@ Before Task 5, so its counted runs measure the build that is kept.
 - Modify: `game/scripts/structures/cube_contacts.gd` (`between`, `_width`)
 - Modify: `game/tests/test_cubes_support.gd`
 
-- [ ] **Step 1: Write the tests.**
+- [x] **Step 1: Write the tests.**
   - Two level cell faces turned by 45 degrees that meet at one corner give no
     contact. Take the place from a pair that fails today: the fault depends
     on rounding, so not every place shows it.
@@ -488,19 +527,43 @@ Before Task 5, so its counted runs measure the build that is kept.
     `between` returns the contacts it returned before, in the same order,
     except those that are a single point. Compare with a copy of the old loop
     kept in the test.
-- [ ] **Step 2: Run them to verify the first fails**, then implement, then
+- [x] **Step 2: Run them to verify the first fails**, then implement, then
   run them and the whole suite. If a recorded collapse of the district
   changes, stop: name the piece and the contact that went, and report it
   before changing any expected number.
-- [ ] **Step 3: Measure** Task 4's headless drive again, before and after on
+- [x] **Step 3: Measure** Task 4's headless drive again, before and after on
   the same machine state: the slowest `add_piece` by type, the frames over 3,
   8 and 16.7 ms of field work, and the load's contacts. Record them in
   `cubes-stage-2.md`. If one `add_piece` still takes over 8 ms (first value,
   about half a frame), report it to nora-game-designer before Task 5.
-- [ ] **Step 4: Commit** "Skip faces that only touch in Scrap Arena's cube
+- [x] **Step 4: Commit** "Skip faces that only touch in Scrap Arena's cube
   contacts (cube structures 1c, task 4a)".
 
-**Result:**
+**Result:** done. The contacts are the same in the bench's full city and in
+the district; only single points go, and only from layouts turned off the
+grid. No recorded collapse changed. In the headless drive, quiet machine, three
+runs each, `water_tower_roof` goes from a median of 13.5 to 15.3 ms to one of
+6.8 to 7.5 ms, and its slowest from 14.8 to 22.1 ms to 8.4 to 12.1 ms: **a few
+still pass 8 ms**, for nora-game-designer before Task 5. No frame's field work
+passes 16.7 ms (3 to 11 before). The load's contacts go from 2.9 to 3.4 s to
+2.1 to 2.7 s. Evidence: `projects/scrap-arena/evidence/cubes-stage-2.md`,
+"Plan 1c: contacts skip faces that only touch". Test:
+`tests/test_cubes_support.gd`.
+
+Decision (nora-game-designer, 2026-12-30): on to the gate without a further
+cut. 8 ms was a value to stop and look at, not a target. The roofs still over
+it are 2, 5 and 1 of the 14 each of the three runs built. A skip of pairs far
+apart in height follows only if a frame over 25 ms of the drive, in Task 5's
+five logged runs, holds a slow `add_piece`; the gate's runs stay valid then.
+
+The pair D5a's script found, two layers of 14 by 14 cells turned by 0.4 rad
+at (300, 5, 300), cell (1, 0, 0) on (2, 0, 1), does not fail in the game's
+code. The test uses places that failed there before the change: two floor
+slabs, one on the other over the origin. Turned by 45 degrees, cells
+(0, 0, 6) on (1, 0, 7) and (14, 0, 8) on (15, 0, 9); by 0.4 rad, (18, 0, 5) on
+(19, 0, 6), (2, 0, 15) on (3, 0, 16) and (1, 0, 16) on (2, 0, 17).
+
+`--bench-collapse` is still to run (Task 5, Step 5).
 
 ---
 
@@ -534,7 +597,7 @@ If D9c changes the build, the order starts again from Step 1. The captures are
 not made again: neither a longer `LEAD` nor a higher Jolt limit changes how
 anything is drawn.
 
-- [ ] **Step 1: The three runs**, rendered, one after the other, the first
+- [x] **Step 1: The three runs**, rendered, one after the other, the first
   counted (D9), on a quiet machine (D9a):
   `godot --path . --resolution 1600x900 res://scenes/scale_bench.tscn`.
   Before them, record what else runs on the machine, overlays included, and
@@ -555,12 +618,12 @@ anything is drawn.
   same counter as `Get-Counter '\Process(*)\% Processor Time'`, whose name is
   translated by Windows: on the development machine, in Italian, the English
   name fails.
-- [ ] **Step 2: The cold run** (D9), when the owner has restarted the
+- [x] **Step 2: The cold run** (D9), when the owner has restarted the
   machine, not before 2026-12-31: the same command, first thing, on a quiet
   machine (D9a): what starts with Windows may need some minutes to settle
   under the threshold. Record the times of the restart and of the run, and
   the other processes' CPU share as in Step 1.
-- [ ] **Step 3: Five logged runs** with `-- --log-slow-frames`, on a quiet
+- [x] **Step 3: Five logged runs** with `-- --log-slow-frames`, on a quiet
   machine with the CPU share recorded (D9a). Name every
   frame over 25 ms with its counters, and say whether the field's work was in
   it.
@@ -571,9 +634,9 @@ anything is drawn.
   in the frame it does: `cubes-stage-2c-switch-before.png` and
   `-after.png`. Record how many pixels differ and by how much at most, and
   name what differs. The owner looks at the pair.
-- [ ] **Step 5: The district unchanged.** `--bench-collapse` once, and the
+- [x] **Step 5: The district unchanged.** `--bench-collapse` once, and the
   district's own suite, against their last numbers in `cubes-stage-2.md`.
-- [ ] **Step 6: The gate.**
+- [x] **Step 6: The gate.**
   - It holds when, in each of the three runs and in the cold run, every
     phase's p95 is under 16.7 ms, the load is under 20 s, and no line reports
     an error (no Jolt limit, no `Too many instances using shader instance
@@ -586,7 +649,7 @@ anything is drawn.
   - If a target fails, stop. Write what fails, by how much and in which
     phase or part of the load, and the design's next fallback: lower
     density. It goes to the owner.
-- [ ] **Step 7: Evidence and commit.** Section "Plan 1c: the gate on
+- [x] **Step 7: Evidence and commit.** Section "Plan 1c: the gate on
   stand-ins": the runs in full, each with the other processes' CPU share
   (D9a), a table against plan 1b's Task 6 and #63 runs (load by part where
   they have it), `LEAD` and `REAL_BUDGET_MS` as run and every step they took
@@ -595,4 +658,32 @@ anything is drawn.
   done in its Status line. Commit "Measure the Scrap Arena city on distant
   stand-ins: the scale gate again (cube structures 1c, task 5)".
 
-**Result:**
+**Result:** done but for the owner's look at the switch pair (Step 4, made, so
+its box stays open). **The gate holds on a last set the owner allowed, not by
+this plan's own rule.** On `0a2c1aa`, 2026-12-31, the cold run
+and the three counted runs after it meet every target: the highest p95 is
+10.102 ms (the drive), the longest load the cold run's 9.55 s, no line reports
+an error, and no stand-in came within the 325.5 m radius (nearest 423.2 m).
+`LEAD` is 104 m and `REAL_BUDGET_MS` 3.0; no Jolt limit was raised.
+
+- **It took four sets.** The first, on `c5d3c57`, held without a cold run. The
+  build then took in `concept/scrap-arena`, so it was measured again on
+  `0a2c1aa`. Two sets there missed the frame time, in one run and in two, each
+  time beside a studio session that had ended a turn. The set that settles it
+  was made with no such session open.
+- **By the plan as written, the first of those two sets had already failed
+  the gate** (D9a, Step 6). It holds on the last set the owner allowed.
+- **Three departures from the steps above.** Two are the owner's word
+  (2026-12-31, quoted in the evidence): a set was made again, twice, on an unchanged build, which
+  D9c does not allow, and the restart came before a set had held. The third is
+  the implementer's: Steps 3 to 5, made on `c5d3c57`, were not made again on
+  `0a2c1aa`, though the order asks for the same build. In the scripts of the
+  bench and the structures the two differ only by the limit on a falling part's
+  rebound.
+- **What the gate does not show.** The rendered drive covers some 320 m of the
+  loop's 1872 m; the whole loop was driven headless only, on `c5d3c57`. On a
+  slower machine a stand-in does come within the radius, so D3 is not met there
+  yet: issue #206 corrects it in a pull request of its own, right after this.
+
+Evidence: `projects/scrap-arena/evidence/cubes-stage-2.md`, "Plan 1c: the gate
+on stand-ins".

@@ -4,15 +4,19 @@
 > before any public material.
 
 Workspace card: `workspace/2026-12-25_scrap-arena/overview.md`.
+The asset gallery in the card, and how to build it: [gallery](gallery/README.md).
 
 ## Pitch
 
-A 3D roguelike action game about block-built robots. Each run generates a new
-world. You travel the overworld under an isometric camera, fighting in
-bullet-hell style, salvage random parts and bolt them onto your robot. Towns and
-enemies open instanced arenas played in third person, where the environment is a
-weapon: knock out the pillars and the bridge lands on your opponent. Reach the
-final objective to win; lose your robot's core and the run ends.
+A 3D game about block-built robots, played in runs. Each run generates a new
+world. You travel the overworld, fight, salvage random parts and bolt them onto
+your robot. Towns and enemies open instanced arenas played in third person,
+where the environment is a weapon: knock out the pillars and the bridge lands on
+your opponent. Reach the final objective to win; lose your robot's core and the
+run ends.
+
+The genre is still open, and so is how the overworld is fought (open questions;
+decision log, 2026-12-31).
 
 **Hook:** building and destroying are the same action. Robots and buildings are
 made of the same kind of pieces, and what you shoot off an enemy you can mount
@@ -28,8 +32,8 @@ work under pressure.
 ## Core loop
 
 1. Start a run. A new world is generated.
-2. Travel the overworld (isometric camera) and fight enemies in bullet-hell
-   combat.
+2. Travel the overworld and fight the enemies on it. How those fights play is
+   open.
 3. Salvage parts from what you destroy during fights, and mount them on your
    robot between fights.
 4. Enter an instanced area (a town or an enemy) for a third-person fight against
@@ -53,21 +57,18 @@ work under pressure.
 - **The arena is a weapon.** Falling pieces damage whatever is below them. A
   bridge dropping on a robot is a consequence of the system, not a scripted
   event.
-- **Readable bullet hell on the overworld.** There, all projectiles travel on one
-  horizontal plane under an isometric camera, so the screen reads like a 2D
-  bullet hell even though the world is 3D.
 - **Aimed destruction in the arena.** In third person you aim freely in 3D: at a
-  pillar, an upper floor or the gun on an enemy's back. Enemy attacks are fewer,
-  slower and heavier than on the overworld, and they are telegraphed so they can
-  be read from behind the robot.
+  pillar, an upper floor or the gun on an enemy's back. Enemy attacks are few,
+  slow and heavy, and they are telegraphed so they can be read from behind the
+  robot.
 
 ## Decided technical rules
 
 - 3D with large blocks.
 - Two cameras sharing one robot, one damage system and one set of weapons; only
   camera and aiming change.
-  - Overworld: isometric camera. Combat on a horizontal plane, aiming on the
-    ground.
+  - Overworld: isometric camera, aiming on the ground. Whether it keeps this
+    camera is open (open questions).
   - Arenas and towns: third-person camera behind the robot, with free 3D aiming
     through a crosshair. Camera collision with buildings uses Godot's
     `SpringArm3D`.
@@ -192,6 +193,14 @@ the camera follows the robot smoothly above the 60 Hz physics rate. The
 evidence is in `evidence/`. Models are built by Python scripts in Blender; the
 scripts and their editable `.blend` scenes are in `art/`.
 
+`node projects/scrap-arena/game/tests/run_tests.mjs`, from the repository root,
+runs the headless tests, with `GODOT` naming the Godot executable. A file fails
+on its exit code and on any `SCRIPT ERROR` in its output: Godot goes on after
+one, so a test can print `PASS` and exit 0 all the same. It runs them at a fixed
+60 frames a second (`--fixed-fps 60`), so a busy PC does not make one fail; to run
+one by hand, pass the option too, except to `test_scale_bench.gd`. CI does not run
+Godot.
+
 Why:
 
 - MIT license, with no royalties or revenue share, which suits a commercial
@@ -202,9 +211,9 @@ Why:
   pieces. According to the official documentation read on 2026-12-25, Jolt has
   been built in since 4.4 and is the default for projects created from 4.6. Only
   some joint soft-limit properties are missing.
-- Large numbers of projectiles, as on the overworld, can be handled with
-  engine-native tools (MultiMesh, direct physics server access) instead of one
-  node per bullet.
+- Large numbers of projectiles, should the design ask for them, can be handled
+  with engine-native tools (MultiMesh, direct physics server access) instead of
+  one node per projectile.
 - `SpringArm3D` gives the third-person camera collision with buildings out of the
   box.
 - Scenes and scripts are text files, so agent-written code can be reviewed in
@@ -232,7 +241,8 @@ Notes from the brainstorm. This is not market research, and the titles were not
 re-verified.
 
 - Top-down roguelike shooters and bullet-hell roguelites are crowded, for
-  example Enter the Gungeon and Nuclear Throne.
+  example Enter the Gungeon and Nuclear Throne. The note dates from when the
+  overworld was to be one; it is not, for now (decision log, 2026-12-31).
 - Block-built vehicles are an established mechanic (Robocraft, Besiege,
   Crossout). This game uses the mechanic, not any game's look, block set,
   interface or name.
@@ -252,10 +262,13 @@ re-verified.
   off, and a hit can break a circuit during a fight.
 - The combination seemed less common, but this was not verified. It joins block
   robots, one destruction rule shared with buildings, salvage from enemies, an
-  isometric bullet-hell overworld and runs that lead into third-person arenas.
+  overworld and runs that lead into third-person arenas.
 
 ## Open questions
 
+- The genre. The owner likes the roguelike structure and has not decided the
+  rest (decision log, 2026-12-31).
+- How the overworld is fought, and whether it keeps its isometric camera.
 - Platforms: PC only, or consoles too?
 - Art direction: cel shaded, "wasteland" (decision log, 2026-12-26); the final
   look is still to be accepted.
@@ -291,6 +304,7 @@ re-verified.
   aimed at the same target feeling, which carried over to this game.
 - Chosen: block-built robots, single-player runs that can be won, an overworld
   with bullet-hell combat, and instanced arenas with a destructible environment.
+  The bullet hell was taken out on 2026-12-31, for now; see below.
 - Chosen over a 2D top-down version: 3D with large blocks and a top-down camera,
   because Robocraft-like building and falling structures need height. The camera
   part was superseded later the same day; see below.
@@ -300,11 +314,11 @@ re-verified.
   this with a workshop between waves.
 - Language: GDScript, with the standard engine build. C# would also need the
   .NET SDK and is reconsidered only if a measured hotspot calls for it.
-- Cameras: isometric on the overworld (bullet hell), third person behind the
-  robot in arenas and towns. This replaces the single top-down camera. Accepted
-  costs: two cameras and two aiming schemes to tune, and an arena that on its own
-  is closer to existing block-vehicle shooters. Robot, damage and weapons stay
-  shared, so only camera and aiming differ.
+- Cameras: isometric on the overworld (bullet hell, taken out on 2026-12-31),
+  third person behind the robot in arenas and towns. This replaces the single
+  top-down camera. Accepted costs: two cameras and two aiming schemes to tune,
+  and an arena that on its own is closer to existing block-vehicle shooters.
+  Robot, damage and weapons stay shared, so only camera and aiming differ.
 - Weapons get firing arcs set by their mounting position. This replaces "a gun
   fires from the side where it is mounted", which does not fit crosshair aiming.
 - Arena enemy attacks: fewer, slower, heavier and telegraphed than on the
@@ -440,10 +454,11 @@ re-verified.
     module may go only where it overlaps nothing and links to the core; a
     green or red ghost shows where it would go. Left click mounts, right
     click takes off, Q and E choose, F turns, U upgrades, X scraps (half a
-    scrap per cube), Enter starts the next wave.
+    scrap per cube), Enter starts the next wave. A lost wheel stands
+    see-through in its place, and U buys it back for 12 scrap.
   - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
     cube health and 20% more function (damage, thrust or turn rate). Level 2
-    costs 12 scrap, level 3 costs 24.
+    costs 24 scrap, level 3 costs 48.
   - **Bonus rules,** the same for every robot. Shielded: a module linked to
     an armour or glacis plate takes 75% of the damage. Paired: a weapon
     linked to another weapon deals 120%. Fire control: weapons a head
@@ -591,3 +606,18 @@ re-verified.
   health of each material, pieces keeping their own grid, crumbling ground,
   the tunnel lining, enemies in holes, pickup by driving over with a magnet
   module. Design: `docs/scrap-arena/destructible-world-design.md`.
+
+**2026-12-31, no bullet hell for now (owner)**
+
+- The partner asked, in the partner's chat, whether to drop the bullet hell
+  altogether or leave it to one faction. The owner: "Togliamo per il momento il
+  bullet hell". It is out of the pitch, the core loop and the pillars above.
+  Nothing takes its place yet.
+- What went with it: the rule that every projectile on the overworld travels on
+  one horizontal plane. The arena's attacks, few, slow, heavy and telegraphed,
+  stay as they are.
+- Left open by the owner: the genre ("Survival? Action? Non e' il momento per
+  decidere, anche se mi piace la struttura roguelike"), and whether the
+  overworld keeps its isometric camera.
+- Source: `direction.md`, "2026-12-31: three enemy factions; no bullet hell for
+  now".

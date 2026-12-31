@@ -24,6 +24,12 @@
 > What waits is named where it matters: the damage kinds (K1 to K5, not
 > built), plan 1b's Task 6 and final fixes (#61, #63), and the stand-ins
 > (`65-stand-ins`).
+>
+> **The blast is built before this plan** (owner, 2026-12-31): the cannon's
+> explosive shell comes first, and `docs/scrap-arena/explosive-shell-plan.md`
+> (#235, code #243) builds this plan's `Explosion`, `Reaction` and
+> `Reactor.blast_at` for it. Task 2 here extends them. See "What has changed
+> around this plan".
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -200,9 +206,17 @@ their letter.
   the default. It does not suit a large explosive: half of a storage tank is
   421 cubes, at least 1486 shots of the vehicle's gun, almost five minutes of
   fire (worked out, `chains-plan-check-177.md`). So the storage tank's fuse
-  starts below 0.99 (first value): 9 steel cubes gone, a hole about 1.5 m
-  across, 7 s of the gun. A drum's starts at its third cube gone, 12 shots
-  (Task 6). Question 1 for the owner.
+  starts below 0.99 (owner, 2026-12-31, nora-game-designer's chat): 9 steel
+  cubes gone, a hole about 1.5 m across, 7 s of the vehicle's gun. Asked
+  whether a tank should go off after about 7 s of fire, about 13 s, or never
+  by shooting, the owner answered "sparando 7" ("by shooting, 7"), then
+  "dipende da con cosa si spara" ("it depends on what you shoot with"). The
+  share does both: it counts cubes, not seconds, so each weapon takes its own
+  time. The heavy cannon starts the fuse with one shell, because a blast
+  lights the explosives it reaches (D3). Solid shot, which comes back beside
+  the shell with `ammunition-plan.md`, takes 10.5 s (same evidence).
+  A drum's fuse starts at its third cube gone, 12 shots (Task 6, first
+  value).
 
 ## Assumptions on plan 1b
 
@@ -266,14 +280,32 @@ each one again** once #61, #63 and the stand-ins are merged. Paths are under
 
 Built or decided since it was written, and what each asks of it:
 
+- **The cannon's shell explodes, whoever fires it** (owner, 2026-12-31;
+  `explosive-shell-plan.md`), and it is built before this plan. So:
+  - `reaction.gd`, `explosion.gd`, `reactor.gd` and `Building.get_fallen()`
+    exist when Task 2 starts. `Reaction` holds the three blast numbers, and
+    `Reactor` has `watch_building` and `blast_at`, which is Task 2's blast
+    steps 2 and 3. Task 2 adds the rest to them, and the fuse calls
+    `blast_at` too: there is one blast.
+  - **A shell's blast is part of the shot.** Task 1 runs it in the same
+    `Chains.run(..., true)` as the hit, so what it breaks is no link, and it
+    links no `&"explode"`. What it sets off, or lets fall, is a link. The fuse
+    calls `blast_at` with `Chains.direct` false.
+  - **A shell sets off what it reaches** (D3), once Task 2 moves step 4 ("Set
+    off") into `blast_at`: one shell within 2 m of a storage tank or a drum
+    starts its fuse, and lights what is flammable. An enemy's shell does the
+    same, under an enemy chain.
 - **The explosion can already be seen and heard** (#100):
   `ImpactEffects.blast(at, of_steel)` plays `scenes/effects/blast.tscn`, its
   sound and the camera's shake, for this plan's reactor to call. Task 2 uses
   it instead of making its own.
 - **Audio is in the game** (owner, 2026-12-30,
   `projects/scrap-arena/direction.md`, "Audio and effects, 2026-12-30"). The
-  rule that kept it out of this plan is gone. Two sounds are missing, and are
-  asked of the audio role: the fuse's hiss (Task 2) and the fire (Task 3).
+  rule that kept it out of this plan is gone. Two sounds are missing: the
+  fuse's hiss (Task 2) and the fire (Task 3). The owner chose both on
+  2026-12-31 (#181), and the audio role prepares the files. The fire is a loop,
+  which `ImpactSounds` cannot play yet: it has single takes only, so Task 3
+  adds the start and the stop.
 - **A landing does not throw a part up** (#162,
   `landing-damage-design.md`, D9c). A part that a blast sends up keeps the
   speed the blast gave it. Whichever of the two is built second makes the
@@ -329,8 +361,6 @@ section and the tasks that name it.
 
 ## What stays open after the damage kinds
 
-- **One question for the owner,** which is not about the kinds: "Questions
-  for the owner", at the end.
 - **First values, judged at the play test (Task 8):** the reactions of Tasks 2
   and 6, the brick radii they now give (D8, D10), and the resistances of the
   damage kinds plan as built.
@@ -387,9 +417,10 @@ section and the tasks that name it.
   and `blender` for `<blender-5.3-exe>`, the Blender 5.3 executable.
   A test runs as `godot --headless --path . -s res://tests/<test>.gd` and exits
   0 only when every check passes. **The whole suite**, run at the end of every
-  task (Git Bash):
-  `for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > /dev/null || echo "FAIL $t"; done`
-  It prints nothing when all pass. `tests/test_stage6.gd` is a known flake on
+  task:
+  `node tests/run_tests.mjs`, with `GODOT` naming the Godot executable. It also fails a
+  file whose output has a script error (issue #62).
+  It names each file that fails. `tests/test_stage6.gd` is a known flake on
   the development machine (`cube-structures-1a-handoff.md`, "Checks"): count
   the suite green when that is its only FAIL, and say so in the evidence.
 - **Tests follow the repository's pattern** (see `tests/test_m2_stage7_support.gd`):
@@ -603,7 +634,8 @@ is a destroyed cube by itself (D7).
 - [ ] **Step 3: Implement `chains.gd`** with the interface above.
 
 - [ ] **Step 4: Thread the chain through the actions.**
-  - `ProjectileSystem._apply_hit`: run the `take_hit` call inside
+  - `ProjectileSystem._apply_hit`: run the `take_hit` call, and the
+    `blast_at` of a shell after it, inside one
     `Chains.run(Chains.start(chain_owner), ..., true)`, with the projectile's
     kind as it passes it (K5).
   - `PlayerRobot._ram`: run each strike's blow (the `take_hit` on a robot, a
@@ -650,9 +682,9 @@ distance, shielded by the cubes in front, so it digs a bowl. It also hits
 robots, pushes loose bodies and sets off what it reaches.
 
 **Files:**
-- Create: `game/scripts/chains/reaction.gd`
-- Create: `game/scripts/chains/explosion.gd`
-- Create: `game/scripts/chains/reactor.gd`
+- Modify: `game/scripts/chains/reaction.gd`, `explosion.gd` and `reactor.gd`,
+  which the explosive shell's plan made with the blast alone ("What has
+  changed around this plan")
 - Create: `game/scenes/effects/fuse.tscn`
 - Modify: `game/scripts/effects/blast.gd` (a size, Step 5)
 - Modify: `game/scripts/effects/impact_sounds.gd` (the fuse's sound, Step 5)
@@ -733,7 +765,10 @@ in `_physics_process` unless `paused`. During its fuse an explosive still
 stands, with whatever cubes it has left, and holds up what rests on it. More
 damage during the fuse neither shortens nor restarts it (Review Focus 2).
 
-**The blast**, run when a fuse ends, under the fuse's chain:
+**The blast**, run when a fuse ends, under the fuse's chain. Steps 2 and 3 are
+`Reactor.blast_at`, built by the explosive shell's plan. This task gives it the
+source to leave out and moves step 4 into it, so a shell sets things off too.
+The shell's tests pass untouched:
 
 1. **Centre.** The centre of the standing cubes of the source's largest part
    (D5). If none is left, the centre where its last cube stood.
@@ -824,6 +859,13 @@ before this plan, in the owner's code order.
       # D3: a second explosive whose nearest cube lies within the radius, with
       # cube health 1000 so it loses none below its share: it starts its fuse
       # under the same chain
+  func _check_a_shell_sets_off_what_it_reaches() -> void:
+      # a heavy_cannon shell on a wall with an explosive's cube within 2 m of
+      # the impact: its fuse starts, under the shooter's chain
+  func _check_a_shell_is_a_direct_shot() -> void:
+      # a shell that cuts a plain wall through adds no &"break" and no
+      # &"explode"; one that sets off an explosive: the first link is that
+      # one's &"explode"
   func _check_explosives_set_each_other_off_once_each() -> void:
       # Review Focus 1: three explosives 2 m apart; set off the first; all
       # three explode exactly once (count exploded); each exploded on the
@@ -879,8 +921,8 @@ before this plan, in the owner's code order.
     effects. `_spawn_player` and `_spawn_enemy` call `reactor.watch_robot`.
   - `data/reactions/storage_tank.tres`: EXPLOSIVE, `blast_radius = 11.0`,
     `blast_damage = 80.0`, `blast_push = 12.0`, `fuse_seconds = 1.0`,
-    `fuse_below_share = 0.99` (D8, D12; first values, for the owner's play
-    test). `storage_tank.tres` points at it.
+    `fuse_below_share = 0.99` (D8, D12; the share is the owner's, the rest
+    are first values for the play test). `storage_tank.tres` points at it.
 
 - [ ] **Step 5: The fuse and blast effects.**
   - `fuse.tscn`: a glow on the explosive that flashes faster and faster over
@@ -946,6 +988,7 @@ an explosive that catches fire burns its fuse.
 - Modify: `game/scripts/chains/reactor.gd`
 - Create: `game/scripts/effects/fire_effects.gd`
 - Create: `game/scenes/effects/flames.tscn`, `game/scenes/effects/smoke.tscn`
+- Modify: `game/scripts/effects/impact_sounds.gd` (loops, Step 4)
 - Modify: `game/scripts/arena.gd` (`FireEffects` made and connected; the
   reactor paused while the workshop is open)
 - Test: `game/tests/test_chains_stage3.gd`
@@ -966,6 +1009,9 @@ an explosive that catches fire burns its fuse.
 - Produces: `class_name FireEffects extends Node3D` with
   `const MAX_FIRES := 32`, `func on_ignited(thing: Node3D) -> void` and
   `func on_charred(thing: Node3D) -> void`.
+- Produces, on `ImpactSounds`: `func start_loop(sound: StringName, source:
+  Node3D) -> void` and `func stop_loop(source: Node3D) -> void`. A source has
+  one loop at most. Stopping one that has none does nothing.
 
 **A thing's boxes** are the boxes of the standing cubes of each of its parts
 (B5). The distance between two things is the least distance between any box
@@ -1039,6 +1085,12 @@ The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
       # open_workshop(): over 3 s no heat damage, no cube health lost to the
       # fire, and the fire's burn time does not advance; close it: burning
       # resumes
+  func _check_the_fire_sound_starts_and_stops() -> void
+      # with a take made in the test: one loop from ignited, still playing
+      # after the take's own length; none 1 s after the thing is charred,
+      # burnt through or freed, and none after clear(). Six things burning:
+      # four loops, on the nearest to the camera. In the workshop: silent, and
+      # playing again once it closes. Without a take: no loop and no error
   func _check_smoke_stays_low() -> void
       # the smoke scene's visibility AABB top is no higher than 4 m above its
       # emitter
@@ -1051,7 +1103,17 @@ The fire rules, run every `FIRE_TICK` of physics time unless `paused`:
 - [ ] **Step 3: Implement the fire rules in `Reactor`.**
 
 - [ ] **Step 4: `FireEffects`.**
-  - A looping fire sound on each, wired by name as the fuse's is (Task 2).
+  - The fire's sound is a loop (owner, 2026-12-31, #181), wired by name as the
+    fuse's is (Task 2), and silent without its files. `ImpactSounds.play` starts
+    a take that ends by itself, so a loop needs both ends:
+    - **Start:** `start_loop` on `ignited`. The take repeats without a gap, and
+      follows the burning thing's largest part as it falls or splits.
+    - **Stop:** `stop_loop`, fading over 0.5 s (first value), when the thing is
+      charred, burns through or is freed. `clear` ends every loop at once.
+    - **Pause:** silent while `reactor.paused`, and on again after.
+    - At most 4 loops play at once (first value), on the burning things nearest
+      the camera, chosen again as it moves. Loops have players of their own:
+      no other sound takes one, and they take none.
   - Looping flames on each burning thing, sized to the box of each of its
     parts, with thin, low smoke. At most `MAX_FIRES` at once; past that the
     oldest are reused.
@@ -1520,20 +1582,3 @@ owner's example chain exists and replays, and the largest setup is measured.
   `concept/scrap-arena`. Then the part 5 plan is written, from the
   destructible world's part 5 and the chains design's part 2, with what the
   play test taught.
-
----
-
-## Questions for the owner
-
-It does not stop the build: the answer is one number in `storage_tank.tres`.
-
-1. **How long should you have to shoot a storage tank before it goes off?**
-   The approved design says half of its cubes, as a first value. A tank is so
-   large that this is almost five minutes of the vehicle's gun, so in practice
-   only another blast or a fire would set it off.
-   - **About 7 s** (recommended): a hole about 1.5 m across. It can be done in
-     a fight, and an enemy's stray shots can do it too.
-   - **About 13 s:** a hole about 2 m across. It has to be chosen, and stray
-     shots rarely do it.
-   - **Not by shooting:** only by a blast, a fire or a hard fall. The tank is
-     then always the second link of a chain, never the first.

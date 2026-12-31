@@ -7,7 +7,10 @@ extends RefCounted
 ## a module counts only when it links to the core.
 
 ## Scrap an upgrade to each level costs: index 2 is the cost of level 2.
-const UPGRADE_COSTS: Array[int] = [0, 0, 12, 24]
+const UPGRADE_COSTS: Array[int] = [0, 0, 24, 48]
+
+## Scrap a lost wheel costs to buy back (docs/scrap-arena/buy-back-wheels-design.md).
+const WHEEL_PRICE := 12
 
 ## Why an edit is refused, or OK.
 const OK := ""
@@ -130,6 +133,52 @@ static func origin_against(type: ModuleType, facing: Vector3i, beside: Vector3i,
 		else:
 			origin[axis] = beside[axis] - floori((low[axis] + high[axis]) / 2.0)
 	return origin
+
+
+## The wheels the workshop offers to a robot that began the run with a design,
+## as entries at level 1: at the places of its wheels where one can be mounted
+## now, no more of them than the wheels it began with less those mounted or
+## held.
+static func lost_wheels(design: RobotDesign, started_with: RobotDesign, held: Inventory) -> Array[Dictionary]:
+	var places := started_with.modules.filter(_is_wheel)
+	var missing := places.size() - design.modules.filter(_is_wheel).size() - _wheels_held(held)
+	var offers: Array[Dictionary] = []
+	for place: Dictionary in places:
+		if offers.size() >= missing:
+			break
+		var entry := {"type": place["type"], "cell": place["cell"],
+			"facing": place.get("facing", RobotDesign.DEFAULT_FACING), "level": 1}
+		if check_place(design, entry) == OK:
+			offers.append(entry)
+	return offers
+
+
+## What a lost wheel costs now: WHEEL_PRICE; or all the scrap there is, even
+## none, for a robot with no wheel, mounted or held, whose scrap and held
+## modules would not pay for one. It could not drive to any salvage either.
+static func wheel_price(design: RobotDesign, held: Inventory) -> int:
+	if has_wheel(design) or _wheels_held(held) > 0:
+		return WHEEL_PRICE
+	var worth := held.scrap
+	for entry in held.entries():
+		worth += Inventory.scrap_value(entry["type"]) * int(entry["count"])
+	return held.scrap if worth < WHEEL_PRICE else WHEEL_PRICE
+
+
+static func has_wheel(design: RobotDesign) -> bool:
+	return design.modules.any(_is_wheel)
+
+
+static func _is_wheel(entry: Dictionary) -> bool:
+	return ModuleCatalog.get_type(entry["type"]).is_wheel()
+
+
+static func _wheels_held(held: Inventory) -> int:
+	var count := 0
+	for entry in held.entries():
+		if _is_wheel(entry):
+			count += entry["count"]
+	return count
 
 
 static func upgrade_cost(level: int) -> int:

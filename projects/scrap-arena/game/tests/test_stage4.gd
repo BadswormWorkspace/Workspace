@@ -33,7 +33,7 @@ func _run() -> void:
 		await _check_an_attack(id)
 	await _check_attacks_from_out_of_view_are_marked()
 	await _check_a_lost_weapon_leaves_its_arc()
-	await _check_an_enemy_without_weapons_never_attacks()
+	await _check_an_enemy_without_weapons_charges()
 	await _check_attacks_need_a_clear_line()
 	await _check_a_dodge_after_the_lock_avoids_the_shots()
 
@@ -217,16 +217,18 @@ func _check_a_lost_weapon_leaves_its_arc() -> void:
 	arena.free()
 
 
-func _check_an_enemy_without_weapons_never_attacks() -> void:
+func _check_an_enemy_without_weapons_charges() -> void:
 	var arena := await _arena()
 	var enemy := arena.keep_only_enemy(&"gunner")
 	arena.stage_enemy(enemy)
 	for weapon in enemy.get_weapons():
 		enemy.destroy_module(weapon)
-	var start := enemy.global_position
-	var telegraphed := await _telegraphs_within(enemy, 4.0)
-	_expect(enemy.alive and not telegraphed and enemy.shots_fired == 0 and enemy.global_position.distance_to(start) > 1.0,
-		"a gunner that lost both cannons keeps moving but never telegraphs or fires")
+	var ticks := 0
+	while enemy.ram.charges_made == 0 and ticks < ATTACK_LIMIT * 60:
+		await physics_frame
+		ticks += 1
+	_expect(enemy.alive and enemy.shots_fired == 0 and enemy.ram.charges_made > 0,
+		"a gunner, on legs, that lost both cannons fires no more and charges the player (after %.1f s)" % (ticks / 60.0))
 	arena.free()
 
 

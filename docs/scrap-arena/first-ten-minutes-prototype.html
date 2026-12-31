@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scrap Arena — first ten minutes (prototype)</title>
+<style>
+  :root {
+    --panel: rgba(22, 17, 15, .86); --line: #6b5a4d; --text: #fff3df; --dim: #c9b8a3;
+    --accent: #ffb04a; --good: #7dffa6; --bad: #ff8a7a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #0f0c0b; color: var(--text); font: 15px/1.4 system-ui, "Segoe UI", sans-serif; }
+  nav { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 14px; }
+  button { font: inherit; background: #241c18; color: var(--text); border: 1px solid var(--line); border-radius: 4px; padding: 5px 12px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent); color: #1a120c; border-color: var(--accent); }
+  button[aria-pressed="true"] kbd { border-color: #1a120c; }
+  button:focus-visible { outline: 2px solid var(--good); }
+  #name { font-weight: 600; min-width: 22em; }
+  #note { padding: 0 14px 10px; color: var(--dim); max-width: 100ch; min-height: 3em; }
+  #frame { position: relative; overflow: hidden; margin: 0 14px 14px; }
+  #stage { position: absolute; top: 0; left: 0; width: 1600px; height: 900px; transform-origin: 0 0; }
+  #stage > img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ui { position: absolute; background: var(--panel); border: 2px solid var(--line); border-radius: 6px; padding: 12px 18px; font-size: 20px; }
+  .center { left: 50%; transform: translateX(-50%); text-align: center; white-space: nowrap; }
+  h1 { font-size: 52px; letter-spacing: .08em; }
+  h2 { font-size: 22px; color: var(--accent); margin-bottom: 6px; }
+  .big { font-size: 30px; font-weight: 700; }
+  .dim { color: var(--dim); }
+  .good { color: var(--good); }
+  .bad { color: var(--bad); }
+  kbd { display: inline-block; min-width: 1.8em; text-align: center; border: 1px solid var(--dim); border-bottom-width: 3px; border-radius: 4px; padding: 0 6px; font: 600 .9em ui-monospace, Consolas, monospace; }
+  .bar { display: inline-flex; gap: 3px; vertical-align: middle; }
+  .bar i { width: 22px; height: 20px; background: var(--good); }
+  .bar i.off { background: #4a3d35; }
+  .hint { border-color: var(--accent); font-size: 24px; }
+  table { border-collapse: collapse; width: 100%; }
+  td { padding: 2px 0; }
+  td + td { text-align: right; padding-left: 18px; }
+  li { list-style: none; padding: 3px 8px; display: flex; justify-content: space-between; gap: 24px; }
+  li.sel { background: var(--accent); color: #1a120c; border-radius: 3px; font-weight: 700; }
+  .action { cursor: pointer; }
+  .slot { position: absolute; transform: translate(-50%, -50%); background: var(--panel); border: 2px solid var(--dim); border-radius: 18px; padding: 3px 12px; font-size: 17px; white-space: nowrap; }
+  .slot.new { border-color: var(--good); }
+  .tag { color: var(--good); font-weight: 700; font-size: 16px; }
+  .slot.sel { background: var(--accent); border-color: var(--accent); color: #1a120c; font-weight: 700; }
+</style>
+</head>
+<body>
+<nav aria-label="Prototype controls">
+  <button id="prev">◀ Previous</button>
+  <button id="next">Next ▶</button>
+  <span id="name"></span>
+  <button id="today" aria-pressed="false">Today <kbd>T</kbd></button>
+  <button id="proposed" aria-pressed="true">Proposed <kbd>T</kbd></button>
+  <button id="lines" aria-pressed="true">Teaching lines <kbd>H</kbd></button>
+</nav>
+<p id="note"></p>
+<div id="frame"><div id="stage"><img id="shot" alt=""><div id="layer"></div></div></div>
+
+<script>
+const DIR = "../../projects/scrap-arena/evidence/first-ten-minutes/captures/";
+
+const core = (n) => `<span class="bar">${Array.from({length: 10}, (_, i) => `<i class="${i < n ? "" : "off"}"></i>`).join("")}</span>`;
+const hud = ({wave = "Wave 1 · 1 enemy", weapons = 1, steering = "Car steering"} = {}) => `
+  <div class="ui" style="left:24px;top:24px">${wave}</div>
+  <div class="ui" style="left:24px;bottom:24px">
+    <div class="big">CORE ${core(10)} 80/80</div>
+    <div class="dim">Weapons ${weapons} · Mobility 100% · ${steering}</div>
+  </div>
+  <div class="ui" style="right:24px;bottom:24px"><kbd>Esc</kbd> Pause</div>`;
+const line = (text, on, bottom = 170) => on ? `<div class="ui center hint" style="bottom:${bottom}px">${text}</div>` : "";
+
+// Where the vehicle's slots are on the capture 06-workshop-clean.
+const SLOTS = {gun: ["Gun", 880, 285], turret: ["Turret", 785, 375], front: ["Front", 1020, 425],
+  wheelF: ["Wheel", 968, 505], wheelR: ["Wheel", 808, 662], rear: ["Rear armour (point to define)", 560, 600]};
+const slots = (selected, fresh = ["gun", "turret", "front"]) => Object.entries(SLOTS).map(([id, [name, x, y]]) =>
+  `<div class="slot action ${fresh.includes(id) ? "new" : ""} ${id === selected ? "sel" : ""}" data-go="next" style="left:${x}px;top:${y}px">◇ ${name}${fresh.includes(id) ? " · NEW" : ""}</div>`).join("");
+const parts = (title, list) => `
+  <div class="ui" style="left:24px;top:110px;width:360px">
+    <h2>${title} <span class="dim">Q / E</span></h2>
+    <ul>${list.map(([n, c, sel]) => `<li class="action ${sel ? "sel" : ""}" data-go="next"><span>${n}</span><span>${c}</span></li>`).join("")}</ul>
+  </div>`;
+const stats = (title, rows, verdict) => `
+  <div class="ui" style="right:24px;top:110px;width:440px">
+    <h2>${title}</h2>
+    <table>${rows.map(([n, v, c = ""]) => `<tr><td>${n}</td><td class="${c}">${v}</td></tr>`).join("")}</table>
+    <div style="margin-top:10px">${verdict}</div>
+  </div>`;
+const shop = (next) => `
+  <div class="ui" style="left:24px;top:24px"><span class="big">WORKSHOP</span> &nbsp;next: ${next}</div>
+  <div class="ui action" data-go="next" style="right:24px;top:24px"><kbd>Enter</kbd> Start the wave</div>
+  <div class="ui center" style="bottom:24px;font-size:18px">Click a slot, click a part · <kbd>U</kbd> upgrade · <kbd>X</kbd> scrap · <kbd>A</kbd><kbd>D</kbd> <kbd>W</kbd><kbd>S</kbd> view</div>`;
+const SWAP = [["Damage a shot", "10 → 45 ▲", "good"], ["A shot every", "0.2 → 1.5 s ▼", "bad"],
+  ["Damage a second", "50 → 30 ▼", "bad"], ["Firing arc", "120° → 16° ▼", "bad"], ["Shot", "solid → explosive *", "good"]];
+
+// Each screen: its captures, what the player would do, and the proposed overlay.
+const SCREENS = [
+  {name: "1 · Ready card (new)", today: "01-start-today", clean: "01-start-clean",
+   note: "Today the fight starts at once. Proposed: the level waits for a click and shows the controls of the current robot.",
+   draw: () => `
+    <div class="ui center" style="top:190px;padding:34px 60px">
+      <h1>SCRAP ARENA</h1>
+      <p style="margin:10px 0 26px">Destroy the enemies. Take their parts.</p>
+      <p><kbd>W</kbd> <kbd>S</kbd> drive &nbsp; <kbd>A</kbd> <kbd>D</kbd> steer &nbsp; Mouse aim &nbsp; Click fire</p>
+      <p style="margin:28px 0"><button data-go="next" style="font-size:28px;padding:10px 40px">Click to start</button></p>
+      <p class="dim">Change robot: <kbd>1</kbd> vehicle &nbsp; <kbd>2</kbd> tank</p>
+    </div>`},
+  {name: "2 · First warned shot", today: "02-fight-today", clean: "02-fight-clean",
+   note: "Proposed: the core is a bar, the rest is short, and one line explains the orange line the first time it shows.",
+   draw: (on) => hud() + `<div class="ui center" style="top:24px">SIEGE TANK &nbsp; core ${core(10)}</div>` +
+    line("Orange line: a shot is coming. Drive out of it.", on)},
+  {name: "3 · Wave cleared, wreck behind", today: "03-cleared-today", clean: "03-cleared-clean",
+   note: "Proposed: an arrow at the edge points to the salvage, with its distance. Today nothing does. (Distance shown is an example.)",
+   draw: (on) => hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui center" style="top:110px"><div class="big good">WAVE 1 CLEARED</div></div>
+    <div class="ui good" style="right:24px;top:420px">◆ 34 m ►</div>` + line("Drive to the ◆ to take its parts", on)},
+  {name: "4 · Wreck in view", today: "04-salvage-today", clean: "04-salvage-clean",
+   note: "The diamond that exists stays. Approved, not built: Enter with parts still on the floor warns once (shown here), and a second Enter opens the workshop. With nothing left, one Enter.",
+   draw: (on) => hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui center action" data-go="next" style="top:110px;border-color:var(--accent)">Parts are still on the floor. Press <kbd>Enter</kbd> again to leave them.</div>` +
+    line("Drive to the ◆ to take its parts", on)},
+  {name: "5 · Parts collected", today: "05-collected-today", clean: "05-collected-clean",
+   note: "Proposed panel for the owner’s rules (not built): a working part shot off before the core is recovered; one still on the wreck at a core kill is scrap but unlocks; a broken one only unlocks; a destroyed one leaves scrap. Which part is in which case is an example.",
+   draw: () => {
+     const rows = (list, tag) => `<table>${list.map(n => `<tr><td>${n}</td><td class="tag">${tag}</td></tr>`).join("")}</table>`;
+     return hud({wave: "Wave 1 cleared"}) + `
+    <div class="ui" style="left:50%;transform:translateX(-50%);top:60px;width:560px">
+      <h2>RECOVERED · shot off</h2>${rows(["Glacis plate", "Heavy cannon", "Turret"], "UNLOCKED")}
+      <h2 style="margin-top:10px">ON THE WRECK · scrap</h2>${rows(["Turret ring", "Track"], "UNLOCKED")}
+      <h2 style="margin-top:10px">BROKEN · unlocked only</h2>${rows(["Hull", "Track"], "UNLOCKED")}
+      <h2 style="margin-top:10px">DESTROYED · scrap</h2>${rows(["Engine deck"], "")}
+    </div>
+    <div class="ui center action" data-go="next" style="bottom:190px"><kbd>Enter</kbd> Workshop</div>`; }},
+  {name: "6 · Workshop: the slots", today: "06-workshop-today", clean: "06-workshop-clean",
+   note: "The base is fixed; its modules are slots. Slots with a new part for them are marked. Today every part is placed on cube faces.",
+   draw: (on) => shop("wave 2, two siege tanks") + slots("") +
+    line("A new part fits the marked slot. Click it.", on, 84)},
+  {name: "7 · One slot, its parts", today: "07-fits-today", clean: "06-workshop-clean",
+   note: "Only parts that fit the slot are listed, with what the swap gains and loses. Numbers are the game's data.",
+   draw: (on) => shop("wave 2, two siege tanks") + slots("gun") +
+    parts("GUN slot", [["Turret gun", "mounted", true], ["Heavy cannon", "NEW"]]) +
+    stats("TURRET GUN → HEAVY CANNON", SWAP, `<span class="dim">* Explosive shots: decided, not built yet<br>Arc: drawn on the robot (not in this mock-up)</span>`) +
+    line("Click the new part to swap it in", on, 84)},
+  {name: "8 · Swapped", today: "09-mounted-today", clean: "06-workshop-clean",
+   note: "One click swaps; the old gun stays in the list. The picture still shows the old gun: the game has no model of this swap yet.",
+   draw: () => shop("wave 2, two siege tanks") + slots("gun", ["turret", "front"]) +
+    parts("GUN slot", [["Heavy cannon", "mounted", true], ["Turret gun", "in stock"]]) +
+    stats("YOUR GUN", [["Damage a shot", "45"], ["A shot every", "1.5 s"], ["Damage a second", "30"], ["Firing arc", "16°"]], `<span class="big good">✔ Heavy cannon mounted</span>`)},
+  {name: "9 · Wheels take wheels", today: "10-track-today", clean: "06-workshop-clean",
+   note: "Proposed: locomotion slots take only their own kind, so the steering never changes. Today one track turns the car into a tank.",
+   draw: () => shop("wave 2, two siege tanks") + slots("wheelR", ["turret", "front"]) +
+    parts("WHEEL slot", [["Wheel", "mounted", true]]) +
+    stats("YOUR WHEELS", [["Top speed", "14 m/s"], ["Steering", "car"]], `<span class="dim">A recovered track would have no slot here: it becomes scrap.</span>`)},
+  {name: "10 · Wave 2, the new gun", today: "11-wave2-today", clean: "13-wave2-unchanged-clean",
+   note: "Proposed: a few words on the new gun, once. (The picture still shows the old gun.)",
+   draw: (on) => hud({wave: "Wave 2 · 2 enemies"}) + line("Heavy cannon: slow, explosive shots. Keep your distance.", on)},
+  {name: "11 · Pause (new)", today: "02-fight-today", clean: "02-fight-clean",
+   note: "Today Esc frees the mouse and the fight goes on. Proposed: it stops the game, and restart and robot change live here and ask once. “Today” shows the fight that keeps running.",
+   draw: () => `
+    <div class="ui center" style="top:180px;width:640px;padding:28px">
+      <div class="big">PAUSED</div>
+      <p style="margin:18px 0"><button data-go="prev" style="font-size:24px">Resume <kbd>Esc</kbd></button></p>
+      <p><kbd>W</kbd> <kbd>S</kbd> drive · <kbd>A</kbd> <kbd>D</kbd> steer · Mouse aim · Click fire</p>
+      <p class="dim" style="margin:14px 0">Shielded: an armoured neighbour takes part of the damage.</p>
+      <p>Restart run… · Change robot… · Teaching lines: on</p>
+    </div>`},
+  {name: "12 · Defeat", today: "12-defeat-today", clean: "14-defeat-unchanged-clean",
+   note: "The end screen that exists, plus what the player changed, what is unlocked and one tip. The parts listed are an example.",
+   draw: () => `
+    <div class="ui center" style="top:200px;width:720px;padding:30px">
+      <h1 class="bad">Defeat</h1>
+      <p>Your robot is destroyed in wave 2</p>
+      <p class="dim" style="margin:12px 0">Waves cleared 1 of 3 · Enemies destroyed 1 · Modules collected 8</p>
+      <p>You swapped: Turret gun → Heavy cannon</p>
+      <p class="tag" style="font-size:20px;margin-top:10px">Unlocked for your next run: Heavy cannon, Turret, Glacis plate</p>
+      <p style="color:var(--accent);margin:12px 0">Tip: shoot a part off before the core to take it.</p>
+      <p><button data-go="next" style="font-size:26px;padding:8px 36px">Play again <kbd>Enter</kbd></button></p>
+      <p style="margin-top:12px"><button>Change robot</button></p>
+    </div>`},
+  {name: "13 · Next run: what you start with (new)", today: "01-start-today", clean: "06-workshop-clean",
+   note: "Proposed: after an unlock, Play again opens the same slots as the workshop. Today every run starts the same. No statistics are raised.",
+   draw: () => `
+    <div class="ui" style="left:24px;top:24px"><span class="big">NEXT RUN</span> &nbsp;choose what you start with</div>
+    <div class="ui action" data-go="first" style="right:24px;top:24px"><kbd>Enter</kbd> Start wave 1</div>` +
+    slots("gun", ["gun", "turret", "front"]) +
+    parts("GUN slot", [["Turret gun", "equipped", true], ["Heavy cannon", "unlocked"]])},
+];
+
+const $ = (id) => document.getElementById(id);
+const state = {s: 0, proposed: true, lines: true};
+
+function read() {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.has("s")) state.s = Math.min(Math.max(+q.get("s") - 1 || 0, 0), SCREENS.length - 1);
+  if (q.has("m")) state.proposed = q.get("m") !== "today";
+  if (q.has("h")) state.lines = q.get("h") !== "0";
+}
+
+function render() {
+  const screen = SCREENS[state.s];
+  const file = state.proposed ? screen.clean : screen.today;
+  $("shot").src = DIR + file + ".jpg";
+  $("shot").alt = screen.name + (state.proposed ? ", proposed" : ", today");
+  $("layer").innerHTML = state.proposed ? screen.draw(state.lines) : "";
+  $("name").textContent = screen.name;
+  $("note").textContent = screen.note;
+  $("today").setAttribute("aria-pressed", !state.proposed);
+  $("proposed").setAttribute("aria-pressed", state.proposed);
+  $("lines").setAttribute("aria-pressed", state.lines);
+}
+
+function go(where) {
+  const n = SCREENS.length;
+  state.s = where === "first" ? 1 : (state.s + (where === "prev" ? -1 : 1) + n) % n;
+  render();
+}
+
+function fit() {
+  const width = Math.min(innerWidth - 28, (innerHeight - 140) * 16 / 9);
+  const scale = Math.max(width, 320) / 1600;
+  $("stage").style.transform = `scale(${scale})`;
+  $("frame").style.width = 1600 * scale + "px";
+  $("frame").style.height = 900 * scale + "px";
+}
+
+$("prev").onclick = () => go("prev");
+$("next").onclick = () => go("next");
+$("today").onclick = () => { state.proposed = false; render(); };
+$("proposed").onclick = () => { state.proposed = true; render(); };
+$("lines").onclick = () => { state.lines = !state.lines; render(); };
+$("layer").onclick = (e) => {
+  const target = e.target.closest("[data-go]");
+  if (target) go(target.dataset.go);
+};
+addEventListener("keydown", (e) => {
+  const key = e.key.toLowerCase();
+  if (key === "arrowright" || (key === "enter" && e.target === document.body)) go("next");
+  else if (key === "arrowleft") go("prev");
+  else if (key === "t") { state.proposed = !state.proposed; render(); }
+  else if (key === "h") { state.lines = !state.lines; render(); }
+});
+addEventListener("resize", fit);
+addEventListener("hashchange", () => { read(); render(); });
+read();
+fit();
+render();
+</script>
+</body>
+</html>

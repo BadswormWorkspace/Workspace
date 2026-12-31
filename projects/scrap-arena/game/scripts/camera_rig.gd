@@ -18,8 +18,10 @@ extends Node3D
 ##
 ## A heavy blow shakes the view (add_shake): the camera's view is offset
 ## sideways and up and down, the camera node itself staying where it is, and
-## the aim ignores the shake, so the crosshair's point is the
-## same with it as without.
+## the aim ignores the shake, so the crosshair's point is the same with it as
+## without. The recoil of the robot's own heavy gun (add_kick) is the same kind
+## of jolt: the view widens, as if thrown back, and jumps up, about the same
+## crosshair point.
 ##
 ## The view looks up at most max_pitch_degrees, except under a structure: a
 ## world body within cover_height of the pivot, straight above it or along the
@@ -38,6 +40,14 @@ const SHAKE_OFFSET := 0.22
 const SHAKE_SECONDS := 0.5
 ## How often the shake's direction turns, a second.
 const SHAKE_RATE := 9.0
+## A full kick widens the view by this many degrees and lifts it by this many
+## metres; it comes on over KICK_IN_SECONDS and dies away over the rest of
+## KICK_SECONDS.
+const KICK_FOV_DEGREES := 8.0
+const KICK_LIFT := 0.24
+const KICK_IN_SECONDS := 0.03
+const KICK_SECONDS := 0.5
+const FOV := 70.0
 ## How fast a view the mouse raised under cover comes down to
 ## max_pitch_degrees once out of cover, in degrees a second.
 const COVER_RELEASE_DEGREES_PER_SECOND := 120.0
@@ -45,6 +55,10 @@ const COVER_RELEASE_DEGREES_PER_SECOND := 120.0
 const PROBE_RADIUS := 0.35
 ## Gap kept between that ball and a wall beside or above it, in metres.
 const PROBE_GAP := 0.1
+## Radius of the ball round the camera itself that a ceiling never enters, in
+## metres: a camera already risen comes down at once only for this one. Smaller,
+## it comes down more gently past an edge, but grazes a deck it backs under.
+const LENS_RADIUS := 0.3
 ## How near the robot's box a shortened arm's end makes the camera rise, in
 ## metres.
 const RISE_WITHIN := 2.0
@@ -81,17 +95,21 @@ var force_aim := false
 ## How strong the shake is now, from 0 (none) to 1; see add_shake.
 var shake := 0.0
 
+## How strong the kick is, from 0 (none) to 1, and the seconds since it came;
+## see add_kick.
+var kick := 0.0
+var _kick_age := INF
+
 var spring_arm: SpringArm3D
 var camera: Camera3D
 var _pitch_pivot: Node3D
 ## At the spring arm's end, which moves it; the camera rises from here.
 var _mount: Node3D
 var _probe := SphereShape3D.new()
+var _lens := SphereShape3D.new()
 ## How far the camera may rise now and how far it has, in metres.
 var _rise_limit := 0.0
 var _rise := 0.0
-## Whether the arm has been cast yet: until then its length reads 0.
-var _arm_cast := false
 ## Seconds of shaking, which the wandering of its direction follows.
 var _shake_time := 0.0
 var _shake_noise := FastNoiseLite.new()
@@ -117,6 +135,7 @@ func _ready() -> void:
 	spring_arm.collision_mask = Layers.WORLD
 	spring_arm.margin = 0.2
 	_probe.radius = PROBE_RADIUS
+	_lens.radius = LENS_RADIUS
 	spring_arm.shape = _probe
 	_pitch_pivot.add_child(spring_arm)
 	_mount = Node3D.new()
@@ -125,7 +144,7 @@ func _ready() -> void:
 
 	camera = Camera3D.new()
 	camera.name = "Camera"
-	camera.fov = 70.0
+	camera.fov = FOV
 	camera.current = true
 	_mount.add_child(camera)
 
@@ -194,6 +213,22 @@ func add_shake(strength: float) -> void:
 	shake = clampf(shake + strength, 0.0, 1.0)
 
 
+## Kicks the view back, as strongly as strength says (1 is the strongest); it
+## is still again within KICK_SECONDS. A new kick starts over.
+func add_kick(strength: float) -> void:
+	kick = clampf(strength, 0.0, 1.0)
+	_kick_age = 0.0
+
+
+## How far the view is kicked back now, from 0 to 1.
+func kicked() -> float:
+	if _kick_age >= KICK_SECONDS:
+		return 0.0
+	if _kick_age < KICK_IN_SECONDS:
+		return kick * _kick_age / KICK_IN_SECONDS
+	return kick * pow(1.0 - (_kick_age - KICK_IN_SECONDS) / (KICK_SECONDS - KICK_IN_SECONDS), 2.0)
+
+
 ## Flat forward direction of the camera (towards -Z at yaw 0).
 func get_flat_forward() -> Vector3:
 	return Basis(Vector3.UP, yaw) * Vector3.FORWARD
@@ -203,16 +238,19 @@ func get_flat_forward() -> Vector3:
 ## as without shake: the ray starts where the view would be unshaken.
 ## Call from physics processing.
 func get_aim_point(exclude: Array[RID]) -> Vector3:
+	return get_aim_hit(exclude)["position"]
+
+
+## What the crosshair's ray meets first, as intersect_ray gives it; only the
+## far point, as position, when it meets nothing.
+func get_aim_hit(exclude: Array[RID]) -> Dictionary:
 	var center := get_viewport().get_visible_rect().size * 0.5
 	var view := camera.global_transform.orthonormalized().basis
 	var origin := camera.project_ray_origin(center) - view.x * camera.h_offset - view.y * camera.v_offset
 	var far_point := origin + camera.project_ray_normal(center) * aim_distance
 	var query := PhysicsRayQueryParameters3D.create(origin, far_point, Layers.AIMABLE, exclude)
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	if hit.is_empty():
-		return far_point
-	var position_hit: Vector3 = hit["position"]
-	return position_hit
+	return {"position": far_point} if hit.is_empty() else hit
 
 
 ## A world body within cover_height of the pivot, straight above it or along
@@ -253,30 +291,39 @@ func _follow_target() -> void:
 
 
 ## Draws the shoulder in from a wall beside the robot, and finds how far the
-## camera may rise from the end of the arm.
+## camera may rise from the end of the arm. The arm is cast anew here, for the
+## view as it is now: the arm's own end is a step old, and once the view has
+## turned it can lie in a wall or a ceiling, which a cast from there does not
+## see. A camera already higher than that comes down with _rise_over_robot, or
+## at once from what would touch it on the way.
 func _keep_off_walls() -> void:
 	if spring_arm == null:
 		return
 	spring_arm.position.x = signf(shoulder_offset) * _free_way(global_position,
 		global_basis.x * signf(shoulder_offset), absf(shoulder_offset))
 	var wanted := 0.0
-	var short := spring_arm.spring_length - spring_arm.get_hit_length()
+	var from := spring_arm.global_position
+	var back := spring_arm.global_basis.z
+	var length := _free_way(from, back, spring_arm.spring_length)
+	var short := spring_arm.spring_length - length
+	var arm_end := from + back * length
 	var robot := target as RobotBody
-	if robot and short > 0.01 and _arm_cast:
+	if robot and short > 0.01:
 		var bounds := robot.get_bounds()
-		var end := robot.to_local(_mount.global_position)
+		var end := robot.to_local(arm_end)
 		var away := end.distance_to(end.clamp(bounds.position, bounds.end))
 		wanted = minf(RISE * clampf(1.0 - away / RISE_WITHIN, 0.0, 1.0), short)
 		wanted *= clampf(1.0 - pitch / deg_to_rad(max_pitch_degrees), 0.0, 1.0)
-	_arm_cast = true
-	_rise_limit = _free_way(_mount.global_position, Vector3.UP, wanted) if wanted > 0.0 else 0.0
+	_rise_limit = _free_way(arm_end, Vector3.UP, wanted) if wanted > 0.0 else 0.0
+	if _rise > _rise_limit:
+		_rise = maxf(_free_way(arm_end, Vector3.UP, _rise, _lens), _rise_limit)
 
 
-## How far, up to length, the camera's ball can go from a point before it is
-## PROBE_GAP from a wall.
-func _free_way(from: Vector3, direction: Vector3, length: float) -> float:
+## How far, up to length, the camera's ball, or another, can go from a point
+## before it is PROBE_GAP from a wall.
+func _free_way(from: Vector3, direction: Vector3, length: float, ball := _probe) -> float:
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = _probe
+	query.shape = ball
 	query.transform.origin = from
 	query.motion = direction * (length + PROBE_GAP)
 	query.collision_mask = Layers.WORLD
@@ -294,18 +341,21 @@ func _rise_over_robot(delta: float) -> void:
 	camera.position = Basis(Vector3.RIGHT, -pitch) * Vector3(0.0, _rise, 0.0)
 
 
-## Offsets the view by the shake, which dies away meanwhile; the direction
-## wanders, so the view jolts about rather than circling.
+## Offsets the view by the shake and the kick, which die away meanwhile; the
+## shake's direction wanders, so the view jolts about rather than circling.
 func _shake_view(delta: float) -> void:
 	shake = move_toward(shake, 0.0, delta / SHAKE_SECONDS)
+	_kick_age += delta
 	if camera == null:
 		return
+	var back := kicked()
+	camera.fov = FOV + back * KICK_FOV_DEGREES
+	camera.h_offset = 0.0
+	camera.v_offset = back * KICK_LIFT
 	if shake <= 0.0:
-		camera.h_offset = 0.0
-		camera.v_offset = 0.0
 		return
 	_shake_time += delta
 	var turn := _shake_noise.get_noise_1d(_shake_time * SHAKE_RATE) * TAU * 2.0
 	var reach := shake * shake * SHAKE_OFFSET
 	camera.h_offset = cos(turn) * reach
-	camera.v_offset = sin(turn) * reach
+	camera.v_offset += sin(turn) * reach
