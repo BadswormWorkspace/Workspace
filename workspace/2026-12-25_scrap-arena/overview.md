@@ -165,11 +165,11 @@ as cover.
 
 ## Pitch
 
-A 3D roguelike about block-built robots. Travel a generated world under an
-isometric camera in bullet-hell combat, salvage random parts and mount them on
-your robot. Towns and enemies open third-person arenas where buildings and
-robots break apart piece by piece: knock out the pillars and the bridge lands on
-your opponent.
+A 3D game about block-built robots, played in runs. Travel a generated world,
+fight, salvage random parts and mount them on your robot. What you recover whole
+from an enemy is unlocked for the start of the next runs. Towns and enemies open
+third-person arenas where buildings and robots break apart piece by piece: knock
+out the pillars and the bridge lands on your opponent.
 
 **Hook:** building and destroying are the same action.
 

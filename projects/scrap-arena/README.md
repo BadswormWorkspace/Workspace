@@ -41,6 +41,8 @@ work under pressure.
    opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
    destroyed (loss).
+6. Start the next run with more to choose from: what you recovered whole from an
+   enemy is unlocked for your vehicle's starting configuration.
 
 ## Pillars
 
@@ -61,6 +63,18 @@ work under pressure.
   pillar, an upper floor or the gun on an enemy's back. Enemy attacks are few,
   slow and heavy, and they are telegraphed so they can be read from behind the
   robot.
+
+## Between runs
+
+- **Blocks are unlocked, and nothing else stays.** An unlocked block can go into
+  the vehicle's starting configuration. There are no bonuses to statistics.
+- **A block is unlocked the first time you recover it whole from an enemy.** What
+  counts is its state when you recover it. A battered block that still works
+  does not unlock, and repairing it later does not either.
+- In the rules below a block is a module, and whole is the Intact state: every
+  cube standing *(the game designer's reading)*.
+
+Decided, not designed or built yet; what is open is under "Open questions".
 
 ## Decided technical rules
 
@@ -131,7 +145,6 @@ work under pressure.
   between the two cameras.
 - Procedural world generation.
 - Multiplayer, local or online.
-- Progression between runs.
 - Story.
 - Final art direction and audio.
 
@@ -281,7 +294,10 @@ re-verified.
   installable modules, both technological and biological. This would raise art
   production a lot: each module needs its own model, and organic modules may
   need animation.
-- Progression between runs, if any.
+- Progression between runs: which blocks are there from the first run, how much
+  of the starting configuration the player chooses, whether a block recovered in
+  a run you lose is unlocked too, and how the game shows an unlock. When it is
+  built is not set either.
 - Final name.
 - Handling for wheels. Agent proposal: they steer like a car, with momentum,
   and weapons fixed to the hull are aimed with it. Real ramming would need
@@ -618,3 +634,17 @@ re-verified.
   overworld keeps its isometric camera.
 - Source: `direction.md`, "2026-12-31: three enemy factions; no bullet hell for
   now".
+
+**2026-12-31, progression between runs (owner)**
+
+- It exists: "la progressione fra le partite esiste, mi piace la struttura
+  roguelike" (in kai's chat). What stays is blocks for the vehicle's starting
+  configuration, without bonuses to statistics: "si, si sbloccano blocchi per la
+  configurazione iniziale del mezzo".
+- How a block is unlocked, in the partner's chat: the first time it is recovered
+  whole from an enemy ("si mi piace"). Only a whole one counts ("si, quindi
+  neanche riparandolo?"), which the partner reads as its state when it is
+  recovered.
+- "Between runs" above has the rules. Progression leaves "Out of scope for now".
+- Source: `direction.md`, "2026-12-31: demolition, progression between runs, and
+  the explosive shell".
