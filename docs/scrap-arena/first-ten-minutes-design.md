@@ -257,7 +257,7 @@ unlocks too.
 The middle case is now decided, not built: the owner made "incapacitated" take
 the place of the damaged state (#287, #289). What that changes on screen is in
 [`onboarding-salvage-audit.md`](onboarding-salvage-audit.md), with a new wording
-for the line at the first core ring.
+for the line on the core mark.
 
 **Open, for nora-game-designer:** how much "half or less" is, and how much scrap
 a working block leaves after a core kill.
@@ -300,7 +300,7 @@ Each shows once per launch, one at a time, and goes when its condition is met.
 | Wave 1 starts | "W S drive, A D steer" (the current robot's) | the robot has moved |
 | Then | "Mouse aims, hold left click to fire" | the player has fired |
 | First warning line | "Orange line: a shot is coming. Drive out of it." | the shot is fired |
-| First core ring | "The ring is the core. Shoot a part off first to take it." | a part comes off, or the core is destroyed |
+| First core mark | "The white circle is the core. For a part you can use now, break what holds it first." | a part comes off, or the core is destroyed |
 | Wave cleared | "Drive to the ◆ to take its parts" | parts are taken |
 | First workshop | "A new part fits the marked slot. Click it." | a slot is chosen |
 | Then | "Click the new part to swap it in" | a part is swapped |

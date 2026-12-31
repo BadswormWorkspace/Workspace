@@ -63,12 +63,17 @@ groups come with the core-kill rule (#255), #289 and saved unlocks.
 | Reads without colour (U8) | on the build | each group has its name in words |
 | Is understood | with a person | before opening the workshop, says which parts they can mount and, once the groups exist, which are only unlocked |
 
-### 2. The line at the first core ring (approach B)
+### 2. The line on the core mark (approach B)
 
 **New wording**, in place of "The ring is the core. Shoot a part off first to
 take it.":
 
-> The ring is the core. For a part you can use now, break what holds it first.
+> The white circle is the core. For a part you can use now, break what holds it first.
+
+"Ring" is already a part: the siege tank of wave 1 has a turret ring, which
+holds its turret and cannon, so "the ring is the core" can point the player at
+it (rex's note). What the screen draws on the core is a white circle
+(`aimed_enemy.gd`).
 
 Shooting the part itself wears it down, and below 60% it stops: it is then only
 an unlock. A part comes off working when what links it to the core breaks.
@@ -78,9 +83,9 @@ kill still gives every part.
 
 | Test | How | Passes when |
 |---|---|---|
-| Shows and goes | on the build | appears at the first core ring, once per launch; goes when a part comes off or the core is destroyed |
+| Shows and goes | on the build | appears when the circle first shows, once per launch; goes when a part comes off or the core is destroyed |
 | Reads (U7) | on the build | at least 16 px at 900 lines, 4.5:1 against its backing |
-| Is understood (U10) | with a person | after the first enemy, says to break what holds the part, not only to shoot it |
+| Is understood (U10) | with a person | after the first enemy, points at the circle as the core, not at the turret ring, and says to break what holds a part, not only to shoot it |
 
 ### 3. The fight HUD (F7)
 
