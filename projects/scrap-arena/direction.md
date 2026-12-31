@@ -66,8 +66,8 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   1. In lena's chat, relayed to the partner at 16:02: "dipende. se viene
      distrutto e il modulo era distrutto non lo recupera. altrimenti solo se era
      funzionante (non temporaneamente) lo recupera".
-  2. Within a minute of each other, in two chats; which came first is not
-     recorded, and "3" came after both:
+  2. Recorded within a minute of each other, in two chats; which was given first
+     is not known, and "3" came after both:
      - in the partner's chat, at 16:05, to "se distruggi il nucleo vale sempre la
        tabella, e la regola approvata con Iris cade?": "si";
      - in the producer's chat, recorded on issue #255 at 16:05: "1", which there
