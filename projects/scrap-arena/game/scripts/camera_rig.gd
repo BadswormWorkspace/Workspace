@@ -55,6 +55,10 @@ const COVER_RELEASE_DEGREES_PER_SECOND := 120.0
 const PROBE_RADIUS := 0.35
 ## Gap kept between that ball and a wall beside or above it, in metres.
 const PROBE_GAP := 0.1
+## Radius of the ball round the camera itself that a ceiling never enters, in
+## metres: a camera already risen comes down at once only for this one. Smaller,
+## it comes down more gently past an edge, but grazes a deck it backs under.
+const LENS_RADIUS := 0.3
 ## How near the robot's box a shortened arm's end makes the camera rise, in
 ## metres.
 const RISE_WITHIN := 2.0
@@ -102,11 +106,10 @@ var _pitch_pivot: Node3D
 ## At the spring arm's end, which moves it; the camera rises from here.
 var _mount: Node3D
 var _probe := SphereShape3D.new()
+var _lens := SphereShape3D.new()
 ## How far the camera may rise now and how far it has, in metres.
 var _rise_limit := 0.0
 var _rise := 0.0
-## Whether the arm has been cast yet: until then its length reads 0.
-var _arm_cast := false
 ## Seconds of shaking, which the wandering of its direction follows.
 var _shake_time := 0.0
 var _shake_noise := FastNoiseLite.new()
@@ -132,6 +135,7 @@ func _ready() -> void:
 	spring_arm.collision_mask = Layers.WORLD
 	spring_arm.margin = 0.2
 	_probe.radius = PROBE_RADIUS
+	_lens.radius = LENS_RADIUS
 	spring_arm.shape = _probe
 	_pitch_pivot.add_child(spring_arm)
 	_mount = Node3D.new()
@@ -287,30 +291,39 @@ func _follow_target() -> void:
 
 
 ## Draws the shoulder in from a wall beside the robot, and finds how far the
-## camera may rise from the end of the arm.
+## camera may rise from the end of the arm. The arm is cast anew here, for the
+## view as it is now: the arm's own end is a step old, and once the view has
+## turned it can lie in a wall or a ceiling, which a cast from there does not
+## see. A camera already higher than that comes down with _rise_over_robot, or
+## at once from what would touch it on the way.
 func _keep_off_walls() -> void:
 	if spring_arm == null:
 		return
 	spring_arm.position.x = signf(shoulder_offset) * _free_way(global_position,
 		global_basis.x * signf(shoulder_offset), absf(shoulder_offset))
 	var wanted := 0.0
-	var short := spring_arm.spring_length - spring_arm.get_hit_length()
+	var from := spring_arm.global_position
+	var back := spring_arm.global_basis.z
+	var length := _free_way(from, back, spring_arm.spring_length)
+	var short := spring_arm.spring_length - length
+	var arm_end := from + back * length
 	var robot := target as RobotBody
-	if robot and short > 0.01 and _arm_cast:
+	if robot and short > 0.01:
 		var bounds := robot.get_bounds()
-		var end := robot.to_local(_mount.global_position)
+		var end := robot.to_local(arm_end)
 		var away := end.distance_to(end.clamp(bounds.position, bounds.end))
 		wanted = minf(RISE * clampf(1.0 - away / RISE_WITHIN, 0.0, 1.0), short)
 		wanted *= clampf(1.0 - pitch / deg_to_rad(max_pitch_degrees), 0.0, 1.0)
-	_arm_cast = true
-	_rise_limit = _free_way(_mount.global_position, Vector3.UP, wanted) if wanted > 0.0 else 0.0
+	_rise_limit = _free_way(arm_end, Vector3.UP, wanted) if wanted > 0.0 else 0.0
+	if _rise > _rise_limit:
+		_rise = maxf(_free_way(arm_end, Vector3.UP, _rise, _lens), _rise_limit)
 
 
-## How far, up to length, the camera's ball can go from a point before it is
-## PROBE_GAP from a wall.
-func _free_way(from: Vector3, direction: Vector3, length: float) -> float:
+## How far, up to length, the camera's ball, or another, can go from a point
+## before it is PROBE_GAP from a wall.
+func _free_way(from: Vector3, direction: Vector3, length: float, ball := _probe) -> float:
 	var query := PhysicsShapeQueryParameters3D.new()
-	query.shape = _probe
+	query.shape = ball
 	query.transform.origin = from
 	query.motion = direction * (length + PROBE_GAP)
 	query.collision_mask = Layers.WORLD
