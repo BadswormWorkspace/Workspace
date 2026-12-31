@@ -165,22 +165,37 @@ sweeps, the tank's first wave ends as soon or up to 20 s sooner.
 
 ### Frame time
 
-RTX 4070, i7-12700K, 1600 x 900, no vsync, on `5a296fe`, with the machine quiet
-as `cubes-stage-2/gate_runs.ps1` asks. The two corrections above came after:
-they draw less, and change which way fragments fly.
+RTX 4070, i7-12700K, 1600 x 900, no vsync, the machine quiet as
+`cubes-stage-2/gate_runs.ps1` asks. Three runs each on **`251067f`**, the code
+that merges; the rows "before" are on `65fe337`.
 
-| Run | Mean | p95 | Longest |
-|---|---|---|---|
-| `--bench=500 --bench-frames=12000 --enemies` | 3.4 ms | 6.2 ms | 52.6 ms |
-| `--bench=500 --bench-frames=12000 --bench-drive` | 2.3 ms | 5.8 ms | 17.2 ms |
-| `--bench-collapse` | 1.7 ms | 3.1 ms | 18.5 ms |
-| `bench_explosive_shell.gd`, twice | 1.5, 1.5 ms | 2.4, 2.4 ms | 20.7, 19.2 ms |
-| the same on `65fe337`, twice | 1.4, 1.4 ms | 2.3, 2.3 ms | 16.2, 15.5 ms |
+| Run | p95 of each, ms | Longest frame of each, ms |
+|---|---|---|
+| Fight: `--bench=500 --bench-frames=12000 --enemies` | 4.7, 4.0, 4.8 | 28.9, 7.5, 64.3 |
+| Fight, before | 4.8, 4.9, 4.6 | 33.2, 9.8, 14.4 |
+| Drive: `--bench=500 --bench-frames=12000 --bench-drive` | 4.8, 4.9, 5.0 | 11.5, 43.1, 61.4 |
+| Collapse: `--bench-collapse` | 3.5, 3.7, 3.2 | 20.9, 19.4, 19.4 |
+| Shells: `bench_explosive_shell.gd` | 2.8, 2.4, 2.9 | 31.5, 19.9, 20.6 |
+| Shells, before, two runs | 2.3, 2.3 | 16.2, 15.5 |
 
-Every p95 is under 16.7 ms. The fight has one frame of 52.6 ms; that bench was
-not run on the code before, so whether the shell has a part in it is not known.
-`bench_explosive_shell.gd` keeps the player's tank off its layer, so blasts on
-the player are not in its times.
+Every p95 is under 16.7 ms. `bench_explosive_shell.gd` keeps the player's tank
+off its layer, so blasts on the player are not in its times.
+
+**The single long frames.** An earlier run of the fight, on `5a296fe`, had one
+of 52.6 ms, and some runs above have one too. To see whether a blast makes them,
+the fight was run again with each frame measured from outside:
+
+- Eight runs on `251067f` and eight on `65fe337`, in turn: 113 blasts in all, and
+  no frame over 12.8 ms on `251067f`. On `65fe337`, without blasts, one run had
+  one of 30.6 ms and another one of 19.5 ms.
+- Two earlier runs on each, with `SlowFrameLog`: one run on `251067f` reached
+  62.0 ms. Its two logged frames, of 47.0 and 38.4 ms, had no shot, blast, broken
+  cube or fall in them, and no pipeline compiled.
+
+So a blast does not cost a long frame by itself, and long frames come without
+the shell too. Counting every fight run, a frame over 25 ms came in 4 of 14 with
+the shell and in 2 of 13 before: too few to say that they are as rare with it.
+**What causes them is not found.**
 
 One `blast_at` with the cannon's numbers, at 150 places of the district, headless
 and with the cubes it destroys: 1.7 ms in the middle, 4.0 ms at the 95th
