@@ -249,7 +249,10 @@ I look at each one before its job is queued. It passes if:
 ## Points for the owner
 
 - **The look.** The clips follow the boards: ink outlines and painted shading.
-  `projects/scrap-arena/direction.md` asks for cubes and the wasteland cel
-  shading. The trailer will therefore look richer than the game does today.
+  The owner's choice for the game is the "wasteland" cel shading
+  (`projects/scrap-arena/direction.md`), which is plainer, so the trailer will
+  look richer than the game does today. How strongly it is cel shaded is open.
+  That every faction is made of cubes is a suggestion of the partner in the same
+  document, not a condition set by the owner.
 - **Not in the game:** the outpost, the city, the Martians, every drone, and a
   Scavenger buggy with this body.
