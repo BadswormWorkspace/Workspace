@@ -347,9 +347,10 @@ well. In it:
   `<godot-4.8-console-exe>`, the Godot 4.8 console executable on the machine.
   A test runs as `godot --headless --path . -s res://tests/<test>.gd` and
   exits 0 only when every check passes. **The whole suite**, at the end of
-  every task (Git Bash):
-  `for t in tests/test_*.gd tests/check_physics_engine.gd; do godot --headless --path . -s res://$t > /dev/null || echo "FAIL $t"; done`
-  It prints nothing when all pass. `tests/test_stage6.gd` is a known flake on
+  every task:
+  `node tests/run_tests.mjs`, with `GODOT` naming the Godot executable. It also fails a
+  file whose output has a script error (issue #62).
+  It names each file that fails. `tests/test_stage6.gd` is a known flake on
   the development machine (`cube-structures-1a-handoff.md`, "Checks"): count
   the suite green when that is its only FAIL, and say so in the evidence.
 - **The M2 benches**, where a task asks for them, as plan 1b runs them:

@@ -192,6 +192,11 @@ the camera follows the robot smoothly above the 60 Hz physics rate. The
 evidence is in `evidence/`. Models are built by Python scripts in Blender; the
 scripts and their editable `.blend` scenes are in `art/`.
 
+`node projects/scrap-arena/game/tests/run_tests.mjs`, from the repository root,
+runs the headless tests, with `GODOT` naming the Godot executable. A file fails
+on its exit code and on any `SCRIPT ERROR` in its output: Godot goes on after
+one, so a test can print `PASS` and exit 0 all the same. CI does not run Godot.
+
 Why:
 
 - MIT license, with no royalties or revenue share, which suits a commercial
