@@ -41,6 +41,22 @@ left without its pillar.
 | is dug from one side | no, 0.500 m | yes, 0.001 m |
 | loses its pillar | no, 5.000 m | yes, 0.479 m, on the slab that fell |
 
+## The suite
+
+At a fixed 60 frames a second every file passes, 52 of 52, with no script error.
+
+As `run_tests.mjs` runs it, in real time, three files failed now and then:
+`test_stage6`, `test_aimed_enemy` and `test_debug_hangar_scene`. They wait a
+number of physics ticks for something the game does once a frame, and on a busy
+PC two ticks fall in one frame. With the CPU loaded by other work, 8 rounds each:
+
+| | With this change | Without it |
+| --- | --- | --- |
+| Real time | `test_aimed_enemy` failed 6 times, `test_debug_hangar_scene` once | `test_aimed_enemy` failed 5 times |
+| `--fixed-fps 60` | none failed | none failed |
+
+`test_stage6` did not fail in these rounds. The runner is issue #244.
+
 ## Cost of the check
 
 With nothing to wake, in microseconds a call, with other tests running on the PC:
@@ -66,3 +82,17 @@ the video queue stopped. **All three count, whatever they give, and none is made
 again.** Every phase's p95 must be under 16.7 ms and the load under 20 s. They
 are compared with the three on `c5e20c9`, the build before this change, in
 `163-break-on-landing.md`.
+
+**The three runs, on `e840e7d`: every limit holds, and nothing got slower.**
+Reference PC, 1600x900, 2026-12-31, started 14:33:00, 14:33:59 and 14:34:57, the
+Claude sessions open. Each exited with 0 and no error in its log. Frame times in
+ms, p95 and longest:
+
+| Run | Load | Drive | Collapse | Dig | Burst | Other programs, mean CPU |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 8.70 s | 10.003, 16.398 | 10.201, 29.201 | 7.210, 12.931 | 6.750, 16.383 | 15.3 % |
+| 2 | 8.28 s | **10.805**, 88.321 | 9.458, 22.622 | 6.849, 14.013 | 6.498, 15.840 | 12.1 % |
+| 3 | 8.29 s | 9.864, 79.081 | 9.412, 26.274 | 7.820, 13.738 | 6.387, 16.423 | 11.4 % |
+| Before this change, three runs | 8.21 to 10.32 s | 10.329 to 10.738 | 9.481 to 9.823 | 6.963 to 7.939 | 6.508 to 6.614 | 11.8 to 13.8 % |
+
+The commit that adds this table changes no code.
