@@ -252,9 +252,10 @@ Decided by the owner in the partner's chat, 2026-12-29:
   perfetto". In the game's states (`robot_module.gd`), the partner proposed
   intact and working as salvage, damaged and destroyed as metal.
   nora-game-designer brings the design to it (issue #84).
-- **A battered module adds less to the bounty.** On 2026-12-30 the partner
-  asked: "**Taglia dei moduli ammaccati:** in proporzione ai cubi rimasti, sì o
-  no?" The owner answered: "si". An intact module adds its full value.
+- **A battered module adds less to the bounty.** On 2026-12-30, in the partner's
+  chat, the partner asked: "**Taglia dei moduli ammaccati:** in proporzione ai
+  cubi rimasti, sì o no?" The owner answered: "si". An intact module adds its
+  full value.
 - **Still open:** the length of the banking window, the bounty numbers, and how
   many rubble cubes a piece leaves.
   `docs/scrap-arena/chains-and-materials-design.md` has first values for them,
