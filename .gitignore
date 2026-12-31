@@ -47,3 +47,7 @@ studio/staff/*/record.md
 
 # Night shift queue: requests, workflows and outputs of local generation jobs
 /jobs/
+
+# The owner's reference images: third-party pictures, never committed
+projects/scrap-arena/import/
+workspace/2026-12-25_scrap-arena/gallery/local/

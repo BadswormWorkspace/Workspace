@@ -4,6 +4,7 @@
 > before any public material.
 
 Workspace card: `workspace/2026-12-25_scrap-arena/overview.md`.
+The asset gallery in the card, and how to update it: [gallery](gallery/README.md).
 
 ## Pitch
 
