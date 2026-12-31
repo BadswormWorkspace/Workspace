@@ -67,6 +67,7 @@ func _run() -> void:
 	await _check_a_pillar_dug_at_its_top_drops_what_it_held()
 	await _check_the_centre_of_mass_is_the_parts()
 	await _check_a_piece_turned_by_a_free_angle()
+	_check_faces_meet_far_from_the_origin_as_near_it()
 	await _check_a_sloped_piece_on_two_supports()
 	await _check_a_sloped_piece_collides_as_its_shape()
 	_check_steep_faces_meet_on_an_edge()
@@ -295,6 +296,51 @@ func _check_a_piece_turned_by_a_free_angle() -> void:
 			% [health, hit, cell, unturned])
 	world.free()
 	await _physics_frames(1)
+
+
+# CubeContacts.face_contact on pairs of level 0.5 m faces turned by any angle:
+# one half over the other meets it over half its area, and one 0.1 m beside it
+# does not meet it, as far from the origin as FAR as at it (issue #107). The
+# area may be wrong by 1 % of the half face, the same at every distance. What is
+# left of the error is the corners' own rounding, before face_contact sees them:
+# 0.25 mm at most on each axis at 8000 m, where 32-bit numbers lie 0.49 mm apart.
+func _check_faces_meet_far_from_the_origin_as_near_it() -> void:
+	const FAR: Array[float] = [0.0, 1000.0, 1500.0, 4000.0, 8000.0]
+	const PAIRS := 2000
+	const AREA_ERROR := 0.00125
+	var half := PieceType.CELL * PieceType.CELL / 2.0
+	for far in FAR:
+		var random := RandomNumberGenerator.new()
+		random.seed = 107
+		var false_ones := 0
+		var wrong_ones := 0
+		var worst := 0.0
+		for i in PAIRS:
+			var turned := Basis(Vector3.UP, random.randf() * TAU)
+			var place := Vector3(far, 3.0, -far)
+			var face := _level_face(place, turned)
+			var beside := CubeContacts.face_contact(face, _level_face(place + turned.x * (PieceType.CELL + 0.1), turned))
+			if not beside.is_empty():
+				false_ones += 1
+			var over := CubeContacts.face_contact(face, _level_face(place + turned.x * PieceType.CELL / 2.0, turned))
+			# Read round one of its points, as its area is as hard to work out there.
+			var points := PackedVector2Array()
+			for point in over:
+				points.append(point - over[0])
+			var error := absf(absf(CubeContacts._area(points)) / 2.0 - half)
+			worst = maxf(worst, error)
+			if over.is_empty() or error > AREA_ERROR:
+				wrong_ones += 1
+		_expect(false_ones == 0 and wrong_ones == 0,
+			"%.0f m from the origin on each axis, of %d pairs of faces %d beside each other meet, and %d half over each other do not meet over half a face within %.5f square metres (worst %.6f)" % [
+				far, PAIRS, false_ones, wrong_ones, AREA_ERROR, worst])
+
+
+func _level_face(centre: Vector3, turned: Basis) -> PackedVector3Array:
+	var corners := PackedVector3Array()
+	for corner: Vector3 in [Vector3(-1, 0, -1), Vector3(1, 0, -1), Vector3(1, 0, 1), Vector3(-1, 0, 1)]:
+		corners.append(centre + turned * corner * PieceType.CELL / 2.0)
+	return corners
 
 
 # A floor_slab copy tilted (turn about x) so one end rests on a

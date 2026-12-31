@@ -145,12 +145,18 @@ static func faces(piece: BuildingPiece, up: bool, region: AABB) -> Array:
 ## cell face.
 static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -> PackedVector2Array:
 	var none := PackedVector2Array()
-	var a := _height_plane(upper)
-	var b := _height_plane(lower)
+	# Worked out round a corner of the upper face: vectors hold 32-bit numbers,
+	# too coarse for areas and offsets read from the world's origin over about
+	# a kilometre away (issue #107).
+	var origin := upper[0]
+	var near_upper := _moved(upper, -origin)
+	var near_lower := _moved(lower, -origin)
+	var a := _height_plane(near_upper)
+	var b := _height_plane(near_lower)
 	if a.is_empty() or b.is_empty():
 		return none
-	var overlap := _plan(upper)
-	var clip := _plan(lower)
+	var overlap := _plan(near_upper)
+	var clip := _plan(near_lower)
 	var turn := signf(_area(clip))
 	for i in clip.size():
 		var from := clip[i]
@@ -173,6 +179,8 @@ static func face_contact(upper: PackedVector3Array, lower: PackedVector3Array) -
 	overlap = _clip(overlap, -g, -c - SupportGraph.EPSILON)
 	if overlap.size() < 3:
 		return none
+	for i in overlap.size():
+		overlap[i] += Vector2(origin.x, origin.z)
 	return overlap
 
 
@@ -218,6 +226,13 @@ static func _height_plane(corners: PackedVector3Array) -> PackedFloat64Array:
 	var u := normal.x / normal.y
 	var w := normal.z / normal.y
 	return PackedFloat64Array([u, w, corners[0].y + u * corners[0].x + w * corners[0].z])
+
+
+static func _moved(corners: PackedVector3Array, by: Vector3) -> PackedVector3Array:
+	var moved := PackedVector3Array()
+	for corner in corners:
+		moved.append(corner + by)
+	return moved
 
 
 static func _plan(corners: PackedVector3Array) -> PackedVector2Array:

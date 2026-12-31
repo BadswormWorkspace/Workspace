@@ -25,6 +25,10 @@ uniform float grime_height = 0.6;
 // How much soot covers it: 0 on a robot that works, more on the wreck of a
 // destroyed one (ModuleView.burn).
 uniform float burnt : hint_range(0.0, 1.0) = 0.0;
+// How much a flat colour of its own covers it, whatever the light: an enemy
+// about to charge (ModuleView.light_up).
+uniform float lit : hint_range(0.0, 1.0) = 0.0;
+uniform vec4 lit_color : source_color = vec4(1.0);
 
 const vec3 SOOT = vec3(0.022, 0.018, 0.016);
 
@@ -58,4 +62,7 @@ void fragment() {
 	}
 	ALBEDO = mix(ALBEDO, SOOT, burnt);
 	cel_shine *= 1.0 - burnt;
+	ALBEDO *= 1.0 - lit;
+	cel_shine *= 1.0 - lit;
+	EMISSION = lit_color.rgb * lit;
 }

@@ -203,14 +203,16 @@ bound today (`scripts/input_actions.gd`).
 
   | Type | Stock | At its weapon's `fire_interval` |
   |---|---|---|
-  | Rounds | 300 | one minute of continuous fire |
+  | Rounds | 480 | 96 s of continuous fire |
   | Incendiary rounds | 60 | twelve seconds |
-  | Solid shot | 24 | 36 s |
+  | Solid shot | 60 | 90 s |
   | High-explosive shell | 8 | 12 s |
   | Rockets (W17) | set with its data | |
 
   The third column is computed from `vehicle_gun.fire_interval` and
-  `heavy_cannon.fire_interval` at `5c7acb9`.
+  `heavy_cannon.fire_interval` at `5c7acb9`. Rounds and solid shot were 300 and
+  24 until 2026-12-31: a bot with perfect aim ran out of solid shot in one wave
+  (`projects/scrap-arena/evidence/ammunition-plan-check-198.md`).
 - **The workshop refills the standard types, free, after every wave.** As it
   repairs the robot today (`Arena`, "the robot is repaired and edited"). A
   player is never short of standard rounds at the start of a wave.

@@ -34,7 +34,9 @@ is not: it looks for a place to fire from, as since #143.
 
 1. **It warns.** It stops and shows its line along the ground towards the
    player for its type's telegraph time, 1.2 s for the siege tank (data,
-   `telegraph_seconds`; first value to reuse it). The threat arrow shows too
+   `telegraph_seconds`; first value to reuse it). Its body pulses in its colour
+   too, and stays lit once the line locks, because from close the line is
+   hidden (first value). The threat arrow shows too
    when it is out of view. No attack in this game comes unannounced.
 2. **It charges.** It drives at the player at its full speed: 7 m/s for the
    siege tank (data, `track.tres`), and not the 80% it uses to hold its
@@ -44,7 +46,10 @@ is not: it looks for a place to fire from, as since #143.
 3. **It hits by the rule the vehicle has** (data, `RamRule`): mass × closing
    speed × 0.0125, nothing below 4 m/s, and half the blow on its own cubes
    where it touched.
-4. **It backs off 6 m, then warns again** (first value). Tracks reach 7 m/s in
+4. **It gives up a charge that is not working.** When the player is behind it
+   or out of its sight, or when it has not come at least 1 m nearer in 1 s
+   (first value), the charge is over, and the next one needs a new warning.
+5. **It backs off 6 m, then warns again** (first value). Tracks reach 7 m/s in
    2 m (worked out from their 12 m/s², data), so 6 m is room for a full blow.
 
 | Siege tank without its cannon | |
