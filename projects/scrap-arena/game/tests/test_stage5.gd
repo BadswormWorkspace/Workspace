@@ -207,9 +207,9 @@ func _check_salvage_is_collected_by_driving_over_it() -> void:
 	await _physics_frames(2)
 	_expect(arena.salvage.is_empty() and arena.inventory.count(&"cannon") == 1 and arena.inventory.scrap >= 3,
 		"driving over the salvage collects it: %s" % arena.inventory.summary())
-	var shown := "Salvage: %d modules, scrap %d" % [arena.inventory.module_count(), arena.inventory.scrap]
-	_expect(arena._message.visible and arena._message.text.begins_with("Collected") and arena._status.text.contains(shown),
-		"collecting says what was collected, and the status line shows the salvage")
+	var shown := "Parts %d · Scrap %d" % [arena.inventory.module_count(), arena.inventory.scrap]
+	_expect(arena._message.visible and arena._message.text.begins_with("Collected") and arena.combat_hud.salvage.text == shown,
+		"collecting says what was collected, and the HUD shows the salvage")
 	arena.free()
 
 
