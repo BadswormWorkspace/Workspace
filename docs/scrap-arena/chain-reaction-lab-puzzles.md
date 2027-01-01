@@ -121,6 +121,8 @@ ilan, building the event graph (#454).
 ## The puzzles
 
 One new idea each. In the tables, `->` is a flux link and the number its length.
+A node that is not called a source, a selector, a collector, a meet or a narrow
+node is a `relay`.
 
 ### 1. The fork: choose the way
 
