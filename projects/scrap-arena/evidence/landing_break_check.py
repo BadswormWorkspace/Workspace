@@ -19,8 +19,9 @@ CELL = 0.5
 GRAVITY = 9.8  # Godot's default; project.godot does not set another
 
 # Cube health (PieceType.CUBE_HEALTH) over the multiplier for impacts
-# (weapons-and-damage-design.md, section 2: brick is weak).
-IMPACT_HEALTH = {"glass": 1.0, "wood": 10.0, "brick": 7.5, "concrete": 25.0, "steel": 40.0}
+# (weapons-and-damage-design.md, section 2: brick is weak). Sheet metal is the
+# steel of the pieces whose data says so (brick-and-sheet-metal-design.md).
+IMPACT_HEALTH = {"glass": 1.0, "wood": 10.0, "brick": 7.5, "sheet_metal": 16.0, "concrete": 25.0, "steel": 40.0}
 
 # The rule's first values.
 DAMAGE_PER_MASS_SPEED = 0.25
@@ -29,7 +30,7 @@ MAX_CRACKS = 3
 MIN_SIDE = 3.0
 
 PIECES = ["window_wall", "brick_wall", "floor_slab", "concrete_wall", "concrete_pillar",
-          "steel_beam", "steel_column", "corrugated_roof", "catwalk_deck", "container"]
+          "steel_beam", "steel_column", "corrugated_roof", "catwalk_deck", "container", "storage_tank"]
 # Free fall through a height, but for the first storey, which is the speed the
 # workshop's roof had as it landed (93-collapse-bounce.md).
 FALLS = [("1.3 m", math.sqrt(2 * GRAVITY * 1.3)), ("one storey", 9.04),
@@ -43,7 +44,10 @@ def read_piece(name):
     density = float(value("density")[1]) if value("density") else 8.0
     surface = value("surface")[1].strip('&"')
     model = next(p for p in re.findall(r'path="res://([^"]+)"', text) if p.endswith("_cubes.glb"))
-    return density * math.prod(size), surface, read_cubes(GAME / model, surface)
+    cubes = read_cubes(GAME / model, surface)
+    if value("sheet_metal"):
+        cubes = {cell: "sheet_metal" if material == "steel" else material for cell, material in cubes.items()}
+    return density * math.prod(size), surface, cubes
 
 
 def read_cubes(path, surface):
@@ -130,6 +134,20 @@ def land(mass, cubes, speed):
     return len(glass), cracks, [len(p) for p in parts]
 
 
+# The falls tried for the lowest that breaks a piece in two, in metres.
+SWEEP_STEP = 0.1
+SWEEP_TOP = 40.0
+
+
+def first_break(mass, cubes):
+    """The lowest free fall, in steps of SWEEP_STEP, that cracks a piece."""
+    for step in range(1, round(SWEEP_TOP / SWEEP_STEP) + 1):
+        height = step * SWEEP_STEP
+        if land(mass, cubes, math.sqrt(2 * GRAVITY * height))[1]:
+            return f"{height:.1f} m"
+    return f"not up to {SWEEP_TOP:g} m"
+
+
 # The parts that fall when the ground storey goes, as 93-collapse-bounce.md
 # counts them: the scale bench's tower, nine storeys of the workshop's bay 1
 # and its roof (ScaleBench.tower_placements, DistrictBuildings._add_bay).
@@ -160,6 +178,15 @@ def main():
             print(f"  {label:10} {speed:5.2f} m/s  damage {mass * speed * DAMAGE_PER_MASS_SPEED:7.1f}  "
                   f"panes {glass:2}  cracks {cracks}  parts {len(parts)}: {parts}")
     tally("tower", TOWER, 9.04)
+    print(f"\nlowest free fall that breaks a piece in two, in steps of {SWEEP_STEP:g} m")
+    for name in PIECES:
+        mass, _, cubes = read_piece(name)
+        line = f"  {name:16} {first_break(mass, cubes)}"
+        if "sheet_metal" in cubes.values():
+            # Before #337 the same cubes were steel.
+            steel = {cell: "steel" if material == "sheet_metal" else material for cell, material in cubes.items()}
+            line += f"; as steel, before #337: {first_break(mass, steel)}"
+        print(line)
 
 
 if __name__ == "__main__":
