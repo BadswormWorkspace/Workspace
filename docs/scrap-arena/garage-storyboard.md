@@ -410,8 +410,9 @@ button. Lena asked on the department's Discord (question `baefd695`): «Garage:
 Annulla torna indietro un'azione per volta, fino a come sei entrato. Vuoi anche
 un pulsante «Undo all», che torna all'inizio con una sola pressione? A) no
 (consigliato: un tocco sbagliato costa una sola azione, e non c'è un ripeti);
-B) sì. A o B?» The owner answered, 2027-01-01: «A ovviamente». One action for
-each press was stated in the question, and the answer keeps it.
+B) sì. A o B?» The owner answered, 2027-01-01: «A ovviamente», as recorded
+[on #384](https://github.com/BadswormWorkspace/Workspace/issues/384#issuecomment-8286743899).
+One action for each press was stated in the question, and the answer keeps it.
 
 ### Not drawn here
 

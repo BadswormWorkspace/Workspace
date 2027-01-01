@@ -59,9 +59,10 @@ empty slot, no "reserved".
   worst state is also written ("Gun stopped"), so no colour is needed.
 - **Recovered and unlocked are different words** and never one count: recovered
   goes on this run's inventory, unlocked stays for the next runs.
-- **One sign, one meaning:** `▲` is a threat out of view and nothing else; `×` a
-  stopped part, as on the silhouette; a diamond only something to collect. On the
-  map `➢`, an open dart, is the player, `○` the goal and `□` a town.
+- **[Proposed] One sign, one meaning:** `▲` is a threat out of view and nothing
+  else; `×` a stopped part, as on the silhouette; a diamond only something to
+  collect. On the map `➢`, an open dart, is the player, `○` the goal and `□` a
+  town.
 - **Crosshair:** game feedback on the screen. Normal, and out of reach (#351).
   The ammunition counter, approved and not built, goes beside it.
 - **Weapons and keys are two blocks** at the bottom, side by side. A module
@@ -71,8 +72,9 @@ empty slot, no "reserved".
   keys needs nora's rules: `1` and `2` choose vehicle and tank today.
 - **Notices:** one line, 3 s, one at a time. No panel or notice lies in the
   middle 40% of the screen.
-- **Marks at the crosshair,** approved with first person and drawn in third
-  person too: a small open chevron at the angle of the machine's nose, only when
+- **Marks at the crosshair,** approved with the first person design
+  (`projects/scrap-arena/direction.md`, "The first person design is approved"),
+  built on #362 and not merged, and drawn in third person too: a small open chevron at the angle of the machine's nose, only when
   it is more than 15° off the aim, and an arc for 1 s on the side a hit came
   from, at most three at once. They are the exception to the empty middle, and
   differ by shape from each other and from the threat arrows, never by colour
@@ -199,8 +201,9 @@ soon as features resume", which now means after the plan of the move.
   seen at the right, and the strip stays against the machine panel, clear of it.
 - The edges of the small cabin turn with the aim, not with the head when looking
   round (right button), and go when the turret does. The view stays.
-- The edges, the chevron and the arc are built in #362; the line that names a
-  part stopped or lost is approved and not built (#356).
+- The edges, the chevron and the arc are built in #362. The line that names a
+  part stopped or lost is in the approved first person design
+  ([`first-person-design.md`](first-person-design.md)) and is not built (#356).
 - To check on a capture, once one may be made: that the gun covers neither the
   drone panel nor the crosshair.
 
@@ -244,7 +247,7 @@ soon as features resume", which now means after the plan of the move.
 | Stopped or lost part, in words | Approved, not built | #356 |
 | "Wave cleared" panel: parts, unlocked, scrap | Built | #390 (#304) |
 | Gunner's seat | In review | #338, #362 |
-| Nose chevron and hit arc, in both views | In review | #362, [`first-person-design.md`](first-person-design.md) |
+| Nose chevron and hit arc, in both views | Approved; built, in review | #362, [`first-person-design.md`](first-person-design.md) |
 | Driver's cabin | Designed; the owner wants it built; waits for the plan of the move | #327, question 4 |
 | Ammunition counter | Approved, not built | [`ammunition-plan.md`](ammunition-plan.md) |
 | Chain multiplier | Approved, not built | wiki |
