@@ -54,7 +54,8 @@ ilan wrote #362 and #377, so those two are not an outside reading.
 
 ## Decisions recorded only on GitHub or on a branch
 
-One, at `d0e9b95a`. It holds whatever happens to the pull requests:
+One, at `d0e9b95a`, and #474, open, adds it to `direction.md`. It holds whatever happens to the
+pull requests:
 
 | Decision | Where it is |
 |---|---|
