@@ -34,7 +34,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
 | `Tab`, held | analysis | open, 7 |
-| `F` | salvage | open, 5 |
+| `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
 | `R` | reload or recharge | open, 6 |
 | `E` | interact | reserved: nothing to interact with yet |
 | `G` | order to support robots | reserved: orders during a fight are not decided |
@@ -56,7 +56,7 @@ accident. A mouse or a touchpad without a middle button needs the key remapped.
 | `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | the owner chose `Q` and the three views; the isometric one is for moving on the map (question 4) |
 | `T` | ammunition | planned on `C` and the wheel, not built: neither is bound in a fight, and only the workshop reads the wheel (`ammunition-plan.md`, D3) | the owner chose `T` (question 2); the wheel is kept |
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
-| `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | question 5 |
+| `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | the owner gave `F` to a deconstructing module, to be defined (question 5); collecting by driving over does not change |
 | `R` | reload or recharge | restarts the run; ammunition is limited and has no reload | question 6 |
 | `1`-`4` | module abilities | `1` `2` restart with the vehicle or the tank | proposed below |
 | `Space` | mobility ability | nora's first value for the saw (the owner chose "a key of its own", not which) | the saw takes a numbered slot, which is a key of its own; nora to confirm |
@@ -96,6 +96,8 @@ with the mouse on the left, what has its own key on the right.
   number is not drawn, so the others do not move: `1` and `3` above.
 - No timer and no charge: no ability has one today.
 - A press that cannot act says why on the notice line: `Saw stopped`.
+- Proposed: the deconstructing module, once defined, has a slot of the same kind
+  marked `F` in place of a number.
 
 **Ammunition**
 
@@ -136,7 +138,9 @@ One at a time.
    sulla mappa» (comment 8290050285).
 5. **`F`.** A) things are still collected by driving over them, and `F` does
    nothing in a fight. B) `F` collects or breaks down what is near: a new rule.
-   **A recommended.**
+   **A was recommended. Answered** by the owner on the department's Discord,
+   2027-01-01, with neither: «F verrà usato per il modulo che decostruisce , TBD»
+   (issue #468, comment 8290107071).
 6. **`R`.** A) nothing reloads or recharges by a key. B) something does: nora
    designs what. **A recommended:** ammunition is a limited stock, as approved.
 7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
@@ -147,6 +151,6 @@ One at a time.
 
 | What | Who |
 |---|---|
-| How a module gets its number; which modules have an ability; the mobility ability | nora |
+| How a module gets its number; which modules have an ability; the mobility ability; what the deconstructing module does | nora |
 | Loading ammunition in the garage; orders to support robots in a fight | nora, and the owner |
 | Whether four slots give each kind of module a fair place | iris |
