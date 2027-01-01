@@ -23,6 +23,7 @@ does not fit in the place of the vehicle's**.
 | Every place is fixed, and the base has slots for extra weapons: "A ma ci sono dei slot sulla base per armi extra" | the owner, 2027-01-01, Discord (question `e5ac54c1`; below) |
 | The tank's turret, taken by who drives the vehicle, gives scrap and stays unlocked for the tank: "A" | the owner, 2027-01-01, ilan-gameplay-programmer's chat (choice 1 below) |
 | A destroyed part the machine started with can be bought back with scrap, in every slot: "A e ripararli con i rottami" | the owner, 2027-01-01, Discord (question `f4acf35a`; choice 2 below) |
+| Battered parts that are not destroyed still come back whole in the workshop, free: "A direi" | the owner, 2027-01-01, Discord (question `1c762f47`) |
 | Reinforcements will open new mount points on the frame, chosen among designed ones for now | the owner, 2027-01-01, Discord (#378, its design still to write) |
 
 The question of `e5ac54c1` was: A) fixed places for everything, and freedom comes
@@ -82,9 +83,9 @@ What A costs: the first prey (#304) teaches to break the neck to get cannon and
 turret, and on the vehicle only the cannon would be mounted.
 
 **2. A slot left empty because its part was destroyed. Answered: A**, 2027-01-01,
-with "e ripararli con i rottami" added. Whether that also means paying to repair
-parts that are only battered, which today come back whole for free, is being asked.
-Today only wheels can be
+with "e ripararli con i rottami" added. Asked whether that also means paying to
+repair parts that are only battered, the owner chose that they stay free, as today
+("A direi"). Today only wheels can be
 bought back. A gun needs its turret or ring under it. Today a vehicle that lost
 its turret can still put a gun on the cabin; with slots it could not, and **it
 could stay without a weapon for the rest of the run**. The extra weapon slots make
