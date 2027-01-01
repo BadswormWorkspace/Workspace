@@ -6,6 +6,7 @@
 #include "Engine/World.h"
 #include "Rules/GameData.h"
 #include "ScrapBuilding.h"
+#include "ScrapCrowd.h"
 #include "ScrapDebris.h"
 #include "ScrapGameMode.h"
 #include "ScrapPiece.h"
@@ -76,9 +77,17 @@ bool AScrapShots::Fly(FShot& Shot, double Seconds)
 	const FVector To = Shot.At + Shot.Velocity * Seconds;
 	FHitResult Hit;
 	FCollisionQueryParams Ignore(SCENE_QUERY_STAT(ScrapShot), false, Shot.Shooter.Get());
-	if (GetWorld()->SweepSingleByChannel(Hit, Shot.At, To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(ShotRadius), Ignore))
+	const AScrapGameMode& Mode = *GetWorld()->GetAuthGameMode<AScrapGameMode>();
+	const bool bLands = GetWorld()->SweepSingleByChannel(Hit, Shot.At, To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(ShotRadius), Ignore);
+	// What a vehicle is made of is only in its rules: they say whether the shot meets it first.
+	if (Mode.GetCrowd() && Mode.GetCrowd()->Strike(Shot.At, To, bLands ? Hit.Time : 1.0, Shot.Blow, Shot.Blast.Damage, Shot.Shooter.Get()))
 	{
-		AScrapBuilding* Building = GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetBuilding();
+		++Struck;
+		return false;
+	}
+	if (bLands)
+	{
+		AScrapBuilding* Building = Mode.GetBuilding();
 		if (AScrapTank* Tank = Cast<AScrapTank>(Hit.GetActor()))
 		{
 			++Struck;

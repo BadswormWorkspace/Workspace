@@ -15,7 +15,7 @@ driven it and accepted it with one side's wheels lost. Window by window:
 [3](../../../docs/scrap-arena/unreal-trial-window-3.md),
 [4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that comes
 down when its supports are shot away. The
-[plan of window 5](../../../docs/scrap-arena/unreal-trial-window-5-plan.md) is a proposal.
+[plan of window 5](../../../docs/scrap-arena/unreal-trial-window-5-plan.md) waits for its go.
 
 ## What is here
 
@@ -27,10 +27,11 @@ down when its supports are shot away. The
 - `kit-cubes.json`: which cubes the pieces of a building have. Written by
   `tools/read-kit.mjs` from the game's models, which are not in Git.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
-  the round and the building that falls, which are only here and are written in
-  `ScrapRound.cpp` and `ScrapDemolition.cpp`.
-- `tools/`: the exporter, the checker, what plays the scenarios in Godot, and what records
-  the load of the machine and says which timed runs count.
+  the round, the building that falls and the many vehicles, which are only here and are
+  written in `ScrapRound.cpp`, `ScrapDemolition.cpp` and `ScrapCrowd.cpp`.
+- `tools/`: the exporter, the checker, what plays the scenarios in Godot, what records
+  the load of the machine and says which timed runs count, and what makes the cubes' material
+  for the packaged game.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
 
 No model, sound, picture or Unreal content is in Git. Everything is built in
@@ -44,6 +45,8 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     node tools/export-pieces.mjs                 # after changing kit-cubes.json
     pwsh run.ps1                                 # the building; only in an agreed window
     pwsh run.ps1 -Stage quiet                    # is the machine quiet enough to measure?
+    pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
+    pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
     pwsh run.ps1 -Stage all -Drive forces        # only one way of driving
     pwsh run.ps1 -Stage seen -Only round         # the round in a window, with pictures

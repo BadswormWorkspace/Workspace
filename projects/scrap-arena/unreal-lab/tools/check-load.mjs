@@ -1,6 +1,7 @@
 // Says whether the machine was quiet, and which timed runs count (issue #398, window 5):
 //   node tools/check-load.mjs --quiet <load.jsonl>        before a measure
 //   node tools/check-load.mjs --runs <folder> ...         after each run, all of them so far
+//   node tools/check-load.mjs --once <folder>             one run that has no limit to pass
 // record-load.ps1 writes load.jsonl. Prints { passed, failures, ... }; exit code 0 only
 // when it passed. The limits were written on 2027-01-01, before any run was judged by them,
 // and docs/scrap-arena/unreal-trial-window-5-plan.md says why. Which runs count is
@@ -8,6 +9,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { checkCrowd } from './check-crowd.mjs';
 import { checkDemolition, checkTimes } from './check-demolition.mjs';
 
 // Processor time in percent of one core, as Windows counts it.
@@ -76,6 +78,11 @@ export function checkQuiet(load) {
   return failures;
 }
 
+const isCrowd = (scene) => scene.scenario === 'crowd';
+/** Whether the frames were fast enough. Many vehicles have no moment when they fall. */
+const tooSlow = (scene) => checkTimes(isCrowd(scene) ? { ...scene, falling_frames: scene.frames } : scene);
+const figuresOf = ({ name, start_up, scene }) => ({ name, start_up, frames: scene?.frames ?? null, falling_frames: scene?.falling_frames, most_loose: scene?.most_loose });
+
 /** Which runs count, whether another is needed, and whether those that count are fast enough. */
 export function judgeRuns(runs) {
   const starts = runs.map((run) => run.start_up).filter((seconds) => seconds > 0);
@@ -88,22 +95,33 @@ export function judgeRuns(runs) {
     if (!(run.start_up > 0)) why.push('it does not say how long it took to start');
     else if (run.start_up > fastest * SLOW_START) why.push(`it started in ${run.start_up} s, the fastest in ${fastest}`);
     if (run.pictures.length) why.push(`it saved pictures: ${run.pictures.join(', ')}`);
-    if (run.demolition?.finished !== true) why.push('it did not play to its end');
-    if (why.length) discarded.push({ name: run.name, why, start_up: run.start_up, frames: run.demolition?.frames ?? null });
+    if (run.scene?.finished !== true) why.push('it did not play to its end');
+    if (why.length) discarded.push({ ...figuresOf(run), why });
     else kept.push(run);
   });
-  const failures = kept.flatMap((run) => checkTimes(run.demolition).map((why) => `${run.name}: ${why}`));
+  const all = (check) => kept.flatMap((run) => check(run.scene).map((why) => `${run.name}: ${why}`));
+  const slow = all(tooSlow);
+  // Criterion 7, how the building falls, is not about time: it is told, and changes nothing here.
+  const failures = [...slow, ...all((scene) => (isCrowd(scene) ? checkCrowd(scene) : []))];
   if (kept.length < GOOD_RUNS) failures.unshift(`${kept.length} good runs of ${GOOD_RUNS}`);
   return {
     passed: failures.length === 0,
     failures,
     more: kept.length < GOOD_RUNS && runs.length < MOST_RUNS,
+    holds: kept.length < GOOD_RUNS ? null : slow.length === 0,
     kept: kept.map((run) => run.name),
-    figures: kept.map((run) => ({ name: run.name, start_up: run.start_up, frames: run.demolition.frames, falling_frames: run.demolition.falling_frames })),
+    figures: kept.map(figuresOf),
     discarded,
-    // Criterion 7 is not about time: it is told, and changes nothing here.
-    building: kept.map((run) => ({ name: run.name, failures: checkDemolition(run.demolition) })),
+    building: all((scene) => (isCrowd(scene) ? [] : checkDemolition(scene))),
   };
+}
+
+/** One run that only shows where it stops holding: nothing is asked of its frames. */
+export function judgeOnce(run) {
+  const failures = checkRunLoad(run.load);
+  if (run.pictures.length) failures.push(`it saved pictures: ${run.pictures.join(', ')}`);
+  failures.push(...(run.scene ? checkCrowd(run.scene) : ['it did not play to its end']));
+  return { passed: failures.length === 0, failures, holds: run.scene ? tooSlow(run.scene).length === 0 : null, figures: figuresOf(run) };
 }
 
 /** One sample a line. The last may be cut short, when the recorder was stopped while writing. */
@@ -119,14 +137,14 @@ export function readLoad(text) {
 
 export function readRun(folder) {
   const read = (name) => (existsSync(join(folder, name)) ? readFileSync(join(folder, name), 'utf8') : '');
-  const start = /\(Engine Initialization\) Total time: ([\d.]+) seconds/.exec(read('game.log'));
-  const demolition = read('demolition.json');
+  const text = read('demolition.json') || read('crowd.json');
+  const scene = text ? JSON.parse(text) : null;
   return {
     name: basename(folder),
     load: readLoad(read('load.jsonl')),
-    start_up: start ? Number(start[1]) : null,
+    start_up: scene?.start_up_s ?? null,
     pictures: readdirSync(folder).filter((name) => /\.(png|jpe?g|bmp|exr)$/i.test(name)),
-    demolition: demolition ? JSON.parse(demolition) : null,
+    scene,
   };
 }
 
@@ -134,8 +152,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const [what, ...paths] = process.argv.slice(2);
   let answer;
   try {
-    if (!paths.length || !['--quiet', '--runs'].includes(what)) throw new Error('say --quiet <load.jsonl> or --runs <folder> ...');
+    if (!paths.length || !['--quiet', '--runs', '--once'].includes(what)) throw new Error('say --quiet <load.jsonl>, --runs <folder> ... or --once <folder>');
     if (what === '--runs') answer = judgeRuns(paths.map(readRun));
+    else if (what === '--once') answer = judgeOnce(readRun(paths[0]));
     else {
       const load = readLoad(readFileSync(paths[0], 'utf8'));
       const failures = checkQuiet(load);

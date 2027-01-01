@@ -25,7 +25,8 @@ public:
 	void PlaceCamera(APlayerController& Player) const;
 	/** One frame. True when it is over. */
 	bool Step(AScrapGameMode& Mode, double Seconds);
-	FString Describe() const;
+	/** Machine is what the game mode says of the run. */
+	FString Describe(const FString& Machine) const;
 
 private:
 	enum class EStep : uint8 { Stand, Cut, Rest, Look, Over };
@@ -50,8 +51,6 @@ private:
 	void Picture(const FString& Name) const;
 	/** How far each floor and the roof over it came down, and what stands of the ground storey. */
 	void Measure(const Scrap::Structure& Rules);
-	/** How many frames, the share within a sixtieth of a second, and the slow ones, in ms. */
-	static FString Times(TArray<double> Frames);
 
 	FString PicturePath;
 	bool bControl = false;

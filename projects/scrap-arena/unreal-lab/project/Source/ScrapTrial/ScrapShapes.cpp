@@ -46,7 +46,11 @@ FString ScrapShapes::Words(const std::string& From)
 
 UMaterialInterface* ScrapShapes::Paint(UObject* Owner, const Scrap::Rgb& Color)
 {
-	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	// The engine's plain material, allowed on cubes drawn together: tools/cube-material.py makes
+	// it before packaging. The editor allows that by itself, a packaged game does not.
+	static const TCHAR* const Ours = TEXT("/Game/CubeMaterial.CubeMaterial");
+	static const bool bOurs = LoadObject<UMaterialInterface>(nullptr, Ours, nullptr, LOAD_NoWarn | LOAD_Quiet) != nullptr;
+	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, bOurs ? Ours : TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
 	UMaterialInstanceDynamic* Painted = UMaterialInstanceDynamic::Create(Plain, Owner);
 	const auto Linear = [](double Value) { return static_cast<float>(FMath::Pow(Value, 2.2)); };
 	Painted->SetVectorParameterValue(TEXT("Color"), FLinearColor(Linear(Color.R), Linear(Color.G), Linear(Color.B)));

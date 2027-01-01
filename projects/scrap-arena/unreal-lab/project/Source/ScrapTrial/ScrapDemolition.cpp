@@ -6,6 +6,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformTime.h"
 #include "ScrapBuilding.h"
+#include "ScrapFrames.h"
 #include "ScrapGameMode.h"
 #include "ScrapShapes.h"
 #include "ScrapShots.h"
@@ -20,7 +21,6 @@ namespace
 	constexpr double LongestFall = 30.0;
 	constexpr double LooksFor = 1.5;
 	constexpr int32 DepthEvery = 6; // frames
-	constexpr double FrameBudget = 1000.0 / 60.0;
 	constexpr double LeastLean = 1.0; // degrees
 }
 
@@ -252,24 +252,7 @@ void FScrapDemolition::WatchRest(const AScrapBuilding& Building)
 	Next(CutIndex < Cuts.size() ? EStep::Cut : EStep::Look);
 }
 
-FString FScrapDemolition::Times(TArray<double> Frames)
-{
-	if (Frames.IsEmpty())
-	{
-		return TEXT("{\"count\":0}");
-	}
-	Frames.Sort();
-	int32 Within = 0;
-	for (const double Each : Frames)
-	{
-		Within += Each <= FrameBudget ? 1 : 0;
-	}
-	const int32 Count = Frames.Num();
-	return FString::Printf(TEXT("{\"count\":%d,\"within_percent\":%.2f,\"median_ms\":%.2f,\"p95_ms\":%.2f,\"worst_ms\":%.2f}"),
-		Count, 100.0 * Within / Count, Frames[Count / 2], Frames[FMath::Min(Count * 95 / 100, Count - 1)], Frames.Last());
-}
-
-FString FScrapDemolition::Describe() const
+FString FScrapDemolition::Describe(const FString& Machine) const
 {
 	FString Falls;
 	for (const FFloorFall& Each : Floors)
@@ -281,7 +264,7 @@ FString FScrapDemolition::Describe() const
 		}
 	}
 	return FString::Printf(
-		TEXT("{\"scenario\":\"%s\",\"failed\":\"%s\",\"total_s\":%.2f,\"cuts\":[%s],\"falls\":[%s],\"lowest_m\":%.3f,\"most_loose\":%d%s,\"frames\":%s,\"falling_frames\":%s,\"finished\":%s}\n"),
-		bControl ? TEXT("ground-gone") : TEXT("demolition"), *Failed, Total, *CutNotes, *Falls, Deepest >= UE_BIG_NUMBER ? 0.25 : Deepest / 100.0, MostLoose, *EndNotes, *Times(AllFrames), *Times(FallFrames),
+		TEXT("{\"scenario\":\"%s\",\"failed\":\"%s\",\"total_s\":%.2f,\"cuts\":[%s],\"falls\":[%s],\"lowest_m\":%.3f,\"most_loose\":%d%s,\"frames\":%s,\"falling_frames\":%s,%s,\"finished\":%s}\n"),
+		bControl ? TEXT("ground-gone") : TEXT("demolition"), *Failed, Total, *CutNotes, *Falls, Deepest >= UE_BIG_NUMBER ? 0.25 : Deepest / 100.0, MostLoose, *EndNotes, *DescribeFrames(AllFrames), *DescribeFrames(FallFrames), *Machine,
 		Failed.IsEmpty() ? TEXT("true") : TEXT("false"));
 }

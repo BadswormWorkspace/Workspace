@@ -12,10 +12,16 @@ with the producer: the build loads the processor and the disk fully.
                           timed for some of it. Only -Only timed measures the frames: it
                           starts on a quiet machine, records what else runs, and plays
                           until three runs count, six at most
+               package    build, then the packaged game, as a player would get it, but with
+                          its log. First it allows the plain material on our cubes
+               crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
+                          are too many. -Only 32, 3 or 8 plays that many once, without a limit
+               change     how long from changing one line to playing again, three times over.
+                          Last of all: what it built is then out of date
                quiet      only says whether the machine is quiet enough to measure, and who
                           is at work. Starts nothing of Unreal; about half a minute
-               building-rules  compiles and runs the tests of the building's rules, without
-                          Unreal and without the Godot game
+               building-rules  compiles and runs the tests of the rules of the building and of
+                          the many vehicles, without Unreal and without the Godot game
                rules      compiles and runs the tests of the other rules; needs the reference
                reference  plays the scenarios in a copy of the Godot game, unseen
                build      builds the project for the editor
@@ -26,6 +32,8 @@ with the producer: the build loads the processor and the disk fully.
   -Drive       formula (the game's own), forces (our wheels on a loose body) or both
   -Only        names of the scenarios to try, 'round' for the round that plays
                itself; without it, every one
+  -Packaged    plays the packaged game in place of the editor's program: for falls,
+               crowd, try and seen
   -Cannon      for play: the vehicle has the heavy cannon from the start
   -Engine      the folder UE_5.8; without it, the one registered for this user
   -Godot       the Godot 4.8 console program; without it, the usual place
@@ -39,13 +47,14 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Engine = '',
   [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe",
   [ValidateRange(1, 120)] [int]$CapMinutes = 60,
   [switch]$Cannon,
+  [switch]$Packaged,
   [switch]$ShowOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -64,12 +73,12 @@ $scenarioFile = Join-Path $PSScriptRoot 'scenarios.json'
 $deadline = (Get-Date).AddMinutes($CapMinutes)
 $times = [Collections.Generic.List[string]]::new()
 
-$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') }
+$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') -or ($Stage -eq 'package' -and $name -eq 'build') }
 
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
 # The round is a player's: the Godot game has no reference for it.
-$scenarios = $Stage -in 'building', 'falls' ? @('control', 'falls', 'pictures', 'timed') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
+$scenarios = $Stage -in 'building', 'falls' ? @('control', 'falls', 'pictures', 'timed') : $Stage -eq 'crowd' ? @('8', '16', '32', '3') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
 $unknown = @($Only | Where-Object { $_ -notin $scenarios })
 if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
 if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
@@ -84,6 +93,12 @@ $found = '{0}.{1}.{2}' -f $version.MajorVersion, $version.MinorVersion, $version
 if ($found -ne '5.8.4') { throw "the engine is $found, and the trial is for 5.8.4" }
 $editor = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 $window = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor.exe'
+$archive = Join-Path $work 'packaged'
+$packagedGame = Join-Path $archive 'Windows/ScrapTrial/Binaries/Win64/ScrapTrial.exe'
+if ($Packaged -and $Stage -notin 'falls', 'crowd', 'try', 'seen') { throw "-Packaged is not for the stage $Stage" }
+# The editor's programs are told which project to play; the packaged game is the project.
+$start = $Packaged ? @() : @($uproject, '-game')
+if ($Packaged) { $editor = $window = $packagedGame }
 
 # Runs one program to its end, or to the time it may take, and returns its exit
 # code; 'timeout' when it was stopped. The arguments are quoted here where needed.
@@ -134,6 +149,40 @@ function Assert-Quiet {
   Write-Host '[quiet] yes'
 }
 
+# Plays one scene over and over, with the load written down, until enough runs count: which do
+# is check-load.mjs's to say, and it does not look at the frames for it. With -Once, one run.
+function Measure-Runs([string]$Name, [string]$File, [string[]]$Scene, [switch]$Once) {
+  Assert-Quiet
+  $folders = @()
+  do {
+    $run = $Once ? $Name : "$Name-$($folders.Count + 1)"
+    $folder = Join-Path $results $run
+    $arguments = $start + $Scene + @('-nosound', '-unattended', "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")
+    if ($ShowOnly) {
+      $null = Invoke-Step $run $File $arguments (Join-Path $folder 'output.txt') 12
+      Write-Host "[check] node tools/check-load.mjs $($Once ? '--once' : '--runs, after each run, until three count: four runs at least, six at most')"
+      return @{}
+    }
+    New-Item -ItemType Directory -Force $folder | Out-Null
+    $recorder = Start-Load $folder
+    try { $code = Invoke-Step $run $File $arguments (Join-Path $folder 'output.txt') 12 } finally { Stop-Load $recorder }
+    $folders += $folder
+    $text = node (Join-Path $PSScriptRoot 'tools/check-load.mjs') ($Once ? '--once' : '--runs') @folders | Out-String
+    Set-Content -LiteralPath (Join-Path $results "check-$Name.json") -Value $text -Encoding utf8
+    $answer = $text | ConvertFrom-Json
+    if (-not $Once) { Write-Host "[$run] $($run -in $answer.kept ? 'counts' : "does not count: $((@($answer.discarded) | Where-Object name -eq $run).why -join '; ')")" }
+  } while ($answer.more -and $code -ne 'timeout')
+  foreach ($one in $answer.building) { Write-Host "[$Name] the building, apart from the times: $one" }
+  $passed = $answer.passed -eq $true
+  # One run has no limit for its frames to pass: it is only measured.
+  $word = $Once ? 'measured' : 'passed'
+  Write-Host "[$Name] $($passed ? $word : "FAILED: $($answer.failures -join '; ')")"
+  return @{
+    holds = $answer.holds
+    row = '| {0} | {1} | {2} | {3} |' -f $Name, ($passed ? $word : 'FAILED'), ((@($answer.failures) -join '; ') -replace '\|', '/'), (@{ holds = $answer.holds; counted = $answer.figures; not_counted = $answer.discarded; building = $answer.building } | ConvertTo-Json -Compress -Depth 6)
+  }
+}
+
 function Write-Summary([string[]]$Rows) {
   if ($ShowOnly) { return }
   $lines = @("# Unreal trial, stage $Stage", '', "- engine: $found, changelist $($version.Changelist)", "- commit: $(git -C $repo rev-parse --short HEAD)$((git -C $repo status --porcelain -- $PSScriptRoot) ? ', with changes not committed' : '')",
@@ -152,10 +201,22 @@ function Get-Print([string[]]$Paths) {
 $sources = 'project/Source', 'project/Config', 'project/ScrapTrial.uproject' | ForEach-Object { Join-Path $PSScriptRoot $_ }
 $inputs = 'scenarios.json', 'tools/reference.gd', 'tools/export-rules.mjs' | ForEach-Object { Join-Path $PSScriptRoot $_ }
 $builtFrom = Join-Path $work 'built-from.txt'
+$packagedFrom = Join-Path $work 'packaged-from.txt'
 $playedFrom = Join-Path $work 'played-from.txt'
+# The Godot game is frozen and is not played again. What window 3 took from it still holds: since
+# then only how far a blast reaches was added to the exporter, and no scripted drive has one.
+$oldReference = Join-Path $repo '.superpowers/trial/reference'
+$oldPrint = '09F55D5EEF6C2577C120E3C23D2E938E208FA76E4B0F0C4FE3DFD8BAF4BE0229'
+$oldPlayed = Join-Path $repo '.superpowers/trial/played-from.txt'
+if ($Stage -eq 'try' -and -not (Test-Path -LiteralPath $playedFrom) -and (Test-Path -LiteralPath $oldPlayed) -and
+  (Get-Content -Raw -LiteralPath $oldPlayed).Trim() -eq $oldPrint -and (Get-Print $inputs) -eq 'A6FBF6BDEC132918215D95AD03246E2BB149F54E56967A0E72827D5EF4CFCDB7') {
+  Write-Host "the reference is window 3's: $oldReference"
+  $reference = $oldReference
+  $playedFrom = $null
+}
 
 function Assert-Current([string]$Stamp, [string[]]$Paths, [string]$Again) {
-  if ($ShowOnly) { return }
+  if ($ShowOnly -or -not $Stamp) { return }
   if (-not (Test-Path -LiteralPath $Stamp) -or (Get-Content -Raw -LiteralPath $Stamp).Trim() -ne (Get-Print $Paths)) { throw "out of date: run -Stage $Again first" }
 }
 
@@ -198,7 +259,7 @@ function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
   }
   $log = Join-Path $results "$Name.txt"
   $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd):|error|warning' } | ForEach-Object { Write-Host $_ } }
   if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
@@ -238,7 +299,10 @@ try {
     Test-Rules 'rules' 'main.cpp' "`"$($reference -replace '\\', '/')`""
   }
 
-  if (& $wants 'building-rules') { Test-Rules 'building-rules' 'building.cpp' '' }
+  if (& $wants 'building-rules') {
+    Test-Rules 'building-rules' 'building.cpp' ''
+    Test-Rules 'crowd-rules' 'crowd-scene.cpp' ''
+  }
 
   if (& $wants 'build') {
     # Without it the first run would make every shader again.
@@ -264,8 +328,24 @@ try {
     if (-not $ShowOnly) { Set-Content -LiteralPath $builtFrom -Value $print }
   }
 
+  if ($Stage -eq 'package') {
+    if (-not $ShowOnly) { Remove-Item -LiteralPath $packagedFrom -ErrorAction Ignore }
+    $log = Join-Path $results 'material.txt'
+    $code = Invoke-Step 'material' $editor @($uproject, '-run=pythonscript', "-script=$((Join-Path $PSScriptRoot 'tools/cube-material.py') -replace '\\', '/')", '-unattended', '-nosound', '-stdout', '-FullStdOutLogOutput') $log 10
+    if (-not $ShowOnly -and ($code -ne 0 -or -not (Select-String -LiteralPath $log -SimpleMatch 'cube-material: saved' -Quiet))) { Stop-Here "the cubes' material was not made: $log" }
+    $log = Join-Path $results 'package.txt'
+    $code = Invoke-Step 'package' (Join-Path $Engine 'Engine/Build/BatchFiles/RunUAT.bat') @('BuildCookRun', "-project=$uproject", '-platform=Win64', '-clientconfig=Development',
+      '-build', '-cook', '-stage', '-pak', '-archive', "-archivedirectory=$archive", '-nocompileeditor', '-noP4', '-unattended', '-utf8output') $log 20
+    if (-not $ShowOnly) {
+      if ($code -ne 0 -or -not (Test-Path -LiteralPath $packagedGame)) { Stop-Here "the game was not packaged: $log" }
+      Set-Content -LiteralPath $packagedFrom -Value (Get-Print $sources)
+      Write-Host "packaged: $packagedGame"
+    }
+  }
+
   if ($Stage -eq 'quiet') { Assert-Quiet }
-  if ($Stage -in 'seen', 'play', 'building', 'falls' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  if ($Packaged) { Assert-Current $packagedFrom $sources 'package' }
+  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -273,7 +353,7 @@ try {
     foreach ($way in $ways) { foreach ($name in $scenarios) {
       $folder = Join-Path $results "$way/$name"
       if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-      $code = Invoke-Step "$way-$name" $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
+      $code = Invoke-Step "$way-$name" $editor ($start + @('-nullrhi', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 5
       if ($ShowOnly) { continue }
       $text = ($name -eq 'round' ? (node (Join-Path $PSScriptRoot 'tools/check-round.mjs') $folder $way) : (node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name $way)) | Out-String
       Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
@@ -300,31 +380,8 @@ try {
     ) | Where-Object { $_.name -in $scenarios -and ($_.name -ne 'timed' -or $_.name -in $Only) }
     foreach ($check in $checks) {
       if ($check.name -eq 'timed') {
-        # Which runs count is check-load.mjs's to say, and it does not look at the frames for it.
-        Assert-Quiet
-        $folders = @()
-        do {
-          $run = "timed-$($folders.Count + 1)"
-          $folder = Join-Path $results $run
-          $arguments = @($uproject, '-game') + $check.more + @('-nosound', '-unattended', "-TrialScenario=$($check.scenario)", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")
-          if ($ShowOnly) {
-            $null = Invoke-Step $run $check.file $arguments (Join-Path $folder 'output.txt') 12
-            Write-Host '[check] node tools/check-load.mjs --runs, after each run, until three count: four runs at least, six at most'
-            break
-          }
-          New-Item -ItemType Directory -Force $folder | Out-Null
-          $recorder = Start-Load $folder
-          try { $code = Invoke-Step $run $check.file $arguments (Join-Path $folder 'output.txt') 12 } finally { Stop-Load $recorder }
-          $folders += $folder
-          $text = node (Join-Path $PSScriptRoot 'tools/check-load.mjs') --runs @folders | Out-String
-          Set-Content -LiteralPath (Join-Path $results 'check-timed.json') -Value $text -Encoding utf8
-          $answer = $text | ConvertFrom-Json
-          Write-Host "[$run] $($run -in $answer.kept ? 'counts' : "does not count: $((@($answer.discarded) | Where-Object name -eq $run).why -join '; ')")"
-        } while ($answer.more -and $code -ne 'timeout')
-        if ($ShowOnly) { continue }
-        foreach ($one in $answer.building) { if ($one.failures) { Write-Host "[$($one.name)] the building, apart from the times: $($one.failures -join '; ')" } }
-        $rows += '| {0} | {1} | {2} | {3} |' -f 'timed', ($answer.passed -eq $true ? 'passed' : 'FAILED'), ((@($answer.failures) -join '; ') -replace '\|', '/'), (@{ counted = $answer.figures; not_counted = $answer.discarded } | ConvertTo-Json -Compress -Depth 6)
-        Write-Host "[timed] $($answer.passed -eq $true ? 'passed' : "FAILED: $($answer.failures -join '; ')")"
+        $answer = Measure-Runs 'timed' $check.file ($check.more + "-TrialScenario=$($check.scenario)")
+        if ($answer.row) { $rows += $answer.row }
         continue
       }
       $why = @()
@@ -333,7 +390,7 @@ try {
           $folder = Join-Path $results $run
           if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
           $more = $check.more + ($check.pictures ? @("-TrialShot=$(Join-Path $folder 'seen.png')") : @())
-          $code = Invoke-Step $run $check.file (@($uproject, '-game') + $more + @('-nosound', '-unattended', "-TrialScenario=$($check.scenario)", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 12
+          $code = Invoke-Step $run $check.file ($start + $more + @('-nosound', '-unattended', "-TrialScenario=$($check.scenario)", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 12
           if (-not $ShowOnly -and $code -ne 0) { $why += "$run ended with $code" }
           $folder
         }
@@ -350,13 +407,51 @@ try {
     }
     Write-Summary $rows
     if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'the building did not pass' }
+  } elseif ($Stage -eq 'crowd') {
+    $rows = @()
+    $scene = { param($count) @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-TrialScenario=crowd', "-TrialCrowd=$count") }
+    if ($Only) {
+      foreach ($count in $Only) { $rows += (Measure-Runs "crowd-$count" $window (& $scene $count) -Once).row }
+    } else {
+      $answer = Measure-Runs 'crowd-16' $window (& $scene 16)
+      $rows += $answer.row
+      # Fewer are played only to find where it holds.
+      if ($ShowOnly -or $answer.holds -eq $false) { $rows += (Measure-Runs 'crowd-8' $window (& $scene 8)).row }
+    }
+    Write-Summary $rows
+    if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'not every run passed' }
+  } elseif ($Stage -eq 'change') {
+    # A number that is drawn on the screen, in the copy: the next build puts the real one back.
+    $file = Join-Path $project 'Source/ScrapTrial/ScrapHud.cpp'
+    $line = 'float Y = 24.0f;'
+    $rows = @()
+    if (-not $ShowOnly) {
+      Remove-Item -LiteralPath $builtFrom -ErrorAction Ignore
+      if (@(Select-String -LiteralPath $file -SimpleMatch $line).Count -ne 1) { Stop-Here "the line to change is not in $file" }
+    }
+    foreach ($try in 1..3) {
+      $folder = Join-Path $results "change-$try"
+      if (-not $ShowOnly) {
+        New-Item -ItemType Directory -Force $folder | Out-Null
+        (Get-Content -Raw -LiteralPath $file) -replace 'float Y = \d+\.0f;', "float Y = $(24 + $try).0f;" | Set-Content -LiteralPath $file -NoNewline -Encoding utf8NoBOM
+      }
+      $watch = [Diagnostics.Stopwatch]::StartNew()
+      $code = Invoke-Step "change-$try-build" (Join-Path $Engine 'Engine/Build/BatchFiles/Build.bat') @('ScrapTrialEditor', 'Win64', 'Development', "-Project=$uproject", '-WaitMutex', '-NoHotReload') (Join-Path $folder 'build.txt') 5
+      if ($code -ne 0) { Stop-Here "the build failed: $folder" }
+      $built = $watch.Elapsed.TotalSeconds
+      $code = Invoke-Step "change-$try-play" $window ($start + @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-nosound', '-unattended', '-TrialScenario=crowd', '-TrialCrowd=2', "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 5
+      if ($ShowOnly) { continue }
+      $ready = $code -eq 0 ? (Get-Content -Raw (Join-Path $folder 'crowd.json') | ConvertFrom-Json).start_up_s : $null
+      $rows += '| {0} | {1} | {2} | {3} |' -f "change-$try", ($ready ? 'measured' : 'FAILED'), ($ready ? '' : "it ended with $code"), ('built in {0:n1} s, ready in {1:n1} s, together {2:n1} s' -f $built, $ready, ($built + $ready))
+    }
+    Write-Summary $rows
   } elseif ($Stage -eq 'seen') {
     $name = $Only ? $Only[0] : 'lost-moving'
     $way = $Drive -eq 'formula' ? 'formula' : 'forces'
     $folder = Join-Path $results $name
     if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-    $code = Invoke-Step "seen-$name" $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder",
-      "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 15
+    $code = Invoke-Step "seen-$name" $window ($start + @('-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder",
+      "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 15
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
   } elseif ($Stage -eq 'play') {

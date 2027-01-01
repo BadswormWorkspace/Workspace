@@ -41,6 +41,8 @@ namespace
 	constexpr float HullFriction = 0.25f;
 	constexpr double StepsInFrame = 2.0;
 	constexpr double AimDistance = 20000.0;
+	// robot_body.gd: how fast a broken cube leaves along the shot, in cm/s.
+	constexpr double ShellPush = 300.0;
 
 	// The rules' axes are right-handed and Unreal's are not: what turns, turns the other way.
 	Scrap::Vec SpinToGame(const FVector& Spin)
@@ -201,13 +203,18 @@ void AScrapVehicle::LoseSide(int32 Side)
 }
 
 /** Sends off what the rules took from it, as robot_body.gd does. */
-void AScrapVehicle::Came(const Scrap::Lost& Off)
+void AScrapVehicle::Came(const Scrap::Lost& Off, const FVector& Push)
 {
 	const Scrap::CarHandling& Car = Driving->Car;
 	const FVector Velocity = bForces ? Hull->GetPhysicsLinearVelocity() : Pose.TransformVector(FVector(Car.ForwardSpeed, Car.LateralSpeed, 0.0) * 100.0);
-	for (const AScrapDebris* Piece : AScrapDebris::DropAll(GetWorld(), Pose, Off, Velocity, FVector::ZeroVector))
+	for (const AScrapDebris* Piece : AScrapDebris::DropAll(GetWorld(), Pose, Off, Velocity, Push))
 	{
 		LooseCount += Piece ? 1 : 0;
+	}
+	if (!Driving->Machine.IsAlive())
+	{
+		// Nothing of it is left to drive.
+		return;
 	}
 	FitHull();
 	Drawing.Update(this, Body, Driving->Machine, false);
@@ -215,6 +222,29 @@ void AScrapVehicle::Came(const Scrap::Lost& Off)
 	{
 		FitForces();
 	}
+}
+
+bool AScrapVehicle::Meets(const FVector& From, const FVector& To, Scrap::Entry& Out) const
+{
+	// First a ball round all of it: most shots are nowhere near.
+	constexpr double Reach = 600.0;
+	return Driving && FMath::PointDistToSegment(Pose.GetLocation(), From, To) <= Reach
+		&& Scrap::FindEntry(Driving->Machine, GunAngle, ScrapShapes::ToGame(Pose.InverseTransformPosition(From)), ScrapShapes::ToGame(Pose.InverseTransformPosition(To)), Out);
+}
+
+bool AScrapVehicle::Strike(const Scrap::Entry& Where, const FVector& Direction, double Blow, double Blast)
+{
+	Scrap::Lost Off;
+	Driving->Machine.Hit(Where.At, Where.Along, Blow, Off);
+	if (Blast > 0.0)
+	{
+		Driving->Machine.Hit(Where.At, Where.Along, Blast, Off);
+	}
+	if (!Off.Broken.empty() || !Off.Groups.empty())
+	{
+		Came(Off, Direction * ShellPush);
+	}
+	return Driving->Machine.IsAlive();
 }
 
 void AScrapVehicle::FitForces()

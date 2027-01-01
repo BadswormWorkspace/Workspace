@@ -9,6 +9,7 @@ class AScrapBuilding;
 class AScrapShots;
 class AScrapTank;
 class AScrapVehicle;
+class FScrapCrowd;
 class FScrapDemolition;
 class FScrapRound;
 
@@ -25,6 +26,9 @@ class FScrapRound;
  * -TrialScenario=demolition brings the building down by itself (ScrapDemolition.h)
  * and leaves demolition.json for check-demolition.mjs. -TrialScenario=ground-gone is its
  * control: the whole ground storey goes at once.
+ *
+ * -TrialScenario=crowd -TrialCrowd=8 plays that many vehicles at once (ScrapCrowd.h)
+ * and leaves crowd.json for check-crowd.mjs.
  *
  * -TrialCannon gives a player the heavy cannon from the start.
  *
@@ -64,6 +68,8 @@ public:
 	AScrapTank* GetTank() const { return Tank; }
 	AScrapVehicle* GetVehicle() const { return Vehicle; }
 	AScrapBuilding* GetBuilding() const { return Building; }
+	/** Nothing, but in the scene with many vehicles. */
+	FScrapCrowd* GetCrowd() const { return Crowd.Get(); }
 	/** The building falls by itself, and nobody drives. */
 	bool IsDemolition() const { return Demolition.IsValid(); }
 	/** The building's far left corner, in the game's metres. */
@@ -77,6 +83,8 @@ private:
 	void Say(const FString& What);
 	void SpawnLight();
 	void SpawnYard(bool bOpen);
+	/** How long it took to start, as a JSON field for the scenes that are timed. */
+	FString DescribeMachine() const;
 	void Play();
 	/** By forces the vehicle plays it, and this waits for the end. */
 	void Watch();
@@ -102,6 +110,8 @@ private:
 	double MessageLeft = 0.0;
 	TUniquePtr<FScrapRound> Round;
 	TUniquePtr<FScrapDemolition> Demolition;
+	TUniquePtr<FScrapCrowd> Crowd;
+	double StartUp = 0.0;
 	bool bCannon = false;
 
 	const Scrap::Scenario* Scenario = nullptr;
