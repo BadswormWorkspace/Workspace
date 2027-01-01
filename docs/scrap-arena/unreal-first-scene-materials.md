@@ -1,0 +1,87 @@
+# Scrap Arena in Unreal: the two machines' materials, and an uncovered cube
+
+**Proposed,** by mira-artist, 2027-01-02, for [#485](https://github.com/BadswormWorkspace/Workspace/issues/485).
+It details the materials of the first scene
+([#487](https://github.com/BadswormWorkspace/Workspace/pull/487)). Nothing was opened in Unreal, run or
+rendered to write it; it starts nothing and changes no game file. A video game only.
+
+## In short
+
+- **Today's models, files untouched.** The materials are made in Unreal and given by the name in the file.
+  On the enemy's tank the module decides too: its turret is red, the rest ochre.
+- **First try: one colour, one roughness and one metal value for each name.** No images, no chips.
+- **An uncovered cube shows dark broken iron,** the same on both machines. Pale fractures come second.
+
+## The materials
+
+Colours are sRGB, as in the [Art Bible](art-bible.md#colour). Metal and roughness come from its
+[Surfaces](art-bible.md#surfaces), which are proposed values too.
+
+| Name in the file | Player's vehicle | Enemy's tank | Metal | Roughness |
+|---|---|---|---|---|
+| `paint` | `#a8abad` | `#cf9432`; on the turret `#a8402b` | no | .55 |
+| `panel` | `#777a7c` | `#a8402b` | no | .55 |
+| `steel` | `#4a4d50` | `#554f4b` | half | .46 |
+| `accent` | `#c6c9ca` | `#7d8a86` | no | .55 |
+| `marking` | `#8f9294` | none in its files | no | .60 |
+| `lamp` | `#f2f4f5`, shining | none in its files | no | .10 |
+| `track` | the file's `#2b2b2e` | the same | half | .50 |
+| `rubber` | the file's `#171717` | the same | no | .82 |
+| `glass` | the file's `#193845` | the same | no | .08 |
+| `cut` | `#29211c` | the same | .2 | .85 |
+
+- **The heavy cannon keeps the enemy's colours on the player's vehicle,** ochre with red sleeves: "a
+  recovered module keeps the colours of its faction" ([Art Bible](art-bible.md#the-players-greys),
+  approved).
+- **The tank has no `marking` and no `lamp`.** The page of the scene gives a chalk and a warm white for
+  them; nothing on the tank takes either.
+- **The enemy's colours are mira's proposal,** the Art Bible's Scavengers, not an approved choice.
+- **The lamp shines weakly.** The owner's render preset has no strong glow.
+
+## An uncovered cube
+
+The files already carry the inner faces, as `cut`: nothing has to be modelled. They are **flat sections**
+of what the cube's side cuts through, not a torn edge. So the broken look comes from the material, and the
+torn shapes come from the pieces that fly off.
+
+1. **First try:** flat dark iron, `#29211c`, as the file says. It is enough to judge whether a hole reads.
+2. **Then, if it looks painted on:** pale fractures of bare metal, `#8f9294`, roughness .45, metal half.
+   Irregular patches with a hard edge, at least 5 cm, on a quarter of the face at most.
+
+**One material for every faction** (Art Bible: the cut face is common to all). No glow and no hot metal.
+Rust, frame and primer by faction, which the Art Bible's [Damage](art-bible.md#damage) proposes, are left
+for later.
+
+By the clean colours alone, before any light, `cut` against the paint around it has a contrast of about
+6.8 to 1 on the light grey, 6.0 to 1 on the ochre and 2.6 to 1 on the red. **The red turret is where a hole
+is hardest to see**, and it is what the player shoots under.
+
+## Without texture coordinates
+
+The files have positions and normals only.
+
+- **No painted wear and no edge chips** in this scene.
+- **If gloss or dust varies,** compute it from the place in the machine. From the place in the piece it would
+  repeat from cube to cube, since each piece is drawn round its own centre; from the place in the world it
+  would slide as the vehicle drives. The cube's place is in the piece's name. This was never tried:
+  dante and silas judge it.
+
+## The restyle the owner chose
+
+After the page of the scene, on 2027-01-01 in mira's chat, the owner chose variant A of the
+[restyle review](certified-machines-restyle.md), kept in order, for both machines. **This scene does not show
+it.** On the vehicle A gives darker greys to parts such as the hood and the rear box, and in the files those
+share `paint` with the rest and are cut by cube. The tank here wears the enemy's colours. Applying A means
+building the models again, which ends their passports.
+
+## When it is right
+
+- From the player's camera the vehicle, the tank and a recovered part are told apart, as the page of the
+  scene asks.
+- A person can point at where the tank lost a cube, the turret included.
+
+## Not known
+
+- How any of these colours look in Unreal's light. In the estimate of the Art Bible the player's grey comes
+  close to ochre in realistic light.
+- Whether 5 cm fractures flicker at the scene's camera distance.
