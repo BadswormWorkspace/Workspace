@@ -92,7 +92,8 @@ def describe():
                 "slots": [str(slot.get_editor_property("material_slot_name")) for slot in slots],
                 "materials": [look.get_name() if look else None for look in looks],
             })
-        elif not isinstance(asset, (unreal.MaterialInterface, unreal.ObjectRedirector)):
+        # What a renamed mesh leaves behind has no class of its own in Python.
+        elif not isinstance(asset, unreal.MaterialInterface) and not (asset and asset.get_class().get_name() == "ObjectRedirector"):
             found["others"].append(f"{asset.get_class().get_name()} {path}" if asset else path)
     return found
 
