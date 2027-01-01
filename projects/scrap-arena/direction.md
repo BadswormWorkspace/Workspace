@@ -96,6 +96,114 @@ Godot può andare avanti senza." The owner answered: "dai l'approvazione".
   touched, and each build, editor session or measure waits for a window agreed with
   the producer.
 
+## 2027-01-01: the Certification Lab's five decisions
+
+Issue #373; the proposal is pull request #412
+(`docs/scrap-arena/certification-lab-review.md`). The producer asked the five questions on
+the department's Discord, and the owner answered them together at 15:44: "Sì, approva
+tutti e cinque". The answer reached the partner's chat in a direction pasted there, which
+spells out the choice on each point:
+
+1. **The gate of the first pass is the mandatory list of the document's section 5**, with
+   a complete passport. The question (`2a360fac`): "Certification Lab: per il primo
+   passaggio sono obbligatori solo i controlli di comportamento (guida, ruote e cingoli
+   persi, montaggio, recupero, cannone, testi a schermo, audio muto); l'aspetto si annota
+   soltanto. Va bene? Rispondi sì o no. Consiglio: sì." The choice: yes.
+2. **The first pilot has no outside tester.** The question (`774347d6`): "Prova con chi
+   non ha mai visto il gioco. A: trovi tu una persona. B: la prima versione la salta,
+   resta «non verificata» e non blocca. Rispondi A o B. Consiglio: B." The choice: B.
+   Q07.3 stays "not verified" and blocks nothing.
+3. **Undo in the garage covers every action of the visit.** The question (`48e3af22`):
+   "Annulla nel garage. A: si annulla tutto ciò che hai fatto nella visita, finché non
+   esci. B: solo l'ultima azione. Rispondi A o B. Consiglio: A." The choice: A.
+4. **A game left halfway is saved and resumed**, built after the engine choice. The
+   question (`3cf7b8f2`): "Partita lasciata a metà. A: si perde, come oggi. B: si salva e
+   si riprende (da costruire dopo il congelamento). Rispondi A o B. Consiglio: B." The
+   choice: B.
+5. **Passports now for the two machines and one sample module**, the others after the
+   engine choice. The question (`1ce90c0e`): "Schede di certificazione. A: ora solo i due
+   mezzi e un modulo d'esempio, il resto dopo la scelta del motore (consiglio di Vera: una
+   scheda vale per un motore solo). B: tutti i moduli esistenti subito. Rispondi A o B."
+   The choice: A.
+
+**What it does not cover**, as the same direction says: any merge, building, heavy tests,
+a move to another engine, and whether the machine can be changed during a fight, which was
+asked apart (answered later the same day: see "fixed places on the machine" below). Godot
+stays frozen (issue #399), and the third window of the
+Unreal trial (#398) waits for a new go-ahead. The Lab is about a video game only, never
+about real weapons.
+
+**Two answers on the passports** (issue #415). The producer asked two questions on the
+department's Discord, and the owner answered, 2027-01-01, as the producer relayed it:
+"tutte A". The producer reads it as A to both, and so does the partner.
+
+- **A shot must be seen and heard for every weapon** (Q03.2). The question (`63115efa`):
+  "Certification Lab: l'arma del veicolo spara senza suono né lampo, quindi il veicolo non
+  passa il controllo «lo sparo si vede e si sente». A) il controllo vale per tutte le
+  armi: resta bocciato, si corregge dopo il congelamento. B) vale solo per il cannone
+  pesante." So the vehicle does not pass for now, and its gun is corrected after the
+  freeze (issue #417).
+- **The missing automatic checks are written now.** The question (`81e55115`):
+  "Certification Lab: nessuno dei tre passaporti passa, perché alcune regole non hanno un
+  controllo sul pezzo giusto. A) si scrivono ora piccoli controlli automatici, senza
+  toccare il gioco. B) si aspetta la scelta del motore." They are test files only,
+  under `game/tests/`: the scripts, scenes and data the game runs on do not change. The
+  freeze of new features stands, and no merge is approved.
+
+## 2027-01-01: fixed places on the machine, and what is paid in the workshop
+
+Issue #217; the plan is pull request #395 (`docs/scrap-arena/slots-plan.md`). The owner
+answered ilan-gameplay-programmer on 2027-01-01, as ilan wrote on the issue, and the
+partner on the last point. Ilan's questions, but the turret's, were asked on the
+department's Discord.
+
+- **Every part has a fixed place, and the base also has places for extra weapons.** The
+  question (`e5ac54c1`): "Ilan: officina a posti fissi, la base che hai scelto. Oggi puoi
+  montare due cannoni, o un'arma sul fianco; con i posti fissi non si potra' piu'. Scegli:
+  A) va bene, e la liberta' torna piu' avanti con i rinforzi del telaio, che aprono altri
+  posti (consigliato: si bilancia meglio, ma fino ad allora c'e' meno scelta); B) posti
+  fissi solo per torretta, ruote e cingoli, mentre armi e corazze si montano dove vuoi,
+  come oggi. Rispondi A o B." The owner answered: "A ma ci sono dei slot sulla base per
+  armi extra". How many, and where, is for nora-game-designer to propose.
+- **On the vehicle, a turret taken from a tank is scrap,** and it stays unlocked for when
+  the player drives the tank. In ilan's chat the choices were: A) that; B) a second place
+  on top of the vehicle's turret, with more armour and more weight. The owner answered:
+  "A".
+- **A starting part destroyed in a fight is bought back with scrap.** The question
+  (`f4acf35a`): "Se in un combattimento ti distruggono un pezzo, come la torretta o il
+  paraurti, il suo posto resta vuoto. Oggi si ricomprano solo le ruote. A) in officina
+  puoi ricomprare con i rottami ogni pezzo di partenza, come le ruote (consigliato); B) la
+  torretta torna gratis, gli altri posti restano vuoti finche' non trovi un pezzo." The
+  owner answered: "A e ripararli con i rottami".
+- **Repairing a battered part stays free.** Ilan asked what "ripararli" meant
+  (`1c762f47`): "Oggi in officina i pezzi ammaccati, ma non distrutti, tornano interi
+  gratis. Scegli: A) resta gratis, paghi solo i pezzi distrutti (consigliato: chi va male
+  non resta indietro sempre di piu'); B) anche riparare i pezzi ammaccati costa rottami, e
+  se non ne hai restano ammaccati." The owner answered: "A direi".
+- **The frame comes back whole and free.** The question (`f41a64e2`): "Il telaio e' la
+  parte fissa del mezzo: scocca e cabina, o scafo e cofano motore del carro. Se viene
+  distrutto in un combattimento: A) torna intero e gratis in officina (consigliato: tutti
+  gli altri posti stanno attaccati li'); B) si ricompra con i rottami, come gli altri
+  pezzi, e se non ne hai abbastanza continui con il mezzo rotto." The owner answered: "A
+  per la parte del mezzo base".
+- **The machine is changed only between fights.** In the partner's chat, 2027-01-01, the
+  partner asked: "Garage: il veicolo si modifica A) solo tra un combattimento e l'altro
+  (consigliato) o B) anche durante?" The owner answered: "si A", one message for two
+  questions: the "si" is for the merge of pull request #397, asked first, and the "A" is
+  for this one. It is how the workshop works today, and it goes for the garage of the
+  Lab's first stage (issue #373).
+
+Nothing is built while Godot's features are frozen (issue #399).
+
+## 2027-01-01: the trailer takes the photorealistic finish
+
+Issue #273. Astra asked on the department's Discord (`748d43a2`): "Trailer. Il preset
+delle 12:54 chiede render fotorealistici; i fotogrammi 1, 2 e 3 che hai accettato hanno
+invece un contorno disegnato. Vuoi il preset anche per il trailer? Se sì, rifaccio la
+finitura di tutti i fotogrammi: via il contorno, materiali, riflessi e luce realistici.
+Modelli e inquadrature restano quelli accettati. Se no, tengo lo stile di adesso." The
+owner answered, as astra wrote on the issue: "si per favore".
+
 ## 2027-01-01: the game starts muted
 
 The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
