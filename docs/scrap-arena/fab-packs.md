@@ -1,4 +1,4 @@
-# Six free Fab packs: which ones serve Scrap Arena
+# Free Fab packs: which ones serve Scrap Arena
 
 Issue #385, 2027-01-01, by astra, with silas for the licence and the technical
 side. **A recommendation: nothing has been acquired or downloaded.** Only the
@@ -8,29 +8,73 @@ Prices, formats and dates were read on each listing on 2027-01-01 and can change
 "Not stated" means the listing does not say it. Some facts are not in the text of
 the page: [where each one is](#where-each-fact-is).
 
+**The owner's answer**, on Discord the same day, to a first version that advised
+Junkyard and Sandstorm FX: "non fermarti all'ambientazione desertica. siamo sul
+pianeta terra o su marte, ci possono essere diverse ambientazioni". So the search
+went beyond the six packs of the issue: see
+[Other places, on Earth and on Mars](#other-places-on-earth-and-on-mars).
+
 ## In short
+
+The six packs of the issue:
 
 | Pack | For the game (Godot) | For the Unreal laboratory (#370) | Advice |
 | --- | --- | --- | --- |
 | [Junkyard][junk] | **Yes**, shapes only | Yes | **Claim.** The only one ready for both |
 | [Sandstorm FX][sand] | No | Yes, weather | **Claim before 12 January**, 15:59 CET |
 | [Factory Environment Collection][factory] | Possible, after an export from Unreal | Yes, fortress city | Claim when the laboratory needs a place; no deadline |
-| [Forest Strip][forest] | No | Only if the laboratory gets a wood | Optional; same deadline. Read [AI](#packs-marked-no-for-ai) first |
+| [Forest Strip][forest] | No | Yes, a wood | **Claim before 12 January** too: it costs nothing and keeps a wood possible. Read [AI](#packs-marked-no-for-ai) before use |
 | [Sci-Fi Modular Outpost, free pack][outpost] | No | Little | Leave. It is not our Martian outpost |
 | [Soul: City][soul] | **Not allowed** by its page | Allowed, but wrong mood | Leave |
 
-**No pack fits the Martian outpost.** That setting stays ours to design.
+**None of these fits the Martian outpost.** That setting stays ours to design.
+
+For the other places, five more, in formats Godot can
+open (not tried): [Free Pack - Tree][tree],
+[Desert Western Cliff][cliff], [Canyon Sandstone Hoodoo][hoodoo],
+[Ice Cliff][ice] and [Concrete Girder Beam Bridges][girder]. No deadline shown.
+
+## Other places, on Earth and on Mars
+
+Fab's public search, free 3D models only, read on 2027-01-01. Kept: packs with an
+exchange format, not marked "No" for AI, whose shapes survive our flat colour.
+This is a choice among many results, not a survey.
+
+| Place | Planet | Pack | Facts on the listing | What we would take |
+| --- | --- | --- | --- | --- |
+| Woods | Earth | [Free Pack - Tree][tree], PolyOne Studio | Standard; FBX, 4.5 MB; 8 conifers, 500 to 2,000 triangles each | The trees, in our dark green. The closest to our look |
+| Canyon, bare mountain | Both | [Desert Western Cliff Layered XXL 02][cliff], Quixel | Standard; FBX and glTF; about 61 m wide; low version 3 MB, 3,100 faces | One wall, repeated and turned: rust on Earth, red on Mars |
+| Canyon, lone rock | Both | [Canyon Sandstone Hoodoo][hoodoo], Quixel | Standard; FBX and glTF; about 21 m; low version 2.3 MB, 1,199 faces | A landmark seen from far away |
+| Ice, high mountain | Both | [Ice Cliff][ice], Quixel | Standard; FBX and glTF; about 6.6 m; low version 3 MB, 3,099 faces | Frozen walls; a polar edge on Mars |
+| Motorway | Earth | [Concrete Girder Beam Bridges][girder], Joshua Grech | **CC-BY**: the author must be credited; Blender and glTF | The bridges, without their grass |
+| Depot, port | Earth | [Port Yard Props][port], Model Studio | Standard; FBX and GLB, 41 MB; 12 props; "AI-assisted original design" | Optional: barriers, drums, cable reels |
+| Ruins, scrap | Earth | Junkyard, above | | |
+
+**Looked at and left:**
+
+- **Marsh:** only single scanned clods and roots. Water, reeds and our own ruins do
+  it better.
+- **Ruined city:** in our game a building is made of cubes that break. A bought one
+  could only stand far away, and the ones found are heavy or marked "No" for AI.
+- **Mars colony:** the one found is a toy-like human base, marked "No" for AI. The
+  Martian outposts are ours.
+- **Scans of houses destroyed in a real war** came up in the search. We do not use
+  them.
+
+What a pack cannot give is the **place** itself: light, sky and haze. A canyon wall
+is Earth or Mars by its light. The Art Bible's environments are being extended for
+this with #386.
 
 ## Two limits that come before taste
 
 **The look.** The Art Bible asks for flat colour and no photographic texture
-([How it is drawn](art-bible.md#how-it-is-drawn)). All six are realistic packs.
-In the game they can give shapes, repainted in our flat colours, and never their
-textures as they are. In the laboratory, a realistic scene beside flat machines
+([How it is drawn](art-bible.md#how-it-is-drawn)). All six of the issue, and the
+scanned rocks, are realistic. In the game they can give shapes, repainted in our
+flat colours, and never their textures as they are. In the laboratory, a realistic scene beside flat machines
 would make Unreal look better for the wrong reason: the comparison needs the same
 assets in both engines, as its design says.
 
-**The format.** Only Junkyard comes as FBX. The others are Unreal assets: meshes
+**The format.** Of the six, only Junkyard comes as FBX. The others are Unreal assets: meshes
 and textures can be exported from the Unreal editor, while materials are redone
 and Blueprints, Niagara effects and PCG tools stay behind.
 
@@ -66,7 +110,7 @@ GTX 1650 Ti; with flat colour we would use no texture at all.
   amber lamps, so the colour must change. It carries signs of invented companies,
   to be removed.
 - **Forest Strip.** A sunny, green wood, in leaf and well kept. Our woods are
-  dark green and wet brown, with ruins in them.
+  dark green and wet brown, with ruins in them: it would need another light.
 - **Sci-Fi Modular Outpost.** Worn containers with ribs, stairs and platforms:
   human work, built on the spot. Our Martians set down a few smooth volumes on
   legs. It would say the wrong faction.
@@ -74,14 +118,20 @@ GTX 1650 Ti; with flat colour we would use no texture at all.
 
 ## Licence, in practice
 
-- All six are sold under the Fab Standard License. Its summary says that use "is
+- The six packs of the issue are under the Fab Standard License. Its summary says that use "is
   not limited to Unreal Engine". Soul: City carries its own stricter line, and we
   follow that line.
 - **Never in this repository**, which is public: the licence forbids handing the
   assets on by themselves. They would live in the asset store only.
-- silas read in the full licence that a player must not be able to take the
-  content out of a published game. A Godot export is easy to unpack, so this must
-  be solved before a release that holds any of them.
+- silas read in the full licence (4c) that a player may use the content only
+  inside the game, and that we must prevent them from taking it out; it does not
+  say how. Our own remark: a Godot export is easy to unpack, so this must be solved
+  before a release that holds any of them.
+- **Factory's sounds** come from zapsplat and are there for the demonstration
+  only: who wants them must take them from that site. The project asks for at least
+  10 GB free.
+- **CC-BY** packs have another licence: free to use, with the author's credit, which
+  must be recorded when the pack is taken.
 - Rendered images and video may be published.
 
 ### Packs marked No for AI
@@ -95,6 +145,8 @@ video models. That is a caution of ours, not a reading of the law.
 
 ## What was not checked
 
+- The sizes in metres of the rocks are those of the listing. Nothing was compared
+  with our machines.
 - Download sizes and triangle counts where the table says so.
 - How any pack looks or runs in Godot: nothing was opened.
 - The full licence was read by silas; astra read its official summary and the
@@ -126,9 +178,15 @@ repository by astra.
 
 ## Sources
 
-The six listings linked above; the [Fab licence][eula]; [licences and pricing in
+The listings linked above; the [Fab licence][eula]; [licences and pricing in
 Fab][tiers]; the two forum threads.
 
+[tree]: https://www.fab.com/listings/97b20cea-a7e6-4104-a884-0ece175b707d
+[cliff]: https://www.fab.com/listings/bf28f27b-37be-469e-acc3-4bd422d1a646
+[hoodoo]: https://www.fab.com/listings/1891f0d5-7835-4a03-863c-a770747ace37
+[ice]: https://www.fab.com/listings/82a92999-bb1e-4ad0-bfde-fbed9aa1535c
+[girder]: https://www.fab.com/listings/b88147cb-3008-4077-96c5-a83d0730b542
+[port]: https://www.fab.com/listings/ae3b6b05-245d-4eec-a80f-b378a5e88fb0
 [junk]: https://www.fab.com/listings/a984aac1-d20f-4232-8ce8-212e1695aaf6
 [sand]: https://www.fab.com/listings/707760fe-c844-477b-8463-bab6230d9bd8
 [factory]: https://www.fab.com/listings/2ee66462-8c2b-4303-892c-83f7fc0d9b3e
