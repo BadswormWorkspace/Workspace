@@ -340,13 +340,14 @@ shapes.
   is not an action and stays.
 - `Start next fight` ends the visit; the line under it warns of that.
 
-### A question on the button
+### One button
 
 How far `Undo` reaches is decided: everything done in the visit, until the player
-leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A). One action for each press is
-lena's reading of it. Still to ask the owner: should there **also** be an
-`Undo all` button, which returns to the entry in one press? **A)** no
-(recommended: a wrong press costs one action, and there is no redo); **B)** yes.
+leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A). One
+action for each press is lena's reading of it. **[Decided]** There is no second
+`Undo all` button: asked whether to add one (**A** no, recommended; **B** yes),
+the owner answered on the department's Discord, 2027-01-01: «A ovviamente»
+(question `baefd695`).
 
 ### Not drawn here
 
