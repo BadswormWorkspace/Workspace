@@ -153,6 +153,9 @@ together: apart, the player would lose parts that could still be mounted.
 
 ## Not in this plan
 
+- **The vehicle's armour points**, which the design lists among its slots as "to
+  define". They stay open, for nora-game-designer: no part in the game is made for
+  them. Once defined they are more entries in the list of slots of 1.
 - Choosing the starting machine from what is unlocked (#368). It can use the
   slots and the screen of 3, so it is better built after it.
 - The reinforcements (#378). The slots are data of the machine, so a
