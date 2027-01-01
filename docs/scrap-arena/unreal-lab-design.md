@@ -1,7 +1,8 @@
 # Scrap Arena: the Unreal comparative laboratory
 
-Issue #370, 2027-01-01, by dante. **Status: proposal, waiting for the owner.**
-Nothing is built. What is installed, and where each fact was read:
+Issue #370, 2027-01-01, by dante. **Approved by the owner**, 2027-01-01, in the
+producer's chat, as otto reported it on #370: asked about approach C, a first
+playable version and the gates, "si". Nothing is built yet. What is installed, and where each fact was read:
 [inventory](../../projects/scrap-arena/evidence/unreal-lab/inventory.md).
 
 Numbers marked *first value* are dante's and change with the first test.
@@ -183,7 +184,7 @@ A gate that fails stops the work there, and the report says so.
 
 | Gate | Passes when | Who |
 |---|---|---|
-| **G0 Design** | the owner accepts this document | owner |
+| **G0 Design** | the owner accepts this document: passed, 2027-01-01 | owner |
 | **G1 Ground** | an empty C++ project packages in Development and Shipping; a cube hull on four plugin wheels drives straight and brakes; 50 removals of a wheel, one for each frame, with no assertion, no crash and no body thrown *(first value)* | dante |
 | **G2 Same rules** | the same inputs give the same lost cubes, states, detached groups and fallen pieces as Godot, and decimal values within 0.1% *(first value)* | dante, ilan reads the cases |
 | **G3 Sound physics** | no passing through walls at the game's top speed; nothing at rest trembles or is thrown; a fall ends within the game's 10 s | dante, pip |
@@ -244,10 +245,10 @@ the conclusion. They will be read from the current text then, not from memory.
 - **astra:** what *native* should show, and what *matched* must keep of the cel
   look.
 - **quinn and pip:** the checks of G4, and the laptop's run.
-- **otto:** the window for G1, once the owner accepts.
+- **otto:** the window for G1.
 
-## Decisions needed
+## Decisions
 
-1. **Owner:** approach C, with the slice and the gates above.
-2. **Owner, before G5:** installing Godot's official export templates for
+1. **Taken, 2027-01-01:** approach C, with the slice and the gates above.
+2. **Open, for the owner, before G5:** installing Godot's official export templates for
    4.8-stable, so that both sides are packaged builds.
