@@ -40,7 +40,7 @@ One file per asset id and version, in `docs/scrap-arena/certification/`.
 
 | Field | Content |
 |---|---|
-| Id and version | module id; sha256 of its `.tres` and the sha256 of its model in `assets.manifest` |
+| Id and version | module id; sha256 of its `.tres` and the sha256 of its model in `assets.manifest`, where it has one |
 | Build and engine | commit, engine and version |
 | Rule | link to the wiki or design rule |
 | Checks | criterion id, expected, observed, outcome, evidence, who, date |
