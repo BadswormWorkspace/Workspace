@@ -75,7 +75,8 @@ Checked by `game/tests/test_sound_mute.gd`.
 ## Files, sources and licences
 
 Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`, but for the
-tank's chosen sounds, kept in `audio/tank/b/` and `audio/tank/e/`. The owner moved the game to
+tank's chosen sounds, kept in `audio/tank/b/` and `audio/tank/e/`, and the
+vehicle's engine, in `audio/library/`. The owner moved the game to
 Unreal on 2027-01-01 ([direction](../direction.md#2027-01-01-the-game-moves-to-unreal)),
 so these files are not put among the Godot game's sounds; the folder is
 teo-audio-vfx's choice.
@@ -103,6 +104,7 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 | `audio/tank/b/shot_1.wav` to `shot_3.wav`, `idle.wav`, `load.wav`, `tracks.wav` | cut by `build_tank.py` and `build_engine.py` from a U.S. Army video, see [below](#the-tanks-chosen-sounds) | yes: the sound of the video | public domain, works of the U.S. Government |
 | `audio/tank/e/blast_1.wav`, `blast_2.wav` | cut by `build_tank_def.py` (#459) from single files of the Sonniss GameAudioGDC bundles, see [below](#the-tanks-chosen-sounds) | yes: BluezoneCorp (2023), Gamemaster Audio (2017), Lukas Tvrdon (2018) | use in the game allowed, publishing the files not allowed: [GameAudioGDC licence](https://sonniss.com/gdc-bundle-license/) 2.0 |
+| `audio/library/tank_c_idle.wav`, `tank_c_load.wav` | cut by `build_engine.py` from `sportssoundeffectsbundle` (Fusehive), see [below](#the-vehicles-engine) | yes | use in the game on the owner's statement and [Fusehive's terms](https://www.fusehive.com/terms/), publishing the files not allowed |
 
 No generation provider was used.
 
@@ -178,6 +180,20 @@ Each take is a blast with a second explosion and a far one behind it:
 
 The licence allows use and changes in games. The files may not be published or
 given to others, also after changes, and may not be used to train or develop AI.
+
+## The vehicle's engine
+
+For the vehicle with the cannon in the first scene in Unreal (#485) the owner
+chose the heavy truck's engine, version C of the tank's engine, as the producer
+relayed it on 2027-01-01. The tank keeps engine B.
+
+| File | Cut from, in `sportssoundeffectsbundle` |
+| --- | --- |
+| `library/tank_c_idle.wav` | `MONSTER TRUCK - Lorry Heavy Vehicle Idle Engine - Loop.wav` |
+| `library/tank_c_load.wav` | `MONSTER TRUCK - Lorry Heavy Vehicle Engine Movement - Loop.wav` |
+
+Both are loops, their middle raised. `build_engine.py` makes them with the
+command [above](#the-tanks-chosen-sounds).
 
 ## Licences of the library sounds
 
