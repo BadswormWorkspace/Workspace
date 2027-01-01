@@ -80,10 +80,16 @@ day has no copy until another one is made.
 5. **Work that exists on one disk**: the audio candidates, other untracked drafts,
    and what is added to `jobs/` after the copy.
 
-## Decided by the owner, 2027-01-01
+## The owner's decision on the studio's art, as reported
+
+2027-01-01. The owner's answer reached the chats as a pasted text that quotes it;
+it is recorded, marked as relayed, in `projects/scrap-arena/direction.md` by
+[PR #442](https://github.com/BadswormWorkspace/Workspace/pull/442) (not merged when this was written).
 
 The studio's own original art keeps **all rights reserved**: it is not under MIT.
 Third-party material keeps its own licence, and no right already granted is
 changed; the sounds that `audio/README.md` records under the root `LICENSE` stay
-so. The line in `THIRD_PARTY_NOTICES.md` is a separate change, with its exact
-text approved by the owner; until it is merged the table says "none recorded".
+so.
+
+The line for `THIRD_PARTY_NOTICES.md` is a separate change. **Its exact text is
+not approved yet.** Until it is merged, the table says "none recorded".
