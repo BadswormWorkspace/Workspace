@@ -19,6 +19,8 @@ var summary: Label
 var restart_button: Button
 var hint: Label
 
+var _column: VBoxContainer
+
 
 func _init() -> void:
 	name = "EndScreen"
@@ -35,7 +37,8 @@ func _init() -> void:
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(center)
-	var column := VBoxContainer.new()
+	_column = VBoxContainer.new()
+	var column := _column
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.add_theme_constant_override("separation", 16)
 	center.add_child(column)
@@ -80,9 +83,26 @@ func show_result(run_won: bool, heading: String, how: String, lines: PackedStrin
 	title.add_theme_color_override("font_color", color)
 	reason.text = how
 	reason.add_theme_color_override("font_color", color)
+	show_lines(lines)
+	visible = true
+
+
+## Replaces the lines on what the run came to.
+func show_lines(lines: PackedStringArray) -> void:
 	summary.text = "\n".join(lines)
 	summary.visible = not lines.is_empty()
-	visible = true
+
+
+## Asks something in place of the button to play again, until stop_asking.
+func ask(question: Control) -> void:
+	restart_button.visible = false
+	hint.visible = false
+	_column.add_child(question)
+
+
+func stop_asking() -> void:
+	restart_button.visible = true
+	hint.visible = true
 
 
 static func _label(font_size: int) -> Label:

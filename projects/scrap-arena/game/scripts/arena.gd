@@ -136,8 +136,25 @@ var modules_collected := 0
 ## Seconds in the arena, not counting the workshop.
 var run_seconds := 0.0
 var inventory := Inventory.new()
+## The question which block to unlock, while it is asked.
+var unlock_pick: UnlockPick
+## For each enemy killed at its core in this wave, the types still on it then,
+## of which the player unlocks one.
+var _picks: Array[Array] = []
+## The same for the enemy that is being destroyed.
+var _left_on_wreck: Array[StringName] = []
+var _unlocked_in_run: Array[StringName] = []
+## Whether the line on taking parts off first has been shown.
+var _told_to_take_parts := false
+var _unlock_line: Label
+var _unlock_left := 0.0
+## Above the workshop's own HUD.
+var _pick_layer: CanvasLayer
+var _pick_cover: Control
 ## Debris that can be collected.
 var salvage: Array[Debris] = []
+## Pieces of the same robots that give nothing: they lie there until the workshop.
+var _remains: Array[Debris] = []
 ## The design the run began with, whose lost wheels the workshop offers.
 var started_with: RobotDesign
 ## The workshop while it is open.
@@ -211,6 +228,8 @@ func _ready() -> void:
 		set_process_unhandled_input(false)
 		return
 	dev_options = DevRunOptions.from_command_line()
+	if dev_options == null and Unlocks.is_for_play(OS.get_cmdline_args(), DisplayServer.get_name() == "headless"):
+		Unlocks.keep_in(Unlocks.PATH)
 	_build_level()
 	if dev_options and dev_options.is_bench() and not layout.bench_wave.is_empty():
 		layout.waves = [layout.bench_wave]
@@ -282,6 +301,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_message_left -= delta
 	_message.visible = _message_left > 0.0
+	_unlock_left -= delta
+	_unlock_line.visible = _unlock_left > 0.0 and not is_over()
 	if not is_over() and phase != Phase.WORKSHOP:
 		run_seconds += delta
 	_update_leader_label()
@@ -356,18 +377,27 @@ func _end_run() -> void:
 	for child in get_children():
 		if child is SalvageMarker:
 			child.queue_free()
+	_unlock_line.visible = false
+	if won:
+		var leader_name := String(leader.enemy_type.display_name) if leader else "leader"
+		end_screen.show_result(true, "Victory", "The %s is destroyed" % leader_name, _run_lines())
+	else:
+		end_screen.show_result(false, "Defeat", "Your robot is destroyed" + (" in wave %d" % wave if enemies_on else ""), _run_lines())
+	_ask_next_pick()
+	if DisplayServer.get_name() != "headless":
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	get_tree().create_timer(END_PAUSE_SECONDS).timeout.connect(_stop_at_end)
+
+
+## What the run came to, for the end screen.
+func _run_lines() -> PackedStringArray:
 	var lines := PackedStringArray()
 	if enemies_on:
 		lines.append("Waves cleared %d of %d   |   Enemies destroyed %d" % [waves_cleared, run_waves.size(), enemies_destroyed])
 		lines.append("Modules collected %d   |   Time in the arena %d:%02d" % [modules_collected, int(run_seconds) / 60, int(run_seconds) % 60])
-	if won:
-		var leader_name := String(leader.enemy_type.display_name) if leader else "leader"
-		end_screen.show_result(true, "Victory", "The %s is destroyed" % leader_name, lines)
-	else:
-		end_screen.show_result(false, "Defeat", "Your robot is destroyed" + (" in wave %d" % wave if enemies_on else ""), lines)
-	if DisplayServer.get_name() != "headless":
-		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
-	get_tree().create_timer(END_PAUSE_SECONDS).timeout.connect(_stop_at_end)
+	if not _unlocked_in_run.is_empty():
+		lines.append("Unlocked: %s" % _names_of(_unlocked_in_run))
+	return lines
 
 
 func _stop_at_end() -> void:
@@ -577,6 +607,10 @@ func open_workshop() -> void:
 			debris.queue_free()
 			left_behind += 1
 	salvage.clear()
+	for debris in _remains:
+		if is_instance_valid(debris):
+			debris.queue_free()
+	_remains.clear()
 	workshop = Workshop.new(robot_design, inventory, at)
 	workshop.started_with = started_with
 	workshop.next_wave = wave + 1
@@ -588,6 +622,7 @@ func open_workshop() -> void:
 			left_behind, "" if left_behind == 1 else "s", "was" if left_behind == 1 else "were"]
 	workshop.finished.connect(_close_workshop)
 	add_child(workshop)
+	_ask_next_pick()
 
 
 ## Ends the workshop: the edited robot takes the field and the next wave comes.
@@ -595,6 +630,7 @@ func _close_workshop(robot_design: RobotDesign) -> void:
 	var at := workshop.place
 	workshop.queue_free()
 	workshop = null
+	_remove_pick()
 	camera_rig.process_mode = Node.PROCESS_MODE_INHERIT
 	camera_rig.camera.current = true
 	_set_fight_hud(true)
@@ -614,14 +650,130 @@ func _set_fight_hud(shown: bool) -> void:
 	_message.visible = false
 
 
-## Makes a robot's lost pieces salvage.
+## Makes a robot's lost pieces salvage. The player's own can be collected again
+## as they are; an enemy's give by their state (_settle).
 func _watch_for_salvage(robot: RobotBody) -> void:
-	robot.modules_detached.connect(func(debris: Debris, _modules: Array[RobotModule]) -> void: _add_salvage(debris))
+	var enemy := robot as EnemyRobot
+	robot.modules_detached.connect(func(debris: Debris, modules: Array[RobotModule]) -> void:
+		if enemy and not is_over():
+			_settle(debris, modules, enemy)
+		_add_salvage(debris))
 	robot.scrap_detached.connect(_add_salvage)
 
 
+## What blocks that leave an enemy give, by their state
+## (docs/scrap-arena/salvage-rule-design.md). Off before its core went, one that
+## works is recovered and all are unlocked; still on when its core went, one that
+## works leaves scrap, and the player will unlock one type among them all.
+func _settle(debris: Debris, modules: Array[RobotModule], enemy: EnemyRobot) -> void:
+	var killed_at_core := not enemy.alive and not enemy.is_taken_apart()
+	debris.module_types.clear()
+	debris.module_levels.clear()
+	var ids: Array[StringName] = []
+	for module in modules:
+		ids.append(module.type.id)
+		if not module.works():
+			continue
+		if killed_at_core:
+			debris.scrap += Inventory.field_scrap(module.type, module.cubes.size())
+			if not _told_to_take_parts:
+				_told_to_take_parts = true
+				show_message("Take parts off first to keep them")
+		else:
+			debris.module_types.append(module.type)
+			debris.module_levels.append(module.level)
+	if not killed_at_core:
+		_unlock(ids)
+		return
+	for id in ids:
+		if not _left_on_wreck.has(id):
+			_left_on_wreck.append(id)
+
+
+## Unlocks types, and names in one line those that were not yet, with the ones
+## it still shows.
+func _unlock(ids: Array[StringName]) -> void:
+	var names := PackedStringArray()
+	for id in ids:
+		if Unlocks.add(id):
+			_unlocked_in_run.append(id)
+			names.append(ModuleCatalog.get_type(id).display_name)
+	if names.is_empty():
+		return
+	_unlock_line.text = ("%s, " % _unlock_line.text if _unlock_line.visible else "UNLOCKED: ") + ", ".join(names)
+	_unlock_left = MESSAGE_SECONDS
+	_unlock_line.visible = not is_over()
+
+
+static func _names_of(ids: Array[StringName]) -> String:
+	return ", ".join(ids.map(func(id: StringName) -> String: return ModuleCatalog.get_type(id).display_name))
+
+
+## Asks for the next block to unlock, in the workshop or on the end screen, if
+## an enemy killed at its core left some the player has not got. The last one
+## left needs no question.
+func _ask_next_pick() -> void:
+	while unlock_pick == null and not _picks.is_empty():
+		var locked: Array[StringName] = []
+		locked.assign(_picks.pop_front().filter(func(id: StringName) -> bool: return not Unlocks.has(id)))
+		if locked.size() == 1:
+			_unlock(locked)
+		elif not locked.is_empty():
+			unlock_pick = UnlockPick.new(locked)
+			unlock_pick.chosen.connect(_on_unlock_chosen)
+	if is_over():
+		end_screen.show_lines(_run_lines())
+		if unlock_pick:
+			end_screen.ask(unlock_pick)
+		else:
+			end_screen.stop_asking()
+	elif unlock_pick:
+		_pick_cover = _cover_with(unlock_pick)
+		_pick_layer.add_child(_pick_cover)
+
+
+func _on_unlock_chosen(id: StringName) -> void:
+	_remove_pick()
+	_unlock([id])
+	_ask_next_pick()
+
+
+func _remove_pick() -> void:
+	if unlock_pick:
+		unlock_pick.queue_free()
+		unlock_pick.visible = false
+		unlock_pick.set_process_input(false)
+		unlock_pick = null
+	if _pick_cover:
+		_pick_cover.queue_free()
+		_pick_cover.visible = false
+		_pick_cover = null
+
+
+## A dark sheet over the whole screen, which takes the mouse, with something in
+## its middle.
+static func _cover_with(content: Control) -> Control:
+	var cover := ColorRect.new()
+	cover.color = Color(0.0, 0.0, 0.0, 0.88)
+	cover.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cover.add_child(center)
+	center.add_child(content)
+	return cover
+
+
+## The line that names what has just been unlocked, shown or not.
+func unlock_line() -> Label:
+	return _unlock_line
+
+
 func _add_salvage(debris: Debris) -> void:
-	if is_over() or (debris.module_types.is_empty() and debris.scrap_cubes <= 0):
+	if is_over():
+		return
+	if debris.module_types.is_empty() and debris.scrap <= 0:
+		_remains.append(debris)
 		return
 	debris.salvage = true
 	salvage.append(debris)
@@ -637,9 +789,9 @@ func _collect(debris: Debris) -> void:
 		inventory.add(debris.module_types[i].id, level)
 		modules_collected += 1
 		names.append(debris.module_types[i].display_name)
-	inventory.scrap += debris.scrap_cubes
-	if debris.scrap_cubes > 0:
-		names.append("%d scrap" % debris.scrap_cubes)
+	inventory.scrap += debris.scrap
+	if debris.scrap > 0:
+		names.append("%d scrap" % debris.scrap)
 	show_message("Collected %s" % ", ".join(names))
 	debris.queue_free()
 
@@ -715,6 +867,9 @@ func _connect_effects(system: ProjectileSystem) -> void:
 ## The leader's end wins the run.
 func _on_enemy_destroyed(_index: int, old: EnemyRobot) -> void:
 	old.queue_free()
+	if not _left_on_wreck.is_empty():
+		_picks.append(_left_on_wreck.duplicate())
+		_left_on_wreck.clear()
 	if is_over():
 		return
 	enemies_destroyed += 1
@@ -869,6 +1024,16 @@ func _build_hud() -> void:
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_message.visible = false
 	hud.add_child(_message)
+	_pick_layer = CanvasLayer.new()
+	_pick_layer.name = "PickLayer"
+	_pick_layer.layer = 2
+	add_child(_pick_layer)
+	_unlock_line = _centred_label(24, SalvageMarker.MODULE_COLOR)
+	_unlock_line.name = "UnlockLine"
+	_unlock_line.offset_bottom = -105.0
+	_unlock_line.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	_unlock_line.visible = false
+	_pick_layer.add_child(_unlock_line)
 	_waiting_line = _centred_label(24, WaitingMarker.COLOR)
 	_waiting_line.name = "WaitingLine"
 	_waiting_line.offset_top = 150.0

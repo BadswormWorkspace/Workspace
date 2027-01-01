@@ -532,7 +532,7 @@ func _destroy_module(module: RobotModule) -> void:
 	else:
 		if module == _core:
 			module.view.burn()
-		var scrap := _detach([module], [], module.cubes.size())
+		var scrap := _detach([module], [], Inventory.field_scrap(module.type, module.cubes.size()))
 		module.cubes.clear()
 		scrap_detached.emit(scrap)
 	_forget(module)
@@ -618,7 +618,7 @@ func _detach(group: Array[RobotModule], types: Array[ModuleType], scrap: int) ->
 	debris.collision_layer = Layers.PROPS
 	debris.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.PROPS | Layers.ENEMIES | Layers.ON_ROBOTS
 	debris.module_types = types
-	debris.scrap_cubes = scrap
+	debris.scrap = scrap
 	var mass := 0.0
 	var center := Vector3.ZERO
 	var count := 0

@@ -7,6 +7,7 @@
 script = ExtResource("1_module")
 id = &"wheel"
 display_name = "Wheel"
+purpose = "Drives a light machine fast, steering like a car"
 kind = 2
 cubes = Array[Vector3i]([Vector3i(0, 0, 1), Vector3i(0, 1, 0), Vector3i(0, 1, 1), Vector3i(0, 1, 2), Vector3i(0, 2, 1)])
 cube_health = 30.0

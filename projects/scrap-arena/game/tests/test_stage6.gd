@@ -130,6 +130,10 @@ func _check_a_won_run() -> void:
 	var heading := arena.workshop._panel.text.get_slice("\n", 0) if arena.workshop else ""
 	_expect(heading.contains("final wave") and heading.contains("Warlord"),
 		"the workshop says the final wave comes next, led by the Warlord: %s" % heading)
+	# Each of the three killed at its core lets the player unlock a block first.
+	while arena.unlock_pick:
+		_press(InputActions.CHOOSE_DESIGN[0])
+		await _physics_frames(1)
 	_press(InputActions.CONTINUE)
 	await _physics_frames(10)
 	var types := arena.get_enemies().map(func(enemy: EnemyRobot) -> StringName: return enemy.enemy_type.id)
@@ -176,6 +180,9 @@ func _check_a_won_run() -> void:
 	_expect(running_after_one_second and paused, "the pieces fall for %.0f s, then the game stops" % Arena.END_PAUSE_SECONDS)
 	_expect(arena.salvage.size() == salvage_count and arena.enemies_destroyed == destroyed,
 		"nothing more is counted or collected once the run is over")
+	while arena.unlock_pick:
+		_press(InputActions.CHOOSE_DESIGN[0])
+		await process_frame
 	_press(InputActions.CONTINUE)
 	await _physics_frames(5)
 	var fresh := current_scene as Arena
