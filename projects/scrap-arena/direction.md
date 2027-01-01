@@ -290,6 +290,24 @@ department's Discord.
 
 Nothing is built while Godot's features are frozen (issue #399).
 
+## 2027-01-01: the studio's original art keeps all its rights
+
+Issue #433. The owner answered in ChatGPT, and the answer reached the producer's chat at
+19:36 in a pasted text, as the producer relayed it: "Sì, tutte e tre", with this third
+point: "Diritti riservati sulla sola arte originale dello studio, non MIT; mantenere
+licenze di terze parti e non alterare diritti già concessi."
+
+The text of the question put in ChatGPT is not available. The producer had asked in its
+own chat: "licenza della nostra arte, A) tutti i diritti riservati (consigliato) o B)
+MIT?"
+
+- **The studio's original art is all rights reserved, not MIT.** Only that art.
+- **The licences of other people's work stay as they are.**
+- **Rights already granted are not changed.**
+
+Nothing is changed in the licence files by this record. The other two points of the
+answer are tasks the producer follows, not directions for the game.
+
 ## 2027-01-01: the trailer takes the photorealistic finish
 
 Issue #273. Astra asked on the department's Discord (`748d43a2`): "Trailer. Il preset
@@ -406,6 +424,21 @@ No spending: free recordings, sounds made by the studio and the libraries the
 owner already has. For the tank's cannon and its shell this reopens the choice of
 sounds the owner had made in teo-audio-vfx's chat.
 
+**The first versions, heard one file at a time.** The owner judged them in the audio
+review on the department's Discord, 2027-01-01, as written on issues #347 and #348, where
+the questions are not quoted. Each answer covers one file only.
+
+| Sound | Version A | Version B |
+|---|---|---|
+| The tank's shot | rejected: "non e' realistico" | rejected: "non e' realistico" |
+| The shell's explosion | changes requested: "questo sembra il botto di un mortaio che parte" | rejected, no comment |
+| Engine, idling | accepted | accepted |
+| Engine, under load | accepted | accepted |
+| Tracks | rejected | accepted |
+
+Version C of the shot and the explosion was not part of the review and is not decided.
+The choice by playing, the fourth point above, is still open for all of them.
+
 ## 2027-01-01: decisions given in the other chats
 
 In the partner's chat, 2027-01-01, the partner asked: "posso registrare queste tre
@@ -504,6 +537,35 @@ them from the designer's chat, 2026-12-31:
   the owner wrote: "digli A". The partner reads the last answer as governing, over
   "meglio B" and over the tougher armour, so that the approved design's "No new game
   rule" stands. The partner told the owner so, and asked to be told if B was meant.
+
+- **One enemy tank in the depot instead of two,** so that bringing the tower down and
+  taking the guns off stay as ways to win. Rex asked on the department's Discord,
+  2027-01-01 (`7c1e13cf`), then again in plainer words (`61d2d142`): "Nel livello del
+  deposito combatti contro due carri nemici. Volevo che si potesse vincere anche facendo
+  cadere la torre su di loro, o staccando i loro cannoni. Nelle mie prove automatiche non
+  funziona: mentre lo fai, il secondo carro ti distrugge. Con un carro solo invece
+  funziona. A = più avanti metto un solo carro nemico nel deposito B = restano due carri e
+  rinunciamo a torre e cannoni (si vince attaccando di fronte o da un riparo) A o B?" The
+  owner chose A, as rex wrote on the issue. It is not built; which of the two tanks stays
+  is rex's advice there, not the owner's answer.
+
+**When the gun cannot reach the aim** (issue #351), in the producer's chat, 2027-01-01, as
+the issue records it. The owner, after trying the centred camera, had said: "l'arma non
+segue verticalmente il mouse e che il mirino arriva in posti dove la mia arma non puo'
+arrivare".
+
+- **The crosshair changes and says so; the gun keeps its angles.** The choices, in the
+  issue's words: A) the crosshair changes and warns that the gun does not reach; B) widen
+  the gun's angles; C) stop the view where the gun stops. The owner answered: "A". The
+  build of it, pull request #364, has not been tried by the owner.
+
+**The model of the outside-the-cities vehicle** (issue #322, pull request #369), in
+mira-artist's chat, 2027-01-01, as the pull request quotes it, cuts included:
+
+- **The final look is approved, and the exhaust is shortened,** because the cannon's tail
+  went through it. Mira asked: "1. Approvi l'aspetto finale? […] 2. Accorcio lo scarico,
+  che la coda del cannone attraversa quando la torretta gira? […] 3. Faccio push e PR?"
+  The owner answered: "1. si 2. si 3. si". The look shown still had the longer exhaust.
 
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
