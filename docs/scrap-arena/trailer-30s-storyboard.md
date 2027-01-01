@@ -21,9 +21,11 @@ coherent with the game.
 
 ## References
 
-The approved boards of the owner's art-bible package of 2026-12-31. They are
-private: kept on the owner's PC, never committed. The clips are original work:
-no franchise, film, vehicle, symbol or soundtrack is copied.
+The boards of the owner's art-bible package of 2026-12-31, approved as an
+artistic direction, not as final models: the owner's words in astra's chat of
+that day are quoted in a comment on #276. They are private: kept on the owner's
+PC, never committed. The clips are original work: no franchise, film, vehicle,
+symbol or soundtrack is copied.
 
 | Board | Shots |
 |---|---|
@@ -34,14 +36,15 @@ no franchise, film, vehicle, symbol or soundtrack is copied.
 
 ### Look
 
-The clips follow the approved boards, as the owner's request says.
-`projects/scrap-arena/direction.md` records the owner's choice that the game's
-look stays «wasteland» cel shading; the boards are more detailed illustrations,
-so how strongly the trailer is cel shaded is open for the owner. «Every faction
-is made of cubes», in the same document, is the partner's suggestion, not a
-condition set by the owner. The Martians and their outpost come from the
-owner's art-bible brief and are not yet in `direction.md`: concept, not canon.
-None of the three settings is a place in the game yet.
+The clips follow the approved boards, as the owner's request says. The game's
+look stays the «wasteland» cel shading that the owner chose on 2026-12-26: see
+"The look stays cel shaded" in the entry "2026-12-29: three machines with
+modules" of `projects/scrap-arena/direction.md`. The boards are more detailed
+illustrations, so how strongly the trailer is cel shaded is open for the owner.
+«Every faction is made of cubes», in the same document, is the partner's
+suggestion, not a condition set by the owner. The Martians and their outpost
+come from the owner's art-bible brief and are not yet in `direction.md`:
+concept, not canon. None of the three settings is a place in the game yet.
 
 ## Sequence
 
