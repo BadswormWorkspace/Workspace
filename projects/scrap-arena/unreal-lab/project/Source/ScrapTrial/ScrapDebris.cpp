@@ -9,7 +9,7 @@
 
 namespace
 {
-	constexpr float FragmentSeconds = 8.0f;
+	constexpr float FragmentSeconds = 4.0f;
 	// salvage_marker.gd of the game.
 	constexpr double MarkHeight = 60.0;
 	constexpr double MarkTurn = 143.0;
@@ -41,6 +41,12 @@ AScrapDebris* AScrapDebris::Drop(UWorld* World, const FTransform& Pose, const TA
 		Box->SetCollisionProfileName(TEXT("PhysicsActor"));
 		Box->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
 		Box->SetCollisionResponseToChannel(ECC_Camera, ECR_Ignore);
+		if (Seconds > 0.0f)
+		{
+			// As cube_fragment.gd: it lands on the ground and nothing else meets it, shots included.
+			Box->SetCollisionResponseToAllChannels(ECR_Ignore);
+			Box->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Block);
+		}
 		if (Body)
 		{
 			Box->SetupAttachment(Body);

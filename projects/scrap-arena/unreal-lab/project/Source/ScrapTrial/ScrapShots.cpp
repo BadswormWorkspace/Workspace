@@ -12,7 +12,7 @@
 namespace
 {
 	// Wider than the gap left between two cubes to tell them apart, in cm.
-	constexpr float Thickness = 3.0f;
+	constexpr float ShotRadius = 3.0f;
 	constexpr double BallSize = 0.24;
 }
 
@@ -73,7 +73,7 @@ bool AScrapShots::Fly(FShot& Shot, double Seconds)
 	const FVector To = Shot.At + Shot.Velocity * Seconds;
 	FHitResult Hit;
 	FCollisionQueryParams Ignore(SCENE_QUERY_STAT(ScrapShot), false, Shot.Shooter.Get());
-	if (GetWorld()->SweepSingleByChannel(Hit, Shot.At, To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(Thickness), Ignore))
+	if (GetWorld()->SweepSingleByChannel(Hit, Shot.At, To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(ShotRadius), Ignore))
 	{
 		if (AScrapTank* Tank = Cast<AScrapTank>(Hit.GetActor()))
 		{
@@ -82,6 +82,7 @@ bool AScrapShots::Fly(FShot& Shot, double Seconds)
 		}
 		else if (Cast<AScrapDebris>(Hit.GetActor()))
 		{
+			++Stopped;
 			UPrimitiveComponent* Piece = Cast<UPrimitiveComponent>(Hit.GetActor()->GetRootComponent());
 			Piece->AddImpulseAtLocation(Shot.Velocity * Scrap::Data::ImpulsePerSpeed, Hit.ImpactPoint);
 		}

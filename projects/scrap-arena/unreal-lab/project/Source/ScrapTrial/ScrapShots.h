@@ -25,7 +25,9 @@ public:
 	void Fire(const FVector& From, const FVector& Direction, const Scrap::PartType& Gun, const AActor* Shooter);
 	void Clear();
 	int32 GetFired() const { return Fired; }
+	/** How many landed on the tank, and on loose pieces. */
 	int32 GetStruck() const { return Struck; }
+	int32 GetStopped() const { return Stopped; }
 
 private:
 	struct FShot
@@ -44,4 +46,5 @@ private:
 	TArray<FShot> Shots;
 	int32 Fired = 0;
 	int32 Struck = 0;
+	int32 Stopped = 0;
 };

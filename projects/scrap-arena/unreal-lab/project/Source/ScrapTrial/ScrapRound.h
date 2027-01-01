@@ -28,6 +28,8 @@ private:
 	void Next(EStep To);
 	/** Drives to a place at most this fast. */
 	void DriveTo(const FVector& Place, double Fastest, double& Throttle, double& Steer) const;
+	/** How many shots so far, and where they landed. */
+	void NoteShots(const AScrapGameMode& Mode, const TCHAR* Name);
 	void Picture(const TCHAR* Name) const;
 
 	FString PicturePath;
@@ -41,4 +43,7 @@ private:
 	double Speed = 0.0;
 	double StillFor = 0.0;
 	double Deepest = 0.0;
+	/** Shots lost on loose pieces before this try at the core, and how often it changed side. */
+	int32 StoppedBefore = 0;
+	int32 Sides = 0;
 };

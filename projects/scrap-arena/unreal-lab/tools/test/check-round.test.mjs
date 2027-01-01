@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { checkRound } from '../check-round.mjs';
 
 const good = {
-  scenario: 'round', drive: 'forces', failed: '', total_s: 80, deepest_m: 0, struck: 40, shots: 45,
-  fell: ['turret', 'heavy_cannon'], rests_at_m: 0.25, cannons: 1, scrap: 34,
+  scenario: 'round', drive: 'forces', failed: '', total_s: 80, deepest_m: 0,
+  fell: ['turret', 'heavy_cannon'], rests_at_m: 1.5, cannons: 1, scrap: 34,
   before: { kg: 320, top_mps: 14 }, mounted: true, after: { kg: 432.5, top_mps: 11.65 }, guns: 1, cannons_left: 0,
   wreck: { parts: [], scrap: 60 }, finished: true,
 };
@@ -20,7 +20,7 @@ test('a round that stops says where', () => {
 
 test('the turret falls in one piece and stays above the ground', () => {
   failing({ fell: ['heavy_cannon'] }, /fell/);
-  failing({ rests_at_m: 2.6 }, /rests/);
+  failing({ rests_at_m: 1.9 }, /rests/);
   failing({ deepest_m: -0.4 }, /below the ground/);
 });
 

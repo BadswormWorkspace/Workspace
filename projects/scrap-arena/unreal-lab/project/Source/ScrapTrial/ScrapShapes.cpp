@@ -4,6 +4,7 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Rules/GameData.h"
 
 FVector ScrapShapes::ToUnreal(const Scrap::Vec& Metres)
@@ -48,6 +49,13 @@ UInstancedStaticMeshComponent* ScrapShapes::MakeCubes(AActor* Owner, USceneCompo
 		Cubes->SetCollisionObjectType(ECC_WorldDynamic);
 		Cubes->SetCollisionResponseToAllChannels(ECR_Block);
 		Cubes->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		// debris.gd: what lies on a standing machine slides off it.
+		UPhysicalMaterial* Slippery = NewObject<UPhysicalMaterial>(Cubes);
+		Slippery->Friction = 0.05f;
+		Slippery->StaticFriction = 0.05f;
+		Slippery->bOverrideFrictionCombineMode = true;
+		Slippery->FrictionCombineMode = EFrictionCombineMode::Min;
+		Cubes->SetPhysMaterialOverride(Slippery);
 	}
 	Cubes->SetupAttachment(Parent);
 	Cubes->RegisterComponent();

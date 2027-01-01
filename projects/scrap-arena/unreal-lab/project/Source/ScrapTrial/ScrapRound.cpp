@@ -18,6 +18,8 @@ namespace
 	// Seconds: no step should need as much.
 	constexpr double LongestStep = 90.0;
 	constexpr double FireFrom = 2500.0;
+	constexpr double FromAside = 1800.0;
+	constexpr int32 ShotsWasted = 5;
 	constexpr double AtRest = 5.0; // cm/s
 
 	AScrapDebris* FindPiece(const UWorld* World, const std::string& Type)
@@ -56,6 +58,12 @@ void FScrapRound::Next(EStep To)
 	InStep = 0.0;
 	Frames = 0;
 	StillFor = 0.0;
+}
+
+void FScrapRound::NoteShots(const AScrapGameMode& Mode, const TCHAR* Name)
+{
+	const AScrapShots& Shots = *Mode.GetShots();
+	Notes += FString::Printf(TEXT(",\"%s_shots\":{\"fired\":%d,\"on_tank\":%d,\"on_pieces\":%d}"), Name, Shots.GetFired(), Shots.GetStruck(), Shots.GetStopped());
 }
 
 void FScrapRound::Picture(const TCHAR* Name) const
@@ -112,9 +120,13 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 		break;
 	case EStep::Cut:
 		bFire = Tank.FindCube("turret_ring", Middle, Aim);
+		if (Frames == 180)
+		{
+			Picture(TEXT("firing"));
+		}
 		if (FindPiece(Mode.GetWorld(), "heavy_cannon"))
 		{
-			Notes += FString::Printf(TEXT(",\"shots\":%d,\"struck\":%d"), Mode.GetShots()->GetFired(), Mode.GetShots()->GetStruck());
+			NoteShots(Mode, TEXT("cut"));
 			Picture(TEXT("cut"));
 			Next(EStep::Fall);
 		}
@@ -139,6 +151,7 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 		}
 		else
 		{
+			Picture(TEXT("collected"));
 			Notes += FString::Printf(TEXT(",\"cannons\":%d,\"scrap\":%d"), Mode.GetStock().CountOf("heavy_cannon"), Mode.GetStock().Scrap);
 			Next(EStep::BackOff);
 		}
@@ -193,12 +206,32 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 		else if (Frames == 120)
 		{
 			Mode.ToggleGarage();
+			StoppedBefore = Mode.GetShots()->GetStopped();
 			Next(EStep::Kill);
 		}
 		break;
 	}
 	case EStep::Kill:
 		bFire = Tank.FindCube("core", Middle, Aim);
+		// A loose piece can slide into the hole and stop every shot: then from another side.
+		if (Mode.GetShots()->GetStopped() - StoppedBefore >= ShotsWasted)
+		{
+			StoppedBefore = Mode.GetShots()->GetStopped();
+			++Sides;
+		}
+		if (Sides > 0)
+		{
+			const FVector Spot = Tank.GetActorLocation() + Tank.GetActorRotation().RotateVector(FRotator(0.0, 90.0 * Sides, 0.0).Vector()) * FromAside;
+			if (FVector::Dist2D(Middle, Spot) > 300.0)
+			{
+				DriveTo(Spot, 8.0, Throttle, Steer);
+				StoppedBefore = Mode.GetShots()->GetStopped();
+			}
+			else
+			{
+				Throttle = Brake;
+			}
+		}
 		if (!Tank.GetMachine()->IsAlive())
 		{
 			int32 WreckScrap = 0;
@@ -209,6 +242,8 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 				WreckScrap += Gives.Scrap;
 				Parts.insert(Parts.end(), Gives.Parts.begin(), Gives.Parts.end());
 			}
+			NoteShots(Mode, TEXT("kill"));
+			Notes += FString::Printf(TEXT(",\"changed_side\":%d"), Sides);
 			Notes += FString::Printf(TEXT(",\"wreck\":{\"parts\":%s,\"scrap\":%d}"), *Listed(Parts), WreckScrap);
 			Next(EStep::Look);
 		}
@@ -230,6 +265,7 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 	{
 		Failed = StepNames[static_cast<int32>(Now)];
 		Picture(TEXT("failed"));
+		NoteShots(Mode, TEXT("last"));
 		Notes += FString::Printf(TEXT(",\"stands\":[%.2f,%.2f,%.1f]"), Pose.GetLocation().X / 100.0, Pose.GetLocation().Y / 100.0, Pose.Rotator().Yaw);
 		Next(EStep::Over);
 	}

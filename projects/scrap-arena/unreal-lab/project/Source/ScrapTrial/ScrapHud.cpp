@@ -94,7 +94,7 @@ void AScrapHud::DrawWorkshop(const AScrapGameMode& Mode, const AScrapVehicle& Ve
 		Y += 26.0f;
 		for (const Scrap::PartPtr& One : Machine.GetParts())
 		{
-			if (Has && One->Type.Id == Has->Type)
+			if (bChosen && Has && One->Type.Id == Has->Type)
 			{
 				const FVector At = Project(Vehicle.MeasuredPose().TransformPosition(ScrapShapes::ToUnreal(One->Middle())));
 				Write(ScrapShapes::Words(Place.Name).ToUpper(), static_cast<float>(At.X), static_cast<float>(At.Y), Color);

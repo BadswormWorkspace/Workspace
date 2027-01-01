@@ -10,8 +10,9 @@ import { pathToFileURL } from 'node:url';
 const TURRET_SCRAP = 33;
 // What the tank still gives once turret and cannon are off.
 const WRECK_SCRAP = 63;
-// A cube's half, and 15 cm for one resting on an edge or on another piece.
-const RESTS_BELOW = 0.4;
+// It hangs at 2.25 m, on a ring of 0.5 m: without it, it comes down on the hull or
+// further. So much at least is a fall.
+const RESTS_BELOW = 1.85;
 const near = (got, wanted, within) => Math.abs(got - wanted) <= within;
 
 export function checkRound(round, way) {
