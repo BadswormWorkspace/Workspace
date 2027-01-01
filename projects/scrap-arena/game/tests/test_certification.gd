@@ -22,7 +22,7 @@ const ENEMY_AT := Vector3(0.0, 0.05, -4.0)
 const THIN_AIR := Vector3i(20, 20, 20)
 const STOPPED := RobotModule.State.DAMAGED
 const NORMALS: Array[Vector3i] = [Vector3i.UP, Vector3i.DOWN, Vector3i.LEFT, Vector3i.RIGHT, Vector3i(0, 0, -1), Vector3i(0, 0, 1)]
-const EXPECTED_CHECKS := 19
+const EXPECTED_CHECKS := 20
 
 var _failures := 0
 var _checks_run := 0
@@ -192,7 +192,8 @@ func _check_a_stopped_ram_is_no_ram() -> void:
 	_wear(player, ram, STOPPED)
 	var stopped := _lost_to_a_ram(player, ram, 20.0)
 	_expect(is_equal_approx(working, 20.0 * RamRule.RAM_SHARE), "a working ram takes %.1f of a blow of 20 it gives" % working)
-	_expect_known_fail(418, ram.state() == STOPPED and is_equal_approx(stopped, 20.0 * RamRule.SELF_SHARE),
+	_expect(ram.state() == STOPPED and player.get_modules().has(ram), "with %d of %d cubes it has stopped and stays on" % [ram.cubes.size(), ram.footprint.size()])
+	_expect_known_fail(418, is_equal_approx(stopped, 20.0 * RamRule.SELF_SHARE),
 		"a stopped ram takes the share of any other block, %.1f (took %.1f)" % [20.0 * RamRule.SELF_SHARE, stopped])
 	arena.free()
 
@@ -217,9 +218,10 @@ func _check_the_vehicles_own_blocks() -> void:
 	arena.free()
 
 
-## Q02.4: a siege tank loses its turret ring, the player, put on top of its
-## cannon, picks it up, and the cannon is mounted in the workshop and fired at the next wave's leader. It is the only weapon:
-## the vehicle's gun comes off for it, and the tank has lost its own cannon.
+## Q02.4: a siege tank loses its turret ring; the player, put on top of its
+## cannon, picks it up. The cannon is mounted in the workshop and fired at the
+## next wave's leader. It is the only weapon: the vehicle's gun comes off for
+## it, and the tank has lost its own cannon.
 func _check_a_collected_cannon_in_the_next_wave(design: String) -> void:
 	var arena := await _arena(design)
 	var enemy := arena.get_enemies()[0]
