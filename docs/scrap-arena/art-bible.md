@@ -1,6 +1,6 @@
 # Scrap Arena: the Art Bible
 
-Issue #215, astra, 2026-12-31. **Status: proposed.** The owner approved the
+Issue #215, astra, 2026-12-31; style revised on 2027-01-01 (#404). **Status: proposed.** The owner approved the
 artistic direction on 2026-12-31, in a private document (**[Direction]** below).
 This document puts it in order, adds what is
 needed to work from it, and marks which is which:
@@ -45,24 +45,46 @@ camps.
 
 ## How it is drawn
 
-**[Approved]** on 2026-12-26 (`projects/scrap-arena/README.md`), the "wasteland"
-look of `projects/scrap-arena/game/scripts/levels/look.gd`: flat colour in three hard
-bands of light, dark brown outlines, purple shadows, haze that grows with
-distance, flat wear.
+**[Approved]** on 2027-01-01 (`projects/scrap-arena/direction.md`, pull request #397,
+as mira-artist relayed it from Discord, `f15240a8`): the cel shading goes, in the game too. "Forse
+lo useremo sui mezzi, ma per ora niente". Renders follow the owner's preset of the
+same day, written there word for word: realistic materials and light, believable
+scale, no plastic look, no strong glow, no uniform rust.
 
-**[Proposed]** Read "wasteland" as a way of drawing, not as a place. The bands,
-the outlines and the flat wear stay the same everywhere. The colour of the sun,
-the shadow, the sky and the haze belong to the place: see
-[Environments](#environments). Today the game has one set of them, a desert
-sunset.
+This replaces the "wasteland" look of 2026-12-26. The Godot game keeps that look
+while it is frozen (#399): nothing in it is redone. When and in which engine the new
+one is built is not decided here.
 
-Consequences for whoever makes an asset:
+**[Proposed]** Realistic is the surface and the light. The shapes stay bold, and a
+faction is still told by its outline. In short, for whoever makes an asset:
 
-- **Shape first, then colour, then detail.** A detail that no outline or band
-  shows at 10 m is not worth its triangles.
-- **No photographic texture.** Colour is flat, one per material slot. Wear is
-  flat patches with a hard edge.
-- **Light is not a material.** Do not paint highlights or shadows into a colour.
+- **Shape first, then light and dark, then colour, then detail.**
+- **A surface tells what it is made of** before what colour it is: painted plate,
+  bare iron, rubber, ceramic. See [Surfaces](#surfaces).
+- **Light is not a material.** Do not paint highlights or shadows into a colour: with
+  realistic light they would be there twice.
+- **The light belongs to the place**: see [Environments](#environments).
+
+### What the cel shading did, and what does it now
+
+Every rule here that leaned on it. **[Proposed]**, except the style itself.
+
+| Before | Now |
+| --- | --- |
+| Three hard bands of light | Sun, sky and light that bounces, on materials with their own gloss |
+| Dark brown outlines hold the shape | A light edge on every plate, a dark gap between parts, a shadow where it touches the ground, a ground darker than the machine |
+| Purple shadows everywhere | The shade takes the colour of the sky of that place |
+| One flat colour for each slot, no photographic texture | One **material** for each slot. Its main colour is still the one of the [palette](#colour). Fine texture is allowed for gloss, scratches and dirt; it never changes the hue of the whole |
+| Flat wear with a hard edge | Wear with a cause and a place: see [Surfaces](#surfaces) |
+| A detail no outline or band shows at 10 m is not worth its triangles | At 10 m a metre is 77 pixels: modelled from about 5 cm up, in the texture below that |
+| No texture for a livery | Allowed; one small sheet shared by all, emblems included |
+| Every colour judged through the bands (`check_palette.py`) | That check holds for the Godot game. `check_places.py` gives a first estimate in realistic light |
+| A cut cube shows a flat face | It shows the broken material: torn plate, pale fracture, grey primer. The cubes stay |
+| Flat pale band on a Martian shell, flat bands on fortress paint ([supplement](art-bible-modules-and-effects.md)) | A narrow highlight that runs along the curve; a dull, even sheen on a flat plate |
+| Fire, smoke, dust and chips in hard bands | Each like the thing it is: see [Effects](#effects) |
+
+The plans and designs of the Godot game that ask for "the cel look" describe that
+game and stay as they are.
 
 ## Three axes that do not mix
 
@@ -177,8 +199,7 @@ logo. They mean "danger, moving part" and identify nobody.
 
 The hues are **[Direction]**; the values are **[Proposed]**. They live in
 `projects/scrap-arena/art/bible/palette.json`, one per material slot of the
-models, and `check_palette.py` beside it draws them through the game's own bands
-and haze.
+models. They are the colour of the clean material, before light, wear and dirt.
 
 | Slot | Share | Scavengers | Fortress cities | Martians |
 | --- | --- | --- | --- | --- |
@@ -211,9 +232,13 @@ of its faction. The shades are **[Proposed]**:
   every faction and from the asphalt.
 - **Not for an enemy.** At 54 m no grey stays clear of all three factions at
   once, so no other machine is mostly grey.
-- The purple shadow warms these greys towards mauve, as it does today's vehicle.
+- These results are for the cel light. In realistic light the grey comes close to
+  the Scavengers' ochre everywhere, for who does not see red and green well: see
+  [the next check](#in-realistic-light).
 
 ### What the check says
+
+#### In the Godot game
 
 Run `python projects/scrap-arena/art/bible/check_palette.py`. Its arithmetic
 reproduces five colours of a capture of the game to within one step in 255. It
@@ -231,12 +256,32 @@ between colours are in OKLab, times 100.
   Martian copper, the irons against each other. The second colour, the accent
   and the iron never identify a faction alone.
 - **White and grey turn mauve in the shade.** The purple shadow draws today's
-  pale vehicle as `#736171`, and would draw the ivory as `#997b8e`. It is the
-  approved look; it means that ivory is recognised by its lit side, by the black
-  beside it and by the violet light. The visual benchmark has to show whether
-  that is enough.
+  pale vehicle as `#736171`, and would draw the ivory as `#997b8e`. It
+  is the look of that game: ivory is recognised there by its lit side, by the black
+  beside it and by the violet light.
 - **The amber is close to a warning.** Fortress amber and the orange of a tank's
   warning are 7.6 apart. The next table gives the rule.
+
+#### In realistic light
+
+Run `python projects/scrap-arena/art/bible/check_places.py`. Its lights are my
+estimates for six places, not measures, and it knows nothing of shape: it finds weak
+pairs and approves nothing.
+
+- **By day, in clear air or under cloud, the three paints hold** at 10, 25 and 54 m.
+  The lowest value is 8.2, Scavengers against fortress at 54 m.
+- **With a low sun and on Mars by day** ochre fails against blue and against ivory
+  at 54 m, and is at the limit against blue at 25 m on Mars.
+- **In mist and at a Martian sunset colour is not enough.** In the misty woods ochre
+  and blue fail even at 10 m. There the faction is told by shape, lamps and dark
+  parts, or not at all.
+- **The player's light grey is too close to ochre in every place**, 7.8 at best, in
+  the worst case of the three kinds of sight, and in mist or at a Martian sunset to all
+  three paints. The grey is approved and stays. What
+  sets the player apart is the clean, unmarked body and the camera behind it; an
+  enemy of the Scavengers needs its dark and red parts in view.
+- **Wear eats the faction.** By day an ivory shell with 30% of rust, or a blue one
+  with 35% of pale dust, falls under the floor.
 
 ### Colours the game already uses
 
@@ -252,6 +297,40 @@ faction uses them on a large or a blinking surface.
 
 So fortress lamps are small and steady, never flashing. A Martian weapon glows
 violet on the machine, and its shot keeps the colour of every enemy shot.
+
+## Surfaces
+
+**[Proposed]** What each material looks like. The values are those of the models the
+owner accepted for the trailer (#273), except the rows with a star, added with
+mira-artist and not used yet. They are a starting point, not a limit; the fortress
+cities have no accepted model yet.
+
+| Material | Metal | Roughness, 0 mirror to 1 chalk | What makes it believable |
+| --- | --- | --- | --- |
+| Painted plate | no | .52 to .58 | Chips to primer or iron at edges and handles; rubbed smoother where hands and boots pass |
+| Structural iron | half | .46 | Dark, oily near joints, dusty on top |
+| Bare rusty iron * | half where rubbed, no under rust | .75 | Plates that were never painted: brown in the hollows, dark iron where they are touched |
+| Painted signs, pale paint, the bone of a skull * | no | .60 | Dull ivory, lightly worn, never shiny |
+| Tracks | half | .50 | Bright only where they meet the ground and the wheels |
+| Rubber | no | .82 | Dusty, paler on the worn edge |
+| Hoses, canvas * | no | .60 | Dull and soft, dusty on top; never the gloss of glass |
+| Glass | no | .08 | Dark, with the sky in it |
+| Lens of a lamp * | no | .10 | Clear glass over a cup that shines by itself; off, it is the darkest spot around |
+| The rod of a ram | full | .16 | The only mirror on a machine |
+| Martian ivory | no | .62 | Ceramic: an even sheen, sharp chips, hairline cracks, no scratches of bare metal |
+| Martian structure | a third | .48 | Black with a hint of brown, no dust inside the joints |
+
+- **Wear has a cause.** Chips on edges, scratches along the way things move, soot
+  around an exhaust, drips under a bolt, rust where water stays. The middle of a
+  plate is the cleanest part.
+- **Never uniform.** A machine has one or two worn places and calm surfaces between.
+- **Gloss varies inside one material.** An even value is what makes it look like
+  plastic.
+- **The condition follows the finish**, [below](#finish-l1-l2-l3), not the faction.
+- **Size gives the scale.** Bolts, scratches, weld beads and grain keep their real
+  size on a small and on a large machine, so the texture has the same density
+  everywhere. In the game only marks of a few centimetres read at 10 m; finer ones
+  are for renders and close views, and in the game they would flicker (silas).
 
 ## Finish: L1, L2, L3
 
@@ -300,8 +379,7 @@ it is dead.
   contrast follow it: a secondary module is never the brightest or busiest part.
 - **[Proposed]** Every faction is made of cubes. It is one of the partner's
   suggestions in `projects/scrap-arena/direction.md` (2026-12-31), not a condition
-  set by the owner; the cel shading, under
-  [How it is drawn](#how-it-is-drawn), is the owner's.
+  set by the owner.
 - **[Proposed]** For the Martians the cubes stay underneath: the curve is in the
   skin, and a broken shell shows the cubes.
 - **Contract.** `m2-bases-layout.md` for ports, anchors and cubes. Art changes
@@ -321,7 +399,7 @@ At 1080 pixels of height and the game's 70 degree field of view, a metre covers
 
 | Distance | What must be told | Test |
 | --- | --- | --- |
-| 54 m | Machine or not, facing, faction | Black silhouette, then flat colour |
+| 54 m | Machine or not, facing, faction | Black silhouette, then a capture without colour, then with it |
 | 25 m | Role, locomotion, main weapon | Capture in the game |
 | 10 m | Finish, damage, emblem, mounts | Capture in the game |
 | From above | Facing, faction, where the weapon points | Top view |
@@ -335,6 +413,39 @@ At 1080 pixels of height and the game's 70 degree field of view, a metre covers
   told apart from the front only by their size.
 - **[Proposed] Two kinds of machine never differ only in tint.** Today the
   player's tank, the siege tank and its leader are one shape in three tints.
+
+### Without outlines and flat colours
+
+Outlines and flat colour made a machine easy to read for free. Realistic light does
+not: it adds highlights, shade, dirt and haze. **[Proposed]** What must do the work:
+
+- **Light against dark comes first.** In a capture without colour, body, structure
+  and tool are three clear steps. Each palette has a light or middle body on a dark
+  structure: keep the dark parts dark.
+- **Calm surfaces.** At least half of each side is plain. Small parts stay together,
+  around the tool and the joints.
+- **Edges catch the light.** Every plate has a pale edge at least 3 cm wide, two
+  pixels at 10 m, and a dark gap of some centimetres from the next one. It is the
+  outline, made by the shape. In a render it is a real chamfer; in the game it can be
+  in the texture (normal map), which costs fewer triangles. This is for the next
+  models: the approved ones have thinner edges, and change only if the owner says so.
+- **Large faces are never glossy.** Under about .45 of roughness the sky covers the
+  colour. Bare metal has no colour of its own: it never identifies anyone.
+- **Wear, dust and rust cover at most a quarter of the main colour**, and never the
+  roof or the front at once. It is a little under the 30% at which the estimate above
+  fails by day; with a low sun much less is enough, so there shape has to do the work.
+- **A machine keeps off its ground:** the ground is darker and duller, and the shadow
+  where it stands is always there.
+- **Signals do not share the light of the scene.** Warning, shot and salvage shine by
+  themselves, have a shape of their own and are tested in full sun, where a glow is
+  weakest. Nothing else on a machine is as bright.
+- **Damage is told by shape before darkness.** Soot looks like shade: a hole, a bent
+  plate or a missing part comes first, then the pale broken face, then the soot.
+- **Where colour fails, something else is added:** in mist, at sunset and far away,
+  the lamps of the faction, in their own pattern.
+
+It passes when the table above is answered on captures in sun, in shade and in haze,
+by people who were not told the answer.
 
 ## Effects
 
@@ -355,6 +466,20 @@ The look of imaginary modules, light effects included, has its own supplement:
 
 An effect lasts as long as what it tells. None hides the target it hits, and
 none is told by colour alone.
+
+**[Proposed]** Without the cel shading, from teo-audio-vfx's reading of the Godot
+effects (#404). Those stay as they are; this is for the look that follows.
+
+| | How it looks | Take care |
+| --- | --- | --- |
+| Fire | Brightest in the middle, with a soft, broken edge that turns to soot | The pale core is still the first thing seen |
+| Smoke and dust | Uneven puffs with soft edges, lit by the sun and the sky of the place | See-through layers that overlap cost the most: few large puffs, measured before they are adopted. Smoke thins before the next shot |
+| Chips and shards | The gloss and the broken face of the material they come from | Small ones vanish on a textured ground: movement and dust carry them |
+| Fragments of a machine | Torn plate and pale fracture, like a cut cube | |
+| Sparks, enemy warnings, markers | As today: they shine by themselves | A thin streak fades on a bright ground: to be checked in full sun |
+
+How bright fire and sparks are was set for the light of the Godot game, so it is set
+again for the new one.
 
 ### Sound
 
@@ -377,7 +502,7 @@ of them, not the rule (the owner on Discord, 2027-01-01, #385).
 | | Shapes | Ground and materials | Light and haze |
 | --- | --- | --- | --- |
 | Fortress cities | Layers: wall, road, workshop, houses above. Straight lines, large numbers | Concrete, blue-grey steel, cream plaster | Cool shade, amber windows, thin smoke |
-| The wild lands: ruins and motorways | Broken human grid, one large leaning thing per view | Asphalt, rust, dust | Today's sunset |
+| The wild lands: ruins and motorways | Broken human grid, one large leaning thing per view | Asphalt, rust, dust | A low sun; in the Godot game, its desert sunset |
 | The wild lands: woods, marshes, mountains | The same ruins, taken back by the ground | Dark green, wet brown, bare rock | Green-grey, cold white or low mist |
 | Martian outposts | Few smooth volumes on legs, set down and not built; repeated modules | Ivory, black, the ground left untouched | Local violet, long shadows |
 
@@ -402,11 +527,11 @@ water runs:
   every distance (under 4). On red ground `#8f4a30` the Scavengers' red primer
   disappears, and their ochre and the fortress blue hold at 10 and 25 m but not at
   54 m. There the machine needs a dark edge, its own dust or a darker ground under
-  it, and the palette check must run with the real colours first. Worked out with
-  `drawn` and `apart` of `check_palette.py`.
+  it. Worked out with `drawn` and `apart` of `check_palette.py`, so for the cel
+  light: to be done again for the realistic one.
 - **The ground stays darker and duller than the machines**, wherever it is.
-- **Before a new light is used**, the palette check runs again with its sun,
-  shadow and haze: a green-grey haze will move the results.
+- **Before a new light is used**, its sun, shade and haze go into `check_places.py`:
+  haze is what moves the results most.
 - **The district of today** is the first of the wild lands: ruins of a human
   industry. It belongs to nobody and stays as it is.
 - The Italian working title "Terre di Mezzo" is close to the Italian name of
@@ -436,7 +561,8 @@ short, and made with the game's engine.
 
 The issue asks for a small playable one. **[Approved]** by the owner in astra's
 chat, 2026-12-31, as described here and as an issue of its own. It is not built
-yet. Content, with models that exist and no new one:
+yet, and it was thought for the Godot game and its cel light. **[Proposed]** It waits for
+the freeze of #399, and then runs in the new look. Content, with models that exist and no new one:
 
 - the present district, unchanged, reached through a development option;
 - the vehicle, the tank and R03, each in the three palettes, so that shape and
@@ -466,16 +592,29 @@ are silas's to set in #219 and are not set yet; the laptop's baseline for it is
 still to be measured. Until then this document gives no figure, only an order of
 preference, **[Proposed]**:
 
-1. Identity comes from shape and flat colour, which add no cost of their own.
-2. One shader for all factions: the difference is parameters, not a new shader.
-3. No texture for a livery. An emblem is geometry or one small shared sheet.
-4. Light on a machine is a bright colour with the glow the game already has, not
-   a new light with shadows.
-5. No new full-screen pass and no stacked transparent layers for a faction.
+1. Identity comes from shape and main colour, which add no cost of their own.
+2. One main material for the opaque surfaces of all factions: the difference is
+   parameters, not a new shader. Glass and lamps are variants of their own.
+3. Few textures, shared: one set of scratches, grain and dirt for all machines, and
+   one small sheet for liveries and emblems.
+4. Light on a machine is a bright colour with the glow of the game, not a new light
+   with shadows.
+5. No faction gets its own full-screen pass or stacked transparent layers. The passes
+   common to the whole game are decided by the measures of #219.
 6. A Martian shell stays inside the same triangle budget as every base
    (`TRIANGLE_BUDGET` in `projects/scrap-arena/art/shared/verify_base.py`, a trial
    figure). Wheels and tracks are the first place to save.
 7. Every new vehicle is designed with a plain version for distance in mind.
+
+What the realistic look costs on that laptop is **not measured**. The preset describes
+renders made offline, and a game gives up part of it. **[Proposed]** order, reviewed by
+silas on paper:
+
+- **First to go:** reflections of the scene, bounced light worked out live, soft
+  shadows.
+- **Last to go:** the shadow under a machine, the light edges, the difference of gloss
+  between materials, and with it the reflection of the sky and the light that fills the
+  shade. Without something to reflect, metal turns black and gloss cannot be seen.
 
 ## Originality
 
@@ -493,7 +632,7 @@ preference, **[Proposed]**:
 | Step | Who judges | Passes if |
 | --- | --- | --- |
 | Sketch | Owner | Faction told from the black silhouette, front and side |
-| Model | astra for this document, quinn-qa for the checks | `verify_base.py` passes; the table of distances holds; only palette colours |
+| Model | astra for this document, quinn-qa for the checks | `verify_base.py` passes; the table of distances holds; the main colour of each material is the palette's |
 | In the game | quinn-qa, pip-playtester | Captures at the three distances, in sun and shade; the reserved colours still clear |
 | Cost | silas | Inside the budget of #219, once there is one |
 | Look | **Owner** | The owner says so, on that model |
@@ -526,19 +665,25 @@ Found while writing. Each has a proposal above or a decision below.
   wheels, which came after this was written. The other vehicles queued as issues come from sketches made before this
   direction.
 
+- **Other documents still ask for cel shading.** `machine-variants.md`,
+  `detail-target.md`, `projects/scrap-arena/README.md` and the wiki belong to others
+  or describe the Godot game. The trailer's prompts (#272) say "ink outlines and flat
+  shading": the owner was asked on 2027-01-01 whether the trailer changes too.
+
 ## Decisions for the owner
 
 | # | Question | Recommendation |
 | --- | --- | --- |
 | 1 | What does the player's machine look like? | **Decided, 2026-12-31:** grey in several shades and unmarked, while recovered modules keep their faction's colours |
 | 2 | Does the finish stop changing hue? | Yes, by the table above |
-| 3 | May each place have its own light and haze? | Yes, keeping the bands, the outlines and the flat wear |
+| 3 | May each place have its own light and haze? | Yes: without cel shading there is no common light left to keep |
 | 4 | Which rules if a pick of #209 and the approved boards disagree? | The boards for identity; the picks of #209 for proportions and drawing |
 | 5 | How are the siege tank and its leader told from the player's tank? | By shape: another base for the enemy when one enters the game. The tints stay until then |
 | 6 | R07 and M04: Scavengers or fortress? | Scavengers, as they were approved |
 | 7 | What replaces "Terre di Mezzo"? | "Terre aperte", in English "the Outlands", after a search |
 | 8 | Is the visual benchmark built as described? | **Decided, 2026-12-31:** yes, as an issue of its own |
 | 9 | What is modelled next? | One Martian machine before more Scavenger ones |
+| 10 | Does cel shading come back, on the vehicles only? | **Left open by the owner:** "Forse lo useremo sui mezzi, ma per ora niente". When it is taken up: the same machine in the same realistic place, drawn both ways, before choosing. The risk is a machine that looks pasted on its ground |
 
 The issue's first two points asked for three directions to choose from. The owner
 has since approved one direction with three factions, and this document covers
