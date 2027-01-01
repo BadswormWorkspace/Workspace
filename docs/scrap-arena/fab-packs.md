@@ -50,6 +50,17 @@ This is a choice among many results, not a survey.
 | Depot, port | Earth | [Port Yard Props][port], Model Studio | Standard; FBX and GLB, 41 MB; 12 props; "AI-assisted original design" | Optional: barriers, drums, cable reels |
 | Ruins, scrap | Earth | Junkyard, above | | |
 
+**On the laptop (silas):** none of these is ruled out by its number of faces. The
+cost will come from how many copies there are and from shadows, and the limit comes
+only with the baseline of #219, so nothing here is said to be within budget. His
+conditions:
+
+- trees and repeated walls are drawn together (MultiMesh), with simple collision
+  shapes instead of the mesh;
+- the ice is opaque, with no transparency or refraction;
+- the bridges may be claimed, but are **not used until their faces are counted**:
+  the listing does not say how many.
+
 **Looked at and left:**
 
 - **Marsh:** only single scanned clods and roots. Water, reeds and our own ruins do
