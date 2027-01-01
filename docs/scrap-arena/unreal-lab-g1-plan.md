@@ -119,7 +119,7 @@ All under `projects/scrap-arena/evidence/unreal-lab/g1/`:
 | `thrown body fails` | one wheel at 26 m/s; and again one 3.1 m higher | `/thrown/` |
 | `burst reports only` | `burst` with a fast body passes; with an assertion in the log it fails | `/log/` |
 
-- [ ] **Step 2:** run `node --test projects/scrap-arena/evidence/unreal-lab/g1/`.
+- [ ] **Step 2:** run `node --test "projects/scrap-arena/evidence/unreal-lab/g1/*.test.mjs"`.
   Expected: it fails, `check.mjs` is not found.
 - [ ] **Step 3:** write `check.mjs`. `figures` holds the distance, drift share,
   seconds to stop, rest speed, top speed, and the fastest and highest body, so a
