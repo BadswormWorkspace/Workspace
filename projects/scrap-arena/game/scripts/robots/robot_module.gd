@@ -164,6 +164,23 @@ func damage() -> float:
 	return type.damage * level_factor() * (BonusRules.PAIRED_DAMAGE if has_bonus(PAIRED) else 1.0)
 
 
+## The part of its shots' damage that is their hit: all of it, unless they
+## explode.
+func hit_damage() -> float:
+	return damage() * (1.0 - type.blast_share)
+
+
+## The blast its shots go off with, or null when they do not explode.
+func blast() -> Reaction:
+	if type.blast_share <= 0.0:
+		return null
+	var made := Reaction.new()
+	made.blast_radius = type.blast_radius
+	made.blast_damage = damage() * type.blast_share
+	made.blast_push = type.blast_push
+	return made
+
+
 ## Share of a hit's damage it takes: less when shielded by a neighbour.
 func damage_taken_factor() -> float:
 	return BonusRules.SHIELDED_DAMAGE if has_bonus(SHIELDED) else 1.0

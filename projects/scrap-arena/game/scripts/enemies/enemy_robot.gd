@@ -295,7 +295,7 @@ func _fire_round() -> void:
 			if not _in_arc(weapon, direction):
 				continue
 			var velocity_out := direction * weapon.type.projectile_speed
-			if projectiles.spawn(muzzle, velocity_out, Layers.ENEMY_SHOTS, weapon.damage()):
+			if projectiles.spawn(muzzle, velocity_out, Layers.ENEMY_SHOTS, weapon.hit_damage(), weapon.blast()):
 				shots_fired += 1
 				shortest_warning = minf(shortest_warning, warning)
 				if warning < enemy_type.telegraph_seconds - 0.001:

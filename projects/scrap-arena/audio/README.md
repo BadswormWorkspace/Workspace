@@ -23,6 +23,7 @@ hit must have mass.
 | A piece breaks | `Building.piece_broken` | any | `debris_*` | `dust_cloud` | wired, library |
 | A window breaks | `Building.piece_broken` | glass | `glass_burst_*` | `shards` | wired, library |
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
+| A cannon's shell explodes | `ProjectileSystem.blasted` | any | `blast_*`, quieter by its reach | `blast.tscn` at 0.4 of its size, shake | wired, library |
 | Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon_*` | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; sounds chosen by the owner |
 | A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; takes 4 and 5 library |
 | A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
