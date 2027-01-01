@@ -125,6 +125,8 @@ func _check_a_won_run() -> void:
 	await _physics_frames(2)
 	_expect(arena.phase == Arena.Phase.CLEARED and arena.waves_cleared == 1 and arena.enemies_destroyed == 3,
 		"destroying wave 1 clears it")
+	# The second time leaves the salvage on the floor.
+	_press(InputActions.CONTINUE)
 	_press(InputActions.CONTINUE)
 	await _physics_frames(2)
 	var heading := arena.workshop._panel.text.get_slice("\n", 0) if arena.workshop else ""
@@ -151,7 +153,7 @@ func _check_a_won_run() -> void:
 	var gunner: EnemyRobot = arena.get_enemies().filter(func(enemy: EnemyRobot) -> bool: return enemy != leader)[0]
 	gunner.destroy_module(gunner.get_core())
 	await _physics_frames(2)
-	_expect(not arena.is_over() and arena.phase == Arena.Phase.FIGHT and not arena._banner.visible and arena.salvage.size() > 0,
+	_expect(not arena.is_over() and arena.phase == Arena.Phase.FIGHT and not arena.wave_panel.visible and arena.salvage.size() > 0,
 		"destroying the gunner neither wins nor clears the wave; its salvage lies on the floor")
 	var markers_before := _markers(arena)
 	var core_before := leader.core_health()

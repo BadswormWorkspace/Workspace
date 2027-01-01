@@ -305,12 +305,14 @@ func _check_a_module_from_an_enemy_works_in_the_next_wave() -> void:
 	for enemy in arena.get_enemies():
 		enemy.destroy_module(enemy.get_core())
 	await _physics_frames(2)
-	_expect(arena.phase == Arena.Phase.CLEARED and arena._banner.visible, "destroying every enemy clears the wave")
+	_expect(arena.phase == Arena.Phase.CLEARED and arena.wave_panel.visible, "destroying every enemy clears the wave")
 	await _physics_frames(int(7.0 * 60))
 	_expect(arena.get_enemies().is_empty() and arena.phase == Arena.Phase.CLEARED,
 		"no enemy comes back while the wave is cleared")
 	var place := Transform3D(Basis(Vector3.UP, player.rotation.y), player.global_position)
 
+	# Once more than it takes with nothing left on the floor.
+	_press(InputActions.CONTINUE)
 	_press(InputActions.CONTINUE)
 	await _physics_frames(2)
 	# First a block to unlock for each enemy killed at its core.

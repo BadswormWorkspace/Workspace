@@ -107,7 +107,7 @@ func _check_the_scene() -> void:
 	_expect(DebugHangarLevel.HANGAR.has_point(workshop.place.origin + Vector3.UP) and not DebugHangarLevel.HANGAR.has_point(copy.global_position + Vector3.UP),
 		"the platform is inside the hangar and the yard start outside it")
 	_expect(not arena.enemies_on and arena.get_enemies().is_empty() and arena.dummy == null and not arena.layout.has_dummy
-		and arena.layout.waves.is_empty() and not arena.end_screen.visible and not arena.get_node("HUD/WaveBanner").visible,
+		and arena.layout.waves.is_empty() and not arena.end_screen.visible and not arena.wave_panel.visible,
 		"no waves, no enemies, no dummy, no wave banner and no end screen")
 	var light := 0
 	for child in arena.get_children():

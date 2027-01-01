@@ -275,7 +275,7 @@ func _check_a_type_unlocks_once() -> void:
 	var second := arena.get_enemies()[1]
 	first.destroy_module(_module(first, &"turret_ring"))
 	arena.unlock_line().visible = false
-	await _physics_frames(int(Arena.MESSAGE_SECONDS * 60.0) + 5)
+	await _physics_frames(int(Arena.TAKE_THEM_SECONDS * 60.0) + 5)
 	second.destroy_module(_module(second, &"turret_ring"))
 	await process_frame
 	_expect(not arena.unlock_line().visible and Unlocks.all().size() == 2, "the same types again say nothing and change nothing")
