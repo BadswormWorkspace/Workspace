@@ -392,6 +392,52 @@ correggere solo il test intermittente, non il gioco, come proposto da Ilan". The
 `test_m2_stage7_support`, which fails now and then. The producer does not have the exact
 text of that question.
 
+## 2027-01-01: the keys of a fight
+
+Issue #468. lena-ui-ux asked seven questions on the department's Discord, 2027-01-01; the
+last was answered in lena's chat too. lena relayed the answers, which are quoted in that
+issue's comments. Accents are restored in the questions. Only the last column is the owner's
+words. The middle one is the partner's summary: it puts each answer together with the choice
+it answers, or with lena's reading, and it can say more than the owner did.
+
+| Key | The partner's summary | The owner's words |
+|---|---|---|
+| Right button | the close-up view, a new one; looking round moves to another key | "A ovvio" |
+| Middle button | looking round without moving the aim | "usiamo tasto centrale del mouse" |
+| `T` | changes the kind of ammunition, in place of the planned `C`; the wheel stays as planned | "A ok" |
+| `Q` | changes the view, in place of `V`: behind the vehicle, gunner's seat, cabin | "Q ok", then "A, la visuale isometrica la lasciamo per il roaming sulla mappa" |
+| `F` | kept for a module that takes things apart, still to be defined | "F verrà usato per il modulo che decostruisce , TBD" |
+| `R` | repairs with materials while standing still | "B , stando fermi con R si usano macerie-ferro-altro per ripararsi" |
+| `Tab` | shows the parts of the machine aimed at, or the links of the piece of level aimed at | "B", then "A e B dipende da cosa si sta mirando" |
+
+**What the answers refer to:**
+
+- **Looking round.** The question: "il tasto per guardarsi intorno, ora che il destro è la
+  vista ravvicinata. A) Alt tenuto, come nella tua lista. B) C tenuto (consigliato: con Alt
+  premuto, Tab fa cambiare finestra a Windows, e Tab è nella lista per l'analisi)." The owner
+  chose neither. lena reads the middle button as held, as in both choices.
+- **The isometric view is not one of a fight's views.** The owner leaves it for roaming the
+  map, which nothing here describes yet.
+- **`F`.** The question: "A) si raccoglie ancora passandoci sopra e in combattimento F non fa
+  nulla (consigliato: per le casse di munizioni avevi scelto così). B) F raccoglie o smonta
+  quello che hai vicino: è una regola nuova." The owner chose neither. The module is an idea
+  to define, not one approved for building.
+- **`R`.** The question: "A) nessun tasto ricarica: le munizioni restano una scorta limitata,
+  come approvato (consigliato). B) qualcosa si ricarica o si rigenera con R: Nora disegna
+  cosa." lena reads the answer as the repair in the field that is already approved
+  (`docs/scrap-arena/chains-and-materials-design.md`), which now has its key;
+  nora-game-designer confirms whether that rule covers all of it. The answer does not speak of
+  ammunition; as the partner reads it, its limited supply stays as approved.
+- **`Tab`.** The question: "A) mostra i pezzi del mezzo che hai nel mirino, ognuno col suo
+  stato (consigliato: nel gioco esistono già). B) mostra i collegamenti del livello: cosa
+  farebbe scattare cosa." The "B" came first, in lena's chat, and the longer answer after it,
+  on Discord. lena reads the second as taking the place of the first.
+
+**What changes:** the right button of issue #325, `V` of issue #327 and `C` of the ammunition
+plan. As the partner reads the answers, what those keys did is not withdrawn, only moved to
+another key, and these are the keys of the game on Unreal, since Godot is frozen. The rest
+of the owner's list of keys stays preliminary, and nothing here is approved for building.
+
 ## 2027-01-01: the garage's starting values for the playtest
 
 Issue #445. The owner was asked elsewhere, and the answer was pasted into the producer's
