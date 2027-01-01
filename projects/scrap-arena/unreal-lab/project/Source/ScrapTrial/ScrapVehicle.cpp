@@ -377,8 +377,8 @@ void AScrapVehicle::Move(const FVector& Target, const FQuat& Turned)
 	for (int32 Try = 0; Try < 6; ++Try)
 	{
 		FHitResult Hit;
-		// Unreal overlooks what the turn put it into when it drives away from it, so the
-		// first try asks for that too. Only the first: where it just touches, it may go.
+		// The first try also stops at what the turn put it into: without, a corner went 6 cm
+		// into the wall (wall-away). Only the first: where it just touches, it may go.
 		Hull->MoveComponent(Left, Turned, true, &Hit, Try == 0 ? MOVECOMP_NeverIgnoreBlockingOverlaps : MOVECOMP_NoFlags);
 		if (!Hit.bBlockingHit)
 		{
