@@ -16,9 +16,9 @@ can be done.
 
 | What | Source |
 |---|---|
-| A line in the fight's HUD panel names the part: `Heavy cannon stopped` for as long as it is, `Wheel lost` for 4 s. In every view | [first person design](first-person-design.md), approved with #327 |
+| A line in the fight's HUD panel names the part: `Heavy cannon stopped` for as long as it is, `Wheel lost` for 4 s. In first person, and in third person too: «one HUD, not two» | [first person design](first-person-design.md), approved with #327 |
 | The panel, and in it a line of 20 px at 900 lines, on a 60% black backing | [combat HUD](combat-hud-handoff.md), the owner's "si" |
-| Under 60% of its cubes a part stops: it does nothing and stays on the machine | `direction.md`, the owner's "B" (#289) |
+| Under 60% of its cubes a part stops: it does nothing and stays on the machine | `direction.md`, «The level of damage decides a block's state»: the owner answered "B", whose words are «Sotto il 60% il pezzo si ferma del tutto» (#289) |
 | The text on screen is in English only, for now | `direction.md`, #391 |
 
 ## The two states
@@ -32,6 +32,10 @@ The thresholds are the Godot game's ([rules and numbers](baseline-rules.md)) and
 are carried over as they are. A wheel never stops: it is lost with the first cube.
 The core has no line, since losing it ends the run. Hull and cabin have no
 function that stops, so only `lost` can be said of them.
+
+The `stopped` line needs that state in the build (#289, the
+[first person design](first-person-design.md)); until a build has it, only `lost`
+is shown.
 
 ## The line [Proposed]
 
