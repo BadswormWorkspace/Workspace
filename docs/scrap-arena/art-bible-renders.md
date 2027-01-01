@@ -148,9 +148,10 @@ one picture to the next, and does not know a size. So:
   **concept** or a **render study**. A Blender render is run by hand, in a window.
 - `flux1-schnell` as we run it has no negative text: leave out the sentence that starts
   with "No", and describe what is wanted instead (not tested).
-- `wan2.2` takes a negative text: "plastic toy, excessive glow, uniform rust" goes there.
+- `wan2.2` takes a negative text: "plastic toy, excessive glow, uniform rust" goes there
+  (these words are not tested).
 - `trellis2` reads only a picture. Give it one whole object in soft, neutral light: strong
-  light ends up painted into the colour.
+  light is expected to end up painted into the colour (not tested).
 - No trailer clip starts from a keyframe the owner has not accepted.
 
 ## Approval
@@ -209,8 +210,26 @@ differences of noise between two machines are expected and not measured.
 Git carries the recipe, never the picture, the model or a local path. Earlier versions
 are kept: a new one gets a new name.
 
-## First use
+## State on 2027-01-01, and what is not proven
 
-The first subject is the light module of the three factions (#386). One picture goes to
-the owner before any board is made again. What it teaches replaces the starting values on
-this page.
+Two subjects were rendered with this guide: the light modules of the three factions
+(#386) and keyframe 4 of the trailer (#273). silas-3d and quinn-qa reviewed them and
+asked for changes. The next versions are written and not rendered yet. The owner has
+accepted neither, and sees one picture of each before any other is made.
+
+Not made, or not tested, so far:
+
+- [ ] the check for loose parts on the modules as they are rendered, with rounder shapes
+      and small fittings;
+- [ ] reading a module at 25 m in this finish;
+- [ ] the grey copy that tells the materials apart;
+- [ ] the comparison side by side with the owner's reference;
+- [ ] recognising the faction without its name, by two people who do not know the work;
+- [ ] repeating a render from its receipt, by another person or on another machine;
+- [ ] the same light and exposure compared over a whole set of views;
+- [ ] a photographed HDRI as the main light: the modules stand in a built room with a
+      Blender map as a weak fill, the keyframe under a computed sky;
+- [ ] every word meant for an image model, and how any of this looks or what it costs in
+      a game.
+
+What these renders teach replaces the starting values on this page.
