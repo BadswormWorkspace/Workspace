@@ -31,8 +31,14 @@ measured at the import and the part's facing are taken off.
 |---|---|---|
 | 1 | **Every piece is in its place** | while the machines stand, the middle of each piece is within 0.05 cm of the place worked out from its name and its part's place and facing, without reading the boxes. Every point of it is where the source has it, so it is not mirrored. Its materials have the source's **names**; how they look is measured by no criterion |
 | 2 | **A hit takes the same cubes** | every target named below loses at least one cube, in every run and at the same shell of its own; and after each shell the same cubes stand, in every part of both machines, with real shapes and with plain boxes. The pieces drawn are those of the cubes that stand |
-| 3 | **The wheels turn and steer with their real shape** | at every moment noted, each piece of each wheel is on its box. The boxes of a wheel turn together about its axle, and that is the roll: since the moment before, each wheel has rolled by the metres the rules say divided by its radius of 0.75 m, within 1 degree and leaving out whole turns; by the same metres, at least 90 degrees in all. The front two are turned at least 5 degrees to one side at one moment and to the other at another, and the back two never more than 0.05 |
+| 3 | **The wheels turn and steer with their real shape** | at every moment noted, each piece of each wheel is on its box. The boxes of a wheel turn together about its axle, and that is the roll: since the moment before, each wheel has rolled by the **vehicle's** metres divided by its radius of 0.75 m, within 1 degree and leaving out whole turns; by the same metres, at least 90 degrees in all. The front two are turned at least 5 degrees to one side at one moment and to the other at another, and the back two never more than 0.05 |
 | 4 | **What comes off keeps its shape** | the piece of the tank that holds the turret is drawn with the real shapes of all the cubes it has, and no others: each is on its box, and the boxes are those that move with the loose body. Noted in the frame it comes off, every half second after, and at rest. Between the first and the last it has moved at least 1 m. Single cubes that break off: the same, in the frame after |
+
+**The vehicle's metres, in criterion 3,** are those the trial counts for the whole vehicle along its own
+heading, backwards taken off, at the frame that is drawn. They are not a wheel's own way: the trial turns
+all four wheels by the same metres, also in a bend, and draws no slip. So a wheel that slides on the
+ground is no reason to fail or to be not concluded; a wheel drawn more than 1 degree away from those
+metres does not hold.
 
 **One exception, known now:** the core has no model, and stays plain boxes. It sits inside both
 machines. Any other part seen as boxes means that criterion 1 does not hold.
