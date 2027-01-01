@@ -44,6 +44,8 @@ var _image: Image
 var _texture: ImageTexture
 var _box_centers: Array[Vector3] = []
 var _pieces: Dictionary
+# The materials whose surface has links that move (see TrackLoop).
+var _tread_materials: Array[ShaderMaterial] = []
 
 
 ## Builds the mesh and colliders of a module as children of a node, usually
@@ -118,6 +120,14 @@ func light_up(color: Color, strength: float) -> void:
 		var material: ShaderMaterial = mesh.mesh.surface_get_material(surface)
 		material.set_shader_parameter(&"lit_color", color)
 		material.set_shader_parameter(&"lit", strength)
+
+
+## Shows a track's links that far on, in links (see RobotModule.tread): the
+## nearest whole link moves only which ones are lighter.
+func run_tread(links: float) -> void:
+	for material in _tread_materials:
+		material.set_shader_parameter(&"tread", (links - roundf(links)) * 2.0)
+		material.set_shader_parameter(&"tread_links", roundf(links))
 
 
 func upload() -> void:
@@ -235,7 +245,8 @@ func _build_mesh() -> ArrayMesh:
 			var place_piece := Transform3D(RobotModule.facing_basis(_module.facing), RobotModule.cell_center(cube.cell))
 			var surfaces := _surfaces_of(piece)
 			for surface in surfaces.size():
-				_append(groups, piece.surface_get_material(surface), surfaces[surface], place_piece, cube.index)
+				_append(groups, piece.surface_get_material(surface), surfaces[surface], place_piece, cube.index,
+					_steps_of(piece, surface, cube.offset))
 			continue
 		if not _pieces.is_empty():
 			# A model with no piece here: the cube is felt, not seen.
@@ -260,16 +271,28 @@ func _build_mesh() -> ArrayMesh:
 		arrays[Mesh.ARRAY_NORMAL] = group["normals"]
 		arrays[Mesh.ARRAY_TEX_UV2] = group["uv2"]
 		arrays[Mesh.ARRAY_INDEX] = group["indices"]
-		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		result.surface_set_material(result.get_surface_count() - 1, _material_like(group["source"]))
+		var material := _material_like(group["source"])
+		var format := 0
+		if group["runs"]:
+			arrays[Mesh.ARRAY_CUSTOM0] = group["ahead"]
+			arrays[Mesh.ARRAY_CUSTOM1] = group["back"]
+			format = Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT \
+				| Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM1_SHIFT
+			material.set_shader_parameter(&"tread_axle", RobotModule.facing_basis(_module.facing).x)
+			material.set_shader_parameter(&"tread_mark_every", float(TrackLoop.MARK_EVERY))
+			_tread_materials.append(material)
+		result.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, format)
+		result.surface_set_material(result.get_surface_count() - 1, material)
 	return result
 
 
-func _append(groups: Dictionary, source: Material, arrays: Array, place: Transform3D, index: int) -> void:
+func _append(groups: Dictionary, source: Material, arrays: Array, place: Transform3D, index: int,
+		steps: Array[PackedVector4Array] = []) -> void:
 	var key: Variant = source if source else &"box"
 	if not groups.has(key):
 		groups[key] = {"source": source, "vertices": PackedVector3Array(), "normals": PackedVector3Array(),
-			"uv2": PackedVector2Array(), "indices": PackedInt32Array()}
+			"uv2": PackedVector2Array(), "indices": PackedInt32Array(),
+			"ahead": PackedFloat32Array(), "back": PackedFloat32Array(), "runs": false}
 	var group: Dictionary = groups[key]
 	var vertices: PackedVector3Array = group["vertices"]
 	var normals: PackedVector3Array = group["normals"]
@@ -290,6 +313,21 @@ func _append(groups: Dictionary, source: Material, arrays: Array, place: Transfo
 	else:
 		for i in source_indices:
 			indices.append(first + i)
+	if not _module.type.tread_wheels.is_empty():
+		group["runs"] = group["runs"] or not steps.is_empty()
+		for way in 2:
+			var moved: PackedFloat32Array = group["ahead" if way == 0 else "back"]
+			moved.resize((first + source_vertices.size()) * 4)
+			if not steps.is_empty():
+				for i in source_vertices.size():
+					var step := steps[way][i]
+					var turned := place.basis * Vector3(step.x, step.y, step.z)
+					var to := (first + i) * 4
+					moved[to] = turned.x
+					moved[to + 1] = turned.y
+					moved[to + 2] = turned.z
+					moved[to + 3] = step.w
+			group["ahead" if way == 0 else "back"] = moved
 	group["vertices"] = vertices
 	group["normals"] = normals
 	group["uv2"] = uv2
@@ -340,6 +378,26 @@ static func _surfaces_of(piece: Mesh) -> Array:
 			surfaces.append(piece.surface_get_arrays(surface))
 		_surfaces_by_mesh[piece] = surfaces
 	return _surfaces_by_mesh[piece]
+
+
+## How the links of each surface of a track's pieces move, by piece and
+## surface, worked out once (see TrackLoop.steps_of).
+static var _steps_by_piece := {}
+
+
+func _steps_of(piece: Mesh, surface: int, offset: Vector3i) -> Array[PackedVector4Array]:
+	var none: Array[PackedVector4Array] = []
+	if _module.type.tread_wheels.is_empty():
+		return none
+	if not _steps_by_piece.has(piece):
+		var loop := TrackLoop.new(_module.type.tread_wheels)
+		var all := []
+		for i in piece.get_surface_count():
+			var source := piece.surface_get_material(i)
+			all.append(loop.steps_of(_surfaces_of(piece)[i], source.resource_name if source else "",
+				RobotModule.cell_center(offset), _module.type))
+		_steps_by_piece[piece] = all
+	return _steps_by_piece[piece][surface]
 
 
 static var _unit_box_arrays: Array = []

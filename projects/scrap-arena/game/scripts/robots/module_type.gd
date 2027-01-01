@@ -90,6 +90,16 @@ enum JointKind {
 ## For a wheel: its radius in metres, from its axle, which runs along x through
 ## the middle of its cubes, to the ground under its lowest cube.
 @export var wheel_radius := 0.0
+## For a track: the wheels its links run round, in module space, in the order
+## a link passes them as its upper side runs towards the facing. Each is its
+## axle's z, its y, and how far from it the middle of the links runs. Empty
+## when its links do not move (see TrackLoop).
+@export var tread_wheels: Array[Vector3] = []
+## From one link to the next along the loop, in metres.
+@export var tread_pitch := 0.0
+## How far along the loop the first gap between two links is, as a share of the
+## pitch, measured as TrackLoop.locate does.
+@export_range(0.0, 1.0) var tread_gap := 0.0
 ## How the module breaks apart, in module space. Each 1 marks an axis whose
 ## coordinate identifies a section: the cubes that share it form one. Once
 ## every cube of some section is gone the module breaks at once, whatever its

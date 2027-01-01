@@ -54,6 +54,10 @@ var _modules: Array[RobotModule] = []
 var _module_at_cell := {}
 var _core: RobotModule
 var _mobility := 0.0
+var _pull := SidePull.new()
+# Along the hull, from swinging round a side that drags; spent by drive().
+var _swing_speed := 0.0
+var _track_motion := TrackMotion.new()
 # From the strongest locomotion module; kept when the last one is lost.
 var _top_speed := DEFAULT_TOP_SPEED
 var _acceleration := DEFAULT_ACCELERATION
@@ -210,6 +214,11 @@ func get_handling() -> ModuleType.Handling:
 ## Degrees per second tracks turn the hull at full mobility.
 func get_hull_turn_rate_degrees() -> float:
 	return _hull_turn_rate_degrees
+
+
+## What a side that nothing drives any more does to it.
+func get_pull() -> SidePull:
+	return _pull
 
 
 ## Robot-space box around the standing cubes, in the design pose.
@@ -460,7 +469,21 @@ static func _within_limit(joint: RobotModule, want: float) -> float:
 ## has no cubes left to stand on, so it no longer moves at all.
 func drive(wish: Vector3, delta: float) -> void:
 	var target := wish * _top_speed * _mobility
+	if _swing_speed != 0.0:
+		target = (target - global_basis.z * _swing_speed).limit_length(_top_speed * _mobility)
+		_swing_speed = 0.0
 	move_with(Vector3(velocity.x, 0.0, velocity.z).move_toward(target, _acceleration * delta), delta)
+	if alive and _pull.curvature != 0.0 and _handling == ModuleType.Handling.TRACKS and is_on_floor():
+		rotation.y = wrapf(rotation.y - velocity.dot(global_basis.z) * _pull.curvature * delta, -PI, PI)
+	_track_motion.update(self, delta)
+
+
+## Turns the hull on its tracks by an angle, in one step. With one side
+## dragging, the hull swings round that side: the next drive() moves it on.
+func turn_on_tracks(angle: float, delta: float) -> void:
+	rotation.y = wrapf(rotation.y + angle, -PI, PI)
+	if _pull.drags and delta > 0.0:
+		_swing_speed = -_pull.drag_x * angle / delta
 
 
 ## Moves with a world-space horizontal velocity, falling while off the floor.
@@ -664,6 +687,7 @@ func _destroy() -> void:
 	_module_at_cell.clear()
 	_given_way.clear()
 	_mobility = 0.0
+	_pull = SidePull.new()
 	collision_layer = 0
 	velocity = Vector3.ZERO
 	destroyed.emit()
@@ -712,6 +736,7 @@ static func locomotion_of(modules: Array[RobotModule]) -> Dictionary:
 func _update_mobility() -> void:
 	var locomotion := locomotion_of(_modules)
 	_mobility = locomotion["mobility"]
+	_pull = SidePull.of(_modules)
 	# The speeds of the last locomotion module stay when it is lost.
 	if locomotion["has_locomotion"]:
 		_top_speed = locomotion["top_speed"]

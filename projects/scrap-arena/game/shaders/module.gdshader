@@ -30,15 +30,39 @@ uniform float burnt : hint_range(0.0, 1.0) = 0.0;
 uniform float lit : hint_range(0.0, 1.0) = 0.0;
 uniform vec4 lit_color : source_color = vec4(1.0);
 
+// For a track: how far its links have run, from -1, half a link back, to 1,
+// half a link on. CUSTOM0 is how far each vertex goes in half a link on, and
+// how much its normal turns about the axles; CUSTOM1 how far it goes back, and
+// which link it is on, from 1. Both are zero off the links (TrackLoop).
+uniform float tread : hint_range(-1.0, 1.0) = 0.0;
+uniform vec3 tread_axle = vec3(1.0, 0.0, 0.0);
+// How many whole links it has run, and which share of the links is worn
+// lighter: one in tread_mark_every, none at 0.
+uniform float tread_links = 0.0;
+uniform float tread_mark_every = 0.0;
+
 const vec3 SOOT = vec3(0.022, 0.018, 0.016);
+// The metal of a worn link.
+const vec3 WORN_LINK = vec3(0.30, 0.27, 0.23);
 
 varying vec3 tint;
 varying vec3 world_position;
 varying vec3 model_position;
+varying float worn_link;
 
 void vertex() {
 	vec4 state = texelFetch(cube_state, ivec2(int(UV2.x), 0), 0);
 	tint = state.rgb;
+	if (tread != 0.0) {
+		VERTEX += (tread > 0.0 ? CUSTOM0.xyz : CUSTOM1.xyz) * abs(tread);
+		float turn = CUSTOM0.w * tread;
+		NORMAL = NORMAL * cos(turn) + cross(tread_axle, NORMAL) * sin(turn)
+			+ tread_axle * dot(tread_axle, NORMAL) * (1.0 - cos(turn));
+	}
+	worn_link = 0.0;
+	if (tread_mark_every > 0.0 && CUSTOM1.w > 0.5) {
+		worn_link = mod(round(CUSTOM1.w - tread_links), tread_mark_every) < 0.5 ? 1.0 : 0.0;
+	}
 	if (state.a < 0.5) {
 		VERTEX = vec3(0.0);
 	}
@@ -47,7 +71,7 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = albedo.rgb * tint;
+	ALBEDO = mix(albedo.rgb, WORN_LINK, step(0.5, worn_link)) * tint;
 	METALLIC = metallic;
 	ROUGHNESS = roughness;
 	cel_shine = 0.0;

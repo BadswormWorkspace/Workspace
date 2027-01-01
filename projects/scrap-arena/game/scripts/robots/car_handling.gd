@@ -39,8 +39,9 @@ var steer_angle := 0.0
 
 
 ## Advances by one step and returns how far it turns, in radians.
+## pull is how far it turns by itself for each metre it drives (see SidePull).
 func step(throttle: float, steer_input: float, top_speed: float, acceleration: float, wheelbase: float,
-		delta: float) -> float:
+		delta: float, pull := 0.0) -> float:
 	throttle = clampf(throttle, -1.0, 1.0)
 	steer_input = clampf(steer_input, -1.0, 1.0)
 	var share := clampf(absf(forward_speed) / top_speed, 0.0, 1.0) if top_speed > 0.0 else 0.0
@@ -53,7 +54,7 @@ func step(throttle: float, steer_input: float, top_speed: float, acceleration: f
 	elif absf(target) < absf(forward_speed):
 		rate = DRAG if is_zero_approx(throttle) else maxf(acceleration, DRAG)
 	forward_speed = move_toward(forward_speed, target, rate * delta)
-	var yaw := forward_speed * tan(steer_angle) / maxf(wheelbase, MIN_WHEELBASE) * delta
+	var yaw := forward_speed * (tan(steer_angle) / maxf(wheelbase, MIN_WHEELBASE) + pull) * delta
 	# The body turns under its momentum: what was ahead is now partly sideways.
 	var along := forward_speed
 	forward_speed = along * cos(yaw) - lateral_speed * sin(yaw)

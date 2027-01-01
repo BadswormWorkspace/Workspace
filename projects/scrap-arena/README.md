@@ -155,6 +155,12 @@ rule, with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
 - How a robot moves depends on its locomotion modules. Legs move freely in any
   direction relative to the camera. Tracks steer like a tank: forward and back
   along the hull, turning on the spot.
+- **With nothing left to drive it on one side,** lost or stopped, a robot on
+  tracks or wheels drags that side and pulls round towards it, enemies too
+  (#365). How hard comes from where the push is and how the mass lies; how much
+  of it the ground lets through has a first value. A tank told to turn where it
+  stands swings round the dead side. One wheel left on each side still holds a
+  vehicle straight.
 - A **rotating joint** is a module that carries the modules mounted on it and
   turns them towards the crosshair at its own speed, within its limits: a tank's
   turret, a robot's waist. Weapons on it aim with it. Destroying the joint drops
@@ -725,3 +731,16 @@ re-verified.
 - On 2027-01-01, in the partner's chat, the owner approved the design, and the
   driver's cabin is decided after trying the gunner's seat ("A"; the words are in
   pull request #329).
+
+**2027-01-01, a side without tracks or wheels drags (owner)**
+
+- In the producer's chat the owner reported that tracks do not move, and that a
+  robot that lost them drives on. Asked what one lost track does: "Si comporta
+  come se avesse un solo cingolo. quindi il lato senza cingolo fa resistenza e
+  l'altro si muove".
+- On wheels: "ho visto mezzi senza le ruote sul lato sx e cmq muoversi
+  agilmente, solo piu' lentamente", and, asked whether a side without wheels
+  drags in the same way, "si la fisica e meccanica centrano".
+- That it holds for enemies too is the producer's reading.
+- "Decided technical rules" above has the rule. Source: issue #365, and the
+  producer's messages of that day for the last quote.

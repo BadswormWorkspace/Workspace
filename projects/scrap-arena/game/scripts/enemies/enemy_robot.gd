@@ -49,6 +49,9 @@ const TURN_RATE := 5.0
 const TRACK_ALIGN_DEGREES := 45.0
 ## Tracks reverse when the way to go lies more than this behind the hull.
 const TRACK_REVERSE_DEGREES := 110.0
+## How far off its way a tank with a track on one side only lets itself be
+## pulled before it turns back.
+const SWAY_DEGREES := 15.0
 ## How long it puts up with a place it cannot fire from, in seconds.
 const PATIENCE := 2.0
 ## Cells of the search for a better place that it looks at in a step.
@@ -91,6 +94,8 @@ var _strafe_sign := 1.0
 var _strafe_timer := 0.0
 var _steer_timer := 0.0
 var _steer := Vector3.ZERO
+# With a track on one side only: turning back to its way (see _is_pulled_off).
+var _turns_back := false
 # Seconds since it could last fire from where it was.
 var _no_shot_time := 0.0
 var _look_timer := 0.0
@@ -605,13 +610,32 @@ func _drive_tracks(wish: Vector3, delta: float, share: float, may_reverse := tru
 		if reverse:
 			want = wrapf(want + PI, -PI, PI)
 		var difference := angle_difference(rotation.y, want)
+		if get_pull().drags:
+			if _is_pulled_off(want, difference, reverse, delta):
+				drive_along = -1.0 if reverse else 1.0
+			drive(-global_basis.z * drive_along * share, delta)
+			return
 		_turn_hull(want, delta)
 		if absf(difference) < deg_to_rad(TRACK_ALIGN_DEGREES):
 			drive_along = (-1.0 if reverse else 1.0) * cos(difference)
 	drive(-global_basis.z * drive_along * share, delta)
 
 
+## With a track on one side only it cannot hold its way: it turns to the far
+## side of it, lets itself be pulled across, and turns back again. True while it
+## is to drive and be pulled; otherwise it has turned a step.
+func _is_pulled_off(want: float, difference: float, reverse: bool, delta: float) -> bool:
+	var pulls := signf(get_pull().curvature) * (-1.0 if reverse else 1.0)
+	var sway := deg_to_rad(SWAY_DEGREES)
+	if -difference * pulls > sway or absf(difference) > deg_to_rad(TRACK_ALIGN_DEGREES):
+		_turns_back = true
+	if _turns_back:
+		_turn_hull(want - pulls * sway, delta)
+		_turns_back = absf(angle_difference(rotation.y, want - pulls * sway)) > deg_to_rad(2.0)
+	return not _turns_back
+
+
 ## Turns the hull a step towards a heading, at its tracks' rate.
 func _turn_hull(want: float, delta: float) -> void:
 	var step := deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta
-	rotation.y = wrapf(rotation.y + clampf(angle_difference(rotation.y, want), -step, step), -PI, PI)
+	turn_on_tracks(clampf(angle_difference(rotation.y, want), -step, step), delta)

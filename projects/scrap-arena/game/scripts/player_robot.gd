@@ -90,6 +90,7 @@ func put_back(at: Transform3D) -> void:
 	velocity = Vector3.ZERO
 	car = CarHandling.new()
 	_wheel_motion = WheelMotion.new()
+	_track_motion = TrackMotion.new()
 	_ram_clock = 0.0
 	_rammed_at.clear()
 	for i in _knocked.size():
@@ -104,6 +105,8 @@ func put_back(at: Transform3D) -> void:
 		module.joint_speed = 0.0
 		module.spin = 0.0
 		module.steer = 0.0
+		module.tread = 0.0
+		module.view.run_tread(0.0)
 		module.cooldown = 0.0
 		module.view.motion = Transform3D.IDENTITY
 		module.view.lean = Transform3D.IDENTITY
@@ -138,8 +141,7 @@ func _heading_with_joint(wish: Vector3, view_yaw: float) -> float:
 
 func _drive_tracks(input: Vector2, delta: float) -> void:
 	if alive:
-		var turn := -input.x * deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta
-		rotation.y = wrapf(rotation.y + turn, -PI, PI)
+		turn_on_tracks(-input.x * deg_to_rad(get_hull_turn_rate_degrees()) * get_mobility() * delta, delta)
 	drive(-global_basis.z * -input.y, delta)
 
 
@@ -151,7 +153,7 @@ func _drive_car(input: Vector2, delta: float) -> void:
 	if not steering:
 		car.steer_angle = 0.0
 	var yaw := car.step(-input.y, -input.x if steering else 0.0, get_top_speed() * get_mobility(),
-		get_acceleration(), WheelMotion.wheelbase(self), delta)
+		get_acceleration(), WheelMotion.wheelbase(self), delta, get_pull().curvature)
 	rotation.y = wrapf(rotation.y + yaw, -PI, PI)
 	var wanted := car.velocity(global_basis)
 	_break_through(wanted, delta)

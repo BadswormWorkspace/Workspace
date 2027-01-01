@@ -75,6 +75,10 @@ var spin := 0.0
 ## For a wheel: how far it is steered, in radians, positive to the left. 0 for
 ## anything else, and for a wheel that does not steer.
 var steer := 0.0
+## For a track: how far it has run towards its facing, in links, starting again
+## with each lighter one: from -TrackLoop.MARK_EVERY / 2 up to as much (see
+## TrackMotion).
+var tread := 0.0
 ## Upgrade level, from 1 to MAX_LEVEL.
 var level := 1
 ## The bonuses it holds now, as SHIELDED, PAIRED and FIRE_CONTROL bits; the
