@@ -547,13 +547,14 @@ reported to the producer. It is a yes to those files, not to the sound in the ga
 
 **The versions chosen for the tank.** In the partner's chat, late the same evening, the owner
 pasted the choice made on teo-audio-vfx's listening page: "Sparo: B · Scoppio: E · Cingoli:
-B". The page offered versions A to F of the shot and the blast, and B to F of the tracks,
-always with engine B under the tracks.
+B". The page is not on GitHub. As the partner describes it, it offered versions A to F of the
+shot and the blast, and B to F of the tracks, always with engine B under the tracks.
 
 - **The shot is version B,** in its second version. As the partner reads it, all three takes
   are meant, since the page plays them in turn; only the third had been accepted before.
 - **The blast is version E,** one of the new ones, made from the Sonniss bundle.
-- **The tracks are version B's,** accepted before.
+- **The tracks are version B's.** The owner had accepted that file in the audio review of the
+  same day (issue #348, comment 8277306784, and the table above).
 
 It is a choice made on files, on a page outside the game. As the partner reads the fourth
 point above, hearing them while driving and firing, in Unreal, is still to come. Whether the
