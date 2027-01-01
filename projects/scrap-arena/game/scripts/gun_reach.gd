@@ -34,7 +34,8 @@ static func words(reach: Reach) -> String:
 
 static func _of_weapon(robot: RobotBody, weapon: RobotModule, point: Vector3) -> Reach:
 	var pose := _pose_turned(robot, weapon.mount, point)
-	var muzzle := robot.to_global(pose * weapon.muzzle_local())
+	var tilt := weapon.elevation_towards(pose.affine_inverse() * robot.to_local(point))
+	var muzzle := robot.to_global(pose * weapon.elevated(tilt) * weapon.muzzle_local())
 	var direction := pose.basis.inverse() * (robot.global_basis.inverse() * muzzle.direction_to(point))
 	if WeaponArc.contains(weapon, direction):
 		return Reach.OK
@@ -53,7 +54,7 @@ static func _pose_turned(robot: RobotBody, joint: RobotModule, point: Vector3) -
 	if joint == null:
 		return Transform3D.IDENTITY
 	if joint.type.joint_kind != ModuleType.JointKind.ROTOR or joint.type.joint_axis != Vector3i.ZERO \
-			or robot.has_given_way(joint):
+			or robot.has_given_way(joint) or not joint.works():
 		return joint.joint_transform()
 	var pivot := joint.footprint_center()
 	var to_point := robot.global_basis.inverse() * (point - robot.to_global(pivot))

@@ -12,6 +12,7 @@ const VEHICLE := "res://data/robots/vehicle.tres"
 const TANK := "res://data/robots/tank.tres"
 const LOW := "Too low for your gun"
 const HIGH := "Too high for your gun"
+const SIDE := "Your gun cannot turn that far"
 
 var _failures := 0
 
@@ -32,6 +33,7 @@ func _run() -> void:
 	await _check(VEHICLE, Vector3(0.0, 0.0, 4.0), LOW, "the vehicle, the ground 4 m ahead")
 	await _check(VEHICLE, Vector3(0.0, 14.0, 20.0), "", "the vehicle, high up: its gun rises that far")
 	await _check(TANK, Vector3(0.0, 0.0, -60.0), "", "the tank, behind: the turret is on its way")
+	await _check_a_stopped_turret()
 	await _check_the_crosshair()
 	print("gun reach: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
 	quit(0 if _failures == 0 else 1)
@@ -50,6 +52,23 @@ func _check(design: String, offset: Vector3, said: String, what: String) -> void
 	if not said.is_empty():
 		var fired := player.fire_weapons_at(point, Layers.PLAYER_SHOTS, true)
 		_expect(fired == 0, "%s: and no shot goes (%d)" % [what, fired])
+	arena.free()
+
+
+## A turret stopped by damage turns no more, so what it faces away from is out
+## of reach.
+func _check_a_stopped_turret() -> void:
+	var arena := await _arena(TANK)
+	var player := arena.player
+	var ring := player.get_joints()[0]
+	for cube in ring.cubes.duplicate():
+		if not ring.works():
+			break
+		player.damage_cube(ring, cube, cube.health)
+	var point := player.global_position + player.global_basis * Vector3(0.0, 0.0, 60.0)
+	var words := GunReach.words(GunReach.of(player, point))
+	_expect(not ring.works() and not player.get_weapons().is_empty() and words == SIDE,
+		"the tank, behind with its turret stopped: \"%s\"" % words)
 	arena.free()
 
 

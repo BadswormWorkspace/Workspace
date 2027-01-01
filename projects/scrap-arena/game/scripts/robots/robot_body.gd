@@ -26,6 +26,8 @@ signal destroyed
 signal weapon_fired(weapon: RobotModule, muzzle: Vector3, direction: Vector3)
 
 ## Colour a cube fades towards as it loses health.
+## How fast a gun tilts, in degrees a second.
+const ELEVATION_DEGREES_PER_SECOND := 90.0
 const WORN := Color(0.12, 0.1, 0.09)
 ## Brightness of a stopped module's cubes.
 const DAMAGED_BRIGHTNESS := 0.55
@@ -345,8 +347,19 @@ func find_cube_at_point(local: Vector3) -> Array:
 		var point := local if joint == null else joint.joint_transform().affine_inverse() * local
 		var cell := RobotModule.cell_at(point)
 		var module := find_module_at(cell)
-		if module == null or module.mount != joint:
+		if module == null or module.mount != joint or module.elevation != 0.0:
 			continue
+		var cube := module.cube_at(cell)
+		var distance := point.distance_to(RobotModule.cell_center(cell))
+		if cube and distance < nearest:
+			found = [module, cube]
+			nearest = distance
+	# A tilted gun's cubes are looked up in its own pose.
+	for module in _modules:
+		if module.elevation == 0.0:
+			continue
+		var point := module.pose().affine_inverse() * local
+		var cell := RobotModule.cell_at(point)
 		var cube := module.cube_at(cell)
 		var distance := point.distance_to(RobotModule.cell_center(cell))
 		if cube and distance < nearest:
@@ -399,11 +412,11 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 	for module in get_weapons():
 		if module.cooldown > 0.0 and not ignore_cooldown:
 			continue
-		var pose := module.pose()
-		var muzzle := to_global(pose * module.muzzle_local())
+		var muzzle := to_global(module.pose() * module.muzzle_local())
 		var direction := muzzle.direction_to(point)
-		# The arc is checked in the weapon's design pose, so a joint turns it.
-		if not WeaponArc.contains(module, pose.basis.inverse() * (to_local_basis * direction)):
+		# The arc is checked in the weapon's design pose, so a joint turns it
+		# and tilting the gun does not move it.
+		if not WeaponArc.contains(module, module.mount_pose().basis.inverse() * (to_local_basis * direction)):
 			continue
 		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask,
 				module.hit_damage(), module.blast()):
@@ -440,6 +453,20 @@ func aim_joints_at(point: Vector3, delta: float) -> void:
 			for module in _modules:
 				if module.mount == joint:
 					module.view.place()
+
+
+## Tilts every working gun a step towards a world point, within what it
+## shoots. Only the player's robot calls it.
+func aim_weapons_at(point: Vector3, delta: float) -> void:
+	if not alive:
+		return
+	var step := deg_to_rad(ELEVATION_DEGREES_PER_SECOND) * delta
+	for weapon in get_weapons():
+		var wanted := weapon.elevation_towards(weapon.mount_pose().affine_inverse() * to_local(point))
+		var tilted := move_toward(weapon.elevation, wanted, step)
+		if tilted != weapon.elevation:
+			weapon.elevation = tilted
+			weapon.view.place()
 
 
 ## The yaw a limited joint should head for. A point outside its limits sends it

@@ -63,6 +63,8 @@ var cooldown := 0.0
 var mount: RobotModule
 ## Its mesh and colliders while it is part of a robot.
 var view: ModuleView
+## For a gun: how far it is tilted up from its design pose, in radians.
+var elevation := 0.0
 ## For a joint: how far it has turned what it carries about its axis, in
 ## radians; for a rotor about the vertical, counter-clockwise seen from above.
 var yaw := 0.0
@@ -205,9 +207,46 @@ func mass() -> float:
 
 
 ## The transform that carries this module from its design pose to where its
-## joint has turned it, in robot space. Identity on the hull.
+## joint has turned it and, for a gun, tilted up or down, in robot space.
 func pose() -> Transform3D:
+	return mount_pose() * elevated(elevation)
+
+
+## The pose the module's mount alone gives it: identity on the hull. A gun's
+## firing arc is measured in it, so tilting the gun does not move the arc.
+func mount_pose() -> Transform3D:
 	return mount.joint_transform() if mount else Transform3D.IDENTITY
+
+
+## For a gun that faces level: the turn that tilts it up by an angle in radians,
+## about its trunnion.
+func elevated(angle: float) -> Transform3D:
+	if angle == 0.0:
+		return Transform3D.IDENTITY
+	var pivot := trunnion()
+	var turn := Basis((facing_basis(facing) * Vector3.RIGHT).normalized(), angle)
+	return Transform3D(turn, pivot - turn * pivot)
+
+
+## The point of a gun's barrel axis it tilts about, in the design pose: its
+## type's trunnion ahead of the back end.
+func trunnion() -> Vector3:
+	var along := Vector3(facing)
+	var axis := cell_center(muzzle_cell()) + facing_basis(facing) * type.muzzle_offset
+	var back := INF
+	for cell in footprint:
+		back = minf(back, cell_center(cell).dot(along))
+	return axis + along * (back - CELL_SIZE * 0.5 + type.trunnion - axis.dot(along))
+
+
+## How far a gun tilts, in radians, to point at a place given in its mount's
+## space, within what it shoots; none for one that faces up or down.
+func elevation_towards(point: Vector3) -> float:
+	if facing.y != 0:
+		return 0.0
+	var to_point := point - trunnion()
+	var wanted := atan2(to_point.y, Vector2(to_point.x, to_point.z).length())
+	return clampf(wanted, deg_to_rad(type.min_pitch_degrees), deg_to_rad(type.max_pitch_degrees))
 
 
 ## For a joint: the turn it applies to what it carries, about its axis through

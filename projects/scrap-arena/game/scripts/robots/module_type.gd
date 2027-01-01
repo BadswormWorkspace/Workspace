@@ -141,6 +141,8 @@ enum JointKind {
 @export var arc_degrees := 150.0
 @export var min_pitch_degrees := -30.0
 @export var max_pitch_degrees := 45.0
+## How far ahead of the barrel's back end the gun tilts about, in metres.
+@export var trunnion := 0.0
 
 @export_group("Appearance")
 ## How much dirt covers the module low down in the district's cel-shaded look:

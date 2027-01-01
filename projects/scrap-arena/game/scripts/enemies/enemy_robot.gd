@@ -268,7 +268,7 @@ func _covering(point: Vector3, weapons: Array[RobotModule]) -> Array[RobotModule
 
 
 func _in_arc(weapon: RobotModule, direction: Vector3) -> bool:
-	return WeaponArc.contains(weapon, weapon.pose().basis.inverse() * (global_basis.inverse() * direction))
+	return WeaponArc.contains(weapon, weapon.mount_pose().basis.inverse() * (global_basis.inverse() * direction))
 
 
 ## Nothing of the world between it and the target's core.

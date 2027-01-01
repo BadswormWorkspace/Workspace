@@ -76,6 +76,7 @@ func _physics_process(delta: float) -> void:
 	if alive and _is_aiming():
 		var point := _aim_point()
 		aim_joints_at(point, delta)
+		aim_weapons_at(point, delta)
 		if _is_firing():
 			fire_weapons_at(point, Layers.PLAYER_SHOTS)
 
@@ -101,6 +102,7 @@ func put_back(at: Transform3D) -> void:
 	shots_fired = 0
 	for module in get_modules():
 		module.yaw = 0.0
+		module.elevation = 0.0
 		module.joint_speed = 0.0
 		module.spin = 0.0
 		module.steer = 0.0
