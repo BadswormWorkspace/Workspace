@@ -100,14 +100,17 @@ new materials for the photorealistic finish. **No cost is known for that step.**
 | --- | --- | --- |
 | Leviathan | None. `t05` gives the proportions of a hull on two tracks; `tank` shows fortress surfaces on tracks | The whole carrier |
 | Sentinel | None with four legs. `m31` is an industrial walker on two legs; `spider_walker` has six jointed legs and waits for the owner | Chassis on four legs and its body |
-| Courier | `r07` has six wheels, as a Scavenger flatbed | Fortress body, mast |
-| Atlas | None | Body, bed and boom |
+| Courier | `r07` wheels and linkage | A light body and a mast: as it is, `r07` reads as a truck, not a scout |
+| Atlas | `r07` flatbed | Fortress body, crane, winch, stabilisers |
 | Jackal | `skull_buggy`, or `r03` | Nothing to model; the owner picks one |
-| Hook | `skull_buggy` has a jointed arm on the roof | A truck and a hook arm |
-| Mantis | `spider_walker` legs | Four mismatched legs and a body |
-| Boiler | `turbine_truck`, which has a boiler and a chimney | Nothing to model for a first pass |
-| Workshop truck | `r07`, flatbed on six wheels | Crane post, workshop load |
+| Hook | `fang_truck` body with the three-joint arm of `skull_buggy`; `twin_track` also has a claw arm | Hook, cable, mounting |
+| Mantis | `spider_walker` without the middle legs | Knees (each leg is one rigid piece today) and the raised front |
+| Boiler | `turbine_truck`, which has a boiler and a chimney; silas also offers `roller_tank` with a new drum, if it should be tracked | Nothing to model for a first pass with `turbine_truck` |
+| Workshop truck | `r07` flatbed, or `turbine_truck` without its gun if the #77 locomotive plays the Boiler | Workshop body, crane post |
 | Martians | `manta` ([#321](https://github.com/BadswormWorkspace/Workspace/issues/321)): white shell, violet light, legs on wheels; the owner approved its outline | The further vehicles, to propose later |
+
+Courier, Atlas and perhaps the workshop truck start from the same `r07`: their
+bodies must differ enough that nobody takes one for another.
 
 Also available as Scavengers in the background: `fang_truck`, `spiked_coupe`,
 `roller_tank`, `siege_artillery`, `twin_track`, `m04`, and the truck of
@@ -138,6 +141,28 @@ lists Junkyard, Sandstorm FX, the canyon wall, the lone rock and the road bridge
 (CC-BY). The owner approved taking a list of them, not using them in the game;
 none is claimed as far as that document knows. **No vehicle pack was searched.**
 
+### Modelling cost and constraints (silas)
+
+Read from the files and the issues, with nothing run.
+
+- **The only precedent for cost** is a whole new vehicle, sized L. The issues
+  #114 to #119 were opened and closed the same afternoon of 2026-12-30, with
+  Blender free: elapsed time, not working hours. The skull buggy needed its shape
+  redone. Changing parts on an existing base has no recorded cost.
+- **Legs:** no skeleton and no gait, only single-axis pivots between rigid parts.
+  A walking shot of the Sentinel or the Mantis is the most unknown thing here.
+- **Arms:** the saw arm's chain of pivots can be posed; other arms have one joint.
+- **Tracks:** nothing animates them today; a Leviathan that moves needs that made.
+- **Triangles:** the budget of 200,000 per base matters for reuse in the game, not
+  for a still picture. `turbine_truck` (157,712) and `r07` (136,300) have less
+  room for additions than the others (their evidence files).
+- **Cube grid, 0.5 m:** a base cannot simply be scaled up for the game. The
+  Leviathan is new geometry: `t05` gives its idea, not its size.
+- **Finish:** the models have flat materials and no UVs, so the photorealistic
+  finish needs materials made for each. Cost unknown.
+- Of these machines none is in the game. Weapons are separate modules, so a
+  cinematic build can leave them off.
+
 ## What is missing, in order
 
 Who models is a proposal. Costs are written as unknown until there is a measured
@@ -161,12 +186,17 @@ base.
    already draws a tracked fortress carrier with a raised frame: one model for two
    uses.
 2. **Jointed arm.** One module, two hands: the Hook's hook and the Atlas's crane.
-   It also gives the workshop truck its post.
-3. **Four-legged chassis.** One rig, two outlines. The Art Bible keeps locomotion
-   apart from faction, so the Sentinel and the Mantis can share the joints and
-   differ in everything seen.
-4. **Fortress body for the Courier.** It fixes the hatch, lamp and panel that every
+   It also gives the workshop truck its post, and it starts from a chain of pivots
+   that can already be posed.
+3. **Fortress body for the Courier.** It fixes the hatch, lamp and panel that every
    fortress machine repeats, on the smallest vehicle, before the larger ones.
+4. **Chassis on four legs,** last. One rig, two outlines: the Art Bible keeps
+   locomotion apart from faction, so the Sentinel and the Mantis can share the
+   joints and differ in everything seen. It waits because legs are the least
+   known work.
+
+silas suggested the same first two, then the Jackal (ready as it is, so not in
+this list of things to model) and the four legs after the others.
 
 ## Open questions for the owner
 
