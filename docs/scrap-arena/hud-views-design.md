@@ -64,6 +64,8 @@ empty slot, no "reserved".
 
 ## 1. Overworld, isometric
 
+**State: new.** Nothing of it is built or designed.
+
 The overworld is not built. That it keeps an isometric camera, and how it is
 fought, are open: this only reserves places.
 
@@ -88,6 +90,9 @@ No equipment strip while travelling. The objective and the run's progress wait
 for a design of the run.
 
 ## 2. Third person, centred (the main view)
+
+**State:** the camera and the panel are built; the framing by machine, the
+silhouette and the strip are proposed.
 
 Built: the camera in the middle, its height following the top of the machine;
 its distance is 7 m for every machine.
@@ -120,6 +125,9 @@ its distance is 7 m for every machine.
   carries them.
 
 ## 3. From the seat
+
+**State:** the gunner's seat is in review; the cabin is designed and not built;
+this HUD for them is proposed.
 
 Two seats, already designed. The **gunner's seat** is approved and in review
 (#362). The **pilot's seat** asked now is the **driver's cabin** of the same
