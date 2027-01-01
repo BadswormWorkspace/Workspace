@@ -12,6 +12,9 @@ with the producer: the build loads the processor and the disk fully.
                           timed for some of it. Only -Only timed measures the frames: it
                           starts on a quiet machine, records what else runs, and plays
                           until three runs count, six at most
+               nudge      the building shot down eight times unseen in the editor's program: twice
+                          as it is, six times with a push of 0.01 to 1 mm/s to what falls with
+                          the first floor. Says whether so little changes the fall; needs the build
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
@@ -47,7 +50,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'nudge', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Engine = '',
@@ -357,7 +360,7 @@ try {
 
   if ($Stage -eq 'quiet') { Assert-Quiet }
   if ($Packaged) { Assert-Current $packagedFrom $sources 'package' }
-  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -419,6 +422,28 @@ try {
     }
     Write-Summary $rows
     if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'the building did not pass' }
+  } elseif ($Stage -eq 'nudge') {
+    # In mm/s, over 0 to the east. Mixed, so that the order does not tell. check-nudge.mjs knows the same.
+    $number = 0
+    $folders = @(
+      foreach ($nudge in '0', '0.01', '-0.1', '1', '-0.01', '0.1', '-1', '0') {
+        $run = "nudge-$((++$number))"
+        $folder = Join-Path $results $run
+        if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+        $null = Invoke-Step $run $editor ($start + @('-nullrhi', '-nosound', '-unattended', '-TrialScenario=demolition', "-TrialNudge=$nudge", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 2
+        $folder
+      }
+    )
+    if ($ShowOnly) { Write-Host "[check] node tools/check-nudge.mjs $folders" }
+    else {
+      $text = node (Join-Path $PSScriptRoot 'tools/check-nudge.mjs') @folders | Out-String
+      Set-Content -LiteralPath (Join-Path $results 'check-nudge.json') -Value $text -Encoding utf8
+      $answer = $text | ConvertFrom-Json
+      $said = $answer.outcome ? $answer.outcome : 'not concluded: the checker gave no answer'
+      if ($answer.smallest_mm_s) { $said += ", from $($answer.smallest_mm_s) mm/s$($answer.only_largest ? ', the largest push only' : '')" }
+      Write-Host "[nudge] $said $(@($answer.failures) -join '; ')"
+      Write-Summary @('| {0} | {1} | {2} | {3} |' -f 'nudge', $said, ((@($answer.failures) -join '; ') -replace '\|', '/'), ($answer.figures | ConvertTo-Json -Compress -Depth 5))
+    }
   } elseif ($Stage -eq 'crowd') {
     $rows = @()
     $scene = { param($count) @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-TrialScenario=crowd', "-TrialCrowd=$count") }

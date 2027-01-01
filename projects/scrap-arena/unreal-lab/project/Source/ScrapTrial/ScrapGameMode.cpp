@@ -105,10 +105,13 @@ void AScrapGameMode::StartPlay()
 		const bool bRound = Name == TEXT("round");
 		const bool bGroundGone = Name == TEXT("ground-gone");
 		const bool bDemolition = bGroundGone || Name == TEXT("demolition");
+		FString NudgeText;
+		FParse::Value(Line, TEXT("TrialNudge="), NudgeText);
+		const double Nudge = FCString::Atod(*NudgeText);
 		int32 Many = 0;
 		FParse::Value(Line, TEXT("TrialCrowd="), Many);
 		const bool bCrowd = Name == TEXT("crowd") && Many >= 2 && Many <= Scrap::MostVehicles && bForces;
-		if ((!Scenario && !bRound && !bDemolition && !bCrowd) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
+		if ((!Scenario && !bRound && !bDemolition && !bCrowd) || (Nudge != 0.0 && (!bDemolition || bGroundGone)) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
 			UE_LOG(LogTemp, Error, TEXT("Trial: wrong options: %s"), Line);
@@ -123,7 +126,7 @@ void AScrapGameMode::StartPlay()
 		}
 		if (bDemolition)
 		{
-			Demolition = MakeUnique<FScrapDemolition>(ShotPath, BuildingCorner(), bGroundGone);
+			Demolition = MakeUnique<FScrapDemolition>(ShotPath, BuildingCorner(), bGroundGone, Nudge);
 		}
 		if (bCrowd)
 		{

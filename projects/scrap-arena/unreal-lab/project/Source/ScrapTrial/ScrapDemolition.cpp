@@ -24,9 +24,10 @@ namespace
 	constexpr double LeastLean = 1.0; // degrees
 }
 
-FScrapDemolition::FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl)
+FScrapDemolition::FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl, double InNudge)
 	: PicturePath(InPicture)
 	, bControl(bInControl)
+	, Nudge(InNudge)
 	, Cuts(Scrap::PlanDemolition(Corner))
 {
 	for (const Scrap::Cut& Each : Cuts)
@@ -100,6 +101,10 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 		{
 			EndNotes += FString::Printf(TEXT(",\"fell_untouched\":%d"), Building.GetFallen().Num());
 			Meter.emplace(Building.GetRules());
+			if (Nudge != 0.0)
+			{
+				Mode.GetBuilding()->NudgeWhenFalls(Floors[0].Floor, ScrapShapes::ToUnreal(Scrap::Vec{ Nudge / 1000.0, 0.0, 0.0 }));
+			}
 			Picture(TEXT("whole"));
 			if (bControl)
 			{
@@ -139,6 +144,7 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 	{
 		// At the end, and also when it was stopped: then it says how far it had got.
 		Measure(Building.GetRules());
+		EndNotes += FString::Printf(TEXT(",\"nudge_mm_s\":%.3f,\"nudged\":%d"), Nudge, Building.GetNudged());
 	}
 	return false;
 }

@@ -42,12 +42,16 @@ public:
 	void StrikeAll(const std::vector<Scrap::Blow>& All);
 	/** A loose piece struck a standing one: dealt with after the physics. */
 	void Crush(const AScrapPiece& By, const AScrapPiece& On, const FVector& At);
+	/** For a try: when this floor falls, it and all that falls with it also get this speed, in cm/s, once. */
+	void NudgeWhenFalls(const std::string& Floor, const FVector& Speed);
 
 	const Scrap::Structure& GetRules() const { return *Rules; }
 	const TArray<FScrapFallen>& GetFallen() const { return Fallen; }
 	double GetClock() const { return Clock; }
 	/** How many were stopped by the time limit, and not at rest. */
 	int32 GetTimedOut() const { return TimedOut; }
+	/** How many pieces got the speed of NudgeWhenFalls. */
+	int32 GetNudged() const { return Nudged; }
 	/** The height of the middle of its lowest loose cube. */
 	double Lowest() const;
 
@@ -96,4 +100,8 @@ private:
 	/** Steps of the game not yet taken. */
 	double Waiting = 0.0;
 	int32 TimedOut = 0;
+	/** Empty when nothing is to be nudged, or no more. */
+	std::string NudgeFloor;
+	FVector Nudge = FVector::ZeroVector;
+	int32 Nudged = 0;
 };
