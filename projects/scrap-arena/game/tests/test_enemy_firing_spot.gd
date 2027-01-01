@@ -25,6 +25,7 @@ func _run() -> void:
 	await _check_it_finds_a_line("a tank beside the yard", Vector3(16.5, 0.05, 17.5), PI / 2.0)
 	await _check_it_leaves_a_spot_its_attacks_are_called_off_at()
 	await _check_it_closes_in_on_a_player_walled_in()
+	await _check_it_goes_round_a_wreck()
 	print("enemy firing spot: %s" % ("PASS" if _failures == 0 else "%d FAILED" % _failures))
 	quit(1 if _failures > 0 else 0)
 
@@ -90,6 +91,50 @@ func _check_it_closes_in_on_a_player_walled_in() -> void:
 		await physics_frame
 		nearest = minf(nearest, tank.global_position.distance_to(spot))
 	_expect(tank.attacks_made == 0 and nearest < 14.0, "a player walled in on all sides: it comes from 22 m to %.1f m and does not fire" % nearest)
+	arena.free()
+
+
+## The wreck of another tank between them stops its shells (issue #372): it
+## goes where they reach the player, and the wreck stays as cover.
+func _check_it_goes_round_a_wreck() -> void:
+	var arena := await _arena()
+	var spot := Vector3(0.0, 0.05, 18.0)
+	arena.teleport_player(spot, 0.0)
+	arena.jump_to_wave(2)
+	await _physics_frames(10)
+	var tanks := arena.get_enemies().filter(func(enemy: EnemyRobot) -> bool: return enemy.enemy_type.id == &"siege_tank")
+	_expect(tanks.size() > 1, "the second wave has two tanks")
+	var lost: EnemyRobot = tanks.back()
+	lost.global_position = Vector3(0.0, 0.05, 8.0)
+	lost.rotation.y = PI / 2.0
+	lost.reset_physics_interpolation()
+	await _physics_frames(2)
+	lost.destroy_module(lost.get_core())
+	var tank := arena.keep_only_enemy(&"siege_tank")
+	tank.global_position = Vector3(0.0, 0.05, -4.0)
+	tank.rotation.y = PI
+	tank.reset_physics_interpolation()
+	tank.attacks_enabled = false
+	await _physics_frames(90)
+	var at := tank.global_position
+	var query := PhysicsRayQueryParameters3D.create(tank.muzzle_global(tank.get_weapons()[0]), arena.player.get_core_global(), Layers.PROPS)
+	var wreck := tank.get_world_3d().direct_space_state.intersect_ray(query).get("collider") as Debris
+	var hits := {"player": 0, "wreck": 0}
+	tank.projectiles.hit.connect(func(collider: Object, _at: Vector3, _n: Vector3, _v: Vector3) -> void:
+		if collider == arena.player:
+			hits["player"] += 1
+		elif collider is Debris:
+			hits["wreck"] += 1)
+	tank.attacks_enabled = true
+	tank.attack_after(0.1)
+	var ticks := 0
+	while hits["player"] == 0 and ticks < LIMIT * 60:
+		await physics_frame
+		ticks += 1
+	_expect(wreck != null and tank.global_position.distance_to(at) > 2.0 and hits["player"] > 0 and hits["wreck"] == 0,
+		"a wreck in the way: it hits the player after %.1f s, %.1f m from there, and the wreck %d times" % [
+			ticks / 60.0, tank.global_position.distance_to(at), hits["wreck"]])
+	_expect(is_instance_valid(wreck), "the wreck is still there, for cover")
 	arena.free()
 
 
