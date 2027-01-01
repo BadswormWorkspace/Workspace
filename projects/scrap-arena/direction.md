@@ -118,6 +118,16 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   player sees much less of the vehicle changing and losing pieces, and that aim
   and indicators need more work. The camera's design is issue #325, first
   person's is #327; the spec still says third person until #327.
+- **The first person design is approved, and the driver's cabin is decided after
+  trying the gunner's seat** (issue #327, pull request #330). In the partner's
+  chat, 2027-01-01, the partner summed the design up in four points (the V key,
+  the gunner's seat built first, the driver's cabin built second, the warnings on
+  the screen) and asked: "Approvi la prima persona?", with "A: sì, e la cabina si
+  decide dopo aver provato il posto del cannoniere", "B: sì, tutto com'è, cabina
+  compresa" and "C: no, cambierei qualcosa". The owner answered: "A", which the
+  partner had advised, since the cabin needs a model of its inside and shows less.
+  So the gunner's seat is built, after the centred camera, and the cabin is not
+  built until the owner has tried it and decided.
 - **The tank's explosive shell is brought forward.** The partner asked: "Il
   proiettile esplosivo del carro resta al suo posto nella coda, come ti
   consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
