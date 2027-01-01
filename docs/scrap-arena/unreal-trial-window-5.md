@@ -71,7 +71,7 @@ Its frame times pass, and its fall was checked beside them. Floors should come d
 | Building 4 | 68 | **1.73 m** | 3.55 m | one piece stopped by the time limit |
 
 Three more runs only served to look at the window, and are not measures. Their floors came down as
-much as building 4's:
+much as building 4's (`drops`, `floor_drop_m`, in each folder's `demolition.json`):
 
 | Folder | Shells | Left floor | Right floor |
 |---|---|---|---|
@@ -121,7 +121,7 @@ together.
 
 **The colours are drawn in the packaged game.** In `look-shot-1-whole.png` the bricks are red, the
 concrete grey and the windows blue. In window 4's picture of the same view
-(`20270101-205502-falls/pictures/seen-whole.png`) the whole building is dark grey. dante looked at
+(`20270101-205502-falls/pictures/seen-whole.png`, 2027-01-01 20:56, its second try) the whole building is dark grey. dante looked at
 the two; nobody compared the colours with the values in the code, and the owner has not seen them.
 
 ## Not done
