@@ -115,9 +115,10 @@ first time. The tank is in view from the first second.
    the vehicle). The red turret is seen against the ground, not the sky: the
    ground has to be far from red.
 3. **The minute may be much shorter than a minute.** The drive to `:` is about
-   50 m. The scene gives it 15 s, an average of 3.3 m/s; the script of the trial
-   asks for up to 10 m/s, which would do it in 5 s, and the wheels in the data go
-   to 14 m/s. The speed with the cannon on was not worked out. And the heavy
+   50 m. The scene gives it 15 s, an average of 3.3 m/s. With the cannon on, the
+   vehicle's top speed is 11.65 m/s by the rules and 11.67 measured in Unreal
+   (`unreal-trial-window-2.md`, on the branch of #471): at
+   that speed 50 m take a little over 4 s, plus setting off. And the heavy
    cannon takes off 45 a shot against
    cubes of the ring that hold 11.25: the turret may come off in very few shots,
    not in 20 s. The yard has no room to start much farther back. **Proposed:**
@@ -126,8 +127,9 @@ first time. The tank is in view from the first second.
 ## How this was worked out, and not checked
 
 Places, sizes, camera and gun come from the trial's source and data at the commit
-above; pixels, distances and times are arithmetic on them. Not checked: the top
-speed with the cannon, how many shots the ring takes, where the turret ends up,
+above; pixels, distances and times are arithmetic on them. Not checked: how long
+the vehicle takes to reach its speed, how many shots the ring takes, where the
+turret ends up,
 whether the tank's own gun hides the ring (from straight ahead the sums say it
 does not, as the tank is turned; from the right of `:` it was not worked out),
 what the building costs, and everything only the eye can say.
