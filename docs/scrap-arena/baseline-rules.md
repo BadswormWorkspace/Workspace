@@ -482,9 +482,6 @@ Listed, not resolved: which one changes is not decided here.
 
 ### The documents are behind the code
 
-- The [wiki](wiki/README.md) has as APPROVED, and not IMPLEMENTED, rules that are
-  merged: what a block gives by its state, the pick after a core kill, a lost run
-  keeping its unlocks (#320), and the first prey (#390).
 - The [balance matrix](balance-matrix.md) is measured at an earlier commit, and calls
   the salvage rule "not built".
 - The README's contents of M1 describe the first bench, with its three designs and
