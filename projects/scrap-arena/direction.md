@@ -4,6 +4,25 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the game starts muted
+
+The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
+in issue #262: the game starts without sound, and the sound comes back only by a
+deliberate action.
+
+On 2027-01-01 the owner played pull request #266 (`c52ff44`, merged locally with
+`concept/scrap-arena` at `9487c9f`). In the partner's chat the partner asked: "il
+gioco partiva muto, e M e il pulsante funzionavano? Se sì, scrivi «muto ok,
+unisci»". The owner answered: "muto ok, unisci".
+
+- **The game starts muted,** and M or the button at the top right turns the sound
+  on and off.
+- **Not confirmed one by one:** that Enter and Space leave the sound alone, and
+  that a click on the button in the workshop mounts no part. The partner had asked
+  the owner to try them, and the answer does not name them.
+
+The answer is about the mute, not about how the sounds are.
+
 ## 2027-01-01: the trial of the explosive shell
 
 The owner played the shell's branch (pull request #254, at `7449c1b`) on
