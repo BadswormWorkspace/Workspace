@@ -70,8 +70,9 @@ broken ring and `faded, 2 of 3`, until it charges again or `Reset`.
  (K)..opens...^            K fires, and the gate lifts
 ```
 
-- A node that fires into a closed gate sends nothing. The right column says so,
-  `P sent nothing to M: closed`, and a mark stays on the gate until `Reset`.
+- A node that fires into a closed gate sends nothing (`pulse_blocked`). The
+  right column says so, `P sent nothing to M: closed`, and a mark stays on the
+  gate until `Reset`.
 - At rest the lines are thin. Pointing at a node thickens those that leave it and
   those that reach it.
 
@@ -85,23 +86,25 @@ Everything is chosen before the start; then the reaction runs by itself.
  PUZZLE 1 · SETUP                                                           Tick 0
 +--------------------------------------------------------+-----------------------+
 |                                                        |                       |
-|  >S<--1>{A}----1--->(B)-------1------->[[G]]0/2        | GOAL                  |
+|  >S<--1>{A}?...1...>(B)-------1------->[[G]]0/2        | GOAL                  |
 |          :                              ^ ^            | Fire G                |
 |          v                              | |            |                       |
 |         (C)----1--->(D)-------1---------' |            | YOUR CHOICES          |
-|          1                                |            | A  > B    (C)         |
-|          v                                |            | H  > G    (X)         |
-|         (E)----1--->{H}-------1-----------'            |                       |
+|          1                                |            | A  ?    (B or C)      |
+|          v                                |            | H  ?    (G or X)      |
+|         (E)----1--->{H}?......1...........'            |                       |
 |                      .                                 |                       |
 |                      v                                 |                       |
 |                     (X)                                |                       |
 |                                                        |                       |
 +--------------------------------------------------------+-----------------------+
- Set the selectors, then start                            [Start] [Reset] [Replay]
+ Choose a way for A and H                                [Start] [Reset] [Replay]
 ```
 
-- **A selector:** one press moves its arm to the next way. The right column says
-  where each one sends.
+- **A selector** points nowhere until the player chooses: a `?`, and all its
+  ways dotted (rex). One press moves its arm to the next way, and the right
+  column says where each one sends. `Start` stays off until every selector has a
+  way, and the line under the board names the ones that are missing.
 - **A delay token:** press the token, then the link. Press it on the link to take
   it back. **A dial:** press it for the next start tick.
 - **`Start`** runs the reaction. By keyboard: a node's letter points at it, Enter
@@ -109,7 +112,8 @@ Everything is chosen before the start; then the reaction runs by itself.
 
 ### 2. The preview, in the first puzzle
 
-Pointing at `Start` shows the whole chain with the choices as they are. Nothing
+Pointing at `Start` shows the whole chain with the choices as they are, here
+`A` to `B` and `H` to `G`. Nothing
 has happened: states stay as they are, and each node gets the tick in which it
 fires or charges.
 
@@ -175,7 +179,8 @@ One line under the board, and the node it speaks of is outlined.
 - `Stalled: N is jammed, two pulses in one tick`
 
 A run that stalls always names a node and a reason. The right column keeps what
-leaves no state behind: a charge that faded, and a pulse that a node ignored.
+leaves no state behind: a charge that faded, and a pulse that reached a node
+which could not use it (`pulse_wasted`).
 
 ## Reset and repeat
 
@@ -201,7 +206,6 @@ leaves no state behind: a charge that faded, and a pulse that a node ignored.
 
 | Question | Who |
 |---|---|
-| Which way a selector points before the player touches it. The sketch takes the first | rex |
 | One computation for preview and run, and the events the overlay reads | ilan |
 
 ## Checks, for quinn
