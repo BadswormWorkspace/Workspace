@@ -94,14 +94,31 @@ first time. The tank is in view from the first second.
 ## Three things found while placing
 
 1. **Too close, the cannon cannot reach the ring.** It points down at most 10°
-   from about 3.25 m, and the ring is 1.5 to 2 m high: closer than about 12 m
-   between the two machines, no shot at it leaves. This is where the
-   out-of-reach crosshair of the HUD is needed, and it is why `:` starts at 14 m.
-2. **The ring is small on screen.** At 1600 × 900 it is about 12 to 16 pixels
-   high from `:`, and the tank about 25 pixels high at the start. The red turret
-   is seen against the ground, not the sky: the ground has to be far from red.
+   from 3.25 m up, on flat ground with the vehicle level. To reach a height `h`
+   the muzzle has to be at least (3.25 − h) / tan 10° away; between the middles
+   of the two machines that is 3.95 m more (the muzzle is 2.95 m ahead of the
+   vehicle's middle, the ring's side 1 m from the tank's):
+
+   | Part of the ring | Muzzle to ring, at least | Between the machines, at least |
+   |---|---|---|
+   | its top, 2 m high | 7.1 m | 11 m |
+   | its middle, 1.75 m | 8.5 m | 12.5 m |
+   | its foot, 1.5 m | 9.9 m | 13.9 m |
+
+   Closer than about 11 m no shot at the ring leaves; from about 14 m the whole
+   ring is open, and that is where `:` starts. Nearer, the HUD's out-of-reach
+   crosshair is needed.
+2. **The ring is small on screen.** The camera sees 70° from top to bottom, so on
+   900 lines (1600 × 900) a thing of height `s` at distance `d` is about
+   643 × `s` / `d` pixels high. The ring, 0.5 m, is 12 to 16 pixels from `:`; the
+   tank, 3 m, about 25 pixels at the start (`d` counts the camera's 6.8 m behind
+   the vehicle). The red turret is seen against the ground, not the sky: the
+   ground has to be far from red.
 3. **The minute may be much shorter than a minute.** The drive to `:` is about
-   50 m: under 10 s at 6 m/s. And the heavy cannon takes off 45 a shot against
+   50 m. The scene gives it 15 s, an average of 3.3 m/s; the script of the trial
+   asks for up to 10 m/s, which would do it in 5 s, and the wheels in the data go
+   to 14 m/s. The speed with the cannon on was not worked out. And the heavy
+   cannon takes off 45 a shot against
    cubes of the ring that hold 11.25: the turret may come off in very few shots,
    not in 20 s. The yard has no room to start much farther back. **Proposed:**
    let the scene be as long as it turns out, and judge it when played.
