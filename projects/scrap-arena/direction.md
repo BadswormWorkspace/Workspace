@@ -78,6 +78,32 @@ no purchases, and that each window needs its own go.
 **While the licence waited, everyone in the studio was to keep working on light tasks.** It
 is in the same direction; the producer hands them out.
 
+## 2027-01-01: the first real model goes into Unreal
+
+Issues #485, #491 and #398. The producer had asked the owner, in the producer's chat, whether dante
+could write that evening the script that brings the real cannon in, without opening Unreal. The
+partner then wrote in its own chat that this question was waiting there, and what would follow:
+"Dopo ti chiedo io il via per aprire Unreal **una volta sola, 30 minuti al massimo**: 10 per il
+crollo del palazzo e 20 per il cannone", with the pictures "spoglie". The owner answered in the
+partner's chat: "si e avvia unreal quando vuoi".
+
+The partner read this as a yes to the script and to that one opening, and to nothing else. The
+opening is used: from 23:58 to 00:02, by the producer's times. What came out, as dante wrote it:
+
+- **The heavy cannon came in** and its four criteria hold
+  ([#492](https://github.com/BadswormWorkspace/Workspace/pull/492)).
+- **The building's fall: not concluded**
+  ([#490](https://github.com/BadswormWorkspace/Workspace/pull/490)). Why it falls wrongly in the
+  packaged game is still not known.
+
+Another opening needs a new yes.
+
+## 2027-01-01: the truck engine's two sounds are used and not published
+
+Pull request #489. In the producer's chat, as the producer relayed it, the question was: "La unisco?
+Sì o no, confermando così che la tua frase del 31/12 ("non posso pubblicarli ma posso usarli...")
+vale anche per i due suoni del motore da camion." The owner answered: "si".
+
 ## 2027-01-01: a first scene to see and hear in Unreal comes earlier
 
 Issue #485; the page is pull request #487. The owner answered three questions in the producer's
