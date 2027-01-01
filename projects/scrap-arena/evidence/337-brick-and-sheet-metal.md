@@ -59,7 +59,10 @@ All measure what the design changes:
   trial had the roof whole at 9 m, which is near its edge, 160 to pay out of 166.
 
 The free fall from which a piece of sheet metal breaks in two, by the same rule
-in steps of 0.1 m. These are first values, for the owner's trial to judge:
+in steps of 0.1 m, from the last lines of `landing-break-check.md`. "Before" is
+the same cubes with the health of steel, which they had; the script run on the
+data of `concept/scrap-arena` gives the same. These are first values, for the
+owner's trial to judge:
 
 | Piece | Before | Now |
 |---|---|---|

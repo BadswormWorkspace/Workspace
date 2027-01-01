@@ -81,4 +81,17 @@ storage_tank: mass 432, 840 cubes, steel
   18 m       18.78 m/s  damage  2028.6  panes  0  cracks 3  parts 4: [200, 198, 174, 172]
 
 tower at 9.04 m/s: 94 parts fall, 247 after the landing, 207 drawn anew
+
+lowest free fall that breaks a piece in two, in steps of 0.1 m
+  window_wall      1.3 m
+  brick_wall       1.3 m
+  floor_slab       1.3 m
+  concrete_wall    6.3 m
+  concrete_pillar  6.3 m
+  steel_beam       5.9 m
+  steel_column     28.7 m
+  corrugated_roof  8.4 m; as steel, before #337: not up to 40 m
+  catwalk_deck     1.3 m
+  container        1.3 m; as steel, before #337: 6.7 m
+  storage_tank     2.2 m; as steel, before #337: 13.6 m
 ```
