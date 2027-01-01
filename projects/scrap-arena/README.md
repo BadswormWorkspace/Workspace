@@ -89,8 +89,9 @@ work under pressure.
   Incapacitated. One stopped only for a moment, such as overheated, counts as
   working.
 
-Decided, not built yet; what is open is under "Open questions". The whole rule,
-with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
+What a block gives, the pick and the kept unlocks are built (#320); choosing the
+starting configuration is not. What is open is under "Open questions". The whole
+rule, with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
 
 ## Decided technical rules
 
@@ -490,7 +491,9 @@ re-verified.
     player's, are salvage under a green diamond; the last cubes of a
     destroyed module are scrap under a yellow one. Driving within 2.5 m of
     any of their cubes collects them, during a fight or after. The dummy's
-    pieces are not salvage.
+    pieces are not salvage. Since #320 what an enemy's module gives depends on
+    its state and on the core ("Between runs" above), and scrap is no longer one
+    for each cube.
   - **Waves.** A wave is one enemy of each type and ends when all three are
     destroyed; this replaces the stage 4 rule that a destroyed enemy comes
     back after 6 s. Enter opens the workshop, and salvage still on the floor

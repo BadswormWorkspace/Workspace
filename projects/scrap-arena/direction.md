@@ -123,6 +123,19 @@ the trial yards, below; the saw's answers follow from the second half.
   who relayed it. The partner goes back to the owner only when an answer is
   ambiguous or contradicts another.
 
+**A player's tank that can neither fire nor move** (issue #289), asked by the
+producer on the department's Discord, question `e86be3a9`, 2027-01-01; the answer
+as the producer relayed it:
+
+- **It stays alive, and the match goes on.** The question: "Se al tuo carro si
+  fermano il cannone ed entrambi i cingoli, resti vivo ma non puoi fare nulla.
+  Scegli: A) la partita finisce li' con la sconfitta (consigliato); B) resta
+  cosi': aspetti che i nemici ti finiscano o premi R." The owner answered: "Resti
+  vivo, B."
+- This is the player's side only. For enemies the earlier rule stays: one with no
+  weapon that cannot move counts as defeated ("collapses, opening waves, enemies"
+  below).
+
 **The combat HUD** (issue #324, pull request #331), as lena relayed it from her chat:
 
 - On 2026-12-31 lena asked: "Resta a parte solo la HUD di combattimento: la vuoi
@@ -166,9 +179,36 @@ them from the designer's chat, 2026-12-31:
   The owner answered: "A approvo".
 - **The written design is approved.** Rex listed what had changed since and asked:
   "Approvi il documento così, o vuoi cambiare qualcosa?" The owner answered: "ok".
-- **Not decided:** both answers came before anything was built or measured. What to
-  do about the ways to win that do not hold, and about shooting head-on being the
-  fastest in two yards, waits for the owner to play them.
+- **The yards are redrawn at once, without waiting for the owner's play.** Both
+  answers above came before anything was built or measured. On 2027-01-01 rex asked
+  on the department's Discord, question `fa7a63af`: "Piazzali di Proving City:
+  nelle partite automatiche, sul cavalcavia e nel deposito sparare di fronte è il
+  modo più rapido, nel deposito le tre soluzioni previste non reggono e la finestra
+  della piazzetta non vince mai. Lo script mira in modo esatto e non schiva.
+  Scegli: A) prima li provi tu, poi decidiamo cosa ridisegnare (consigliato); B) li
+  ridisegno subito, senza aspettare la tua prova." The owner answered: "B", as rex
+  relayed it.
+- **Shooting head-on may stay the fastest way; only the ways to win that do not work
+  are fixed, with no new rule.** Rex asked twice on the department's Discord on
+  2027-01-01; the two answers given there are as rex relayed them, and are not on
+  GitHub. First (`25a7703c`): "Piazzali, sparare di fronte: il core del carro è a 0,8
+  m e il mio cannone a 3,25, così da davanti lo distruggo in 5 secondi, più in fretta
+  che di lato. Scegli: A) corazza frontale più robusta al carro d'assedio, da chiedere
+  al programmatore, vale per tutto il gioco (consigliato); B) solo disposizione: nel
+  cavalcavia e nel deposito il carro resta fermo dietro muretti che coprono il core
+  (da verificare)." The owner answered: "A". Rex tried it in simulation, it did not
+  work, and rex asked again (`4bb40b9f`):
+  "Seguito alla tua A: l'ho simulata e non risolve. Con la corazza più spessa il
+  frontale resta rapido e aggirare non vince più. Con «di fronte il cannone fa un
+  decimo» il frontale non vince, ma nemmeno crollo e aggiramento al cavalcavia, e
+  nel deposito niente. Scegli: A) accetti che di fronte sia il modo più rapido e
+  sistemo solo le soluzioni che non funzionano, senza regole nuove (consigliato); B)
+  resta l'obiettivo: ridisegno i piazzali attorno a una regola sul frontale, lavoro
+  lungo e non garantito." The owner answered: "meglio B". Shortly after, in the
+  partner's chat, where the partner had written that it agreed with rex's A and why,
+  the owner wrote: "digli A". The partner reads the last answer as governing, over
+  "meglio B" and over the tougher armour, so that the approved design's "No new game
+  rule" stands. The partner told the owner so, and asked to be told if B was meant.
 
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
@@ -197,6 +237,28 @@ advised another option in all five:
 
 That the saw is never resisted, so that the table of damage kinds stays as it is,
 is nora's way to meet the first answer, not the owner's words.
+
+**A machine that loses one side's tracks or wheels** (issue #365), asked by the
+producer on the department's Discord, 2027-01-01; the answers as the producer
+relayed them:
+
+- **A tank without one track: that side drags, and the other one pushes.** Question
+  `cd7080ae`:
+  "Quando al carro si distrugge un solo cingolo, oggi va ancora dritto, a due terzi
+  della velocita'. Scegli: A) rallenta e tira dal lato rotto, quindi si guida storto
+  (consigliato); B) resta com'e', dritto e solo piu' lento." The owner answered: "Si
+  comporta come se avesse un solo cingolo. quindi il lato senza cingolo fa
+  resistenza e l'altro si muove".
+- **The same for a vehicle without the wheels of one side.** Asked which other
+  systems keep working once destroyed (`a9326c83`), the owner answered: "ruote. ho
+  visto mezzi senza le ruote sul lato sx e cmq muoversi agilmente, solo piu'
+  lentamente". The producer then asked (`dc1d62e4`): "Un mezzo senza le ruote di un
+  lato deve comportarsi come il carro senza un cingolo: quel lato striscia, il mezzo
+  tira da quella parte e si guida male. Confermi (si), o senza un lato intero non
+  deve muoversi affatto (no)?" The owner answered: "si la fisica e meccanica
+  centrano."
+- That the track's rule holds for the enemy tanks too is the producer's reading:
+  the question named only "il carro".
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 

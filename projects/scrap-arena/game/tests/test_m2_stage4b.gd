@@ -73,7 +73,7 @@ func _run() -> void:
 
 
 ## The main scene with no design set: its four keys, then a whole run with the
-## enemies on: wave 1, its salvage collected, the workshop, the final wave and
+## enemies on: wave 1, its turret's salvage collected, the workshop, the final wave and
 ## the leader destroyed. Every robot that enters the tree, and every piece of
 ## salvage, is looked at as it comes.
 func _check_a_run_of_the_main_scene_stays_in_the_game() -> void:
@@ -108,6 +108,9 @@ func _check_a_run_of_the_main_scene_stays_in_the_game() -> void:
 	for i in arena.layout.waves.size() - 1:
 		await _wait_for_enemies(arena, arena.wave_types().size())
 		for enemy in arena.get_enemies():
+			# Its turret first: what is on it when its core goes is scrap.
+			for module in enemy.get_joints():
+				enemy.destroy_module(module)
 			enemy.destroy_module(enemy.get_core())
 		await _physics_frames(30)
 		for debris in arena.salvage.duplicate():
