@@ -4,6 +4,26 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the Unreal laboratory is approved
+
+Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
+esiste ancora nulla, e il laboratorio aspetta la tua approvazione (#370). T2 in
+Godot può andare avanti senza." The owner answered: "dai l'approvazione".
+
+- **It is the yes to dante's proposal** (pull request #376,
+  `docs/scrap-arena/unreal-lab-design.md`): its approach C, its slice and its gates.
+  The partner had read it so, and the owner confirmed it in the producer's chat the
+  same day, as the producer relayed it. Asked: "Vera riferisce che nella sua chat hai
+  approvato il laboratorio Unreal di Dante. Mi confermi (sì o no) che intendevi la
+  sua proposta: approccio C, una prima versione giocabile e i controlli a tappe?",
+  then, once the draft pull request was ready, "approvi, sì o no?", the owner
+  answered: "si".
+- **What it does not cover**, as the partner reads it: moving the game to Unreal,
+  installing Godot's export templates (the proposal's second decision), and the
+  milestones under discussion. The limits of #370 stand: the Godot game is not
+  touched, and each build, editor session or measure waits for a window agreed with
+  the producer.
+
 ## 2027-01-01: the game starts muted
 
 The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
@@ -259,6 +279,42 @@ relayed them:
   centrano."
 - That the track's rule holds for the enemy tanks too is the producer's reading:
   the question named only "il carro".
+
+**An enemy tank whose shells a wreck stops** (issue #372), asked by the producer on
+the department's Discord, question `1647937b`, 2027-01-01; the answer as the
+producer relayed it:
+
+- **The tank moves to find a line of fire, and the wreck stays cover for the
+  player.** The question: "Un relitto in mezzo ferma i colpi di un carro nemico, che
+  oggi continua a sparargli contro. Cosa deve fare il carro? A) spostarsi per
+  trovare la linea di tiro, e il relitto resta un riparo per te (consigliato); B)
+  sparare finche' distrugge il relitto." The owner answered: "A i bot non sono
+  stupidi".
+
+**Reinforcing a vehicle's frame with salvaged material** (issue #378), two answers on
+the department's Discord, 2027-01-01:
+
+- **The player spends material to add elements to the frame, which opens new
+  geometries on it.** Mira-artist had asked (`e268a2b5`) about concept pictures:
+  "cosa intendi per versioni con architettura modificata? A) lo stesso mezzo con i
+  moduli disposti diversamente (due torrette, un braccio al posto del cannone, sei
+  ruote). B) i singoli moduli ridisegnati con forme diverse. Rispondi A o B." The
+  owner answered, as mira-artist relayed it: "i mezzi possono aggiungere strutture di
+  rinforzo al mezzo. una macchina per esempio ha un telaio, il giocatore consumendo
+  materiale aggiunge elementi alla struttura, permettendo nuove geometrie sul
+  telaio-armatura."
+- **For now the reinforcements are designed ones, and freedom for the player is
+  wanted.** The producer asked (`ab1b902c`): "Rinforzi sul telaio: A) il giocatore
+  sceglie fra rinforzi gia' disegnati, che aprono nuovi punti di montaggio
+  (consigliato: si bilancia e si disegna bene); B) piazza elementi liberamente e crea
+  geometrie sue (molto piu' lavoro)." The owner answered, as the producer relayed it:
+  "si bilancia e si disegna bene per adesso, ma vorrei dare la libertà al giocatore".
+  The producer and the partner read it as A now, designed so that it does not close
+  the way to B.
+- It changes the fixed base of `docs/scrap-arena/first-ten-minutes-design.md`
+  ("Workshop"), as the partner reads it. How the two fit, what a reinforcement costs
+  and what it does to weight and mobility are not decided: nora-game-designer's
+  design in #378 proposes them, and nothing is built before the owner approves it.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
