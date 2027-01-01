@@ -1,8 +1,9 @@
 # Scrap Arena: proposed audit of the assets
 
-Issue #215, astra, 2026-12-31. **Status: proposed. Nothing in it has been carried
-out**, and nothing will be before the owner approves it: no asset was changed,
-moved, renamed or deleted. It follows [the Art Bible](art-bible.md).
+Issue #215, astra, 2026-12-31. **Status: proposed, but for the label of three
+studies, decided by the owner (#375).** Nothing else in it has been carried out,
+and nothing will be before the owner approves it: no asset was changed, moved,
+renamed or deleted. It follows [the Art Bible](art-bible.md).
 
 ## How to read it
 
@@ -17,8 +18,7 @@ gives the reasons.
 | Files with the same content | the same with `--copies` |
 
 The script compares the table with `assets.manifest`: it fails if a file has no
-rule or a rule has no file. It passes on the manifest of this branch. A pull
-request that adds an asset adds its rule; the fang truck (#211) will need one.
+rule or a rule has no file. A pull request that adds an asset adds its rule.
 
 This page gives no totals, because they change with each asset. The snapshot in
 the direction handed over on 2026-12-31 is exact for the manifest before the
@@ -62,6 +62,8 @@ spider walker still wait for the owner, and this audit does not answer for them.
 | --- | --- | --- | --- |
 | R03 | Scavengers | Wheels | Unequal wheels, broken outline |
 | Spiked coupe | Scavengers | Wheels | The cream finish looks Martian |
+| Fang truck | Scavengers | Wheels | Fanged snout, bare drums and hoses (#202) |
+| Manta | Martians | Wheels | The space faction's first machine (#321) |
 | Skull buggy | Scavengers | Wheels | Waits for the owner (#76) |
 | Turbine truck | Scavengers | Wheels | The green finish belongs to nobody |
 | R07 | Scavengers | Wheels | Or fortress: decision 6 |
@@ -80,8 +82,8 @@ Reworking an approved shape before that test would be waste.
 
 ## What is missing
 
-- **Martians: no asset at all**, on wheels, tracks or limbs, and no piece of an
-  outpost. The script prints their count.
+- **Martians:** one machine, the manta, on wheels. Nothing on tracks or limbs, and
+  no piece of an outpost. The script prints the count of their files.
 - **Fortress:** with M31 it has one machine for each locomotion, and the game
   shows two of them.
 - **Scavengers:** they have several, on every locomotion. The vehicles queued as
@@ -100,8 +102,15 @@ Reworking an approved shape before that test would be waste.
 | Weapon and payload blockouts | `rework` | They proved size and mount and were never final. A final shape is made only when the module enters the game, on the same mount |
 | Carriage, suspension, gimbal and assembly blockouts | `reclassify` | Mechanical reference |
 | Chassis candidates | `keep` | A faction is given when one is chosen |
-| Iena, Portaferro, Telaio Nove | `reclassify` | Reference for the Scavengers |
+| Iena, Portaferro, Telaio Nove: the three `*-module-variants-realistic.png` | `reclassify` | **Historical reference, not for production.** Decided by the owner, 2027-01-01 |
+| Iena, Portaferro, Telaio Nove: every other study | `reclassify` | Reference for the Scavengers. Proposed |
 | First line-ups and loadouts | `reclassify` | Studies made before the factions |
+
+**The three historical studies** (#375). The producer relayed, through the
+coordinator session, that the owner approved the three pictures shown to them,
+the previews of 26 December, as historical references and not as assets for
+production. The label covers those three files and no other variant. It moves
+and deletes nothing: removing their row from `audit.tsv` undoes it.
 
 There is no Martian sheet of modules. Proposed: one is drawn before any Martian
 weapon is modelled, on the same mounts.
