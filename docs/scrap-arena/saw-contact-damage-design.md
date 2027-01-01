@@ -200,7 +200,7 @@ its lowest, and 1.7 m at full stretch, 4 m up.
 - **Its arm is a limb too:** 30 a cube, cut at one slice. An enemy can shoot it
   off, and the disc falls with it.
 - **Level and damage states** act as on a gun (data, `RobotModule`): a level
-  adds 20% to each bite, and a damaged disc bites half as often.
+  adds 20% to each bite, and a disc below 60% of its cubes stops (#289).
 
 ### Buildings
 
