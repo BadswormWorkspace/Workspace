@@ -36,7 +36,7 @@ A number is the question, below, that settled the row.
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
 | `Tab`, held | analysis: the links of the level, what would set off what | what it shows: answered, 7; held and how it looks proposed; not built |
 | `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
-| `R`, held while standing still | repair in the field: material closes the holes of modules still mounted | the key: answered, 6; the rule approved before, not built |
+| `R`, held while standing still | repair in the field: material closes the holes of modules still mounted | the key: answered, 6; that it is the repair approved before is lena's reading; not built |
 | `E` | interact | reserved: nothing to interact with yet |
 | `G` | order to support robots | reserved: orders during a fight are not decided |
 | `M`, `Esc`, `Enter` | sound; free the mouse; go on after a wave | built |
@@ -113,7 +113,8 @@ with the mouse on the left, what has its own key on the right.
 
 ## HUD: repair in the field
 
-The rule is the approved one; what follows on the screen is proposed.
+lena's reading is that `R` works the rule already approved. What follows on the
+screen is proposed.
 
 - The line of the materials held, by kind, is the one the design already asks for.
 - While `R` works, the notice line says `Repairing`, the module that gets cubes
@@ -172,8 +173,11 @@ Asked one at a time. All are answered.
 6. **`R`.** A) nothing reloads or recharges by a key. B) something does: nora
    designs what. **A was recommended. Answered** by the owner on the department's
    Discord, 2027-01-01: «B , stando fermi con R si usano macerie-ferro-altro per
-   ripararsi» (issue #468, comment 8290313397). This is the approved Repair in the field,
-   which the question should have named: nothing new to design, only its key.
+   ripararsi» (issue #468, comment 8290313397). **lena's reading:**
+   the words describe the Repair in the field already approved, so the answer
+   gives that rule its key. In lena's judgement the question should have named
+   it. The B that was offered says nora designs what recharges: nora is asked to
+   confirm that the approved rule is all of it.
 7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
    with its state. B) the links of the level: what would set off what. **A was
    recommended. Answered** by the owner in lena's chat, 2027-01-01: «B» (issue
@@ -187,3 +191,4 @@ Asked one at a time. All are answered.
 | Loading ammunition in the garage; orders to support robots in a fight | nora, and the owner |
 | Whether four slots give each kind of module a fair place | iris |
 | What the game can tell ahead about a chain, and what it costs | ilan |
+| Whether the approved repair is all that `R` does | nora |
