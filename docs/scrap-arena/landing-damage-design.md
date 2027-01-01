@@ -97,10 +97,13 @@ are free falls.
 | Concrete wall | whole | whole | 2 parts | 3 parts |
 | Concrete pillar | whole | whole | 2 parts | 2 parts |
 | Steel beam | whole | whole | 2 parts | 2 parts |
-| Steel column, corrugated roof | whole | whole | whole | whole |
+| Steel column | whole | whole | whole | whole |
+| Corrugated roof (sheet metal) | whole | whole | 2 parts | 2 parts |
+| Container (sheet metal) | 2 parts | 2 parts | 3 parts | 4 parts |
 
-So brick and glass go first, wide concrete slabs next, thick concrete from two
-storeys, and light steel stays whole.
+So brick and glass go first, wide concrete slabs and containers next, thick
+concrete from two storeys, and light steel stays whole. Sheet metal is weaker
+than steel since #337 (`brick-and-sheet-metal-design.md`).
 
 **What a break does not do:**
 

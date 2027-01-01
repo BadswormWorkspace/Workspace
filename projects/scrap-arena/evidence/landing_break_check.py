@@ -19,8 +19,9 @@ CELL = 0.5
 GRAVITY = 9.8  # Godot's default; project.godot does not set another
 
 # Cube health (PieceType.CUBE_HEALTH) over the multiplier for impacts
-# (weapons-and-damage-design.md, section 2: brick is weak).
-IMPACT_HEALTH = {"glass": 1.0, "wood": 10.0, "brick": 7.5, "concrete": 25.0, "steel": 40.0}
+# (weapons-and-damage-design.md, section 2: brick is weak). Sheet metal is the
+# steel of the pieces whose data says so (brick-and-sheet-metal-design.md).
+IMPACT_HEALTH = {"glass": 1.0, "wood": 10.0, "brick": 7.5, "sheet_metal": 16.0, "concrete": 25.0, "steel": 40.0}
 
 # The rule's first values.
 DAMAGE_PER_MASS_SPEED = 0.25
@@ -43,7 +44,10 @@ def read_piece(name):
     density = float(value("density")[1]) if value("density") else 8.0
     surface = value("surface")[1].strip('&"')
     model = next(p for p in re.findall(r'path="res://([^"]+)"', text) if p.endswith("_cubes.glb"))
-    return density * math.prod(size), surface, read_cubes(GAME / model, surface)
+    cubes = read_cubes(GAME / model, surface)
+    if value("sheet_metal"):
+        cubes = {cell: "sheet_metal" if material == "steel" else material for cell, material in cubes.items()}
+    return density * math.prod(size), surface, cubes
 
 
 def read_cubes(path, surface):
