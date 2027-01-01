@@ -97,7 +97,7 @@ sounds the owner had made in teo-audio-vfx's chat.
 In the partner's chat, 2027-01-01, the partner asked: "posso registrare queste tre
 decisioni, e d'ora in poi quelle che dai nelle altre chat, senza richiedertele?"
 The owner answered: "si". The three are the combat HUD, the faction pictures and
-the trial yards, below.
+the trial yards, below; the saw's answers follow from the second half.
 
 - **Answers the owner gives in other chats are recorded here as relayed,** without
   asking the owner again: the question, the exact answer, the chat, the day and
@@ -140,6 +140,34 @@ them from the designer's chat, 2026-12-31:
 - **Not decided:** both answers came before anything was built or measured. What to
   do about the ways to win that do not hold, and about shooting head-on being the
   fastest in two yards, waits for the owner to play them.
+
+**The saw, and losing a limb** (issue #201, pull request #342), as
+nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
+advised another option in all five:
+
+- **The saw cuts limbs off, and cuts buildings well too.** Nora asked: "La sega
+  circolare sul braccio del buggy col teschio: mira mi ha riferito che la vuoi
+  «usata per tranciare arti dei mech». Confermi che è questo il suo scopo?" The
+  owner chose "Arti e anche edifici", described as: "Trancia gli arti e taglia
+  bene anche muri e colonne. Le lame oggi sono deboli su mattoni, cemento e
+  acciaio: cambierebbe la tabella dei tipi di danno già approvata."
+- **It has a key of its own.** "Come vuoi usare la sega mentre guidi il buggy?"
+  The owner chose "Tasto suo". Which key is not the owner's answer: the space bar
+  is nora's first value.
+- **Shots can cut a limb off too.** "Solo le lame possono tranciare un arto con un
+  taglio netto, o anche i colpi di mitragliatrice e cannone?" The owner chose
+  "Anche i colpi".
+- **Physics decides what losing a leg does.** "Un mech che perde una gamba sola,
+  cosa fa?" The owner chose none of the options: "dipende, e' la fisica che lo
+  determina. se ha 2 gambe, non sta in piedi".
+- **A two-legged mech on the ground drags itself and shoots.** "Una volta a terra,
+  cosa succede al mech?" The owner chose "Si trascina e spara", described as:
+  "Come il primo, ma se ha ancora le braccia si trascina lentamente verso di te.
+  Più bello da vedere, richiede animazioni nuove." "Il primo" still shoots from the
+  ground, and is beaten when its core is destroyed or it has no weapons left.
+
+That the saw is never resisted, so that the table of damage kinds stays as it is,
+is nora's way to meet the first answer, not the owner's words.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
