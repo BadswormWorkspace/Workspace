@@ -142,16 +142,18 @@ two colours are too close; that floor is a proposal.
 ## Scale and reading
 
 The module follows the 0.5 m grid and its bases: art changes the skin, never a
-cube, a port, a pivot or a collider. From the Art Bible's count of pixels at
-1080 lines:
+cube, a port, a pivot or a collider. Pixels at 1080 lines are the Art Bible's;
+those at 900 lines, the size of the performance check, are silas's:
 
-| Distance | One metre is | So |
-| --- | --- | --- |
-| 10 m | 77 pixels | Bolts, segments and cables show. Nothing thinner than 5 cm |
-| 25 m | 31 pixels | The working end must fill at least one cube of the module |
-| 54 m | 14 pixels | Only the source, the mark and a line at least 2 pixels wide |
+| Distance | One metre at 1080 | At 900 | So |
+| --- | --- | --- | --- |
+| 10 m | 77 pixels | 64 | Bolts, segments and cables show. Nothing thinner than 5 cm |
+| 25 m | 31 pixels | 26 | The working end must fill at least one cube of the module |
+| 54 m | 14 pixels | 12 | Only the source, the mark and the line |
 
-- **A line keeps a minimum width on screen**, or it breaks into dots far away.
+- **A line is never thinner than 2 pixels at 900 lines**, measured on the screen
+  and not in metres. The game does not smooth edges (no MSAA), so a thinner one
+  breaks into dots (silas).
 - **The brightest thing is where the player should look.** A module at rest has at
   most one small light.
 - **Half-closed eyes test:** blur a capture; machine, source and mark must remain.
@@ -182,12 +184,15 @@ The budget is silas's (#219) and the effects are teo-audio-vfx's to build. In
 order of preference:
 
 1. Movement of parts that already exist.
-2. Flat bright shapes, opaque or cut out, that use the glow the game already has.
-3. A few sparks as small solid pieces.
+2. Flat bright shapes that use the glow the game already has: opaque first, cut out
+   only when the outline needs it.
+3. A few sparks as small solid pieces, drawn together and not one by one.
 4. Smoke, last: few large puffs in flat bands. Stacked transparent layers are what
    costs most.
 
-No new light with shadows, no new full-screen pass.
+No new light: today's flashes already have one, to be used again. No new
+full-screen pass. The limit is for the worst moment, several effects at once, and
+not for one effect alone. Silas reviewed this order; the figures come with #219.
 
 ## The modules that have no look yet
 
