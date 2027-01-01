@@ -6,6 +6,10 @@ the owner has decided about it. Work: issues #100, #103 and #181.
 The direction, from the owner on 2026-12-30: heavy, not "bullet-hell" style. A
 hit must have mass.
 
+For the tank's cannon and its shell the owner reopened the choice on
+2027-01-01 (#347, [`direction.md`](../direction.md)): they are made again, in
+versions to choose by playing ([below](#the-tanks-versions-347)).
+
 ## Events
 
 | Event | Signal | Surface | Sound | Effect | State |
@@ -23,8 +27,8 @@ hit must have mass.
 | A piece breaks | `Building.piece_broken` | any | `debris_*` | `dust_cloud` | wired, library |
 | A window breaks | `Building.piece_broken` | glass | `glass_burst_*` | `shards` | wired, library |
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
-| A cannon's shell explodes | `ProjectileSystem.blasted` | any | `blast_*`, quieter by its reach | `blast.tscn` at 0.4 of its size, shake | wired, library |
-| Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon_*` | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; sounds chosen by the owner |
+| A cannon's shell explodes | `ProjectileSystem.blasted` | any | `shell_blast` of the version on, quieter by its reach | `blast.tscn` at 0.4 of its size, shake | wired; version not chosen yet |
+| Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon` of the version on | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; version not chosen yet |
 | A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; takes 4 and 5 library |
 | A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
 
@@ -42,6 +46,34 @@ reads them: it has to be stopped. All of them are in
 
 A heavy shell and a light shot sound the same for now: nothing reads
 `ProjectileSystem.hit_damage`, the damage of a hit, yet.
+
+## The tank's versions (#347)
+
+The owner's points of 2027-01-01: the shot in the open, dry and heavy, with a
+short tail that does not pile up when firing without pause; a blast of the same
+weapon, always immediate; two or three versions heard while driving and firing.
+
+**N** goes to the next version, and a label under the sound button says which is
+on. Every start is on A; a restart keeps the choice. The game starts muted, so
+press M first.
+
+| Version | Shot | Shell's blast |
+| --- | --- | --- |
+| A | computed from sines and seeded noise | the same recipe, lower and longer, with debris |
+| B | the real guns of `cannon_*`, their long tail taken off and darkened | four of the same takes played slower, with debris |
+| C | Stormwave's Light Naval Cannon Blast, takes 3, 6, 12, 10, cut the same way | takes 2, 13, 15, 18 played slower, with debris |
+
+A shot lasts 1.3 s, less than the heavy cannon's 1.5 s between two; a blast
+1.6 s. All are as loud for the ear as each other. The `cannon_*` files of before
+are no longer played: they are the source of B. A barrel's blast keeps
+`blast_*`.
+
+Make them again, from `projects/scrap-arena/`, with the `cannon_*` files in
+place and the folder of the libraries:
+
+```
+python audio/build_tank.py <folder of the libraries> game/data/audio
+```
 
 ## Playback
 
@@ -95,8 +127,11 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
+| `tank/a/*.wav` | synthesised by `build_tank.py`, from sines and seeded noise | none | the repository's own (`LICENSE`) |
+| `tank/b/*.wav` | cut by `build_tank.py` from `cannon/cannon_*.wav`, the blasts with debris synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
+| `library/tank_c_*.wav` | cut by `build_tank.py` from `scifigamesoundeffectsbundle` (Stormwave Audio) | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed; no published terms found |
 | `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
-| the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
+| the other `library/*.wav` but `tank_c_*` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 
 No generation provider was used.
 

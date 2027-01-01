@@ -336,10 +336,11 @@ func on_struck(at: Vector3, damage: float, surface := &"") -> void:
 ## sound of it, with the tearing of its steel if it was a barrel or a tank, and
 ## a shake of the camera, full near it and none from SHAKE_FAR. All of it is as
 ## big, as loud and as strong as size says, 1 for a barrel's, and gone in longest
-## seconds if it would last more. It does no damage: that is the Reactor's.
-func blast(at: Vector3, of_steel := true, size := 1.0, longest := INF) -> void:
+## seconds if it would last more; sound is the one it plays, a barrel's unless
+## a shell's (on_blasted). It does no damage: that is the Reactor's.
+func blast(at: Vector3, of_steel := true, size := 1.0, longest := INF, sound := &"blast") -> void:
 	_next_blast(_blasts).start(at, Basis.IDENTITY, NAN, size, longest)
-	sounds.play(&"blast", at, size)
+	sounds.play(sound, at, size)
 	if of_steel:
 		sounds.play(&"blast_metal", at, size)
 	_shake_at(at, size)
@@ -348,7 +349,7 @@ func blast(at: Vector3, of_steel := true, size := 1.0, longest := INF) -> void:
 ## A shell exploded at a point: a blast as big as its reach. For
 ## ProjectileSystem.blasted.
 func on_blasted(at: Vector3, reaction: Reaction) -> void:
-	blast(at, false, reaction.blast_radius / BLAST_REACH, SHELL_SECONDS)
+	blast(at, false, reaction.blast_radius / BLAST_REACH, SHELL_SECONDS, &"shell_blast")
 
 
 ## A robot's weapon fired from a muzzle, in a direction of length 1. A heavy

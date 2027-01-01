@@ -29,6 +29,8 @@ const SCRAP := &"scrap"
 const TEST_DRIVE := &"test_drive"
 ## The global mute: sound off and on (SoundMute).
 const TOGGLE_SOUND := &"toggle_sound"
+## The next version of the tank's sounds (ImpactSounds).
+const NEXT_GUN_SOUND := &"next_gun_sound"
 
 
 static func ensure() -> void:
@@ -53,6 +55,7 @@ static func ensure() -> void:
 	_add_key(SCRAP, KEY_X)
 	_add_key(TEST_DRIVE, KEY_T)
 	_add_key(TOGGLE_SOUND, KEY_M)
+	_add_key(NEXT_GUN_SOUND, KEY_N)
 
 
 ## Adds a key to an action, creating the action if needed; a key it already

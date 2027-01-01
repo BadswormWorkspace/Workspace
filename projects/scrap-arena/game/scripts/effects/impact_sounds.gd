@@ -14,6 +14,10 @@ extends Node3D
 ## makes a few heavy ones. One further from the camera than its reach plays
 ## nothing and takes no player.
 ##
+## The tank's shot and its shell's blast come in versions (VERSIONS), for the
+## owner to choose between while playing (#347): N goes to the next, and a label
+## says which is on. The choice stays across a restart, not across a start.
+##
 ## Everything goes to the bus BUS, and the master bus ends in a limiter
 ## (default_bus_layout.tres), so many at once do not clip.
 ##
@@ -25,11 +29,11 @@ extends Node3D
 ## projects/scrap-arena/audio/README.md.
 
 const BUS := &"Effects"
+const SoundMute := preload("res://scripts/sound_mute.gd")
 ## Where each sound's takes are: files <path>_1.wav, <path>_2.wav and so on.
 const FILES := {
 	&"steel": "res://data/audio/impact/impact_steel",
 	&"concrete": "res://data/audio/impact/impact_concrete",
-	&"cannon": "res://data/audio/cannon/cannon",
 	&"rumble": "res://data/audio/library/rumble",
 	&"collapse": "res://data/audio/library/collapse",
 	&"steel_bend": "res://data/audio/library/steel_bend",
@@ -39,6 +43,16 @@ const FILES := {
 	&"glass_burst": "res://data/audio/library/glass_burst",
 	&"blast": "res://data/audio/library/blast",
 	&"blast_metal": "res://data/audio/library/blast_metal",
+}
+## The versions of the sounds that have them, and where each one's takes are.
+## A is computed, B is the real guns with their tails taken off, C one gun of
+## the libraries (audio/build_tank.py).
+const VERSIONS: Array[String] = ["A", "B", "C"]
+const VERSIONED := {
+	&"cannon": ["res://data/audio/tank/a/shot", "res://data/audio/tank/b/shot",
+		"res://data/audio/library/tank_c_shot"],
+	&"shell_blast": ["res://data/audio/tank/a/blast", "res://data/audio/tank/b/blast",
+		"res://data/audio/library/tank_c_blast"],
 }
 ## What a sound has other than VOICES, MIN_GAP, HIT_DB, UNIT_SIZE and
 ## MAX_DISTANCE: its players, the seconds between two starts, its level, and
@@ -54,6 +68,7 @@ const SETTINGS := {
 	&"blast": {"voices": 4, "gap": 0.08, "db": 0.0, "near": 30.0, "reach": 300.0},
 	&"blast_metal": {"voices": 4, "gap": 0.08, "db": -7.0, "near": 20.0, "reach": 200.0},
 	&"cannon": {"voices": 6, "gap": 0.08, "db": 0.0, "near": 30.0, "reach": 300.0},
+	&"shell_blast": {"voices": 4, "gap": 0.08, "db": 0.0, "near": 30.0, "reach": 300.0},
 }
 ## The sound of each surface (see Look.MATERIALS and ImpactEffects.ROBOT). A
 ## surface missing here plays OTHER_SOUND.
@@ -77,8 +92,15 @@ const PITCH_SPREAD := 0.04
 const UNIT_SIZE := 14.0
 const MAX_DISTANCE := 140.0
 
+## Which of VERSIONS is on.
+static var version := 0
+
 ## The takes of each sound there are files for, by sound.
 var takes := {}
+
+## The takes of each version of the sounds of VERSIONED, by sound.
+var _versions := {}
+var _version_label: Label
 
 ## The players of each sound, as Voices, by sound.
 var _voices := {}
@@ -102,6 +124,9 @@ func _ready() -> void:
 		var found := _takes_at(FILES[sound])
 		if not found.is_empty():
 			takes[sound] = found
+	for sound: StringName in VERSIONED:
+		_versions[sound] = (VERSIONED[sound] as Array).map(_takes_at)
+	for sound: StringName in FILES.keys() + VERSIONED.keys():
 		var voices: Array[Voice] = []
 		for i in int(_setting(sound, "voices", VOICES)):
 			var voice := Voice.new()
@@ -115,6 +140,61 @@ func _ready() -> void:
 		_voices[sound] = voices
 		_last_start[sound] = -INF
 		_last_take[sound] = -1
+	InputActions.ensure()
+	_add_the_version_label()
+	use_version(version)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# A key held down repeats as echoes, which is_action_pressed leaves out.
+	if event.is_action_pressed(InputActions.NEXT_GUN_SOUND):
+		use_version(version + 1)
+		get_viewport().set_input_as_handled()
+
+
+## Puts on a version of the sounds of VERSIONED, counting round.
+func use_version(number: int) -> void:
+	version = wrapi(number, 0, VERSIONS.size())
+	for sound: StringName in VERSIONED:
+		var own := takes_of(sound, version)
+		if own.is_empty():
+			takes.erase(sound)
+		else:
+			takes[sound] = own
+		_last_take[sound] = -1
+	_version_label.text = "Gun sound: %s  [N]" % VERSIONS[version]
+
+
+## The takes of one version of a sound of VERSIONED; empty without its files.
+func takes_of(sound: StringName, number: int) -> Array:
+	return _versions[sound][number]
+
+
+## At the top right, under the sound button, and left out where that is.
+func _add_the_version_label() -> void:
+	var layer := CanvasLayer.new()
+	layer.visible = SoundMute.shows_indicator(OS.get_cmdline_args() + OS.get_cmdline_user_args())
+	add_child(layer)
+	_version_label = Label.new()
+	_version_label.name = "Version"
+	_version_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	_version_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_version_label.add_theme_color_override("font_color", Color.WHITE)
+	_version_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
+	_version_label.add_theme_constant_override("outline_size", 6)
+	layer.add_child(_version_label)
+	get_viewport().size_changed.connect(_fit_the_version_label)
+	_fit_the_version_label()
+
+
+## Keeps the label 10 pixels under the sound button, growing as it does.
+func _fit_the_version_label() -> void:
+	var scale_by := maxf(1.0, get_viewport().get_visible_rect().size.y / SoundMute.FULL_SIZE_HEIGHT)
+	var margin := roundf(SoundMute.MARGIN * scale_by)
+	_version_label.add_theme_font_size_override("font_size", roundi(SoundMute.FONT_SIZE * scale_by))
+	_version_label.offset_left = -margin
+	_version_label.offset_right = -margin
+	_version_label.offset_top = margin + roundf((SoundMute.HEIGHT + 10.0) * scale_by)
 
 
 func _physics_process(delta: float) -> void:
