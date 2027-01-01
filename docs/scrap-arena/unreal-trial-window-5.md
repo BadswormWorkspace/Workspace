@@ -1,0 +1,127 @@
+# Unreal trial, window 5: the packaged game under load
+
+Part of the [trial](unreal-trial-proposal.md) of #398, by dante. A video game only. What was to be
+done, and every limit, was written before in the [plan](unreal-trial-window-5-plan.md).
+
+It took place on 2027-01-01 from 22:11 to 22:41, on the PC, after the owner's yes and the producer's
+go. Every run is of commit `1df8963e`. Nothing was corrected or tuned during it.
+
+## Result: fast enough, but two scenes are not right
+
+**The packaged game is smooth in every run that counts**: at least 99.89 frames in 100 within
+16.7 ms, where 95 were asked for. **The 16 vehicles do not pass all the same**, because one of them
+went farther away than the plan allows, and **the building does not come down as it did in window 4**.
+
+| What | Result | |
+|---|---|---|
+| The package | passes | made in two minutes, 984 MB, and it starts |
+| The building, frame times (criterion 8) | **passes** | three runs of three |
+| The building, how it falls | **not right** in any run | see below |
+| 16 vehicles, frame times | within the limit | three runs of three |
+| **16 vehicles, the whole row of the plan** | **does not pass** | vehicle 8 was 89.6, 81.8 and 80.1 m from the camera; 80 at most |
+| 8 vehicles, played because 16 did not pass | **does not pass** | frame times within the limit; the scene is wrong in two runs of three |
+| 32 vehicles | **not played** | the plan allows it only if 16 pass |
+| 3 vehicles, one run | the scene is right | no limit for its frames |
+| The round and the drives, both ways of driving | pass | every one |
+| One line changed (criterion 9) | measured | 14.2 to 15.6 s until one can play again |
+
+## Frame times
+
+At 1600 x 900, a Development package, without waiting for the screen. The first run only warms up.
+
+| Run | Counts | Within 16.7 ms | Half within | 95 in 100 within | Slowest |
+|---|---|---|---|---|---|
+| Building 1 | no, warms up | 99.85 % | 8.18 ms | 11.02 ms | 55.4 ms |
+| Building 2 | yes | 99.90 % | 8.57 ms | 11.33 ms | 50.6 ms |
+| Building 3 | yes | 99.92 % | 5.39 ms | 9.45 ms | 37.4 ms |
+| Building 4 | yes | 99.98 % | 5.52 ms | 6.74 ms | 34.9 ms |
+| 16 vehicles 1 | no, warms up | 99.92 % | 7.04 ms | 8.39 ms | 35.1 ms |
+| 16 vehicles 2 | yes | 99.94 % | 7.02 ms | 8.29 ms | 23.4 ms |
+| 16 vehicles 3 | yes | 99.89 % | 7.07 ms | 8.47 ms | 26.7 ms |
+| 16 vehicles 4 | yes | 99.92 % | 6.91 ms | 8.19 ms | 33.8 ms |
+| 8 vehicles 1 | no, warms up | 99.92 % | 5.83 ms | 7.01 ms | 34.8 ms |
+| 8 vehicles 2 | no: another program used 2.9 cores, and 175 MB a second were read and written | 99.92 % | 5.91 ms | 7.00 ms | 34.5 ms |
+| 8 vehicles 3 | yes | 99.92 % | 5.88 ms | 7.06 ms | 35.3 ms |
+| 8 vehicles 4 | yes | 99.92 % | 5.94 ms | 7.20 ms | 36.5 ms |
+| 8 vehicles 5 | yes | 99.89 % | 5.80 ms | 6.96 ms | 34.7 ms |
+| 3 vehicles | one run | 99.92 % | 5.42 ms | 6.52 ms | 34.2 ms |
+
+While pieces of the building fall, 99.92 to 100 % in the runs that count.
+
+**What this does not say.** These are plain boxes in an empty yard, with no dust, sound or finished
+materials. It is the PC and not the laptop. The building and the vehicles were never in one scene.
+
+## The building does not come down as in window 4
+
+Its frame times pass, and its fall was checked beside them. Floors should come down by 3 m.
+
+| Run | Shells | Left floor | Right floor | What else is wrong |
+|---|---|---|---|---|
+| Window 4, three unseen runs, the editor's program | 64 to 66 | 3.64 m | 3.74 to 3.78 m | one piece stopped by the time limit |
+| Pictures 1 | 93 | 3.73 m | **2.40 m** | two pieces stopped by the time limit; one wall still up after 25 shells |
+| Pictures 2 | 77 | 3.01 m | **2.76 m** | a cube's middle 0.13 m under the ground; one wall still up after 25 shells |
+| Building 1 | 98 | **0.77 m** | **2.35 m** | a cube's middle at 0.09 m, 0.2 at least; a pillar and a wall still up after 25 shells each |
+| Building 2 | 50 | **2.80 m** | 3.59 m | one piece stopped by the time limit; **a cube 1,117 m under the ground** |
+| Building 3 | 56 | **1.49 m** | 3.70 m | |
+| Building 4 | 68 | **1.73 m** | 3.55 m | one piece stopped by the time limit |
+
+Three more runs, which only served to look at the window, ended like building 4.
+
+- **Why is not known.** Two things changed together since window 4: the game is packaged, and the
+  code has what window 5 needed. Window 4's run was not played again with today's code in the
+  editor's program, so the two cannot be told apart yet.
+- The same shooting gives a different fall from one run to the next, much more than in window 4.
+- So criterion 7 stays "not passed in full", and is further from passing than window 4 said.
+
+## The vehicles that go too far
+
+- **With 16**, it was vehicle 8 in every run, also in those that do not count. It starts in the
+  farthest row, whose circle reaches 74 m. The other limits of the row held: each in sight all the
+  time, hit 6 times or more, 57 m driven or more. The lowest point was 0.50 m under the ground,
+  right at the limit.
+- **With 8**, once vehicle 3 was in sight for 93.2 % of the time, 95 wanted, and once vehicle 5 was
+  92.4 m away.
+- Vehicles leave their circle. That damage from the shells does it is likely, and not checked.
+- The limit is not moved afterwards. The vehicle stayed in sight and was drawn, so its frame times
+  say something about 16 vehicles; the scene is still not the one the plan asked for.
+
+How 8 were played: `run.ps1` plays them by itself only when the frame times of 16 are over the limit,
+and those were not. The plan asks for them whenever the row does not pass. So `-Only 8` was played
+five times, each after its own half minute of looking, and `check-load.mjs --runs` judged the five
+together.
+
+## Two things that went wrong on the way
+
+- **The first try at 16 vehicles was stopped from outside** at about 22:22, a few seconds after the
+  game started: the computer was nearly out of memory. Free memory went from 19 to 38 GB in the half
+  minute after it. What had taken it is not known. In two runs watched for this, with 3 and with 16
+  vehicles, the game stayed at about 3.6 GB. That try gave no figures, and the stage was played again
+  from its start.
+- **The building appeared late in the first two starts of the building scene.** In the first run with
+  pictures the yard and the building are missing for about a minute, in the second for a few seconds.
+  In the three later starts that were looked at it was there from the first picture of the scene. The
+  likely cause is work that the graphics card does once for a new package; it is not verified. In
+  every timed run the log shows that work at the start, so they most likely drew everything, but no
+  picture was taken in them, as the plan wants.
+
+**The frame of 20 s of window 4 did not come back.** With pictures the slowest was 0.49 s, then
+0.25 s. By the plan's own rule, it was the machine and not how pictures are saved.
+
+The colours of the cubes are right in the packaged game.
+
+## Not done
+
+- 32 vehicles, for the reason above.
+- The short video. There was time for it; it was left out.
+- The laptop, which the owner wants later.
+- Playing by hand: no person has played the packaged game.
+
+## What should follow, before the buildings are moved
+
+1. Play the building's fall in the editor's program with today's code. That tells whether the
+   packaging or the code changed it. It needs a go.
+2. Find how a cube gets through the ground.
+3. Keep the vehicles on their circles, or set the limit again **before** a new run, and then play 16
+   again, and 32 if they pass.
+
+Nothing here starts any of them.

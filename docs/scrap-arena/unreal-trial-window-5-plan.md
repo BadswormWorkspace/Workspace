@@ -1,6 +1,8 @@
 # Unreal trial, window 5: the plan
 
 Part of the [trial](unreal-trial-proposal.md) of #398, by dante, 2027-01-01. A video game only.
+**It was done that evening: the [results](unreal-trial-window-5.md).** This page stays as it was before it.
+
 **The owner said yes to window 5 on 2027-01-01,** as vera-partner relayed it: the words are in
 [a section below](#what-the-owner-decided). The 60 minutes at most are this plan's and the
 partner's, kept as a ceiling. That it starts only when the producer opens it is how the partner and

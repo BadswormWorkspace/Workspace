@@ -14,8 +14,9 @@ driven it and accepted it with one side's wheels lost. Window by window:
 [2](../../../docs/scrap-arena/unreal-trial-window-2.md),
 [3](../../../docs/scrap-arena/unreal-trial-window-3.md),
 [4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that comes
-down when its supports are shot away. The
-[plan of window 5](../../../docs/scrap-arena/unreal-trial-window-5-plan.md) waits for its go.
+down when its supports are shot away,
+[5](../../../docs/scrap-arena/unreal-trial-window-5.md): the packaged game, smooth with that
+building and with 16 vehicles, though neither scene is right yet.
 
 ## What is here
 
