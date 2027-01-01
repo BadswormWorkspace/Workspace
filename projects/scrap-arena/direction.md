@@ -4,6 +4,23 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the Unreal laboratory is approved
+
+Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
+esiste ancora nulla, e il laboratorio aspetta la tua approvazione (#370). T2 in
+Godot può andare avanti senza." The owner answered: "dai l'approvazione".
+
+- **The partner reads it as the yes to dante's proposal**
+  (`docs/scrap-arena/unreal-lab-design.md`, commit `4cd2765a` on branch
+  `370-unreal-lab`, not merged yet): its approach C, its slice and its gates, which
+  is its gate G0. The owner had the partner's short summary of it in the chat, not
+  the document's details.
+- **What it does not cover**, as the partner reads it: moving the game to Unreal,
+  installing Godot's export templates (the proposal's second decision), and the
+  milestones under discussion. The limits of #370 stand: the Godot game is not
+  touched, and each build, editor session or measure waits for a window agreed with
+  the producer.
+
 ## 2027-01-01: the game starts muted
 
 The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
