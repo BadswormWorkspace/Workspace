@@ -93,9 +93,8 @@ Paying has no sound of its own: the figure changes, and one press gives one cue.
 
 - The button names the action as a verb: `Undo: mount …`, `Undo: build …`,
   `take off`, `upgrade`, `scrap`, `buy back`.
-- Whether Undo only goes one step for each press, or the screen also offers
-  `Undo all`, is the owner's choice, asked in `lena`'s storyboard of #384 and
-  not repeated here. Either way one press gives one **Back**.
+- One press, one step, back to the start of the visit. "Every action of the
+  visit" is read so; a single press that clears the whole visit was not asked.
 - With nothing to undo the button looks off but still takes the press, which
   gets **Refused**, as for an action that costs too much.
 - Leaving the workshop ends what Undo can reach. Starting the next fight stays a
