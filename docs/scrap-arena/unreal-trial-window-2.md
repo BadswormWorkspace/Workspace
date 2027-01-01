@@ -66,8 +66,7 @@ not driven it yet.
 Also seen or measured:
 
 - At 12, 25 and about 145 frames a second it speeds up the same. This needed a
-  correction: Unreal gives the physics at most 1/30 of a second a frame, so below
-  30 it all went in slow motion.
+  correction: below 30 it all went in slow motion.
 - Every key was pressed by a temporary probe inside the game, several at once too:
   losing wheels, changing cannon, starting again and changing the way of driving,
   while moving. No error. The same runs exercise the formula below and above 60
@@ -102,8 +101,8 @@ can give 0.12 (measured once, by putting the old code back). That is now the sce
 gain. The old code fails it and the new one passes. The fault was real and small.
 
 The same search found a second one, in the new code too: turning away from the wall
-it just touches, a corner went 6 cm into it. Unreal overlooks an overlap when the
-move leads out of it. Corrected, and now the scenario `wall-away`. By forces the
+it just touches, a corner went 6 cm into it. Corrected, and now the scenario
+`wall-away`. By forces the
 vehicle passes beside the wall there, for the reason above, and that is accepted.
 
 ## For the next window
