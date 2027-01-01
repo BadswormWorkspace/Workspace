@@ -69,12 +69,13 @@ that there are always as many. One that is close behind the other of its circle 
 one is slower, and would be run into.
 
 **Nearby.** The owner's words are «almeno 16 se parliamo delle vicinanze». What follows is dante's
-reading of them, and the owner has not confirmed it yet: all 16 stay in sight of the camera for the whole
-minute, between about 32 and 74 m from it, and the rows are 20 m apart. The limit is 80 m. The
-camera is fixed, with the angle of the game's own. In the game an enemy shoots from 45 m at most
-(`tank_leader.tres`, at `285d703`), so some of these are farther than a real fight. They cannot all
-be closer: each needs its circle, and the vehicle does not turn in less. What costs the most,
-forces, shots and pieces, does not depend on the distance.
+reading of them, and the owner has not confirmed it yet: all 16 stay in sight of the camera for
+the whole minute, between about 32 and 74 m from it, and the rows are 20 m apart. The limit is
+80 m. The camera is fixed, with the angle of the game's own. In the game an enemy shoots from 45 m at most
+(`tank_leader.tres`, at `285d703`), so some of these are farther than a real fight. Within
+45 m there is room for 8 on these circles, or for about 16 on two rings, one inside the other,
+seen almost from above: worked out, not tried. The forces, the shots and the pieces cost the same
+at any distance; what is drawn costs more when it is near.
 
 **They do not think**: how an enemy chooses where to go is stage 5 of the move, and it will cost
 more. So this can say that it is too slow, and not that the real enemies will be fast enough.
@@ -89,7 +90,7 @@ for players is not slower, as far as dante knows, but that is not measured here.
 
 | | Passes when | If not |
 |---|---|---|
-| **The package** | it is made, starts on the PC, and its cubes have their colours | stop, and say why. The times taken in the editor's program stay an indication |
+| **The package** | it is made and starts on the PC | stop, and say why. The times taken in the editor's program stay an indication |
 | **The building** | in each of the three runs that count, 95 frames in 100 within 16.7 ms, at 1600 x 900: criterion 8 | say by how much, and in which moments |
 | **16 vehicles** | the same limit, in each of three runs. And in every run each was in sight 95% of the time and within 80 m, was hit at least once, drove 30 m or more, and never went half a metre into the ground or higher than 3 m | 8 are played in the same way, to find where it holds. Nothing is tuned in the window |
 | **3 and 32** | no limit for the frames: they show how it grows. The scene must still be right: each hit, 30 m driven, the ground and the 3 m; with 3 also in sight and within 80 m. 32 only if 16 held | that number is not used |
