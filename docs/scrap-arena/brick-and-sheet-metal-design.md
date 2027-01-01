@@ -40,7 +40,8 @@ same number. The owner spoke of an explosive weapon, so only blasts change.
 
 **Why sheet metal needs one.** Its cubes are as resistant as a steel beam's
 today. At 16 a cube falls to the shell's direct hit, and its neighbours to the
-blast. At 15 the hole is a little wider, at 17 often a single cube.
+blast. At 15 the hole is 1.2 m on average. At 17 it is 0.8 m, and 9 shells of
+25 open only half a metre (measured).
 
 ## How a width is measured
 
@@ -117,8 +118,19 @@ Sparks, sound, paint and rust stay those of steel, and no model is made again.
 - **New checks:** the table of "How a width is measured", over the same 25
   places: brick 2.5 m on average, within 0.25; sheet metal 1.0 m, within 0.25;
   concrete one cube. A ram and a round on brick take what they took before.
-- **Frame time.** A shell now throws about four times the fragments from brick,
-  and falling tanks break more. The issue's measurement covers both.
+- **Frame time is not measured yet,** nor are the fragments counted. More are to
+  be expected (worked out): each cube destroyed throws one, and a shell now
+  destroys 17.6 cubes of a brick wall on average where it took 4.2 (measured);
+  tanks that fall break into more parts. #337 measures the frames on the code
+  that merges, three rendered runs each, from `projects/scrap-arena/game/`:
+
+  ```
+  <godot-4.8-console-exe> --path . --resolution 1600x900 \
+    -s res://tests/bench_explosive_shell.gd
+  ```
+
+  and the fight, drive and collapse runs in the frame time table of
+  `projects/scrap-arena/evidence/explosive-shell.md`.
 
 ## For the play test
 

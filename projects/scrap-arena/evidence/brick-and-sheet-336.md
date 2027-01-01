@@ -47,6 +47,15 @@ Container, by the health of a cube:
 | 12 | 1.50 x 1.50 | 5.6 |
 | 10 | 1.74 x 1.76 | 8.7 |
 
+Round the value chosen, how many of the 25 shells opened each width, and how many
+cubes went:
+
+| Health | Width | Cubes gone |
+|---|---|---|
+| 17 | 0.5 m: 9, 1.0 m: 16 | 2: 17, 3: 4, 4: 4 |
+| **16** | 0.5 m: 2, 1.0 m: 20, 1.5 m: 3 | 2: 4, 3: 12, 4: 8, 5: 1 |
+| 15 | 1.0 m: 14, 1.5 m: 11 | 3: 8, 4: 8, 5: 5, 6: 4 |
+
 The other pieces with the values chosen (2, 0.9 and 16):
 
 | Piece | Today | Chosen |
@@ -101,4 +110,5 @@ Its tanks do not change what they do to a wall they stand before.
 
 - The values stand in a script, not in the game's code.
 - The second table is one trial for each case, not a spread.
-- Not covered: whole buildings in the district, fights, frame time, the look.
+- Not covered: whole buildings in the district, fights, the count of fragments,
+  frame time, the look.
