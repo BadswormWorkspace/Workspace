@@ -10,10 +10,10 @@ The asset gallery in the card, and how to build it: [gallery](gallery/README.md)
 
 A 3D game about block-built robots, played in runs. Each run generates a new
 world. You travel the overworld, fight, salvage random parts and bolt them onto
-your robot. Towns and enemies open instanced arenas played in third person,
-where the environment is a weapon: knock out the pillars and the bridge lands on
-your opponent. Reach the final objective to win; lose your robot's core and the
-run ends.
+your robot. Towns and enemies open instanced arenas played from behind the robot
+or in first person, where the environment is a weapon: knock out the pillars and
+the bridge lands on your opponent. Reach the final objective to win; lose your
+robot's core and the run ends.
 
 The genre is still open, and so is how the overworld is fought (open questions;
 decision log, 2026-12-31).
@@ -36,11 +36,14 @@ work under pressure.
    open.
 3. Salvage parts from what you destroy during fights, and mount them on your
    robot between fights.
-4. Enter an instanced area (a town or an enemy) for a third-person fight against
-   the AI or a challenge. Use the destructible environment against your
-   opponents.
+4. Enter an instanced area (a town or an enemy) for a fight against the AI or a
+   challenge, seen from behind the robot or in first person. Use the destructible
+   environment against your opponents.
 5. Repeat until you reach the final objective (win) or your robot's core is
    destroyed (loss).
+6. Start the next run, won or lost, with more to choose from: the parts you took
+   off the enemies, and one for each core you destroyed, are unlocked for your
+   vehicle's starting configuration.
 
 ## Pillars
 
@@ -57,10 +60,37 @@ work under pressure.
 - **The arena is a weapon.** Falling pieces damage whatever is below them. A
   bridge dropping on a robot is a consequence of the system, not a scripted
   event.
-- **Aimed destruction in the arena.** In third person you aim freely in 3D: at a
-  pillar, an upper floor or the gun on an enemy's back. Enemy attacks are few,
-  slow and heavy, and they are telegraphed so they can be read from behind the
-  robot.
+- **Aimed destruction in the arena.** You aim freely in 3D: at a pillar, an upper
+  floor or the gun on an enemy's back. Enemy attacks are few, slow and heavy, and
+  they are telegraphed so they can be read from behind the robot and in first
+  person.
+
+## Between runs
+
+- **Blocks are unlocked, and nothing else stays.** An unlocked block can go into
+  the vehicle's starting configuration. There are no bonuses to statistics.
+- **What an enemy's block gives depends on its state** when it comes off
+  *(when it is read: the game designer's reading)*:
+
+  | The block | Recovered, to use at once | Unlocked for the next runs | Scrap |
+  |---|---|---|---|
+  | still works, even battered | yes | yes | no |
+  | no longer works, not destroyed | no | yes | no |
+  | destroyed | no | no | half of its materials, or less |
+
+- **After a core kill** the blocks still attached and working leave scrap, and
+  the player picks **one** block of that enemy to unlock. To use a block at once,
+  take it off before the core is destroyed. An incapacitated block still attached
+  can be picked too, and a destroyed one leaves scrap *(the game designer's
+  reading)*.
+- **A lost run keeps its unlocks.**
+- In the rules below a block is a module *(the game designer's reading)*. It
+  still works when it is Intact or Working, and no longer works when it is
+  Incapacitated. One stopped only for a moment, such as overheated, counts as
+  working.
+
+Decided, not built yet; what is open is under "Open questions". The whole rule,
+with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
 
 ## Decided technical rules
 
@@ -71,10 +101,13 @@ work under pressure.
     camera is open (open questions).
   - Arenas and towns: third-person camera behind the robot, with free 3D aiming
     through a crosshair. Camera collision with buildings uses Godot's
-    `SpringArm3D`.
+    `SpringArm3D`. This is the main view. First person is one more way to play,
+    chosen at any time in a fight, with the same aim, shots and controls; it is
+    built after the centred camera *(not built yet)*. Design:
+    `docs/scrap-arena/first-person-design.md`.
 - Firing arcs: a weapon fires at the crosshair only when the target lies within
   the arc given by its mounting position.
-- Threats outside the view get an on-screen indicator in third person.
+- Threats outside the view get an on-screen indicator, in both arena views.
 - Building pieces are cut into the robots' 0.5 m cubes and damaged cube by
   cube. A piece whose cubes come apart splits into parts, each standing or
   falling by the support rule. Physics bodies are only the parts that fall.
@@ -105,8 +138,11 @@ work under pressure.
   |---|---|---|---|---|
   | Intact | all | full | gives and receives all, circuit bonuses included | links its neighbours |
   | Working | down to 60% | full | its own and neighbour bonuses, no circuit bonuses | links its neighbours |
-  | Damaged | down to 25% | reduced | none | links its neighbours |
+  | Incapacitated | down to 25% | none | none | links its neighbours |
   | Destroyed | below 25% | none | none | its remaining cubes fall as debris |
+
+  Incapacitated is decided and not built (#289): the build still calls that state
+  Damaged, and a module in it works at a reduced rate.
 
   A circuit bonus needs every module in the circuit intact, so the first hit on
   a key module breaks an enemy's circuit while its weapons keep firing.
@@ -131,7 +167,6 @@ work under pressure.
   between the two cameras.
 - Procedural world generation.
 - Multiplayer, local or online.
-- Progression between runs.
 - Story.
 - Final art direction and audio.
 
@@ -284,7 +319,10 @@ re-verified.
   installable modules, both technological and biological. This would raise art
   production a lot: each module needs its own model, and organic modules may
   need animation.
-- Progression between runs, if any.
+- Progression between runs: which blocks are there from the first run, how much
+  of the starting configuration the player chooses, and when it is built. How
+  much scrap a block leaves in the field has a first value, at most half of its
+  worth, for the play test to judge.
 - Final name.
 - Handling for wheels. Agent proposal: they steer like a car, with momentum,
   and weapons fixed to the hull are aimed with it. Real ramming would need
@@ -458,7 +496,7 @@ re-verified.
     see-through in its place, and U buys it back for 12 scrap.
   - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
     cube health and 20% more function (damage, thrust or turn rate). Level 2
-    costs 12 scrap, level 3 costs 24.
+    costs 24 scrap, level 3 costs 48.
   - **Bonus rules,** the same for every robot. Shielded: a module linked to
     an armour or glacis plate takes 75% of the damage. Paired: a weapon
     linked to another weapon deals 120%. Fire control: weapons a head
@@ -621,3 +659,64 @@ re-verified.
   overworld keeps its isometric camera.
 - Source: `direction.md`, "2026-12-31: three enemy factions; no bullet hell for
   now".
+
+**2026-12-31, progression between runs (owner)**
+
+- It exists: "la progressione fra le partite esiste, mi piace la struttura
+  roguelike" (in kai's chat). What stays is blocks for the vehicle's starting
+  configuration, without bonuses to statistics: "si, si sbloccano blocchi per la
+  configurazione iniziale del mezzo".
+- What a block gives follows its state, in lena's chat: "se non si distrugge o
+  danneggia fino al farlo smettere di funzionare, si recupera. se non funziona
+  ma non e' distrutto, solo si sblocca. altrimenti se distrutto, si recupera
+  meta o meno dei materiali." That a block that still works unlocks too was
+  lena's and the partner's reading, confirmed in the partner's chat ("si
+  confermo"). This replaces an earlier answer of the same day, that only a whole
+  block unlocks.
+- After a core kill, in the partner's chat: the blocks still attached and
+  working leave scrap, but unlock ("3", which was "Rottami, ma si sbloccano").
+- "Between runs" above has the rules. Progression leaves "Out of scope for now".
+- Source: `direction.md`, "2026-12-31: demolition, progression between runs, and
+  the explosive shell".
+
+**2026-12-31, an incapacitated module stops (owner)**
+
+- In the partner's chat: the states are "nuovo, danneggiato, incapacitato,
+  distrutto", and "incapacitato" takes the place of the state called Damaged
+  until then ("B"). Below 60% of its cubes a module stops completely, the
+  player's and the enemies'. The state table above says so.
+- The partner had warned that this is harder on the player. The partner's
+  suggestion for the play test: check how often the player is left without
+  weapons or unable to move, and if it is too often, change the threshold, which
+  holds for both sides.
+- The build still has the old Damaged state; issue #289 changes it. An
+  incapacitated module keeps linking its neighbours, as a Damaged one did, until
+  someone decides otherwise.
+- Source: pull request #287, for `direction.md`.
+
+**2026-12-31, one unlock for each core kill (owner)**
+
+- In nora-game-designer's chat, told that the first tank killed at its core would
+  unlock nearly every type there is, the owner chose "Uno scelto per nucleo": for
+  each enemy killed at its core the player picks one block to unlock, and the
+  blocks taken off before all unlock. This replaces the "3" recorded above, by
+  which all the working ones unlocked.
+- In the same chat, asked whether what was unlocked stays after a defeat: "Sì,
+  restano".
+- "Between runs" above has the rules. Design:
+  `docs/scrap-arena/salvage-rule-design.md`.
+
+**2026-12-31, first person as one more way to play (owner)**
+
+- In lena's chat the owner asked for "la possibilità da giocare in prima
+  persona", with a centred camera and one that turns without moving the aim. The
+  partner asked to confirm it "come scelta in più, dopo la telecamera centrale";
+  the owner answered "s i" (pull request #329, for `direction.md`).
+- The view from behind the robot stays the main one.
+- In nora-game-designer's chat the owner chose where the player sits: "Posto del
+  cannoniere", in the turret with the gun at the right and the edges of a small
+  cabin around the view; and then "A e B, si puo' cambiare", read as the driver's
+  cabin too, with a key that changes between them (#327).
+- On 2027-01-01, in the partner's chat, the owner approved the design, and the
+  driver's cabin is decided after trying the gunner's seat ("A"; the words are in
+  pull request #329).

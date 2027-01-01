@@ -217,12 +217,14 @@ func _rebuild_hangar() -> void:
 ## A building made again during play: its pieces' places reach the physics
 ## server at once, not at the next flush of moved nodes, so a copy spawned in
 ## the same tick does not meet them at the origin, where they were made; and
-## the arena's effects show its breaks, as for the level's own buildings.
+## the arena's effects show its breaks and its reactor's blasts reach it, as
+## for the level's own buildings.
 func _watch(building: Building) -> void:
 	for piece in building.get_pieces():
 		piece.force_update_transform()
 	building.piece_broken.connect(arena.effects.on_piece_broken)
 	building.pieces_fell.connect(arena.effects.on_pieces_fell)
+	arena.reactor.watch_building(building)
 
 
 ## The middle of the standing target piece nearest the copy across the floor,

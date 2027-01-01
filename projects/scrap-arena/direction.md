@@ -4,6 +4,50 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the trial of the explosive shell
+
+The owner played the shell's branch (pull request #254, at `7449c1b`) on
+2027-01-01, with the player's tank, for a little over a minute. All the answers
+below were given in the partner's chat on that day.
+
+**The verdict.** The partner asked about the size of the hole and of the
+explosion, enemy shells landing close, hurting yourself at close range, and the
+sound. The owner answered: "allora sui nemici mi sembra ok, non capisco la forma
+ma il numero di cubi che vedo che perde vanno bene. sono gli edifici che sembra
+che non vengano danneggiati, un arma esplosiva su un muro di mattoni dovrebbe
+essere molto efficace, su una lamiera meno, ma ap'rirebvbe un buco". The partner
+asked what the shots at buildings had shown, with "B: si bucava, ma troppo poco"
+among three choices. The owner answered: "B".
+
+Then the partner asked three numbered questions, and the owner answered: "1B, 2
+sì, 3 sì".
+
+- **A shell opens a hole about 2.5 m wide in brick.** The question: "Mattoni:
+  quanto deve essere largo il buco di un colpo?", with "A: circa 1,5 m, con 7
+  cubi, come già previsto" and "B: circa 2,5 m". The partner had said what B
+  costs: brick cover lasts less and buildings come down sooner. This replaces, for
+  brick, the 7 cubes that the damage kinds plan expects from a shell.
+- **Sheet metal becomes a material of its own on buildings.** The question:
+  "Lamiera: la rendiamo un materiale a sé?", described as: "Un colpo ci aprirebbe
+  un buco visibile, di circa 1 m, più piccolo che nei mattoni. Varrebbe per
+  container, serbatoi, recinzioni e tetti di lamiera. Travi e colonne d'acciaio
+  restano resistenti come ora."
+- **The shell is merged as it is, and brick and sheet metal follow at once.** The
+  question: "Uniamo la #254 così com'è e correggiamo mattoni e lamiera subito
+  dopo?", "dopo il controllo di Quinn". The corrections are a pull request of
+  their own, for the owner to try.
+
+The partner told the owner that the widths are aims, that nora-game-designer finds
+the values, and that the damage to vehicles does not change.
+
+**Not judged yet,** for the next trial: hurting yourself at close range, the
+sound, and whether enemy shells can be dodged and leave enough cover. The owner's
+"non capisco la forma" is about the shape of the damage on the enemies; nothing
+was decided from it.
+
+The partner's remark, not a decision of the owner: the wall around the district
+cannot be broken, and nothing in its look says so.
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
@@ -25,18 +69,162 @@ confermo" ("anticipiamo" answers the question on the shell, below).
 - **How a block is unlocked.** In the partner's chat, 2026-12-31, the partner
   proposed: "sblocchi un blocco quando lo recuperi intero da un nemico per la
   prima volta", and asked whether the owner liked it: "la passo a Nora solo con
-  il tuo sì." The owner answered: "si mi piace".
-- **Only a whole block unlocks.** For a block that is battered but still works,
-  the partner advised against it and asked: "Solo intero, sì o no?" The owner
-  answered: "si, quindi neanche riparandolo?" The partner reads the rule that
-  way: what counts is the block's state when it is recovered, so repairing it
-  later does not unlock it. Otherwise the workshop, which repairs the mounted
-  modules, would unlock every battered one.
+  il tuo sì." The owner answered: "si mi piace". The next point changes the
+  "intero": the block no longer has to be whole.
+- **What an enemy's block gives depends on its state.** The owner gave this rule
+  in lena's chat, 2026-12-31, as lena relayed it. Lena had asked whether a part
+  recovered battered and then repaired stays locked. The owner answered: "no.
+  funzionerà cosi. se non si distrugge o danneggia fino al farlo smettere di
+  funzionare, si recupera. se non funziona ma non e' distrutto, solo si sblocca.
+  altrimenti se distrutto, si recupera meta o meno dei materiali." The same day,
+  in the partner's chat, the partner quoted those words, laid them out as the
+  table below, and asked: "È giusta così, compreso il «sì» nella prima riga?"
+  That "sì" was lena's and the partner's reading: a part that still works
+  unlocks too. The owner answered: "si confermo".
+
+  | The block's state | Recovered, to use at once | Unlocked for the next runs | Scrap |
+  |---|---|---|---|
+  | Still works, even battered | yes | yes | no |
+  | No longer works, but not destroyed | no | yes | no |
+  | Destroyed | no | no | half or less |
+
+  This replaces the answer given earlier that day in the partner's chat, that
+  only a whole block unlocks. The partner had asked: "Solo intero, sì o no?",
+  and the owner had answered: "si, quindi neanche riparandolo?" The partner's
+  reading that repairing a block later does not unlock it goes with it.
+- **After a core kill, the blocks still attached and working leave scrap, and
+  unlock.** *Changed the same day: only one of them unlocks, see "A core kill
+  unlocks one block" below.* This is the exception to the first row of the table:
+  they are not recovered to use at once. In the partner's chat, 2026-12-31, the partner asked:
+  "Se uccidi un nemico colpendo il nucleo, che cosa ottieni dai pezzi ancora
+  attaccati che funzionano?", with three choices: "1. Li recuperi e si
+  sbloccano", "2. Solo rottami, nessuno sblocco" and "3. Rottami, ma si
+  sbloccano (te lo consiglio)". The partner said that the answer would be the
+  final one. The owner answered: "3". So a block has to come off before the core
+  is destroyed to be used at once, as in P1 of
+  `docs/scrap-arena/balance-matrix.md`, and the unlock is added to P1. For blocks
+  that no longer work or are destroyed, the partner reads the table as unchanged.
+
+  **"3" is the answer that holds among these,** with the later change to the
+  unlock below. It came last, and it replaces three earlier answers of 2026-12-31
+  that disagreed; nobody acts on those. Times are UTC:
+
+  1. In lena's chat, relayed to the partner at 16:02: "dipende. se viene
+     distrutto e il modulo era distrutto non lo recupera. altrimenti solo se era
+     funzionante (non temporaneamente) lo recupera".
+  2. Recorded within a minute of each other, in two chats; which was given first
+     is not known, and "3" came after both:
+     - in the partner's chat, at 16:05, to "se distruggi il nucleo vale sempre la
+       tabella, e la regola approvata con Iris cade?": "si";
+     - in the producer's chat, recorded on issue #255 at 16:05: "1", which there
+       meant that such modules are left as scrap, and that to get parts whole the
+       enemy has to be dismantled first. The unlock was not asked. In the
+       partner's later question "1" meant the opposite, "Li recuperi e si
+       sbloccano".
+  3. In the partner's chat, at 16:09, with both answers in front of the owner:
+     "3".
+- **A core kill unlocks one block, chosen by the player.** In nora-game-designer's
+  chat, 2026-12-31, as nora relayed it, nora asked: "Con le regole decise, uccidere
+  il primo carro al nucleo sblocca quasi tutti i tipi di pezzo che esistono oggi:
+  dopo, nelle partite seguenti resta poco da sbloccare. Che cosa limita gli
+  sblocchi?" The owner chose "Uno scelto per nucleo (Recommended)" over "Nessun
+  limite, com'è deciso" and "Solo i pezzi staccati". At the end of the wave the
+  player picks one block to unlock among those left on the wreck; the blocks that
+  came off before the core was destroyed all unlock. This replaces the unlock in
+  the answer "3" above; the scrap stays as it was. The blocks to choose from
+  include the incapacitated ones: nora's reading, which the partner put to the
+  owner with the rest.
+- **A lost run keeps its unlocks.** In the same chat, nora asked: "Se perdi la
+  partita, i pezzi che hai sbloccato durante quella partita restano sbloccati per
+  le successive?" The owner chose "Sì, restano (Recommended)" over "No, solo se
+  vinci" and "Solo le ondate superate".
+- **The first prey is the cannon with its turret.** In the same chat, nora asked:
+  "«Prima preda»: nella prima ondata un solo carro insegna a staccare un pezzo
+  prima di distruggere il nucleo. Quale pezzo deve essere la prima preda?" The
+  owner chose "Cannone con torretta
+  (Recommended)" over "Un pezzo nuovo, solo suo" and "La piastra frontale".
+- **A mark on the neck and a short line teach it.** In the same chat, nora asked:
+  "Come fa il giocatore a capire dove sparare per staccare la prima preda? Finora
+  avevi scelto frasi brevi al momento giusto, non un tutorial guidato." The owner
+  chose "Segno sul collo e frase (Recommended)" over "Solo la frase" and "Un
+  relitto da guardare": on the tank aimed at, a second mark, different from the
+  core's, on the neck of the turret, with the line "Rompi il collo: il cannone
+  cade intero". Both go after the first prey.
+
+  The owner confirmed these four in the partner's chat the same day. The partner
+  listed them among six points, with the choice after a core kill worded as "a
+  fine ondata scegli **un solo pezzo** da sbloccare tra quelli rimasti sul
+  relitto, compresi quelli incapacitati. Quelli staccati prima si sbloccano
+  tutti". The owner answered: "sì a tutti e sei".
+
+  The whole design (issue #303, pull request #316) is approved. In
+  nora-game-designer's chat the same day, as nora relayed it, the owner answered
+  "si a entrambi" for this design and the one of weapons and drones. In the
+  partner's chat, the partner asked: "Li hai approvati entrambi con «si a
+  entrambi»?", then: "Confermi 1 e 2", this being the first. The owner answered:
+  "s i".
+- **The waves are a test, and may not be in the final game.** In
+  nora-game-designer's chat, 2026-12-31, as nora relayed it, nora asked: "Si può
+  ripetere la prima ondata per sbloccare i pezzi?" The owner chose A, "Sì, lo
+  lasciamo così (consigliato)", over B, "No, la scelta del pezzo vale solo la
+  prima volta che superi ogni ondata." Asked to confirm it in the partner's chat
+  the same day, the owner answered: "al momento e' test, non sappiamo se il gioco
+  avrà anche le ondate". The partner reads it so: in today's test the first wave
+  can be repeated, with no added rule; that is not a rule of the final game, and
+  whether the game has waves is not decided. What is tied to a wave above, such as
+  picking a block when it ends, holds for the test and is looked at again if the
+  waves go.
+- **The level of damage decides a block's state, and an incapacitated block stops
+  working.** In the partner's chat, 2026-12-31, the partner asked what "non
+  temporaneamente" meant: "Se un pezzo è fermo solo per un momento (per esempio
+  surriscaldato) quando lo stacchi, come lo consideriamo?" The owner answered:
+  "funzionante. dipende sempre dal livello di danno. nuovo, danneggiato,
+  incapacitato, distrutto mi pare erano". So a block stopped only for a moment
+  counts as working.
+
+  The game's four states are intact, working, damaged (works at half) and
+  destroyed, with none for "incapacitato". The partner said so and asked: "Dove
+  mettiamo l'incapacitato?", adding that it holds for the blocks of the player's
+  vehicle too. The choices were "A. Lo aggiungiamo tra danneggiato e distrutto (te
+  lo consiglio)" and "B. Prende il posto del danneggiato di oggi. Sotto il 60% il
+  pezzo si ferma del tutto". The owner answered: "B".
+
+  So the state the game calls damaged becomes incapacitated: the block no longer
+  works, for the player and for enemies, but is not destroyed. The 60% is the
+  usual share of cubes left (`working_threshold` in `module_type.gd`). The partner
+  reads the owner's four names onto the game's states in order: intact is "nuovo",
+  working is "danneggiato", damaged becomes "incapacitato", destroyed is
+  "distrutto". The partner had warned that B is harder on the player, whose
+  weapons and wheels stop much sooner.
 - **The vehicles still need work.** The owner said: "dobbiamo ancora sistemare i
   mezzi, ora il carro non lancia un proiettile esplosivo per esempio."
 - **The demolition trial session is postponed.** Kai had proposed one without
   code. The owner answered: "la sessione di prova possiamo rimandarla per il
   momento."
+- **The arena's camera is centred, turns without moving the aim, and first person
+  is one more way to play.** In lena's chat, 2026-12-31, as the producer relayed
+  it, the owner said: "già che ci siamo la telecamera e' come sulla spalla,
+  starebbe meglio centrale. e la possibilità di ruotare la telecamera senza
+  spostare la mira attuale. e la possibilità da giocare in prima persona". The
+  same day, in the partner's chat, the partner quoted those words, read them as a
+  centred camera behind the vehicle, free to turn to look around without moving
+  the aim, with the view from behind staying the main one, and asked: "Confermi 1
+  e 2, con la prima persona come scelta in più, dopo la telecamera centrale?",
+  the cameras being the second. The owner answered: "s i". So first person is
+  built after the centred camera. The partner had warned that from inside the
+  player sees much less of the vehicle changing and losing pieces, and that aim
+  and indicators need more work. The camera's design is issue #325, first
+  person's is #327; the spec still says third person until #327.
+- **The first person design is approved, and the driver's cabin is decided after
+  trying the gunner's seat** (issue #327, pull request #330). In the partner's
+  chat, 2027-01-01, the partner summed the design up in four points (the V key,
+  the gunner's seat built first, the driver's cabin built second, the warnings on
+  the screen) and asked: "Approvi la prima persona?", with "A: sì, e la cabina si
+  decide dopo aver provato il posto del cannoniere", "B: sì, tutto com'è, cabina
+  compresa" and "C: no, cambierei qualcosa". The owner answered: "A", which the
+  partner had advised, since the cabin needs a model of its inside and shows less.
+  So the gunner's seat is built, after the centred camera, and the cabin is not
+  built until the owner has tried it and decided.
 - **The tank's explosive shell is brought forward.** The partner asked: "Il
   proiettile esplosivo del carro resta al suo posto nella coda, come ti
   consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
@@ -63,8 +251,57 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   armi". So the tank's cannon fires explosive shots whoever uses it, and the
   other weapons stay as they are.
 
-**Not decided:** the genre; whether demolition can win a run; and what else the
-vehicles need.
+The next three were given in other chats on 2026-12-31, and confirmed the same
+day in the partner's chat, in two answers. The partner first asked: "confermi la
+forma delle esplosioni con il cannone tondo, l'energia come quarto tipo di danno
+e i droni dopo le munizioni?" The owner answered: "si confermo per un tipo di
+proiettile", which names the first only. So the partner asked again for the other
+two, as points of a list of six: "**Energia:** è il quarto tipo di danno, forte
+contro droni ed elettronica, debole contro le corazze pesanti" and "**Droni e
+difese:** sono una tappa a sé dopo le munizioni, quindi la città arriva più
+tardi". The owner answered: "sì a tutti e sei".
+
+- **Explosive shots have different shapes, by type of projectile.** In
+  nora-game-designer's chat, as nora relayed it, the owner said without being
+  asked: "il danno esplosivo fa danno con una certa impronta 3d, alcuni colpi
+  sono piu' profondi e circoscritti, altri hanno aree ampie ma colpiscono poco in
+  profondità." Nora then asked: "Quale impronta ha il colpo del cannone del
+  carro?", with "Tonda (Recommended)", "Stretta e profonda" and "Larga e poco
+  profonda". The owner chose "Tonda (Recommended)". The partner reads the shape as
+  belonging to the projectile, not to the weapon: the round one is that of the
+  shot the tank's cannon fires today.
+- **Energy is a fourth kind of damage,** beside shots, blades and impacts: strong
+  against drones and electronics, weak against heavy armour. In the producer's
+  chat, as the producer relayed it, the producer asked: "Armi e droni: il
+  riepilogo va bene, e apro l'issue per Nora?" The owner answered: "si a tutto".
+  The summary said that energy goes into the damage kinds step.
+- **Drones and their defences are a step of their own, after the ammunition.** The
+  same summary, with the same answer, said: "I droni e le loro difese sono un
+  passo a parte, dopo le munizioni, perché usano la scorta." The partner's
+  advice, not a condition set by the owner: build the attack drones and the gun
+  that shoots them down first, try them, then decide on the rest.
+
+**The design is approved** (issue #258, pull request #299). In
+nora-game-designer's chat, 2026-12-31, as nora relayed it, nora asked: "Approvi il
+design di armi e droni (PR #299)? Restano i tre punti di prima, con i miei
+consigli". The owner answered for this design and the first prey's together: "si a
+entrambi". The same day, in the partner's chat, the partner listed the three
+points and asked: "Li hai approvati entrambi con «si a entrambi»?", then:
+"Confermi 1 e 2", this being the first. The owner answered: "s i". So these are
+approved too, nora's advice:
+
+- the wide and the deep shape arrive with the first weapon that uses each;
+- each drone module has one programme, chosen in the workshop and not changed
+  during a fight;
+- the pulse cannon arrives with the drones.
+
+**Not decided:** the genre; whether demolition can win a run; what else the
+vehicles need; how much "half or less" of the scrap is; and how much scrap a working
+block leaves after a core kill. The incapacitated state is decided but not built.
+
+The partner's suggestion for the play test, not a condition set by the owner:
+check how often the player is left without weapons or unable to move, and if it
+is too often, change the threshold, which holds for both sides.
 
 The partner's suggestion for the shell, not a condition set by the owner: build
 only what the shell needs, taking the blast from the chains plan rather than
@@ -480,7 +717,9 @@ to the partner, following nora-game-designer's recommendation in
 7. materials and pickup.
 
 *Changed on 2026-12-31: the cannon's high-explosive shell is built next. See
-"demolition, progression between runs, and the explosive shell" above.*
+"demolition, progression between runs, and the explosive shell" above. In the same
+section, energy joins step 2, the damage kinds, and drones with their defences
+become a new step between 4, ammunition, and 5, speeds.*
 
 The damage kinds come before the chains so the chains carry damage by kind
 from the start rather than being rebuilt for it.

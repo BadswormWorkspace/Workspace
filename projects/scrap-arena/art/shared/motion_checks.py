@@ -110,6 +110,22 @@ WHEELED = {
         "volumes": (),
         "keep_clear_free": False,
     },
+    "fang_truck": {
+        "wheels": ("fang_wheel",),
+        "fixed": ("fang_hull", "fang_cab"),
+        "linkage": {"fang_hull": (), "fang_cab": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
+    "manta": {
+        "wheels": ("manta_wheel",),
+        "fixed": ("manta_hull", "manta_cab"),
+        "linkage": {"manta_hull": (), "manta_cab": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
 }
 
 

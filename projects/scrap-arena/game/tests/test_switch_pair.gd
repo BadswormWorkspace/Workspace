@@ -18,13 +18,15 @@ const RADIUS := 45.0
 const LEAD := 27.0
 ## The window's size, in pixels: the gate's runs'.
 const VIEW := Vector2i(1600, 900)
-## Where the captures of the test go; deleted at its end.
-const CAPTURES := "user://test_switch_pair"
 ## How many check lines the file prints when every check runs to its end.
 const EXPECTED_CHECKS := 16
 
 var _failures := 0
 var _checks_run := 0
+
+## Where the captures of the test go, deleted at its end: this process's alone,
+## as every working copy on the PC shares user:// (#251).
+var _captures := "user://test_switch_pair_%d" % OS.get_process_id()
 
 
 func _initialize() -> void:
@@ -36,14 +38,14 @@ func _run() -> void:
 	_check_the_cover()
 	_check_the_line()
 	root.size = VIEW
-	DirAccess.make_dir_recursive_absolute(CAPTURES)
+	DirAccess.make_dir_recursive_absolute(_captures)
 	var bench := StampedBench.new()
 	bench.city_size = CITY_SIZE
 	bench.real_radius_override = RADIUS
 	bench.lead_override = LEAD
 	root.add_child(bench)
 	bench.build()
-	bench.capture_dir = CAPTURES
+	bench.capture_dir = _captures
 	# A headless run never says that a frame was drawn: the test says it, after
 	# the field's work.
 	var drawn := Probe.new(func() -> void: RenderingServer.frame_post_draw.emit())
@@ -53,9 +55,9 @@ func _run() -> void:
 	await _check_a_phase(bench)
 	drawn.free()
 	bench.free()
-	for file in DirAccess.get_files_at(CAPTURES):
-		DirAccess.remove_absolute(CAPTURES.path_join(file))
-	DirAccess.remove_absolute(CAPTURES)
+	for file in DirAccess.get_files_at(_captures):
+		DirAccess.remove_absolute(_captures.path_join(file))
+	DirAccess.remove_absolute(_captures)
 
 	if _checks_run != EXPECTED_CHECKS:
 		print("FAIL  %d check lines ran of %d: a check stopped before its line, as on a script error" % [_checks_run, EXPECTED_CHECKS])
@@ -214,12 +216,12 @@ func _check_the_capture(bench: StampedBench) -> void:
 # The phases' captures are plan 1c's.
 func _check_a_phase(bench: ScaleBench) -> void:
 	await bench.run_phase(&"drive", 2)
-	var path := CAPTURES.path_join("cubes-stage-2c-scale-drive.png")
-	_expect(FileAccess.file_exists(path), "with capture_dir a phase's middle frame is saved as %s (%s)" % [path.get_file(), ", ".join(DirAccess.get_files_at(CAPTURES))])
+	var path := _captures.path_join("cubes-stage-2c-scale-drive.png")
+	_expect(FileAccess.file_exists(path), "with capture_dir a phase's middle frame is saved as %s (%s)" % [path.get_file(), ", ".join(DirAccess.get_files_at(_captures))])
 
 
 func _saved(moment: String) -> Image:
-	var path := CAPTURES.path_join("cubes-stage-2c-switch-%s.png" % moment)
+	var path := _captures.path_join("cubes-stage-2c-switch-%s.png" % moment)
 	return Image.load_from_file(path) if FileAccess.file_exists(path) else Image.create_empty(8, 8, false, Image.FORMAT_RGB8)
 
 
