@@ -4,7 +4,12 @@ Part of the [trial](unreal-trial-proposal.md) of #398, by dante. A video game on
 done, and every limit, was written before in the [plan](unreal-trial-window-5-plan.md).
 
 It took place on 2027-01-01 from 22:11 to 22:41, on the PC, after the owner's yes and the producer's
-go. Every run is of commit `1df8963e`. Nothing was corrected or tuned during it.
+go. Every run is of commit `1df8963e`. No fault was corrected and no value tuned during it. One
+line was changed on purpose, three times, to time criterion 9: a position on the screen, from 24 to
+25, 26 and 27, in the working copy on the PC and not in Git. It was done at 22:30, and every packaged
+run uses the package made at 22:14, without it.
+
+The raw results stay on the PC, in `.superpowers/trial-4/results/`. The folder names below are there.
 
 ## Result: fast enough, but two scenes are not right
 
@@ -14,7 +19,7 @@ went farther away than the plan allows, and **the building does not come down as
 
 | What | Result | |
 |---|---|---|
-| The package | passes | made in two minutes, 984 MB, and it starts |
+| The package | passes | made in two minutes, and it starts. 984 MiB: `du -sm` on `.superpowers/trial-4/packaged`, measured by hand, not in the stage's summary |
 | The building, frame times (criterion 8) | **passes** | three runs of three |
 | The building, how it falls | **not right** in any run | see below |
 | 16 vehicles, frame times | within the limit | three runs of three |
@@ -65,7 +70,14 @@ Its frame times pass, and its fall was checked beside them. Floors should come d
 | Building 3 | 56 | **1.49 m** | 3.70 m | |
 | Building 4 | 68 | **1.73 m** | 3.55 m | one piece stopped by the time limit |
 
-Three more runs, which only served to look at the window, ended like building 4.
+Three more runs only served to look at the window, and are not measures. Their floors came down as
+much as building 4's:
+
+| Folder | Shells | Left floor | Right floor |
+|---|---|---|---|
+| `20270101-222847-look-demolition-0` | 68 | 1.73 m | 3.55 m |
+| `20270101-223944-look-demolition-1` | 68 | 1.73 m | 3.55 m |
+| `20270101-224025-look-demolition-2` | 66 | 1.73 m | 3.55 m |
 
 - **Why is not known.** Two things changed together since window 4: the game is packaged, and the
   code has what window 5 needed. Window 4's run was not played again with today's code in the
@@ -104,10 +116,13 @@ together.
   every timed run the log shows that work at the start, so they most likely drew everything, but no
   picture was taken in them, as the plan wants.
 
-**The frame of 20 s of window 4 did not come back.** With pictures the slowest was 0.49 s, then
-0.25 s. By the plan's own rule, it was the machine and not how pictures are saved.
+**The frame of 20 s of window 4 did not come back.** In the two runs with pictures the slowest was
+0.49 s (`20270101-221413-falls`) and 0.25 s (`20270101-221558-falls`). By the plan's own rule, it was the machine and not how pictures are saved.
 
-The colours of the cubes are right in the packaged game.
+**The colours are drawn in the packaged game.** In `look-shot-1-whole.png` the bricks are red, the
+concrete grey and the windows blue. In window 4's picture of the same view
+(`20270101-205502-falls/pictures/seen-whole.png`) the whole building is dark grey. dante looked at
+the two; nobody compared the colours with the values in the code, and the owner has not seen them.
 
 ## Not done
 
