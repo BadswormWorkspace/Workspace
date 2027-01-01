@@ -24,6 +24,12 @@ Third-party components retain their own licenses.
   made no exclusivity claim.
 - The Mr. Mak photograph is supplied by the repository creator for this project.
   It may remain in forks and copies of the template.
+- Scrap Arena's original art (models, renders, concept pictures and game
+  captures under `projects/scrap-arena/` and `workspace/2026-12-25_scrap-arena/`,
+  including files kept outside Git) is all rights reserved and is not covered by
+  the MIT license. Third-party material there keeps its own license, the
+  synthesised sounds stay as `projects/scrap-arena/audio/README.md` records
+  them, and no right already granted is withdrawn.
 
 This is an independent community project, not an official product of the
 listed providers.
