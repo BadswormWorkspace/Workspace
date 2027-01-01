@@ -189,19 +189,26 @@ them from the designer's chat, 2026-12-31:
   ridisegno subito, senza aspettare la tua prova." The owner answered: "B", as rex
   relayed it.
 - **Shooting head-on may stay the fastest way; only the ways to win that do not work
-  are fixed, with no new rule.** On 2027-01-01, on the department's Discord, the
-  owner first chose a tougher front armour for the siege tank (question `25a7703c`).
-  Rex tried it in simulation, it did not work, and rex asked again (`4bb40b9f`):
+  are fixed, with no new rule.** Rex asked twice on the department's Discord on
+  2027-01-01; the two answers given there are as rex relayed them, and are not on
+  GitHub. First (`25a7703c`): "Piazzali, sparare di fronte: il core del carro è a 0,8
+  m e il mio cannone a 3,25, così da davanti lo distruggo in 5 secondi, più in fretta
+  che di lato. Scegli: A) corazza frontale più robusta al carro d'assedio, da chiedere
+  al programmatore, vale per tutto il gioco (consigliato); B) solo disposizione: nel
+  cavalcavia e nel deposito il carro resta fermo dietro muretti che coprono il core
+  (da verificare)." The owner answered: "A". Rex tried it in simulation, it did not
+  work, and rex asked again (`4bb40b9f`):
   "Seguito alla tua A: l'ho simulata e non risolve. Con la corazza più spessa il
   frontale resta rapido e aggirare non vince più. Con «di fronte il cannone fa un
   decimo» il frontale non vince, ma nemmeno crollo e aggiramento al cavalcavia, e
   nel deposito niente. Scegli: A) accetti che di fronte sia il modo più rapido e
   sistemo solo le soluzioni che non funzionano, senza regole nuove (consigliato); B)
   resta l'obiettivo: ridisegno i piazzali attorno a una regola sul frontale, lavoro
-  lungo e non garantito." The owner answered: "meglio B", as rex relayed it. Shortly
-  after, in the partner's chat, where the partner had written that it agreed with
-  rex's A and why, the owner wrote: "digli A". The last answer governs, over "meglio
-  B" and over the tougher armour, so the approved design's "No new game rule" stands.
+  lungo e non garantito." The owner answered: "meglio B". Shortly after, in the
+  partner's chat, where the partner had written that it agreed with rex's A and why,
+  the owner wrote: "digli A". The partner reads the last answer as governing, over
+  "meglio B" and over the tougher armour, so that the approved design's "No new game
+  rule" stands. The partner told the owner so, and asked to be told if B was meant.
 
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
