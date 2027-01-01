@@ -95,6 +95,13 @@ test("unfinished run fails", (t) => {
   assertFails(check(t, "drive", { result: { finished: undefined } }), /finish/);
 });
 
+test("frames of the wrong length fail", (t) => {
+  // A Shipping program ignores -FPS and steps by a thirtieth of a second.
+  const half = (rows) => rows.map((row) => ({ ...row, time_s: row.time_s * 2 }));
+  assertFails(check(t, "drive", { frames: half }), /step/);
+  assertFails(check(t, "remove", { frames: half }), /step/);
+});
+
 test("unknown scenario fails", (t) => {
   assertFails(check(t, "drive", { result: { scenario: "fly" } }), /scenario/);
 });

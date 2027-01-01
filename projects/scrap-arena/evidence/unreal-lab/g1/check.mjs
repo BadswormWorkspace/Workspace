@@ -17,6 +17,7 @@ const REMOVALS = 50;
 const MODULES_PER_WHEEL = 2;
 const THROWN_SPEED = 25;
 const THROWN_HEIGHT_M = 3;
+const STEP_SECONDS = 1 / 60;
 
 const SCENARIOS = ["drive", "remove", "burst"];
 const FILES = ["result.json", "frames.csv", "game.log"];
@@ -46,6 +47,7 @@ export function checkRun(folder) {
 
   if (rows.length && !broken) {
     Object.assign(figures, extremes(rows));
+    checkStep(rows, failures);
     if (result.scenario === "drive") checkDrive(rows, figures, failures);
     if (result.scenario === "remove") checkRemoval(result, figures, failures);
   }
@@ -62,6 +64,16 @@ function readFrames(text) {
     for (const name of NUMBERS) row[name] = row[name]?.trim() ? Number(row[name]) : NaN;
     return row;
   });
+}
+
+/** Runs compare only when a frame is as long in all of them. */
+function checkStep(rows, failures) {
+  const [first, last] = [rows[0], rows.at(-1)];
+  if (last.frame === first.frame) return;
+  const step = (last.time_s - first.time_s) / (last.frame - first.frame);
+  if (Math.abs(step - STEP_SECONDS) > STEP_SECONDS / 100) {
+    failures.push(`step: ${step.toFixed(4)} s a frame, ${STEP_SECONDS.toFixed(4)} needed`);
+  }
 }
 
 /** The fastest body, and the one that rose most above its own first frame. */

@@ -10,6 +10,7 @@
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
 #include "LabG1Vehicle.h"
+#include "Misc/App.h"
 #include "Misc/CommandLine.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Parse.h"
@@ -18,7 +19,7 @@
 
 namespace
 {
-	// At 60 frames a second, as the runner asks.
+	// At 60 frames a second, whatever the computer does.
 	constexpr int32 SettleFrames = 120;
 	constexpr int32 DriveGoFrames = 300;
 	constexpr int32 DriveBrakeFrames = 360;
@@ -39,6 +40,9 @@ ALabG1GameMode::ALabG1GameMode()
 void ALabG1GameMode::StartPlay()
 {
 	Super::StartPlay();
+	// A Shipping program does not read -FPS.
+	FApp::SetUseFixedTimeStep(true);
+	FApp::SetFixedDeltaTime(1.0 / 60.0);
 
 	const TCHAR* Line = FCommandLine::Get();
 	FParse::Value(Line, TEXT("G1Scenario="), Scenario);
