@@ -4,6 +4,25 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the game starts muted
+
+The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
+in issue #262: the game starts without sound, and the sound comes back only by a
+deliberate action.
+
+On 2027-01-01 the owner played pull request #266 (`c52ff44`, merged locally with
+`concept/scrap-arena` at `9487c9f`). In the partner's chat the partner asked: "il
+gioco partiva muto, e M e il pulsante funzionavano? Se sì, scrivi «muto ok,
+unisci»". The owner answered: "muto ok, unisci".
+
+- **The game starts muted,** and M or the button at the top right turns the sound
+  on and off.
+- **Not confirmed one by one:** that Enter and Space leave the sound alone, and
+  that a click on the button in the workshop mounts no part. The partner had asked
+  the owner to try them, and the answer does not name them.
+
+The answer is about the mute, not about how the sounds are.
+
 ## 2027-01-01: the trial of the explosive shell
 
 The owner played the shell's branch (pull request #254, at `7449c1b`) on
@@ -47,6 +66,108 @@ was decided from it.
 
 The partner's remark, not a decision of the owner: the wall around the district
 cannot be broken, and nothing in its look says so.
+
+## 2027-01-01: the tank's sounds are made again
+
+All in the partner's chat, 2027-01-01, after the owner had played with the sound
+for about twenty minutes. The owner said: "l'audio non e' buono, non sembra di un
+tank". Asked which sound, among the engine and tracks that are missing, the
+cannon's shot, the shell's explosion and "tutto l'insieme" (D), the owner
+answered: "D, sembra finto o esploso in ambiente chiuso".
+
+The partner then proposed four points and asked: "Confermi i quattro punti?" The
+owner answered: "si".
+
+- **The shot is in the open:** dry and heavy, with a short tail that fades into
+  the distance and does not pile up when firing without pause.
+- **The explosion is of one weapon:** a few variants that sound like the same
+  weapon, always immediate.
+- **The engine and the tracks are added:** the engine idling and under load, the
+  tracks following the speed, for the enemy tanks too.
+- **The owner chooses in the game:** two or three versions, heard while driving
+  and firing, not as files on their own.
+
+The shot and the explosion come first, the engine and the tracks straight after.
+No spending: free recordings, sounds made by the studio and the libraries the
+owner already has. For the tank's cannon and its shell this reopens the choice of
+sounds the owner had made in teo-audio-vfx's chat.
+
+## 2027-01-01: decisions given in the other chats
+
+In the partner's chat, 2027-01-01, the partner asked: "posso registrare queste tre
+decisioni, e d'ora in poi quelle che dai nelle altre chat, senza richiedertele?"
+The owner answered: "si". The three are the combat HUD, the faction pictures and
+the trial yards, below; the saw's answers follow from the second half.
+
+- **Answers the owner gives in other chats are recorded here as relayed,** without
+  asking the owner again: the question, the exact answer, the chat, the day and
+  who relayed it. The partner goes back to the owner only when an answer is
+  ambiguous or contradicts another.
+
+**The combat HUD** (issue #324, pull request #331), as lena relayed it from her chat:
+
+- On 2026-12-31 lena asked: "Resta a parte solo la HUD di combattimento: la vuoi
+  far costruire?" The owner answered: "si", then went on to the camera, recorded
+  below.
+- On 2027-01-01, after showing captures of the build, lena asked: "La HUD ti va
+  bene così (sì o no)?" The owner answered: "per il momento si". So it is approved
+  for now. The captures are from before the centred camera (#326).
+
+**The pictures of the three factions** (issue #209, pull request #314), as
+mira-artist relayed them from the artist's chat, 2026-12-31:
+
+- **Fortress cities:** `faction-board-fortress-03`, picture 2. **Space:**
+  `faction-board-space-03`, picture 1. With the three proposals side by side, mira
+  asked: "fuori città 3, città fortezza 2, sci-fi 1 … Confermi queste tre?" (the
+  cut is in the relay). The owner answered: "si mi piacciono".
+- **Outside the cities:** `faction-board-raiders-04`, picture 5, with 2, 3 and 4
+  kept. It replaces the picture 3 of that answer. After the picture was drawn
+  again in cel shading, mira asked: "Rispetto all'immagine 3 che avevi scelto, qui
+  il teschio è passato dal fianco allo scudo. Quale preferisci?" The owner
+  answered, after a remark on an animation test: "Per quanto righuarda questo, mi
+  piace il 5, teniamo anche 2,3,4".
+
+**The three Proving City yards** (issue #218, pull request #264), as rex relayed
+them from the designer's chat, 2026-12-31:
+
+- **Playable now, not on paper.** Rex offered A, "graybox giocabili adesso", with
+  today's pieces and rules, and B, "solo progetto su carta", and asked: "Approvi la
+  A con questi tre incontri, così scrivo il documento di design, o vuoi cambiare
+  qualcosa?" The three are the overpass, the old-town square and the depot tower.
+  The owner answered: "A approvo".
+- **The written design is approved.** Rex listed what had changed since and asked:
+  "Approvi il documento così, o vuoi cambiare qualcosa?" The owner answered: "ok".
+- **Not decided:** both answers came before anything was built or measured. What to
+  do about the ways to win that do not hold, and about shooting head-on being the
+  fastest in two yards, waits for the owner to play them.
+
+**The saw, and losing a limb** (issue #201, pull request #342), as
+nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
+advised another option in all five:
+
+- **The saw cuts limbs off, and cuts buildings well too.** Nora asked: "La sega
+  circolare sul braccio del buggy col teschio: mira mi ha riferito che la vuoi
+  «usata per tranciare arti dei mech». Confermi che è questo il suo scopo?" The
+  owner chose "Arti e anche edifici", described as: "Trancia gli arti e taglia
+  bene anche muri e colonne. Le lame oggi sono deboli su mattoni, cemento e
+  acciaio: cambierebbe la tabella dei tipi di danno già approvata."
+- **It has a key of its own.** "Come vuoi usare la sega mentre guidi il buggy?"
+  The owner chose "Tasto suo". Which key is not the owner's answer: the space bar
+  is nora's first value.
+- **Shots can cut a limb off too.** "Solo le lame possono tranciare un arto con un
+  taglio netto, o anche i colpi di mitragliatrice e cannone?" The owner chose
+  "Anche i colpi".
+- **Physics decides what losing a leg does.** "Un mech che perde una gamba sola,
+  cosa fa?" The owner chose none of the options: "dipende, e' la fisica che lo
+  determina. se ha 2 gambe, non sta in piedi".
+- **A two-legged mech on the ground drags itself and shoots.** "Una volta a terra,
+  cosa succede al mech?" The owner chose "Si trascina e spara", described as:
+  "Come il primo, ma se ha ancora le braccia si trascina lentamente verso di te.
+  Più bello da vedere, richiede animazioni nuove." "Il primo" still shoots from the
+  ground, and is beaten when its core is destroyed or it has no weapons left.
+
+That the saw is never resisted, so that the table of damage kinds stays as it is,
+is nora's way to meet the first answer, not the owner's words.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 

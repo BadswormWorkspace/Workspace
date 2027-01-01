@@ -5,7 +5,7 @@ extends SceneTree
 ## down, the water tower brought down, and the barrel of scenes/blast_bench.tscn
 ## going off three times. Without the library's files (see ImpactSounds.FILES)
 ## most of it is silent. Run from the game folder with a window:
-##   godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_collapse_and_blast.gd
+##   godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_collapse_and_blast.gd -- --sound
 ## It prints when each part starts, in seconds of the movie. It is not part of
 ## the test suite.
 
@@ -21,6 +21,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if AudioServer.is_bus_mute(0):
+		printerr("this records sound, and the game starts muted: add -- --sound")
+		quit(2)
+		return
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	InputActions.ensure()

@@ -89,8 +89,8 @@ func _check_in_the_open(arena: Arena) -> void:
 	rig.pitch = deg_to_rad(-15.0)
 	await _physics_frames(SETTLE)
 	await process_frame
-	var expected := rig.global_transform * (Basis(Vector3.RIGHT, rig.pitch) * Vector3(rig.shoulder_offset, 0.0, rig.spring_length))
-	_expect(rig.camera.global_position.distance_to(expected) < 0.01, "in the open it stands at its full length and shoulder (%.3f m off)" %
+	var expected := rig.global_transform * (Basis(Vector3.RIGHT, rig.pitch) * Vector3(0.0, 0.0, rig.spring_length))
+	_expect(rig.camera.global_position.distance_to(expected) < 0.01, "in the open it stands at its full length, in the middle (%.3f m off)" %
 		rig.camera.global_position.distance_to(expected))
 
 
@@ -165,11 +165,13 @@ func _check_by_a_deck(arena: Arena) -> void:
 			inside.append("%.1f m past" % (4.0 - step * 0.1))
 	_expect(inside.is_empty(), "backing under a deck the camera never enters it (%d steps inside, first: %s)" % [
 		inside.size(), inside[0] if not inside.is_empty() else "none"])
-	# Under the deck's edge, looking out along it, the arm meets the edge from
-	# outside and the camera stands risen in front of it. As the view comes up
-	# the edge gets in its way: it is to come down past it, not to drop all the
-	# way in one step, which is 1.3 m.
-	_put(arena.player, middle + Vector3(0.0, 0.0, -DECK_HALF), 0.0)
+	# Just past a deck 1 m higher than the kit's, looking out along its edge, the
+	# arm meets the edge from outside and the camera stands risen in front of it.
+	# As the view comes up the edge gets in its way: it is to come down past it,
+	# not to drop all the way in one step, which is 0.3 m.
+	arena.get_node("Overpass").free()
+	arena.add_child(_box(Vector3(DECK_HALF * 2.0, 0.5, DECK_HALF * 2.0), middle * Vector3(1.0, 0.0, 1.0) + Vector3.UP * 5.75))
+	_put(arena.player, middle + Vector3(0.0, 0.0, -DECK_HALF - 0.6), 0.0)
 	rig.yaw = deg_to_rad(45.0)
 	inside.clear()
 	var drop := 0.0
@@ -185,7 +187,7 @@ func _check_by_a_deck(arena: Arena) -> void:
 			if _in_a_wall(at):
 				inside.append("looking down %d degrees" % roundi(-rad_to_deg(rig.pitch)))
 		last = at.y
-	_expect(highest > 5.2 and drop < 0.7 and inside.is_empty(),
+	_expect(highest > 5.6 and drop < 0.15 and inside.is_empty(),
 		"by a deck's edge the camera comes down from %.2f m without dropping at once (%.2f m in a step, %d steps inside)" % [
 			highest, drop, inside.size()])
 
