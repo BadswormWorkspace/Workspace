@@ -27,25 +27,26 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 | A run opens with one tank, then two, then the leader | IMPLEMENTED | 2026-12-31, collapses | #178 |
 | Bringing buildings down is a bonus; it could become a way to win | APPROVED | 2026-12-31, demolition | |
 | Bonuses are pickups and chain rewards; a chain multiplies; a score rises | APPROVED, not designed | 2026-12-30, single player | |
-| A tank whose cannon and both tracks stop stays alive: wait for the enemies, or press R | APPROVED | #289, not yet in `direction.md` | #354 |
+| A tank whose cannon and both tracks stop stays alive: wait for the enemies, or press R | IMPLEMENTED | 2027-01-01, other chats | #354 |
+| A tank that loses one track drags on that side and pulls round | APPROVED | #365, being added to `direction.md` | #365 |
 
 ## Mechanics
 
 | Rule | State | Source | Work |
 |---|---|---|---|
 | The game starts muted; M and a button switch the sound | VERIFIED | 2027-01-01, muted | #266 |
-| The camera is centred and can look round without moving the aim | VERIFIED | 2026-12-31, demolition; trial on #341 | #341 |
+| The camera is centred and can look round without moving the aim | IMPLEMENTED | 2026-12-31, demolition | #341 |
 | First person is one more view: gunner's seat first, cabin decided after | APPROVED | 2026-12-31, demolition | #338 |
 | The gun follows the aim up and down; the crosshair warns when it cannot reach | APPROVED | #351, not yet in `direction.md` | #351 |
-| The fight HUD sits on a backing, core bar first | APPROVED for now | 2027-01-01, other chats | #331 |
+| The fight HUD sits on a backing, core bar first | IMPLEMENTED, approved for now on captures | 2027-01-01, other chats | #331 |
 | Every shot of the tank's cannon is explosive, whoever fires it | IMPLEMENTED | 2026-12-31, demolition | #254 |
 | A blast's shape belongs to the projectile; the cannon's is round | IMPLEMENTED | 2026-12-31, demolition | #254 |
-| A module below 60% of its cubes stops, for player and enemies | APPROVED | 2026-12-31, demolition | #289, #354 |
+| A module below 60% of its cubes stops, for player and enemies | IMPLEMENTED | 2026-12-31, demolition | #354 |
 | The shown core: a mark and a line on the enemy aimed at | IMPLEMENTED | 2026-12-31, collapses | #182 |
 | An enemy with no weapons rams; one that cannot move either is defeated | IMPLEMENTED | 2026-12-31, collapses | #183 |
 | A falling part can break on landing; its glass breaks; no bounce | IMPLEMENTED | 2026-12-31, collapses | #184, #185 |
-| Damage kinds hit structures too | APPROVED | 2026-12-29, weapons | |
-| Ammunition is limited, refilled in the workshop, from enemies and from crates | APPROVED | 2026-12-29, weapons; 2026-12-30, ammunition | #94 plan |
+| Damage kinds hit structures too | APPROVED | 2026-12-28, its 2026-12-29 weapons part | |
+| Ammunition is limited, refilled in the workshop, from enemies and from crates | APPROVED | 2026-12-28, its 2026-12-29 weapons and 2026-12-30 ammunition parts | #94 plan |
 | Energy is a fourth damage kind, strong on electronics, weak on heavy armour | APPROVED | 2026-12-31, demolition | #299 design |
 | Drones and their defences come after ammunition | APPROVED | 2026-12-31, demolition | #299 design |
 | The saw cuts limbs and buildings, on its own key; shots can cut limbs too | APPROVED | 2027-01-01, other chats | #342 design |
@@ -69,7 +70,7 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 |---|---|---|---|
 | Three machines with modules: fast car R03, tank T05, mech M04 | APPROVED | 2026-12-29, three machines | |
 | R03, R07 and M04 come into the game; M04 walks | APPROVED | 2026-12-28 | #30 plan |
-| The sheet's vehicles become cube bases, in addition | APPROVED | 2026-12-30, ammunition and vehicles | #76-#83, #203-#205 |
+| The sheet's vehicles become cube bases, in addition | APPROVED | 2026-12-28, its 2026-12-30 ammunition part | #76-#83, #203-#205 |
 | Robots and vehicles leave material | APPROVED | 2026-12-29, material | |
 
 ## Materials
@@ -81,7 +82,7 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 | Rubble stays and is collected by standing still close to it | APPROVED | 2026-12-29, rubble | |
 | A chain's bounty is banked by collecting; a working module adds to it | APPROVED | 2026-12-29, material | |
 | Brick rubble stays red | APPROVED | 2026-12-31, collapses | |
-| The time to cut a column depends on the weapon | APPROVED | 2026-12-29, decisions | |
+| The time to cut a column depends on the weapon | APPROVED | 2026-12-28, its 2026-12-29 decisions part | |
 
 ## Factions
 
