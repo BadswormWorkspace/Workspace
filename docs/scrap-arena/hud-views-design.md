@@ -74,11 +74,11 @@ empty slot, no "reserved".
   middle 40% of the screen.
 - **Marks at the crosshair,** approved with the first person design
   (`projects/scrap-arena/direction.md`, "The first person design is approved"),
-  built on #362 and not merged, and drawn in third person too: a small open chevron at the angle of the machine's nose, only when
-  it is more than 15° off the aim, and an arc for 1 s on the side a hit came
-  from, at most three at once. They are the exception to the empty middle, and
-  differ by shape from each other and from the threat arrows, never by colour
-  alone.
+  built on #362 and not merged, and drawn in third person too: a small open
+  chevron at the angle of the machine's nose, only when it is more than 15° off
+  the aim, and an arc for 1 s on the side a hit came from, at most three at once.
+  They are the exception to the empty middle, and differ by shape from each other
+  and from the threat arrows, never by colour alone.
 - **Reading:** at 900 lines nothing under 16 px, on a 60% black backing, scaling
   with the window. No more than three changes of brightness a second, checked
   too on the core bar under fast fire.
