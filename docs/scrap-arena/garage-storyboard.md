@@ -225,7 +225,125 @@ same places, same dirt, same lean. The sketches are those of the base.
 
 ## Screens
 
-To be written by lena: the panel in the same four moments.
+**[Proposed]** by lena. The panel is the same for both machines; only the names
+change. The names of the guns and the slots listed are placeholders for these two
+shapes.
+
+| On screen | Buggy | Carrier |
+| --- | --- | --- |
+| Slots listed on entering | Wheels 4/4 | Tracks 2/2 |
+| Extension | Side outrigger | Raised frame |
+| Gun of 3b | Fortress gun | Scavenger gun |
+| Plates of 3c | 2 | 4 |
+
+- Two side columns, each at most a quarter of the width, and a bottom bar. The
+  lists of slots and of parts are one above the other, in the left column.
+- Pointing shows; **one press on the name mounts or builds** (#384). There is no
+  separate Mount button, so a preview is never lost on the way to one. This
+  replaces that button in the sketch on #384.
+- Over the machine there is only the **slot marker**: a small tag on the slot
+  picked or previewed, such as `Gun · empty`.
+- English, at least 16 px at 900 lines, on a dark backing. Nothing is told by
+  colour or sound alone: the game starts muted.
+- `[S]`, `[c]`, `[p]` and `[..]` stand for figures nobody has decided.
+
+### 1. The base
+
+```
+ WORKSHOP · Buggy                                                   Scrap [S]
++--------------------+                               +-----------------------+
+| SLOTS              |                               | MACHINE               |
+| > Wheels      4/4  |                               | Mass             [..] |
+|                    |         (the machine)         | Top speed        [..] |
+| REINFORCE          |                               | Acceleration     [..] |
+|   Side outrigger   |                               | Centre of mass   [..] |
++--------------------+                               +-----------------------+
+            [Undo: nothing yet]                          [Start next fight]
+```
+
+- Battered parts are already repaired, free, as today.
+- A starting part destroyed in the fight leaves its slot saying
+  `destroyed · Buy back [c] scrap`.
+
+### 2. The preview
+
+```
+ WORKSHOP · Buggy                                                   Scrap [S]
++--------------------+                               +-----------------------+
+| SLOTS              |                               | Side outrigger        |
+|   Wheels      4/4  |                               | PREVIEW · not bought  |
+|                    |   (machine and clear shape,   | Cost: [c] scrap,      |
+| REINFORCE          |    tag: Gun · new)            |   [S] -> [S-c]        |
+| > Side outrigger   |                               | Opens: 1 gun slot     |
+|                    |                               | Mass        [..] more |
+|                    |                               | Top speed  [..] worse |
++--------------------+                               +-----------------------+
+            [Undo: nothing yet]                          [Start next fight]
+```
+
+- Acceleration and centre of mass follow, as in the comparison of #384.
+- Without enough scrap the name looks off and the column reads
+  `Needs [c] scrap, you have [S]: [n] missing`. The shape is still shown.
+
+### 3. Modules and plates mounted
+
+```
+ WORKSHOP · Buggy                                                 Scrap [S-c]
++--------------------+                               +-----------------------+
+| SLOTS              |                               | empty -> Fortress gun |
+|   Wheels      4/4  |                               | From: Fortress cities |
+| SIDE OUTRIGGER NEW |     (machine, outrigger,      | Damage a second  [..] |
+| > Gun       empty  |      clear gun on it,         | Arc              [..] |
+|   Plates    empty  |      tag: Gun · empty)        | Mass        [..] more |
+|--------------------|                               | Cost: none, from your |
+| PARTS FOR: GUN     |                               |       inventory       |
+| > Fortress gun [pin]                               |                       |
++--------------------+                               +-----------------------+
+            [Undo: build Side outrigger]                 [Start next fight]
+```
+
+| | Pressed | Left column after it | Scrap | `Undo` reads |
+| --- | --- | --- | --- | --- |
+| 3a | the extension's name | the extension has its own group, marked `NEW` | `[S] -> [S-c]` | `Undo: build Side outrigger` |
+| 3b | the gun | `Gun: Fortress gun` | unchanged | `Undo: mount Fortress gun` |
+| 3c | `Plates` | `Plates: mounted` | `[S-c] -> [S-c-p]` | `Undo: mount plates` |
+
+- The origin of a gun is written, not left to its colour.
+- The comparison is the one of #384: the slot's part against the pointed one, or
+  a pinned part against another that is not mounted.
+- A slot with nothing that fits says `No part for this slot yet`.
+- If the plates come with the extension instead of being bought apart, 3c and
+  its cost go away.
+
+### 4. Undo of the whole visit
+
+```
+ WORKSHOP · Buggy                                                   Scrap [S]
+   (both columns as in moment 1)
+            [Undo: nothing yet]                          [Start next fight]
+ Back to how you came in · Scrap [S-c-p] -> [S] · Fortress gun back in inventory
+                                                         Changes become final
+```
+
+- `Undo` covers every action of the visit, until the player leaves. It gives back
+  machine, inventory and scrap together, and the line says what came back.
+- Each press undoes the last action and names the next one, so an extension is
+  never removed with something still on it.
+- A part bought back is destroyed again and its scrap returned. The free repair
+  is not an action and stays.
+- `Start next fight` ends the visit; the line under it warns of that.
+
+### Open choice for the owner
+
+How `Undo` works: **A)** one press undoes one action, back to the entry
+(recommended: a wrong press costs one action, and there is no redo); **B)** a
+second button, `Undo all`, also returns to the entry at once.
+
+### Not drawn here
+
+Saving a run, which is to be built after the engine choice, and the slots the two
+machines have beyond these. What is heard and outlined for each press is in
+`garage-feedback-cues.md` (#421).
 
 ## Checks, when pictures exist
 
