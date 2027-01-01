@@ -105,17 +105,21 @@ video models. That is a caution of ours, not a reading of the law.
 The text of a listing leaves out the deadline, the Unreal versions of the files
 and the note on Soul: City. They are in the data that the same page loads:
 
-- **Deadline and prices:** `startingPrice` in the source of the listing page.
-  For Sandstorm FX and Forest Strip `discountEndDate` is `2027-01-12T14:59:00Z`,
-  which is 15:59 in Italy. Fab's [limited-time page][free] lists both.
-- **Unreal versions:** `engineVersions` at
+- **Deadline.** Fab's [limited-time page][free] lists Sandstorm FX and Forest
+  Strip "until January 12 at 9:59 AM ET", which is 15:59 in Italy. The year is in
+  the HTML source of each listing page, in the script block
+  `js-json-data-prefetched-data`, under `/i/listings/<id>`, then
+  `startingPrice.discountEndDate`: `2027-01-12T14:59:00Z`. The prices are beside it.
+- **Unreal versions:** `versions[].engineVersions` at
   `https://www.fab.com/i/listings/<id>/asset-formats/unreal-engine`, where `<id>`
   is the last part of the listing's address. They say for which versions a file is
   offered, not that it was tried there.
-- **Soul: City, Unreal only:** `additionalInformation` at the same address, for
-  [Soul: City][souldata]. In a browser it is under the technical details of the
-  Unreal format. The licence field of the page does not repeat it.
-- **Junkyard's archives:** `files` at the same address, ending in `fbx`.
+- **Soul: City, Unreal only:** `techDetails.threeDModel.additionalInformation` in
+  [its Unreal format data][souldata]. In a browser it is under the technical
+  details of the 3D model. The licence field of the page does not repeat it.
+- **Junkyard's archives:** `files[].name` and `files[].size` in
+  [its FBX format data][junkdata], a different address from the Unreal one. The
+  archives are `.zip` files.
 
 A copy of these fields, dated 2027-01-01 11:41 CET, is kept out of the
 repository by astra.
@@ -132,6 +136,7 @@ Fab][tiers]; the two forum threads.
 [outpost]: https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
 [soul]: https://www.fab.com/listings/dd77fee6-0ad2-41ce-b32c-09300c24c9f3
 [souldata]: https://www.fab.com/i/listings/dd77fee6-0ad2-41ce-b32c-09300c24c9f3/asset-formats/unreal-engine
+[junkdata]: https://www.fab.com/i/listings/a984aac1-d20f-4232-8ce8-212e1695aaf6/asset-formats/fbx
 [free]: https://www.fab.com/limited-time-free
 [eula]: https://www.fab.com/eula
 [tiers]: https://dev.epicgames.com/documentation/fab/licenses-and-pricing-in-fab?lang=en-US
