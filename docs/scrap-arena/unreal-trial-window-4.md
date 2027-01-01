@@ -3,12 +3,45 @@
 Part of the [trial](unreal-trial-proposal.md) the owner chose in #398: at most 60
 minutes, and a stop at its end. A video game only.
 
-It took place on 2027-01-01 from 20:24 to 20:28, after the owner's yes to this window
-and the producer's go.
+It took place on 2027-01-01 in two tries, each after the owner's yes and the producer's
+go: from 20:24 to 20:28, and from 20:52 to 21:01.
 
-## Result: it gives way, it does not come down
+## Result: in the second try it comes down
 
-**The window was stopped early**, by its own rule: stop if the building does not fall
+**The building comes down by the game's own rules, shot by shot. Criterion 7 does not
+pass in full:** in every run one piece still moved after 10 s. The limits were written
+before the try and were not changed, and neither was any rule.
+
+| What | Wanted | Control: ground storey gone at once | Shot down, three unseen runs |
+|---|---|---|---|
+| Floors lower by | 3 m | 4.50 m | 3.64 to 3.78 m |
+| Roofs lower by | 3 m | 4.50 m | 7.80 to 8.70 m: they slide to the ground |
+| Ground storey still standing | 50 % at most | 0 % | 1.4 to 2.1 % |
+| The left bay falls while the right one stands | every run | | every run |
+| Nothing through the ground | every run | yes | every run |
+| At rest within 10 s, nothing stopped by the time limit | every run | yes | **no**: one piece of the left bay, in every run |
+| The same shells on the same supports | every run | | **no**: 66, 64 and 64 |
+
+- **The piece that does not rest.** It still creeps after 10 s and the game's own time limit
+  stops it. Godot has the same limit, and there too it stops pieces of a collapse
+  (`evidence/163-break-on-landing.md`). The criterion says everything at rest, so it fails.
+- **The shells.** Two of the three runs are the same. The other needs two more on the last
+  pillar, and the run with pictures differs a little too. Why is not known. That the number
+  of shells must agree is dante's addition: the proposal asks for the same supports and the
+  same side first, and those agree.
+- **Frame times, a first figure only**: 99.95 % within 16.7 ms, half of them within 6.2 ms,
+  the slowest 31.7 ms; while pieces fall, 99.98 %. At 1600 x 900, in the editor's program and
+  not in a packaged build, so criterion 8 stays open.
+- **One run was slow and it is not known why**: the one with pictures, half of its frames over
+  20 ms and one of 20 s. The third unseen run took five times as long as the others. Nothing
+  else was seen running right after; the timed run came next.
+
+Not tried: playing it by hand, a packaged build, and the scenarios of windows 1 to 3 in this
+build.
+
+## The first try: it gives way, it does not come down
+
+**It was stopped early**, by the window's own rule: stop if the building does not fall
 well. Nothing was tuned afterwards and frame times were not measured.
 
 What the pictures show: each bay's floor lets go when its last support is cut, drops
@@ -52,10 +85,10 @@ height of the ground storey and lies there largely whole, tilted. No record show
 brought down by shooting; the one try by hand, in `evidence/cubes-gate-playtest.md`, did
 not manage it.
 
-### What comes next
+### The choice after it
 
-On 2027-01-01 the owner chose A, with a second try of at most 30 minutes. Its code is
-written and not compiled. The choice between the two was:
+The owner chose A, with a second try of at most 30 minutes, and keeps B as a question for
+afterwards. The choice was:
 
 - **A. Keep the rules, and shoot every support of a bay away down to the ground**, the back
   ones too. Cutting the front alone only tips the floor. Nothing in the game changes. First
@@ -76,10 +109,10 @@ written and not compiled. The choice between the two was:
 
 They are dante's proposal, and do not change after the run. The scripted run measures these
 figures at its end, also when it is stopped (`DropMeter` in `Rules/Demolition.*`): every cube
-that is left against where it was built. The three runs of the window do not have them, and
+that is left against where it was built. The three runs of the first try do not have them, and
 fail.
 
-### Not tried
+### Not tried in it
 
 - Frame times, and with them criterion 8. The run with pictures is no measure of them.
 - Playing it by hand: nobody has shot at the building, and its keys were not pressed.
