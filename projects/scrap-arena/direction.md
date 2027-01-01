@@ -7,7 +7,8 @@ what the studio works on next and who does it.
 ## 2027-01-01: the plan of the move to Unreal is approved
 
 Issues #399 and #398; the plan is pull request #430
-(`docs/scrap-arena/unreal-move-plan.md`, read by the partner at 50910450). The partner put six
+(`docs/scrap-arena/unreal-move-plan.md`, as it stood at 50910450 when the last list of
+questions was put; nora-game-designer's review is of the same version). The partner put six
 numbered questions to the owner in its own chat. The owner answered in ChatGPT at 19:32,
 and the answer reached the partner's chat in a direction pasted there: "Sì, approva 2–6
 (licenza dopo)". The questions are quoted from the partner's last list; the choices are as
@@ -43,7 +44,8 @@ and a stop with the results if the building does not fall well or slows the game
 Window 5 needs its own go.
 
 **Window 4 was tried twice that evening.** The first try stopped after four minutes: the
-floors dropped by half a metre and rested on the stumps of the pillars. Two answers
+floors dropped by about 0.5 m at their front edge, less at the middle, and rested on the
+stumps of the pillars. Two answers
 followed, both on 2027-01-01:
 
 - **The rules stay, and the supports are shot down to the ground.** In the partner's chat
