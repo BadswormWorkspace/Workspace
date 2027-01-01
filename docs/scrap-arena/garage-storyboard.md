@@ -214,8 +214,6 @@ same places, same dirt, same lean. The sketches are those of the base.
   is ever seen hanging without its support.
 - **It does not look like damage.** No sparks, smoke, falling pieces or soot: what was
   added turns clear, as in the preview, and is gone in less than half a second.
-- If the owner wants an `Undo all` button too, everything turns clear together and the
-  machine is at once that of moment 1.
 - The machine does not say that the scrap and the parts are back: the screens do.
 
 ## The storyboard in one table
