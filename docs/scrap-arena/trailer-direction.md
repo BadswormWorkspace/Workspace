@@ -5,8 +5,8 @@ Issue #272, astra, 2026-12-31. It goes with the storyboard,
 shots, the times and the delivery. Status on 2027-01-01: the owner accepted
 keyframes 1, 2 and 3, remade in 3D, and then chose a **photorealistic finish for the
 trailer too** ([below](#the-finish)). Their models, actions and framings stay; the
-finish is made again. Keyframes 4 to 6 are not valid and are to be redone, one at a
-time.
+finish is made again. Keyframe 4, remade in 3D, is the first in the new finish, and the
+owner accepted it. Keyframes 5 and 6 are not valid and are to be redone, one at a time.
 
 A concept, not gameplay. The boards are private and stay out of the repository;
 they are named here by file name, with the part to cut out in pixels of the
@@ -36,8 +36,8 @@ in the guide of #407 (PR #408).
   an accepted keyframe.
 - **Ivory is ceramic, iron is iron.** The Martians' even tan is what looks most like a
   toy today. Violet lamps stay small and do not hide their own shape.
-- **Order.** Keyframe 4 is the first in the new finish. If the owner accepts it, 1, 2 and
-  3 follow, each shown again beside its earlier version.
+- **Order.** Keyframe 4 is the first in the new finish, and the owner accepted it. Now 1,
+  2 and 3 follow, each shown again beside its earlier version.
 - **No video starts from a keyframe in the old finish.** An earlier yes covers the
   scene, not the new finish.
 
@@ -309,6 +309,13 @@ been made from either, and the prompts have not been tried.
 
 **Keyframe 3, remade in 3D**, was accepted on Discord on 2027-01-01 (question
 `88717844`): «si vai». All three acceptances came before the new finish.
+
+**Keyframe 4, remade in 3D and in the new finish**, was accepted in astra's chat on
+2027-01-01. The question said that the tower falls to the left, where the first direction
+said right, that the walker in the background cannot be made out in a small copy, and
+that two small defects were still to be mended: a rung in front of the break and dark
+steps along the edge of the falling block. The answer: «si». No video has been made from
+it, and the prompt has not been tried.
 
 ## Points for the owner
 
