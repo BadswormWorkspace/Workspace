@@ -4,6 +4,31 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the game moves to Unreal
+
+Issues #399 and #398. In the partner's chat, 2027-01-01, while trying pull request #377 in
+Godot, the owner wrote: "ma dobbiamo portarlo su unreal, ha senso preoccuparsene adesso?"
+The partner asked what "dobbiamo portarlo su Unreal" meant: "A) è l'intenzione, ma decidi
+dopo averlo provato (consigliato); B) hai già deciso: si passa a Unreal." The owner
+answered: "B".
+
+- **The engine of Scrap Arena is Unreal.** The partner had advised deciding after the
+  trial, because how Unreal does with the falling buildings, many enemies and the laptop,
+  and what the move costs, are not known yet. The choice is made with those still open.
+- **The rest of the Unreal trial prepares the move** instead of choosing the engine, as
+  the partner's question said of this answer.
+
+As the partner reads it:
+
+- **Godot is the reference**, for the rules and the numbers. Nothing of it is deleted, and
+  no work goes into refining it. The freeze of new features stands.
+- **The rules approved so far hold in Unreal.** What is suspended "until the engine
+  choice" or "until features resume" waits for a plan of the move, which the owner has to
+  approve.
+- **The answer starts nothing by itself:** each window on the owner's computer still needs
+  a go, and so do purchases, deletions, merges and the start of the move. What happens to
+  the approved Godot pull requests that are not merged is the owner's decision.
+
 ## 2027-01-01: new features in Godot are frozen
 
 Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
@@ -20,10 +45,11 @@ it answers is not available.
   salvage and staged destruction, with success criteria and cost. It starts no build.
 
 The details of the points above, and the trial's scope, are as issues #399 and #398
-report the same direction. **The owner has not chosen Unreal:** the engine, any move of
-the game and any further build stay the owner's decisions. As the partner reads it, the
-code order below is suspended, not cancelled, and the rules approved so far hold in
-either engine.
+report the same direction. **The owner had not chosen Unreal** with this direction: the
+engine, any move of the game and any further build stayed the owner's decisions. As the
+partner reads it, the code order below is suspended, not cancelled, and the rules approved
+so far hold in either engine. *The engine was chosen later the same day: see "the game
+moves to Unreal" above.*
 
 **The small complete trial in Unreal is approved** (issue #398, pull request #401). In
 the partner's chat, 2027-01-01, the partner summed up dante's proposal and asked: "Cosa
