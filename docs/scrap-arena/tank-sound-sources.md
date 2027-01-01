@@ -22,7 +22,10 @@ the open.
 Accepted in the audio review on 2027-01-01, and the reference the new shots are
 heard against: the three takes of shot A, second version (the real Leopard 2 of
 `projects/scrap-arena/audio/README.md`, on the branch of #353). Take 3 of shot B,
-second version, was accepted too.
+second version, was accepted too. The codes of the takes are in
+[the comment on #347](https://github.com/BadswormWorkspace/Workspace/issues/347#issuecomment-8288853549).
+That the outcome may be written here, as text, is the owner's answer «A» in
+vera-partner's chat, relayed by vera-partner and the producer.
 
 ## Licences
 
@@ -36,10 +39,10 @@ Checked on 2027-01-01.
 - The files are not supplied to others "as sound effects", also after changes.
   **They never go into the repository, a pull request or a published page.**
 - "NO AI TRAINING OR USAGE": not to be used for "developing, training, or
-  enhancing artificial intelligence technologies". The owner's answer,
-  2027-01-01: «e' sul training della IA, noi non la usiamo cosi». The files are
-  cut and mixed by scripts of the repository, and never given to a generative
-  model or to a tool that learns from them.
+  enhancing artificial intelligence technologies". The owner, on 2027-01-01 in
+  teo-audio-vfx's chat: «e' sul training della IA, noi non la usiamo cosi». The
+  files are cut and mixed by scripts of the repository, and never given to a
+  generative model or to a tool that learns from them.
 
 **Freesound.** Each sound has its own licence. Every one listed below is
 [CC0](https://creativecommons.org/publicdomain/zero/1.0/), read on its own page.
