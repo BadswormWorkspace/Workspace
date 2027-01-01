@@ -28,6 +28,17 @@ Times are what the scene aims at, not measures.
 | 25 to 45 | fires at the ring under the turret | flash, smoke, broken cubes, the turret coming off | the shot, the blast, metal |
 | 45 to 60 | drives close and collects it | the part taken, the HUD saying so | the scene going quiet |
 
+**Two things rex worked out on paper** for the yard
+([#498](https://github.com/BadswormWorkspace/Workspace/pull/498)); dante did the sums again on the
+trial's rules, and nothing was played:
+
+- **The player has to fire from far enough.** The cannon points down 10 degrees at most: closer than
+  about 12 m it cannot aim at the ring under the turret. rex proposes to fire from 14 to 22 m. The
+  out-of-reach crosshair is what tells the player.
+- **The minute may be much shorter.** The drive may take less than 10 s. The turret comes off when
+  10 of the ring's 12 cubes are gone, which takes three shells at the very least, 1.5 s apart. How
+  many it takes a person is not known. Proposed: judge the length when it is played.
+
 **Why the vehicle starts with the cannon.** The sounds the owner chose are the tank's: shot B, blast
 E, engine B, tracks B. The vehicle's own gun has no sound yet (#417). With the heavy cannon mounted,
 the vehicle fires the gun those sounds were made for. The trial can already start that way. Driving
