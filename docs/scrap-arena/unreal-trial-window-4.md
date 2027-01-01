@@ -3,9 +3,15 @@
 Part of the [trial](unreal-trial-proposal.md) the owner chose in #398: at most 60
 minutes, and a stop at its end. A video game only.
 
-**State: the code is written and nothing has been compiled or run.** Only the tests of
-the JavaScript tools have run. The engine opens when the producer says so, and the
-result goes in this page afterwards.
+**State: the rules pass their tests; the Unreal side has not been compiled.** On
+2027-01-01 `building-rules` compiled without warnings and passed, without Unreal and
+without Godot. By the rules alone, twelve shells bring the whole building down: the left
+bay first, while the right one stands. How it falls is not known yet: the engine opens
+when the producer says so, and the result goes in this page afterwards.
+
+The first run of those tests had one failure, and the test was wrong: it let a slab fall
+at one steady speed, which no body does, so the time for its landing was over too soon.
+The rule was the game's already and did not change.
 
 ## What it is
 

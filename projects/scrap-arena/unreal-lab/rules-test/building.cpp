@@ -373,9 +373,10 @@ void TestFalling()
 	const auto LandAt = [&](double Speed, int Steps)
 	{
 		Fall One;
-		for (int Step = 0; Step < 30; ++Step)
+		// It falls faster and faster, as bodies do: the time for a landing counts from its fastest.
+		for (int Step = 29; Step >= 0; --Step)
 		{
-			One.Step(Tick, Speed, 0.0);
+			One.Step(Tick, Speed - 9.8 * Tick * Step, 0.0);
 		}
 		double Damage = 0.0;
 		for (int Step = 1; Step <= Steps + 20; ++Step)
