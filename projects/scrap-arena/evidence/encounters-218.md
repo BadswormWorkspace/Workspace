@@ -5,9 +5,11 @@ Level and encounter designer (rex), 2026-12-31. Design:
 
 ## Result
 
-The three yards are playable. **The depot does not offer three ways, the
-square's alley and window do not hold, and head-on is the fastest way in two
-yards.**
+The three yards run. **With the centred camera of #326 the scripted player wins
+by fewer of the designed ways: in the depot none wins two seeds, and the
+square's window wins none. Head-on is the fastest way in the overpass and the
+depot.** In the square it wins one seed of three, and that run is the quickest
+win there.
 These ask for the owner's decision; no approved way was removed or redrawn to
 fit the numbers.
 
@@ -21,21 +23,20 @@ fit the numbers.
 | Square | the window's wall, opened | yes |
 | Square | the breach, shooting through it or driving through | yes (driving through: measured, not played by the script) |
 | Depot | bring the tower down | **no** |
-| Depot | one at a time from cover | yes |
+| Depot | one at a time from cover | **no** |
 | Depot | disarm | **no** |
 
 ## How it was measured
 
-- The runs, and the design's measures that come from them, were taken again
-  after a second merge of `concept/scrap-arena`, which brings the tank's explosive shell (#243). The
-  shell is the heavy cannon's: the siege tanks fire it, and the player's tank
-  (key 2). The vehicle's gun does not explode, so what the vehicle does to a
-  wall is as before. `open.gd` and `blow.gd` were not run again.
-- Yards after the commit "Merge concept/scrap-arena into
-  218-proving-city-encounters (#218)", which brings the fixes of #282, #283,
-  #284 and #285; scripts as of "Let the scripted player use the vehicle's whole
+- Every run below was taken on the tree that merges `concept/scrap-arena` with
+  #266 and the centred camera of #326 (pull request #341) into this branch. The
+  tree also has the tank's explosive shell (#243), which is the heavy cannon's:
+  the siege tanks fire it, and the player's tank (key 2); the vehicle's gun does
+  not explode. Scripts as of "Let the scripted player use the vehicle's whole
   turret (#218)"; Godot 4.8, headless, fixed 60 fps. Run from
   `projects/scrap-arena/game/`.
+- `open.gd` and `blow.gd` were run on the first merge of the parent, the one with
+  the fixes of #282, #283, #284 and #285, and not again.
 - `evidence/encounters-218/runs.gd` plays one way with one seed by pressing the
   game's own actions; its header lists the arguments. The seed moves the start
   by a metre. A run is stopped at 240 s.
@@ -55,17 +56,17 @@ order of the times.
 
 | Yard | Way (`way=`) | Wins of 3 | Winning times | Core left |
 |---|---|---|---|---|
-| Overpass | `headon` | 3 | 6.9, 7.0, 7.2 | 80, 80, 80 |
-| Overpass | `drop` | 3 | 16.0, 22.1, 28.6 | 77, 43, 40 |
-| Overpass | `flank` | 3 | 60.3, 71.4, 71.5 | 40, 33, 13 |
-| Overpass | `duel` | 3 | 25.3, 25.7, 27.5 | 70, 80, 80 |
-| Square | `headon` (the alley) | 0 | — | — |
-| Square | `window` | 1 | 63.0 | 80 |
-| Square | `hole` | 3 | 69.7, 72.0, 118.0 | 40, 40, 80 |
-| Square | `breach` | 3 | 37.8, 43.8, 45.2 | 78, 50, 55 |
-| Depot | `headon` | 3 | 13.9, 20.7, 24.8 | 80, 80, 40 |
+| Overpass | `headon` | 3 | 9.8, 9.8, 10.3 | 80, 80, 80 |
+| Overpass | `drop` | 3 | 16.0, 24.9, 25.6 | 77, 43, 40 |
+| Overpass | `flank` | 3 | 52.8, 69.1, 72.4 | 80, 37, 30 |
+| Overpass | `duel` | 3 | 23.0, 23.9, 23.9 | 70, 80, 80 |
+| Square | `headon` (the alley) | 1 | 38.3 | 40 |
+| Square | `window` | 0 | — | — |
+| Square | `hole` | 2 | 73.6, 75.0 | 40, 40 |
+| Square | `breach` | 3 | 39.2, 41.6, 44.9 | 60, 70, 60 |
+| Depot | `headon` | 3 | 18.8, 20.4, 21.8 | 70, 70, 60 |
 | Depot | `tower` | 0 | — | — |
-| Depot | `cover` | 2 | 56.5, 67.1 | 40, 25 |
+| Depot | `cover` | 1 | 67.4 | 30 |
 | Depot | `disarm` | 0 | — | — |
 
 ### How far to trust a row
@@ -78,20 +79,21 @@ order of the times.
   vehicle towards an enemy behind it, although the turret turns all the way
   round; the branch's review changed only that and `window` won two seeds
   instead of one, `disarm` none instead of one.
-- The second merge left the wins as they were but for `drop`, two before and
-  three now; the cause was not traced.
-- The first merge changed rows without any change to the yards or the script:
-  overpass `headon` went from two wins to three, `window` from three to one and
-  `hole` from two to three. Only `window` was traced (below).
+- Rows moved with each merge of the parent, without any change to the yards or
+  the script. With the centred camera `window` went from one win to none,
+  `cover` from two to one, `hole` from three to two and the alley from none to
+  one. Only `window` was probed (below).
 
 ### Head-on
 
 The design asks that driving up and shooting never be the fastest way.
 
-- **Square: met.** Standing at the alley's mouth does not win at all.
 - **Overpass and depot: not met.** From about 22 m the vehicle gun reaches a
   siege tank's core from the front, and the tank dies within seconds. Every
   other way spends longer than that getting into place.
+- **Square: not settled.** Standing at the alley's mouth wins one seed of three,
+  sooner than any win by the breach or the opened wall. One win of three is
+  within the noise.
 
 The yards were not re-tuned: I see no change of distances that adds the missing
 time without redrawing them, and I did not try one. The choices are the owner's:
@@ -118,20 +120,22 @@ above the opening, and the line from it to the tank's core meets the house's
 wall at about 2.2 m. The house is also too short for the vehicle to stand far
 enough back to pitch down to its own brick panel.
 
-Its two lost seeds come from #282. With only `camera_rig.gd` as it was before
-the merge, all three seeds win again; the camera then was inside concrete in 6
-to 21 of the moments sampled while the bot shot, depending on the seed, and now
-never is (`window.gd`). In seed 2 the crosshair rests on the core while the
-gun's own line to it is free in 16 of 220 such moments: the bot stands and
-shoots the wall. In seed 3 the crosshair never reaches the core. The bot does
-not move while the middle of its robot sees the middle of the tank, so a person
-may do better.
+With the centred camera, from the two places the script uses the crosshair never
+rests on the core (none of about 440 moments sampled in each seed, `window.gd`),
+so all three seeds are lost. Other places were not tried. Before #326 the first
+seed won, and before #282 all three did.
+
+**From cover** (`cover`). Two seeds of three die before both tanks do. Not
+traced.
 
 ## The camera
 
 The first pass found the game's camera rising into the overpass deck and the
 west house's roof and staying there, which lost a head-on run. #282 fixed it in
-shared code; that run is now won. Nobody has looked at either place on screen.
+shared code; that run is now won. #326 then put the camera in the middle and
+higher. Its record (`evidence/326-centred-camera.md`) says that under a low deck
+the robot covers the crosshair when the view looks down. Nobody has looked at
+the yards on screen with it.
 
 ## The square's walls
 
@@ -153,8 +157,8 @@ it moves. Since #283 the game says so and marks the spot.
 |---|---|
 | The tank stops under the deck | yes, at z 1.3 (`test_yard_overpass.gd`) |
 | What the slab destroys on a siege tank | 198 to 250 of 5280 (4 to 5 percent) with the tank at (0, 0) yaw 180, (0, 0) yaw 0 and (1, -1) yaw 180; never disarms; the tank drives on (`blow.gd`, both south pillars) |
-| How much sooner the fight ends | not sooner than head-on: `drop` median 22.1 s, `duel` 25.7 s, `headon` 7.0 s. The drop runs are won by the gun |
-| What the player loses while cutting the deck | 34, 77 and 152 of 3045 cube health |
+| How much sooner the fight ends | not sooner than head-on: `drop` median 24.9 s, `duel` 23.9 s, `headon` 9.8 s. The drop runs are won by the gun |
+| What the player loses while cutting the deck | 34, 111 and 122 of 3045 cube health |
 | Salvage under the slab | not measured: the script does not collect salvage |
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
 | The vehicle passes the alley, the tank cannot | yes (`test_yard_square.gd`), with 0.25 m to spare on each side of the vehicle |
