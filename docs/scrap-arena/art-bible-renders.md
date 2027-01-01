@@ -14,8 +14,9 @@ whoever makes renders and for the night shift.
 > glow, no uniform rust.
 
 The rest of this page is **[Proposed]**: how to get there and how to tell that we did.
-**Nothing here has been rendered yet.** The numbers are starting values, to be corrected
-by the first render that is accepted. What each tool controls, and several starting
+The first renders with it were made on 2027-01-01 (#386, #273) and are **in review: none
+is accepted yet**. The numbers are starting values, to be corrected by the first one that
+is. What each tool controls, and several starting
 values, come from silas's draft for #380.
 
 It covers pictures of materials, light and invented machines. It is not a way to design
@@ -45,8 +46,8 @@ study a render is the quickest way to approve something nobody can build.
 
 1. **The shape is coherent and the art director has approved it**, from front, side and
    three-quarter views in plain grey. Nothing floats or crosses, wheels, tracks and limbs
-   are counted, the weight rests on the ground. Realistic light makes a wrong shape more
-   visible, not less.
+   are counted, the weight rests on the ground. Look at it open and lit as well as closed:
+   realistic light showed two crossings that black had hidden on the first boards.
 2. **One unit is one metre**, and something of known size is in the scene: a door, a
    drum, a person's height.
 3. **Every part has a material** from the table below. No part is left on a default.
@@ -94,6 +95,8 @@ size on a small machine and on a large one.
 | Chamfer of a plate | from 30 mm, for new models | The pale edge that replaces the outline |
 | Drip or run | 5 to 20 mm wide | Under a bolt, a chip, a joint |
 
+- **A fracture is fresh on the broken faces only.** The old skin of a block keeps its
+  colour and its dirt.
 - **Every mark has a cause** that can be named. A mark without one is removed.
 - **Most of a plate is calm.** One or two worn places for each machine.
 - **Rust is local.** The Martians have none.
@@ -108,8 +111,9 @@ size on a small machine and on a large one.
    the shadows with a lamp from below.
 4. **Contact shadow under every support.** In a path-traced render the dark in the
    creases comes by itself: do not lay an occlusion pass over it, or it is there twice.
-5. **Lamps are small.** A lamp lights what is beside it and does not hide its own shape.
-   No added halo.
+5. **Lamps are small and have depth.** A bulb, a bowl or a throat behind it, glass in
+   front; a flat disc of light looks painted. A lamp lights what is beside it and does not
+   hide its own shape. No added halo.
 6. **The light belongs to a place** of the Art Bible, on Earth or on Mars. All views of a
    set share it.
 
@@ -196,7 +200,8 @@ One text file beside the picture, in the private job folder:
 - samples, bounces, size, denoiser, graphics card or processor;
 - environment map by name, its strength and turn; the main light; exposure and look;
 - camera: position, aim and lens for each view;
-- the name of the picture with its SHA-256, and who checked it, with the answers.
+- the name of every picture that is handed over, page and small copy included, with its
+  SHA-256, and who checked it, with the answers.
 
 The test of a receipt: another person runs the command and sees the same picture. Small
 differences of noise between two machines are expected and not measured.
