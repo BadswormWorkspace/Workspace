@@ -24,6 +24,8 @@ Video game only. Parts, weights and damage are the game's invented values.
   Godot's own files. The trial does it already for two machines.
 - **Before its rule is translated, each number marked "none" below needs a check** with the
   number written in it. The baseline gives the expected value.
+- **A script that reads only the `.tres` files is not enough.** Many values are the default in a
+  script, and some are the engine's own ([below](#where-the-numbers-are)).
 - **Some data is not in the `.tres` files:** the cubes and materials of the buildings come from
   the models, which are not in Git.
 - **One check is a known failure** (#418). It must not be copied as if it were the rule.
@@ -47,6 +49,7 @@ tests' checks. "None" therefore means **not found**: a test may still fail by ch
 | Cubes of hull, turret, track, engine deck, glacis, ring, cannon | `data/modules/*.tres` | `salvage_rule`, by the scrap each gives | pinned, within rounding |
 | Cubes and mass of the core and the ram | the same | `debug_hangar_stats` (8 × 1.25 and 12 × 1.75) | pinned |
 | The vehicle weighs 320 | `data/robots/vehicle.tres` and its modules | `debug_hangar_stats` | pinned |
+| Mass of a cube of the vehicle's chassis, cabin, turret and gun | `data/modules/*.tres` | only through that total: two errors that cancel out would pass | none of their own |
 | The tank weighs 494.5 | `data/robots/tank.tres` and its modules | `disarmed_enemy`, only through a blow of about 33 | behaviour |
 | Health of a cube, part by part | `data/modules/*.tres` | `m2_stage3b`: wheel and track at least 11.25 and twice the chassis | behaviour; none for the others |
 | A part works with 60% of its cubes, and is lost under 25% | `robots/module_type.gd` | `stage2b` | pinned |
@@ -65,11 +68,13 @@ tests' checks. "None" therefore means **not found**: a test may still fail by ch
 | Cannon: 45 = 22.5 and 22.5, radius 2, push 4 | `data/modules/heavy_cannon.tres` | `explosive_shell` | pinned |
 | Highest angle: gun 85°, cannon 20° | `vehicle_gun.tres`, `heavy_cannon.tres` | `aim_and_recapture` | pinned |
 | Lowest angle: -30° and -10° | `robots/module_type.gd`, `heavy_cannon.tres` | | none |
-| Arc across: 120° and 16° | the two files of the weapons | `stage2` checks the shape of an arc with its own numbers | none |
+| Arc across, the gun's 120° | `vehicle_gun.tres` | `m2_stage2`: it fires at 30° and not at 90° | behaviour, very wide |
+| Arc across, the cannon's 16° | `heavy_cannon.tres` | `stage2` checks the shape of an arc with its own numbers | none |
 | Gun: 10 damage | `robots/module_type.gd` | `blast_holes` (two rounds through a brick wall) | behaviour |
 | Time between shots, 0.2 and 1.5; speed of a shot, 70 and 90 | the two files of the weapons | | none |
 | A shot lives 3 s; 4096 at most; it pushes by 0.15 for each m/s | `projectile_system.gd` | `cubes_damage`, `fire_signal`, `landing_rebound` | behaviour |
 | Shots pass through their own side | `layers.gd` | | none |
+| A robot takes a blast as one hit, at its point nearest to it; the one the shell struck takes it all there | `chains/reactor.gd` | `explosive_shell` | behaviour |
 | A blast hurts its own side too | `chains/reactor.gd` | `explosive_shell` | behaviour |
 | A hit starts 0.05 m in, depth counts half, reach 1.5 m | `robots/hole_rule.gd` | `cubes_damage`, `cubes_falling` | behaviour |
 | What is left of a hit goes to the next cube | `robots/robot_body.gd`, `structures/cube_hits.gd` | `stage2d`, `cubes_damage` | behaviour |
@@ -93,7 +98,8 @@ tests' checks. "None" therefore means **not found**: a test may still fail by ch
 | Rule or number | File | Test | Mark |
 |---|---|---|---|
 | Glass 1, sheet metal 16, steel 40 | `structures/piece_type.gd` | `cubes_damage` (glass), `blast_holes` | pinned |
-| Wood 10, brick 15, asphalt 20, concrete 25 | the same | `cubes_damage`, by the same table | behaviour |
+| Brick 15, concrete 25 | the same | `cubes_damage`, by the same table; `blast_holes` holds them in part, by the holes it wants | behaviour |
+| Wood 10, asphalt 20: no piece uses them | the same | `cubes_damage`, by the same table | behaviour |
 | Which cube is of which material | the kit's models, by **the name of the material** | `cubes_damage`: each name is in the table | behaviour |
 | Which pieces are sheet metal and which steel | `data/structures/*.tres` | `blast_holes`, all the metal ones | pinned |
 | Size × density = mass | `data/structures/*.tres` | `landing_break`, with its table | pinned for the pieces in the table |
@@ -146,12 +152,15 @@ protection for the steering numbers, and it should be kept as a test.
 | Rule or number | File | Test | Mark |
 |---|---|---|---|
 | mass × speed × 0.0125 | `robots/ram_rule.gd` | `cubes_split` (the vehicle at 14 m/s strikes for 56) | pinned |
-| From 4 m/s; again after 0.5 s | the same | `m2_stage6` | behaviour |
+| From 4 m/s | the same | `m2_stage6` | behaviour |
+| The same thing again after 0.5 s | the same | `m2_stage6` | pinned |
 | Who rams takes 0.5, or 0.15 in the ram | the same | `m2_stage6`, `certification` | behaviour |
-| A light prop: a quarter of the blow, thrown at 1.5 times the speed | the same | `m2_stage6` sees it thrown | none for the two numbers |
+| A light prop takes a quarter of the blow | the same | `m2_stage6` sees it thrown | none |
+| and is thrown at 1.5 times the speed | the same | `cubes_falling`, by the speed the vehicle keeps | behaviour |
 | A loose part gives way up to a quarter of the vehicle's weight | the same | `cubes_falling` | behaviour |
 | More than twice as high as thick; held by what is within 0.5 m | the same | `cubes_falling` sees both cases | none for the two numbers |
-| Only wheels ram, and only from the side | the same, `player_robot.gd` | `m2_stage6` | behaviour |
+| The player rams only on wheels, and only from the side | the same, `player_robot.gd` | `m2_stage6` | behaviour |
+| An enemy left without weapons rams on its tracks too, and only its target | `enemies/ram_attack.gd` | `disarmed_enemy` | behaviour |
 
 ## Camera and aim
 
@@ -197,7 +206,11 @@ carried, and mounting on any face is not.
 | The search: cells of 2 m, 2500 at most, 0.5 m of margin | `enemies/firing_spot_search.gd` | `enemy_firing_spot` sees it arrive | none for the numbers |
 | With the ring stopped it aims with the hull | `enemies/enemy_robot.gd` | `stopped_module` | behaviour |
 | Disarmed, it warns, charges and backs off 6 m | `enemies/ram_attack.gd` | `disarmed_enemy` | behaviour |
-| A charge ends after 1 s without coming nearer; backing off, 3 s at most | the same | | none |
+| A charge ends after 1 s without coming nearer | the same | `disarmed_enemy`: over in under 3 s when the player drives off | behaviour |
+| Backing off lasts 3 s at most | the same | | none |
+| A charge takes no turn: another enemy may attack meanwhile | the same | `disarmed_enemy` | behaviour |
+| An enemy does not move while it attacks | `enemies/enemy_robot.gd` | `stage4` | behaviour |
+| One that cannot attack tries again every 0.3 s | the same | | none |
 | With no weapon and no movement it is defeated | `enemies/enemy_robot.gd` | `stopped_module`, `disarmed_enemy` | pinned |
 
 ## The run
@@ -219,14 +232,20 @@ They are rules too, and a translation from the baseline page alone would lose th
 
 | Rule | File | Test |
 |---|---|---|
-| **The order of a step of the vehicle:** steer, break through held parts, move, ram, then keep the speed that is left | `player_robot.gd` | none for the order |
-| A hit on a cooling or slow contact still stops the vehicle; a light prop does not | the same | `m2_stage6` |
-| The enemy aims where the core will be: two rounds of correction, from its own centre | `enemies/enemy_robot.gd` | none for the two |
+| **The order of a step of the vehicle:** steer, break through held parts, move, ram, keep the speed that is left, then aim and fire, so that a shot leaves from the new place | `player_robot.gd` | none for the order |
+| A hit on a cooling or slow contact still stops the vehicle. A light prop does not, from 4 m/s up and if nothing else blocks in the same step | the same | `m2_stage6` |
+| What it knocked over lets it through until it has settled clear of it; a part it broke through, until the vehicle is 1 m away | the same | `m2_stage6` for the first, none for the 1 m |
+| **An attack whose weapon has no clear line when the warning ends is called off:** the line is seen and no shot follows | `enemies/enemy_robot.gd` | `enemy_firing_spot` |
+| A charge never drives backwards | `enemies/ram_attack.gd` | none |
+| A part that comes off leaves with the robot's speed, 2 m/s outwards and 2 m/s up | `robots/robot_body.gd` | none |
+| The view starts at -15° | `camera_rig.gd` | `centred_camera`, pinned |
+| "Under a roof" is something within 20 m above; out of it the view comes down by 120° a second | the same | `aim_and_recapture` sees it, not the numbers |
+| The enemy aims where the core will be (the baseline says it leads the player): two rounds of correction, from its own centre | `enemies/enemy_robot.gd` | none for the two |
 | It goes round what is within 2 m, trying ± 35°, 70° and 110°, every 0.25 s | the same | `enemy_firing_spot` sees it arrive |
 | Its tracks drive within 45° of the way, and reverse beyond 110° | the same | none |
 | A place it does not come nearer to for 3 s is dropped | the same | none |
 | A wreck stops its line of fire, but not if it lies on a robot | the same | `enemy_firing_spot`, in part |
-| An enemy that cannot appear at its point tries four others, 6 m around | `arena.gd` | none for the distance |
+| An enemy that cannot appear at its point tries four others, 6 m around, then the same five places at each of the level's other points, and only then waits | `arena.gd` | none for the distance |
 | Fans of shots, legs, circuits, motors of the joints | `enemies/enemy_robot.gd`, `robots/joint_motor.gd` | only with test fixtures: **nothing in the game uses them** |
 
 **Presentation** is rebuilt and not translated, but it has numbers too: shake, kick and recoil
@@ -250,11 +269,25 @@ constants: `cannon_shot`, `m2_stage5`, `impact_sounds`, `combat_hud`, `wrecks_lo
 4. **The steps of time.** The physics runs at 60 steps a second and the tests count steps. A
    rule that counts "within 0.1 s" gives another result with other steps.
 
+### Where the numbers are
+
+- **In the data files,** `data/**/*.tres`.
+- **In the scripts, as the default a file does not change.** Among them the gun's 10 damage and
+  -30°, the joints' 90° a second, the tracks' 60°, the 60% and 25% of a part, and the density of
+  8 of barrier, walls, pillar, slab and catwalk deck. A script that reads only the data would
+  leave them out or write 0.
+- **In no file of ours: the engine's own defaults.** They decide how long a fall lasts, and so how hard
+  it lands. Godot's documentation for 4.8 gives, for loose bodies,
+  [gravity 9.8 and damping 0.1, in a line and turning](https://docs.godotengine.org/en/4.8/classes/class_projectsettings.html), and
+  [friction 1 and bounce 0](https://docs.godotengine.org/en/4.8/classes/class_physicsmaterial.html). Unreal needs them written.
+
 ## What is not copied
 
 - **The known failure, #418:** a vehicle whose ram has stopped still takes the ram's small share,
   while a stopped part should do nothing. `certification` marks it as a known failure. In the new
-  tests the expected result should be the rule, 0.5, written as a difference from Godot.
+  tests the expected result should be the rule, 0.5 **written by hand**, as a difference from
+  Godot: today's check reads both shares from the code. The defect shows only with 4 to 7 of the
+  ram's 12 cubes left, so the test has to stop there.
 - **Tests of what is left behind:** the debug hangar's screens and controls, `mount_bench`, `scale_bench`,
   `switch_pair`, `stand_ins`, the cel look in `m2_stage3`, and `ground_grid`, which only the
   scale bench uses. `debug_hangar_stats` stays: it pins the machines' figures.
@@ -278,6 +311,7 @@ constants: `cannon_shot`, `m2_stage5`, `impact_sounds`, `combat_hud`, `wrecks_lo
 ## Limits of this page
 
 - No test was run: that they pass is taken from the reviews of the pull requests that merged them.
-- "Behaviour" and "none" are one reader's judgement, and ilan is checking it against the code.
+- "Behaviour" and "none" are a reader's judgement. ilan has checked the page against the code
+  and its corrections are in; not every "behaviour" row was opened again.
 - The marks go by rule, not by test: a test named here may check more than is said.
 - The look, the sounds and the texts of the screen are only pointed at.
