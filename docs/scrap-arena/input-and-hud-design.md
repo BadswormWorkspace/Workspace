@@ -1,0 +1,136 @@
+# Scrap Arena: actions, controls and the HUD for slots and ammunition
+
+Issue #468, by lena, 2027-01-01. **All of it is [Proposed] and every value is a
+first one.** Paper only: nothing here is built. "Built" below means in the Godot
+game, the reference while the move to Unreal is prepared. The list of controls it
+starts from was asked by the owner the same day, as preliminary and remappable.
+A fictional game: no real weapon or targeting.
+
+It builds on [`hud-views-design.md`](hud-views-design.md),
+[`camera-view-design.md`](camera-view-design.md),
+[`first-person-design.md`](first-person-design.md),
+[`ammunition-plan.md`](ammunition-plan.md) and the
+[manual of the baseline](baseline-manual.md).
+
+## One key, one meaning in each place
+
+A fight, the workshop and a panel that asks a choice are three places. A key may
+mean one thing in each, and only what the place in use needs is read. So `E`, `F`
+and `Q` keep their workshop jobs (next part, turn part, previous part), and the
+numbers keep choosing a card on the unlock panel. None of this needs a decision.
+
+## The controls in a fight
+
+"Open" rows wait for the numbered question below.
+
+| Input | Action | State |
+|---|---|---|
+| `W` `A` `S` `D` | drive | built |
+| Mouse, left button | aim; fire every weapon that reaches | built |
+| Right button, held | close-up view: nearer the crosshair, nothing else changes | open, 1 |
+| Free view, held | only the camera moves round; the aim and the vehicle's heading stay; release brings the view back | built on the right button; key open, 3 |
+| `T` | next ammunition type; the wheel does the same, either way | open, 2 |
+| `1` `2` `3` `4` | the ability of the module with that number | proposed |
+| `Space` | mobility ability of a mounted module | proposed; no such module yet |
+| `Q` | next view | open, 4 |
+| `Tab`, held | analysis | open, 7 |
+| `F` | salvage | open, 5 |
+| `R` | reload or recharge | open, 6 |
+| `E` | interact | reserved: nothing to interact with yet |
+| `G` | order to support robots | reserved: orders during a fight are not decided |
+| `M`, `Esc`, `Enter` | sound; free the mouse; go on after a wave | built |
+
+A reserved key does nothing and is not written on the screen.
+
+## Conflicts with what is approved or built
+
+| Input | In the list | Today | Here |
+|---|---|---|---|
+| Right button | close-up view | looks round, approved (#325) and built | question 1 |
+| `Alt` | free view | the same thing is on the right button | question 3 |
+| `Alt` with `Tab` | free view and analysis | `Alt`+`Tab` is Windows' own: it leaves the game | question 3 |
+| `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | question 4 |
+| `T` | ammunition | `C` and the wheel (`ammunition-plan.md`, D3) | question 2 |
+| Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
+| `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | question 5 |
+| `R` | reload or recharge | restarts the run; ammunition is limited and has no reload | question 6 |
+| `1`-`4` | module abilities | `1` `2` restart with the vehicle or the tank | proposed below |
+| `Space` | mobility ability | nora's first value for the saw (the owner chose "a key of its own", not which) | the saw takes a numbered slot, which is a key of its own; nora to confirm |
+| `G` | orders to support robots | one programme for each drone bay, not changed in a fight | left to nora |
+
+**The restart keys.** `R`, `1` and `2` start the run again: a player who reaches
+for an ability must not lose the run. Proposed: they leave the fight, and `Esc`
+opens a small menu with "Restart" and the choice of machine.
+
+## HUD: the numbered slots and the ammunition
+
+The two blocks of the HUD design stay side by side and do not overlap: what fires
+with the mouse on the left, what has its own key on the right.
+
+```
+ +----------------------------------------------------------------------+
+ |                                                              [sound] |
+ |                                                                      |
+ |                                  +                                   |
+ |                                     (a) GUN 214                      |
+ |                                                                      |
+ | +-- MACHINE ---+  WEAPONS (mouse)           KEYS                     |
+ | | [sil]  CORE  |  [GUN      ] [CANNON   ]   [1 SAW  ] [3 JAMMER ]    |
+ | |  64/80       |  [(a) 214  ] [(b) LOW 9]   [ready  ] [stopped  ]    |
+ | +--------------+               T next type                           |
+ +----------------------------------------------------------------------+
+```
+
+`(a)` and `(b)` stand for the icon of a type.
+
+**Slots**
+
+- A slot shows its number, the module's name and its state in words: `ready`,
+  `on`, `stopped`. A module that is lost leaves its slot, crossed, until the wave
+  ends.
+- A module keeps its number from the garage to the fight. Without a module the
+  number is not drawn, so the others do not move: `1` and `3` above.
+- No timer and no charge: no ability has one today.
+- A press that cannot act says why on the notice line: `Saw stopped`.
+
+**Ammunition**
+
+- The counter stays beside the crosshair, as the ammunition plan places it: one
+  line for each kind of gun carried, with the icon of the type, and the amount.
+- In the strip each weapon shows the same icon and amount.
+- A change of type flashes the counter once and writes the name for 2 s:
+  `GUN: incendiary`. So does a gun that falls back to its other type.
+- Low and empty are words, `LOW` and `EMPTY`, as well as colours.
+- `T` is a tap. A wheel of types held open has nothing to show while a gun has two;
+  it is worth drawing when one has three.
+
+## Questions for the owner
+
+One at a time.
+
+1. **Right button in a fight.** A) a close-up view, and looking round moves to
+   another key, as in the new list. B) it keeps looking round, and there is no
+   close-up. **A recommended.**
+2. **Ammunition key.** A) `T`, and `C` is dropped; the wheel stays. B) `C` stays.
+   **A recommended:** it is the newer list.
+3. **Free view key** (after 1-A). A) `Alt`, as in the list. B) `C`, held.
+   **B recommended:** with `Alt` held, `Tab` switches window; `C` is free after 2-A.
+4. **Views in a fight.** A) `Q` takes the place of `V`, with the approved views:
+   behind, gunner's seat, cabin. B) an isometric view is added to them.
+   **A recommended:** an isometric fight needs its own rules for aiming.
+5. **`F`.** A) things are still collected by driving over them, and `F` does
+   nothing in a fight. B) `F` collects or breaks down what is near: a new rule.
+   **A recommended.**
+6. **`R`.** A) nothing reloads or recharges by a key. B) something does: nora
+   designs what. **A recommended:** ammunition is a limited stock, as approved.
+7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
+   with its state. B) the links of the level: what would set off what.
+   **A recommended:** the parts and their states exist in the game.
+
+## Left to the others
+
+| What | Who |
+|---|---|
+| How a module gets its number; which modules have an ability; the mobility ability | nora |
+| Loading ammunition in the garage; orders to support robots in a fight | nora, and the owner |
+| Whether four slots give each kind of module a fair place | iris |
