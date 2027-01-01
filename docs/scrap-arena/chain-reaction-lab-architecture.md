@@ -111,10 +111,11 @@ longer use it, `pulse_blocked` when its node fires and that way is closed. The w
 set to are not blocked.
 
 **Extra pulses have no event.** Three that reach together a collector that needs two are three
-`pulse_arrived`. They came in the same tick, so none of them is the extra one. rex's page says that the
-extra ones are wasted; rex agreed on 2027-01-01 that no `pulse_wasted` is sent for them.
+`pulse_arrived` and then the node, with no `pulse_wasted`. That is a choice, and not something the pulses
+have in them: the player sees all the arrivals and the collector complete, and that is enough. rex's page
+says the same.
 
-`puzzle_reset` is a name without an event: a reset throws the list away with the run.
+`puzzle_reset` is a name without an event, on rex's page too: a reset throws the list away with the run.
 
 `firing` lasts less than a tick: at the end of the tick the node is already `spent`. A view that wants
 to show it uses the event `node_fired`, not the state.
@@ -215,7 +216,8 @@ On 2027-01-01, and written on rex's page (#453):
 
 - when the last goal fires the run is solved at the end of that tick, and the rest stops;
 - a selector has no way until the player chooses, and the run does not start without;
-- a link into a source is refused.
+- a link into a source is refused;
+- extra pulses that arrive together have no `pulse_wasted`, and `puzzle_reset` has no event.
 
 ## Not checked
 
