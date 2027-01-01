@@ -196,7 +196,7 @@ The wireframe is the cabin's.
 | Marker over what can be collected; pickup message | Built | `salvage_marker.gd`, `arena.gd` |
 | Centred camera, look round | Built | #341 |
 | Stopped or lost part, in words | Approved, not built | #356 |
-| "Wave cleared" panel: parts, unlocked, scrap | Approved, being built | #304 |
+| "Wave cleared" panel: parts, unlocked, scrap | Built | #390 (#304) |
 | Gunner's seat | In review | #338, #362 |
 | Driver's cabin | Designed; the owner wants it built; waits for features to resume | #327, question 4 |
 | Ammunition counter | Approved, not built | [`ammunition-plan.md`](ammunition-plan.md) |
