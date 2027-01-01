@@ -1,8 +1,9 @@
 # Unreal trial, window 5: the plan
 
 Part of the [trial](unreal-trial-proposal.md) of #398, by dante, 2027-01-01. A video game only.
-**Window 5 has no go yet.** The owner answered the three questions of the first version on
-2027-01-01, as vera-partner relayed them: they are in [the last section](#what-the-owner-decided).
+**The owner said yes to window 5 on 2027-01-01,** for 60 minutes at most, as vera-partner relayed
+it. It starts when the producer opens it. All the answers are in
+[the last section](#what-the-owner-decided).
 
 **What it answers:** does the game stay smooth as a packaged game, with a building that falls
 and with many vehicles nearby? On the PC; the laptop comes later.
@@ -68,11 +69,11 @@ parts come off. The same orders in every run. One that is destroyed comes back w
 that there are always as many. One that is close behind the other of its circle waits: a damaged
 one is slower, and would be run into.
 
-**Nearby.** The owner's words are «almeno 16 se parliamo delle vicinanze». What follows is dante's
-reading of them, and the owner has not confirmed it yet: all 16 stay in sight of the camera for
+**Nearby.** The owner's words are «almeno 16 se parliamo delle vicinanze». What follows was
+dante's reading of them, and the owner then confirmed it: all 16 stay in sight of the camera for
 the whole minute, between about 32 and 74 m from it, and the rows are 20 m apart. The limit is
-80 m. The camera is fixed, with the angle of the game's own. In the game an enemy shoots from 45 m at most
-(`tank_leader.tres`, at `285d703`), so some of these are farther than a real fight. Within
+80 m. The camera is fixed, with the angle of the game's own. In the game an enemy shoots from
+45 m at most (`tank_leader.tres`, at `285d703`), so some of these are farther than a real fight. Within
 45 m there is room for 8 on these circles, or for about 16 on two rings, one inside the other,
 seen almost from above: worked out, not tried. The forces, the shots and the pieces cost the same
 at any distance; what is drawn costs more when it is near.
@@ -153,7 +154,8 @@ take the wheels of one side off do the same as before.
   (`tools/cube-material.py`). The copy stays on the PC. The pictures at minute 16 show whether it
   worked. If not, the window goes on, since the cubes are drawn all the same, and the report says
   so.
-- **The first compile** of this code happens in the window. If it does not compile
+- **The first compile** of this code. The owner allows it before the window, with the compiler
+  only: no editor, no game, no package. Without it, it happens in the window. If it does not compile
   by minute 10, the window stops there, and the rest of the hour is given back.
 - **The drives are compared with what window 3 took from Godot.** Godot is frozen and is not
   played. Since then only how far a blast reaches was added to what is exported, and no scripted
@@ -180,7 +182,10 @@ futuro».
 | 2 | May a disturbed run be played again? | yes, with every discarded run shown, and chosen without looking at the times |
 | 3 | The laptop | over the home network, but in the future |
 
-None of these is the go for the window.
+Later the same day, again to vera-partner, the owner said «sì a tutto» to four questions: the
+window itself, 60 minutes at most; compiling before it; the 32 to 74 m; and pausing the service
+that watches the staff's work for that hour. It runs git in every worktree and used two cores with
+all the sessions still: with it the machine is not quiet enough to measure.
 
 ## What it will not say
 
