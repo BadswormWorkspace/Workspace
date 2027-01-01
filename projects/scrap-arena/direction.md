@@ -123,6 +123,19 @@ the trial yards, below; the saw's answers follow from the second half.
   who relayed it. The partner goes back to the owner only when an answer is
   ambiguous or contradicts another.
 
+**A player's tank that can neither fire nor move** (issue #289), asked by the
+producer on the department's Discord, question `e86be3a9`, 2027-01-01; the answer
+as the producer relayed it:
+
+- **It stays alive, and the match goes on.** The question: "Se al tuo carro si
+  fermano il cannone ed entrambi i cingoli, resti vivo ma non puoi fare nulla.
+  Scegli: A) la partita finisce li' con la sconfitta (consigliato); B) resta
+  cosi': aspetti che i nemici ti finiscano o premi R." The owner answered: "Resti
+  vivo, B."
+- This is the player's side only. For enemies the earlier rule stays: one with no
+  weapon that cannot move counts as defeated ("collapses, opening waves, enemies"
+  below).
+
 **The combat HUD** (issue #324, pull request #331), as lena relayed it from her chat:
 
 - On 2026-12-31 lena asked: "Resta a parte solo la HUD di combattimento: la vuoi
