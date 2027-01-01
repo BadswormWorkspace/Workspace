@@ -79,7 +79,8 @@ much as building 4's (`drops`, `floor_drop_m`, in each folder's `demolition.json
 | `20270101-223944-look-demolition-1` | 68 | 1.73 m | 3.55 m |
 | `20270101-224025-look-demolition-2` | 66 | 1.73 m | 3.55 m |
 
-- **It is the packaged game and not the new code**, as a short try afterwards showed: see
+- **It shows only in the packaged game, and the new code is not the cause**, as two short tries
+  afterwards showed: see
   below, in the [editor's program](#the-try-after-it-the-same-fall-in-the-editors-program) and in
   the [packaged game](#the-second-try-the-packaged-game-seen-and-unseen). What in it does this is not
   known.
@@ -143,7 +144,7 @@ off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages
   [crash reports](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/UnrealEd/UCrashReportsPrivacySettings)
   and for [usage statistics](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/UnrealEd/UAnalyticsPrivacySettings);
   vera-partner found that a project may set them. Nothing on the PC outside the trial was changed.
-- **That it works** was seen for the statistics in the [second try](#the-second-try-the-packaged-game-seen-and-unseen),
+- **That it works** was seen for the statistics, in one start, in the [second try](#the-second-try-the-packaged-game-seen-and-unseen),
   and not for crash reports. From now on `run.ps1` looks
   after every step, with `tools/check-sending.mjs`, and starts nothing more if a session was opened
   or a report sent, or if that program started and left no log to read. It can only tell after the
@@ -161,9 +162,11 @@ vera-partner, and the producer's go. The conclusions were written before the fir
 **Nothing went to Epic.** One short start of the editor (`20270101-232719-try`) came first.
 By dante's reading, the sending program started, and its log has no session and no attempt, not even
 one stopped by the firewall. That log is Epic's program's own, on the PC and not in the results,
-because it holds identifiers. The firewall had meanwhile been closed to that program: by the owner,
+because it holds identifiers: `nothing-sent.txt`, in the folder of that start, has its name, its
+SHA-256 and how many lines of each kind it has, none of a session. Every log left from the starts
+before had one. The firewall had meanwhile been closed to that program: by the owner,
 as vera-partner wrote, and dante then read the rules on the PC. So the line for the usage statistics
-works. The line for crash reports is not shown to work, because nothing crashed: there the firewall
+worked in this one start. The line for crash reports is not shown to work, because nothing crashed: there the firewall
 counts.
 
 | Runs of the packaged game | Frames of about | Shells on the twelve supports | Left and right floor |
@@ -174,6 +177,8 @@ counts.
 | `waiting-2`, waiting for the screen | 17 ms | the same as unseen | 1.73 and 3.55 m |
 | `waiting-1`, waiting for the screen | 17 ms | the same, but 2 on the last | 1.73 and 3.45 m |
 
+- "Unseen" is `-nullrhi`, which draws nothing. The others had a window on the screen, and no picture
+  was saved: the command line of each run is in its `game.log`.
 - **The fall is wrong unseen too. So it is neither the drawing nor how long a frame takes.** This also
   answers vera-partner's guess: no.
 - **The cause is not known.** It shows only in the packaged program, and it may be something in that
