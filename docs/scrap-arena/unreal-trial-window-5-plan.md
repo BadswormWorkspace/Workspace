@@ -65,9 +65,11 @@ apply, in their order.
 **Many vehicles** means: the trial's vehicle, driven by our wheel forces, two on each circle of
 8 m, at 4 m/s, each shooting at the next with the heavy cannon for a minute, so that cubes and
 parts come off. The same orders in every run. One that is destroyed comes back whole at once, so
-that there are always as many.
+that there are always as many. One that is close behind the other of its circle waits: a damaged
+one is slower, and would be run into.
 
-**Nearby**, as the owner asked, means here: all 16 stay in sight of the camera for the whole
+**Nearby.** The owner's words are «almeno 16 se parliamo delle vicinanze». What follows is dante's
+reading of them, and the owner has not confirmed it yet: all 16 stay in sight of the camera for the whole
 minute, between about 32 and 74 m from it, and the rows are 20 m apart. The limit is 80 m. The
 camera is fixed, with the angle of the game's own. In the game an enemy shoots from 45 m at most
 (`tank_leader.tres`, at `285d703`), so some of these are farther than a real fight. They cannot all
@@ -90,7 +92,7 @@ for players is not slower, as far as dante knows, but that is not measured here.
 | **The package** | it is made, starts on the PC, and its cubes have their colours | stop, and say why. The times taken in the editor's program stay an indication |
 | **The building** | in each of the three runs that count, 95 frames in 100 within 16.7 ms, at 1600 x 900: criterion 8 | say by how much, and in which moments |
 | **16 vehicles** | the same limit, in each of three runs. And in every run each was in sight 95% of the time and within 80 m, was hit at least once, drove 30 m or more, and never went half a metre into the ground or higher than 3 m | 8 are played in the same way, to find where it holds. Nothing is tuned in the window |
-| **3 and 32** | no limit: they show how it grows. 32 only if 16 held | |
+| **3 and 32** | no limit for the frames: they show how it grows. The scene must still be right: each hit, 30 m driven, the ground and the 3 m; with 3 also in sight and within 80 m. 32 only if 16 held | that number is not used |
 | **One line changed** | no limit: criterion 9 asks for the time | |
 | **The round and the drives** | the same checks as in windows 2 and 3 | say which one |
 
@@ -140,7 +142,8 @@ quinn reviews it before the window.
 
 **New in the code of the game.** Until now no shot did anything to the trial's vehicles. In this
 scene a shell takes cubes and parts from the one it meets, by the rules that the tank already
-followed. The other scenes do not change.
+followed. The other scenes do not change: there no shot looks for a vehicle, and the keys that
+take the wheels of one side off do the same as before.
 
 **The risks, and what is done about them:**
 

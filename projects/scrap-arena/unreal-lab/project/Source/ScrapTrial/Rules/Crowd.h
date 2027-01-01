@@ -20,8 +20,8 @@ struct Circle
 
 	/** Where on its circle a vehicle that heads this way is. */
 	Vec At(double Heading) const;
-	/** The heading of one that is across the circle from a place. */
-	double Opposite(const Vec& Other) const;
+	/** Where a destroyed one comes back: across the circle from the other one there, if there is one. */
+	Circle Back(const Vec* Other) const;
 };
 
 /** So many places, two on each circle, the circles in rows of four round the middle of open ground. */
@@ -46,8 +46,11 @@ struct Orders
 	double Steer = 0.0;
 };
 
-/** What keeps a vehicle on its circle, or brings it back after a push. */
-Orders FollowCircle(const Circle& Round, const Vec& At, double Yaw, double Speed);
+/**
+ * What keeps a vehicle on its circle, or brings it back after a push. A damaged one is slower:
+ * the other one of the circle, Other, waits behind it instead of running into it.
+ */
+Orders FollowCircle(const Circle& Round, const Vec& At, double Yaw, double Speed, const Vec* Other = nullptr);
 
 /** Where a shot meets a machine, as Robot::Hit wants it: with its joints straight. */
 struct Entry

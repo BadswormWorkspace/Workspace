@@ -96,9 +96,9 @@ struct Mover
 		Body.Yaw = Round.Yaw;
 		At = Round.At(Round.Yaw);
 	}
-	void Step(const Circle& Round)
+	void Step(const Circle& Round, const Vec* Other = nullptr)
 	{
-		const Orders Now = FollowCircle(Round, At, Body.Yaw, std::hypot(Body.Car.ForwardSpeed, Body.Car.LateralSpeed));
+		const Orders Now = FollowCircle(Round, At, Body.Yaw, std::hypot(Body.Car.ForwardSpeed, Body.Car.LateralSpeed), Other);
 		const Vec Velocity = Body.Step(Now.Throttle, Now.Steer, 1.0 / 60.0);
 		At = { At.X + Velocity.X / 60.0, 0.0, At.Z + Velocity.Z / 60.0 };
 		Driven += std::hypot(Velocity.X, Velocity.Z) / 60.0;
@@ -123,9 +123,59 @@ void TestWhatIsSeen()
 	Expect(!Sees(From, { From.At.X, 60.0, From.At.Z - 20.0 }), "nor what is high above it");
 	const Circle Round{ { 3.0, 0.0, 4.0 }, 0.0 };
 	const Vec Other{ 3.0, 0.0, -9.0 };
-	const Vec Back = Round.At(Round.Opposite(Other));
+	const Circle Again = Round.Back(&Other);
+	const Vec Back = Again.At(Again.Yaw);
 	Near(Back.X, 3.0, 1e-9, "one that comes back is across from the other on its circle, x");
 	Near(Back.Z, 12.0, 1e-9, "and z");
+	Near(Round.Back(nullptr).Yaw, Round.Yaw, 1e-9, "and where it began when it is alone");
+}
+
+void TestItKeepsBehindTheOther()
+{
+	const Circle Round{ { 3.0, 0.0, 4.0 }, 0.0 };
+	const auto Drives = [&Round](const Vec* Other, double Speed) { return FollowCircle(Round, Round.At(1.0), 1.0, Speed, Other).Throttle; };
+	const Vec Close = Round.At(1.6);
+	const Vec Far = Round.At(1.0 + 3.14);
+	const Vec Behind = Round.At(0.4);
+	Expect(Drives(nullptr, 2.0) > 0.0, "alone it drives");
+	Expect(Drives(&Far, 2.0) > 0.0, "with the other across it drives");
+	Expect(Drives(&Behind, 2.0) > 0.0, "with the other close behind it drives");
+	Expect(Drives(&Close, 2.0) < 0.0, "with the other close ahead it brakes");
+	Expect(Drives(&Close, 0.0) == 0.0, "and then waits, it does not back into what comes");
+}
+
+/** One of the two is damaged, the other one is not. */
+void TestADamagedOneIsNotRunInto()
+{
+	const std::vector<Circle> Places = PlanCrowd(2);
+	for (const int Sides : { 1, 2 })
+	{
+		const std::string Name = Sides == 1 ? "the one ahead lost the wheels of one side: " : "the one ahead lost all its wheels: ";
+		Mover Ahead;
+		Mover Behind;
+		Ahead.Place(Places[0]);
+		Behind.Place(Places[1]);
+		double Nearest = 1e9;
+		for (int Frame = 0; Frame < 3600; ++Frame)
+		{
+			if (Frame == 300)
+			{
+				Lost Off;
+				Ahead.Body.Machine.LoseSide(-1, Off);
+				if (Sides == 2)
+				{
+					Ahead.Body.Machine.LoseSide(1, Off);
+				}
+			}
+			const Vec Was = Ahead.At;
+			Ahead.Step(Places[0], &Behind.At);
+			Behind.Step(Places[1], &Was);
+			Nearest = std::min(Nearest, Apart(Ahead.At, Behind.At));
+		}
+		std::cout << Name << "nearest " << Nearest << " m, driven " << Ahead.Driven << " m and " << Behind.Driven << " m\n";
+		Expect(Ahead.Driven < Behind.Driven + 1.0, Name + "it is slower");
+		Expect(Nearest >= 6.0, Name + "the other one does not run into it");
+	}
 }
 
 void TestItKeepsToItsCircle()
@@ -214,13 +264,17 @@ void TestAMinuteOfIt(int Count)
 	int Fired = 0;
 	int Landed = 0;
 	std::size_t Cubes = 0;
+	double Nearest = 1e9;
 	for (int Frame = 0; Frame < 3600; ++Frame)
 	{
 		for (std::size_t Index = 0; Index < All.size(); ++Index)
 		{
 			One& Shooter = All[Index];
 			One& Target = All[(Index + 1) % All.size()];
-			Shooter.Body.Step(Places[Index]);
+			const bool bPaired = (Index ^ 1) < All.size();
+			const Vec Other = bPaired ? All[Index ^ 1].Body.At : Vec{};
+			Shooter.Body.Step(Places[Index], bPaired ? &Other : nullptr);
+			Nearest = bPaired ? std::min(Nearest, Apart(Shooter.Body.At, Other)) : Nearest;
 			Shooter.Reload -= 1.0 / 60.0;
 			const std::vector<PartPtr>& Parts = Shooter.Body.Body.Machine.GetParts();
 			const auto Gun = std::find_if(Parts.begin(), Parts.end(), [](const PartPtr& Each) { return Each->Type.Is == Kind::Weapon && Each->Mount; });
@@ -257,7 +311,7 @@ void TestAMinuteOfIt(int Count)
 			{
 				++Target.Lost;
 				const std::size_t Which = (Index + 1) % All.size();
-				Target.Body.Place(Places[Which]);
+				Target.Body.Place(Places[Which].Back((Which ^ 1) < All.size() ? &All[Which ^ 1].Body.At : nullptr));
 				Target.Gun = 0.0;
 			}
 		}
@@ -272,7 +326,9 @@ void TestAMinuteOfIt(int Count)
 		Dead += Each.Lost;
 	}
 	const std::string Name = std::to_string(Count) + " vehicles for a minute: ";
-	std::cout << Name << Fired << " shells, " << Landed << " landed, " << Cubes << " cubes broken, " << Dead << " vehicles lost, the one that drove least " << Least << " m, the one hit least " << Fewest << " times\n";
+	std::cout << Name << Fired << " shells, " << Landed << " landed, " << Cubes << " cubes broken, " << Dead << " vehicles lost, the one that drove least " << Least << " m, the one hit least " << Fewest << " times, the nearest two of one circle " << Nearest << " m apart\n";
+	// Each reaches 3 m from its middle.
+	Expect(Nearest >= 6.0, Name + "two on one circle never touch");
 	Expect(Least >= 30.0, Name + "in every place they drive 30 m or more");
 	Expect(Fewest >= 1, Name + "each is hit");
 	// Three take longer than a minute to lose one.
@@ -284,6 +340,8 @@ int main()
 {
 	TestThePlaces();
 	TestWhatIsSeen();
+	TestItKeepsBehindTheOther();
+	TestADamagedOneIsNotRunInto();
 	TestItKeepsToItsCircle();
 	TestWhereAShotMeetsIt();
 	for (const int Count : { 3, 8, 16, 32 })

@@ -5,7 +5,8 @@ const LIMITS = {
   driven: 30, // metres in the minute, all the vehicles of one place together
   lowest: -0.5, // metres: a cube's height into the ground
   highest: 3,
-  // What the owner asked for is many vehicles nearby: up to sixteen are near and in sight.
+  // The owner asked for at least sixteen nearby. That nearby means in sight and within 80 m is
+  // dante's reading. More than sixteen do not fit in it.
   near: 16,
   farthest: 80, // metres from the camera
   seen: 95, // percent of the frames

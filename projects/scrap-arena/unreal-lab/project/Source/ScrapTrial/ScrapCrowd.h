@@ -44,6 +44,9 @@ private:
 		double Lowest = UE_BIG_NUMBER;
 		double Highest = -UE_BIG_NUMBER;
 	};
+	/** Where the other one of its circle is. False when it has none. */
+	bool FindOther(int32 Index, Scrap::Vec& Out) const;
+
 	TArray<FPlace> Places;
 	Scrap::View Camera;
 	double Total = 0.0;

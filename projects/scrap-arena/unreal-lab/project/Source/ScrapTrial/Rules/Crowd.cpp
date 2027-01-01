@@ -17,6 +17,8 @@ constexpr double BetweenSides = 20.0;
 constexpr double BetweenRows = 20.0;
 // How far ahead on its circle it looks, in radians.
 constexpr double LookAhead = 0.6;
+// How near the other one may be ahead of it, in radians along the circle: 10 m.
+constexpr double KeepsBehind = 1.25;
 // The camera, in metres and radians.
 constexpr double CameraBehind = 37.0;
 constexpr double CameraAbove = 14.0;
@@ -54,9 +56,9 @@ Vec Circle::At(double Heading) const
 	return { Centre.X + CircleRadius * std::cos(Heading), 0.0, Centre.Z - CircleRadius * std::sin(Heading) };
 }
 
-double Circle::Opposite(const Vec& Other) const
+Circle Circle::Back(const Vec* Other) const
 {
-	return std::atan2(Other.Z - Centre.Z, Centre.X - Other.X);
+	return { Centre, Other ? std::atan2(Other->Z - Centre.Z, Centre.X - Other->X) : Yaw };
 }
 
 std::vector<Circle> PlanCrowd(int Count)
@@ -106,7 +108,7 @@ bool Sees(const View& From, const Vec& Point)
 	return Ahead > 0.0 && std::abs(Point.X - From.At.X) <= Ahead * HalfWidth && std::abs(High) <= Ahead * HalfWidth * 9.0 / 16.0;
 }
 
-Orders FollowCircle(const Circle& Round, const Vec& At, double Yaw, double Speed)
+Orders FollowCircle(const Circle& Round, const Vec& At, double Yaw, double Speed, const Vec* Other)
 {
 	const double Now = std::atan2(-(At.Z - Round.Centre.Z), At.X - Round.Centre.X);
 	const Vec Next = Round.At(Now + LookAhead);
@@ -117,6 +119,16 @@ Orders FollowCircle(const Circle& Round, const Vec& At, double Yaw, double Speed
 	Orders Out;
 	Out.Steer = std::clamp(std::atan2(Left, Forwards) * 2.0, -1.0, 1.0);
 	Out.Throttle = Speed < CircleSpeed ? 0.6 : Speed > CircleSpeed + 1.0 ? -0.5 : 0.0;
+	if (Other)
+	{
+		const double There = std::atan2(-(Other->Z - Round.Centre.Z), Other->X - Round.Centre.X);
+		const double Gap = std::remainder(There - Now, 2.0 * std::numbers::pi);
+		if (Gap > 0.0 && Gap < KeepsBehind)
+		{
+			// Never backwards: something may be coming behind it.
+			Out.Throttle = Speed > 0.5 ? -0.5 : 0.0;
+		}
+	}
 	return Out;
 }
 

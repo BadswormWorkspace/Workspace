@@ -202,8 +202,14 @@ void AScrapVehicle::LoseSide(int32 Side)
 	}
 }
 
+void AScrapVehicle::Came(const Scrap::Lost& Off)
+{
+	SendOff(Off, FVector::ZeroVector);
+	Refit();
+}
+
 /** Sends off what the rules took from it, as robot_body.gd does. */
-void AScrapVehicle::Came(const Scrap::Lost& Off, const FVector& Push)
+void AScrapVehicle::SendOff(const Scrap::Lost& Off, const FVector& Push)
 {
 	const Scrap::CarHandling& Car = Driving->Car;
 	const FVector Velocity = bForces ? Hull->GetPhysicsLinearVelocity() : Pose.TransformVector(FVector(Car.ForwardSpeed, Car.LateralSpeed, 0.0) * 100.0);
@@ -211,11 +217,11 @@ void AScrapVehicle::Came(const Scrap::Lost& Off, const FVector& Push)
 	{
 		LooseCount += Piece ? 1 : 0;
 	}
-	if (!Driving->Machine.IsAlive())
-	{
-		// Nothing of it is left to drive.
-		return;
-	}
+}
+
+/** Fits it to what the rules left of it. */
+void AScrapVehicle::Refit()
+{
 	FitHull();
 	Drawing.Update(this, Body, Driving->Machine, false);
 	if (bForces)
@@ -240,11 +246,16 @@ bool AScrapVehicle::Strike(const Scrap::Entry& Where, const FVector& Direction, 
 	{
 		Driving->Machine.Hit(Where.At, Where.Along, Blast, Off);
 	}
+	SendOff(Off, Direction * ShellPush);
+	if (!Driving->Machine.IsAlive())
+	{
+		return false;
+	}
 	if (!Off.Broken.empty() || !Off.Groups.empty())
 	{
-		Came(Off, Direction * ShellPush);
+		Refit();
 	}
-	return Driving->Machine.IsAlive();
+	return true;
 }
 
 void AScrapVehicle::FitForces()

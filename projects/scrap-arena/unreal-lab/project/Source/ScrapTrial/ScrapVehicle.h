@@ -91,7 +91,9 @@ private:
 	void WorkTheGun(double Seconds);
 	void ReadKeys(const APlayerController* Player);
 	void ReadMouse(const APlayerController* Player);
-	void Came(const Scrap::Lost& Off, const FVector& Push = FVector::ZeroVector);
+	void Came(const Scrap::Lost& Off);
+	void SendOff(const Scrap::Lost& Off, const FVector& Push);
+	void Refit();
 	void FitHull();
 	void Move(const FVector& Target, const FQuat& Turned);
 	/** Gives the loose body the mass, and the wheels, it has now. */

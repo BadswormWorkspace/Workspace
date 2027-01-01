@@ -50,6 +50,17 @@ void FScrapCrowd::PlaceCamera(APlayerController& Player) const
 	Player.SetViewTarget(Eye);
 }
 
+bool FScrapCrowd::FindOther(int32 Index, Scrap::Vec& Out) const
+{
+	const int32 Other = Index ^ 1;
+	if (!Places.IsValidIndex(Other) || !Places[Other].Vehicle.IsValid())
+	{
+		return false;
+	}
+	Out = ScrapShapes::ToGame(Places[Other].Vehicle->MeasuredPose().GetLocation());
+	return true;
+}
+
 bool FScrapCrowd::Step(AScrapGameMode& Mode, double Seconds)
 {
 	const double Wall = FPlatformTime::Seconds() * 1000.0;
@@ -89,7 +100,9 @@ bool FScrapCrowd::Step(AScrapGameMode& Mode, double Seconds)
 		}
 		Each.Lowest = FMath::Min(Each.Lowest, At.Y);
 		Each.Highest = FMath::Max(Each.Highest, At.Y);
-		const Scrap::Orders Now = bTimed ? Scrap::FollowCircle(Each.Round, At, -FMath::DegreesToRadians(Pose.Rotator().Yaw), Speed) : Scrap::Orders();
+		Scrap::Vec Other;
+		const bool bPaired = FindOther(Index, Other);
+		const Scrap::Orders Now = bTimed ? Scrap::FollowCircle(Each.Round, At, -FMath::DegreesToRadians(Pose.Rotator().Yaw), Speed, bPaired ? &Other : nullptr) : Scrap::Orders();
 		Vehicle->Order(Now.Throttle, Now.Steer, Next->GetMiddle(), bTimed);
 	}
 	return Total >= LastsFor;
@@ -119,14 +132,10 @@ bool FScrapCrowd::Strike(const FVector& From, const FVector& To, double Nearest,
 	if (!Hit->Strike(Where, (To - From).GetSafeNormal(), Blow, Blast))
 	{
 		++Struck->Lost;
-		// Not where it started: the other one of its circle may be passing there.
-		double Yaw = Struck->Round.Yaw;
-		const int32 Other = static_cast<int32>(Struck - Places.GetData()) ^ 1;
-		if (Places.IsValidIndex(Other) && Places[Other].Vehicle.IsValid())
-		{
-			Yaw = Struck->Round.Opposite(ScrapShapes::ToGame(Places[Other].Vehicle->MeasuredPose().GetLocation()));
-		}
-		Hit->Build(Scrap::VehicleDesign(true), true, FTransform(ScrapShapes::Heading(Yaw), ScrapShapes::ToUnreal(Struck->Round.At(Yaw))));
+		Scrap::Vec Other;
+		const bool bPaired = FindOther(static_cast<int32>(Struck - Places.GetData()), Other);
+		const Scrap::Circle Again = Struck->Round.Back(bPaired ? &Other : nullptr);
+		Hit->Build(Scrap::VehicleDesign(true), true, FTransform(ScrapShapes::Heading(Again.Yaw), ScrapShapes::ToUnreal(Again.At(Again.Yaw))));
 	}
 	return true;
 }
