@@ -27,7 +27,7 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 | A run opens with one tank, then two, then the leader | IMPLEMENTED | 2026-12-31, collapses | #178 |
 | Bringing buildings down is a bonus; it could become a way to win | APPROVED | 2026-12-31, demolition | |
 | Bonuses are pickups and chain rewards; a chain multiplies; a score rises | APPROVED, not designed | 2026-12-30, single player | |
-| A tank that can neither move nor fire loses the match | PROPOSED | asked 2027-01-01 | #354 |
+| A tank whose cannon and both tracks stop stays alive: wait for the enemies, or press R | APPROVED | #289, not yet in `direction.md` | #354 |
 
 ## Mechanics
 
