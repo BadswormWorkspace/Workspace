@@ -50,6 +50,31 @@ no purchases, and that each window needs its own go.
 **While the licence waited, everyone in the studio was to keep working on light tasks.** It
 is in the same direction; the producer hands them out.
 
+## 2027-01-01: window 5 has its go
+
+Issue #398; the plan is pull request #471, at 9e8b24fe. In the partner's chat, after 22:00,
+the partner put five numbered questions to the owner:
+
+1. "Via alla finestra 5: A) sì, stasera · B) sì, ma domani · C) non ancora"
+2. "Compilare prima, senza aprire l'editor né il gioco: A) sì · B) no"
+3. "Distanza dei 16 carri: A) tra 32 e 74 metri, tutti in vista · B) tutti entro 45 metri"
+4. "Portatile fuori da questa finestra: A) sì, più avanti · B) no, subito dopo"
+5. "Spegnere BadSwormStudio3D per quell'ora: A) sì · B) no"
+
+The partner advised "domani" for the first and A for the others. A second message narrowed the
+fifth to the part of that program that updates the staff's activity, and explained the
+possible answers, among them: "«sì a tutto»: la prova parte stasera, appena il codice compila
+e il PC è libero". The owner answered: "sì a tutto".
+
+So window 5 may start that evening, for 60 minutes at most, and the laptop's trial comes
+later. Before the five questions the partner had written that the window has no purchase,
+deletion or merge of the trial's branches, and that quinn-qa reads any correction of the code
+before it starts.
+
+Earlier the same evening, at 21:52, an answer pasted into the producer's chat gave no go to a
+new Unreal window, as the producer relayed it. The answer above came later, and as the partner
+reads it, takes its place.
+
 ## 2027-01-01: the game moves to Unreal
 
 Issues #399 and #398. The owner answered in two chats on 2027-01-01: first in the
