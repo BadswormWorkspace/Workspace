@@ -1,8 +1,8 @@
 # Raider: model evidence (#322)
 
-**Status:** built and verified; the owner approved the silhouette of the uncut
-model. The final look of the cut model is still to be shown. "Raider" is a
-working name.
+**Status:** built and verified. The owner approved the silhouette of the uncut
+model, then, on 2027-01-01, the final look of the cut one together with the
+shorter exhaust. "Raider" is a working name.
 
 ## Reference
 
@@ -32,7 +32,9 @@ wheels steer clear:
 - the roof lamps are a little smaller and lower;
 - the turret stands on a seat on the roof; it turns the cannon's body, and the
   barrel alone elevates;
-- the rear bumper is taller, under the rear port.
+- the rear bumper is taller, under the rear port;
+- the tall exhaust ends lower, so the cannon's tail passes over it when the
+  turret turns.
 
 ## Checks run
 
@@ -44,14 +46,17 @@ From `game/`.
 | `blender -b --factory-startup -P ../art/shared/verify_base.py -- ../art/raider/raider_layout.json ../art/raider/raider.blend` | PASS, with the wheel motion checks |
 | `blender -b --factory-startup -P ../art/shared/tests/test_base_pipeline.py` | exit 0 |
 | `godot --headless --path . --import` | no errors |
-| `node tests/run_tests.mjs` | `test_m2_stage7_support.gd` failed while other sessions were running; it passes run alone |
+| `node tests/run_tests.mjs` | all test files pass |
 | `npm run assets -- verify` | nothing absent or damaged |
+
+A one-off script, not committed, turned the cannon through a full circle in
+five-degree steps with the barrel at -8, 0 and 40 degrees: nothing of the turret
+or the gun crosses the hull or the cab. The parts that seat the turret and feed
+it were left out, since they touch by design.
 
 ## Not done
 
-- No render of the turret turned or the cannon elevated. From the dimensions,
-  the cannon's tail would cross the tall exhaust stack when the turret turns
-  toward the rear left; no check covers it.
+- No render of the turret turned or the cannon elevated.
 - The game does not load this base.
 - Where the model is simpler than the picture: the skull is faceted, the red
   patches are geometric, the hoses take the glass colour, there is less
