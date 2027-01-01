@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "Rules/Falling.h"
 #include "Rules/Structure.h"
 #include "ScrapBuilding.generated.h"
 

@@ -3,15 +3,65 @@
 Part of the [trial](unreal-trial-proposal.md) the owner chose in #398: at most 60
 minutes, and a stop at its end. A video game only.
 
-**State: the rules pass their tests; the Unreal side has not been compiled.** On
-2027-01-01 `building-rules` compiled without warnings and passed, without Unreal and
-without Godot. By the rules alone, twelve shells bring the whole building down: the left
-bay first, while the right one stands. How it falls is not known yet: the engine opens
-when the producer says so, and the result goes in this page afterwards.
+It took place on 2027-01-01 from 20:24 to 20:28, after the owner's yes to this window
+and the producer's go.
 
-The first run of those tests had one failure, and the test was wrong: it let a slab fall
-at one steady speed, which no body does, so the time for its landing was over too soon.
-The rule was the game's already and did not change.
+## Result: it gives way, it does not come down
+
+**The window was stopped early**, by its own rule: stop if the building does not fall
+well. Nothing was tuned afterwards and frame times were not measured.
+
+What the pictures show: each bay's floor lets go when its last support is cut, drops
+about one layer of cubes (0.5 m) at the front, and comes to rest tilted by 3 to 4
+degrees on the stumps. The roof is still up there. Only the front brick wall upstairs
+falls out and breaks on the ground.
+
+| What | How it was checked | |
+|---|---|---|
+| The building comes down | the pictures | **no** |
+| The rest of criterion 7: same supports, shells, pieces and side in three runs, at rest within 10 s, nothing through the ground | `tools/check-demolition.mjs` on three unseen runs | passes. The left bay rests after 3.37 s, the right one after 9.23 s |
+| The rules of the building | `building-rules`, without Unreal | pass |
+| Criterion 8, frame times | the timed run | **not run** |
+
+**The checker said "passed", and it should not have.** It asks whether the floors let go,
+lean and come to rest, and never how far they came down. dante wrote it that way. Until
+it measures the drop, its "passed" does not mean that the building fell.
+
+### Why
+
+It is how the game's rules work, and the Godot game does the same. Its own record, in
+`evidence/cubes-stage-2.md`, has the same left bay with its two front pillars cut by the
+vehicle's gun: the floor tilted by 3.3 degrees and stayed up on the stumps. Here it
+tilted by 3.2. That page calls it a sag too, and leaves to the owner whether a cut column
+should drop further.
+
+A shot takes a layer or two out of a pillar. The part above drops onto the stump and
+holds the floor again. Where the same page cuts the pillars of a tower down to the
+ground, the tower does come down by most of a storey.
+
+So what was chosen badly is the cut: one place in each pillar, at 1.75 m. The window
+does not show a fault of Unreal, and does not show a good collapse in it either.
+
+### What could come next
+
+Each needs the owner's choice and a go of its own:
+
+- **A. Keep the rules, and shoot the supports away down to the ground.** Nothing in the
+  game changes. The checker first learns to measure the drop.
+- **B. Change the rule**, so that a pillar cut through no longer holds what is above it.
+  Easier to bring down, but no longer the Godot game's rule.
+
+### Not tried
+
+- Frame times, and with them criterion 8. The run with pictures is no measure of them.
+- Playing it by hand: nobody has shot at the building, and its keys were not pressed.
+- The scenarios of windows 1 to 3 in this build, which also changed how shots land.
+
+### Found on the way
+
+- The Unreal side missed one include; with it, it compiled.
+- The first run of `building-rules` had one failure, and the test was wrong: it let a
+  slab fall at one steady speed, which no body does. The game's rule did not change.
 
 ## What it is
 
@@ -36,9 +86,9 @@ Shells of the heavy cannon leave from fixed places, one every 1.5 s, at one supp
 after the other, until the floor above no longer rests on it:
 
 1. the front left pillar of the right bay, then the two front pillars of the left bay:
-   the left bay should fall forwards, and the right one still stand;
+   the left bay lets go and leans forwards, and the right one still stands;
 2. the front right pillar of the right bay and its front brick wall on the right: that
-   bay should fall too.
+   bay lets go too.
 
 It writes what it saw in `demolition.json`. `tools/check-demolition.mjs` judges it:
 
@@ -47,8 +97,8 @@ It writes what it saw in `demolition.json`. `tools/check-demolition.mjs` judges 
 | 7, three times out of three | the same supports take the same shells; the same pieces fall at the same moment; each floor leans the same way; all is at rest within 10 s, and none was stopped by the time limit; no cube's middle is lower than 0.2 m |
 | 8, frame times | 95 frames in 100 within 16.7 ms, from the first shell to the last piece at rest. The slowest frame and the frames of the falls alone are reported beside it |
 
-Criterion 8 asks for a packaged build, which is window 5's. What this window measures is
-the editor's program running the game, so it is a first figure and does not settle it.
+Criterion 8 asks for a packaged build, which is window 5's. The timed run here uses the
+editor's program running the game, so it can only give a first figure.
 
 ## How to run it
 
@@ -56,6 +106,7 @@ Only in the window, after the producer's go:
 
     pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage building-rules   # the rules alone, without Unreal
     pwsh projects/scrap-arena/unreal-lab/run.ps1                         # the rules, the build and the five runs
+    pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage falls -Only timed  # one of the runs, without compiling
     pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage play -Cannon     # by hand, with the cannon mounted
 
 It works in `.superpowers/trial-4/`. The build of window 3, in `.superpowers/trial/`, is

@@ -6,6 +6,8 @@ with the producer: the build loads the processor and the disk fully.
 
   -Stage       building   building-rules, build, then the building that falls by itself:
                           three times unseen, once with pictures, once timed. The default
+               falls      the same without compiling; -Only falls, pictures or timed for
+                          some of it. Nothing else may run while it is timed
                building-rules  compiles and runs the tests of the building's rules, without
                           Unreal and without the Godot game
                rules      compiles and runs the tests of the other rules; needs the reference
@@ -31,7 +33,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Engine = '',
@@ -61,7 +63,7 @@ $wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'r
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
 # The round is a player's: the Godot game has no reference for it.
-$scenarios = @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
+$scenarios = $Stage -in 'building', 'falls' ? @('falls', 'pictures', 'timed') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
 $unknown = @($Only | Where-Object { $_ -notin $scenarios })
 if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
 if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
@@ -225,7 +227,7 @@ try {
     if (-not $ShowOnly) { Set-Content -LiteralPath $builtFrom -Value $print }
   }
 
-  if ($Stage -in 'seen', 'play', 'building' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  if ($Stage -in 'seen', 'play', 'building', 'falls' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -247,7 +249,7 @@ try {
     } }
     Write-Summary $rows
     if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'not every scenario passed' }
-  } elseif ($Stage -eq 'building') {
+  } elseif ($Stage -in 'building', 'falls') {
     $rows = @()
     $unseen = @('-nullrhi')
     $seen = @('-windowed', '-ResX=1600', '-ResY=900')
@@ -256,19 +258,21 @@ try {
       @{ name = 'pictures'; file = $window; more = $seen + "-TrialShot=$(Join-Path $results 'pictures/seen.png')" }
       @{ name = 'timed'; file = $window; more = $seen + '-novsync' }
     )
+    $checks = [ordered]@{ falls = @('fall-1', 'fall-2', 'fall-3'); pictures = @('pictures'); timed = @('timed') }
+    foreach ($other in @($checks.Keys | Where-Object { $_ -notin $scenarios })) { $checks.Remove($other) }
+    $runs = @($runs | Where-Object { $_.name -in @($checks.Values | ForEach-Object { $_ }) })
     $codes = @{}
     foreach ($run in $runs) {
       $folder = Join-Path $results $run.name
       if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
       $codes[$run.name] = Invoke-Step $run.name $run.file (@($uproject, '-game') + $run.more + @('-nosound', '-unattended', '-TrialScenario=demolition', "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 10
     }
-    $checks = [ordered]@{ 'three falls' = @('fall-1', 'fall-2', 'fall-3'); pictures = @('pictures'); timed = @('timed') }
     foreach ($check in $checks.GetEnumerator()) {
       $folders = @($check.Value | ForEach-Object { Join-Path $results $_ })
       if ($check.Key -eq 'timed') { $folders = @('--timed') + $folders }
       if ($ShowOnly) { Write-Host "[check] node tools/check-demolition.mjs $folders"; continue }
       $text = node (Join-Path $PSScriptRoot 'tools/check-demolition.mjs') @folders | Out-String
-      Set-Content -LiteralPath (Join-Path $results "check-$($check.Key -replace ' ', '-').json") -Value $text -Encoding utf8
+      Set-Content -LiteralPath (Join-Path $results "check-$($check.Key).json") -Value $text -Encoding utf8
       $answer = $text | ConvertFrom-Json
       $why = @($answer.failures | Where-Object { $_ })
       if ($answer.passed -ne $true -and -not $why) { $why = @('the checker gave no answer') }

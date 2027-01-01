@@ -13,8 +13,8 @@ driven it and accepted it with one side's wheels lost. Window by window:
 [1](../../../docs/scrap-arena/unreal-trial-window-1-plan.md),
 [2](../../../docs/scrap-arena/unreal-trial-window-2.md),
 [3](../../../docs/scrap-arena/unreal-trial-window-3.md),
-[4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that falls. Its
-rules pass their tests; its Unreal side is not yet compiled.
+[4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that gives way
+as in Godot, and does not come down.
 
 ## What is here
 
