@@ -18,7 +18,7 @@ const EDGE_COLOR := Color(0.0, 0.0, 0.0, 0.8)
 ## The words' size at BASE_HEIGHT lines, and how far under the mark they start.
 const WORDS_SIZE := 16.0
 const BASE_HEIGHT := 900.0
-const WORDS_BELOW := 30.0
+const WORDS_BELOW := 84.0
 
 @export var color := Color(1.0, 1.0, 1.0, 0.9)
 @export var gap := 5.0

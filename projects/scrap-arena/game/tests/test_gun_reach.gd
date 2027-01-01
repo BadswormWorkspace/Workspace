@@ -84,8 +84,9 @@ func _check_the_crosshair() -> void:
 	var box := warning.get_theme_stylebox("normal") as StyleBoxFlat
 	_expect(warning.get_theme_font_size("font_size") >= 16 and box != null and box.bg_color.a >= 0.6,
 		"in words that read: %d px on a backing" % warning.get_theme_font_size("font_size"))
-	_expect(warning.get_global_rect().position.y > root.size.y * 0.5,
-		"under the crosshair: %s" % warning.get_global_rect())
+	# The marks of #338 ride round the crosshair out to 73 px at 900 lines.
+	_expect(warning.get_global_rect().position.y > root.size.y * 0.5 + 76.0,
+		"under the crosshair, clear of the marks round it: %s" % warning.get_global_rect())
 	arena.camera_rig.pitch = deg_to_rad(-3.0)
 	await _frames(20)
 	_expect(not warning.visible, "and says nothing once the gun reaches again")
