@@ -9,7 +9,7 @@ extends Node3D
 ## where it stands moves its tracks too. A destroyed one falls silent.
 ##
 ## The loops come in versions (VERSIONS), for the owner to choose between while
-## playing: V goes to the next, and a label says which is on, as for the gun's
+## playing: B goes to the next, and a label says which is on, as for the gun's
 ## (ImpactSounds). The choice stays across a restart, not across a start.
 ##
 ## The files are not in the repository (projects/scrap-arena/audio/README.md,
@@ -93,7 +93,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 ## Puts on a version of the loops, counting round.
 func use_version(number: int) -> void:
 	version = wrapi(number, 0, VERSIONS.size())
-	_label.show_text("Engine sound: %s  [V]" % VERSIONS[version])
+	_label.show_text("Engine sound: %s  [B]" % VERSIONS[version])
 	for machine in _machines:
 		for loop: StringName in machine.players:
 			_put_on(machine.players[loop], loop)

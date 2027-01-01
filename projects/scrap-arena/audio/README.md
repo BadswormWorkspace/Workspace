@@ -85,7 +85,7 @@ the engine from the idle to the load and raise its pitch; the tracks are as
 loud and as high as they run fast, also on the spot. A destroyed tank falls
 silent; a vehicle on wheels has none.
 
-**V** goes to the next version, and a label under the gun's says which is on.
+**B** goes to the next version, and a label under the gun's says which is on.
 As for the gun, every start is on A and a restart keeps the choice.
 
 | Version | Engine | Tracks |

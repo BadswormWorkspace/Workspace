@@ -3,7 +3,7 @@ extends SceneTree
 ## Checks of the engines and tracks (#348): a tank standing still idles with its
 ## tracks silent; driving, its engine takes the load and its tracks follow; on
 ## the spot they move as it turns; enemy tanks sound too, a wheeled vehicle
-## does not, and a destroyed tank falls silent. V goes round the versions of
+## does not, and a destroyed tank falls silent. B goes round the versions of
 ## the loops, and the choice stays across a restart. How they sound is not
 ## checked here.
 ## The sound files are not in the repository (see DriveSounds): a version
@@ -116,18 +116,18 @@ func _check_the_key(arena: Arena) -> void:
 	for turn in DriveSounds.VERSIONS.size() + 1:
 		var on: int = turn % DriveSounds.VERSIONS.size()
 		var players := drive.players_of(tank)
-		if DriveSounds.version != on or _label(drive) != "Engine sound: %s  [V]" % DriveSounds.VERSIONS[on]:
+		if DriveSounds.version != on or _label(drive) != "Engine sound: %s  [B]" % DriveSounds.VERSIONS[on]:
 			wrong.append("turn %d: version %d, label '%s'" % [turn, DriveSounds.version, _label(drive)])
 		for loop in DriveSounds.LOOPS:
 			var player: AudioStreamPlayer3D = players[loop]
 			if player.stream != drive.loops[on][loop] or not player.playing:
 				wrong.append("turn %d: %s is not the version's, or is not playing" % [turn, loop])
 		idles.append((players[&"idle"] as AudioStreamPlayer3D).stream)
-		await _press_key(KEY_V)
-	_expect(wrong.is_empty(), "V goes round the versions, and the label and the loops follow (wrong: %s)" % [wrong])
+		await _press_key(KEY_B)
+	_expect(wrong.is_empty(), "B goes round the versions, and the label and the loops follow (wrong: %s)" % [wrong])
 	_expect(idles[0] != idles[1] and idles[1] != idles[2] and idles[3] == idles[0],
 		"the three versions are three different idles, and then the first again")
-	await _press_key(KEY_V, true)
+	await _press_key(KEY_B, true)
 	_expect(DriveSounds.version == 1, "a key held down goes no further")
 
 	var gun := arena.effects.sounds.find_child("Version", true, false) as Label
@@ -143,7 +143,7 @@ func _check_the_key(arena: Arena) -> void:
 	reload_current_scene()
 	await _physics_frames(10)
 	var after := (current_scene as Arena).effects.drive
-	_expect(DriveSounds.version == 1 and _label(after) == "Engine sound: B  [V]", "a restart keeps the version chosen")
+	_expect(DriveSounds.version == 1 and _label(after) == "Engine sound: B  [B]", "a restart keeps the version chosen")
 
 
 ## On the arena the restart of _check_the_key left.
