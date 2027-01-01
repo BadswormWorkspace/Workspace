@@ -76,6 +76,53 @@ department's Discord, and the owner answered, 2027-01-01, as the producer relaye
   toccare il gioco. B) si aspetta la scelta del motore." They touch no script, scene or
   data of the game. The freeze of new features stands, and no merge is approved.
 
+## 2027-01-01: fixed places on the machine, and what is paid in the workshop
+
+Issue #217; the plan is pull request #395 (`docs/scrap-arena/slots-plan.md`). The owner
+answered ilan-gameplay-programmer on 2027-01-01, as ilan wrote on the issue. All the
+questions but the turret's were asked on the department's Discord.
+
+- **Every part has a fixed place, and the base also has places for extra weapons.** The
+  question (`e5ac54c1`): "Ilan: officina a posti fissi, la base che hai scelto. Oggi puoi
+  montare due cannoni, o un'arma sul fianco; con i posti fissi non si potra' piu'. Scegli:
+  A) va bene, e la liberta' torna piu' avanti con i rinforzi del telaio, che aprono altri
+  posti (consigliato: si bilancia meglio, ma fino ad allora c'e' meno scelta); B) posti
+  fissi solo per torretta, ruote e cingoli, mentre armi e corazze si montano dove vuoi,
+  come oggi. Rispondi A o B." The owner answered: "A ma ci sono dei slot sulla base per
+  armi extra". How many, and where, is for nora-game-designer to propose.
+- **On the vehicle, a turret taken from a tank is scrap,** and it stays unlocked for when
+  the player drives the tank. In ilan's chat the choices were: A) that; B) a second place
+  on top of the vehicle's turret, with more armour and more weight. The owner answered:
+  "A".
+- **A starting part destroyed in a fight is bought back with scrap.** The question
+  (`f4acf35a`): "Se in un combattimento ti distruggono un pezzo, come la torretta o il
+  paraurti, il suo posto resta vuoto. Oggi si ricomprano solo le ruote. A) in officina
+  puoi ricomprare con i rottami ogni pezzo di partenza, come le ruote (consigliato); B) la
+  torretta torna gratis, gli altri posti restano vuoti finche' non trovi un pezzo." The
+  owner answered: "A e ripararli con i rottami".
+- **Repairing a battered part stays free.** Ilan asked what "ripararli" meant
+  (`1c762f47`): "Oggi in officina i pezzi ammaccati, ma non distrutti, tornano interi
+  gratis. Scegli: A) resta gratis, paghi solo i pezzi distrutti (consigliato: chi va male
+  non resta indietro sempre di piu'); B) anche riparare i pezzi ammaccati costa rottami, e
+  se non ne hai restano ammaccati." The owner answered: "A direi".
+- **The frame comes back whole and free.** The question (`f41a64e2`): "Il telaio e' la
+  parte fissa del mezzo: scocca e cabina, o scafo e cofano motore del carro. Se viene
+  distrutto in un combattimento: A) torna intero e gratis in officina (consigliato: tutti
+  gli altri posti stanno attaccati li'); B) si ricompra con i rottami, come gli altri
+  pezzi, e se non ne hai abbastanza continui con il mezzo rotto." The owner answered: "A
+  per la parte del mezzo base".
+
+Nothing is built while Godot's features are frozen (issue #399).
+
+## 2027-01-01: the trailer takes the photorealistic finish
+
+Issue #273. Astra asked on the department's Discord (`748d43a2`): "Trailer. Il preset
+delle 12:54 chiede render fotorealistici; i fotogrammi 1, 2 e 3 che hai accettato hanno
+invece un contorno disegnato. Vuoi il preset anche per il trailer? Se sì, rifaccio la
+finitura di tutti i fotogrammi: via il contorno, materiali, riflessi e luce realistici.
+Modelli e inquadrature restano quelli accettati. Se no, tengo lo stile di adesso." The
+owner answered, as astra wrote on the issue: "si per favore".
+
 ## 2027-01-01: the game starts muted
 
 The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
