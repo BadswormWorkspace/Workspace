@@ -52,9 +52,10 @@ height of the ground storey and lies there largely whole, tilted. No record show
 brought down by shooting; the one try by hand, in `evidence/cubes-gate-playtest.md`, did
 not manage it.
 
-### What could come next
+### What comes next
 
-Each needs the owner's choice and a go of its own:
+On 2027-01-01 the owner chose A, with a second try of at most 30 minutes. Its code is
+written and not compiled. The choice between the two was:
 
 - **A. Keep the rules, and shoot every support of a bay away down to the ground**, the back
   ones too. Cutting the front alone only tips the floor. Nothing in the game changes. First
@@ -73,11 +74,10 @@ Each needs the owner's choice and a go of its own:
 - the roof over it at least 3 m lower, measured the same way;
 - at most 50 % of the ground storey's cubes still standing where they were built.
 
-They are dante's proposal. The scripted run now measures these figures at its end, also when
-it is stopped (`DropMeter` in `Rules/Demolition.*`): every cube that is left against where it
-was built. They serve A and B alike. **This code was written after the window and has not been
-compiled**, nor have its tests in `rules-test/building.cpp` run. The three runs of the window
-do not have the figures, and fail.
+They are dante's proposal, and do not change after the run. The scripted run measures these
+figures at its end, also when it is stopped (`DropMeter` in `Rules/Demolition.*`): every cube
+that is left against where it was built. The three runs of the window do not have them, and
+fail.
 
 ### Not tried
 
@@ -110,19 +110,21 @@ shots cut the same cubes in both.
 
 ## The run that plays itself
 
-Shells of the heavy cannon leave from fixed places, one every 1.5 s, at one support
-after the other, until the floor above no longer rests on it:
+This is the run of the second try. The first one cut five supports, each in one place.
 
-1. the front left pillar of the right bay, then the two front pillars of the left bay:
-   the left bay lets go and leans forwards, and the right one still stands;
-2. the front right pillar of the right bay and its front brick wall on the right: that
-   bay lets go too.
+1. **The control**, `ground-gone`: every cube of the ground storey goes at once, as in the
+   Godot game's bench. If this does not come down, nothing else is run.
+2. **The shooting**, `demolition`: shells of the heavy cannon leave from fixed places, one
+   every 1.5 s, at one support after the other: the four pillars of the left bay, front before
+   back, then the four pillars and the four walls of the right bay. Each is shot a layer above
+   the ground until nothing of it, standing or loose, is higher than about a metre in its bay,
+   or 25 shells are spent on it.
 
 It writes what it saw in `demolition.json`. `tools/check-demolition.mjs` judges it:
 
 | Criterion | Passes when |
 |---|---|
-| 7, three times out of three | the same supports take the same shells; the same pieces fall at the same moment; each floor leans the same way; all is at rest within 10 s, and none was stopped by the time limit; no cube's middle is lower than 0.2 m |
+| 7, three times out of three | the same supports take the same shells; the same pieces fall with each floor; each floor leans the same way; all is at rest within 10 s of the last shell of its bay, and none was stopped by the time limit; no cube's middle is lower than 0.2 m; the limits above for how far it came down |
 | 8, frame times | 95 frames in 100 within 16.7 ms, from the first shell to the last piece at rest. The slowest frame and the frames of the falls alone are reported beside it |
 
 Criterion 8 asks for a packaged build, which is window 5's. The timed run here uses the
@@ -133,8 +135,8 @@ editor's program running the game, so it can only give a first figure.
 Only in the window, after the producer's go:
 
     pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage building-rules   # the rules alone, without Unreal
-    pwsh projects/scrap-arena/unreal-lab/run.ps1                         # the rules, the build and the five runs
-    pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage falls -Only timed  # one of the runs, without compiling
+    pwsh projects/scrap-arena/unreal-lab/run.ps1                         # the rules, the build, the control and the shooting
+    pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage falls -Only timed  # how long the frames take, alone on the machine
     pwsh projects/scrap-arena/unreal-lab/run.ps1 -Stage play -Cannon     # by hand, with the cannon mounted
 
 It works in `.superpowers/trial-4/`. The build of window 3, in `.superpowers/trial/`, is

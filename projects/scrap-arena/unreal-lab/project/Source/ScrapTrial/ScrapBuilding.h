@@ -38,6 +38,8 @@ public:
 	/** Velocity in cm/s. */
 	void Strike(const AScrapPiece& On, const FVector& At, const FVector& Velocity, double Damage);
 	void BlastAt(const FVector& Middle, const Scrap::Explosion& Of, const FVector& Along);
+	/** Of the rules, all at once. */
+	void StrikeAll(const std::vector<Scrap::Blow>& All);
 	/** A loose piece struck a standing one: dealt with after the physics. */
 	void Crush(const AScrapPiece& By, const AScrapPiece& On, const FVector& At);
 

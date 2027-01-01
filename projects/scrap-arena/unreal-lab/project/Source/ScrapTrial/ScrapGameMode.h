@@ -23,7 +23,8 @@ class FScrapRound;
  * and leaves round.json for check-round.mjs.
  *
  * -TrialScenario=demolition brings the building down by itself (ScrapDemolition.h)
- * and leaves demolition.json for check-demolition.mjs.
+ * and leaves demolition.json for check-demolition.mjs. -TrialScenario=ground-gone is its
+ * control: the whole ground storey goes at once.
  *
  * -TrialCannon gives a player the heavy cannon from the start.
  *

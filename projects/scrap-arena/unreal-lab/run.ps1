@@ -5,9 +5,12 @@ checks them against the same scenarios in the Godot game. Only in a window agree
 with the producer: the build loads the processor and the disk fully.
 
   -Stage       building   building-rules, build, then the building that falls by itself:
-                          three times unseen, once with pictures, once timed. The default
-               falls      the same without compiling; -Only falls, pictures or timed for
-                          some of it. Nothing else may run while it is timed
+                          first the control, its whole ground storey gone at once, then
+                          shot down three times unseen and once with pictures. It ends at
+                          the first that does not pass. The default
+               falls      the same without compiling; -Only control, falls, pictures or
+                          timed for some of it. Only -Only timed measures the frames, and
+                          nothing else may run meanwhile
                building-rules  compiles and runs the tests of the building's rules, without
                           Unreal and without the Godot game
                rules      compiles and runs the tests of the other rules; needs the reference
@@ -63,7 +66,7 @@ $wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'r
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
 # The round is a player's: the Godot game has no reference for it.
-$scenarios = $Stage -in 'building', 'falls' ? @('falls', 'pictures', 'timed') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
+$scenarios = $Stage -in 'building', 'falls' ? @('control', 'falls', 'pictures', 'timed') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
 $unknown = @($Only | Where-Object { $_ -notin $scenarios })
 if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
 if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
@@ -253,32 +256,35 @@ try {
     $rows = @()
     $unseen = @('-nullrhi')
     $seen = @('-windowed', '-ResX=1600', '-ResY=900')
-    $runs = @(
-      foreach ($try in 1..3) { @{ name = "fall-$try"; file = $editor; more = $unseen } }
-      @{ name = 'pictures'; file = $window; more = $seen + "-TrialShot=$(Join-Path $results 'pictures/seen.png')" }
-      @{ name = 'timed'; file = $window; more = $seen + '-novsync' }
-    )
-    $checks = [ordered]@{ falls = @('fall-1', 'fall-2', 'fall-3'); pictures = @('pictures'); timed = @('timed') }
-    foreach ($other in @($checks.Keys | Where-Object { $_ -notin $scenarios })) { $checks.Remove($other) }
-    $runs = @($runs | Where-Object { $_.name -in @($checks.Values | ForEach-Object { $_ }) })
-    $codes = @{}
-    foreach ($run in $runs) {
-      $folder = Join-Path $results $run.name
-      if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-      $codes[$run.name] = Invoke-Step $run.name $run.file (@($uproject, '-game') + $run.more + @('-nosound', '-unattended', '-TrialScenario=demolition', "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 10
-    }
-    foreach ($check in $checks.GetEnumerator()) {
-      $folders = @($check.Value | ForEach-Object { Join-Path $results $_ })
-      if ($check.Key -eq 'timed') { $folders = @('--timed') + $folders }
-      if ($ShowOnly) { Write-Host "[check] node tools/check-demolition.mjs $folders"; continue }
-      $text = node (Join-Path $PSScriptRoot 'tools/check-demolition.mjs') @folders | Out-String
-      Set-Content -LiteralPath (Join-Path $results "check-$($check.Key).json") -Value $text -Encoding utf8
+    # Without waiting for the screen: the game's clock is fixed, so this only saves time.
+    $checks = @(
+      @{ name = 'control'; runs = @('control'); file = $window; scenario = 'ground-gone'; more = $seen + '-novsync'; pictures = $true }
+      @{ name = 'falls'; runs = @('fall-1', 'fall-2', 'fall-3'); file = $editor; scenario = 'demolition'; more = $unseen }
+      @{ name = 'pictures'; runs = @('pictures'); file = $window; scenario = 'demolition'; more = $seen + '-novsync'; pictures = $true }
+      @{ name = 'timed'; runs = @('timed'); file = $window; scenario = 'demolition'; more = $seen + '-novsync' }
+    ) | Where-Object { $_.name -in $scenarios -and ($_.name -ne 'timed' -or $_.name -in $Only) }
+    foreach ($check in $checks) {
+      $why = @()
+      $folders = @(
+        foreach ($run in $check.runs) {
+          $folder = Join-Path $results $run
+          if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+          $more = $check.more + ($check.pictures ? @("-TrialShot=$(Join-Path $folder 'seen.png')") : @())
+          $code = Invoke-Step $run $check.file (@($uproject, '-game') + $more + @('-nosound', '-unattended', "-TrialScenario=$($check.scenario)", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 12
+          if (-not $ShowOnly -and $code -ne 0) { $why += "$run ended with $code" }
+          $folder
+        }
+      )
+      $arguments = @($check.name -eq 'timed' ? '--timed' : $null | Where-Object { $_ }) + $folders
+      if ($ShowOnly) { Write-Host "[check] node tools/check-demolition.mjs $arguments"; continue }
+      $text = node (Join-Path $PSScriptRoot 'tools/check-demolition.mjs') @arguments | Out-String
+      Set-Content -LiteralPath (Join-Path $results "check-$($check.name).json") -Value $text -Encoding utf8
       $answer = $text | ConvertFrom-Json
-      $why = @($answer.failures | Where-Object { $_ })
+      $why += @($answer.failures | Where-Object { $_ })
       if ($answer.passed -ne $true -and -not $why) { $why = @('the checker gave no answer') }
-      $why = @($check.Value | Where-Object { $codes[$_] -ne 0 } | ForEach-Object { "$_ ended with $($codes[$_])" }) + $why
-      $rows += '| {0} | {1} | {2} | {3} |' -f $check.Key, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($answer.figures | ConvertTo-Json -Compress -Depth 6)
-      Write-Host "[$($check.Key)] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+      $rows += '| {0} | {1} | {2} | {3} |' -f $check.name, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($answer.figures | ConvertTo-Json -Compress -Depth 6)
+      Write-Host "[$($check.name)] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+      if ($why) { break }
     }
     Write-Summary $rows
     if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'the building did not pass' }

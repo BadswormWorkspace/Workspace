@@ -19,16 +19,23 @@ namespace
 	constexpr double LeastFall = 1.0;
 	constexpr double LongestFall = 30.0;
 	constexpr double LooksFor = 1.5;
-	constexpr int32 MostShots = 30;
 	constexpr int32 DepthEvery = 6; // frames
 	constexpr double FrameBudget = 1000.0 / 60.0;
 	constexpr double LeastLean = 1.0; // degrees
 }
 
-FScrapDemolition::FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner)
+FScrapDemolition::FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl)
 	: PicturePath(InPicture)
+	, bControl(bInControl)
 	, Cuts(Scrap::PlanDemolition(Corner))
 {
+	for (const Scrap::Cut& Each : Cuts)
+	{
+		if (Floors.IsEmpty() || Floors.Last().Floor != Each.Floor)
+		{
+			Floors.AddDefaulted_GetRef().Floor = Each.Floor;
+		}
+	}
 }
 
 void FScrapDemolition::PlaceCamera(APlayerController& Player) const
@@ -55,11 +62,11 @@ void FScrapDemolition::Stop(const TCHAR* Why)
 	Next(EStep::Over);
 }
 
-void FScrapDemolition::Picture(const TCHAR* Name) const
+void FScrapDemolition::Picture(const FString& Name) const
 {
 	if (!PicturePath.IsEmpty())
 	{
-		FScreenshotRequest::RequestScreenshot(PicturePath.Replace(TEXT(".png"), *FString::Printf(TEXT("-%s.png"), Name)), false, false);
+		FScreenshotRequest::RequestScreenshot(PicturePath.Replace(TEXT(".png"), *FString::Printf(TEXT("-%s.png"), *Name)), false, false);
 	}
 }
 
@@ -68,7 +75,7 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 	const double Wall = FPlatformTime::Seconds() * 1000.0;
 	const AScrapBuilding& Building = *Mode.GetBuilding();
 	const int32 Loose = Building.GetRules().CountMoving();
-	if (Now == EStep::Cut || Now == EStep::Fall)
+	if (Now == EStep::Cut || Now == EStep::Rest)
 	{
 		AllFrames.Add(Wall - LastWall);
 		if (Loose > 0)
@@ -79,6 +86,7 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 	LastWall = Wall;
 	InStep += Seconds;
 	Total += Seconds;
+	SinceShot += Seconds;
 	MostLoose = FMath::Max(MostLoose, Loose);
 	if (++Frame % DepthEvery == 0)
 	{
@@ -93,15 +101,22 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 			EndNotes += FString::Printf(TEXT(",\"fell_untouched\":%d"), Building.GetFallen().Num());
 			Meter.emplace(Building.GetRules());
 			Picture(TEXT("whole"));
-			SinceShot = Scrap::FindType("heavy_cannon").FireInterval;
-			Next(EStep::Cut);
+			if (bControl)
+			{
+				Mode.GetBuilding()->StrikeAll(Scrap::GroundGone(Building.GetRules()));
+				CutIndex = Cuts.size();
+				SinceShot = 0.0;
+			}
+			Next(bControl ? EStep::Rest : EStep::Cut);
 		}
 		break;
 	case EStep::Cut:
-		Shoot(Mode, Seconds);
+		WatchFloors(Building);
+		Shoot(Mode);
 		break;
-	case EStep::Fall:
-		WatchFall(Building);
+	case EStep::Rest:
+		WatchFloors(Building);
+		WatchRest(Building);
 		break;
 	case EStep::Look:
 		if (InStep >= LooksFor)
@@ -131,67 +146,60 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 void FScrapDemolition::Measure(const Scrap::Structure& Rules)
 {
 	FString DropNotes;
-	for (const Scrap::Cut& Each : Cuts)
+	for (const FFloorFall& Each : Floors)
 	{
-		if (Each.bLast)
-		{
-			// "Bay0Floor" and "Bay0Roof", with its beams and sheets.
-			const std::string Roof = Each.Floor.substr(0, Each.Floor.rfind("Floor")) + "Roof";
-			DropNotes += FString::Printf(TEXT("%s{\"floor\":\"%s\",\"floor_drop_m\":%.2f,\"roof_drop_m\":%.2f}"), DropNotes.IsEmpty() ? TEXT("") : TEXT(","),
-				*ScrapShapes::Words(Each.Floor), Meter->DropOf(Rules, Each.Floor), Meter->DropOf(Rules, Roof));
-		}
+		// "Bay0Floor" and "Bay0Roof", with its beams and sheets.
+		const std::string Roof = Each.Floor.substr(0, Each.Floor.rfind("Floor")) + "Roof";
+		DropNotes += FString::Printf(TEXT("%s{\"floor\":\"%s\",\"floor_drop_m\":%.2f,\"roof_drop_m\":%.2f}"), DropNotes.IsEmpty() ? TEXT("") : TEXT(","),
+			*ScrapShapes::Words(Each.Floor), Meter->DropOf(Rules, Each.Floor), Meter->DropOf(Rules, Roof));
 	}
 	EndNotes += FString::Printf(TEXT(",\"drops\":[%s],\"ground_standing_percent\":%.1f"), *DropNotes, Meter->GroundStandingPercent(Rules));
 }
 
-void FScrapDemolition::Shoot(AScrapGameMode& Mode, double Seconds)
+void FScrapDemolition::Shoot(AScrapGameMode& Mode)
 {
+	const Scrap::PartType& Cannon = Scrap::FindType("heavy_cannon");
+	if (SinceShot < Cannon.FireInterval && Shots > 0)
+	{
+		return;
+	}
 	const Scrap::Structure& Rules = Mode.GetBuilding()->GetRules();
 	const Scrap::Cut& Aimed = Cuts[CutIndex];
-	SinceShot += Seconds;
-	if (!Rules.RestsOn(Aimed.Floor, Aimed.Support))
-	{
-		const Scrap::PiecePtr Floor = Rules.Find(Aimed.Floor);
-		const bool bStands = Floor && Floor->bStands;
-		CutNotes += FString::Printf(TEXT("%s{\"support\":\"%s\",\"shots\":%d,\"last\":%s,\"floor_stands\":%s}"), CutNotes.IsEmpty() ? TEXT("") : TEXT(","),
-			*ScrapShapes::Words(Aimed.Support), Shots, Aimed.bLast ? TEXT("true") : TEXT("false"), bStands ? TEXT("true") : TEXT("false"));
-		Shots = 0;
-		if (!bStands)
-		{
-			bLeaned = false;
-			Next(EStep::Fall);
-			return;
-		}
-		if (++CutIndex >= Cuts.size())
-		{
-			Stop(TEXT("the last floor did not fall"));
-		}
-		return;
-	}
-	const Scrap::PartType& Cannon = Scrap::FindType("heavy_cannon");
-	if (SinceShot < Cannon.FireInterval)
-	{
-		return;
-	}
 	Scrap::Vec Aim;
-	if (Shots >= MostShots || !Scrap::FindAim(Rules, Aimed, Aim))
+	const bool bUp = Scrap::FindAim(Rules, Aimed, Aim);
+	if (bUp && Shots < Scrap::MostShells)
 	{
-		Stop(TEXT("a support was not cut"));
+		const FVector From = ScrapShapes::ToUnreal(Aimed.From);
+		Mode.GetShots()->Fire(From, ScrapShapes::ToUnreal(Aim) - From, Cannon, nullptr);
+		++Shots;
+		SinceShot = 0.0;
 		return;
 	}
-	const FVector From = ScrapShapes::ToUnreal(Aimed.From);
-	Mode.GetShots()->Fire(From, ScrapShapes::ToUnreal(Aim) - From, Cannon, nullptr);
-	++Shots;
-	SinceShot = 0.0;
+	const Scrap::PiecePtr Floor = Rules.Find(Aimed.Floor);
+	CutNotes += FString::Printf(TEXT("%s{\"support\":\"%s\",\"shots\":%d,\"down\":%s,\"floor_stands\":%s}"), CutNotes.IsEmpty() ? TEXT("") : TEXT(","),
+		*ScrapShapes::Words(Aimed.Support), Shots, bUp ? TEXT("false") : TEXT("true"), Floor && Floor->bStands ? TEXT("true") : TEXT("false"));
+	Shots = 0;
+	++CutIndex;
+	if (CutIndex >= Cuts.size() || Cuts[CutIndex].Floor != Aimed.Floor)
+	{
+		Next(EStep::Rest);
+	}
 }
 
-void FScrapDemolition::WatchFall(const AScrapBuilding& Building)
+void FScrapDemolition::WatchFloors(const AScrapBuilding& Building)
 {
-	const FString Name = ScrapShapes::Words(Cuts[CutIndex].Floor);
-	if (!bLeaned && InStep >= LeansAfter)
+	for (FFloorFall& Each : Floors)
 	{
-		bLeaned = true;
-		const Scrap::PiecePtr Floor = Building.GetRules().Find(Cuts[CutIndex].Floor);
+		const Scrap::PiecePtr Floor = Building.GetRules().Find(Each.Floor);
+		if (Each.At < 0.0 && !(Floor && Floor->bStands))
+		{
+			Each.At = Total;
+		}
+		if (Each.At < 0.0 || !Each.Note.IsEmpty() || Total - Each.At < LeansAfter)
+		{
+			continue;
+		}
+		const FString Name = ScrapShapes::Words(Each.Floor);
 		const Scrap::Vec Up = Floor ? Floor->Place.AxisY : Scrap::Vec{ 0.0, 1.0, 0.0 };
 		const double Lean = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Y, -1.0, 1.0)));
 		const TCHAR* Side = Lean < LeastLean ? TEXT("flat")
@@ -199,41 +207,49 @@ void FScrapDemolition::WatchFall(const AScrapBuilding& Building)
 			: (Up.Z > 0.0 ? TEXT("front") : TEXT("back"));
 		// What fell with it, at the same moment.
 		double At = 0.0;
-		for (const FScrapFallen& Each : Building.GetFallen())
+		for (const FScrapFallen& Fell : Building.GetFallen())
 		{
-			At = Each.Name == Name ? Each.At : At;
+			At = Fell.Name == Name ? Fell.At : At;
 		}
 		FString Together;
-		for (const FScrapFallen& Each : Building.GetFallen())
+		for (const FScrapFallen& Fell : Building.GetFallen())
 		{
-			if (FMath::Abs(Each.At - At) < 0.001)
+			if (FMath::Abs(Fell.At - At) < 0.001)
 			{
-				Together += (Together.IsEmpty() ? TEXT("\"") : TEXT(",\"")) + Each.Name + TEXT("\"");
+				Together += (Together.IsEmpty() ? TEXT("\"") : TEXT(",\"")) + Fell.Name + TEXT("\"");
 			}
 		}
-		FallNotes += FString::Printf(TEXT("%s{\"floor\":\"%s\",\"fell\":[%s],\"leans\":\"%s\",\"lean_deg\":%.1f"), FallNotes.IsEmpty() ? TEXT("") : TEXT(","), *Name, *Together, Side, Lean);
-		Picture(*(Name + TEXT("-falls")));
+		Each.Note = FString::Printf(TEXT("\"floor\":\"%s\",\"at_s\":%.2f,\"fell\":[%s],\"leans\":\"%s\",\"lean_deg\":%.1f"), *Name, Each.At, *Together, Side, Lean);
+		Picture(Name + TEXT("-falls"));
 	}
-	const bool bRests = bLeaned && InStep >= LeastFall && Building.GetRules().CountMoving() == 0;
-	if (!bRests && InStep < LongestFall)
+}
+
+void FScrapDemolition::WatchRest(const AScrapBuilding& Building)
+{
+	bool bRests = InStep >= LeastFall && Building.GetRules().CountMoving() == 0;
+	for (const FFloorFall& Each : Floors)
 	{
-		return;
+		bRests &= Each.At < 0.0 || !Each.Note.IsEmpty();
 	}
-	FallNotes += FString::Printf(TEXT(",\"rests\":%s,\"rest_s\":%.2f,\"timed_out\":%d}"), bRests ? TEXT("true") : TEXT("false"), InStep, Building.GetTimedOut() - TimedOutBefore);
-	TimedOutBefore = Building.GetTimedOut();
-	Picture(*(Name + TEXT("-rests")));
 	if (!bRests)
 	{
-		Stop(TEXT("it did not come to rest"));
+		if (InStep >= LongestFall)
+		{
+			Stop(TEXT("it did not come to rest"));
+		}
+		return;
 	}
-	else if (++CutIndex >= Cuts.size())
+	for (FFloorFall& Each : Floors)
 	{
-		Next(EStep::Look);
+		if (Each.At >= 0.0 && Each.Rest < 0.0)
+		{
+			Each.Rest = SinceShot;
+			Each.TimedOut = Building.GetTimedOut() - TimedOutBefore;
+			Picture(ScrapShapes::Words(Each.Floor) + TEXT("-rests"));
+		}
 	}
-	else
-	{
-		Next(EStep::Cut);
-	}
+	TimedOutBefore = Building.GetTimedOut();
+	Next(CutIndex < Cuts.size() ? EStep::Cut : EStep::Look);
 }
 
 FString FScrapDemolition::Times(TArray<double> Frames)
@@ -255,8 +271,17 @@ FString FScrapDemolition::Times(TArray<double> Frames)
 
 FString FScrapDemolition::Describe() const
 {
+	FString Falls;
+	for (const FFloorFall& Each : Floors)
+	{
+		if (!Each.Note.IsEmpty())
+		{
+			Falls += FString::Printf(TEXT("%s{%s,\"rests\":%s,\"rest_s\":%.2f,\"timed_out\":%d}"), Falls.IsEmpty() ? TEXT("") : TEXT(","),
+				*Each.Note, Each.Rest >= 0.0 ? TEXT("true") : TEXT("false"), Each.Rest, Each.TimedOut);
+		}
+	}
 	return FString::Printf(
-		TEXT("{\"scenario\":\"demolition\",\"failed\":\"%s\",\"total_s\":%.2f,\"cuts\":[%s],\"falls\":[%s],\"lowest_m\":%.3f,\"most_loose\":%d%s,\"frames\":%s,\"falling_frames\":%s,\"finished\":%s}\n"),
-		*Failed, Total, *CutNotes, *FallNotes, Deepest >= UE_BIG_NUMBER ? 0.25 : Deepest / 100.0, MostLoose, *EndNotes, *Times(AllFrames), *Times(FallFrames),
+		TEXT("{\"scenario\":\"%s\",\"failed\":\"%s\",\"total_s\":%.2f,\"cuts\":[%s],\"falls\":[%s],\"lowest_m\":%.3f,\"most_loose\":%d%s,\"frames\":%s,\"falling_frames\":%s,\"finished\":%s}\n"),
+		bControl ? TEXT("ground-gone") : TEXT("demolition"), *Failed, Total, *CutNotes, *Falls, Deepest >= UE_BIG_NUMBER ? 0.25 : Deepest / 100.0, MostLoose, *EndNotes, *Times(AllFrames), *Times(FallFrames),
 		Failed.IsEmpty() ? TEXT("true") : TEXT("false"));
 }

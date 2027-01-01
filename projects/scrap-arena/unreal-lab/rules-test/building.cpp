@@ -414,14 +414,20 @@ void TestFalling()
 
 // --- The workshop.
 
-/** Where a shot first meets what stands. */
+/** What is left of a support, standing or loose, lies in the way of a shot. What fell from above does too, and is not known here. */
+bool InTheWay(const Piece& One)
+{
+	return One.bStands || One.Name.find("Ground") != std::string::npos;
+}
+
+/** Where a shot first meets one of those. */
 bool FirstHit(const Structure& Of, const Vec& From, const Vec& To, PiecePtr& On, Vec& At)
 {
 	const Vec Way = Unit(To - From);
 	double Best = 1e9;
 	for (const auto& [Id, One] : Of.GetPieces())
 	{
-		if (!One->bStands)
+		if (!InTheWay(*One))
 		{
 			continue;
 		}
@@ -450,6 +456,32 @@ bool FirstHit(const Structure& Of, const Vec& From, const Vec& To, PiecePtr& On,
 	return Best < 1e9;
 }
 
+/** Loose parts of a support come straight down, onto what stands of it or onto each other. In Unreal they also tip over. */
+void ComeDown(Structure& Of, const std::string& Support)
+{
+	double Top = 0.0;
+	std::vector<std::pair<double, PiecePtr>> Loose;
+	for (const auto& [Id, One] : Of.GetPieces())
+	{
+		if (One->Name.rfind(Support, 0) != 0 || One->Count == 0)
+		{
+			continue;
+		}
+		if (!One->bStands)
+		{
+			Loose.push_back({ Underside(*One), One });
+			continue;
+		}
+		Top = std::max(Top, One->Place.ToWorld({ 0.0, One->Bounds().High.Y, 0.0 }).Y);
+	}
+	std::sort(Loose.begin(), Loose.end(), [](const auto& A, const auto& B) { return A.first < B.first; });
+	for (const auto& [Bottom, One] : Loose)
+	{
+		One->Place.Origin.Y -= Bottom - Top;
+		Top += One->Bounds().High.Y - One->Bounds().Low.Y;
+	}
+}
+
 void TestTheWorkshop()
 {
 	const Vec Corner{ -45.0, 0.0, -40.0 };
@@ -474,14 +506,26 @@ void TestTheWorkshop()
 	BreakAll(Of, "Bay1RoofFront");
 	Expect(Of.CountMoving() == 0 && Of.GetPieces().size() == Placed.size() - 1, "left alone it stands, a roof panel less");
 
+	// As Godot's bench: 13 pieces above the ground storey in the left bay, 14 in the right one.
+	Structure Gone(Placed);
+	Changes AtOnce;
+	Gone.Strike(GroundGone(Gone), AtOnce);
+	Expect(AtOnce.Fell.size() == 27 && Gone.GetPieces().size() == 27 && Gone.CountMoving() == 27, "without its ground storey all 27 pieces above it fall");
+
 	Structure Shot(Placed);
+	const DropMeter Meter(Shot);
 	int Fired = 0;
+	std::string Before;
 	for (const Cut& Now : PlanDemolition(Corner))
 	{
-		Expect(Shot.RestsOn(Now.Floor, Now.Support), Now.Floor + " stands on " + Now.Support + " until it is shot");
-		int Shots = 0;
+		if (!Before.empty() && Before != Now.Floor)
+		{
+			Expect(!Stands(Shot, Before) && Stands(Shot, Now.Floor), "with its supports gone " + Before + " falls, and " + Now.Floor + " stands");
+		}
+		Before = Now.Floor;
+		int Shells = 0;
 		Vec Aim;
-		while (Shots < 40 && Shot.RestsOn(Now.Floor, Now.Support) && FindAim(Shot, Now, Aim))
+		while (Shells < MostShells && FindAim(Shot, Now, Aim))
 		{
 			PiecePtr On;
 			Vec Where;
@@ -491,22 +535,22 @@ void TestTheWorkshop()
 			}
 			Changes Out;
 			Shoot(Shot, On, Where, Aim - Now.From, Out);
-			++Shots;
+			ComeDown(Shot, Now.Support);
+			++Shells;
 		}
-		Fired += Shots;
-		Expect(!Shot.RestsOn(Now.Floor, Now.Support), Now.Support + " is cut by " + std::to_string(Shots) + " shells");
-		Expect(Stands(Shot, Now.Floor) != Now.bLast, Now.Floor + (Now.bLast ? " falls with it" : " still stands"));
-		if (Now.Floor == "Bay0Floor" && Now.bLast)
-		{
-			Expect(Stands(Shot, "Bay1Floor"), "one bay falls and the other stands");
-		}
+		Fired += Shells;
+		Expect(!FindAim(Shot, Now, Aim), Now.Support + " is down after " + std::to_string(Shells) + " shells");
 	}
-	bool bUp = false;
+	Expect(!Stands(Shot, Before), "and so does " + Before);
+	bool bAbove = false;
 	for (const auto& [Id, One] : Shot.GetPieces())
 	{
-		bUp |= One->bStands && Underside(*One) >= 4.5;
+		bAbove |= One->bStands && Underside(*One) >= 4.5;
 	}
-	Expect(!bUp, "with both floors gone nothing above them stands, after " + std::to_string(Fired) + " shells");
+	Expect(!bAbove, "nothing above them stands, after " + std::to_string(Fired) + " shells");
+	std::ostringstream Left;
+	Left << "of the ground storey " << Meter.GroundStandingPercent(Shot) << " % stands, 50 at most";
+	Expect(Meter.GroundStandingPercent(Shot) <= 50.0, Left.str());
 }
 
 void TestHowFarItCameDown()

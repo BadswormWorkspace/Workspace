@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkDemolition, checkTimes, compareDemolitions } from '../check-demolition.mjs';
+import { SUPPORTS, checkDemolition, checkTimes, compareDemolitions } from '../check-demolition.mjs';
 
-const cut = (support, last, shots = 3) => ({ support, shots, last, floor_stands: !last });
+const cut = (support) => ({ support, shots: 14, down: true, floor_stands: false });
 const fall = (floor, leans) => ({ floor, fell: [floor, 'Bay0RoofFront'], leans, lean_deg: 9, rests: true, rest_s: 6.1, timed_out: 0 });
 const drop = (floor) => ({ floor, floor_drop_m: 4.1, roof_drop_m: 3.8 });
 const good = () => ({
   scenario: 'demolition', failed: '', finished: true, fell_untouched: 0, lowest_m: 0.24, most_loose: 60, upstairs_standing: 0, ground_standing_percent: 30,
-  cuts: [cut('Bay1GroundPillarFrontLeft', false), cut('Bay0GroundPillarFrontRight', false), cut('Bay0GroundPillarFrontLeft', true), cut('Bay1GroundPillarFrontRight', false), cut('Bay1GroundWallRight1', true)],
+  cuts: SUPPORTS.map(cut),
   falls: [fall('Bay0Floor', 'front'), fall('Bay1Floor', 'right')],
   drops: [drop('Bay0Floor'), drop('Bay1Floor')],
   frames: { count: 2000, within_percent: 99.1, p95_ms: 9, worst_ms: 31 }, falling_frames: { count: 700, within_percent: 97, p95_ms: 12, worst_ms: 31 },
@@ -26,14 +26,20 @@ test('a run that stops says why, and an empty one does not pass', () => {
   assert.notDeepEqual(checkDemolition({ ...good(), cuts: [], falls: [] }), []);
 });
 
-test('it stands until its last support goes, and then it falls', () => {
+test('every support is shot at, in order, and both floors fall', () => {
   failing((run) => { run.fell_untouched = 2; }, /before the first shell/);
-  failing((run) => { run.cuts[1].floor_stands = false; }, /fell already without Bay0GroundPillarFrontRight/);
-  failing((run) => { run.cuts[4].floor_stands = true; }, /still stands without Bay1GroundWallRight1/);
   failing((run) => { run.cuts.pop(); }, /cut:/);
   failing((run) => { run.falls.pop(); }, /fell: Bay0Floor$/);
   failing((run) => { run.falls[0].leans = 'flat'; }, /flat/);
   failing((run) => { run.upstairs_standing = 1; }, /still stand above/);
+});
+
+test('the control cuts nothing, may fall flat, and has to come down as far', () => {
+  const control = () => ({ ...good(), scenario: 'ground-gone', cuts: [], falls: [fall('Bay0Floor', 'flat'), fall('Bay1Floor', 'flat')], ground_standing_percent: 0 });
+  assert.deepEqual(checkDemolition(control()), []);
+  assert.match(checkDemolition({ ...control(), drops: [{ ...drop('Bay0Floor'), floor_drop_m: 1 }, drop('Bay1Floor')] }).join(), /Bay0Floor came down 1 m/);
+  assert.match(checkDemolition({ ...control(), cuts: [cut('Bay0GroundPillarFrontRight')] }).join(), /cut:/);
+  assert.match(checkDemolition({ ...good(), scenario: 'round' }).join(), /not the demolition/);
 });
 
 test('a building that only sags did not come down', () => {

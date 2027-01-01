@@ -131,6 +131,14 @@ void AScrapBuilding::BlastAt(const FVector& Middle, const Scrap::Explosion& Of, 
 	Apply(Out);
 }
 
+void AScrapBuilding::StrikeAll(const std::vector<Scrap::Blow>& All)
+{
+	Sync();
+	Scrap::Changes Out;
+	Rules->Strike(All, Out);
+	Apply(Out);
+}
+
 void AScrapBuilding::Crush(const AScrapPiece& By, const AScrapPiece& On, const FVector& At)
 {
 	const FVector Velocity = By.GetStrikeSpeed(At);

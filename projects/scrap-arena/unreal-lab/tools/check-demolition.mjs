@@ -1,6 +1,7 @@
 // Checks what the building that falls by itself left in demolition.json (ScrapDemolition.h):
 //   node tools/check-demolition.mjs <folder> ...          each run, and that they agree
 //   node tools/check-demolition.mjs --timed <folder>      the run, and how long its frames took
+// The control, where the whole ground storey goes at once, is judged by the same limits.
 // Prints { passed, failures, figures }; exit code 0 only when it passed. The limits are
 // criteria 7 and 8 of docs/scrap-arena/unreal-trial-proposal.md.
 import { readFileSync } from 'node:fs';
@@ -18,30 +19,29 @@ const LOWEST = 0.2;
 // still up, cannot reach it.
 const DROP = 3;
 const GROUND_STANDING = 50; // percent of the cubes the ground storey was built with
-// By the rules, and checked by rules-test: what each floor stands on until it falls.
-const CUTS = [
-  ['Bay1GroundPillarFrontLeft', false], ['Bay0GroundPillarFrontRight', false], ['Bay0GroundPillarFrontLeft', true],
-  ['Bay1GroundPillarFrontRight', false], ['Bay1GroundWallRight1', true],
+// In the order of PlanDemolition: each is shot away down to about a metre from the ground.
+export const SUPPORTS = [
+  ...['PillarFrontRight', 'PillarFrontLeft', 'PillarBackLeft', 'PillarBackRight'].map((name) => `Bay0Ground${name}`),
+  ...['PillarFrontLeft', 'PillarFrontRight', 'WallRight1', 'WallRight0', 'PillarBackRight', 'WallBack1', 'WallBack0', 'PillarBackLeft'].map((name) => `Bay1Ground${name}`),
 ];
 const FLOORS = ['Bay0Floor', 'Bay1Floor'];
 
 export function checkDemolition(run) {
   const failures = [];
   const expect = (ok, why) => { if (!ok) failures.push(why); };
-  expect(run.scenario === 'demolition', `this is ${run.scenario}, not the demolition`);
+  const control = run.scenario === 'ground-gone';
+  expect(control || run.scenario === 'demolition', `this is ${run.scenario}, not the demolition`);
   if (run.finished !== true) failures.push(`it stopped: ${run.failed || 'it does not say why'}`);
   expect(run.fell_untouched === 0, `${run.fell_untouched} pieces fell before the first shell`);
   const cuts = run.cuts ?? [];
   const falls = run.falls ?? [];
-  expect(cuts.length === CUTS.length && CUTS.every(([support], i) => cuts[i].support === support), `cut: ${cuts.map((cut) => cut.support)}`);
-  CUTS.forEach(([support, last], i) => {
-    if (cuts[i]?.support === support) expect(cuts[i].floor_stands === !last, `its floor ${cuts[i].floor_stands ? 'still stands' : 'fell already'} without ${support}`);
-  });
+  const wanted = control ? [] : SUPPORTS;
+  expect(cuts.length === wanted.length && wanted.every((support, i) => cuts[i].support === support), `cut: ${cuts.map((cut) => cut.support)}`);
   expect(falls.length === FLOORS.length && FLOORS.every((floor, i) => falls[i].floor === floor), `fell: ${falls.map((fall) => fall.floor)}`);
   for (const fall of falls) {
     expect(fall.rests === true && fall.rest_s <= REST_SECONDS, `${fall.floor} was at rest after ${fall.rest_s} s, ${REST_SECONDS} wanted`);
     expect(fall.timed_out === 0, `${fall.timed_out} pieces of ${fall.floor} were stopped by the time limit, not at rest`);
-    expect(fall.leans !== 'flat', `${fall.floor} fell flat, not towards what was cut`);
+    expect(control || fall.leans !== 'flat', `${fall.floor} fell flat, not towards what was cut`);
   }
   expect(run.lowest_m >= LOWEST, `a cube went into the ground: its middle ${run.lowest_m} m up`);
   expect(run.upstairs_standing === 0, `${run.upstairs_standing} pieces still stand above`);
@@ -58,7 +58,7 @@ export function checkDemolition(run) {
 export function compareDemolitions(runs) {
   const failures = [];
   const what = {
-    shells: (run) => run.cuts?.map((cut) => `${cut.support} ${cut.shots}`),
+    shells: (run) => run.cuts?.map((cut) => `${cut.support} ${cut.shots} ${cut.down}`),
     'pieces that fell': (run) => run.falls?.map((fall) => [...fall.fell].sort()),
     'side that fell first': (run) => run.falls?.map((fall) => fall.leans),
   };

@@ -7,22 +7,33 @@
 
 namespace Scrap
 {
+/** One support to shoot away down to the ground. */
 struct Cut
 {
-	/** The name of what is shot through, and of the floor it holds. */
+	/** The name of what is shot, and of the floor it holds. */
 	std::string Support;
 	std::string Floor;
 	/** Where the shots leave from. */
 	Vec From;
-	/** With this one gone, the floor should fall. */
-	bool bLast = false;
+	/** The middle of the ground its bay covers: what of it lies farther away holds nothing up. */
+	Vec Bay;
 };
 
-/** The near supports of both bays. The left bay goes first, and its rubble lies in the way of no later shot. */
+/** More shells than this are not spent on one support: what is left of it stays. */
+constexpr int MostShells = 25;
+
+/** Every support of both bays, the left bay first, and in each the front before the back. */
 std::vector<Cut> PlanDemolition(const Vec& Corner);
 
-/** The cube to shoot at: of what is left of the support, the nearest to one height, so that the shots cut it across. */
+/**
+ * The cube to shoot at: a layer above the ground, so that what is above comes down onto the
+ * lowest one and is shot again. Loose parts count as much as standing ones. False when the
+ * support is down: nothing of it in its bay is higher than two layers of cubes.
+ */
 bool FindAim(const Structure& Building, const Cut& Now, Vec& Out);
+
+/** What takes every cube of the ground storey away at once, as the Godot game's bench does. */
+std::vector<Blow> GroundGone(const Structure& Whole);
 
 /** Remembers a building as it was built, to tell how far it came down since. */
 class DropMeter

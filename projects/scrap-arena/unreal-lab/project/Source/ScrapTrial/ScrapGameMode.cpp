@@ -99,7 +99,8 @@ void AScrapGameMode::StartPlay()
 			}
 		}
 		const bool bRound = Name == TEXT("round");
-		const bool bDemolition = Name == TEXT("demolition");
+		const bool bGroundGone = Name == TEXT("ground-gone");
+		const bool bDemolition = bGroundGone || Name == TEXT("demolition");
 		if ((!Scenario && !bRound && !bDemolition) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
@@ -115,7 +116,7 @@ void AScrapGameMode::StartPlay()
 		}
 		if (bDemolition)
 		{
-			Demolition = MakeUnique<FScrapDemolition>(ShotPath, BuildingCorner());
+			Demolition = MakeUnique<FScrapDemolition>(ShotPath, BuildingCorner(), bGroundGone);
 		}
 	}
 
