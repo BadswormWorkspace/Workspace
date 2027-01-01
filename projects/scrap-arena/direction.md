@@ -4,6 +4,78 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: new features in Godot are frozen
+
+Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
+chat, as the producer relayed it: "Sì, congela le nuove feature Godot". The question
+it answers is not available.
+
+- **No new mechanic is built in Godot.** Work already running finishes safely, and the
+  builds prepared for the owner's trials are kept.
+- **What exists stays as a working baseline.** Nothing is deleted, reset, merged or
+  moved automatically. A fix the baseline needs is reported before it is started.
+- **Work that does not depend on the engine goes on:** design, rules wiki, Art Bible,
+  certification, interface, assets and documents.
+- **An Unreal trial is proposed on paper** (issue #398): driving, modular assembly,
+  salvage and staged destruction, with success criteria and cost. It starts no build.
+
+The details of the points above, and the trial's scope, are as issues #399 and #398
+report the same direction. **The owner has not chosen Unreal:** the engine, any move of
+the game and any further build stay the owner's decisions. As the partner reads it, the
+code order below is suspended, not cancelled, and the rules approved so far hold in
+either engine.
+
+**The small complete trial in Unreal is approved** (issue #398, pull request #401). In
+the partner's chat, 2027-01-01, the partner summed up dante's proposal and asked: "Cosa
+scegli? A: il giro completo (consigliato). [...] B: quattro prove separate. [...] C: il
+laboratorio completo già approvato. [...] D: niente prova." The answer came as a
+direction of 12:37 pasted into the same chat, which gives the owner's words as: "A —
+Partita completa (consigliata)".
+
+- **What the yes covers**, from the same direction: driving, modular assembly, salvage,
+  staged destruction and the comparison with the reference Godot build, as the proposal
+  has them. At most six windows and one spare, one at a time and agreed with the
+  producer, with a result at each checkpoint, and a stop if it does not work.
+- **What it does not cover:** purchases, deletions, merges, moving the game, or gates G2
+  to G6 of #370, which wait for another choice by the owner. Trials by hand already
+  booked and the owner's use of the machine come first.
+
+## 2027-01-01: the quality of the renders, and the cel shading goes
+
+The owner's direction of 12:54, pasted into mira-artist's chat and sent on by mira word
+for word. It is for whoever makes renders and for the night production.
+
+- **The preset:** "Photorealistic industrial hard-surface 3D render, physically based
+  materials, realistic HDRI environment lighting, global illumination, soft bounced
+  light, subtle ambient occlusion and contact shadows, accurate metallic reflections,
+  varied surface roughness, fine micro-scratches, restrained edge wear, realistic
+  exposure, filmic tone mapping, natural color grading, believable scale. No plastic toy
+  look, no excessive glow, no uniform rust."
+- **The workflow:** start from coherent 3D geometry, "approvata dall'art director", with
+  distinct materials, localised scratches and wear, scale and coherence between several
+  views, and independent visual checks. Surfaces are agreed with astra, "senza cambiare
+  forme".
+- **The two reference pictures are private** and are not published. They are "direzione
+  estetica": the generated geometry is not copied, and one of them is an AI picture, not
+  a 3D model.
+- **It starts nothing:** no render, download, engine or benchmark by day. Dante's
+  windows come first, and the night production keeps 02:00 to 07:00.
+
+**The cel shading goes, in the game too.** Mira asked on the department's Discord
+(`f15240a8`): "Nuovo preset fotorealistico per i render: A) vale per i render di concept
+e modelli, il gioco resta cel shading; B) vuoi cambiare anche lo stile del gioco.
+Rispondi A o B." The owner answered, 2027-01-01, as mira relayed it: "B, togliamo il cell
+shading. Forse lo useremo sui mezzi, ma per ora niente".
+
+- It replaces the "wasteland" cel shading of 2026-12-26, kept on 2026-12-29 ("The look
+  stays cel shaded", below). It may come back on the machines; for now it is used on
+  nothing.
+- **Not decided:** when the running game changes. As the partner reads it, the freeze of
+  new features in Godot (issue #399) holds, so nothing is redone there now, and the look
+  is built in the engine the owner chooses. How factions, warnings and damage stay easy
+  to read without flat colours and outlines is for the Art Bible to propose, and what the
+  new look costs on the laptop is not measured.
+
 ## 2027-01-01: the Unreal laboratory is approved
 
 Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
@@ -338,8 +410,56 @@ dal tuo account Fab. Ti vanno bene questi due: sì o no? È la stessa domanda fa
 chat." The owner answered: "non fermarti all'ambientazione desertica. siamo sul
 pianeta terra o su marte, ci possono essere diverse ambientazioni".
 
-- It is not a yes or a no to the two packs, as the partner reads it: astra asked again
-  with a wider list. Which places the game has is not decided.
+- It is not a yes or a no to the two packs, as the partner reads it. Which places the
+  game has is not decided.
+- **The wider list of free packs is approved**, as astra relayed it the same day, from
+  Discord too. The question (`34a82b50`): "Ho allargato la scelta oltre il deserto,
+  sulla Terra e su Marte. Pacchetti gratuiti da prendere dal tuo account Fab: rottami
+  (Junkyard), tempeste di sabbia (Sandstorm FX) e bosco (Forest Strip), questi ultimi
+  due entro il 12 gennaio alle 15:59; poi conifere, pareti di canyon, rocce, ghiaccio
+  e ponti di autostrada, senza fretta. Ti va bene questo elenco: sì o no? È la stessa
+  domanda fatta in chat." The owner answered: "si certo". Only the owner can claim
+  them, and the yes does not put any of them in the game.
+
+**Drones with orders, the HUD's bar and its language** (issue #391), asked by lena
+on the department's Discord, 2027-01-01; the answers as lena relayed them:
+
+- **Drones also explore, follow and recover, and it could depend on the module.** The
+  question (`0f86b945`): "HUD per le tre visuali: la bozza è pronta (3 wireframe e
+  tabella). Prima domanda, sui droni. A) restano attacco, suicida e riparazione, già
+  approvati (consigliato); B) in più gli ordini esplora, segui e recupera, che Nora
+  disegnerebbe. A o B?" The owner answered: "b ma potrebbe dipendere dal modulo". The
+  partner reads it as fitting what is approved with the design of weapons and drones,
+  below: one programme for each drone module, chosen in the workshop and not changed
+  during a fight. Giving orders during a fight would change that, and is not decided:
+  nora-game-designer's design is to ask it.
+- **The bar shows the mounted weapons and their state, and numbered slots with a key
+  each, without overlap.** The question (`70660f95`): "HUD, seconda domanda: la barra
+  in basso al centro. A) mostra le armi montate e il loro stato, senza tasti nuovi
+  (consigliato); B) slot numerati con un tasto ciascuno, come nel mockup, che
+  richiedono regole di gioco nuove. A o B?" The owner answered: "A e B, non
+  sovrapposti". Lena reads it as two blocks side by side, with a module in one of them
+  only. What the slots' keys do is not decided.
+- **The text on screen is in English only, for now.** The question (`7afdf184`): "HUD,
+  terza domanda: le scritte a schermo. A) in inglese, come il gioco oggi; B) in
+  italiano, come nel mockup. A o B?" The owner answered: "inglese", and a direction of
+  12:37 pasted into lena's chat adds: "Solo inglese per ora".
+
+- **The driver's cabin is built as soon as features resume**, instead of being decided
+  after the trial of the gunner's seat. In lena's chat, 2027-01-01, as lena relayed it
+  on the issue, the choices were: A) the cabin is still decided after trying the
+  gunner's seat (proposed); B) it is built, as soon as features resume. The owner
+  answered: "B". It replaces the order chosen with the first person design (issue #327,
+  below). With Godot's features frozen (issue #399), nothing is built now.
+
+None of them approves the draft of the HUD (pull request #394), and nothing is built.
+
+**The first wave stays as it is** (issue #145), asked by pip-playtester on the
+department's Discord, question `875bb0b6`, 2027-01-01, as pip-playtester relayed it:
+"Prima ondata: con mira perfetta basta tenere il fuoco sul centro del carro, senza
+muoversi, per vincerla. A: va bene cosi. B: deve obbligare a schivare o a mirare al
+nucleo." The owner answered: "va bene", read as A. Whether a new player understands
+what to do is not verified; the playtest of #305 is for that.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
@@ -518,6 +638,8 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   partner had advised, since the cabin needs a model of its inside and shows less.
   So the gunner's seat is built, after the centred camera, and the cabin is not
   built until the owner has tried it and decided.
+  *Changed on 2027-01-01: the cabin is built as soon as features resume. See "Drones
+  with orders, the HUD's bar and its language" above.*
 - **The tank's explosive shell is brought forward.** The partner asked: "Il
   proiettile esplosivo del carro resta al suo posto nella coda, come ti
   consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
@@ -649,6 +771,8 @@ The partner's suggestions for the boards, not conditions set by the owner:
 - Shape and colour say the faction; the finish (L1 scrap, L2 clean industrial,
   L3 painted) keeps saying the module's level.
 - Every faction is made of cubes and drawn in the wasteland cel shading.
+  *The cel shading goes since 2027-01-01: see "the quality of the renders, and the
+  cel shading goes" above.*
 
 **Not decided:** the genre. The owner wrote: "Survival? Action? Non e' il
 momento per decidere, anche se mi piace la struttura roguelike". Also open: each
@@ -819,6 +943,8 @@ Decided by the owner with the partner on 2026-12-29:
   L1 scrap, L2 clean industrial and L3 painted, or the study sheets' Scrap,
   Normal and Industrial (`docs/scrap-arena/module-quality-tiers.md`). The
   owner chose the option "Vale il README" (the README holds).
+  *The cel shading goes since 2027-01-01: see "the quality of the renders, and the
+  cel shading goes" above. The finishes by level are not touched by that answer.*
 
 Who does what is for the producer to propose: the combinations of modules
 for each machine are design work (nora-game-designer), the T05 model and the
