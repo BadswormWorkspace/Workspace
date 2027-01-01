@@ -123,6 +123,13 @@ together: apart, the player would lose parts that could still be mounted.
 
 - The player's workshop gets a class of its own. Today's `Workshop` stays for the
   debug hangar, which places parts freely and is a developer's tool.
+- The player loses no preview on the way: pointing at a part already shows "now →
+  with it", as today's workshop does. The full comparison comes in 4.
+- The arc of a weapon is drawn on the robot, as the debug hangar does.
+- Text is at least 16 px at 900 lines, grows with the window and has a dark
+  backing, as in the fight.
+- There is no Undo until 4. A swap can be reversed by hand, since the part taken
+  out stays in the list; scrap that was spent does not come back, as today.
 - Salvage with no slot goes to scrap when it is taken, for what X pays today.
 - `UnlockPick` offers only what some machine can mount: of the siege tank's
   seven, hull and engine deck go, as `first-prey-design.md` expected. What is
