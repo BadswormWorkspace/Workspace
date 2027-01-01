@@ -6,8 +6,14 @@ what the studio works on next and who does it.
 
 ## 2027-01-01: the game moves to Unreal
 
-Issues #399 and #398. In the partner's chat, 2027-01-01, while trying pull request #377 in
-Godot, the owner wrote: "ma dobbiamo portarlo su unreal, ha senso preoccuparsene adesso?"
+Issues #399 and #398. The owner answered in two chats on 2027-01-01: first in the
+partner's (vera-partner), then once more in the producer's (otto-producer), as a
+confirmation of the same things. The messages are quoted below in that order. The chats
+are not on GitHub: the partner quotes its own, and the producer's are as the producer
+relayed them.
+
+**1. In the partner's chat: the engine.** While trying pull request #377 in Godot, the
+owner wrote: "ma dobbiamo portarlo su unreal, ha senso preoccuparsene adesso?"
 The partner asked what "dobbiamo portarlo su Unreal" meant: "A) è l'intenzione, ma decidi
 dopo averlo provato (consigliato); B) hai già deciso: si passa a Unreal." The owner
 answered: "B".
@@ -29,8 +35,8 @@ As the partner reads it:
   a go, and so do purchases, deletions, merges and the start of the move. What happens to
   the approved Godot pull requests that are not merged is the owner's decision.
 
-**The next steps are approved.** The same day the owner drove the vehicle of the trial's
-second window in Unreal and wrote in the partner's chat: "funziona tutto benissimo, ma era
+**2. In the partner's chat: the next steps.** Later the same day the owner drove the
+vehicle of the trial's second window in Unreal and wrote: "funziona tutto benissimo, ma era
 un mezzo fatto di cubi. Apposta?" The trial uses plain solids on purpose. The partner then
 asked three numbered questions, and the owner answered: "1 si  2. si 3. si".
 
@@ -46,6 +52,14 @@ asked three numbered questions, and the owner answered: "1 si  2. si 3. si".
   lo facciamo scrivere? Solo carta: cosa si porta, in che ordine, costi, modelli e grafica,
   licenza di Epic. Poi lo approvi tu. sì / no". The move itself starts only when the owner
   approves the plan.
+
+**3. In the producer's chat: the confirmation.** Before starting anyone's work, the
+producer asked: "Confermi che si passa a Unreal, che avvio la finestra 3 di Dante e che
+faccio scrivere il piano del passaggio? Sì, oppure dimmi cosa no." The owner answered:
+"si". It is the answer that issues #398 and #399 record, and the one the producer acted
+on. It covers the move to Unreal, the third window, at most 60 minutes, and the plan on
+paper. It does not cover the later windows, the start of the move, merges, purchases or
+deletions.
 
 ## 2027-01-01: new features in Godot are frozen
 
