@@ -261,6 +261,15 @@ func get_falling() -> Array[FallingPiece]:
 	return moving
 
 
+## Every piece that fell and is still there: moving, held or settled.
+func get_fallen() -> Array[FallingPiece]:
+	var fallen: Array[FallingPiece] = []
+	for body in _falling:
+		if is_instance_valid(body) and not body.is_queued_for_deletion():
+			fallen.append(body)
+	return fallen
+
+
 ## Runs action as one batch of hits, on pieces of any building. Inside it a
 ## piece whose cubes change is only noted, and the fragments of the cubes it
 ## loses are held. At its end each noted piece, by building and then by

@@ -16,14 +16,18 @@ Not reopened here.
 - The game teaches with one short line at the moment it is needed, and has no
   guided tutorial (owner, `first-ten-minutes-design.md`). So **the tutorial is
   the first wave**: its place, its distances and its cover.
-- After a core kill the blocks still attached and working leave scrap, and
-  unlock. To use one at once it has to come off before (owner, `direction.md`).
-  **Not built** (#255): today a core kill still leaves every module to take.
+- After a core kill the blocks still attached and working leave scrap. To use
+  one at once it has to come off before (owner, `direction.md`).
+- **One unlock for each core kill, picked by the player**: «Uno scelto per
+  nucleo» (owner, `salvage-rule-design.md`, #255). Blocks taken off before all
+  unlock.
+- Both rules are **designed, not built**: today a core kill still leaves every
+  module to take.
 
 ## The knot
 
 Once that rule is built, a player who kills the first tank at its core reaches
-the workshop with scrap and unlocks, and nothing to mount. They can still buy
+the workshop with scrap and one unlock, and nothing to mount. They can still buy
 upgrades, but the robot does not change shape. **The first enemy has to show
 that a part can be taken off first.**
 
@@ -121,30 +125,37 @@ yard before wave 1 (a guided tutorial, which the owner did not choose).
 
 ## Pacing: one new thing per encounter
 
-| Encounter | The new thing | What the place does (proposal) | What we know |
-|---|---|---|---|
-| Wave 1 | the warning, and the neck | the wreck; the open yard as today | a vehicle standing still lasts 41.8 s (**measured**, `opening-145.md`) |
-| Wave 2 | two lines of fire | cover that lets the player face one tank at a time; needs its own places for enemies | one of eight sweeping-aim runs that reached it cleared it (**measured**, `opening-waves-design.md`) |
-| Final wave | bringing something down, as a bonus | the leader near a structure | see below |
+Waves are a test: the owner said on 2026-12-31, in vera-partner's chat, «al
+momento e' test, non sappiamo se il gioco avrà anche le ondate». So this is a
+sequence of encounters, however the game ends up joining them. Waves 1, 2 and
+the final one are where today's build can try them, and wherever this document
+says "wave 1" it means the first encounter.
 
-**The final wave's choice (assumption).** A collapse can cost loot. In the #218
-depot yard, a tower brought down on a siege tank destroyed 290 to 1441 of its
-5280 cube health, and its cannon in three placements of five (**measured**, the
-record on PR #264, not merged). A destroyed block unlocks nothing. So the player
-would weigh a quicker end against the parts. The leader was not measured.
+| Encounter | The new thing | What the place does (proposal) | What we know, from today's waves |
+|---|---|---|---|
+| First | the warning, and the neck | the wreck; open ground, as the district's yard is today | a vehicle standing still lasts 41.8 s against one siege tank (**measured**, `opening-145.md`) |
+| Second | two lines of fire | cover that lets the player face one tank at a time; needs its own places for enemies | of the eight sweeping-aim runs that got past one tank, one cleared the two that followed (**measured**, `opening-145.md`) |
+| Closing | bringing something down, as a bonus | the strongest enemy near a structure | see below |
+
+**The closing encounter's choice (assumption).** A collapse can cost loot. In the
+#218 depot yard, a tower brought down on a siege tank destroyed 290 to 1630 of
+its 5280 cube health, and its cannon in three placements of five (**measured**,
+the record on PR #264, not merged). A destroyed block unlocks nothing. So the
+player would weigh a quicker end against the parts. Today's leader was not
+measured.
 
 The yards of #218 are candidates for later places once their open problems are
 decided, not before.
 
 ## The limit no place can lift
 
-**With the decided rules, the first core kill of a siege tank unlocks every
-kind of block it carries that is not destroyed**, and the leader is the same
-design (**worked out** from `direction.md` and the run's waves). After that
-kill, a run offers little or nothing new to unlock, whatever the places are.
-Pacing across runs needs new enemies or new parts. kai's benchmark
-(`research/213-benchmark.md`) proposes that each enemy type carry something the
-others do not.
+**Unlocks run out.** A siege tank carries seven types that can be unlocked, and
+the leader is the same design (`salvage-rule-design.md`). A player who takes a
+tank apart unlocks more of them at once; one who kills at the core gets one
+pick each time. Either way a few kills finish the list (**worked out**, there
+and here). After that, no place offers anything new to unlock: pacing across
+runs needs new enemies or new parts. kai's benchmark (`research/213-benchmark.md`)
+proposes that each enemy type carry something the others do not.
 
 The first prize is weak too: swapping the turret gun for the tank's cannon
 lowers damage a second and narrows the arc (**data**,
@@ -154,7 +165,7 @@ the cannon does.
 ## Needs the owner
 
 - Whether to add the wreck of proposal B to the district.
-- Whether unlocks running out after the first kill is wanted, or new things to
+- Whether unlocks running out after a few kills is wanted, or new things to
   unlock go into the plan.
 - Only if B fails: whether to change how the tank sees, and whether wave 1 may
   require breaking a wall to finish.

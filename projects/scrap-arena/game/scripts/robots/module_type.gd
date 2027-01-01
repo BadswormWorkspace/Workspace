@@ -131,6 +131,13 @@ enum JointKind {
 @export var fire_interval := 0.5
 @export var projectile_speed := 50.0
 @export var damage := 10.0
+## The share of the damage its shots deal as a blast where they land, the rest
+## being their hit; how far the blast reaches, in metres; and the speed it
+## gives a loose body at its centre, in metres per second. A share of 0 is a
+## weapon whose shots do not explode.
+@export_range(0.0, 1.0) var blast_share := 0.0
+@export var blast_radius := 0.0
+@export var blast_push := 0.0
 ## Horizontal width of the firing arc, centred on the facing. A weapon facing
 ## up covers any horizontal direction, limited only by pitch.
 @export var arc_degrees := 150.0

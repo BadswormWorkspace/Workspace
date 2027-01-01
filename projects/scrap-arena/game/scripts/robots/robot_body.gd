@@ -403,7 +403,8 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 		# The arc is checked in the weapon's design pose, so a joint turns it.
 		if not WeaponArc.contains(module, pose.basis.inverse() * (to_local_basis * direction)):
 			continue
-		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask, module.damage()):
+		if projectiles.spawn(muzzle, direction * module.type.projectile_speed, collision_mask,
+				module.hit_damage(), module.blast()):
 			module.cooldown = module.fire_interval(base_interval)
 			fired += 1
 			weapon_fired.emit(module, muzzle, direction)

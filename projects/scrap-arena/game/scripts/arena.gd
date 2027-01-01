@@ -96,6 +96,8 @@ var camera_rig: CameraRig
 var effects: ImpactEffects
 var projectiles: ProjectileSystem
 var enemy_projectiles: ProjectileSystem
+## What the shells of every side explode in: it knows the level's buildings.
+var reactor: Reactor
 ## The target dummy; null in a level with no dummy.
 var dummy: DummyRobot
 ## Whether this arena brings enemies. With them the dummy stands as a target
@@ -220,11 +222,16 @@ func _ready() -> void:
 		if chosen > 0 and chosen <= layout.player_designs.size():
 			player_design_path = layout.player_designs[chosen - 1]
 
+	reactor = Reactor.new()
+	reactor.name = "Reactor"
+	add_child(reactor)
 	projectiles = ProjectileSystem.new()
 	projectiles.name = "Projectiles"
+	projectiles.reactor = reactor
 	add_child(projectiles)
 	enemy_projectiles = ProjectileSystem.new()
 	enemy_projectiles.name = "EnemyProjectiles"
+	enemy_projectiles.reactor = reactor
 	enemy_projectiles.color = Color(1.0, 0.25, 0.3)
 	add_child(enemy_projectiles)
 
@@ -242,6 +249,7 @@ func _ready() -> void:
 		if building:
 			building.piece_broken.connect(effects.on_piece_broken)
 			building.pieces_fell.connect(effects.on_pieces_fell)
+			reactor.watch_building(building)
 
 	if level == "debug_hangar":
 		debug_hangar = DebugHangar.new(self)
@@ -400,7 +408,7 @@ func get_pillar_aabb() -> AABB:
 ## A spot just in front of the pillar where, facing -Z, the pillar sits right on
 ## the camera's spring-arm line. Used by checks and captures.
 func get_spot_in_front_of_pillar() -> Vector3:
-	return PILLAR_POSITION + Vector3(-camera_rig.shoulder_offset, 0.05, -2.6)
+	return PILLAR_POSITION + Vector3(0.0, 0.05, -2.6)
 
 
 ## Removes every enemy but the first of a type and returns that one. Used by
@@ -449,7 +457,7 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.car.lateral_speed = 0.0
 	player.rotation.y = facing_yaw
 	player.reset_physics_interpolation()
-	camera_rig.yaw = facing_yaw
+	camera_rig.look_ahead(facing_yaw)
 
 
 ## The player robot gone at once, and a new one of a design where the
@@ -475,10 +483,7 @@ func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
 	player.weapon_fired.connect(effects.on_fired.bind(player))
 	_watch_for_salvage(player)
 	add_child(player)
-	# A taller robot needs a higher camera to see over itself.
-	camera_rig.pivot_height = maxf(camera_rig.pivot_height, player.get_bounds().end.y)
-	camera_rig.target = player
-	camera_rig.yaw = at.basis.get_euler().y
+	camera_rig.follow(player, at.basis.get_euler().y)
 	for enemy in get_enemies():
 		enemy.target = player
 	if dummy:
@@ -718,15 +723,17 @@ func _projectiles_for(type: EnemyType) -> ProjectileSystem:
 		system.name = "%sProjectiles" % String(type.display_name).replace(" ", "")
 		system.color = type.color
 		system.radius = type.projectile_radius
+		system.reactor = reactor
 		add_child(system)
 		_connect_effects(system)
 		enemy_projectiles_by_type[type.id] = system
 	return enemy_projectiles_by_type[type.id]
 
 
-## The effects show where a projectile system's shots hit.
+## The effects show where a projectile system's shots hit and explode.
 func _connect_effects(system: ProjectileSystem) -> void:
 	system.hit.connect(effects.on_hit)
+	system.blasted.connect(effects.on_blasted)
 
 
 ## A destroyed enemy is gone for the wave; once all are, the wave is cleared.
@@ -848,6 +855,7 @@ func _build_hud() -> void:
 	aimed_enemy.arena = self
 	hud.add_child(aimed_enemy)
 	_crosshair = Crosshair.new()
+	_crosshair.camera_rig = camera_rig
 	hud.add_child(_crosshair)
 	threat_indicator = ThreatIndicator.new()
 	threat_indicator.name = "ThreatIndicator"
@@ -857,10 +865,10 @@ func _build_hud() -> void:
 	var keys := PackedStringArray()
 	for i in layout.player_designs.size():
 		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
-	_hint.text = "%s | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % [
+	_hint.text = "%s | Mouse aim | Left click fire | Hold right click to look round | %s | R restart | Esc release mouse" % [
 		DRIVE_HINTS[player.get_handling()], ", ".join(keys)]
 	if debug_hangar:
-		_hint.text = "WASD drive | Mouse aim | Left click fire | T back to the editor | Esc release mouse"
+		_hint.text = "WASD drive | Mouse aim | Left click fire | Hold right click to look round | T back to the editor | Esc release mouse"
 	_hint.position = Vector2(16.0, 12.0)
 	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(_hint)

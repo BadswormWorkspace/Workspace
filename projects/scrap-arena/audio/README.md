@@ -23,6 +23,7 @@ hit must have mass.
 | A piece breaks | `Building.piece_broken` | any | `debris_*` | `dust_cloud` | wired, library |
 | A window breaks | `Building.piece_broken` | glass | `glass_burst_*` | `shards` | wired, library |
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
+| A cannon's shell explodes | `ProjectileSystem.blasted` | any | `blast_*`, quieter by its reach | `blast.tscn` at 0.4 of its size, shake | wired, library |
 | Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon_*` | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; sounds chosen by the owner |
 | A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; takes 4 and 5 library |
 | A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
@@ -49,6 +50,27 @@ sound has, the shortest time between two starts, the reach and the level. A
 sound whose files are missing is silent, and so the game and its tests run
 without any of them. All of it plays on the `Effects` bus, and the master bus ends in a limiter
 (`game/default_bus_layout.tres`).
+
+## Mute
+
+The game starts muted, in every scene and every test run (#262):
+`game/scripts/sound_mute.gd`, an autoload, closes the `Master` bus, which every
+other bus sends to. The player opens and closes it with `M`, or with the button
+at the top right, which says which it is; a click on the button does not fire,
+and neither Space nor Enter presses it. Nothing is saved: the next start is muted again.
+
+**For audio tests, start with the sound on** with `--sound` after `--`:
+
+```
+godot --path . -- --sound
+godot --path . --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_cannon_shot.gd -- --sound
+```
+
+The scripts that record sound stop with an error without it, rather than record
+silence. The button is left out of measuring and capture runs (`--bench…`,
+`--capture…`, `--autoplay…`, the `bench_` and `capture_` scripts and the scale
+bench), so their frames compare with those already recorded; `M` still works.
+Checked by `game/tests/test_sound_mute.gd`.
 
 ## Files, sources and licences
 
