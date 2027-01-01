@@ -44,6 +44,9 @@ later.
   fails its measure is changed or removed, and the change goes to the owner.
 - Driving up and shooting head-on being the fastest way to win. The scripted
   runs compare; a yard where it is the fastest is re-tuned.
+  **Dropped on 2027-01-01:** the owner accepted head-on as the quickest way, with
+  no new rule (answer given in vera-creative-director's chat, as relayed). The
+  measures that led there are in the evidence record, "The front rule".
 
 ## Approaches
 
@@ -259,7 +262,7 @@ Changed from the first values above:
 
 The measures, the ways that did not hold in the scripted runs and what they ask
 of the owner are in `projects/scrap-arena/evidence/encounters-218.md`. The
-encounters above are left as approved until the owner decides.
+encounters above are left as approved.
 
 ## Left to the builder
 

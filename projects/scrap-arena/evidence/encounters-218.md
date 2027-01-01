@@ -9,8 +9,9 @@ The three yards run. **With the centred camera of #326 the scripted player wins
 by fewer of the designed ways: in the depot none wins two seeds. Head-on is the
 fastest way in the overpass and the depot.** In the square it wins one seed of
 three, and that run is the quickest win there.
-These ask for the owner's decision; no approved way was removed or redrawn to
-fit the numbers.
+**The owner accepted head-on as the quickest way** (2027-01-01, "The front rule"
+below); the ways that do not win are still to be fixed. No approved way was
+removed or redrawn to fit the numbers.
 
 | Yard | Way | Holds (wins at least two seeds) |
 |---|---|---|
@@ -222,3 +223,24 @@ views from a camera of their own, not the game's.
 - Key 2 (the tank as the player's machine): only that it starts clear of the
   walls.
 - Frame time was not measured.
+
+## The front rule: tried and not taken (2027-01-01)
+
+Asked whether to keep the aim that head-on is not the quickest way, the owner
+chose a stronger front, then to redraw the yards around a rule on the tank's
+front, and last to accept head-on as the quickest way and add no rule (that last
+answer given in vera-creative-director's chat, as relayed to me). The rule is not
+in the game: these were measures in memory, same tree and seeds as the table
+above.
+
+| Tried | What the scripted runs did |
+|---|---|
+| The siege tank's front plate 32 times as strong | Overpass head-on 25.0 s, the duel 24.7 to 28.1 s; `flank` never wins. The gun sits high and shoots over much of the plate |
+| A 2 m parapet across the overpass street, at one place only (z = 6) | Head-on still the quickest in the middle run: 14.2, 19.7 and 40.8 s; `drop` 30.1 to 42.9 s, `duel` 38.0 to 40.7 s, `flank` 50.5 to 51.4 s |
+| A tenth of the damage from within 60 degrees of the nose (`front.gd`) | Overpass: head-on, `drop` and `flank` never win, `duel` wins in 82 to 98 s. Depot: no way wins. Square: much the same as without it |
+| That rule, and a driver that goes round the tank (`around.gd`) | One seed of three gets to the side and wins in 41.8 s; in the other two the tank, as it drives, keeps its nose on the vehicle |
+
+The scripted player does not dodge, and `runs.gd`'s `flank` does not try to stay
+off the tank's nose, so a person would likely do better than these rows say,
+above all in flanking.
+
