@@ -12,11 +12,12 @@ existed.
 - **The whole suite in that run:** every file passed but
   `test_m2_stage7_support`, which fails now and then (#413). No passport cites
   it.
-- **A second run on the same build:** `quinn-qa`'s, recorded on #399, where
-  every file passed. The log taken for it was found by its time. For every test
-  cited here its PASS lines are the same as these, numbers included.
+- **A second run on the same build:** `quinn-qa`'s, recorded in a
+  [comment on #399](https://github.com/BadswormWorkspace/Workspace/issues/399#issuecomment-8279901317):
+  every file passed. The comment gives the outcome, not the lines, so the
+  numbers below come from the first run only.
 - **Repetitions:** two runs, not the three that the review asks for checks whose
-  outcome can vary. In these two nothing varied.
+  outcome can vary. Every test cited here passed in both.
 
 "Every line is PASS" stands for a whole file, where the criterion is about the
 whole game.

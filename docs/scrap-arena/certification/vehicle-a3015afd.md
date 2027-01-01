@@ -68,6 +68,6 @@ Recorded, not part of the first gate.
 
 | Field | Value |
 |---|---|
-| Defects | #365, losing a side's wheels barely matters (fixed on the unmerged #377). The gun's missing sound has no issue yet: whether Q03.2 is meant for light guns is for the producer and QA to say |
-| QA verdict | pending (`quinn-qa`) |
+| Defects | #365, losing a side's wheels barely matters (fixed on the unmerged #377). The gun's missing sound has no issue yet: the producer has asked the owner whether Q03.2 is meant for the heavy cannon only |
+| QA verdict | approved (`quinn-qa`, 2027-01-01, on #416): the passport is right, the gate stays not passed |
 | Owner's decision | |

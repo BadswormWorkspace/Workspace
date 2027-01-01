@@ -26,7 +26,7 @@ proves the rule on another one, the row says so and stays not verified.
 |---|---|---|---|---|
 | Q01.1, Q01.2 | Steering and broken wheels or tracks | it is not locomotion | not applicable | |
 | Q02.1 | It goes only where it touches, overlaps nothing and links to the core | it comes off the tank and goes back where it was, and it is accepted where it fits. The refusals are tested with the prototype `cannon` and the vehicle's gun, not with it. The base lock does not apply: it is not a base part | not verified | M1, M5, M6, M8, M10 |
-| Q02.2 | Below 60 per cent of its cubes it stops | with 8 of 12 cubes it fires as often as whole; with 7 it does not fire and stays on | pass | T3, T4 |
+| Q02.2 | Below 60 per cent of its cubes it stops | mounted on the tank, whose gun it is in those lines: with 8 of 12 cubes it fires as often as whole; with 7 it does not fire and stays on | pass | T3, T4 |
 | Q02.3 | Salvage follows the salvage rule | come off working it is collected and unlocked; stopped, only unlocked; left on a wreck it is worth 3 scrap | pass | R1, R3 to R5 |
 | Q02.4 | Collected and mounted in the workshop, it works in the next wave | collected in one test, mounted in another; no test fires it in the next wave. The whole path is tested with the prototype `cannon` | not verified | R4, M6, W1 |
 | Q03.1 | Every shot hits and then explodes where it lands, by the blast rule | 45 is a hit of 22.5 and a blast of 22.5 over 2 m; the cube it hits loses both, those in reach their share; the same whoever fires it | pass | B1, B3 to B7 |
@@ -57,5 +57,5 @@ Recorded, not part of the first gate.
 | Field | Value |
 |---|---|
 | Defects | #347, the owner does not find the shot's sound right |
-| QA verdict | pending (`quinn-qa`) |
+| QA verdict | approved (`quinn-qa`, 2027-01-01, on #416): the passport is right, the gate stays not passed |
 | Owner's decision | |
