@@ -44,13 +44,13 @@ A reserved key does nothing and is not written on the screen.
 
 ## Conflicts with what is approved or built
 
-| Input | In the list | Today | Here |
+| Input | In the list | Approved or built | Here |
 |---|---|---|---|
 | Right button | close-up view | looks round, approved (#325) and built | question 1 |
 | `Alt` | free view | the same thing is on the right button | question 3 |
 | `Alt` with `Tab` | free view and analysis | `Alt`+`Tab` is Windows' own: it leaves the game | question 3 |
 | `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | question 4 |
-| `T` | ammunition | `C` and the wheel (`ammunition-plan.md`, D3) | question 2 |
+| `T` | ammunition | planned on `C` and the wheel, not built: neither is bound in a fight, and only the workshop reads the wheel (`ammunition-plan.md`, D3) | question 2 |
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
 | `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | question 5 |
 | `R` | reload or recharge | restarts the run; ammunition is limited and has no reload | question 6 |
@@ -111,8 +111,8 @@ One at a time.
 1. **Right button in a fight.** A) a close-up view, and looking round moves to
    another key, as in the new list. B) it keeps looking round, and there is no
    close-up. **A recommended.**
-2. **Ammunition key.** A) `T`, and `C` is dropped; the wheel stays. B) `C` stays.
-   **A recommended:** it is the newer list.
+2. **Ammunition key**, not built yet. A) `T` in place of the planned `C`, the
+   wheel as planned. B) `C`, as planned. **A recommended:** it is the newer list.
 3. **Free view key** (after 1-A). A) `Alt`, as in the list. B) `C`, held.
    **B recommended:** with `Alt` held, `Tab` switches window; `C` is free after 2-A.
 4. **Views in a fight.** A) `Q` takes the place of `V`, with the approved views:
