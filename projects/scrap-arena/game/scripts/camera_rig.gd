@@ -1,7 +1,8 @@
 class_name CameraRig
 extends Node3D
 
-## Third-person camera behind the robot, and the view from its gunner's seat. The rig follows its target, turns with
+## Third-person camera behind the robot, and the view from its gunner's seat.
+## The rig follows its target, turns with
 ## the mouse and keeps the camera out of walls through a SpringArm3D.
 ##
 ## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D -> mount -> Camera3D. The

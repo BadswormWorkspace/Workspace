@@ -14,9 +14,9 @@ extends Node3D
 ## How far in from the middle of the view each bar begins and where it ends, as
 ## shares of half the view: 0.7 is where the screen's outer 15% begins, and past
 ## 1 is out of view.
-const POST := Vector2(0.88, 1.3)
-const ROOF := Vector2(0.9, 1.3)
-const LOWER := Vector2(0.86, 1.3)
+const POST := Vector2(0.94, 1.3)
+const ROOF := Vector2(0.95, 1.3)
+const LOWER := Vector2(0.94, 1.3)
 ## How far from the eye their near and far faces are, in metres.
 const NEAR := 0.3
 const FAR := 0.36
