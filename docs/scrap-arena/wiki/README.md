@@ -6,6 +6,10 @@ approved, with the words and the date) and specified in the project
 [`README.md`](../../../projects/scrap-arena/README.md). Each row here says it in
 one line and points there. If a row and its source disagree, the source wins.
 
+What the game does today, with its numbers, is in
+[the baseline's rules and numbers](../baseline-rules.md); how to start and play it,
+in [its manual](../baseline-manual.md).
+
 ## States
 
 | State | Meaning |
@@ -16,7 +20,9 @@ one line and points there. If a row and its source disagree, the source wins.
 | VERIFIED | Also checked in the running game: by the owner's trial, or by quinn-qa against this row and its tests. |
 
 A date in "Source" is the heading of `direction.md`. A merged pull request with
-`qa: approved` makes a row IMPLEMENTED, not VERIFIED.
+`qa: approved` makes a row IMPLEMENTED, not VERIFIED. "Not merged" beside a state
+means that the rule is built on the open pull request named, and is not in
+`concept/scrap-arena`.
 
 ## Rules of a match
 
@@ -28,7 +34,7 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 | Bringing buildings down is a bonus; it could become a way to win | APPROVED | 2026-12-31, demolition | |
 | Bonuses are pickups and chain rewards; a chain multiplies; a score rises | APPROVED, not designed | 2026-12-30, single player | |
 | A tank whose cannon and both tracks stop stays alive: wait for the enemies, or press R | IMPLEMENTED | 2027-01-01, other chats | #354 |
-| A tank that loses one track drags on that side and pulls round | APPROVED | #365, being added to `direction.md` | #365 |
+| A tank that loses one track drags on that side and pulls round | APPROVED, not merged | 2027-01-01, other chats | #365, PR #377 |
 
 ## Mechanics
 
@@ -36,8 +42,8 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 |---|---|---|---|
 | The game starts muted; M and a button switch the sound | VERIFIED | 2027-01-01, muted | #266 |
 | The camera is centred and can look round without moving the aim | IMPLEMENTED | 2026-12-31, demolition | #341 |
-| First person is one more view: gunner's seat first, cabin decided after | APPROVED | 2026-12-31, demolition | #338 |
-| The gun follows the aim up and down; the crosshair warns when it cannot reach | APPROVED | #351, not yet in `direction.md` | #351 |
+| First person is one more view: gunner's seat first, cabin decided after | APPROVED, seat not merged | 2026-12-31, demolition | #338, PR #362 |
+| The gun follows the aim up and down; the crosshair warns when it cannot reach | APPROVED, not merged | #351, not yet in `direction.md` | #351, PR #364 |
 | The fight HUD sits on a backing, core bar first | IMPLEMENTED, approved for now on captures | 2027-01-01, other chats | #331 |
 | Every shot of the tank's cannon is explosive, whoever fires it | IMPLEMENTED | 2026-12-31, demolition | #254 |
 | A blast's shape belongs to the projectile; the cannon's is round | IMPLEMENTED | 2026-12-31, demolition | #254 |
@@ -56,11 +62,11 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 
 | Rule | State | Source | Work |
 |---|---|---|---|
-| Blocks for the starting configuration stay between runs; no stat bonuses | APPROVED | 2026-12-31, demolition | |
-| A block still working is recovered and unlocked; stopped, only unlocked; destroyed, scrap | APPROVED | 2026-12-31, demolition | #320 |
-| After a core kill, the player picks one of the blocks left on the wreck to unlock | APPROVED | 2026-12-31, demolition | #304, #320 |
-| A lost run keeps its unlocks | APPROVED | 2026-12-31, demolition | |
-| The first prey is the cannon with its turret, marked on the neck | APPROVED | 2026-12-31, demolition | #304 |
+| Blocks for the starting configuration stay between runs; no stat bonuses | APPROVED; they are kept, choosing them is not built | 2026-12-31, demolition | #320, #368 |
+| A block still working is recovered and unlocked; stopped, only unlocked; destroyed, scrap | IMPLEMENTED | 2026-12-31, demolition | #367 |
+| After a core kill, the player picks one of the blocks left on the wreck to unlock | IMPLEMENTED | 2026-12-31, demolition | #367 |
+| A lost run keeps its unlocks | IMPLEMENTED | 2026-12-31, demolition | #367 |
+| The first prey is the cannon with its turret, marked on the neck | IMPLEMENTED | 2026-12-31, demolition | #390 |
 | A lost wheel is bought back with scrap | IMPLEMENTED | 2026-12-31, collapses | #188 |
 | A wanted board to hunt a module not yet unlocked | PROPOSED | | #306 |
 
@@ -100,8 +106,8 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 | Wasteland cel shading; finishes by level: scrap, industrial, painted | APPROVED | 2026-12-29, three machines | |
 | Detailed, believable, aggressive machines | APPROVED | 2026-12-29, three machines | |
 | The three `module-variants-realistic` studies of Iena, Portaferro and Telaio Nove are historical references, not assets for production; no other variant is covered | APPROVED | #375, 2027-01-01, not in `direction.md` | #375 |
-| The tank's shot and blast sound outdoors; versions are chosen in game | APPROVED | 2027-01-01, sounds | #347, #353 |
-| Engine and tracks are heard, enemies' too | APPROVED | 2027-01-01, sounds | #348 |
+| The tank's shot and blast sound outdoors; versions are chosen in game | APPROVED, not merged | 2027-01-01, sounds | #347, PR #353 |
+| Engine and tracks are heard, enemies' too | APPROVED, not merged | 2027-01-01, sounds | #348, PR #361 |
 
 ## Not decided
 
