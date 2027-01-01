@@ -189,6 +189,36 @@ shading. Forse lo useremo sui mezzi, ma per ora niente".
   to read without flat colours and outlines is for the Art Bible to propose, and what the
   new look costs on the laptop is not measured.
 
+## 2027-01-01: three pillars, Notoriety, Bounty and Scrap
+
+Issue #463. The source is a text in the third person, pasted into the producer's chat at
+20:40, as the producer relayed it. The owner's own words and the question are not
+available, so nothing is quoted.
+
+**Approved as a direction of game design, not as rules:** the three pillars, together with
+three of the ideas put to the owner: the chain combo (1), salvage (2), and risk and reward
+(6).
+
+- **Notoriety** rises with successful combos in the game.
+- **Bounty** rises with notoriety. It is a growing difficulty and risk, and an extra prize
+  for who survives. It is lost on defeat, which does not have to wipe all progress.
+- **Scrap** is the garage's resource, and the choice between a careful salvage and a bigger
+  combo.
+
+**Not approved:** any number or formula, losing Scrap, and any change to the game. The
+matrix of rules on paper is #463's, and its new choices go to the owner.
+
+**To settle in that document,** as the partner reads it: "bounty" already has a meaning
+here. The bounty of a chain is cashed in by collecting ("robots and vehicles leave
+material" below), while this one grows over the run and is lost on defeat. Nothing here
+says that the new one replaces the old one. That a lost run keeps its unlocks is already
+decided, and stands.
+
+**The creative priority** is the Chain Reaction Lab (issue #450) with a catalogue of
+imaginary modules, on paper (issue #460). It comes from another third-person text pasted
+into the producer's chat the same evening. The catalogue's modules are proposals: none is
+approved by being in it.
+
 ## 2027-01-01: the Unreal laboratory is approved
 
 Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
