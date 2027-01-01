@@ -29,6 +29,24 @@ As the partner reads it:
   a go, and so do purchases, deletions, merges and the start of the move. What happens to
   the approved Godot pull requests that are not merged is the owner's decision.
 
+**The next steps are approved.** The same day the owner drove the vehicle of the trial's
+second window in Unreal and wrote in the partner's chat: "funziona tutto benissimo, ma era
+un mezzo fatto di cubi. Apposta?" The trial uses plain solids on purpose. The partner then
+asked three numbered questions, and the owner answered: "1 si  2. si 3. si".
+
+- **Driving with one side lost is accepted.** The question: "Hai premuto 1 o 2 e guidato
+  senza le ruote di un lato, e ti è piaciuto? sì / no / non provato". It is criterion 4 of
+  the trial. Whether the owner prefers the driving by forces or by the game's formula was
+  asked and not answered; as the partner reads it, the forces stay, as the proposal has
+  them.
+- **The trial's third window may start.** The question: "Finestra 3, do il via? Dante
+  aggiunge il carro nemico, i pezzi da staccare e raccogliere, e gli slot del garage.
+  Massimo 60 minuti, con il computer libero. sì / no". The later windows need their own go.
+- **A plan of the move is written, on paper.** The question: "Piano del passaggio a Unreal,
+  lo facciamo scrivere? Solo carta: cosa si porta, in che ordine, costi, modelli e grafica,
+  licenza di Epic. Poi lo approvi tu. sì / no". The move itself starts only when the owner
+  approves the plan.
+
 ## 2027-01-01: new features in Godot are frozen
 
 Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
