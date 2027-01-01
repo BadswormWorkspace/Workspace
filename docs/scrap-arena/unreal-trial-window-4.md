@@ -24,8 +24,8 @@ falls out and breaks on the ground.
 | Criterion 8, frame times | the timed run | **not run** |
 
 **The checker said "passed", and it should not have.** It asks whether the floors let go,
-lean and come to rest, and never how far they came down. dante wrote it that way. Until
-it measures the drop, its "passed" does not mean that the building fell.
+lean and come to rest, and never how far they came down. dante wrote it that way. It was
+corrected afterwards, see below, and now fails the same three runs.
 
 ### Why
 
@@ -39,17 +39,42 @@ A shot takes a layer or two out of a pillar. The part above drops onto the stump
 holds the floor again. Where the same page cuts the pillars of a tower down to the
 ground, the tower does come down by most of a storey.
 
-So what was chosen badly is the cut: one place in each pillar, at 1.75 m. The window
-does not show a fault of Unreal, and does not show a good collapse in it either.
+| Cause | |
+|---|---|
+| **The cut.** One place in each support, at 1.75 m, leaves a stump and an upper part that hold the floor again | established for the left bay: the pictures, and the Godot record |
+| The rules copied wrongly | no sign of it: the same supports let the left floor go, with the same pieces. The right bay has no Godot record to compare with |
+| Unreal's physics | no sign of it: 3.2 degrees against 3.3. Not proven until a full fall is compared |
+| Why the right bay's front right corner stays up with nothing under it | only probable: its floor leans on the left bay's pillar, on what is left of the side wall and on the back |
+
+In Godot too the whole building comes down only when **every** piece of the ground storey
+goes at once (`evidence/93-collapse-bounce.md`). Its upper storey then drops by about the
+height of the ground storey and lies there largely whole, tilted. No record shows it
+brought down by shooting; the one try by hand, in `evidence/cubes-gate-playtest.md`, did
+not manage it.
 
 ### What could come next
 
 Each needs the owner's choice and a go of its own:
 
-- **A. Keep the rules, and shoot the supports away down to the ground.** Nothing in the
-  game changes. The checker first learns to measure the drop.
+- **A. Keep the rules, and shoot every support of a bay away down to the ground**, the back
+  ones too. Cutting the front alone only tips the floor. Nothing in the game changes. First
+  a control: take the whole ground storey away at once, as Godot's bench does, and compare.
+  If that falls and the shooting does not, the shooting is to blame; if it does not fall
+  either, the rules or the physics are.
 - **B. Change the rule**, so that a pillar cut through no longer holds what is above it.
   Easier to bring down, but no longer the Godot game's rule.
+
+### The limits for a new try, written before it
+
+`tools/check-demolition.mjs` asks for them on top of the old ones:
+
+- each floor at least 3 m lower, as the average over its cubes, where the ground storey is
+  4.5 m high;
+- the roof over it at least 3 m lower, measured the same way;
+- at most 50 % of the ground storey's cubes still standing where they were built.
+
+They are dante's proposal. The game does not write these figures yet, so for now no run can
+pass; writing them is part of A.
 
 ### Not tried
 

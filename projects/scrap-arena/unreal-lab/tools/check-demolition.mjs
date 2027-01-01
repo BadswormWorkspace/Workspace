@@ -12,6 +12,12 @@ const WITHIN_PERCENT = 95;
 // The middle of a cube that lies flat is 0.25 m up, and of one on a corner higher. The
 // physics lets bodies sink a little into each other.
 const LOWEST = 0.2;
+// Written after window 4, whose building sagged by about 0.25 m and passed, and before any
+// new run. The ground storey is 4.5 m high: two thirds of it, as the average over the cubes
+// of a floor and over those of the roof above it. A floor that only tips forwards, its back
+// still up, cannot reach it.
+const DROP = 3;
+const GROUND_STANDING = 50; // percent of the cubes the ground storey was built with
 // By the rules, and checked by rules-test: what each floor stands on until it falls.
 const CUTS = [
   ['Bay1GroundPillarFrontLeft', false], ['Bay0GroundPillarFrontRight', false], ['Bay0GroundPillarFrontLeft', true],
@@ -35,10 +41,13 @@ export function checkDemolition(run) {
   for (const fall of falls) {
     expect(fall.rests === true && fall.rest_s <= REST_SECONDS, `${fall.floor} was at rest after ${fall.rest_s} s, ${REST_SECONDS} wanted`);
     expect(fall.timed_out === 0, `${fall.timed_out} pieces of ${fall.floor} were stopped by the time limit, not at rest`);
+    expect(fall.floor_drop_m >= DROP, `${fall.floor} came down ${fall.floor_drop_m} m, ${DROP} wanted`);
+    expect(fall.roof_drop_m >= DROP, `the roof over ${fall.floor} came down ${fall.roof_drop_m} m, ${DROP} wanted`);
     expect(fall.leans !== 'flat', `${fall.floor} fell flat, not towards what was cut`);
   }
   expect(run.lowest_m >= LOWEST, `a cube went into the ground: its middle ${run.lowest_m} m up`);
   expect(run.upstairs_standing === 0, `${run.upstairs_standing} pieces still stand above`);
+  expect(run.ground_standing_percent <= GROUND_STANDING, `${run.ground_standing_percent}% of the ground storey's cubes still stand, ${GROUND_STANDING} at most`);
   return failures;
 }
 

@@ -3,9 +3,9 @@ import { test } from 'node:test';
 import { checkDemolition, checkTimes, compareDemolitions } from '../check-demolition.mjs';
 
 const cut = (support, last, shots = 3) => ({ support, shots, last, floor_stands: !last });
-const fall = (floor, leans) => ({ floor, fell: [floor, 'Bay0RoofFront'], leans, lean_deg: 9, rests: true, rest_s: 6.1, timed_out: 0 });
+const fall = (floor, leans) => ({ floor, fell: [floor, 'Bay0RoofFront'], leans, lean_deg: 9, rests: true, rest_s: 6.1, timed_out: 0, floor_drop_m: 4.1, roof_drop_m: 3.8 });
 const good = () => ({
-  scenario: 'demolition', failed: '', finished: true, fell_untouched: 0, lowest_m: 0.24, most_loose: 60, upstairs_standing: 0,
+  scenario: 'demolition', failed: '', finished: true, fell_untouched: 0, lowest_m: 0.24, most_loose: 60, upstairs_standing: 0, ground_standing_percent: 30,
   cuts: [cut('Bay1GroundPillarFrontLeft', false), cut('Bay0GroundPillarFrontRight', false), cut('Bay0GroundPillarFrontLeft', true), cut('Bay1GroundPillarFrontRight', false), cut('Bay1GroundWallRight1', true)],
   falls: [fall('Bay0Floor', 'front'), fall('Bay1Floor', 'right')],
   frames: { count: 2000, within_percent: 99.1, p95_ms: 9, worst_ms: 31 }, falling_frames: { count: 700, within_percent: 97, p95_ms: 12, worst_ms: 31 },
@@ -32,6 +32,19 @@ test('it stands until its last support goes, and then it falls', () => {
   failing((run) => { run.falls.pop(); }, /fell: Bay0Floor$/);
   failing((run) => { run.falls[0].leans = 'flat'; }, /flat/);
   failing((run) => { run.upstairs_standing = 1; }, /still stand above/);
+});
+
+test('a building that only sags did not come down', () => {
+  // Window 4: about 0.25 m at the middle of the floor, and the roof still up.
+  failing((run) => { run.falls[0].floor_drop_m = 0.25; }, /Bay0Floor came down 0.25 m, 3 wanted/);
+  failing((run) => { run.falls[1].roof_drop_m = 0.4; }, /roof over Bay1Floor came down 0.4 m, 3 wanted/);
+  failing((run) => { run.ground_standing_percent = 80; }, /80% of the ground storey's cubes still stand, 50 at most/);
+});
+
+test('a run that does not say how far it came down does not pass', () => {
+  failing((run) => { delete run.falls[0].floor_drop_m; }, /Bay0Floor came down undefined m/);
+  failing((run) => { delete run.falls[0].roof_drop_m; }, /roof over Bay0Floor came down undefined m/);
+  failing((run) => { delete run.ground_standing_percent; }, /undefined% of the ground storey/);
 });
 
 test('all lies still in time, above the ground', () => {
