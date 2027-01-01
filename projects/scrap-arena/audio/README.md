@@ -82,11 +82,17 @@ where it is marked a work of the U.S. Government in the public domain
 (`PD-USGov-Military-Army`, licence reviewed). The use of it implies no
 endorsement by the U.S. Department of Defense.
 
-Make them again, from `projects/scrap-arena/`, with the folder of the libraries
-and the folder that holds the video as `dvids_525613.*`:
+The file downloaded is 453844509 bytes, sha256
+`bd2df10ddd2444f281424e63a7e7dadb7a9e471adcfa1185df0b3304903004a0`. The
+recipes read its sound only, which is in the asset store as
+`audio/sources/dvids_525613.wav` (48 kHz mono, by
+`ffmpeg -i <video> -vn -ac 1 -ar 48000 dvids_525613.wav`).
+
+Make them again, from `projects/scrap-arena/`, after `npm run assets -- restore`,
+with the folder of the libraries:
 
 ```
-python audio/build_tank.py <folder of the libraries> <folder of the video> game/data/audio
+python audio/build_tank.py <folder of the libraries> audio/sources game/data/audio
 ```
 
 ## The engine and the tracks (#348)
@@ -109,11 +115,10 @@ tracks) in the Discord audio review of 2027-01-01; a restart keeps the choice.
 | C | a heavy truck from Fusehive's sports library, its middle raised | an iron chain dragged on stone, from Stormwave's library |
 
 Every loop is as loud for the ear as the same loop of the other versions. Make
-them again, from `projects/scrap-arena/`, with the folder of the libraries and
-the folder that holds the video as `dvids_525613.*`:
+them again, from `projects/scrap-arena/`, with the folder of the libraries:
 
 ```
-python audio/build_engine.py <folder of the libraries> <folder of the video> game/data/audio
+python audio/build_engine.py <folder of the libraries> audio/sources game/data/audio
 ```
 
 ## Playback
