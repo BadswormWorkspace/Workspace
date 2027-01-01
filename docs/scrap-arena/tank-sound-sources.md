@@ -20,7 +20,7 @@ advises building each shot from three layers: a crack, a low thump and a tail in
 the open.
 
 Accepted in the audio review on 2027-01-01, and the reference the new shots are
-heard against: takes 1 and 2 of shot A, second version (the real Leopard 2 of
+heard against: the three takes of shot A, second version (the real Leopard 2 of
 `projects/scrap-arena/audio/README.md`, on the branch of #353).
 
 ## Licences
