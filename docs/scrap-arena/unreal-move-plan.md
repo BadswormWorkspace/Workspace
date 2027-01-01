@@ -5,8 +5,8 @@
 > pull request #423). **The owner accepted Epic's licence later the same day** (#434). Nothing of
 > the move starts by that alone: each window still needs its own go.
 > What silas and astra say here is their opinion, given on paper on 2027-01-01.
-> **nora-game-designer has to read it before it is merged:** what waits for nora is marked
-> **[Nora]**. Then the final QA and a green CI.
+> **nora-game-designer has read it,** and the corrections asked for are in. What the design still has to
+> settle is marked **[Nora]**. Before the merge: the final QA and a green CI.
 
 Video game only. Parts, weights and damage are the game's invented values.
 
@@ -67,8 +67,8 @@ estimates.
 | 1 | **The rules.** Everything in "translated" above, and all the game's machines | the same inputs give the same results in both engines | 1 |
 | 2 | **Buildings and ground.** Cubes that break, floors that fall and crush, rubble. **Stop point** | the district's buildings fall by the game's rule, at the trial's speed limit on the PC; the laptop is measured | 4 to 6 |
 | 3 | **Machines.** Wheels and tracks; the joints; third person and the gunner's seat | the owner drives vehicle and tank and accepts them | 2 to 3 |
-| 4 | **The garage.** [Below](#the-garage) | a part is collected, compared, mounted, undone, saved | 3 |
-| 5 | **Enemies and waves.** Aim, warnings, ramming, the first prey, the whole fight in the district. **Stop point** | a run is won and lost, as in Godot | 3 to 4 |
+| 4 | **The garage.** [Below](#the-garage) | [its three steps](#the-garage) pass, each in its own window. It shows that the garage is correct, not that it is balanced | 3 |
+| 5 | **Enemies and waves.** Aim, warnings, ramming, the first prey, the whole fight in the district. **Stop point** | a run is won and lost, as in Godot, and **the garage's prices are judged again**, now that parts are lost and scrap is earned in a fight | 3 to 4 |
 | 6 | **Screen, sound, effects** | the HUD, sounds and warnings of today's game are there | 3 |
 | 7 | **The look**, for machines and buildings, beginning [earlier](#models-and-look) with one test scene | the owner accepts the look in the game, and its cost is measured | 3 to 4 |
 | 8 | **The comparison.** quinn and pip check the list of what Godot does today | the owner says that the Unreal game takes its place | 1 to 2 |
@@ -84,6 +84,11 @@ in any case. The buildings stay first because they can stop the move.
 
 Buildings come before the machines on purpose: driving has been tried, buildings have
 not. Art and design can go on beside the code, on paper and in Blender, in their own time.
+
+**Approved, and in no stage,** so that nobody takes them for forgotten: the driver's cabin, to be built
+as soon as features resume (#391); reinforcements (#378); the starting configuration (#368). They are
+new features and not part of the move. The places on a machine are kept as data, so that they can be
+added after it. This is nora's advice and dante's; the owner has not been asked.
 
 **If stage 2 or 5 fails,** the owner chooses: fewer and simpler falling pieces, another
 way to do them, or back to Godot, which is where it was left.
@@ -102,7 +107,22 @@ scrap; frame and battered parts come back whole, free; a run left halfway is sav
 **What the trial has:** three places on the vehicle, one press to mount, weight and speed
 before and after. No undo, comparison, prices or saving.
 
-**[Nora] to say before stage 4:**
+**In three steps (nora), one window each,** so that it can stop after any:
+
+| | What | It is done when |
+|---|---|---|
+| **4a** | places, what fits, the preview, mounting | every part is accepted or refused as written, with the reason; the figures shown before are those of the machine after |
+| **4b** | prices, buying back, scrapping, upgrading, undo | each action takes or gives what it showed; undoing everything gives back the machine, the parts and the scrap of the start |
+| **4c** | comparing two parts, saving and resuming | a saved visit comes back the same, and a damaged file is reported and not overwritten |
+
+- **The expected results are written first, from the rules.** Places, undo, comparison, saving and
+  every buying back but the wheel's do not exist in Godot, so "the same as Godot" cannot check them.
+- **For checks only,** a visit can start with chosen parts missing and a chosen amount of scrap: before
+  stage 5 nothing shoots at the player, and no fight earns any.
+
+**[Nora] to say before stage 4.** nora has proposed an answer to each, with first values,
+[on this pull request](https://github.com/BadswormWorkspace/Workspace/pull/430#issuecomment-8288127942).
+None is approved: the choices go to the owner through the producer.
 
 - how many extra weapon places, where on each machine, and whether they start empty;
 - the prices to buy back each part, and what happens to who cannot pay;
@@ -319,4 +339,4 @@ rules have been copied.
 
 **What the yes to the plan does not allow:** starting Unreal, purchases, deletions, merging the
 laboratory's branches, a new engine version, or a window without its own go. This document alone may be
-merged, after nora has read it.
+merged, after the final QA.
