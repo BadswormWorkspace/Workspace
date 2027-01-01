@@ -142,7 +142,7 @@ joints, and a game change for textures: **cost unknown.**
 
 ## Two variants for each, to make on copies
 
-Decoration and material only. Not made yet: they wait for a free render window.
+Decoration and material only. Made since: see [Result](#result).
 **A is preferred for both** (astra): what marks the player is a clean body with
 no signs.
 
@@ -164,3 +164,20 @@ What the renders must show: A and B with the same camera and light first; a view
 from behind at the distance of the game's camera; an ochre machine beside. The
 realistic preset, with no outlines; astra prepares the light and the materials,
 mira-artist makes the variants.
+
+## Result
+
+Both variants of both machines were made on copies on 2027-01-01, in astra's
+render preset, and reviewed by astra and Quinn. **The owner chose A, kept in
+order, for the vehicle and for the tank.** It is a choice of look: no model, game
+file or passport has changed, and nothing is built yet.
+
+What was made differs from the table above in places:
+
+- **Vehicle B** has the darker grey on the doors, front deck, nose, rear hatch and
+  one locker door, more than two or three plates.
+- **Added parts** (hatch, strapped roll, joint strips) are not checked against the
+  cube and proxy limits.
+- **Vehicle A** moves the bonnet and the rear box to `panel`, and **tank A** the
+  turret and mantlet. By material name alone these stay `paint`.
+
