@@ -80,7 +80,9 @@ much as building 4's (`drops`, `floor_drop_m`, in each folder's `demolition.json
 | `20270101-224025-look-demolition-2` | 66 | 1.73 m | 3.55 m |
 
 - **It is the packaged game and not the new code**, as a short try afterwards showed: see
-  [below](#the-try-after-it-the-same-fall-in-the-editors-program). What in it does this is not known.
+  below, in the [editor's program](#the-try-after-it-the-same-fall-in-the-editors-program) and in
+  the [packaged game](#the-second-try-the-packaged-game-seen-and-unseen). What in it does this is not
+  known.
 - The same shooting gives a different fall from one run to the next, much more than in window 4.
 - So criterion 7 stays "not passed in full", and is further from passing than window 4 said.
 
@@ -141,13 +143,45 @@ off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages
   [crash reports](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/UnrealEd/UCrashReportsPrivacySettings)
   and for [usage statistics](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/UnrealEd/UAnalyticsPrivacySettings);
   vera-partner found that a project may set them. Nothing on the PC outside the trial was changed.
-- **That it works is not shown yet:** Unreal was not started to try it. From now on `run.ps1` looks
+- **That it works** was seen for the statistics in the [second try](#the-second-try-the-packaged-game-seen-and-unseen),
+  and not for crash reports. From now on `run.ps1` looks
   after every step, with `tools/check-sending.mjs`, and starts nothing more if a session was opened
   or a report sent, or if that program started and left no log to read. It can only tell after the
   step, so the next start has to be a short one. On the logs of this evening the check fails, as it
   should. **Its limit:** while packaging, Epic's tools start the editor themselves, and the step's log
   does not say that the sending program started. There a missing log is not noticed, and only what is
   found in the folder counts.
+
+## The second try: the packaged game, seen and unseen
+
+On the same evening, 23:26 to 23:33, after the owner's «Sì, ora» to at most 15 minutes, relayed by
+vera-partner, and the producer's go. The conclusions were written before the first run
+(`20270101-package-cause/BEFORE.md`). The package is the one made at 22:14. Nothing was corrected.
+
+**Nothing went to Epic.** One short start of the editor (`20270101-232719-try`) came first: the
+sending program started, and its log has no session and no attempt, not even one stopped by the
+firewall, which the owner had meanwhile closed to that program. So the line for the usage statistics
+works. The line for crash reports is not shown to work, because nothing crashed: there the firewall
+counts.
+
+| Runs of the packaged game | Frames of about | Shells on the twelve supports | Left and right floor |
+|---|---|---|---|
+| `unseen-1`, `unseen-2`, `unseen-3` | 0.2 to 0.4 ms | 4 7 4 4 11 5 4 8 5 6 6 4, every run | 1.73 and 3.55 m, every run |
+| `free-2`, with the window | 6 ms | the same | 1.73 and 3.55 m |
+| `free-1`, with the window | 6 ms | 4 7 4 4 11 5 4 6 7 4 5 4 | 1.73 and 3.57 m |
+| `waiting-2`, waiting for the screen | 17 ms | the same as unseen | 1.73 and 3.55 m |
+| `waiting-1`, waiting for the screen | 17 ms | the same, but 2 on the last | 1.73 and 3.45 m |
+
+- **The fall is wrong unseen too. So it is neither the drawing nor how long a frame takes:** the cause
+  is in the packaged program. This also answers vera-partner's guess: no.
+- **What in it is not known.**
+- **The packaged game mostly repeats one fall of its own.** Five of these runs are the same as the last
+  one of window 5, `timed-4`. Why the other runs of window 5 differed from it is not known.
+- **dante's reading, not shown:** a falling building is sensitive. The two programs are compiled
+  differently, and a very small difference in the numbers may be enough to lay the first pieces
+  otherwise and leave the left floor resting on them. If so, the editor's good fall is a lucky one
+  too, and what needs work is the building's rules or its limits, not the packaging. It can be tried
+  in the editor: change the start by a hair and see whether the fall stays the same.
 
 ## The vehicles that go too far
 
@@ -197,11 +231,11 @@ the two; nobody compared the colours with the values in the code, and the owner 
 
 ## What should follow, before the buildings are moved
 
-1. See, in a first short start, that nothing is sent to Epic any more. It needs a go, as every start.
-2. Play the same fall in the packaged game unseen, and with the window waiting for the screen. That
-   tells whether its timing or the program itself changes the fall. It needs a new yes and a go.
-3. Find how a cube gets through the ground.
-4. Keep the vehicles on their circles, or set the limit again **before** a new run, and then play 16
+1. Change the start of the fall by a hair in the editor, a few times, and see whether the building still
+   comes down as in window 4. That tells whether the packaged game is at fault or the fall is too
+   sensitive. It needs a new yes and a go.
+2. Find how a cube gets through the ground.
+3. Keep the vehicles on their circles, or set the limit again **before** a new run, and then play 16
    again, and 32 if they pass.
 
 Nothing here starts any of them.
