@@ -127,11 +127,11 @@ off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages
 - **No other report was found.** Unreal keeps each one in a folder `Saved/Crashes` of the project. Of
   the projects under `.superpowers/`, `trial/p` (windows 1 to 3) and `trial-4/packaged` (window 5)
   have none, and `trial-4/p` (windows 4 and 5) has only this one. The first laboratory has reports
-  of faults in `g1/a`, all from a packaged game. No file of the program that sends them,
+  of faults in `g1/a/Development/Windows/LabG1/Saved/Crashes`, all from a packaged game. No file of the program that sends them,
   `CrashReportClient`, is in any of the packaged games, and
   [Epic's page](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine),
   read on 2027-01-01 in its version 5.9, says: "As of UE 5.4, Epic Games does not receive reports
-  from packaged builds." That program's own logs go back only to 19:05 of that day, so for the hours
+  from packaged builds, regardless of whether they're development or shipping builds [...]". That program's own logs go back only to 19:05 of that day, so for the hours
   before the folders are the only trace.
 - **Each start of the editor also opens a session with Epic's usage statistics**, from that same
   program: every one of its logs that is left has it. What it sends is not in the logs. Whether the
