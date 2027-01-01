@@ -1,8 +1,8 @@
 # Evidence for the first certification passports (#415)
 
-What the passports in `docs/scrap-arena/certification/` cite by id. Nothing was
-run for them: the lines are copied from the log of a suite run that already
-existed.
+What the passports in `docs/scrap-arena/certification/` cite by id. The lines of
+the first table are copied from the log of a suite run that already existed;
+those of the second, C1 to C19, come from a test written for the passports.
 
 - **Build:** `concept/scrap-arena` at `b085191`. The run was made on a branch
   that adds only documents to it (#410), so the game folder is the same.
@@ -40,7 +40,6 @@ whole game.
 | P9 | `test_m2_stage3b` | `a track is cut by the loss of the four cubes of any one of its 12 slices, and not by three of them (48 of 48 cut)` |
 | P10 | `test_m2_stage3b` | `a track that loses one cube in each of four slices is working, not cut and not destroyed, and the tank still moves (44 of 48 cubes, mobility 1.00 of 1.00)` |
 | P11 | `test_m2_stage3b` | `three cubes of a slice leave the track standing, the fourth destroys it at once (states ["WORKING", "DESTROYED"])` |
-| M1 | `test_stage5` | `a module can go only where it overlaps nothing and links to the core: ["", "it overlaps another module", "it does not link to the core", "it does not link to the core"]` |
 | M2 | `test_debug_hangar_rules` | `the turret gun mounts back on the turret with the lock on and off` |
 | M3 | `test_debug_hangar_rules` | `each base module of the vehicle is refused with the lock on (not refused: [])` |
 | M4 | `test_debug_hangar_rules` | `the turret gun comes off with the lock on` |
@@ -48,8 +47,6 @@ whole game.
 | M6 | `test_m2_stage3c` | `the workshop takes the tank's heavy cannon and turret off and puts them back where they were, on the turret ring (answers: OK, OK, OK, OK)` |
 | M7 | `test_m2_stage3c` | `the workshop takes the vehicle's gun off its turret and puts it back on the turret's top, on the turret (took off: OK, put back: OK)` |
 | M8 | `test_debug_hangar_rules` | `exactly the core, wheel, chassis, cabin, hull, track and engine deck are base parts (wrong: [], missing: [])` |
-| M9 | `test_debug_hangar_stats` | `a track comes off the tank, leaving every other module linked to the core` |
-| M10 | `test_debug_hangar_stats` | `adding the cannon to a tank on one track makes it heavier, deadlier and slower (332.500 to 452.500 kg, 0.000 to 30.000 damage per second, 6.316 to 4.641 m/s)` |
 | T1 | `test_stopped_module` | `the vehicle's gun with 8 of 12 cubes fires, every 0.20 s as whole` |
 | T2 | `test_stopped_module` | `with 7 it does not fire (0 shots), stays on, and counts as no weapon (Vehicle \| Core 80/80 \| Weapons 0 \| Mobility 100% \| Modules: 9 intact, 0 working, 1 stopped)` |
 | T3 | `test_stopped_module` | `the tank's gun with 8 of 12 cubes fires, every 1.50 s as whole` |
@@ -67,8 +64,6 @@ whole game.
 | R7 | `test_salvage_rule` | `a tank that can neither shoot nor move gives every block that works, unlocked ([&"engine_deck", &"glacis", &"hull", &"turret", &"turret_ring"])` |
 | R8 | `test_salvage_rule` | `the player's own blocks, stopped ones too, can be collected again and unlock nothing ([&"heavy_cannon", &"turret"], [])` |
 | R9 | `test_m2_stage3b` | `the player's vehicle loses a wheel with the cube at its hub and collects the 1 scrap its other 4 cubes give (0 to 1)` |
-| W1 | `test_stage5` | `the collected cannon fires in wave 2, at level 2 (2 of 2 weapons fired)` |
-| W2 | `test_m2_stage2` | `rebuilt in the workshop (a wheel upgraded, the gun off, a cannon on turned left) it still drives as a car (3.6 m in 1 s, wheel levels [2, 1, 1, 1])` |
 | B1 | `test_explosive_shell` | `the cannon's shot of 45.0 is a hit of 22.5 and a blast of 22.5 over 2.0 m that pushes at 4.0 m/s` |
 | B2 | `test_explosive_shell` | `the vehicle's gun hits with its whole 10.0 and has no blast` |
 | B3 | `test_explosive_shell` | `the cube a shell hits loses its hit and its share of the blast, 61.52 (61.52), and the 47 others in reach their shares (0 wrong)` |
@@ -82,3 +77,41 @@ whole game.
 | F4 | `test_cannon_shot` | `an enemy's cannon does it too, and shakes the camera (0.29) without a kick` |
 | G1 | `test_combat_hud` | every line of the file is PASS |
 | G2 | `test_sound_mute` | every line of the file is PASS |
+
+## The checks written for the passports
+
+`tests/test_certification.gd`, at `20e0403d` on the branch
+`415-certification-checks` (#419), which adds only that test to `b085191`: the
+game is the same. Run by `ilan-gameplay-programmer` on 2027-01-01, headless, at a
+fixed 60 frames a second, six times, three of them through `run_tests.mjs`. The
+lines were the same every time, numbers included. The whole suite was not run
+with it.
+
+```
+godot --headless --fixed-fps 60 --path . -s res://tests/test_certification.gd
+```
+
+Every line is PASS but C15, a KNOWN FAIL: the game breaks that rule (#418). In
+C18 and C19 the test puts the player on top of the salvage and calls the shot.
+
+| Id | Line |
+|---|---|
+| C1 | `the tank's heavy cannon comes off, into the inventory` |
+| C2 | `it is refused wherever it would overlap a module, and stays in the inventory (560 places, 0 wrong)` |
+| C3 | `it is refused where it touches the tank only with a closed face (134 places)` |
+| C4 | `it is refused where it touches nothing (it does not link to the core)` |
+| C5 | `and it goes back on the turret's front, one of 1098 places that take it` |
+| C6 | `with the base locked the tank's track, track, hull, engine_deck, core do not come off (0 did)` |
+| C7 | `and its heavy cannon, no part of the base, does` |
+| C8 | `the vehicle's roof turret with 10 of 16 cubes turns (-45 deg in 0.5 s)` |
+| C9 | `with 9 it stays where it was, on, and holds its gun` |
+| C10 | `the vehicle_ram with 8 of 12 cubes shields [&"vehicle_chassis"]: a hit of 10 takes [7.5]` |
+| C11 | `with 7 it stays on and shields nothing: a hit of 10 takes [10.0]` |
+| C12 | `the glacis with 10 of 16 cubes shields [&"hull", &"track"]: a hit of 10 takes [7.5, 7.5]` |
+| C13 | `with 9 it stays on and shields nothing: a hit of 10 takes [10.0, 10.0]` |
+| C14 | `a working ram takes 3.0 of a blow of 20 it gives` |
+| C15 | `KNOWN FAIL (#418)  a stopped ram takes the share of any other block, 10.0 (took 3.0)` |
+| C16 | `the vehicle's own gun, stopped, comes off with its turret, can be collected and unlocks nothing ([&"vehicle_gun"], [])` |
+| C17 | `picked up, it is in the inventory: 1 vehicle_gun \| scrap 1` |
+| C18 | `the vehicle picks up a siege tank's heavy cannon (1), mounts it in the workshop and fires it in wave 2: the leader loses 45.0` |
+| C19 | `the tank picks up a siege tank's heavy cannon (1), mounts it in the workshop and fires it in wave 2: the leader loses 45.0` |

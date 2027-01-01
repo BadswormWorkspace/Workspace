@@ -15,8 +15,8 @@ verified" never counts as a pass.
 
 ## Mandatory checks
 
-Every row was filled in by `ilan-gameplay-programmer` on 2027-01-01 from a run
-of the same day, without running anything new. The codes are the lines of the
+Every row was filled in by `ilan-gameplay-programmer` on 2027-01-01. The codes
+are the lines of the
 [evidence](../../../projects/scrap-arena/evidence/415-certification-b085191.md).
 
 A row says pass only where an assertion is about this module. Where a test
@@ -25,10 +25,10 @@ proves the rule on another one, the row says so and stays not verified.
 | Id | Expected | Observed | Outcome | Evidence |
 |---|---|---|---|---|
 | Q01.1, Q01.2 | Steering and broken wheels or tracks | it is not locomotion | not applicable | |
-| Q02.1 | It goes only where it touches, overlaps nothing and links to the core | it comes off the tank and goes back where it was, and it is accepted where it fits. The refusals are tested with the prototype `cannon` and the vehicle's gun, not with it. The base lock does not apply: it is not a base part | not verified | M1, M5, M6, M8, M10 |
+| Q02.1 | It goes only where it touches, overlaps nothing and links to the core | on the tank it is refused wherever it overlaps, where it touches only with a closed face and where it touches nothing, and goes back on the turret's front. It is not a base part, and comes off with the base locked | pass | C1 to C5, C7, M6, M8 |
 | Q02.2 | Below 60 per cent of its cubes it stops | mounted on the tank, whose gun it is in those lines: with 8 of 12 cubes it fires as often as whole; with 7 it does not fire and stays on | pass | T3, T4 |
 | Q02.3 | Salvage follows the salvage rule | come off working it is collected and unlocked; stopped, only unlocked; left on a wreck it is worth 3 scrap | pass | R1, R3 to R5 |
-| Q02.4 | Collected and mounted in the workshop, it works in the next wave | collected in one test, mounted in another; no test fires it in the next wave. The whole path is tested with the prototype `cannon` | not verified | R4, M6, W1 |
+| Q02.4 | Collected and mounted in the workshop, it works in the next wave | picked up from a siege tank, mounted on the vehicle and on the tank, it is fired in wave 2 and the leader loses 45 | pass | C18, C19 |
 | Q03.1 | Every shot hits and then explodes where it lands, by the blast rule | 45 is a hit of 22.5 and a blast of 22.5 over 2 m; the cube it hits loses both, those in reach their share; the same whoever fires it | pass | B1, B3 to B7 |
 | Q03.2, shown | The shot is shown on the call that fires it | one blast at its muzzle, along the barrel; an enemy's too | pass | F1, F4 |
 | Q03.2, sounded | The shot is sounded on the call that fires it | one sound, with the sound files present (1 of 1). Without them the test passes with 0 of 0, which would not count | pass | F2 |
@@ -52,10 +52,10 @@ Recorded, not part of the first gate.
 
 ## Result
 
-**Gate of section 5:** **not passed.** Q02.1 and Q02.4 are not verified. No mandatory check fails.
+**Gate of section 5:** **every mandatory check that applies passes, in the code.** The gate is passed once `quinn-qa` approves this version. The older checks rest on two runs, not three, as the evidence says: whether that is enough is for QA. How the cannon looks and sounds is not part of it.
 
 | Field | Value |
 |---|---|
 | Defects | #347, the owner does not find the shot's sound right |
-| QA verdict | approved (`quinn-qa`, 2027-01-01, on #416): the passport is right, the gate stays not passed |
+| QA verdict | pending (`quinn-qa`): the approval on #416 was for the version before the checks C1 to C19 |
 | Owner's decision | |
