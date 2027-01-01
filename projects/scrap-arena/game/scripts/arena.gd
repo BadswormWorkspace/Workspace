@@ -232,6 +232,7 @@ func _ready() -> void:
 	dev_options = DevRunOptions.from_command_line()
 	if dev_options == null and Unlocks.is_for_play(OS.get_cmdline_args(), DisplayServer.get_name() == "headless"):
 		Unlocks.keep_in(Unlocks.PATH)
+		ViewChoice.keep_in(ViewChoice.PATH)
 	_build_level()
 	if dev_options and dev_options.is_bench() and not layout.bench_wave.is_empty():
 		layout.waves = [layout.bench_wave]
@@ -260,8 +261,6 @@ func _ready() -> void:
 	camera_rig.name = "CameraRig"
 	camera_rig.capture_mouse_on_start = dev_options == null
 	camera_rig.has_gunner_seat = level != "debug_hangar"
-	if dev_options == null and ViewChoice.is_for_play(OS.get_cmdline_args(), DisplayServer.get_name() == "headless"):
-		ViewChoice.keep_in(ViewChoice.PATH)
 	effects = ImpactEffects.new()
 	effects.name = "Effects"
 	effects.camera_rig = camera_rig

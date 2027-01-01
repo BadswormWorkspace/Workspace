@@ -473,9 +473,9 @@ func _check_the_choice_is_kept() -> void:
 	ViewChoice.keep_in("")
 	ViewChoice.gunner_seat = false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(CHOICE_PATH))
-	_expect(ViewChoice.is_for_play(PackedStringArray(["--path", "."]), false)
-			and not ViewChoice.is_for_play(PackedStringArray(["--path", "."]), true)
-			and not ViewChoice.is_for_play(PackedStringArray(["--path", ".", "-s", "res://tests/bench.gd"]), false),
+	_expect(Unlocks.is_for_play(PackedStringArray(["--path", "."]), false)
+			and not Unlocks.is_for_play(PackedStringArray(["--path", "."]), true)
+			and not Unlocks.is_for_play(PackedStringArray(["--path", ".", "-s", "res://tests/bench.gd"]), false),
 		"checks, benches and captures neither read nor change it")
 
 

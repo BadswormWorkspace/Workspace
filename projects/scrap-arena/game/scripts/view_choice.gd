@@ -15,12 +15,6 @@ static var gunner_seat := false
 static var _path := ""
 
 
-## Whether the game runs to be played, from the engine's arguments: not headless
-## and not a script of its own, as benches and captures are.
-static func is_for_play(arguments: PackedStringArray, headless: bool) -> bool:
-	return not (headless or arguments.has("-s") or arguments.has("--script"))
-
-
 ## Keeps the choice in a file from now on, starting from what it holds; in none
 ## with an empty path.
 static func keep_in(path: String) -> void:
