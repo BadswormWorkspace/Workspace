@@ -59,6 +59,18 @@ The shape of the node and its mark are lena's; this adds the light.
 `primed` and `firing` are told apart by the rays and the number, not by
 brightness, which a picture without colour would lose.
 
+## The puzzle's states
+
+The word and the line of text are lena's; this adds the light and the sound.
+What is heard is the sound of the event that leads into the state, once.
+
+| State | Seen | Heard |
+|---|---|---|
+| `setup` | `SETUP` over the board; the board still, beads nowhere; what can be chosen is outlined in near white | none; a soft click when `reset` brings it back |
+| `running` | `RUNNING` and the tick's number, which counts up | a soft tick each tick |
+| `solved` | `Solved at tick N` under the board; every goal has its second ring filled | the goals' notes as one chord |
+| `stalled` | `Stalled at tick N` with the node and the reason; that node outlined, all still | one low note |
+
 ## Events
 
 | Event | Seen | Heard |
