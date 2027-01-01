@@ -12,7 +12,7 @@ const LEADER := "res://data/enemies/tank_leader.tres"
 const KEPT := "user://test_first_prey.cfg"
 const PLAYER_AT := Vector3(0.0, 0.05, 20.0)
 const SHELLS := "Heavy shells explode: they open brick walls"
-const EXPECTED_CHECKS := 40
+const EXPECTED_CHECKS := 43
 
 var _failures := 0
 var _checks := 0
@@ -30,6 +30,7 @@ func _run() -> void:
 	await _check_the_brackets()
 	await _check_who_has_none()
 	await _check_near_and_far()
+	await _check_the_text_sizes()
 	await _check_a_run_neck_first()
 	await _check_a_run_core_first()
 	await _check_the_shells_are_told_of()
@@ -154,6 +155,36 @@ func _check_near_and_far() -> void:
 	arena.free()
 
 
+## U7 of first-ten-minutes-design.md: no text under 16 px at 900 lines, and all
+## of it twice as large at 1800.
+func _check_the_text_sizes() -> void:
+	var arena := await _arena()
+	var panel := arena.wave_panel
+	var labels := {"neck": arena.prey_mark.title, "core": arena.aimed_enemy.core_name, "line": arena.prey_mark.line,
+		"unlocked": arena.unlock_line(), "message": arena._message, "panel's title": panel.title, "panel's note": panel.note,
+		"panel's keys": panel.keys}
+	for row: String in panel.rows:
+		labels["%s, name" % row] = panel.rows[row][0]
+		labels["%s, value" % row] = panel.rows[row][1]
+	var at_900 := _font_sizes(labels)
+	root.size = Vector2i(3200, 1800)
+	await _ticks(3)
+	var at_1800 := _font_sizes(labels)
+	root.size = Vector2i(1600, 900)
+	await _ticks(3)
+	_expect(at_900.values().all(func(pixels: int) -> bool: return pixels >= 16), "every text is at least 16 px at 900 lines (%s)" % at_900)
+	var still := labels.keys().filter(func(label: String) -> bool: return at_1800[label] != at_900[label] * 2)
+	_expect(still.is_empty(), "and twice as large at 1800 (not: %s)" % [still])
+	arena.free()
+
+
+func _font_sizes(labels: Dictionary) -> Dictionary:
+	var sizes := {}
+	for label: String in labels:
+		sizes[label] = (labels[label] as Label).get_theme_font_size("font_size")
+	return sizes
+
+
 ## The bot of the design that goes for the neck, then for the core.
 func _check_a_run_neck_first() -> void:
 	var arena := await _arena()
@@ -183,6 +214,14 @@ func _check_a_run_neck_first() -> void:
 	await _ticks(2)
 	_expect(arena.workshop == null and panel.note.text.contains("Parts are still on the floor. Press Enter again to leave them."),
 		"Enter with parts on the floor asks once")
+	# All of it taken, and then a piece more.
+	var on_the_floor := arena.salvage.duplicate()
+	arena.salvage.clear()
+	await _ticks(2)
+	arena.salvage.assign(on_the_floor)
+	_press(InputActions.CONTINUE)
+	await _ticks(2)
+	_expect(arena.workshop == null, "and asks again for a piece that comes after the floor was clear")
 	for piece: Debris in arena.salvage.duplicate():
 		arena._collect(piece)
 	await _ticks(int(Arena.MESSAGE_SECONDS * 60.0) + 10)

@@ -92,6 +92,9 @@ func may_leave() -> bool:
 
 
 func _process(_delta: float) -> void:
+	# What comes off after the floor was clear is warned of again.
+	if arena.salvage.is_empty():
+		_warned = false
 	if visible:
 		refresh()
 

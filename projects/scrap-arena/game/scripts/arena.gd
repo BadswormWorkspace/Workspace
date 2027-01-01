@@ -66,9 +66,10 @@ const MESSAGE_SECONDS := 3.0
 const TAKE_THEM := ". Drive to the ◆ to take them"
 const TAKE_THEM_SECONDS := 5.0
 ## How far from the bottom the line on what is unlocked is, at 900 lines, and how
-## far above it a message, in pixels.
+## far above it a message is, and the size of their text.
 const UNLOCK_LINE_BOTTOM := 135.0
 const MESSAGE_ABOVE_IT := 35.0
+const LINE_SIZE := 24
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
 ## stops.
@@ -1100,7 +1101,7 @@ func _build_hud() -> void:
 	wave_panel.arena = self
 	hud.add_child(wave_panel)
 	_crosshair.keep_off.append(wave_panel)
-	_message = _centred_label(24, Color(1.0, 0.95, 0.75))
+	_message = _centred_label(LINE_SIZE, Color(1.0, 0.95, 0.75))
 	_message.name = "Message"
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_message.visible = false
@@ -1109,7 +1110,7 @@ func _build_hud() -> void:
 	_pick_layer.name = "PickLayer"
 	_pick_layer.layer = 2
 	add_child(_pick_layer)
-	_unlock_line = _centred_label(24, SalvageMarker.MODULE_COLOR)
+	_unlock_line = _centred_label(LINE_SIZE, SalvageMarker.MODULE_COLOR)
 	_unlock_line.name = "UnlockLine"
 	_unlock_line.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_unlock_line.visible = false
@@ -1128,12 +1129,14 @@ func _build_hud() -> void:
 	_fit_lines()
 
 
-## The two lines at the bottom stand above the panel of the fight's HUD, which
-## grows with the window.
+## The two lines at the bottom grow with the window, and stand above the panel of
+## the fight's HUD, which does too.
 func _fit_lines() -> void:
 	var scale_by := get_viewport().get_visible_rect().size.y / CombatHud.BASE_HEIGHT
 	_unlock_line.offset_bottom = -UNLOCK_LINE_BOTTOM * scale_by
-	_message.offset_bottom = _unlock_line.offset_bottom - MESSAGE_ABOVE_IT
+	_message.offset_bottom = _unlock_line.offset_bottom - MESSAGE_ABOVE_IT * scale_by
+	for line: Label in [_message, _unlock_line]:
+		line.add_theme_font_size_override("font_size", maxi(1, roundi(LINE_SIZE * scale_by)))
 
 
 ## The line that says an enemy is waiting for room to appear, shown or not.
