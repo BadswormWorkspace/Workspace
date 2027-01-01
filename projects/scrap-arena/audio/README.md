@@ -75,8 +75,10 @@ Checked by `game/tests/test_sound_mute.gd`.
 ## Files, sources and licences
 
 Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`, but for the
-tank's shell blast E, kept in `audio/tank/e/`: it is for Unreal, not for the
-Godot game.
+tank's shell blast E, kept in `audio/tank/e/`. The owner moved the game to
+Unreal on 2027-01-01 ([direction](../direction.md#2027-01-01-the-game-moves-to-unreal)),
+so these takes are not put among the Godot game's sounds; the folder is
+teo-audio-vfx's choice.
 
 **None of them is in Git.** The owner's rule of 2026-12-31: written in
 teo-audio-vfx's chat ("non mettiamo nessun asset su github") and confirmed in
