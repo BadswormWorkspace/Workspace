@@ -1,7 +1,8 @@
 # Fixed base with slots: how it would be built
 
-> **Status: a proposal, nothing built.** The producer asked for it to bring to
-> the owner before any code. The design is "Workshop" in
+> **Status: a proposal, nothing built**, and not to be built while new Godot
+> features are frozen (#399). The producer asked for it to bring to the owner
+> before any code. The design is "Workshop" in
 > [`first-ten-minutes-design.md`](first-ten-minutes-design.md) (#217).
 
 **In short.** Today the player can place a part on any free face of the machine.
@@ -19,7 +20,14 @@ does not fit in the place of the vehicle's**.
 | Wheels, tracks and legs take only their own kind | the owner, the same day ("si.") |
 | One press mounts, and Undo reverses it | the owner, 2027-01-01, lena's chat ("A", #384) |
 | Two parts that are not mounted can be compared | the owner, 2027-01-01, Discord ("la B", #384) |
+| Every place is fixed, and the base has slots for extra weapons: "A ma ci sono dei slot sulla base per armi extra" | the owner, 2027-01-01, Discord (question `e5ac54c1`; below) |
 | Reinforcements will open new mount points on the frame, chosen among designed ones for now | the owner, 2027-01-01, Discord (#378, its design still to write) |
+
+The question of `e5ac54c1` was: A) fixed places for everything, and freedom comes
+back later with the reinforcements (recommended); B) fixed places only for turret,
+wheels and tracks, with weapons and armour placed anywhere, as today. The owner
+took A and added the slots for extra weapons. That they are there from the start,
+not opened by a reinforcement, is how ilan-gameplay-programmer reads it.
 
 Proposed by the design and **not confirmed**: a part fits by its kind, whichever
 machine it comes from; and a part with no slot on the current machine becomes
@@ -34,6 +42,12 @@ scrap. This plan assumes both, with the exceptions below.
 
 The ring is not in the design's table. It is listed here because the tank's
 turret and cannon hang from it, and it is what the first prey teaches to break.
+
+**Extra weapon slots** come on top of these, on the frame of both machines. How
+many, where, and whether they start empty is for nora-game-designer. They have no
+joint under them, so a gun there does not turn: it fires within its own arc, 120°
+for the turret gun and 16° for the heavy cannon. No place for them has been
+checked yet.
 
 Which part goes in the other machine's slot, checked with the game's own rules
 (`DesignRules.check_place`):
@@ -68,7 +82,9 @@ turret, and on the vehicle only the cannon would be mounted.
 **2. A slot left empty because its part was destroyed.** Today only wheels can be
 bought back. A gun needs its turret or ring under it. Today a vehicle that lost
 its turret can still put a gun on the cabin; with slots it could not, and **it
-could stay without a weapon for the rest of the run**.
+could stay without a weapon for the rest of the run**. The extra weapon slots make
+this rarer, since a gun can go there without a turret, but only for who has a
+spare gun.
 
 - **A (recommended).** The part the machine started with can be bought back with
   scrap in every slot, as wheels are today. Prices are for nora-game-designer.
@@ -149,7 +165,8 @@ together: apart, the player would lose parts that could still be mounted.
 
 | Risk | How it is contained |
 |---|---|
-| **Less freedom.** Two guns, a gun on the side or armour where the player wants it are no longer possible. The README's hook is "what you shoot off an enemy you can mount on yourself" | It follows from the owner's choice, and is to be said before building. The reinforcements of #378 are what can open more places |
+| **Less freedom.** A second gun goes only in an extra weapon slot, and armour only on the front. The README's hook is "what you shoot off an enemy you can mount on yourself" | The owner was asked and chose it, with the extra weapon slots. The reinforcements of #378 can open more places |
+| **Two or more guns on every machine** raise the damage a second, which the waves were not measured with | It is possible today too, by placing them. The number of slots is chosen with `balance_matrix.gd` |
 | **The debug hangar**, which uses the same workshop class | It keeps the class; `test_debug_hangar_*.gd` pass unchanged |
 | **Tests that place parts freely** in the player's workshop: `test_stage5.gd`, `test_m2_stage2.gd`, `test_m2_stage3c.gd`, `test_buy_wheel.gd`. Some use old prototype machines, which have no slots | The rules they check stay in `DesignRules`; the steps in the workshop are rewritten for slots in 3, each named in the pull request |
 | **The automatic runs** (`autoplay_waves.gd`, the workshop scenarios of `dev_run_options.gd`) point at faces | Changed in 3, with the workshop |
