@@ -3,7 +3,7 @@
 Issue #399, 2027-01-01, by ilan-gameplay-programmer, asked by the producer. Read
 from the branches, the issues and the reviews, against `concept/scrap-arena` at
 `8152fe9b`. Nothing was run, merged or changed. Brought up to date the same evening at
-`6505cf33`, after the owner chose the tank's sounds and #436 was merged.
+`d0e9b95a`, after the owner chose the tank's sounds and #436 was merged.
 
 It says, for each open pull request that touches the Godot game, which rules and
 numbers it carries and what closing it would lose. **It does not say which to
@@ -54,17 +54,16 @@ ilan wrote #362 and #377, so those two are not an outside reading.
 
 ## Decisions recorded only on GitHub or on a branch
 
-These are the owner's answers that `direction.md` does not have yet. They hold
-whatever happens to the pull requests, and would be the cheapest thing to save.
+One, at `d0e9b95a`. It holds whatever happens to the pull requests:
 
 | Decision | Where it is |
 |---|---|
-| When the gun cannot reach, the crosshair changes and says so; the gun keeps its angles («A») | issue #351 |
-| One enemy tank in the depot yard instead of two, so that the tower and disarming stay («A»). Not built on any branch; #436 writes it down | issue #218, comment of 2027-01-01 11:36 UTC |
-| The first versions A and B of the shot are rejected («non e' realistico»); of the blast, A is to change and B is rejected | issue #347 |
-| Engine A and B accepted at idle and under load; tracks B accepted, tracks A rejected. By file, in the audio review | issue #348 |
-| The tank's sounds: shot B, shell's blast E, tracks B («Sparo: B · Scoppio: E · Cingoli: B»). By listening to the files, for Unreal and not for the Godot game; not heard in a game | issues #347 and #348, comments of 2027-01-01 20:40 UTC |
-| The raiders' vehicle: final look approved, exhaust shortened | pull request #369 |
+| The tank's sounds: shot B, shell's blast E, tracks B («Sparo: B · Scoppio: E · Cingoli: B»). By listening to the files, for Unreal and not for the Godot game; not heard in a game | issues [#347](https://github.com/BadswormWorkspace/Workspace/issues/347#issuecomment-8290445351) and [#348](https://github.com/BadswormWorkspace/Workspace/issues/348#issuecomment-8290445694) |
+
+When this page was first written there were five more. `direction.md` has them all since #442
+(`0b024198`): the crosshair that warns (#351), one tank in the depot (#218), the first versions of the
+shot and blast (#347), those of the engine and tracks (#348), and the look of the raiders'
+vehicle (#369).
 
 ## #377: a dead side drags, and tracks run
 
@@ -106,7 +105,7 @@ are also in the rules code of the Unreal trial (#411, #429), which are not merge
 either. That trial drives the vehicle only, and by forces adds half of this pull. The
 tank on one track, the weaving enemy and the moving tracks are nowhere else.
 **It matters most for the move:** the trial's comparison is made on this branch at
-`285d7032`, not on the parent. The tank's and the vehicle's
+`285d7032` (`285d703` in the trial's files), not on the parent. The tank's and the vehicle's
 [passports](certification/tank-4f9b6515.md) also name it as what fixes Q01.3 and Q01.6
 (the vehicle's, Q01.6 only).
 
@@ -141,7 +140,7 @@ The owner has not tried it.
 
 **Closing it loses:** `gun-reach-design.md`, the only page with this design; the code,
 its two tests and the captures.
-**What stays anyway:** the choice «A», on the issue; a line in the
+**What stays anyway:** the choice «A», in `direction.md`; a line in the
 [HUD views](hud-views-design.md) and in the wiki.
 **Known defect it records:** at its lowest, the vehicle's gun looks lifted off the turret.
 
@@ -197,7 +196,7 @@ owner's complaint, and the sounds on the parent do not: they last 3.8 to 5 (issu
 
 **Closing it loses:** the recipe `build_tank.py`, the sources and licences in the audio
 README, the list of the files, the switch in the game and its test.
-**What stays anyway:** the four points and the choice, on the issue; the sound files, in
+**What stays anyway:** the four points, in `direction.md`; the choice, on the issue; the sound files, in
 the store; the recipe of blast E, merged with #459. #475, open and not merged, lists the chosen
 files with their sources, outside the Godot game.
 **Still only here:** the recipe of shot B, the one chosen.
@@ -271,7 +270,7 @@ these yards, and [the first encounter's proposal](first-encounter-proposal.md) q
 the tower's figures from here.
 **Closing #264 alone loses nothing,** if #371 stays.
 **What stays anyway:** the approval and the answer on head-on, in `direction.md`; the
-answer of one tank in the depot, on the issue; the layout, ways and choices, in the sheet. Its
+answer of one tank in the depot, there too; the layout, ways and choices, in the sheet. Its
 links to `c71cfa9a` need that commit to stay reachable.
 **Not checked there:** nobody has played the yards.
 
@@ -296,7 +295,7 @@ been a machine of the game.
 
 **Closing it loses:** the Blender script and the layout, the only way to make the model
 again or change it; the wheels' motion check for it; the list of its files.
-**What stays anyway:** the chosen picture, in `direction.md`; the model's files, in the
+**What stays anyway:** the chosen picture and the approved look, in `direction.md`; the model's files, in the
 store. Nothing here depends on Godot but the import settings, and the plan of the
 move takes the models' shapes from such scripts.
 
@@ -324,7 +323,7 @@ rule. **What stays anyway:** the rule, U7.
 
 ## If they were merged instead
 
-- **Two conflicts,** both small and seen by simulating the merge, again at `6505cf33`: #362 in `arena.gd`, #361 in
+- **Two conflicts,** both small and seen by simulating the merge, again at `d0e9b95a`: #362 in `arena.gd`, #361 in
   `assets.manifest`.
 - **Between themselves** the branches conflict only where #361 does, in the same file. That says
   nothing about how they behave together: #364 and #377 both change how robots work, and
