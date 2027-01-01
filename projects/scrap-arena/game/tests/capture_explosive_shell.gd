@@ -2,8 +2,8 @@ extends SceneTree
 
 ## Native captures of the cannon's explosive shell, for the evidence of #243:
 ## the player's tank fires one at a brick wall of the workshop, from the game's
-## own camera; a barrel's blast at the same place, to compare; then two siege
-## tanks fire at the player's vehicle, a picture every UNDER_FIRE_EVERY. It runs
+## own camera; a barrel's blast at the same place, to compare; one at a container
+## of sheet metal (#337); then two siege tanks fire at the player's vehicle, a picture every UNDER_FIRE_EVERY. It runs
 ## on a checkout without the shell too, to compare the dust of a hit. Run from
 ## the game folder with a window (rendering needs one):
 ##   godot --path . --resolution 1600x900 --fixed-fps 60 -s res://tests/capture_explosive_shell.gd -- <folder for the PNGs>
@@ -18,6 +18,10 @@ const WALL := "Bay1GroundWallRight0"
 ## Where the near view of the hole looks from, from the point struck.
 const NEAR := Vector3(4.5, 0.6, 1.5)
 const AIM_TICKS := 90
+## Far enough for the cannon to point down at the middle of ContainerW3's near
+## face, which the sun lights.
+const CONTAINER_FROM := Vector3(-28.0, 0.05, 0.25)
+const CONTAINER_POINT := Vector3(-43.0, 1.25, 0.25)
 const YARD := Vector3(0.0, 0.05, 0.0)
 const TANKS: Array[Vector3] = [Vector3(-7.0, 0.05, -20.0), Vector3(7.0, 0.05, -20.0)]
 ## How much later the second tank begins, so that it warns as the first's shell
@@ -54,6 +58,7 @@ func _run() -> void:
 	# So that the mouse neither turns the turret nor fires.
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	await _shell_the_wall(arena)
+	await _shell_the_container(arena)
 	await _under_fire(arena)
 	quit(_failures)
 
@@ -64,7 +69,7 @@ func _shell_the_wall(arena: Arena) -> void:
 	var point := wall.global_position + Vector3(0.25, 0.0, 0.25)
 	arena.projectiles.hit.connect(func(collider: Object, _at: Vector3, _normal: Vector3, _velocity: Vector3) -> void:
 		_landed += 1
-		if collider != wall:
+		if _landed == 1 and collider != wall:
 			_failures += 1
 			push_error("the shell met %s, not the wall" % collider))
 	for i in AIM_TICKS:
@@ -79,23 +84,41 @@ func _shell_the_wall(arena: Arena) -> void:
 	for i in 171:
 		await _aim(arena, point)
 	await _capture("wall-3s")
-	# The hole itself, from nearer: the tank hides part of it.
-	var near := Camera3D.new()
-	arena.add_child(near)
-	near.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
-	Look.add_outlines(near)
-	near.look_at_from_position(point + NEAR, point)
-	near.make_current()
-	await _aim(arena, point)
-	await _capture("wall-3s-near")
-	near.queue_free()
-	arena.camera_rig.camera.make_current()
+	await _capture_near(arena, point, NEAR, "wall-3s-near")
 	arena.effects.blast(point)
 	for i in 9:
 		await _aim(arena, point)
 	await _capture("barrel-0.15s")
 	for i in 171:
 		await _aim(arena, point)
+
+
+func _shell_the_container(arena: Arena) -> void:
+	arena.teleport_player(CONTAINER_FROM, PI / 2.0)
+	var container := (arena.get_node("ContainerW3") as Building).find_piece("Container0")
+	for i in AIM_TICKS:
+		await _aim(arena, CONTAINER_POINT)
+	arena.player.fire_weapons_at(CONTAINER_POINT, Layers.PLAYER_SHOTS, true)
+	for i in 180:
+		await _aim(arena, CONTAINER_POINT)
+	if container.cubes == null or container.type.cube_cells().all(container.cubes.is_standing):
+		_failures += 1
+		push_error("the container lost no cube")
+	await _capture_near(arena, CONTAINER_POINT, NEAR, "container-3s-near")
+
+
+## A picture of a hole from near: the tank hides part of it from the game's camera.
+func _capture_near(arena: Arena, point: Vector3, from: Vector3, name: String) -> void:
+	var near := Camera3D.new()
+	arena.add_child(near)
+	near.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
+	Look.add_outlines(near)
+	near.look_at_from_position(point + from, point)
+	near.make_current()
+	await _aim(arena, point)
+	await _capture(name)
+	near.queue_free()
+	arena.camera_rig.camera.make_current()
 
 
 func _under_fire(arena: Arena) -> void:

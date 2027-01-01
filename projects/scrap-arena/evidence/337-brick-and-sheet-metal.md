@@ -3,8 +3,7 @@
 2027-01-01, development machine, Windows 11, Godot 4.8. Branch
 `337-brick-and-sheet-metal`, from `dbf9749` of `concept/scrap-arena`. Design:
 `docs/scrap-arena/brick-and-sheet-metal-design.md`. Every number below is the
-outcome of this pass. **Still open:** the frame times and the captures, which
-need a window, and the owner's trial.
+outcome of this pass. **Still open:** the owner's trial.
 
 ## What was built
 
@@ -60,7 +59,8 @@ All measure what the design changes:
   about 9 m or more. 9 m is at the edge, 160 to pay out of 166, so in the
   design's trial the roof stayed whole. The design now says so.
 
-The whole suite passes, 56 files of 56.
+The whole suite passes, 56 files of 56, and 57 of 57 with the centred camera of
+#326 merged in.
 
 ## The cost of a blast
 
@@ -73,4 +73,36 @@ kept quiet, and the two runs of the same code differ as much as the two codes:
 | Before | 2.46, 1.62 | 6.65, 3.33 | 19.38, 4.34 | 44 |
 | Now | 2.46, 2.03 | 5.58, 4.30 | 7.36, 6.98 | 56 |
 
-So no large change shows. The rendered runs decide.
+So no large change shows here; the rendered runs below decide.
+
+## Frame time
+
+RTX 4070, i7-12700K, 1600 x 900, no vsync, started when the machine was quiet, as
+`cubes-stage-2/gate_runs.ps1` asks. Three runs each on **`af04bdd`**, which has
+the centred camera of #326. No run printed an error.
+
+| Run | p95 of each, ms | Longest frame of each, ms |
+|---|---|---|
+| Shells: `bench_explosive_shell.gd` | 2.5, 2.9, 3.1 | 36.4, 26.4, 21.5 |
+| Fight: `--bench=500 --bench-frames=12000 --enemies` | 6.0, 4.3, 4.7 | 32.5, 29.7, 27.4 |
+| Drive: `--bench=500 --bench-frames=12000 --bench-drive` | 5.3, 5.0, 5.0 | 11.0, 11.0, 8.9 |
+| Collapse: `--bench-collapse` | 3.5, 3.3, 3.2 | 20.4, 19.2, 19.2 |
+
+Every p95 is under 16.7 ms. The code before was not run again beside it;
+`explosive-shell.md` has the same runs of an earlier commit, with p95 from 2.4
+to 5.0 ms and single long frames up to 64.3 ms. The single long frames are still
+there, and their cause is still not known.
+
+## Captures
+
+From `capture_explosive_shell.gd`, 3 s after one shell of the player's tank.
+
+| From the tank | From near |
+|---|---|
+| ![The hole in the workshop's brick wall, from the tank](../../../workspace/2026-12-25_scrap-arena/captures/brick-hole-from-the-tank.png) | ![The same hole from near, the inside of the workshop in view](../../../workspace/2026-12-25_scrap-arena/captures/brick-hole-near.png) |
+
+![The hole in a container, one cube deep](../../../workspace/2026-12-25_scrap-arena/captures/sheet-metal-hole-near.png)
+
+A container is solid cubes, so its hole shows more of the same paint, not an
+empty inside. On a side in the shade, such as that of `ContainerS1`, the hole is
+hard to make out. This change does not touch that.
