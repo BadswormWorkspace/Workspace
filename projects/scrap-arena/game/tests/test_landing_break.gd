@@ -81,7 +81,7 @@ func _check_the_table() -> void:
 		if panes.size() != found.get_string(3).to_int() or cracks.size() != found.get_string(4).to_int() or sizes != expected:
 			wrong.append("%s at %s m/s: %d panes, %d cracks, %s for %s" % [type.id, found.get_string(1), panes.size(), cracks.size(), sizes, expected])
 		holder.free()
-	_expect(rows == 40 and wrong.is_empty(), "every piece breaks as worked out, in %d falls (wrong: %s)" % [rows, wrong])
+	_expect(rows == 44 and wrong.is_empty(), "every piece breaks as worked out, in %d falls (wrong: %s)" % [rows, wrong])
 
 
 func _check_a_hole_is_where_it_cracks() -> void:

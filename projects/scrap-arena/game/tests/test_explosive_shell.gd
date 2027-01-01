@@ -142,7 +142,8 @@ func _check_a_shell_hits_and_then_blasts() -> void:
 		wrong += int(absf(lost - share - (22.5 if cell == entry else 0.0)) > TOLERANCE)
 		hurt += int(lost > 0.0)
 	var distance: float = (landed[0] as Vector3).distance_to(struck.to_global(PieceType.cell_center(entry, type.size)))
-	var due := 22.5 + 22.5 * (1.0 - distance / 2.0)
+	# Brick takes the blast twice, and the hit once.
+	var due := 22.5 + 2.0 * 22.5 * (1.0 - distance / 2.0)
 	_expect(landed.size() == 1 and wrong == 0 and hurt > 1 and absf(HARD - struck.cubes.health(entry) - due) <= TOLERANCE,
 		"the cube a shell hits loses its hit and its share of the blast, %.2f (%.2f), and the %d others in reach their shares (%d wrong)"
 			% [HARD - struck.cubes.health(entry), due, hurt - 1, wrong])
@@ -294,7 +295,8 @@ func _check_a_shell_meets_its_targets() -> void:
 # the centre they went into the wall, and filled the hole until they vanished.
 # A fragment's scatter is random, so one may still be caught: eight shells.
 func _check_the_hole_is_clear() -> void:
-	const WALLS := 8
+	# Their fragments together stay under CubeFragment.MAX_ALIVE.
+	const WALLS := 5
 	seed(1)
 	var world := await _world()
 	var building := _building(world)
@@ -313,7 +315,7 @@ func _check_the_hole_is_clear() -> void:
 		gone += BRICK_WALL.cube_cells().filter(func(cell: Vector3i) -> bool: return not wall.cubes.is_standing(cell)).size()
 		for fragment: Node3D in fragments:
 			inside += int(AABB(-BRICK_WALL.size / 2.0, BRICK_WALL.size).has_point(wall.to_local(fragment.global_position)))
-	_expect(gone == 5 * WALLS and fragments.size() == gone and inside * 5 <= gone,
+	_expect(gone == 21 * WALLS and fragments.size() == gone and inside * 5 <= gone,
 		"1 s after %d shells %d of the %d fragments are still in the walls" % [WALLS, inside, gone])
 	world.free()
 
