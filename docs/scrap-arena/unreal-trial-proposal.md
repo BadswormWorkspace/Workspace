@@ -29,7 +29,8 @@ Losing the wheels of one side can happen at any time, by a key too, so that it c
 be felt without waiting for an enemy to do it.
 
 **Left out:** tracks, legs, waves, an enemy that moves or shoots, progression and
-unlocks, upgrades, the full HUD, final sound and art, the laptop. The parts are
+unlocks, upgrades, the reinforcements that add slots to a frame (#378, still being
+designed), the full HUD, final sound and art, the laptop. The parts are
 plain solids in the game's shapes and colors: this trial is not about looks.
 
 ## Three ways to do it
@@ -85,11 +86,17 @@ not move to make a run pass.
 | 7 | The building comes down three times out of three by the same steps: the same supports shot, the same side falling first, everything at rest within 10 s, nothing through the ground | three runs with the same input; the pieces may end in different places |
 | 8 | 95 frames in 100 take less than 16.7 ms, the collapse included, at 1600 x 900 on the reference PC, in a packaged build | the frames written by the trial; the worst frame is reported too |
 | 9 | The time from a one-line change to playing again is written down | measured three times; no limit, it is a result |
-| 10 | The same actions are played in Godot the same day, with what is there | the owner, with a list of the steps; no change to Godot |
+| 10 | The same actions are played in Godot the same day, with what is there | the owner, with a list of the steps, on the version named below; no change to Godot |
 
-**In Godot today** a part is mounted on a free face, not in a slot, and losing the
-wheels of one side only slows the vehicle (#365). The owner should know this before
-comparing the two.
+**Which Godot version.** All the actions are played on pull request #377 at
+`285d703`, approved by quinn and not merged yet, or on `concept/scrap-arena` once
+#377 is in it. There a vehicle without the wheels of one side drags that side and
+pulls towards it, as the owner asked. On `concept/scrap-arena` without #377 it only
+slows, so comparing the wheels there would be unfair to Godot. The report names the
+commit played.
+
+**In both Godot versions** a part is mounted on a free face, not in a slot. The
+owner should know this before comparing the two.
 
 Then four questions for the owner, yes or no: was the driving better than in Godot?
 Was mounting a part worth the trip? Was the collapse better? Do you want to go on?
@@ -137,8 +144,9 @@ next. The days it takes depend on when the PC is free, not on the writing. quinn
 reviews it once; pip plays it once before the owner.
 
 **Disk.** G1 takes 10 GB on D (measured: two packages, build files and cache), and
-185 GB are free. The trial should take 10 to 20 GB *(estimate)*. G1's 10 GB can be
-deleted now that its result is written. Nothing of it goes on GitHub but text.
+185 GB are free. The trial should take 10 to 20 GB *(estimate)*. Nothing of it goes
+on GitHub but text. Deleting G1's 10 GB is a separate question for the owner, and
+the trial does not need it.
 
 **Money:** none. Unreal is already installed, and nothing is bought or downloaded.
 Epic's licence and royalties would matter for the choice of the engine, not for
