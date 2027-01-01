@@ -19,7 +19,9 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Rules/GameData.h"
+#include "ScrapBuilding.h"
 #include "ScrapDebris.h"
+#include "ScrapDemolition.h"
 #include "ScrapHud.h"
 #include "ScrapRound.h"
 #include "ScrapShapes.h"
@@ -63,6 +65,12 @@ FVector AScrapGameMode::GaragePlace()
 	return FVector(-4500.0, 2000.0, 0.0);
 }
 
+Scrap::Vec AScrapGameMode::BuildingCorner()
+{
+	// Its open front looks back at where the player starts.
+	return Scrap::Vec{ -45.0, 0.0, -40.0 };
+}
+
 AScrapGameMode::AScrapGameMode()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -80,6 +88,7 @@ void AScrapGameMode::StartPlay()
 	bForces = Drive == TEXT("forces");
 	FParse::Value(Line, TEXT("TrialOut="), OutFolder);
 	FParse::Value(Line, TEXT("TrialShot="), ShotPath);
+	bCannon = FParse::Param(Line, TEXT("TrialCannon"));
 	if (FParse::Value(Line, TEXT("TrialScenario="), Name))
 	{
 		for (const Scrap::Scenario& One : Scrap::Data::Scenarios)
@@ -90,7 +99,8 @@ void AScrapGameMode::StartPlay()
 			}
 		}
 		const bool bRound = Name == TEXT("round");
-		if ((!Scenario && !bRound) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
+		const bool bDemolition = Name == TEXT("demolition");
+		if ((!Scenario && !bRound && !bDemolition) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
 			UE_LOG(LogTemp, Error, TEXT("Trial: wrong options: %s"), Line);
@@ -103,6 +113,10 @@ void AScrapGameMode::StartPlay()
 		{
 			Round = MakeUnique<FScrapRound>(ShotPath);
 		}
+		if (bDemolition)
+		{
+			Demolition = MakeUnique<FScrapDemolition>(ShotPath, BuildingCorner());
+		}
 	}
 
 	SpawnLight();
@@ -110,12 +124,14 @@ void AScrapGameMode::StartPlay()
 	Shots = GetWorld()->SpawnActor<AScrapShots>();
 	Vehicle = GetWorld()->SpawnActor<AScrapVehicle>();
 	Vehicle->bScripted = Scenario != nullptr;
-	Vehicle->bOrdered = Round.IsValid();
-	Vehicle->Build(Scrap::VehicleDesign(Scenario && Scenario->bCannon), bForces, Scenario ? FTransform::Identity : PlayerStart());
+	Vehicle->bOrdered = Round.IsValid() || Demolition.IsValid();
+	Vehicle->Build(Scrap::VehicleDesign(Scenario ? Scenario->bCannon : bCannon), bForces, Scenario ? FTransform::Identity : PlayerStart());
 	if (!Scenario)
 	{
 		Tank = GetWorld()->SpawnActor<AScrapTank>();
 		Tank->Build(TankStart());
+		Building = GetWorld()->SpawnActor<AScrapBuilding>();
+		Building->Build(Scrap::Workshop(BuildingCorner()));
 	}
 	if (Scenario && bForces)
 	{
@@ -126,6 +142,10 @@ void AScrapGameMode::StartPlay()
 		Player->Possess(Vehicle);
 		Player->SetInputMode(FInputModeGameOnly());
 		Player->bShowMouseCursor = false;
+		if (Demolition)
+		{
+			Demolition->PlaceCamera(*Player);
+		}
 	}
 }
 
@@ -216,8 +236,13 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 		{
 			const FString Result = Round->Describe(bForces ? TEXT("forces") : TEXT("formula"));
 			Round.Reset();
-			const bool bSaved = FFileHelper::SaveStringToFile(Result, *FPaths::Combine(OutFolder, TEXT("round.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
-			FPlatformMisc::RequestExitWithStatus(false, bSaved ? 0 : 3);
+			Leave(Result, TEXT("round.json"));
+		}
+		if (Demolition && Demolition->Step(*this, DeltaSeconds))
+		{
+			const FString Result = Demolition->Describe();
+			Demolition.Reset();
+			Leave(Result, TEXT("demolition.json"));
 		}
 	}
 	if (Scenario && Vehicle)
@@ -231,6 +256,12 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 			Play();
 		}
 	}
+}
+
+void AScrapGameMode::Leave(const FString& Result, const TCHAR* File)
+{
+	const bool bSaved = FFileHelper::SaveStringToFile(Result, *FPaths::Combine(OutFolder, File), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+	FPlatformMisc::RequestExitWithStatus(false, bSaved ? 0 : 3);
 }
 
 void AScrapGameMode::Say(const FString& What)
@@ -251,7 +282,8 @@ void AScrapGameMode::Restart()
 	SlotIndex = 0;
 	Message.Empty();
 	Tank->Build(TankStart());
-	Vehicle->Build(Scrap::VehicleDesign(false), Vehicle->IsByForces(), PlayerStart());
+	Building->Build(Scrap::Workshop(BuildingCorner()));
+	Vehicle->Build(Scrap::VehicleDesign(bCannon), Vehicle->IsByForces(), PlayerStart());
 }
 
 void AScrapGameMode::CollectNear()

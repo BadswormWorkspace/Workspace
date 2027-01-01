@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Rules/Robot.h"
+#include "Rules/Pieces.h"
 
 class AActor;
 class UInstancedStaticMeshComponent;
@@ -18,6 +18,9 @@ namespace ScrapShapes
 	FVector ToUnreal(const Scrap::Vec& Metres);
 	Scrap::Vec ToGame(const FVector& Centimetres);
 	FQuat Heading(double GameYaw);
+	/** Where a thing is, with its own axes turned into Unreal's as well. */
+	FTransform ToUnreal(const Scrap::Pose& Place);
+	Scrap::Pose ToGame(const FTransform& Place);
 
 	/** A plain color, as the game writes it. */
 	UMaterialInterface* Paint(UObject* Owner, const Scrap::Rgb& Color);
@@ -26,6 +29,8 @@ namespace ScrapShapes
 
 	/** The cubes of one part, registered under Parent. Solid ones stop what meets them; the others are only drawn. */
 	UInstancedStaticMeshComponent* MakeCubes(AActor* Owner, USceneComponent* Parent, const Scrap::PartType& Type, bool bSolid = false);
+	/** Cubes that are only drawn. */
+	UInstancedStaticMeshComponent* MakeCubes(AActor* Owner, USceneComponent* Parent, UMaterialInterface* Look);
 	/** Puts one cube at each place, in the component's own space. */
 	void SetCubes(UInstancedStaticMeshComponent* Cubes, const TArray<FVector>& Places);
 }

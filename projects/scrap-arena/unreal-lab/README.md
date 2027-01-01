@@ -12,31 +12,39 @@ end; no person has yet. Driving is by forces or by the game's formula; the owner
 driven it and accepted it with one side's wheels lost. Window by window:
 [1](../../../docs/scrap-arena/unreal-trial-window-1-plan.md),
 [2](../../../docs/scrap-arena/unreal-trial-window-2.md),
-[3](../../../docs/scrap-arena/unreal-trial-window-3.md).
+[3](../../../docs/scrap-arena/unreal-trial-window-3.md),
+[4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that falls, written
+and not yet compiled.
 
 ## What is here
 
 - `project/`: the Unreal project, source and settings only. The rules in
   `Source/ScrapTrial/Rules/` are plain C++ and know nothing of Unreal;
-  `GameData.h` is exported from the game's files, never edited.
-- `rules-test/`: the tests of those rules, a small program of its own.
+  `GameData.h` and `PieceData.h` are exported from the game's files, never edited.
+- `rules-test/`: the tests of those rules, two small programs of their own: `main.cpp`
+  compares with the Godot game, `building.cpp` needs nothing else.
+- `kit-cubes.json`: which cubes the pieces of a building have. Written by
+  `tools/read-kit.mjs` from the game's models, which are not in Git.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
-  the round, which is only here and is written in `ScrapRound.cpp`.
+  the round and the building that falls, which are only here and are written in
+  `ScrapRound.cpp` and `ScrapDemolition.cpp`.
 - `tools/`: the exporter, the checker and what plays the scenarios in Godot.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
 
 No model, sound, picture or Unreal content is in Git. Everything is built in
-`.superpowers/trial/`, which Git ignores.
+`.superpowers/trial-4/`, which Git ignores.
 
 ## Commands
 
     node --test tools/test/*.test.mjs            # the tools, at any time
     node tools/export-rules.mjs                  # after changing scenarios.json
     pwsh run.ps1 -ShowOnly                       # what it would do
-    pwsh run.ps1                                 # only in an agreed window
-    pwsh run.ps1 -Drive forces                   # only one way of driving
+    node tools/export-pieces.mjs                 # after changing kit-cubes.json
+    pwsh run.ps1                                 # the building; only in an agreed window
+    pwsh run.ps1 -Stage all                      # driving and the round, against Godot
+    pwsh run.ps1 -Stage all -Drive forces        # only one way of driving
     pwsh run.ps1 -Stage seen -Only round         # the round in a window, with pictures
-    pwsh run.ps1 -Stage play                     # the yard, by hand; F changes the way
+    pwsh run.ps1 -Stage play                     # the yard, by hand; F changes the way, -Cannon mounts it
 
 ## Not like the game yet
 

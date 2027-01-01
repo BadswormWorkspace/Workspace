@@ -89,7 +89,7 @@ export function parseConstants(text, names) {
 }
 
 /** The values a module has when its file does not say. */
-function parseDefaults(text, names) {
+export function parseDefaults(text, names) {
   return Object.fromEntries(names.map((name) => {
     const line = new RegExp(`^@export\\S*(?:\\(.*\\))? ?(?:.*\\) )?var ${name}\\s*:?=\\s*(.+?)\\s*$`, 'm').exec(text);
     const number = line && numberOf(line[1]);
@@ -112,7 +112,7 @@ export function exportHeader(read, scenarios, commit) {
   const tank = parseResource(read('data/robots/tank.tres'));
   const defaults = parseDefaults(read('scripts/robots/module_type.gd'),
     ['working_threshold', 'damaged_threshold', 'thrust', 'top_speed', 'acceleration', 'wheel_radius', 'joint_turn_rate_degrees',
-      'fire_interval', 'projectile_speed', 'damage', 'blast_share', 'arc_degrees', 'min_pitch_degrees', 'max_pitch_degrees']);
+      'fire_interval', 'projectile_speed', 'damage', 'blast_share', 'blast_radius', 'blast_push', 'arc_degrees', 'min_pitch_degrees', 'max_pitch_degrees']);
   const types = [...new Set([...design.modules, ...tank.modules].map((m) => m.type).concat('heavy_cannon'))].map((id) => {
     const type = { kind: 0, handling: 0, blocked_faces: [], section_axes: [0, 0, 0], shields_neighbours: false, muzzle_cube: [0, 0, 0], muzzle_offset: [0, 0, 0], ...defaults, ...parseResource(read(`data/modules/${id}.tres`)) };
     for (const needed of ['id', 'display_name', 'cubes', 'cube_health', 'cube_mass', 'color']) {
@@ -126,7 +126,7 @@ export function exportHeader(read, scenarios, commit) {
       + `\t  .Thrust = ${real(type.thrust)}, .Drives = Handling::${HANDLINGS[type.handling]}, .TopSpeed = ${real(type.top_speed)}, .Acceleration = ${real(type.acceleration)},\n`
       + `\t  .WheelRadius = ${real(type.wheel_radius)}, .SectionAxes = ${cell(type.section_axes)},\n`
       + `\t  .bShields = ${type.shields_neighbours}, .TurnRate = ${real(type.joint_turn_rate_degrees)}, .MuzzleCube = ${cell(type.muzzle_cube)}, .MuzzleOffset = ${vector(type.muzzle_offset)},\n`
-      + `\t  .FireInterval = ${real(type.fire_interval)}, .ShotSpeed = ${real(type.projectile_speed)}, .Damage = ${real(type.damage)}, .BlastShare = ${real(type.blast_share)},\n`
+      + `\t  .FireInterval = ${real(type.fire_interval)}, .ShotSpeed = ${real(type.projectile_speed)}, .Damage = ${real(type.damage)}, .BlastShare = ${real(type.blast_share)}, .BlastRadius = ${real(type.blast_radius)}, .BlastPush = ${real(type.blast_push)},\n`
       + `\t  .Arc = ${real(type.arc_degrees)}, .LowestPitch = ${real(type.min_pitch_degrees)}, .HighestPitch = ${real(type.max_pitch_degrees)} },`;
   });
   const place = (m) => {

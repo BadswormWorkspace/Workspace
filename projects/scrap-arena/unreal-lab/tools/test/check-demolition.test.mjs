@@ -1,0 +1,66 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { checkDemolition, checkTimes, compareDemolitions } from '../check-demolition.mjs';
+
+const cut = (support, last, shots = 3) => ({ support, shots, last, floor_stands: !last });
+const fall = (floor, leans) => ({ floor, fell: [floor, 'Bay0RoofFront'], leans, lean_deg: 9, rests: true, rest_s: 6.1, timed_out: 0 });
+const good = () => ({
+  scenario: 'demolition', failed: '', finished: true, fell_untouched: 0, lowest_m: 0.24, most_loose: 60, upstairs_standing: 0,
+  cuts: [cut('Bay1GroundPillarFrontLeft', false), cut('Bay0GroundPillarFrontRight', false), cut('Bay0GroundPillarFrontLeft', true), cut('Bay1GroundPillarFrontRight', false), cut('Bay1GroundWallRight1', true)],
+  falls: [fall('Bay0Floor', 'front'), fall('Bay1Floor', 'right')],
+  frames: { count: 2000, within_percent: 99.1, p95_ms: 9, worst_ms: 31 }, falling_frames: { count: 700, within_percent: 97, p95_ms: 12, worst_ms: 31 },
+});
+const failing = (change, pattern) => {
+  const run = good();
+  change(run);
+  assert.match(checkDemolition(run).join('; '), pattern);
+};
+
+test('a building that falls as it should passes', () => assert.deepEqual(checkDemolition(good()), []));
+
+test('a run that stops says why, and an empty one does not pass', () => {
+  failing((run) => { run.finished = false; run.failed = 'a support was not cut'; }, /stopped: a support/);
+  assert.notDeepEqual(checkDemolition({}), []);
+  assert.notDeepEqual(checkDemolition({ ...good(), cuts: [], falls: [] }), []);
+});
+
+test('it stands until its last support goes, and then it falls', () => {
+  failing((run) => { run.fell_untouched = 2; }, /before the first shell/);
+  failing((run) => { run.cuts[1].floor_stands = false; }, /fell already without Bay0GroundPillarFrontRight/);
+  failing((run) => { run.cuts[4].floor_stands = true; }, /still stands without Bay1GroundWallRight1/);
+  failing((run) => { run.cuts.pop(); }, /cut:/);
+  failing((run) => { run.falls.pop(); }, /fell: Bay0Floor$/);
+  failing((run) => { run.falls[0].leans = 'flat'; }, /flat/);
+  failing((run) => { run.upstairs_standing = 1; }, /still stand above/);
+});
+
+test('all lies still in time, above the ground', () => {
+  failing((run) => { run.falls[1].rest_s = 10.5; }, /10.5 s/);
+  failing((run) => { run.falls[1].rests = false; }, /at rest/);
+  failing((run) => { run.falls[0].timed_out = 1; }, /time limit/);
+  failing((run) => { run.lowest_m = 0.1; }, /into the ground/);
+  failing((run) => { delete run.lowest_m; }, /into the ground/);
+});
+
+test('three runs agree on shells, pieces and side', () => {
+  assert.deepEqual(compareDemolitions([good(), good(), good()]), []);
+  const other = good();
+  other.cuts[0].shots = 4;
+  assert.match(compareDemolitions([good(), other]).join(), /shells/);
+  const way = good();
+  way.falls[1].leans = 'front';
+  assert.match(compareDemolitions([good(), good(), way]).join(), /side/);
+  const more = good();
+  more.falls[0].fell.push('Bay1RoofBack');
+  assert.match(compareDemolitions([good(), more]).join(), /pieces/);
+  const order = good();
+  order.falls[0].fell.reverse();
+  assert.deepEqual(compareDemolitions([good(), order]), []);
+});
+
+test('95 frames in 100 are in time, and a run without frames does not pass', () => {
+  assert.deepEqual(checkTimes(good()), []);
+  assert.match(checkTimes({ ...good(), frames: { count: 100, within_percent: 94.9, worst_ms: 80 } }).join(), /94.9%.*80 ms/);
+  assert.match(checkTimes({ ...good(), falling_frames: { count: 0 } }).join(), /no frame/);
+  assert.match(checkTimes({}).join(), /no frame/);
+});

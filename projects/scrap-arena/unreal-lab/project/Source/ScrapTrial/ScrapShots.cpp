@@ -5,7 +5,10 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/World.h"
 #include "Rules/GameData.h"
+#include "ScrapBuilding.h"
 #include "ScrapDebris.h"
+#include "ScrapGameMode.h"
+#include "ScrapPiece.h"
 #include "ScrapShapes.h"
 #include "ScrapTank.h"
 
@@ -37,7 +40,7 @@ void AScrapShots::Fire(const FVector& From, const FVector& Direction, const Scra
 	Shot.At = From;
 	Shot.Velocity = Direction.GetSafeNormal() * Gun.ShotSpeed * 100.0;
 	Shot.Blow = Gun.Damage * (1.0 - Gun.BlastShare);
-	Shot.Blast = Gun.Damage * Gun.BlastShare;
+	Shot.Blast = Scrap::Explosion{ Gun.BlastRadius, Gun.Damage * Gun.BlastShare, Gun.BlastPush };
 	Shot.Shooter = Shooter;
 	Shots.Add(Shot);
 	++Fired;
@@ -75,16 +78,26 @@ bool AScrapShots::Fly(FShot& Shot, double Seconds)
 	FCollisionQueryParams Ignore(SCENE_QUERY_STAT(ScrapShot), false, Shot.Shooter.Get());
 	if (GetWorld()->SweepSingleByChannel(Hit, Shot.At, To, FQuat::Identity, ECC_Visibility, FCollisionShape::MakeSphere(ShotRadius), Ignore))
 	{
+		AScrapBuilding* Building = GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetBuilding();
 		if (AScrapTank* Tank = Cast<AScrapTank>(Hit.GetActor()))
 		{
 			++Struck;
-			Tank->Strike(Hit.ImpactPoint, Shot.Velocity, Shot.Blow, Shot.Blast);
+			Tank->Strike(Hit.ImpactPoint, Shot.Velocity, Shot.Blow, Shot.Blast.Damage);
 		}
 		else if (Cast<AScrapDebris>(Hit.GetActor()))
 		{
 			++Stopped;
 			UPrimitiveComponent* Piece = Cast<UPrimitiveComponent>(Hit.GetActor()->GetRootComponent());
 			Piece->AddImpulseAtLocation(Shot.Velocity * Scrap::Data::ImpulsePerSpeed, Hit.ImpactPoint);
+		}
+		else if (const AScrapPiece* Wall = Cast<AScrapPiece>(Hit.GetActor()); Wall && Building)
+		{
+			Building->Strike(*Wall, Hit.ImpactPoint, Shot.Velocity, Shot.Blow);
+		}
+		// After the hit, and wherever it landed.
+		if (Building && Shot.Blast.Damage > 0.0)
+		{
+			Building->BlastAt(Hit.ImpactPoint, Shot.Blast, Shot.Velocity);
 		}
 		return false;
 	}

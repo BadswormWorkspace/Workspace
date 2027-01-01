@@ -22,6 +22,23 @@ FQuat ScrapShapes::Heading(double GameYaw)
 	return FQuat(FVector::UpVector, -GameYaw);
 }
 
+FTransform ScrapShapes::ToUnreal(const Scrap::Pose& Place)
+{
+	const FMatrix Axes(ToUnreal(Place.AxisZ * -1.0).GetSafeNormal(), ToUnreal(Place.AxisX).GetSafeNormal(), ToUnreal(Place.AxisY).GetSafeNormal(), FVector::ZeroVector);
+	return FTransform(Axes.ToQuat(), ToUnreal(Place.Origin));
+}
+
+Scrap::Pose ScrapShapes::ToGame(const FTransform& Place)
+{
+	const FQuat Turned = Place.GetRotation();
+	Scrap::Pose Made;
+	Made.Origin = ToGame(Place.GetLocation());
+	Made.AxisX = ToGame(Turned.GetAxisY() * 100.0);
+	Made.AxisY = ToGame(Turned.GetAxisZ() * 100.0);
+	Made.AxisZ = ToGame(Turned.GetAxisX() * -100.0);
+	return Made;
+}
+
 FString ScrapShapes::Words(const std::string& From)
 {
 	return FString(UTF8_TO_TCHAR(From.c_str()));
@@ -34,6 +51,18 @@ UMaterialInterface* ScrapShapes::Paint(UObject* Owner, const Scrap::Rgb& Color)
 	const auto Linear = [](double Value) { return static_cast<float>(FMath::Pow(Value, 2.2)); };
 	Painted->SetVectorParameterValue(TEXT("Color"), FLinearColor(Linear(Color.R), Linear(Color.G), Linear(Color.B)));
 	return Painted;
+}
+
+UInstancedStaticMeshComponent* ScrapShapes::MakeCubes(AActor* Owner, USceneComponent* Parent, UMaterialInterface* Look)
+{
+	UInstancedStaticMeshComponent* Cubes = NewObject<UInstancedStaticMeshComponent>(Owner);
+	Cubes->SetMobility(EComponentMobility::Movable);
+	Cubes->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
+	Cubes->SetMaterial(0, Look);
+	Cubes->SetCollisionProfileName(TEXT("NoCollision"));
+	Cubes->SetupAttachment(Parent);
+	Cubes->RegisterComponent();
+	return Cubes;
 }
 
 UInstancedStaticMeshComponent* ScrapShapes::MakeCubes(AActor* Owner, USceneComponent* Parent, const Scrap::PartType& Type, bool bSolid)

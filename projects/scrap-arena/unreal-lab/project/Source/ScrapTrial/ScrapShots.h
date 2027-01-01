@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
-#include "Rules/Types.h"
+#include "Rules/Structure.h"
 #include "ScrapShots.generated.h"
 
 class UInstancedStaticMeshComponent;
@@ -10,8 +10,8 @@ class UInstancedStaticMeshComponent;
 /**
  * Every shot in flight, as projectile_system.gd: straight lines that the whole path
  * of each frame is searched along, so that none passes through anything. The blast
- * of a shell strikes the tank it lands on and nothing else, which is less than the
- * game does.
+ * of a shell strikes the tank it lands on, and every cube of the building in its
+ * reach; not the vehicle, nor a tank beside it, which is less than the game does.
  */
 UCLASS()
 class AScrapShots : public AActor
@@ -35,7 +35,7 @@ private:
 		FVector At = FVector::ZeroVector;
 		FVector Velocity = FVector::ZeroVector;
 		double Blow = 0.0;
-		double Blast = 0.0;
+		Scrap::Explosion Blast;
 		double Age = 0.0;
 		TWeakObjectPtr<const AActor> Shooter;
 	};
