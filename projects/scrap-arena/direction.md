@@ -359,8 +359,16 @@ dal tuo account Fab. Ti vanno bene questi due: sì o no? È la stessa domanda fa
 chat." The owner answered: "non fermarti all'ambientazione desertica. siamo sul
 pianeta terra o su marte, ci possono essere diverse ambientazioni".
 
-- It is not a yes or a no to the two packs, as the partner reads it: astra asked again
-  with a wider list. Which places the game has is not decided.
+- It is not a yes or a no to the two packs, as the partner reads it. Which places the
+  game has is not decided.
+- **The wider list of free packs is approved**, as astra relayed it the same day, from
+  Discord too. The question (`34a82b50`): "Ho allargato la scelta oltre il deserto,
+  sulla Terra e su Marte. Pacchetti gratuiti da prendere dal tuo account Fab: rottami
+  (Junkyard), tempeste di sabbia (Sandstorm FX) e bosco (Forest Strip), questi ultimi
+  due entro il 12 gennaio alle 15:59; poi conifere, pareti di canyon, rocce, ghiaccio
+  e ponti di autostrada, senza fretta. Ti va bene questo elenco: sì o no? È la stessa
+  domanda fatta in chat." The owner answered: "si certo". Only the owner can claim
+  them, and the yes does not put any of them in the game.
 
 **Drones with orders, and the bar at the bottom of the HUD** (issue #391), asked by lena
 on the department's Discord, 2027-01-01; the answers as lena relayed them:
