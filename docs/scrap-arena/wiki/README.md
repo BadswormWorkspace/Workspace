@@ -76,7 +76,8 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 
 | Rule | State | Source | Work |
 |---|---|---|---|
-| A shell opens about 2.5 m in brick and 1 m in sheet metal; steel beams unchanged | APPROVED | 2027-01-01, explosive shell | #337, #345 |
+| A shell opens about 2.5 m in brick and 1 m in sheet metal; steel beams unchanged | IMPLEMENTED, the owner tried it | 2027-01-01, explosive shell; the wider holes | #337, #345 |
+| The tank's cannon is the medium calibre; smaller ones open smaller holes, larger ones larger | APPROVED | 2027-01-01, the wider holes | |
 | Rubble stays and is collected by standing still close to it | APPROVED | 2026-12-29, rubble | |
 | A chain's bounty is banked by collecting; a working module adds to it | APPROVED | 2026-12-29, material | |
 | Brick rubble stays red | APPROVED | 2026-12-31, collapses | |
