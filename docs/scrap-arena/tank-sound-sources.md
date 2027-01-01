@@ -19,10 +19,6 @@ owner: from Freesound only CC0, and the final choice made in Unreal. vera also
 advises building each shot from three layers: a crack, a low thump and a tail in
 the open.
 
-Accepted in the audio review on 2027-01-01, and the reference the new shots are
-heard against: the three takes of shot A, second version (the real Leopard 2 of
-`projects/scrap-arena/audio/README.md`, on the branch of #353).
-
 ## Licences
 
 Checked on 2027-01-01.
@@ -36,7 +32,7 @@ Checked on 2027-01-01.
   **They never go into the repository, a pull request or a published page.**
 - "NO AI TRAINING OR USAGE": not to be used for "developing, training, or
   enhancing artificial intelligence technologies". The owner's answer,
-  2027-01-01: «e' sul training della IA, noi non la usiamo così». The files are
+  2027-01-01: «e' sul training della IA, noi non la usiamo cosi». The files are
   cut and mixed by scripts of the repository, and never given to a generative
   model or to a tool that learns from them.
 
@@ -81,21 +77,23 @@ Sizes are as packed in the archive.
 The bundles and their parts are linked from
 <https://sonniss.com/gameaudiogdc/> and, for 2026, <https://gdc.sonniss.com/>.
 
-## Freesound, for vera to bring
+## Freesound, for the owner to download
 
-A download of the original file needs an account, which the studio does not have.
+A download of the original file needs an account: the owner downloads them with
+the owner's own, and vera-partner only carries the list and the answer. **The
+first five are those of version F**; the others are spares.
 Each page is `https://freesound.org/s/<number>/`.
 
 | Number | For | By | Uploaded | Format | What the page says |
 |---|---|---|---|---|---|
 | 187767 | crack, tail | qubodup | 2013-05-07 | FLAC 48 kHz 16 bit, 12 s | a cannon shot, taken from a video of a US government agency |
-| 239137 | crack | qubodup | 2014-05-30 | FLAC 48 kHz 16 bit, 7 s | artillery shooting, from an Army video |
-| 184365 | crack, tail | qubodup | 2013-04-09 | FLAC 48 kHz 16 bit, 20 s | South Korean artillery firing, from a video |
-| 168707 | crack | qubodup | 2012-10-29 | FLAC 44.1 kHz 24 bit, 1 s | a tank firing, from a video of a US government agency |
 | 853281 | thump | el_boss | 2026-05-09 | WAV 44.1 kHz 16 bit, 2 s | a deep boom trimmed for a game; how it was made is not said |
 | 530163 | blast | wyskoj | 2020-08-09 | FLAC 192 kHz 16 bit, 13 s | a real explosion in a dead tree in woods, with the fall |
 | 560510 | debris | Nox_Sound | 2021-02-25 | WAV 96 kHz 24 bit, 14 s | explosions and debris, edited from the author's own library |
 | 329800 | tracks | greatmganga | 2015-11-29 | WAV 44.1 kHz 16 bit, 14 s | a moving T-26, tracks and engine, recorded in Finland |
+| 239137 | crack | qubodup | 2014-05-30 | FLAC 48 kHz 16 bit, 7 s | artillery shooting, from an Army video |
+| 184365 | crack, tail | qubodup | 2013-04-09 | FLAC 48 kHz 16 bit, 20 s | South Korean artillery firing, from a video |
+| 168707 | crack | qubodup | 2012-10-29 | FLAC 44.1 kHz 24 bit, 1 s | a tank firing, from a video of a US government agency |
 | 849062 | tracks | christerljung | 2026-03-25 | FLAC 44.1 kHz 16 bit, 4 s | a machine that sounds like a bulldozer or tank |
 | 121531 | tracks | cognito perceptu | 2011-05-30 | WAV 44.1 kHz 16 bit, 9 s | a tracked construction vehicle |
 
@@ -123,7 +121,7 @@ Named D, E and F, after the A, B and C that exist.
 
 Order of work, once the producer says the computer is free:
 
-1. Take the files above from Sonniss; vera brings the Freesound ones.
+1. Take the files above from Sonniss; the owner downloads the Freesound ones.
 2. Cut and mix D, E and F by script, as loud for the ear as A.
 3. A local page to hear them beside A, with a rapid fire of one shot each 1.5 s.
 4. The owner chooses; only the chosen cuts go into the asset store.
