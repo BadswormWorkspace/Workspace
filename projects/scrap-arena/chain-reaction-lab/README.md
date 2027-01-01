@@ -23,10 +23,14 @@ From the repository's root. CI does not run them.
 
     node --test projects/scrap-arena/chain-reaction-lab/test/*.test.mjs
     node projects/scrap-arena/chain-reaction-lab/test/page.check.mjs
+    node --test projects/scrap-arena/chain-reaction-lab/test/ui.check.mjs
 
 The first needs only Node. It holds the hand-written lists, every choice a player has, broken puzzles, and
 2,000 random graphs for repeatability, reset and preview. The second plays the page in a hidden browser
-and needs the repository's `npm ci`; add a folder to keep its pictures.
+and needs the repository's `npm ci`; add a folder to keep its pictures. The third tries the controls one by
+one in the same browser, with the time driven by the test: keys, Reset, preview, one colour only, and ids
+that look alike. That shapes differ in one colour is counted in pixels; whether a reader tells them
+apart is not.
 
 ## First values and calls of the prototype
 
@@ -36,6 +40,8 @@ and needs the repository's `npm ci`; add a folder to keep its pictures.
   that it asked for it.
 - When more pulses than needed arrive together, the extra ones have no `pulse_wasted`: they came in the
   same tick, and none of them is the extra one.
+- Two ids that differ only by capitals are refused: Unreal's names do not tell them apart (dante, #454).
+- A key held down is one press.
 - Colors are placeholders. There is no sound. Both are teo's (deliverable 4).
 
 ## Not done
