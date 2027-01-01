@@ -202,11 +202,13 @@ their own; that the owner's copy was sold under them is
 [not established](#licences-of-the-library-sounds). The owner's words of
 2026-12-31, in teo-audio-vfx's chat, not on GitHub, were «non posso pubblicarli
 ma posso usarli. non ho la possibilita' di darti la ricevuta». They are about
-the library sounds in general and name no pack. That they cover these two files,
-chosen the next day, the owner confirmed on 2027-01-01: «si», to the producer's
-question whether to merge #489
-([recorded there](https://github.com/BadswormWorkspace/Workspace/pull/489#issuecomment-8293388917)).
-The producer's chat is not on GitHub.
+the library sounds in general and name no pack: that they cover these two files,
+chosen the next day, is teo-audio-vfx's reading. The producer reports that the
+owner answered «si», on 2027-01-01, to the question whether to merge #489, and
+reads that yes as covering the two files too
+([recorded at the merge](https://github.com/BadswormWorkspace/Workspace/pull/489#issuecomment-8293388917)).
+The producer's chat is not on GitHub. No answer of the owner's about these two
+files alone is on record.
 
 ## Licences of the library sounds
 
