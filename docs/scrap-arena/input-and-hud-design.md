@@ -22,7 +22,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 
 ## The controls in a fight
 
-"Open" rows wait for the numbered question below.
+A number is the question, below, that settled the row.
 
 | Input | Action | State |
 |---|---|---|
@@ -34,7 +34,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 | `1` `2` `3` `4` | the ability of the module with that number | proposed |
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
-| `Tab`, held | analysis | open, 7 |
+| `Tab`, held | analysis: the links of the level, what would set off what | what it shows: answered, 7; held and how it looks proposed; not built |
 | `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
 | `R`, held while standing still | repair in the field: material closes the holes of modules still mounted | the key: answered, 6; the rule approved before, not built |
 | `E` | interact | reserved: nothing to interact with yet |
@@ -121,9 +121,23 @@ The rule is the approved one; what follows on the screen is proposed.
 - A press that cannot act says why: `Stop to repair`, `No material`,
   `Nothing to repair`.
 
+## HUD: the analysis of the level
+
+The owner chose what `Tab` shows. How it looks is proposed.
+
+- While `Tab` is held, each piece that can set something off has a mark, with one
+  shape for explosive and one for flammable, so colour is not needed.
+- The piece under the crosshair draws its links: a line with an arrowhead to each
+  piece it may set off, as the overlay of the Lab draws them
+  ([`chain-lab-overlay.md`](chain-lab-overlay.md)). The others stay marks only, so
+  the screen does not fill with lines.
+- The words say `may set off`. The chains come from rules and from what falls, so
+  only what is within reach can be told ahead, not how it will end.
+- The game goes on while `Tab` is held. Releasing it removes everything.
+
 ## Questions for the owner
 
-One at a time.
+Asked one at a time. All are answered.
 
 1. **Right button in a fight.** A) a close-up view, and looking round moves to
    another key, as in the new list. B) it keeps looking round, and there is no
@@ -161,8 +175,9 @@ One at a time.
    ripararsi» (issue #468, comment 8290313397). This is the approved Repair in the field,
    which the question should have named: nothing new to design, only its key.
 7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
-   with its state. B) the links of the level: what would set off what.
-   **A recommended:** the parts and their states exist in the game.
+   with its state. B) the links of the level: what would set off what. **A was
+   recommended. Answered** by the owner in lena's chat, 2027-01-01: «B» (issue
+   #468, comment 8290332615).
 
 ## Left to the others
 
@@ -171,3 +186,4 @@ One at a time.
 | How a module gets its number; which modules have an ability; the mobility ability; what the deconstructing module does | nora |
 | Loading ammunition in the garage; orders to support robots in a fight | nora, and the owner |
 | Whether four slots give each kind of module a fair place | iris |
+| What the game can tell ahead about a chain, and what it costs | ilan |
