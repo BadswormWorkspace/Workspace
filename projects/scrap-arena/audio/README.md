@@ -74,7 +74,9 @@ Checked by `game/tests/test_sound_mute.gd`.
 
 ## Files, sources and licences
 
-Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.
+Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`, but for the
+tank's shell blast E, kept in `audio/tank/e/`: it is for Unreal, not for the
+Godot game.
 
 **None of them is in Git.** The owner's rule of 2026-12-31: written in
 teo-audio-vfx's chat ("non mettiamo nessun asset su github") and confirmed in
@@ -97,6 +99,7 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
 | `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
 | the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
+| `audio/tank/e/blast_1.wav`, `blast_2.wav` | cut by `build_tank_def.py` (#459) from single files of the Sonniss GameAudioGDC bundles, see [below](#the-tanks-shell-blast-e) | yes: BluezoneCorp (2023), Gamemaster Audio (2017), Lukas Tvrdon (2018) | use in the game allowed, publishing the files not allowed: [GameAudioGDC licence](https://sonniss.com/gdc-bundle-license/) 2.0 |
 
 No generation provider was used.
 
@@ -126,6 +129,19 @@ After the last one, open the project in Godot once to import the files. A new
 or changed sound goes to the store with `npm run assets -- add <path>`, which
 also records it in `assets.manifest`.
 `candidates/` is not in Git.
+
+## The tank's shell blast E
+
+Chosen by the owner by listening to the files on 2027-01-01; not yet heard in a
+game. Each take is a blast with a second explosion and a far one behind it:
+
+| Take | Files it is cut from |
+| --- | --- |
+| `blast_1.wav` | `Bluezone_BC0277_explosion_mortar_002_01.wav`, `explosion_large_08.wav`, `Distant Blast 05.wav` |
+| `blast_2.wav` | `Bluezone_BC0277_explosion_urban_004_02.wav`, `explosion_large_no_tail_03.wav`, `Distant Blast 05.wav` |
+
+The licence allows use and changes in games. The files may not be published or
+given to others, also after changes, and may not be used to train or develop AI.
 
 ## Licences of the library sounds
 
