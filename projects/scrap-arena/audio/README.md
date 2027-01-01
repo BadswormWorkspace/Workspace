@@ -74,7 +74,11 @@ Checked by `game/tests/test_sound_mute.gd`.
 
 ## Files, sources and licences
 
-Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`.
+Every file is a 48 kHz, 16-bit mono WAV in `game/data/audio/`, but for the
+tank's chosen sounds, kept in `audio/tank/b/` and `audio/tank/e/`. The owner moved the game to
+Unreal on 2027-01-01 ([direction](../direction.md#2027-01-01-the-game-moves-to-unreal)),
+so these files are not put among the Godot game's sounds; the folder is
+teo-audio-vfx's choice.
 
 **None of them is in Git.** The owner's rule of 2026-12-31: written in
 teo-audio-vfx's chat ("non mettiamo nessun asset su github") and confirmed in
@@ -97,6 +101,8 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
 | `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
 | the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
+| `audio/tank/b/shot_1.wav` to `shot_3.wav`, `idle.wav`, `load.wav`, `tracks.wav` | cut by `build_tank.py` (#353) and `build_engine.py` (#361) from a U.S. Army video, see [below](#the-tanks-chosen-sounds) | yes: the sound of the video | public domain, works of the U.S. Government |
+| `audio/tank/e/blast_1.wav`, `blast_2.wav` | cut by `build_tank_def.py` (#459) from single files of the Sonniss GameAudioGDC bundles, see [below](#the-tanks-chosen-sounds) | yes: BluezoneCorp (2023), Gamemaster Audio (2017), Lukas Tvrdon (2018) | use in the game allowed, publishing the files not allowed: [GameAudioGDC licence](https://sonniss.com/gdc-bundle-license/) 2.0 |
 
 No generation provider was used.
 
@@ -126,6 +132,44 @@ After the last one, open the project in Godot once to import the files. A new
 or changed sound goes to the store with `npm run assets -- add <path>`, which
 also records it in `assets.manifest`.
 `candidates/` is not in Git.
+
+## The tank's chosen sounds
+
+The owner chose shot B, shell blast E and tracks B by listening to the files on
+2027-01-01, the tracks over engine B, accepted before. None is heard yet in the
+new game.
+
+Take 3 of shot B was also accepted on its own, in the Discord audio review.
+Takes 1 and 2 have no decision of their own: what covers them is the later
+choice of the version, «Sparo: B», and that it means all three takes is
+vera-partner's reading
+([#347](https://github.com/BadswormWorkspace/Workspace/issues/347#issuecomment-8290445351)).
+
+| Files | What they are |
+| --- | --- |
+| `tank/b/shot_1.wav` to `shot_3.wav` | a real Leopard 2's 120 mm gun, its low end raised |
+| `tank/b/idle.wav`, `load.wav` | the same tank's engine, its low end raised; loops |
+| `tank/b/tracks.wav` | the same tank driving, above 600 Hz; a loop |
+
+They are cut from a video by Matthew Oldham, U.S. Army, [DVIDS
+525613](https://www.dvidshub.net/video/525613/strong-europe-tank-challenge-2017-poland),
+marked a work of the U.S. Government in the public domain on [Wikimedia
+Commons](https://commons.wikimedia.org/wiki/File:Strong_Europe_Tank_Challenge_2017_Poland.ogv)
+(`PD-USGov-Military-Army`), where it was downloaded on 2027-01-01. The use of it
+implies no endorsement by the U.S. Department of Defense. Their recipes are in
+#353 and #361, not merged.
+
+### The shell's blast E
+
+Each take is a blast with a second explosion and a far one behind it:
+
+| Take | Files it is cut from |
+| --- | --- |
+| `blast_1.wav` | `Bluezone_BC0277_explosion_mortar_002_01.wav`, `explosion_large_08.wav`, `Distant Blast 05.wav` |
+| `blast_2.wav` | `Bluezone_BC0277_explosion_urban_004_02.wav`, `explosion_large_no_tail_03.wav`, `Distant Blast 05.wav` |
+
+The licence allows use and changes in games. The files may not be published or
+given to others, also after changes, and may not be used to train or develop AI.
 
 ## Licences of the library sounds
 
