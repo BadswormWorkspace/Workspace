@@ -7,7 +7,8 @@ what the studio works on next and who does it.
 ## 2027-01-01: the plan of the move to Unreal is approved
 
 Issues #399 and #398; the plan is pull request #430
-(`docs/scrap-arena/unreal-move-plan.md`, read by the partner at 50910450). The partner put six
+(`docs/scrap-arena/unreal-move-plan.md`, as it stood at 50910450 when the last list of
+questions was put; nora-game-designer's review is of the same version). The partner put six
 numbered questions to the owner in its own chat. The owner answered in ChatGPT at 19:32,
 and the answer reached the partner's chat in a direction pasted there: "Sì, approva 2–6
 (licenza dopo)". The questions are quoted from the partner's last list; the choices are as
@@ -41,6 +42,33 @@ answered: "A". The partner had described it as a building to bring down by shoot
 supports, at most 60 minutes, with no purchase, deletion or merge of the trial's branches,
 and a stop with the results if the building does not fall well or slows the game too much.
 Window 5 needs its own go.
+
+**Window 4 was tried twice that evening.** The first try stopped after four minutes: the
+floors dropped by about 0.5 m at their front edge and rested on the stumps of the pillars.
+Two answers
+followed, both on 2027-01-01:
+
+- **The rules stay, and the supports are shot down to the ground.** In the partner's chat
+  the choices were: A) the same rules and a harder trial, first the whole ground storey
+  taken away at once, then every support shot down to the ground; B) the rule changes at
+  once, and a cut pillar holds nothing any more. The partner advised A, with B as a
+  question straight after. The owner answered: "A adesso, e B come domanda subito dopo".
+- **The second try lasts 30 minutes at most.** In dante's chat, as dante relayed it through
+  the producer: "Vuoi che prepari la A e che, quando Otto dà il via, riapra Unreal per una
+  nuova prova di al massimo 30 minuti?" The owner answered: "si". The partner's question had
+  said 60 minutes; the stricter limit was used.
+
+In the second try the building came down, but criterion 7 did not pass in full: the figures
+are in pull request #451.
+
+**The result is enough to go on with Unreal.** In the partner's chat, the same evening, after
+saying that the trial had not passed in full, that one run had been slow for an unknown
+reason and that nobody had played it by hand, the partner asked: "Ti basta questo risultato
+per andare avanti con Unreal? A) Sì (consigliato): il pezzo che si muove resta un difetto da
+correggere nella tappa dei palazzi. B) No: Dante lo corregge prima di passare ad altro." The
+owner answered: "A". It does not start window 5, which needs its own go.
+
+**B is still a question:** nora-game-designer prepares it on paper, and no rule has changed.
 
 **What it does not cover**, as the same direction says: starting Unreal or any window by
 itself, deletions that cannot be undone, and merging the laboratory's branches without the
@@ -152,6 +180,28 @@ partner's chat, the owner wrote: "Ho letto che qualcuno lavorava su test godot, 
 usiamo piu'ì. correggiamo". As the partner reads it, nobody writes, fixes or runs Godot
 tests any more, nor repairs the Godot game; what is already merged stays, and nothing is
 deleted. Reading it, to copy its rules and numbers into Unreal, goes on.
+
+## 2027-01-01: concrete modules, and combos that come from the map
+
+The source is two texts in the third person, pasted into the producer's chat between 20:53
+and 21:00, as the producer relayed them. The owner's own words and the questions are not
+available, so nothing is quoted.
+
+- **Scrap Arena is not an action role-playing game with magic powers used over and over.**
+  Combos come from what happens on the map, from interactions and from the damage of the
+  game.
+- **Modules are recognisable and concrete,** in five families: structural, locomotion,
+  combat, utility, systems.
+- **The order of the work on paper:** the Chain Reaction Lab (issue #450), the catalogue of
+  modules (issue #460), actions and HUD (issue #468), the garage.
+
+It is a direction, and it changes no approval already given.
+
+**Concepts to explore, not approvals:** five fictional modules the owner likes, listed in a
+comment on issue #460, and the mapping of actions and keys of issue #468. The mapping is all
+preliminary, and some of its keys clash with choices already recorded here; lena lists the
+clashes, and the open ones go to the owner. As the partner reads it, the five modules and
+the "abilities" of the mapping have to be checked against the first point above.
 
 ## 2027-01-01: the quality of the renders, and the cel shading goes
 
