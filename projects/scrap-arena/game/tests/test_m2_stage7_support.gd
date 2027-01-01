@@ -54,6 +54,13 @@ const LOAD_MASS := 490.0
 ## How deep in the floor the tank may be pressed, in metres: the physics engine
 ## lets bodies overlap by a little. #285 pressed it 0.2 m deep.
 const SUNK := 0.05
+## The load has come down off the tank when its lowest point is nearer the floor
+## than this, in metres. On the turret it is about 2.5 m up.
+const DOWN_UNDER := 0.5
+## How far the tank must drive, in metres, for a load on the floor near it to
+## count as left: a load that holds it back does not. With nothing on it, it
+## covers about 22 m; in the runs of #413 that ended so, 19.2 to 22.3 m.
+const NEAR_DRIVE := 15.0
 ## How far from the deck the shots and the aim start, in metres: level with
 ## its middle, on the open side, towards TARGET_SPOT, over the tank's top.
 const SHOT_DISTANCE := 8.0
@@ -320,9 +327,12 @@ func _check_a_falling_piece_riding_a_tank_does_not_crush_it() -> void:
 ## is destroyed, so the turret and its cannon come off and lie on the hull; with
 ## a load, a LOAD_SIZE box weighing LOAD_MASS then falls on them. The tank is not
 ## pressed into the floor; and as it drives at the player for DRIVE_SECONDS it
-## leaves the turret, and the load, behind. Once off the tank, the turret is a
-## loose prop again, which robots meet; under the load it may take longer than
-## the drive to slide off.
+## leaves the turret, and the load, behind. The load may also end on the floor
+## within 5 m of the tank, even pushed along by it: that is off the tank too,
+## as long as the tank still covers NEAR_DRIVE (#413). Once off the tank for
+## Debris.LEFT_SECONDS, the turret is a loose prop again, which robots meet;
+## under the load it may take longer than the drive to slide off. A turret that
+## left just as the drive ended is given that time.
 func _check_a_load_on_its_own_turret_does_not_hold_a_tank(loaded: bool) -> void:
 	var staged := await _staged_tank()
 	if staged.is_empty():
@@ -367,12 +377,23 @@ func _check_a_load_on_its_own_turret_does_not_hold_a_tank(loaded: bool) -> void:
 	var run: Dictionary = await _drive(arena, tank, weight)
 	var last: Vector3 = weight.global_position if loaded else turret.center_global()
 	var apart := Vector2(last.x - tank.global_position.x, last.z - tank.global_position.z).length()
-	var prop_again := turret.collision_layer == Layers.PROPS
-	var still_on := not prop_again and turret.get_colliding_bodies().has(tank)
-	_expect(met and tank.alive and deepest > -SUNK and run["metres"] > 5.0 and apart > 5.0 and (prop_again or loaded and still_on),
-		"with its own torn-off turret on it%s, the tank is pressed %.2f m into the floor (under %.2f), then drives %.1f m in %.0f s and leaves %s %.1f m behind (over 5 each); the turret is a loose prop again: %s, or still on the tank: %s" % [
+	var bottom := _lowest(weight) if loaded else 0.0
+	var down: bool = loaded and bottom < DOWN_UNDER and run["metres"] >= NEAR_DRIVE
+	var prop_again := false
+	var still_on := false
+	# Two frames over the time, for the step in which the layer changes.
+	for i in int(Debris.LEFT_SECONDS * Engine.physics_ticks_per_second) + 2:
+		prop_again = turret.collision_layer == Layers.PROPS
+		still_on = not prop_again and turret.get_colliding_bodies().has(tank)
+		if prop_again or loaded and still_on:
+			break
+		await physics_frame
+	_expect(met and tank.alive and deepest > -SUNK and run["metres"] > 5.0 and (apart > 5.0 or down) and (prop_again or loaded and still_on),
+		"with its own torn-off turret on it%s, the tank is pressed %.2f m into the floor (under %.2f), then drives %.1f m in %.0f s and leaves %s %.1f m behind (over 5 each%s); the turret is a loose prop again: %s, or still on the tank: %s" % [
 			" and %.0f kg on the turret (it met it: %s)" % [weight.mass, met] if loaded else "", maxf(-deepest, 0.0), SUNK, run["metres"],
-			DRIVE_SECONDS, "the load" if loaded else "the turret", apart, prop_again, still_on])
+			DRIVE_SECONDS, "the load" if loaded else "the turret", apart,
+			", or on the floor, its lowest point %.2f m up, under %.1f, and the tank driving at least %.0f m" % [bottom, DOWN_UNDER, NEAR_DRIVE] if loaded else "",
+			prop_again, still_on])
 	arena.free()
 	await _physics_frames(2)
 
