@@ -50,6 +50,7 @@ as mira-artist relayed it from Discord, `f15240a8`): the cel shading goes, in th
 lo useremo sui mezzi, ma per ora niente". Renders follow the owner's preset of the
 same day, written there word for word: realistic materials and light, believable
 scale, no plastic look, no strong glow, no uniform rust.
+How to make and approve one: [making a photorealistic render](art-bible-renders.md).
 
 This replaces the "wasteland" look of 2026-12-26. The Godot game keeps that look
 while it is frozen (#399): nothing in it is redone. When and in which engine the new
