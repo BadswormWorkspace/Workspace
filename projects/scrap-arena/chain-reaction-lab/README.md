@@ -28,7 +28,7 @@ From the repository's root. CI does not run them.
 The first needs only Node. It holds the hand-written lists, every choice a player has, broken puzzles, and
 2,000 random graphs for repeatability, reset and preview. The second plays the page in a hidden browser
 and needs the repository's `npm ci`; add a folder to keep its pictures. The third tries the controls one by
-one in the same browser, with the time driven by the test: keys, Reset, preview, one colour only, and ids
+one in the same browser, with the time driven by the test: keys, Reset, preview, what the screen says, one colour only, and ids
 that look alike. That shapes differ in one colour is counted in pixels; whether a reader tells them
 apart is not.
 

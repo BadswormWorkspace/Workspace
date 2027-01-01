@@ -54,7 +54,7 @@ test('every ending says why', () => {
   const said = (id, choices) => ending(play(puzzle(id), choices), puzzle(id)).said
   assert.equal(said('fork', FORK), 'Solved at tick 11')
   assert.equal(said('fork', { ways: { A: 'A-C', H: 'H-X' } }), 'Stalled at tick 11: G needs 2 pulses, has 1')
-  assert.equal(said('single-file', {}), 'Stalled at tick 8: N is jammed, two or more pulses in one tick')
+  assert.equal(said('single-file', {}), 'Stalled at tick 8: N jammed at tick 6, two or more pulses in one tick')
   assert.equal(said('door', { starts: { S2: 3 }, tokens: { 'P-M': 2 } }), 'Stalled at tick 11: M needs 3 pulses in one tick, got 2 at most')
   assert.equal(ending(start(puzzle('fork'), FORK), puzzle('fork')), null)
 })

@@ -52,7 +52,9 @@ globalThis.ChainLabReading = (() => {
     const need = node.need ?? 1
     const pulses = `${need} pulse${need === 1 ? '' : 's'}`
     const most = Math.max(0, ...run.events.filter((e) => e.event === 'node_faded' && e.id === node.id).map((e) => parseInt(e.count, 10)))
-    const why = at.state === 'jammed' ? 'is jammed, two or more pulses in one tick'
+    // The run may go on after a jam, so the jam has a tick of its own.
+    const jam = run.events.find((e) => e.event === 'node_jammed' && e.id === node.id)
+    const why = jam ? `jammed at tick ${jam.tick}, two or more pulses in one tick`
       : node.kind === 'meet' ? `needs ${pulses} in one tick, got ${most} at most`
         : `needs ${pulses}, has ${at.got}`
     return { node: node.id, said: `Stalled at tick ${tick}: ${node.id} ${why}` }

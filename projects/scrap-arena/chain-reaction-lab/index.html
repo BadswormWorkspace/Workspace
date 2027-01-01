@@ -26,10 +26,17 @@
   <details>
     <summary>How to read it</summary>
     <ul>
-      <li><b>Double ring</b>: a source, starts by itself. <b>Circle</b>: a relay, needs one pulse. <b>Circle with an arm</b>: a selector, sends one way only.</li>
+      <li><b>Double ring</b>: a source, starts by itself. <b>Circle</b>: a relay, needs one pulse. <b>Circle with an arm</b>: a selector, sends one way only. <b>?</b>: no way chosen yet.</li>
       <li><b>Square</b>: a collector, keeps what it gets. <b>Diamond</b>: a meet, needs them all in one tick. <b>Narrow waist</b>: jams on two in one tick.</li>
       <li><b>A second outline</b> marks a goal. All the goals have to fire.</li>
-      <li>The short marks along a link are its length in ticks. A node fires one tick after it has all it needs.</li>
+      <li><b>Segments</b> and <b>1/2</b>: how many pulses a node has, and how many it needs. <b>in 1</b> and <b>primed</b>: it has all it needs and fires one tick later.</li>
+      <li><b>Rays</b>: the node fires in this tick. <b>A cross</b>: it has fired and is done; that is no failure. <b>next</b>: it changes in the next tick.</li>
+      <li><b>Hatching</b> and <b>jammed</b>: pulses came together where only one can pass, and the node is stuck. <b>A dashed ring</b> and <b>faded</b>: too few came in the same tick, and what came is lost.</li>
+      <li><b>A thick outline</b>: when a run stalls, the node that the line under the board speaks of.</li>
+      <li><b>A number over a node</b>, when you point at Start in the first puzzle: the tick in which it will fire, or last change.</li>
+      <li><b>Short marks</b> along a link, and the figure beside it: its length in ticks. <b>A dot</b>: a pulse on its way. <b>A dotted link</b>: a way its selector does not send to.</li>
+      <li><b>+1</b>: a delay; its link is that many ticks longer. <b>start 0</b>: the tick in which that source starts. It fires one tick later.</li>
+      <li><b>Two bars</b> across a link: a gate. While it is <b>closed</b> nothing passes; once <b>open</b> it stands beside the link. <b>A dashed line</b> goes to the gate from the node that opens it by firing.</li>
       <li>By keyboard: a node's letter points at it, Enter presses it.</li>
     </ul>
   </details>
