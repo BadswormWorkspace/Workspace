@@ -15,7 +15,8 @@ Every place below is new or changed only where the table says so.
 ## The plan
 
 Metres, on the trial's axes: **ahead** is up on the map (Unreal X), **right** is
-right (Unreal Y). The tank is at 0, 0. One column is 2 m, one line 5 m.
+right (Unreal Y). The tank is at 0, 0. One column is 2 m, one line 5 m. The far
+wall, at ahead +80, is off the top of the map.
 
 ```
      |                                                 |
@@ -110,5 +111,6 @@ first time. The tank is in view from the first second.
 Places, sizes, camera and gun come from the trial's source and data at the commit
 above; pixels, distances and times are arithmetic on them. Not checked: the top
 speed with the cannon, how many shots the ring takes, where the turret ends up,
-whether the tank's own gun hides the ring (by the sums it does not, as the tank
-is turned), what the building costs, and everything only the eye can say.
+whether the tank's own gun hides the ring (from straight ahead the sums say it
+does not, as the tank is turned; from the right of `:` it was not worked out),
+what the building costs, and everything only the eye can say.
