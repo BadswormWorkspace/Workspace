@@ -255,10 +255,11 @@ Each point names what this plan uses, as it is at `35e70cf`. Paths are under
 - **A2. A cube's material.** Holds: `PieceType.cube_material(cell)`, and
   `PieceType.CUBE_HEALTH` keyed by the same names (`glass`, `wood`, `brick`,
   `concrete`, `steel`, `asphalt`), with the health values the design's table
-  has. Every cube of every type in `data/structures/` is glass, brick,
-  concrete or steel, and sheet metal once #337 is built. A piece may mix them: a brick wall's lowest and highest
-  rows are concrete. A material not in `CUBE_HEALTH` takes its type's
-  surface's health (`material_health`), but no multiplier but ×1.
+  has. Every cube of every type in `data/structures/` is glass, brick, concrete
+  or steel, and sheet metal once #337 is built. A piece may mix them: a brick
+  wall's lowest and highest rows are concrete. A material not in `CUBE_HEALTH`
+  takes its type's surface's health (`material_health`), but no multiplier but
+  ×1.
 - **A3. One hit path for kit pieces and parts.** Holds:
   `CubeHits.take_hit(holder, view, damage, hit_position, velocity)`, called by
   `BuildingPiece.take_hit` and `FallingPiece.take_hit`, both

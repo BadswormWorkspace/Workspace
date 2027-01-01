@@ -12,9 +12,12 @@ import math
 
 CELL = 0.5
 SHOT = 45.0  # heavy_cannon.tres, damage
-HEALTH = {"brick": 15.0, "concrete": 25.0, "steel": 40.0}  # PieceType.CUBE_HEALTH
-# What an impact is multiplied by once the damage kinds are built.
-IMPACTS = {"brick": 2.0, "concrete": 1.0, "steel": 1.0}
+# PieceType.CUBE_HEALTH, and sheet metal by brick-and-sheet-metal-design.md.
+HEALTH = {"brick": 15.0, "sheet metal": 16.0, "concrete": 25.0, "steel": 40.0}
+# What a blast is multiplied by, and the least a cube lets through of it
+# (brick-and-sheet-metal-design.md); 1 and nothing of its own where not listed.
+BLAST = {"brick": 2.0}
+PASS = {"brick": 0.9}
 # share of the damage in the blast, width (radius), depth, what a cube lets through
 FOOTPRINTS = {
     "round, today's rule": (0.5, 2.0, 2.0, 0.5),
@@ -35,8 +38,10 @@ def crossed(middle, own, gone):
     return len([cell for cell in cells if cell != own and cell not in gone])
 
 
-def dig(material, footprint, multiplier):
+def dig(material, footprint):
     share, width, depth, through = footprint
+    multiplier = BLAST.get(material, 1.0)
+    through = max(through, PASS.get(material, 0.0))
     whole = HEALTH[material]
     blast, hit = SHOT * share, SHOT * (1.0 - share)
     health, gone, layer = {}, set(), 0
@@ -70,6 +75,4 @@ print("| Footprint | Material | Cubes gone | Across, m | Deep, m |")
 print("|---|---|---|---|---|")
 for name, footprint in FOOTPRINTS.items():
     for material in HEALTH:
-        print(f"| {name} | {material} | {dig(material, footprint, 1.0)} |")
-        if IMPACTS[material] != 1.0:
-            print(f"| {name} | {material}, with the damage kinds | {dig(material, footprint, IMPACTS[material])} |")
+        print(f"| {name} | {material} | {dig(material, footprint)} |")

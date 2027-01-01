@@ -125,6 +125,9 @@ weapon can then fire two shapes:
   reach is `sqrt((across / width)² + (along / depth)²)`. It takes the blast's
   damage times `1 - reach`, times `pass` for each standing cube in between. With
   width and depth equal and a pass of 0.5 it is the rule built in #243.
+- **Brick** lets 0.9 through and takes the blast twice, whatever the footprint
+  (`brick-and-sheet-metal-design.md`, #337). Where a material and a footprint
+  both have a pass, the higher one counts.
 - **Backwards,** towards the shooter, it never reaches further than its width: a
   deep shot does not hurt who fired it from a few metres.
 - **Behind a wall** a robot is shielded as today, half for each cube, whatever
@@ -144,15 +147,15 @@ What each digs with the same 45 damage of the cannon, in a thick wall. The
 numbers come from a simplified model, not from the game
 ([evidence](../../projects/scrap-arena/evidence/footprints-258.md)):
 
-| Footprint | Brick, once the damage kinds are built | Concrete |
-|---|---|---|
-| Round | 10 cubes, 1.5 m across, 1.0 m deep | 1 cube |
-| Wide | 37 cubes, 3.5 m across, 0.5 m deep | 1 cube |
-| Deep | 17 cubes, 1.5 m across, 2.5 m deep | 2 cubes, 1.0 m deep |
+| Footprint | Brick, once #337 is built | Sheet metal, the same | Concrete |
+|---|---|---|---|
+| Round | 31 cubes, 2.5 m across, 1.5 m deep | 6 cubes, 1.5 m across, 1.0 m deep | 1 cube |
+| Wide | 37 cubes, 3.5 m across, 0.5 m deep | 13 cubes, 2.5 m across, 0.5 m deep | 1 cube |
+| Deep | 17 cubes, 1.5 m across, 2.5 m deep | 3 cubes, 0.5 m across, 1.5 m deep | 2 cubes, 1.0 m deep |
 
-**Why the pass changes too.** With today's 0.5 the first cubes absorb the blast,
-and the wide and the deep shot dig 9 and 2 cubes in the same brick: the shape
-would be in the data and not on the wall.
+**Why the pass changes too.** Brick lets the blast through by itself. In sheet
+metal, with today's 0.5, the first cubes absorb it: the wide and the deep shot
+would dig one cube each, and the shape would be in the data and not on the wall.
 
 **What the player sees.** The effect has the shape of the damage: a flat ring
 that runs across the face for the wide one, a narrow jet along the shot for the
@@ -173,7 +176,7 @@ with its three steps (resists 0.5, normal 1, weak 2):
 | brick, concrete, asphalt, dirt | resists | they carry no current |
 | rubber | resists | an insulator |
 | steel | resists | heavy armour is steel, so the same rule holds on both |
-| sheet metal (skin) | normal | |
+| sheet metal | normal | it is thin |
 | steel plate (skin) | resists | heavy armour |
 
 **Robots.** Today every module takes every kind normally. Energy is the first
@@ -317,10 +320,11 @@ design:
 ## 8. Checks for the later plans
 
 - **Footprints.** With width and depth equal and a pass of 0.5, every cube takes
-  the same damage as in #243. In a brick wall four cubes thick the wide shot
-  opens more across than deep, and the deep one the opposite. A robot behind a
-  one-cube wall takes the same share from every footprint at the same reach. Two
-  buildings built in opposite orders lose the same cubes.
+  the same damage as from the shell of #243, with #337's rule for brick. In a
+  brick wall four cubes thick the wide shot opens more across than deep, and the
+  deep one the opposite. A robot behind a one-cube wall takes the same share
+  from every footprint at the same reach. Two buildings built in opposite orders
+  lose the same cubes.
 - **Energy.** One hit on `glacis` takes half its damage, on the core the whole,
   on a drone bay twice. No other kind changes on any module. Plan 1b's cut times
   stay the same.
