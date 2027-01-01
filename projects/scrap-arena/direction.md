@@ -25,6 +25,21 @@ the game and any further build stay the owner's decisions. As the partner reads 
 code order below is suspended, not cancelled, and the rules approved so far hold in
 either engine.
 
+**The small complete trial in Unreal is approved** (issue #398, pull request #401). In
+the partner's chat, 2027-01-01, the partner summed up dante's proposal and asked: "Cosa
+scegli? A: il giro completo (consigliato). [...] B: quattro prove separate. [...] C: il
+laboratorio completo già approvato. [...] D: niente prova." The answer came as a
+direction of 12:37 pasted into the same chat, which gives the owner's words as: "A —
+Partita completa (consigliata)".
+
+- **What the yes covers**, from the same direction: driving, modular assembly, salvage,
+  staged destruction and the comparison with the reference Godot build, as the proposal
+  has them. At most six windows and one spare, one at a time and agreed with the
+  producer, with a result at each checkpoint, and a stop if it does not work.
+- **What it does not cover:** purchases, deletions, merges, moving the game, or gates G2
+  to G6 of #370, which wait for another choice by the owner. Trials by hand already
+  booked and the owner's use of the machine come first.
+
 ## 2027-01-01: the Unreal laboratory is approved
 
 Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
