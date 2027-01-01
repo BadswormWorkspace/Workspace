@@ -110,6 +110,7 @@ var enemies: Array[EnemyRobot] = []
 var leader: EnemyRobot
 var threat_indicator: ThreatIndicator
 var aimed_enemy: AimedEnemy
+var combat_hud: CombatHud
 ## The projectile system of each enemy type, by type id.
 var enemy_projectiles_by_type := {}
 
@@ -182,7 +183,6 @@ var won := false
 ## The machine's nose and where hits come from, round the crosshair.
 var fight_marks: FightMarks
 var end_screen: EndScreen
-var _status: Label
 var _leader_label: Label
 
 
@@ -291,31 +291,6 @@ func _process(delta: float) -> void:
 		run_seconds += delta
 	_update_leader_label()
 	_show_waiting()
-	if player == null:
-		_status.text = ""
-		return
-	var text := player.get_status_text()
-	if debug_hangar and not player.alive:
-		text = "Core destroyed - press T for the editor"
-	if layout.has_dummy:
-		if dummy and dummy.alive:
-			text += "   |   Dummy weapons %d" % dummy.get_weapons().size()
-		else:
-			text += "   |   Dummy destroyed, a new one is coming"
-	if enemies_on:
-		var wave_name := "Final wave" if is_final_wave() else "Wave %d" % wave
-		text += "   |   %s: enemies %d/%d" % [wave_name, get_enemies().size(), enemies.size()]
-		var bonus_counts := {}
-		for module in player.get_modules():
-			for bonus_name in BonusRules.names(module):
-				bonus_counts[bonus_name] = bonus_counts.get(bonus_name, 0) + 1
-		var bonus_parts := PackedStringArray()
-		for bonus_name: String in bonus_counts:
-			bonus_parts.append("%s %d" % [bonus_name, bonus_counts[bonus_name]])
-		var held := inventory.module_count()
-		text += "\nSalvage: %d module%s, scrap %d   |   Bonuses: %s" % [held, "" if held == 1 else "s", inventory.scrap,
-			", ".join(bonus_parts) if not bonus_parts.is_empty() else "none"]
-	_status.text = text
 
 
 func _physics_process(_delta: float) -> void:
@@ -637,7 +612,7 @@ func _close_workshop(robot_design: RobotDesign) -> void:
 
 ## Shows or hides what the HUD shows during a fight; the workshop has its own.
 func _set_fight_hud(shown: bool) -> void:
-	for control: Control in [_crosshair, fight_marks, threat_indicator, aimed_enemy, _hint, _status]:
+	for control: Control in [_crosshair, fight_marks, threat_indicator, aimed_enemy, _hint, combat_hud]:
 		control.visible = shown
 	_banner.visible = false
 	_message_left = 0.0
@@ -878,13 +853,13 @@ func _build_hud() -> void:
 		DRIVE_HINTS[player.get_handling()], ", ".join(keys)]
 	if debug_hangar:
 		_hint.text = "WASD drive | Mouse aim | Left click fire | Hold right click to look round | T back to the editor | Esc release mouse"
-	_hint.position = Vector2(16.0, 12.0)
-	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(_hint)
-	_status = Label.new()
-	_status.position = Vector2(16.0, 38.0)
-	_status.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
-	hud.add_child(_status)
+	combat_hud = CombatHud.new()
+	combat_hud.name = "CombatHud"
+	combat_hud.arena = self
+	combat_hud.keys = _hint
+	hud.add_child(combat_hud)
+	_crosshair.keep_off.append(combat_hud.panel)
 	_leader_label = _centred_label(26, Color(1.0, 1.0, 1.0))
 	_leader_label.name = "LeaderLabel"
 	_leader_label.offset_top = 100.0

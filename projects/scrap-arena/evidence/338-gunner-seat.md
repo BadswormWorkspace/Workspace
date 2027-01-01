@@ -58,9 +58,8 @@ and now catch them.
 - **The machine's own rams show no arc.** Its own shell does, when the blast
   reaches it.
 - **The line that names a part stopped or lost** is not here: lena builds it in the
-  fight's HUD panel (#331).
-- The keys' line says `V view`. Longer, it went under the sound button at 1280
-  pixels.
+  fight's HUD panel.
+- The keys' line says `V view`, short, to stay clear of the sound button.
 
 ## For the owner's trial
 
