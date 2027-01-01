@@ -20,6 +20,10 @@ the camera ([`camera-view-design.md`](camera-view-design.md)), first person
 and stays in its own reviews (#373, #384): in a fight the HUD only shows state.
 It changes no number and no rule of the game.
 
+**Keys.** Later on 2027-01-01 the owner chose the keys of a fight (#468,
+`projects/scrap-arena/direction.md`, "The keys of a fight"); they are not built.
+This page draws them as [the controls](input-and-hud-design.md) set them out.
+
 ## Where it departs from the concept
 
 The concept shows things the game does not have, or has decided otherwise.
@@ -69,8 +73,8 @@ empty slot, no "reserved".
 - **Weapons and keys are two blocks** at the bottom, side by side. A module
   shows in one only: a weapon that fires with the mouse in the strip, with its
   state; something used with its own key in a numbered slot. This is lena's
-  reading of the owner's "not overlapping". What goes in the slots and on which
-  keys needs nora's rules: `1` and `2` choose vehicle and tank today.
+  reading of the owner's "not overlapping". The slots are keys `1` to `4`
+  (proposed); which part takes which number needs nora's rules.
 - **Notices:** one line, 3 s, one at a time. No panel or notice lies in the
   middle 40% of the screen.
 - **Marks at the crosshair,** approved with the first person design
@@ -91,15 +95,14 @@ empty slot, no "reserved".
 
 ```
  WEAPONS (mouse)     KEYS                          DRONES
- [TURRET GUN ]       [K SAW    ] [K AMMO   ]       Attack · 2 in flight · 7 left
- [ready      ]       [ready    ] [HE 12    ]       Order: Follow
+ [TURRET GUN ]       [1 SAW    ] [2 JAMMER ]       Attack · 2 in flight · 7 left
+ [ready HE 12]       [ready    ] [ready    ]       Order: Follow
 ```
 
-- `K` stands for the key, not chosen yet. The slots hold what is used with its
-  own key. In the approved designs that is the saw (#342), the ammunition
-  switch, the jammer and the drone mark (#299); none is built. The numbers need
-  nora: `1` and `2` choose vehicle and tank today, and the ammunition plan puts
-  the switch on `C`.
+- The number in a slot is its key. The slots hold what a mounted part does on a
+  key of its own. In the approved designs that is the saw (#342), the jammer and
+  the drone mark (#299); none is built. The ammunition is not a slot: `T` and the
+  wheel change its type, and its amount is on the weapon.
 - The drone panel names the bay's programme, the drones in flight and those
   left, and the order in force among explore, follow and recover. Only what the
   mounted bay has is listed. How an order is given, and whether in a fight, is
@@ -109,8 +112,9 @@ empty slot, no "reserved".
 
 **State: new.** Nothing of it is built or designed.
 
-The overworld is not built. That it keeps an isometric camera, and how it is
-fought, are open: this only reserves places.
+The overworld is not built. The owner keeps the isometric view for moving on the
+map (#468); how its camera behaves, and how it is fought, are open: this only
+reserves places.
 
 ```
  +----------------------------------------------------------------+
@@ -149,7 +153,7 @@ its distance is 7 m for every machine.
  |                                                                |
  |                        [ your machine ]                        |
  |                    ◆ Component recovered                       |
- | +-------------------------+ [TURRET GUN] [K SAW   ] +-------+  |
+ | +-------------------------+ [TURRET GUN] [1 SAW   ] +-------+  |
  | | [sil] CORE ████░ 64/80  | [ready     ] [stopped ] |DRONES |  |
  | |       Mobility 78% Car  |                         |Attack |  |
  | |  × Track stopped        |                         | 2 · 7 |  |
@@ -201,7 +205,8 @@ soon as features resume", which now means after the plan of the move.
 - The same HUD as in third person, with no machine in the middle: the gun is
   seen at the right, and the strip stays against the machine panel, clear of it.
 - The edges of the small cabin turn with the aim, not with the head when looking
-  round (right button), and go when the turret does. The view stays.
+  round (the right button in #362; the middle one is chosen, #468), and go when
+  the turret does. The view stays.
 - The edges, the chevron and the arc are built in #362. The line that names a
   part stopped or lost is in the approved first person design
   ([`first-person-design.md`](first-person-design.md)) and is not built (#356).
@@ -244,7 +249,7 @@ soon as features resume", which now means after the plan of the move.
 | Mark and line on the enemy's core | Built | #182 |
 | Crosshair out of reach, gun that tilts | Built, not merged: waiting for the owner's trial | #351, #364 |
 | Marker over what can be collected; pickup message | Built | `salvage_marker.gd`, `arena.gd` |
-| Centred camera, look round | Built | #341 |
+| Centred camera, look round | Built on the right button; the middle one chosen, not built | #341, #468 |
 | Stopped or lost part, in words | Approved, not built | #356 |
 | "Wave cleared" panel: parts, unlocked, scrap | Built | #390 (#304) |
 | Gunner's seat | In review | #338, #362 |
@@ -257,7 +262,7 @@ soon as features resume", which now means after the plan of the move.
 | Score | Approved, not designed | wiki |
 | Silhouette with module states | Proposed here | |
 | Strip of weapons and their state | Wanted by the owner; not built | question 2 |
-| Numbered slots with keys | Wanted by the owner; no rule yet | question 2 |
+| Numbered slots with keys | Wanted by the owner; keys `1`-`4` proposed, which part takes which is open | question 2, #468 |
 | Framing by the machine's size | Proposed here | |
 | Overworld HUD | Places only; the overworld is not built | |
 | Minimap, objective, run progress | Not designed | |
