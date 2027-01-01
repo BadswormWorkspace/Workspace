@@ -34,7 +34,7 @@ A number is the question, below, that settled the row.
 | `1` `2` `3` `4` | the ability of the module with that number | proposed |
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
-| `Tab`, held | analysis: the links of the level, what would set off what | what it shows: answered, 7; held and how it looks proposed; not built |
+| `Tab`, held | analysis of what is under the crosshair: a machine's parts, or a level piece's links | what it shows: answered, 7; held and how it looks proposed; not built |
 | `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
 | `R`, held while standing still | repair in the field: material closes the holes of modules still mounted | the key: answered, 6; that it is the repair approved before is lena's reading; not built |
 | `E` | interact | reserved: nothing to interact with yet |
@@ -122,19 +122,31 @@ screen is proposed.
 - A press that cannot act says why: `Stop to repair`, `No material`,
   `Nothing to repair`.
 
-## HUD: the analysis of the level
+## HUD: the analysis
 
-The owner chose what `Tab` shows. How it looks is proposed.
+The owner chose that `Tab` shows a machine's parts or the level's links,
+according to what is aimed at. How it looks is proposed.
+
+**On a machine:**
+
+- Its parts are outlined on it, and a list at the side of the screen names each
+  one with its state in words, as the silhouette does for the player's own:
+  whole, damaged, stopped or lost.
+
+**On a piece of the level:**
+
+- The piece draws its links: a line with an arrowhead to each piece it may set
+  off, as the overlay of the Lab draws them
+  ([`chain-lab-overlay.md`](chain-lab-overlay.md)).
+- The words say `may set off`. The chains come from rules and from what falls, so
+  only what is within reach can be told ahead, not how it will end.
+
+**Both:**
 
 - While `Tab` is held, each piece that can set something off has a mark, with one
   shape for explosive and one for flammable, so colour is not needed.
-- The piece under the crosshair draws its links: a line with an arrowhead to each
-  piece it may set off, as the overlay of the Lab draws them
-  ([`chain-lab-overlay.md`](chain-lab-overlay.md)). The others stay marks only, so
-  the screen does not fill with lines.
-- The words say `may set off`. The chains come from rules and from what falls, so
-  only what is within reach can be told ahead, not how it will end.
-- The game goes on while `Tab` is held. Releasing it removes everything.
+- On nothing, only those marks show.
+- The game goes on. Releasing `Tab` removes everything.
 
 ## Questions for the owner
 
@@ -181,7 +193,10 @@ Asked one at a time. All are answered.
 7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
    with its state. B) the links of the level: what would set off what. **A was
    recommended. Answered** by the owner in lena's chat, 2027-01-01: «B» (issue
-   #468, comment 8290332615).
+   #468, comment 8290332615). Then, on
+   the department's Discord, the same day: «A e B dipende da cosa si sta
+   mirando» (comment 8290351828). lena's reading: the later answer takes the place of
+   «B».
 
 ## Left to the others
 
