@@ -71,4 +71,4 @@ Recorded, not part of the first gate.
 | Defects | #365, losing a side's wheels barely matters (fixed on the unmerged #377); #417, its gun fires without sound or muzzle effect: the owner answered «tutte A» on Discord on 2027-01-01, so Q03.2 is for every weapon; #418, a stopped ram still works as a ram |
 | Open blockers | #417 (Q03.2) and #418 (Q02.2): each fails a mandatory check. #365 is behind Q01.6, which the mandatory list leaves out |
 | QA verdict | approved (`quinn-qa`, 2027-01-01, on #416 at `e60a3294`): the record is right; the approval of the asset is the owner's |
-| Owner's decision | |
+| Owner's decision | **stays blocked** by #417 and #418 (2027-01-01). The owner's words, in the producer's chat: «Il terzo veicolo rimane bloccato (#417 e #418).» |

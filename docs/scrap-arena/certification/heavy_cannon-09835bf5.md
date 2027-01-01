@@ -59,4 +59,4 @@ Recorded, not part of the first gate.
 | Defects | #347, the owner does not find the shot's sound right |
 | Open blockers | none. #347 is about how the shot sounds, which the mandatory list leaves out |
 | QA verdict | approved (`quinn-qa`, 2027-01-01, on #416 at `e60a3294`): the record is right; the approval of the asset is the owner's |
-| Owner's decision | |
+| Owner's decision | **approved on 2027-01-01, for the in-game behaviour only**, as this passport checks it. Not an approval of the look, of a merge or of new features. The owner's words, in the producer's chat: «sì, approva entrambi, carro e modulo campione cannone pesante, per il SOLO comportamento in-game verificato dai passaporti QA. […] Non è approvazione estetica, né merge, né nuove feature.» |
