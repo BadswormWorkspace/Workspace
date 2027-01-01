@@ -97,20 +97,24 @@ first run (`20270101-2255-cause/BEFORE.md`).
 | `short-3`, with the window | 6 ms | the same | 3.64 and 3.78 m |
 | `short-2`, with the window | 6 ms | the same, but 2 on the last | 3.55 and 3.55 m |
 | `long-1` and `long-2`, waiting for the screen | 17 ms | the same | 3.64 and 3.78 m, both |
-| `short-1`, with the window | | none: the graphics card crashed at the fourth frame | |
+| `short-1`, with the window | | none: the graphics card crashed at the start | |
 
 - **These are window 4's own figures.** So neither the code of window 5 nor the new material of the
   cubes changed the fall. The one known defect is there too: a piece of the left bay stopped by the
   time limit, in every run.
-- **How long a frame takes does not change it here.** That was vera-partner's guess. The physics goes
-  on in steps of one length. In the packaged game the guess stays open: there the runs differ among
+- **How long a frame takes does not change it here.** That was vera-partner's guess. The physics is set to
+  steps of one length, 1/120 s (`project/Config/DefaultEngine.ini`, `bTickPhysicsAsync` and
+  `AsyncFixedTimeStepSize`). In the packaged game the guess stays open: there the runs differ among
   themselves.
 - **Where the two part.** Up to the fall of the left floor they agree: the same shells on the first
   support, the same moment, 12.30 s, and the same lean, 3.2 degrees. They differ from the second
   support on, once pieces move. That points at how pieces move, or at when the game learns of it, and
   not at the rules. Reading the rules again showed nothing that depends on the program, and the
-  settings that both logs list are the same but for four, none of physics.
-- **The crash** happened once, before the first shell. The four runs with the window after it ended
+  two logs list the same engine settings but for four, none of them about physics: the lines
+  `Set CVar` in the `game.log` of `short-3` and of `20270101-221731-falls/timed-4`, one only in the
+  first and three only in the second.
+- **The crash** happened once, before the first shell: the log of `short-1` says `Current frame ID: 4`,
+  and the script waits for a while before it shoots (`StandsFor` in `ScrapDemolition.cpp`). The four runs with the window after it ended
   well. Its cause is not known.
 
 **A crash report went to Epic, and nobody had allowed it.** `run.ps1` and the script of this try start
@@ -118,7 +122,20 @@ Unreal with `-unattended`, and with it Epic's own program sends a crash report w
 at 22:57: the log of the run, a memory dump, a dump of the graphics card, and the description of the
 machine, with folder names and the identifiers of the PC and of the Epic account. dante had not
 checked what that option does. It cannot be taken back. Nothing is started again until it is switched
-off, or the owner accepts it.
+off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages only:
+
+- **No other report was found.** Windows 1 to 4 left no crash folder. The first laboratory (G1) left
+  reports of faults, but all from a packaged game that did not contain the program that sends them,
+  and Epic writes that it has received none from packaged games since 5.4. The sending program's own
+  logs go back only to 19:05 of that day, so for the hours before the folders are the only trace.
+- **Each start of the editor also opens a session with Epic's usage statistics**, from that same
+  program: every one of its logs that is left has it. What it sends is not in the logs. Whether the
+  editor itself sends more is not known.
+- **How to switch it off, by [Epic's page](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine)**,
+  which is of version 5.9 while the trial uses 5.8: `bSendUnattendedBugReports=false` under
+  `[CrashReportClient]` in the project's `DefaultEngine.ini`, and "Don't Send" in the editor's
+  preferences, under Privacy, Bug Reports. The second is a setting of the owner's PC. Neither is made
+  or tried yet, and the page does not say whether they stop the usage statistics.
 
 ## The vehicles that go too far
 
