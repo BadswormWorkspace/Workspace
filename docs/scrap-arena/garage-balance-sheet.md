@@ -3,39 +3,47 @@
 Issue #439, 2027-01-01, by iris (balance and systems designer), with points from
 nora-game-designer (comment on #430) and kai (#383).
 
-**Status: a proposal, on paper.** Nothing here is a rule until the owner says so,
-nothing is built, and no engine was run. Every number is a parameter of an
-invented video game.
+**Status: a proposal, on paper, except what is marked decided.** Nothing is
+built and no engine was run. Every number is a parameter of an invented video
+game. On the evening of 2027-01-01 the owner approved nora's six garage values as
+a base for play test, and no surcharge on the extra weapon for now. They are
+starting values, not the final balance.
 
 Each number is marked **data** (read from the game's files at `2c25bd7`),
-**decided** (the owner, `projects/scrap-arena/direction.md`), **worked out**
-(arithmetic on data) or **proposal**. Nora's values are proposals too.
+**decided** (the owner: `projects/scrap-arena/direction.md`, and for that evening
+pull request #446 and issue #439), **worked out** (arithmetic on data) or
+**proposal**.
 
 ## In short
 
 1. **A second turret gun cannot be had today,** so what an extra weapon place can
    take is a heavy cannon.
 2. **On the vehicle that is a real choice:** 2.55 m/s of speed for 50 → 80 fire.
-   **On the tank it is nearly free:** 0.17 m/s for 30 → 60.
+   **On the tank it is nearly free:** 0.17 m/s for 30 → 60. Decided: no
+   surcharge for now, judged in play.
 3. **On the vehicle, the cannon beside the turret gun beats the cannon on the
    turret** in every number; only the aiming differs.
 4. **A tank that lost much cannot pay to buy it back** with what one tank leaves.
    A vehicle can.
 5. **With slots, the tank's parts are all unlocked after three to five tanks.**
 6. **The free part for who cannot pay needs a rule against abuse.** Letting
-   scrap pay only for what is missing closes it (section 7).
+   scrap pay only for what is missing closes it (section 7, decided).
 
 ## 1. What the owner has decided
 
 | Topic | Rule |
 |---|---|
-| Places | every part has a fixed place; the base also has slots for extra weapons. How many and where is open |
-| When | the machine changes only between fights; one press mounts; Undo covers the whole visit |
+| Places | every part has a fixed place; one extra weapon place on each machine, empty at the start |
+| Fit | a part fits by its category on any machine; one that cannot be used becomes scrap |
+| When | the machine changes only between fights; one press mounts; Undo covers the visit, but not the unlock choice |
 | Comparing | any two parts can be compared, mounted or not |
 | Tank turret on the vehicle | scrap; it stays unlocked for the tank |
-| A destroyed starting part | can be bought back with scrap. The price is open |
+| A destroyed starting part | bought back for 12 scrap; 36 for the turret or one track |
+| Who cannot pay | gets the least to start again, free, with no endless gain: scrap pays only for what is missing |
 | A battered part, and the frame | come back whole, free |
-| Unlocks | one type picked for each core kill; parts taken off before the core all unlock; a lost run keeps them |
+| A game closed during a fight | reopens at the start of that fight |
+| Unlocks | one type picked for each core kill, permanent once chosen as the garage opens; parts taken off before the core all unlock; a lost run keeps them |
+| Extra weapon | no surcharge beyond the game's normal rules for now; judged in play, then the balance is looked at again |
 
 The slots are not built (`slots-plan.md`, #217), and new Godot features are
 frozen (#399).
@@ -57,7 +65,7 @@ thrust). Level 2 costs 24 scrap and level 3 costs 48 (data).
 ## 3. The parts
 
 Speed: vehicle 14, tank 7. "Worth" is the scrap the workshop pays for a whole
-part. "Buy back" is nora's first value (#430), not approved.
+part. "Buy back" is decided as a starting value.
 
 | Part | Place | Weight | Toughness | Fire, reach | Worth | Buy back | Benefit | Risk |
 |---|---|---|---|---|---|---|---|---|
@@ -91,8 +99,7 @@ prices, for destroyed parts only:
   turret and two of those three (96).
 - After one upgrade (60 left), the vehicle is short from six parts lost.
 - The least counts on the extra place: the free gun goes in its own place if
-  that can still hold it, otherwise there (nora's rule, corrected). With no extra
-  place the tank needs ring and turret too, 96.
+  that can still hold it, otherwise there (nora's rule, corrected).
 
 **How often a player is short cannot be worked out.** It needs which parts a
 fight destroys, which only runs or play can say (M13).
@@ -137,8 +144,8 @@ nothing new to unlock by grinding:
 
 ## 6. Example builds
 
-**The extra places (nora's proposal):** one on each machine, empty at the start,
-on the vehicle's bonnet and on the tank's hull beside the ring. A weapon there
+**The extra places:** one on each machine, empty at the start (decided). Nora
+proposes the vehicle's bonnet and the tank's hull beside the ring. A weapon there
 has no joint, so the whole machine points it.
 
 A second turret gun has no source: it is only on the starting vehicle (data,
@@ -171,16 +178,18 @@ aiming: Broadside is as fast, tougher and fires more. The wider hole in brick
 **Here the numbers leave no choice.** What holds the second cannon back is aim:
 it fires only where the hull points, in 16°. Only play can say if that is enough.
 
-### A surcharge, held in reserve (proposal, a new rule)
+### No surcharge for now
 
-A weapon in an extra place would weigh a quarter of the machine's level 1
-capacity on top of its own weight: 90 on the vehicle, 150 on the tank. Broadside
-would go at 9.5 m/s and the two-cannon tank at 5.5 (6.6 with level 2 tracks).
-Both choices would be real, but the vehicle would lose a third of its speed,
-which nora's single place was chosen to avoid. **Not proposed now.** It is for
-either of two cases: play shows every tank mounting the second cannon, or a
-second turret gun becomes obtainable (#368, other enemies). That gun would cost
-almost nothing: 327.5 weight, 14 m/s, 100 fire.
+Decided: the extra weapon costs its own weight and nothing more. It is judged in
+play (M1, M2) and the balance is looked at again.
+
+One candidate for that review, not in force (proposal): the weapon weighs a
+quarter of the machine's level 1 capacity on top, 90 on the vehicle and 150 on
+the tank. Broadside would go at 9.5 m/s and the two-cannon tank at 5.5 (6.6 with
+level 2 tracks). Both choices would be real, but the vehicle would lose a third
+of its speed. It is worth looking at if every tank mounts the second cannon, or
+if a second turret gun becomes obtainable (#368, other enemies): that gun would
+cost almost nothing, 327.5 weight, 14 m/s, 100 fire.
 
 **A trap to watch (#368).** A turret gun in the tank's own gun slot gives 50 fire
 and 120° for 112.5 less weight. If the starting configuration lets parts cross
@@ -207,7 +216,7 @@ cover them):
 - **Spending first** (nora). A tank with no track and 84 scrap puts 72 into
   upgrades, and then cannot pay and gets the track free.
 
-**Nora's rule** (#430, first value): while the machine cannot move or has no gun,
+**Nora's rule** (#430, decided as a starting value): while the machine cannot move or has no gun,
 mounted or held, scrap pays only for that, with no upgrade and no other
 buy-back. The garage need not remember which part was free.
 
@@ -262,24 +271,19 @@ M10 asks whether the cost is understood and M2 whether the choice is real. M12
 looks at one sitting. It is not retention, and nothing here aims at making a
 player return.
 
-## 9. Open choices for the owner
+## 9. Still open
 
-1. **A surcharge on the extra weapon:** A) none now, judged in play
-   (recommended); B) a quarter of capacity (section 6).
-2. **Buying back:** nora's question 3 on #430, 12 and 36. From the balance side
-   the same.
-3. **Reinforcements (#378):** A) there from the start; B) opened after the five
-   tank types (recommended).
+- **Reinforcements (#378):** A) there from the start; B) opened after the five
+  tank types (recommended).
+- **The starting configuration (#368)** is nora's to design, and has no proposal
+  for its limit yet. Kai's page (#383) puts it as a choice: A) one place takes
+  one unlocked part; B) any places, within a weight limit. From the balance side
+  A is the easier to check: on the vehicle it is one of three parts.
+- **The driver's cabin** is approved and in no stage of the move; this sheet
+  gives it no numbers.
 
-The rule against abusing the free part (section 7) is design work, not a choice
-for the owner: the owner's question is whether who cannot pay still gets the
-least (nora's question 4 on #430).
-
-The number of extra places is nora's question 1 on #430. The design of the
-starting choice (#368) is nora's too, and has no proposal for its limit yet.
-Kai's page (#383) puts it as a choice: A) one place takes one unlocked part; B)
-any places, within a weight limit. From the balance side A is the easier to
-check: on the vehicle it is one of three parts.
+The garage rules are written down as a document by nora-game-designer (#445).
+This sheet holds the numbers behind them and the metrics to judge them by.
 
 ## 10. What is not covered
 
