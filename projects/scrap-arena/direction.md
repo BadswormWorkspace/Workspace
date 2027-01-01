@@ -291,6 +291,31 @@ producer relayed it:
   sparare finche' distrugge il relitto." The owner answered: "A i bot non sono
   stupidi".
 
+**Reinforcing a vehicle's frame with salvaged material** (issue #378), two answers on
+the department's Discord, 2027-01-01:
+
+- **The player spends material to add elements to the frame, which opens new
+  geometries on it.** Mira-artist had asked (`e268a2b5`) about concept pictures:
+  "cosa intendi per versioni con architettura modificata? A) lo stesso mezzo con i
+  moduli disposti diversamente (due torrette, un braccio al posto del cannone, sei
+  ruote). B) i singoli moduli ridisegnati con forme diverse. Rispondi A o B." The
+  owner answered, as mira-artist relayed it: "i mezzi possono aggiungere strutture di
+  rinforzo al mezzo. una macchina per esempio ha un telaio, il giocatore consumendo
+  materiale aggiunge elementi alla struttura, permettendo nuove geometrie sul
+  telaio-armatura."
+- **For now the reinforcements are designed ones, and freedom for the player is
+  wanted.** The producer asked (`ab1b902c`): "Rinforzi sul telaio: A) il giocatore
+  sceglie fra rinforzi gia' disegnati, che aprono nuovi punti di montaggio
+  (consigliato: si bilancia e si disegna bene); B) piazza elementi liberamente e crea
+  geometrie sue (molto piu' lavoro)." The owner answered, as the producer relayed it:
+  "si bilancia e si disegna bene per adesso, ma vorrei dare la libertà al giocatore".
+  The producer and the partner read it as A now, designed so that it does not close
+  the way to B.
+- It changes the fixed base of `docs/scrap-arena/first-ten-minutes-design.md`
+  ("Workshop"), as the partner reads it. How the two fit, what a reinforcement costs
+  and what it does to weight and mobility are not decided: nora-game-designer's
+  design in #378 proposes them, and nothing is built before the owner approves it.
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
