@@ -80,7 +80,7 @@ Status: **verified** (a passing test checks it), **partly**, **not verified**
 
 | Id | Pass when | Checked by | Today |
 |---|---|---|---|
-| Q02.1 | A module goes only where it touches, overlaps nothing and links to the core; a base part cannot be removed where the base is locked | `test_debug_hangar_rules` and the design rules' own checks | verified; named mount points and forbidden pairs are to build |
+| Q02.1 | A module goes only where it touches, overlaps nothing and links to the core; a base part cannot be removed where the base is locked | `test_stage5` (overlap and link to the core), `test_debug_hangar_rules` (base lock) | verified; named mount points and forbidden pairs are to build |
 | Q02.2 | Below 60 per cent of its cubes a module stops | `test_stopped_module` | verified |
 | Q02.3 | Salvage follows the salvage rule | `test_salvage_rule` | verified |
 | Q02.4 | A collected module, mounted in the workshop, works in the next wave | `test_stage5` | verified |
