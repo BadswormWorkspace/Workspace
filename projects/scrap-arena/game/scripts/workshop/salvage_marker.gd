@@ -12,10 +12,16 @@ const SCRAP_COLOR := Color(1.0, 0.85, 0.25)
 const HEIGHT := 0.6
 const SPIN := 2.5
 const BOB := 0.15
+## The name of what lies there, over the diamond: as tall on the screen from any
+## distance, 20 pixels at 900 lines with the fight's camera.
+const FONT_SIZE := 48
+const NAME_PIXEL := 0.00065
+const NAME_ABOVE := 0.45
 
 var debris: Debris
 
 var _time := 0.0
+var _name: Label3D
 
 
 func _init(target: Debris) -> void:
@@ -50,7 +56,28 @@ func _ready() -> void:
 		half.position.y = side * 0.2
 		half.rotation.x = 0.0 if side > 0.0 else PI
 		add_child(half)
+	if modules:
+		_name = Label3D.new()
+		_name.text = named_after(debris.module_types).display_name
+		_name.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_name.fixed_size = true
+		_name.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+		_name.pixel_size = NAME_PIXEL / scale.x
+		_name.position.y = NAME_ABOVE
+		_name.modulate = MODULE_COLOR
+		_name.outline_modulate = Color.BLACK
+		_name.font_size = FONT_SIZE
+		_name.outline_size = 14
+		add_child(_name)
 	_follow()
+
+
+## The part a pile is named after: a weapon if it has one, or its first.
+static func named_after(types: Array[ModuleType]) -> ModuleType:
+	for type in types:
+		if type.is_weapon():
+			return type
+	return types[0]
 
 
 func _process(delta: float) -> void:

@@ -492,14 +492,22 @@ re-verified.
   - **Waves.** A wave is one enemy of each type and ends when all three are
     destroyed; this replaces the stage 4 rule that a destroyed enemy comes
     back after 6 s. Enter opens the workshop, and salvage still on the floor
-    then is lost. An enemy appears only where there is room for it, and
-    waits while there is none.
+    then is lost; while there is some, the first Enter only says so (#304). A
+    panel shows what the wave gave: the parts to use, the ones only
+    unlocked, the scrap and how many parts are left to choose. An enemy
+    appears only where there is room for it, and waits while there is none.
   - **Workshop.** The robot stands repaired, without the modules it lost. A
     module may go only where it overlaps nothing and links to the core; a
     green or red ghost shows where it would go. Left click mounts, right
     click takes off, Q and E choose, F turns, U upgrades, X scraps (half a
     scrap per cube), Enter starts the next wave. A lost wheel stands
-    see-through in its place, and U buys it back for 12 scrap.
+    see-through in its place, and U buys it back for 12 scrap. Parts the player
+    never had are marked NEW, the first new weapon is in hand, and a weapon in
+    hand shows its damage a second and its arc against the mounted one (#304).
+  - **The first prey (#304).** Until a working part has been taken off an enemy,
+    ever, brackets mark the neck of the enemy aimed at, the joint that holds its
+    turret, with a line on what breaking it gives. Never on a leader or behind a
+    building. Design: `docs/scrap-arena/first-prey-design.md`.
   - **Upgrades.** Levels 1 to 3; each level above the first gives 25% more
     cube health and 20% more function (damage, thrust or turn rate). Level 2
     costs 24 scrap, level 3 costs 48.

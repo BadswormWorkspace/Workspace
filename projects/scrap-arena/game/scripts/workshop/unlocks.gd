@@ -10,6 +10,11 @@ extends RefCounted
 const PATH := "user://unlocks.cfg"
 const SECTION := "unlocks"
 const KEY := "types"
+const KEY_PART_TAKEN := "part_taken"
+
+## Whether a working part has ever been taken off an enemy, which ends the help
+## on how to (docs/scrap-arena/first-prey-design.md). Kept with the unlocks.
+static var part_taken := false
 
 static var _types: Array[StringName] = []
 static var _path := ""
@@ -28,6 +33,7 @@ static func keep_in(path: String) -> void:
 	var file := ConfigFile.new()
 	if path.is_empty() or file.load(path) != OK:
 		return
+	part_taken = part_taken or file.get_value(SECTION, KEY_PART_TAKEN, false) == true
 	var held: Variant = file.get_value(SECTION, KEY, [])
 	if not held is Array:
 		return
@@ -56,9 +62,17 @@ static func add(id: StringName) -> bool:
 	return true
 
 
+## A working part came off an enemy.
+static func take_part() -> void:
+	if not part_taken:
+		part_taken = true
+		_save()
+
+
 ## Empties the list, and leaves the file as it is. Used by checks.
 static func forget() -> void:
 	_types.clear()
+	part_taken = false
 
 
 static func _save() -> void:
@@ -69,6 +83,7 @@ static func _save() -> void:
 		names.append(String(id))
 	var file := ConfigFile.new()
 	file.set_value(SECTION, KEY, names)
+	file.set_value(SECTION, KEY_PART_TAKEN, part_taken)
 	var error := file.save(_path)
 	if error != OK:
 		push_warning("The unlocked blocks were not kept: %s" % error_string(error))

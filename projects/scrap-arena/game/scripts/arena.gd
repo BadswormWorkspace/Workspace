@@ -61,6 +61,15 @@ const PICKUP_HEIGHT := 3.0
 const SPOT_RETRY_SECONDS := 1.0
 ## How long a message about salvage or a new wave stays on screen.
 const MESSAGE_SECONDS := 3.0
+## What the line on new parts ends with when they lie there to be taken, and how
+## long it then stays.
+const TAKE_THEM := ". Drive to the ◆ to take them"
+const TAKE_THEM_SECONDS := 5.0
+## How far from the bottom the line on what is unlocked is, at 900 lines, and how
+## far above it a message is, and the size of their text.
+const UNLOCK_LINE_BOTTOM := 135.0
+const MESSAGE_ABOVE_IT := 35.0
+const LINE_SIZE := 24
 const DUMMY_RESPAWN_SECONDS := 3.0
 ## Once the run is won or lost, the pieces fall for this long before the game
 ## stops.
@@ -110,6 +119,9 @@ var enemies: Array[EnemyRobot] = []
 var leader: EnemyRobot
 var threat_indicator: ThreatIndicator
 var aimed_enemy: AimedEnemy
+var prey_mark: PreyMark
+## What the player got from the wave, shown once it is cleared.
+var wave_panel: WavePanel
 var combat_hud: CombatHud
 ## The projectile system of each enemy type, by type id.
 var enemy_projectiles_by_type := {}
@@ -148,6 +160,12 @@ var _unlocked_in_run: Array[StringName] = []
 var _told_to_take_parts := false
 var _unlock_line: Label
 var _unlock_left := 0.0
+## Whether the line on what the cannon's shells open has been shown.
+var _told_of_shells := false
+## A message that waits for the one on the screen to end.
+var _next_message := ""
+## The types the workshop has shown, or the player began with: others are new.
+var _seen_types: Array[StringName] = []
 ## Above the workshop's own HUD.
 var _pick_layer: CanvasLayer
 var _pick_cover: Control
@@ -159,7 +177,6 @@ var _remains: Array[Debris] = []
 var started_with: RobotDesign
 ## The workshop while it is open.
 var workshop: Workshop
-var _banner: Label
 var _message: Label
 var _message_left := 0.0
 var _crosshair: Crosshair
@@ -300,6 +317,9 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_message_left -= delta
+	if _message_left <= 0.0 and not _next_message.is_empty():
+		show_message(_next_message)
+		_next_message = ""
 	_message.visible = _message_left > 0.0
 	_unlock_left -= delta
 	_unlock_line.visible = _unlock_left > 0.0 and not is_over()
@@ -325,7 +345,8 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if phase == Phase.CLEARED and player and player.alive and event.is_action_pressed(InputActions.CONTINUE):
 		get_viewport().set_input_as_handled()
-		open_workshop()
+		if wave_panel.may_leave():
+			open_workshop()
 
 
 ## Starts the arena again, in the level that is running, and runs it if the game
@@ -507,12 +528,13 @@ func _start_wave() -> void:
 	for i in wave_types().size():
 		enemies.append(null)
 		_spawn_enemy_when_free(i)
-	_banner.visible = false
+	wave_panel.start_wave()
 	var leader_type := _leader_type(wave)
 	if leader_type:
 		show_message("Final wave: destroy the %s" % leader_type.display_name)
 	else:
 		show_message("Wave %d" % wave)
+	_tell_of_shells()
 
 
 ## The enemy types of the current wave.
@@ -614,6 +636,7 @@ func open_workshop() -> void:
 	workshop = Workshop.new(robot_design, inventory, at)
 	workshop.started_with = started_with
 	workshop.next_wave = wave + 1
+	workshop.new_types = _new_types()
 	var next_leader := _leader_type(wave + 1)
 	if next_leader:
 		workshop.next_leader = next_leader.display_name
@@ -643,9 +666,10 @@ func _close_workshop(robot_design: RobotDesign) -> void:
 
 ## Shows or hides what the HUD shows during a fight; the workshop has its own.
 func _set_fight_hud(shown: bool) -> void:
-	for control: Control in [_crosshair, threat_indicator, aimed_enemy, _hint, combat_hud]:
+	for control: Control in [_crosshair, threat_indicator, aimed_enemy, prey_mark, _hint, combat_hud]:
 		control.visible = shown
-	_banner.visible = false
+	wave_panel.visible = false
+	_next_message = ""
 	_message_left = 0.0
 	_message.visible = false
 
@@ -676,14 +700,16 @@ func _settle(debris: Debris, modules: Array[RobotModule], enemy: EnemyRobot) -> 
 			continue
 		if killed_at_core:
 			debris.scrap += Inventory.field_scrap(module.type, module.cubes.size())
-			if not _told_to_take_parts:
+			if not _told_to_take_parts and not Unlocks.part_taken:
 				_told_to_take_parts = true
 				show_message("Take parts off first to keep them")
 		else:
 			debris.module_types.append(module.type)
 			debris.module_levels.append(module.level)
+			Unlocks.take_part()
 	if not killed_at_core:
-		_unlock(ids)
+		for id in _unlock(ids, not debris.module_types.is_empty()):
+			wave_panel.add_unlocked(id)
 		return
 	for id in ids:
 		if not _left_on_wreck.has(id):
@@ -691,18 +717,24 @@ func _settle(debris: Debris, modules: Array[RobotModule], enemy: EnemyRobot) -> 
 
 
 ## Unlocks types, and names in one line those that were not yet, with the ones
-## it still shows.
-func _unlock(ids: Array[StringName]) -> void:
+## it still shows, and where to go if some lie there to be taken. Returns the
+## ones that were not.
+func _unlock(ids: Array[StringName], to_take := false) -> Array[StringName]:
 	var names := PackedStringArray()
+	var fresh: Array[StringName] = []
 	for id in ids:
 		if Unlocks.add(id):
 			_unlocked_in_run.append(id)
+			fresh.append(id)
 			names.append(ModuleCatalog.get_type(id).display_name)
 	if names.is_empty():
-		return
-	_unlock_line.text = ("%s, " % _unlock_line.text if _unlock_line.visible else "UNLOCKED: ") + ", ".join(names)
-	_unlock_left = MESSAGE_SECONDS
+		return fresh
+	to_take = to_take or (_unlock_line.visible and _unlock_line.text.ends_with(TAKE_THEM))
+	_unlock_line.text = ("%s, " % _unlock_line.text.trim_suffix(TAKE_THEM) if _unlock_line.visible else "UNLOCKED: ") + ", ".join(names)
+	_unlock_line.text += TAKE_THEM if to_take else ""
+	_unlock_left = TAKE_THEM_SECONDS if to_take else MESSAGE_SECONDS
 	_unlock_line.visible = not is_over()
+	return fresh
 
 
 static func _names_of(ids: Array[StringName]) -> String:
@@ -730,6 +762,42 @@ func _ask_next_pick() -> void:
 	elif unlock_pick:
 		_pick_cover = _cover_with(unlock_pick)
 		_pick_layer.add_child(_pick_cover)
+
+
+## How many parts are left to choose: one for each enemy killed at its core that
+## still had a type the player has not got.
+func picks_left() -> int:
+	var locked := {}
+	var picks := 0
+	for pick in _picks:
+		var left := pick.filter(func(id: StringName) -> bool: return not Unlocks.has(id))
+		picks += int(not left.is_empty())
+		for id: StringName in left:
+			locked[id] = true
+	return mini(picks, locked.size())
+
+
+## The types in the inventory that the workshop has not shown yet.
+func _new_types() -> Array[StringName]:
+	if started_with:
+		for entry: Dictionary in started_with.modules:
+			_seen_types.append(entry["type"])
+	var fresh: Array[StringName] = []
+	for entry in inventory.entries():
+		if not _seen_types.has(entry["type"]):
+			fresh.append(entry["type"])
+			_seen_types.append(entry["type"])
+	return fresh
+
+
+## Says once what the shells of a gun taken from an enemy are good for.
+func _tell_of_shells() -> void:
+	if _told_of_shells or not player.get_weapons().any(func(weapon: RobotModule) -> bool:
+			return weapon.type.blast_radius > 0.0 and not started_with.modules.any(func(entry: Dictionary) -> bool:
+				return entry["type"] == weapon.type.id)):
+		return
+	_told_of_shells = true
+	_next_message = "Heavy shells explode: they open brick walls"
 
 
 func _on_unlock_chosen(id: StringName) -> void:
@@ -788,8 +856,10 @@ func _collect(debris: Debris) -> void:
 		var level: int = debris.module_levels[i] if i < debris.module_levels.size() else 1
 		inventory.add(debris.module_types[i].id, level)
 		modules_collected += 1
+		wave_panel.add_part(debris.module_types[i].id)
 		names.append(debris.module_types[i].display_name)
 	inventory.scrap += debris.scrap
+	wave_panel.add_scrap(debris.scrap)
 	if debris.scrap > 0:
 		names.append("%d scrap" % debris.scrap)
 	show_message("Collected %s" % ", ".join(names))
@@ -801,6 +871,16 @@ func show_message(text: String) -> void:
 	_message.text = text
 	_message_left = MESSAGE_SECONDS
 	_message.visible = true
+
+
+## Whether a message is on the screen.
+func is_saying() -> bool:
+	return _message_left > 0.0
+
+
+## Where the crosshair is on the screen.
+func crosshair_at() -> Vector2:
+	return _crosshair.get_mark()["position"]
 
 
 ## The enemies still alive.
@@ -879,8 +959,8 @@ func _on_enemy_destroyed(_index: int, old: EnemyRobot) -> void:
 	if phase == Phase.FIGHT and get_enemies().is_empty() and _pending_enemies == 0:
 		phase = Phase.CLEARED
 		waves_cleared += 1
-		_banner.text = "Wave %d cleared\nCollect the salvage, then press Enter for the workshop" % wave
-		_banner.visible = true
+		wave_panel.refresh()
+		wave_panel.visible = true
 
 
 ## The first spot with room for an enemy type: near where it first appears,
@@ -1012,15 +1092,17 @@ func _build_hud() -> void:
 	_leader_label.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_leader_label.visible = false
 	hud.add_child(_leader_label)
-	_banner = _centred_label(30, Color(0.55, 1.0, 0.65))
-	_banner.name = "WaveBanner"
-	_banner.offset_top = 120.0
-	_banner.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	_banner.visible = false
-	hud.add_child(_banner)
-	_message = _centred_label(24, Color(1.0, 0.95, 0.75))
+	prey_mark = PreyMark.new()
+	prey_mark.name = "PreyMark"
+	prey_mark.arena = self
+	hud.add_child(prey_mark)
+	wave_panel = WavePanel.new()
+	wave_panel.name = "WavePanel"
+	wave_panel.arena = self
+	hud.add_child(wave_panel)
+	_crosshair.keep_off.append(wave_panel)
+	_message = _centred_label(LINE_SIZE, Color(1.0, 0.95, 0.75))
 	_message.name = "Message"
-	_message.offset_bottom = -140.0
 	_message.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_message.visible = false
 	hud.add_child(_message)
@@ -1028,9 +1110,8 @@ func _build_hud() -> void:
 	_pick_layer.name = "PickLayer"
 	_pick_layer.layer = 2
 	add_child(_pick_layer)
-	_unlock_line = _centred_label(24, SalvageMarker.MODULE_COLOR)
+	_unlock_line = _centred_label(LINE_SIZE, SalvageMarker.MODULE_COLOR)
 	_unlock_line.name = "UnlockLine"
-	_unlock_line.offset_bottom = -105.0
 	_unlock_line.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 	_unlock_line.visible = false
 	_pick_layer.add_child(_unlock_line)
@@ -1044,6 +1125,18 @@ func _build_hud() -> void:
 	end_screen.show_design_keys(keys)
 	end_screen.restart_requested.connect(restart)
 	hud.add_child(end_screen)
+	get_viewport().size_changed.connect(_fit_lines)
+	_fit_lines()
+
+
+## The two lines at the bottom grow with the window, and stand above the panel of
+## the fight's HUD, which does too.
+func _fit_lines() -> void:
+	var scale_by := get_viewport().get_visible_rect().size.y / CombatHud.BASE_HEIGHT
+	_unlock_line.offset_bottom = -UNLOCK_LINE_BOTTOM * scale_by
+	_message.offset_bottom = _unlock_line.offset_bottom - MESSAGE_ABOVE_IT * scale_by
+	for line: Label in [_message, _unlock_line]:
+		line.add_theme_font_size_override("font_size", maxi(1, roundi(LINE_SIZE * scale_by)))
 
 
 ## The line that says an enemy is waiting for room to appear, shown or not.

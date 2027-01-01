@@ -169,6 +169,10 @@ func _pick_unlocks() -> void:
 func _use_workshop() -> void:
 	_press_action(InputActions.CONTINUE)
 	await _ticks(20)
+	if arena.workshop == null and not arena.salvage.is_empty():
+		_log("Enter asks again: %d pieces are still on the floor" % arena.salvage.size())
+		_press_action(InputActions.CONTINUE)
+		await _ticks(20)
 	var workshop := arena.workshop
 	if workshop == null:
 		_log("Enter did not open the workshop")

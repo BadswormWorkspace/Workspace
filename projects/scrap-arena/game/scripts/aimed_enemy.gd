@@ -24,6 +24,8 @@ var arena: Arena
 ## The aimed enemy, shown or not; null when there is none.
 var enemy: EnemyRobot
 var line: Label
+## The word under the ring.
+var core_name: Label
 
 var _shown := false
 var _hold_left := 0.0
@@ -39,6 +41,10 @@ func _ready() -> void:
 	line.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	line.visible = false
 	add_child(line)
+	core_name = PreyMark.mark_name("CORE")
+	add_child(core_name)
+	resized.connect(_fit_window)
+	_fit_window()
 
 
 ## An enemy's name, core and weapons, as the leader's line has them too.
@@ -75,7 +81,27 @@ func _process(_delta: float) -> void:
 		line.text = text_of(enemy)
 		line.offset_top = LINE_TOP_UNDER_LEADER if arena.is_leader_shown() else LINE_TOP
 		line.add_theme_color_override("font_color", enemy.enemy_type.color)
+	var mark := get_rect_of_mark()
+	core_name.visible = mark.has_area()
+	if core_name.visible:
+		core_name.position = PreyMark.beside(mark, core_name.size, false, arena.crosshair_at(), size.y / CombatHud.BASE_HEIGHT)
 	queue_redraw()
+
+
+func _fit_window() -> void:
+	if size.y > 0.0:
+		PreyMark.fit_name(core_name, size.y / CombatHud.BASE_HEIGHT)
+
+
+## The aimed enemy while the screen shows it, or null.
+func shown_enemy() -> EnemyRobot:
+	return enemy if _living() else null
+
+
+## What the ring takes of the screen; no area when there is none.
+func get_rect_of_mark() -> Rect2:
+	var mark := get_mark()
+	return Rect2() if mark.is_empty() else Rect2(mark["position"], Vector2.ZERO).grow(mark["width"] * 0.5)
 
 
 ## The ring to draw, as {position, width, filled} on the screen; empty when

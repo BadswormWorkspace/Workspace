@@ -91,6 +91,8 @@ var hovered := -1
 ## the one pointed at, or -1.
 var offers: Array[Dictionary] = []
 var offered := -1
+## The types taken since the last workshop that the player never had.
+var new_types: Array[StringName] = []
 ## What the last action did, for the panel.
 var last_message := ""
 
@@ -154,11 +156,15 @@ func _ready() -> void:
 	_panel.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
 	_panel.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.8))
 	_panel.add_theme_constant_override("outline_size", 4)
+	var backing := CombatHud._backing_box()
+	CombatHud._pad(backing, 8.0, 4.0)
+	_panel.add_theme_stylebox_override("normal", backing)
 	hud.add_child(_panel)
 	if sandbox:
 		markers = EditorMarkers.new()
 		add_child(markers)
 		design_changed.connect(_show_markers)
+	_select_a_new_part()
 	_rebuild()
 	_show_markers()
 	_update_panel()
@@ -572,7 +578,9 @@ func _update_panel() -> void:
 		if entries.is_empty():
 			lines.append("   no modules")
 		for i in entries.size():
-			lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i])])
+			lines.append("%s %d x %s" % [">" if i == selected else " ", entries[i]["count"], _label(entries[i]) + ("   NEW" if new_types.has(entries[i]["type"]) else "")])
+			if i == selected and ModuleCatalog.get_type(entries[i]["type"]).is_weapon():
+				lines.append("     %s" % _weapon_text(entries[i]))
 		lines.append("Scrap: %d   Facing: %s" % [inventory.scrap, FACING_NAMES[facing_index]])
 		if not offers.is_empty() and not DesignRules.has_wheel(design):
 			lines.append(NO_WHEELS)
@@ -594,6 +602,34 @@ func _update_panel() -> void:
 	_append_stats(lines)
 	lines.append("A/D turn the camera, W/S raise it, wheel zoom")
 	_panel.text = "\n".join(lines)
+	_panel.reset_size()
+
+
+## The first thing in hand is what is new, a weapon before the rest.
+func _select_a_new_part() -> void:
+	for weapons: bool in [true, false]:
+		for entry in mountable_entries():
+			if new_types.has(entry["type"]) and (not weapons or ModuleCatalog.get_type(entry["type"]).is_weapon()):
+				select(entry["type"], entry["level"])
+				return
+
+
+## What a weapon in the inventory does, against the first one on the robot.
+func _weapon_text(entry: Dictionary) -> String:
+	var gun := _as_module(entry)
+	var mounted: RobotModule
+	for other: Dictionary in design.modules:
+		if ModuleCatalog.get_type(other["type"]).is_weapon():
+			mounted = _as_module(other)
+			break
+	var text := "damage a second %.0f%s · arc %.0f°%s" % [gun.damage() / gun.fire_interval(),
+		" (now %.0f)" % (mounted.damage() / mounted.fire_interval()) if mounted else "",
+		gun.type.arc_degrees, " (now %.0f°)" % mounted.type.arc_degrees if mounted else ""]
+	return text + (" · explodes: opens walls" if gun.type.blast_radius > 0.0 else "")
+
+
+static func _as_module(entry: Dictionary) -> RobotModule:
+	return RobotModule.new(ModuleCatalog.get_type(entry["type"]), Vector3i.ZERO, RobotDesign.DEFAULT_FACING, entry.get("level", 1))
 
 
 func _wheel_price_text() -> String:
