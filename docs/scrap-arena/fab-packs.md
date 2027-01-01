@@ -14,6 +14,12 @@ pianeta terra o su marte, ci possono essere diverse ambientazioni". So the searc
 went beyond the six packs of the issue: see
 [Other places, on Earth and on Mars](#other-places-on-earth-and-on-mars).
 
+**Approved by the owner** on Discord, 2027-01-01, asked about the wider list: "si
+certo". The list: Junkyard, Sandstorm FX, Forest Strip, and the conifers, canyon
+walls, rock, ice and bridges below. The owner claims them; none is claimed yet as
+far as this document knows. The approval is for taking them, not for using them in
+the game.
+
 ## In short
 
 The six packs of the issue:
