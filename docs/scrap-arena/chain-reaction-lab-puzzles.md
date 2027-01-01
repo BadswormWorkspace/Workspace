@@ -79,7 +79,8 @@ be shown that it happened.
 **Everything is chosen before the start**, then the reaction runs by itself. A
 puzzle offers some of:
 
-- set a `selector`'s way;
+- set a `selector`'s way (it has none until the player chooses, and the reaction
+  does not start until each has one; the player is told which is missing);
 - place **delay tokens** on flux links, one token a link: `+1` or `+2` ticks of
   length;
 - set a source's start tick on a dial.
@@ -98,9 +99,24 @@ link and pulse as at the start.
 
 ### Events
 
-`source_started`, `pulse_sent`, `pulse_arrived`, `node_charged`, `node_primed`,
-`node_faded`, `node_jammed`, `node_fired`, `link_opened`, `puzzle_solved`,
-`puzzle_stalled`, `puzzle_reset`.
+`source_started`, `pulse_sent`, `pulse_blocked`, `pulse_arrived`,
+`pulse_wasted`, `node_charged`, `node_primed`, `node_faded`, `node_jammed`,
+`node_fired`, `link_opened`, `puzzle_solved`, `puzzle_stalled`, `puzzle_reset`.
+
+`pulse_blocked`: a node fires and a way it would send on is closed, so nothing
+leaves. A `selector`'s unchosen ways are not blocked. `pulse_wasted`: a pulse
+reaches a node that can no longer use it.
+
+### Cases at the edges
+
+None of them arises in a way that changes the three puzzles. They were raised by
+ilan, building the event graph (#454).
+
+- The last goal fires while other pulses travel: the puzzle is `solved` at the
+  end of that tick, and the rest stops.
+- More than N pulses at once on a `collector` or a `meet`: it is complete, and
+  the extra ones are wasted.
+- A link that enters a `source` is not allowed: such a puzzle is rejected.
 
 ## The puzzles
 
