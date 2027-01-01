@@ -32,10 +32,16 @@ Times are what the scene aims at, not measures.
 ([#498](https://github.com/BadswormWorkspace/Workspace/pull/498)); dante did the sums again on the
 trial's rules, and nothing was played:
 
-- **The player has to fire from far enough.** The cannon points down 10 degrees at most: closer than
-  about 12 m it cannot aim at the ring under the turret. rex proposes to fire from 14 to 22 m. The
+- **The player has to fire from far enough.** The cannon points down 10 degrees at most. With less
+  than about **12 m between the middles of the two machines**, on flat ground and face to face, it cannot
+  aim at the middle of the ring's nearest cubes. The sum: the muzzle is 3.25 m up and those cubes
+  1.75 m, and 1.5 m down at 10 degrees takes 8.5 m from the muzzle; the muzzle is 2.95 m ahead of the
+  vehicle's middle, and the cubes 0.75 m in front of the tank's: 12.2 m. For their top edge alone it is
+  11.0 m, for the bottom one 13.9 m. rex proposes to fire from 14 to 22 m. The
   out-of-reach crosshair is what tells the player.
-- **The minute may be much shorter.** The drive may take less than 10 s. The turret comes off when
+- **The minute may be much shorter.** The drive is about 50 m in rex's yard, and may
+  take less than 10 s: with the cannon the vehicle reaches 11.65 m/s
+  (measured in window 2 of the trial, [#398](https://github.com/BadswormWorkspace/Workspace/issues/398)). The turret comes off when
   10 of the ring's 12 cubes are gone. Three shells, 1.5 s apart, are the least that can do it, and only
   if none of their damage is wasted: a floor, not a forecast. How many it takes a person is not known. Proposed: judge the length when it is played.
 
