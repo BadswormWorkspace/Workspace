@@ -31,8 +31,8 @@ A number is the question, below, that settled the row.
 | Right button, held | close-up view: nearer the crosshair, nothing else changes | the button: answered, 1; the view itself proposed; not built |
 | Middle button, held | free view: only the camera moves round; the aim and the vehicle's heading stay; release brings the view back | the button: answered, 3; held or pressed once is open, held is lena's reading; built on the right button, not yet moved |
 | `T` | next ammunition type; the wheel does the same, either way | the keys: answered, 2; not built |
-| `1` `2` `3` `4` | the ability of the module with that number | proposed |
-| `Space` | mobility ability of a mounted module | proposed; no such module yet |
+| `1` `2` `3` `4` | the function of the mounted part with that number | proposed |
+| `Space` | the movement function of a mounted part | proposed; no such part yet |
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
 | `Tab`, held | analysis of what is under the crosshair: a machine's parts, or a level piece's links | the owner answered «A e B dipende da cosa si sta mirando» (7); which of the two for what is lena's reading; held and how it looks proposed; not built |
 | `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
@@ -42,6 +42,10 @@ A number is the question, below, that settled the row.
 | `M`, `Esc`, `Enter` | sound; free the mouse; go on after a wave | built |
 
 A reserved key does nothing and is not written on the screen.
+
+The numbered keys and `Space` work parts mounted on the machine, never powers
+apart from it: this is not a game of repeatable magic powers, as the owner's
+direction says (issue #468, comment 8289721476).
 
 **The middle button is the wheel.** Proposed: while it is held, turning the wheel
 does not change the ammunition, so that looking round cannot change it by
@@ -59,12 +63,12 @@ accident. A mouse or a touchpad without a middle button needs the key remapped.
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
 | `F` | salvage Scrap | salvage and ammunition boxes are collected by driving over them; rubble cubes by standing still (approved, not built) | the owner gave `F` to a deconstructing module, to be defined (question 5); that collecting stays as it is is lena's reading, the answer does not mention it |
 | `R` | reload or recharge | restarts the run. Repair in the field is approved, its key not chosen (`chains-and-materials-design.md`, where `G` is the designer's call) | the owner gave `R` to repair (question 6) |
-| `1`-`4` | module abilities | `1` `2` restart with the vehicle or the tank | proposed below |
-| `Space` | mobility ability | nora's first value for the saw (the owner chose "a key of its own", not which) | the saw takes a numbered slot, which is a key of its own; nora to confirm |
+| `1`-`4` | functions of mounted parts | `1` `2` restart with the vehicle or the tank | proposed below |
+| `Space` | a movement function | nora's first value for the saw (the owner chose "a key of its own", not which) | the saw takes a numbered slot, which is a key of its own; nora to confirm |
 | `G` | orders to support robots | one programme for each drone bay, not changed in a fight | left to nora |
 
 **The restart keys.** `R`, `1` and `2` start the run again: a player who reaches
-for an ability must not lose the run. Proposed: they leave the fight, and `Esc`
+for a part's function must not lose the run. Proposed: they leave the fight, and `Esc`
 opens a small menu with "Restart" and the choice of machine.
 
 ## HUD: the numbered slots and the ammunition
@@ -95,7 +99,7 @@ with the mouse on the left, what has its own key on the right.
   ends.
 - A module keeps its number from the garage to the fight. Without a module the
   number is not drawn, so the others do not move: `1` and `3` above.
-- No timer and no charge: no ability has one today.
+- No timer and no charge: no mounted part has one today.
 - A press that cannot act says why on the notice line: `Saw stopped`.
 - Proposed: the deconstructing module, once defined, has a slot of the same kind
   marked `F` in place of a number.
@@ -203,7 +207,7 @@ Asked one at a time. All are answered.
 
 | What | Who |
 |---|---|
-| How a module gets its number; which modules have an ability; the mobility ability | nora |
+| How a part gets its number; which parts have a function of their own; the movement one | nora |
 | Loading ammunition in the garage; orders to support robots in a fight | nora, and the owner |
 | Whether four slots give each kind of module a fair place | iris |
 | What the game can tell ahead about a chain, and what it costs | ilan |
