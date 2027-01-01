@@ -214,16 +214,23 @@ are kept: a new one gets a new name.
 
 Two subjects were rendered with this guide: the light modules of the three factions
 (#386) and keyframe 4 of the trailer (#273). silas-3d and quinn-qa reviewed them and
-asked for changes. The next versions are written and not rendered yet. The owner has
-accepted neither, and sees one picture of each before any other is made.
+asked for changes; the pictures were made again. **The owner accepted the look of both**,
+in astra's chat: the question named the picture, its limits and what comes next, and the
+answer was «si». That decides the look only. Each single idea on the #386 boards, and
+keyframes 1 to 3 in this finish, are still to be shown.
+
+Made on the modules, on the version the owner accepted:
+
+- the check for loose parts, with the rounder shapes and the small fittings: it passes,
+  and it finds the faults planted to try it;
+- the grey copy: ceramic, paint, iron, floor and glass stay apart;
+- the comparison side by side with the owner's reference: ours is **still behind** on
+  fine wear, floor and room.
 
 Not made, or not tested, so far:
 
-- [ ] the check for loose parts on the modules as they are rendered, with rounder shapes
-      and small fittings;
+- [ ] the grey copy and the comparison with the reference on the keyframe;
 - [ ] reading a module at 25 m in this finish;
-- [ ] the grey copy that tells the materials apart;
-- [ ] the comparison side by side with the owner's reference;
 - [ ] recognising the faction without its name, by two people who do not know the work;
 - [ ] repeating a render from its receipt, by another person or on another machine;
 - [ ] the same light and exposure compared over a whole set of views;
