@@ -1,6 +1,7 @@
 # Scrap Arena: garage and progression balance sheet
 
-Issue #439, 2027-01-01, by iris (balance and systems designer).
+Issue #439, 2027-01-01, by iris (balance and systems designer), with points from
+nora-game-designer (comment on #430) and kai (#383).
 
 **Status: a proposal, on paper.** Nothing here is a rule until the owner says so,
 nothing is built, and no engine was run. Every number is a parameter of an
@@ -8,18 +9,19 @@ invented video game.
 
 Each number is marked **data** (read from the game's files at `2c25bd7`),
 **decided** (the owner, `projects/scrap-arena/direction.md`), **worked out**
-(arithmetic on data) or **proposal**.
+(arithmetic on data) or **proposal**. Nora's values are proposals too.
 
 ## In short
 
-1. **An extra weapon slot is not a choice yet.** A second turret gun adds 720
-   toughness and doubles the fire for 7.5 weight, so every build would take it.
-   The proposal is to make it cost speed (section 6).
-2. **Two parts on the joint are one choice too many.** The vehicle's own turret
-   is tougher than a tank's ring and costs no speed worth noting.
-3. **The heavy cannon builds stay worth taking mostly for the blast.** On fire
-   and reach the turret gun is ahead.
-4. **With slots, the tank's parts are all unlocked after three to five tanks.**
+1. **A second turret gun cannot be had today,** so what an extra weapon place can
+   take is a heavy cannon.
+2. **On the vehicle that is a real choice:** 2.55 m/s of speed for 50 → 80 fire.
+   **On the tank it is nearly free:** 0.17 m/s for 30 → 60.
+3. **On the vehicle, the cannon beside the turret gun beats the cannon on the
+   turret** in every number; only the aiming differs.
+4. **A tank that lost much cannot pay to buy it back** with what one tank leaves.
+   A vehicle can.
+5. **With slots, the tank's parts are all unlocked after three to five tanks.**
 
 ## 1. What the owner has decided
 
@@ -53,22 +55,47 @@ thrust). Level 2 costs 24 scrap and level 3 costs 48 (data).
 ## 3. The parts
 
 Speed: vehicle 14, tank 7. "Worth" is the scrap the workshop pays for a whole
-part. "Buy back" is a proposal.
+part. "Buy back" is nora's first value (#430), not approved.
 
 | Part | Place | Weight | Toughness | Fire, reach | Worth | Buy back | Benefit | Risk |
 |---|---|---|---|---|---|---|---|---|
-| Turret gun | vehicle, gun | 7.5 | 720 | 50, 120° | 6 | 12 | steady fire, wide arc | no blast |
-| Heavy cannon | gun | 120 | 720 | 30, 16° + blast | 6 | 12 | 45 a shot, hurts what stands beside | slower vehicle, narrow arc |
+| Turret gun | gun; only one exists | 7.5 | 720 | 50, 120° | 6 | 12 | steady fire, wide arc | no blast |
+| Heavy cannon | gun, extra | 120 | 720 | 30, 16° + blast | 6 | 12 | 45 a shot, hurts what stands beside | slower vehicle, narrow arc |
 | Vehicle turret | vehicle, joint | 24 | 180 | turns the gun | 8 | 12 | tougher | none worth noting |
 | Turret ring | tank, joint | 18 | 135 | turns what it carries | 6 | 12 | lighter | breaking it drops all it carries |
-| Tank turret | tank | 82.5 | 495 | carries the cannon | 33 | 33 | thick | scrap on the vehicle |
+| Tank turret | tank | 82.5 | 495 | carries the cannon | 33 | 36 | thick | scrap on the vehicle |
 | Ram | front | 21 | 105 | hits what is driven into | 6 | 12 | less damage to oneself when ramming | less toughness |
 | Glacis | front | 28 | 140 | none | 8 | 12 | tougher, shields neighbours | no ram |
 | Wheel, each | vehicle | 4.4 | 150 | capacity 90 | 3 | 12 (data) | fast | fragile beside a track |
-| Track, each | tank | 42 | 1440 | capacity 300 | 24 | 24 | very tough, turns on the spot | half the top speed of wheels |
+| Track, each | tank | 42 | 1440 | capacity 300 | 24 | 36 | very tough, turns on the spot | half the top speed of wheels |
 
-**Buy back (proposal): the larger of 12 and the part's worth.** It keeps the
-wheel's 12, and no part can be bought and scrapped for a gain.
+Nora's rule is the next multiple of 12 above the worth, so buying to scrap always
+loses. The interval that makes no profit starts at the worth: tank turret 33 to
+36, track 24 to 36.
+
+### Buying back against one tank's scrap
+
+Nora's question. One siege tank killed at its core leaves 84. Worked out with her
+prices, for destroyed parts only:
+
+| | Vehicle | Tank |
+|---|---|---|
+| Everything but the frame | 84 | 144 |
+| The least to move and fire | 36: a wheel, the turret, the gun | 96: a track, the ring, the turret, the cannon |
+| Against 84 | pays everything | pays neither |
+
+- With 84 in hand the tank is short when it lost both tracks and two of ring,
+  cannon and glacis (96), both tracks and the turret (108), or a track, the
+  turret and two of those three (96).
+- After one upgrade (60 left), the vehicle is short from six parts lost.
+- At the low end of the intervals the tank's least is 81, within one tank.
+- **A gap to close:** the rule for who cannot pay names "the joint and the
+  starting gun". On the tank the gun stands on the turret too. Either the turret
+  is included, or the free cannon goes in the extra place, which needs no joint
+  (48 instead of 96).
+
+**How often a player is short cannot be worked out.** It needs which parts a
+fight destroys, which only runs or play can say (M13).
 
 ## 4. What each choice gives and risks
 
@@ -78,8 +105,8 @@ wheel's 12, and no part can be bought and scrapped for a gain.
 | Go for the core | quick; 84 scrap and one unlock | no part to use |
 | Scrap a part | scrap now | the part is gone; Undo only until leaving |
 | Level a part up | toughness, and function where it has one | on wheels or tracks the extra capacity does nothing while the machine is under it |
-| Take the extra weapon | more fire and toughness | speed, if the proposal of section 6 is taken |
-| Mount the heavy cannon | the blast | fire, reach and, on the vehicle, speed |
+| Take the extra weapon | fire, blast and toughness | speed: 2.55 m/s on the vehicle, 0.17 on the tank |
+| Cannon on the turret instead of the turret gun | the blast, aimed by the turret | fire, reach and, on the vehicle, speed |
 
 The scrap from one tank (84 at the core, 63 or 102 by the neck) is from
 `salvage-rule-design.md`, and is an upper bound.
@@ -110,39 +137,50 @@ nothing new to unlock by grinding:
 
 ## 6. Example builds
 
-### The price of an extra weapon (proposal, a new rule)
+**The extra places (nora's proposal):** one on each machine, empty at the start,
+on the vehicle's bonnet and on the tank's hull beside the ring. A weapon there
+has no joint, so the whole machine points it.
 
-**A weapon in an extra slot weighs a quarter of the machine's level 1 capacity
-on top of its own weight:** 90 on the vehicle, 150 on the tank. It uses the weight rule the
-game already has. With a second turret gun the vehicle goes from 14 to 12.1 and
-the tank from 7 to 6.4. Level 2 wheels or tracks win the speed back, for 96
-scrap on the vehicle's four and 48 on the tank's two, so that upgrade finally
-buys something.
-
-The same number on both machines would not work: the tank has 105.5 of capacity
-to spare and would not feel it.
+A second turret gun has no source: it is only on the starting vehicle (data,
+`vehicle.tres`), and both enemies are tanks. A second cannon comes from each tank
+whose neck is broken.
 
 ### Vehicle
 
-Level 1, vehicle turret on the joint. No build here is at least as good as
-another on everything (worked out over speed, toughness, fire, blast and ram).
+Level 1, vehicle turret on the joint. Ram or glacis is a separate choice on any
+of these.
 
-| Build | Gun | Front | Extra | Weight | Speed | Toughness | Fire | Only it wins | Weak to |
-|---|---|---|---|---|---|---|---|---|---|
-| Courier | turret gun | ram | empty | 320 | 14.0 | 3045 | 50 | speed | a long exchange |
-| Twin | turret gun | ram | turret gun | 417.5 | 12.1 | 3765 | 100 | fire | being outrun |
-| Siege | heavy cannon | glacis | empty | 439.5 | 11.5 | 3080 | 30 | the blast | anything that moves fast and close |
+| Build | On the turret | Extra | Front | Weight | Speed | Toughness | Fire | Only it wins |
+|---|---|---|---|---|---|---|---|---|
+| Courier | turret gun | empty | ram | 320 | 14.0 | 3045 | 50 | speed |
+| Broadside | turret gun | cannon | ram | 440 | 11.45 | 3765 | 80 | fire, with the blast |
+| Siege | cannon | empty | glacis | 439.5 | 11.47 | 3080 | 30 | a cannon the turret aims |
+| Two cannons | cannon | cannon | ram | 552.5 | 9.1 | 3765 | 60 | two blasts |
 
-**The Siege build holds mostly by its blast:** against the Twin it is slower,
-less tough and has less fire; over the Courier it adds 35 toughness. The wider hole in brick (#337) is what can give
-the blast its job.
+**Courier against Broadside is a real choice.** Siege holds almost only by its
+aiming: Broadside is as fast, tougher and fires more. The wider hole in brick
+(#337) is what can give the cannon on the turret its job.
 
 ### Tank
 
-| Build | Gun | Front | Extra | Weight | Speed | Toughness | Fire | Only it wins |
-|---|---|---|---|---|---|---|---|---|
-| Fortress | heavy cannon | glacis | empty | 494.5 | 7.0 | 5280 | 30 | the blast |
-| Double | heavy cannon | glacis | turret gun | 652 | 6.4 | 6000 | 80 | fire and toughness |
+| Build | On the turret | Extra | Weight | Speed | Toughness | Fire | Only it wins |
+|---|---|---|---|---|---|---|---|
+| Fortress | cannon | empty | 494.5 | 7.0 | 5280 | 30 | 0.17 m/s |
+| Two cannons | cannon | cannon | 614.5 | 6.83 | 6000 | 60 | fire, two blasts, toughness |
+
+**Here the numbers leave no choice.** What holds the second cannon back is aim:
+it fires only where the hull points, in 16°. Only play can say if that is enough.
+
+### A surcharge, held in reserve (proposal, a new rule)
+
+A weapon in an extra place would weigh a quarter of the machine's level 1
+capacity on top of its own weight: 90 on the vehicle, 150 on the tank. Broadside
+would go at 9.5 m/s and the two-cannon tank at 5.5 (6.6 with level 2 tracks).
+Both choices would be real, but the vehicle would lose a third of its speed,
+which nora's single place was chosen to avoid. **Not proposed now.** It is for
+either of two cases: play shows every tank mounting the second cannon, or a
+second turret gun becomes obtainable (#368, other enemies). That gun would cost
+almost nothing: 327.5 weight, 14 m/s, 100 fire.
 
 **A trap to watch (#368).** A turret gun in the tank's own gun slot gives 50 fire
 and 120° for 112.5 less weight. If the starting configuration lets parts cross
@@ -150,7 +188,8 @@ between machines, only the blast is left to the tank's cannon.
 
 ## 7. What must always hold
 
-To become checks when the slots are built:
+To become checks when the slots are built (nora's acceptance criteria, on #430,
+cover 1, 3 and 4):
 
 1. No sequence of buying, mounting, scrapping and Undo ends with more scrap or
    more parts than it began with.
@@ -158,6 +197,8 @@ To become checks when the slots are built:
    proposes the free part; without this rule it could be scrapped and offered
    again without end.
 3. Undo gives back machine, stock and scrap together.
+4. After any losses, with no scrap and nothing held, the machine leaves able to
+   move and fire.
 
 ## 8. Playtest metrics
 
@@ -166,8 +207,8 @@ thresholds are proposals, for a first handful of runs, not statistics.
 
 | # | Metric | How it is seen | Passes when |
 |---|---|---|---|
-| M1 | Which extra weapon, if any, is mounted | the machine at each fight | empty and filled both happen |
-| M2 | Which gun is kept after both were tried | the same | each is kept at least once, and the player can say why |
+| M1 | Whether a second cannon is mounted in the extra place | the machine at each fight | empty and filled both happen, on each machine |
+| M2 | Where the vehicle's cannon goes: extra place, turret, or left out | the same | no one answer is everyone's, and the player can say why |
 | M3 | Neck first or core | watched | both happen after the first tank |
 | M4 | Scrap left unspent at the end of a run | read from the workshop | not more than one upgrade's worth, run after run |
 | M5 | First upgrade bought | the workshop visit | by the second visit |
@@ -175,37 +216,40 @@ thresholds are proposals, for a first handful of runs, not statistics.
 | M7 | Enemies killed until nothing is left to unlock | counted | not before the second run |
 | M8 | Undo used, and what for | watched | no use to repair a press the player did not mean, twice |
 | M9 | After a defeat, would change something in the build | asked | names a part and a reason |
+| M13 | A buy-back wanted and not affordable, and for which part | each visit | not more than one visit in five |
 
 Three more are kai's (#383), with kai's thresholds:
 
 | # | Metric | How it is seen | Passes when |
 |---|---|---|---|
-| M10 | The player knows what the cannon cost | asked after the second fight | 4 of 5 name the lost speed and still keep it |
-| M11 | The player knows where a picked part mounts | on paper, with and without the line "Mounts on" | fewer than 3 of 5 right without it, 4 with it |
+| M10 | The player knows what the cannon cost | asked after the second fight | 4 of 5 name the lost speed |
+| M11 | The player knows which types the vehicle can mount | on paper, the five types, with and without the line "Mounts on" | fewer than 3 of 5 right without it, 4 with it |
 | M12 | A second run starts differently | watched, once the starting choice is built | 3 of 5 start one unasked, with a changed start and a reason |
 
-M10 asks whether the cost is understood and M2 whether the choice is real: five
-players of five keeping the cannon would pass M10 and fail M2. M12 looks at one
-sitting. It is not retention, and nothing here aims at making a player return.
+M10 asks whether the cost is understood and M2 whether the choice is real. M12
+looks at one sitting. It is not retention, and nothing here aims at making a
+player return.
 
 ## 9. Open choices for the owner
 
-1. **Extra weapon slot:** A) it costs speed, as in section 6 (recommended); B) it
-   is free, as the weights stand today.
-2. **Buying back a destroyed part:** A) the larger of 12 and its worth
-   (recommended); B) 12 for every part.
+1. **A surcharge on the extra weapon:** A) none now, judged in play
+   (recommended); B) a quarter of capacity (section 6).
+2. **Buying back:** nora's question 3 on #430, 12 and 36. From the balance side
+   the same, provided the free gun on the tank also gets its turret, or goes in
+   the extra place.
 3. **Reinforcements (#378):** A) there from the start; B) opened after the five
    tank types (recommended).
 
-The number and place of the extra slots, and the design of the starting choice
-(#368), are nora-game-designer's. What limits the start is already choice 3 of
-kai's page (#383): A) one place takes one unlocked part; B) any places, within a
-weight limit. From the balance side A is the easier to check: on the vehicle it
-is one of three parts.
+The number of extra places is nora's question 1 on #430. The design of the
+starting choice (#368) is nora's too, and has no proposal for its limit yet.
+Kai's page (#383) puts it as a choice: A) one place takes one unlocked part; B)
+any places, within a weight limit. From the balance side A is the easier to
+check: on the vehicle it is one of three parts.
 
 ## 10. What is not covered
 
 Aim, movement and the blast on a miss are not in these numbers, and no one has
-driven these builds. The duels of `balance-matrix.md` are at `229573b`, before
-incapacitated modules stop (#289) and the salvage rule (#320) were built; their
-recheck is #290.
+driven these builds. Nora's extra places are checked on the grid only, and no
+bonus between neighbouring guns is counted, as they do not touch there. The duels
+of `balance-matrix.md` are at `229573b`, before incapacitated modules stop (#289)
+and the salvage rule (#320) were built; their recheck is #290.
