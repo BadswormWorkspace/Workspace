@@ -148,7 +148,29 @@ department's Discord, and the owner answered, 2027-01-01, as the producer relaye
   controllo sul pezzo giusto. A) si scrivono ora piccoli controlli automatici, senza
   toccare il gioco. B) si aspetta la scelta del motore." They are test files only,
   under `game/tests/`: the scripts, scenes and data the game runs on do not change. The
-  freeze of new features stands, and no merge is approved.
+  freeze of new features stands, and no merge is approved. The owner also answered this
+  question on its own: "a PER ora".
+
+**The tank and the heavy cannon are approved for their behaviour; the vehicle is not.** In
+the producer's chat, 2027-01-01, as the producer relayed it, the producer asked about the
+passports (issue #415, pull request #416): "Approvi carro e cannone pesante? Sì o no.
+Approvi solo il comportamento, non l'aspetto. Del carro restano aperti i cingoli (#365) e
+il suono all'aperto (#347). Il veicolo resta bloccato (#417 e #418)." The owner answered at
+18:08: "sì, approva entrambi, carro e modulo campione cannone pesante, per il SOLO comportamento
+in-game verificato dai passaporti QA", and "Il terzo veicolo rimane bloccato (#417 e
+#418). Non è approvazione estetica, né merge, né nuove feature."
+
+- The vehicle waits for its gun's sound and flash (issue #417), and for its ram, which
+  still protects the vehicle when it should have stopped (issue #418).
+- On the tank, the tracks (issue #365) and the sound in the open (issue #347) are still
+  open, as the question says.
+
+**An intermittent test is corrected, not the game** (issue #413). In the producer's chat,
+2027-01-01 at 18:12, as the producer relayed it, the owner answered "Sì, approva tutti e
+tre" to three requests. Two were merges; on the third the answer says: "sceglie B:
+correggere solo il test intermittente, non il gioco, come proposto da Ilan". The test is
+`test_m2_stage7_support`, which fails now and then. The producer does not have the exact
+text of that question.
 
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
@@ -192,6 +214,21 @@ department's Discord.
   questions: the "si" is for the merge of pull request #397, asked first, and the "A" is
   for this one. It is how the workshop works today, and it goes for the garage of the
   Lab's first stage (issue #373).
+- **One press mounts a part, and Undo reverses it** (issue #384). In lena's chat,
+  2027-01-01, as lena wrote on the issue, the choices were: A) that; B) whatever spends
+  scrap asks for a second press. The owner answered: "A".
+- **Two parts that are not mounted can be compared** (issue #384). Lena asked on the
+  department's Discord (`ed632267`): "Officina: confrontare i moduli. A) sempre il pezzo
+  che punti contro quello montato; B) in più puoi fissare un pezzo e confrontarne due che
+  non sono montati (consigliato). Rispondi A o B." The owner answered, 2027-01-01, as lena
+  wrote on the issue: "la B".
+- **The frame's reinforcements also bring plates** (issue #378). Mira asked on the
+  department's Discord (`ced7346c`): "Capito: strutture di rinforzo aggiunte al telaio
+  pagando materiale, che creano forme nuove. Primo concept sul buggy (ha il telaio a
+  vista): telaio nudo, poi tre aggiunte, cioè sbracci laterali, torre sopra, prolunga
+  dietro, ognuna con i suoi moduli montati. Parto? Rispondi si o no." The owner answered,
+  2027-01-01, as mira reported: "si, anche con l'aggiunta di placche di rinforzio alla
+  struttura della nuova modifica". It is a yes to the concept.
 
 Nothing is built while Godot's features are frozen (issue #399).
 
