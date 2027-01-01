@@ -74,7 +74,7 @@ func _card(index: int, type: ModuleType) -> Button:
 	card.add_child(column)
 	column.add_child(ModulePicture.new(type, PICTURE))
 	column.add_child(_label("%d  %s" % [index + 1, type.display_name], 18))
-	var purpose := _label(type.purpose, 14)
+	var purpose := _label(type.purpose, 16)
 	purpose.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	purpose.custom_minimum_size.x = CARD.x - MARGIN * 2.0
 	purpose.add_theme_color_override("font_color", Color(1.0, 0.95, 0.8))
