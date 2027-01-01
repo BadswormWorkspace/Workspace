@@ -333,11 +333,13 @@ shapes.
   is not an action and stays.
 - `Start next fight` ends the visit; the line under it warns of that.
 
-### Open choice for the owner
+### A question on the button
 
-How `Undo` works: **A)** one press undoes one action, back to the entry
-(recommended: a wrong press costs one action, and there is no redo); **B)** a
-second button, `Undo all`, also returns to the entry at once.
+How far `Undo` reaches is decided: everything done in the visit, until the player
+leaves (#373, question `48e3af22`, choice A). One action for each press is
+lena's reading of it. Still to ask the owner: should there **also** be an
+`Undo all` button, which returns to the entry in one press? **A)** no
+(recommended: a wrong press costs one action, and there is no redo); **B)** yes.
 
 ### Not drawn here
 
