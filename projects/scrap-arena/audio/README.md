@@ -104,7 +104,7 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 | `audio/tank/b/shot_1.wav` to `shot_3.wav`, `idle.wav`, `load.wav`, `tracks.wav` | cut by `build_tank.py` and `build_engine.py` from a U.S. Army video, see [below](#the-tanks-chosen-sounds) | yes: the sound of the video | public domain, works of the U.S. Government |
 | `audio/tank/e/blast_1.wav`, `blast_2.wav` | cut by `build_tank_def.py` (#459) from single files of the Sonniss GameAudioGDC bundles, see [below](#the-tanks-chosen-sounds) | yes: BluezoneCorp (2023), Gamemaster Audio (2017), Lukas Tvrdon (2018) | use in the game allowed, publishing the files not allowed: [GameAudioGDC licence](https://sonniss.com/gdc-bundle-license/) 2.0 |
-| `audio/library/tank_c_idle.wav`, `tank_c_load.wav` | cut by `build_engine.py` from `sportssoundeffectsbundle` (Fusehive), see [below](#the-vehicles-engine) | yes | use in the game on the owner's statement and [Fusehive's terms](https://www.fusehive.com/terms/), publishing the files not allowed |
+| `audio/library/tank_c_idle.wav`, `tank_c_load.wav` | cut by `build_engine.py` from `sportssoundeffectsbundle` (Fusehive), see [below](#the-vehicles-engine) | yes | use in the game, publishing the files not allowed: see [below](#the-vehicles-engine) for what this rests on |
 
 No generation provider was used.
 
@@ -194,6 +194,16 @@ relayed it on 2027-01-01. The tank keeps engine B.
 
 Both are loops, their middle raised. `build_engine.py` makes them with the
 command [above](#the-tanks-chosen-sounds).
+
+**What the licence rests on.** Fusehive's
+[terms](https://www.fusehive.com/terms/), read on 2026-12-31, allow use in
+«unlimited projects, worldwide, and forever» and forbid sharing the files on
+their own; that the owner's copy was sold under them is
+[not established](#licences-of-the-library-sounds). The owner's words of
+2026-12-31, in teo-audio-vfx's chat, not on GitHub, were «non posso pubblicarli
+ma posso usarli. non ho la possibilita' di darti la ricevuta». They are about
+the library sounds in general and name no pack: that they cover these two files,
+chosen the next day, is teo-audio-vfx's reading.
 
 ## Licences of the library sounds
 
