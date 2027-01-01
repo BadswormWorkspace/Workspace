@@ -161,10 +161,28 @@ The owner should open the two pages before approving the move.
 | **Work done with AI** | older texts forbade giving the engine's material to AI programs. That ban was removed on 2026-10-30, **but only for who accepts the new text**. The text of 2026-12-10 also allows the engine to be used through AI agents, and whoever holds the licence answers for what they do |
 | **Our code** | the engine's own code stays under Epic's licence and cannot be put under a free one such as the GPL. Ours is ours *(dante's reading, to check)* |
 
-**The point on AI matters now.** All the work in Unreal is done by AI, and in the
-laboratory dante has read parts of the engine's source to find why the plugin failed. Which text the
+**The point on AI matters now.** All the work in Unreal is done by AI, and which text the
 owner has accepted is not known. **dante asks the owner to read and accept the current one
-before window 4.**
+before window 4.** Until the owner has checked it, as the producer asked on 2027-01-01,
+dante reads and copies no more of the engine's code or material, and puts none in
+documents or messages. So the code of window 4 is not written either.
+
+**What dante, an AI, and its helper agents have already read** (2027-01-01, all in the
+engine installed on this PC, parts of files and not whole ones; the list comes from the
+record of the commands given):
+
+- the experimental plugin for vehicles and the vehicle code it rests on;
+- the physics: bodies, groups of bodies, contacts, settings;
+- the code for things that break, and the plugins that cut them;
+- the code for actors, cameras, input, lights, fog, meshes and the screen, mostly the
+  files that declare what a program may call;
+- parts of the build tools, the version files and the default settings.
+
+Nothing was changed in the engine, and no engine file is in our repository. But the
+laboratory's report and inventory (#376, also in the branches of #401 and #429) **describe** in
+words how some of that code behaves, with names of files, line numbers, one name and its values.
+They stay as they are until the owner has checked the licence; dante can take them out if
+it is needed.
 
 Not found: which credits or logo a published game must show, when a release must be
 announced to Epic, and whether the new text also covers 5.8.4, the version installed.
