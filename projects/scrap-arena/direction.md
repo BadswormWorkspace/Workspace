@@ -179,9 +179,15 @@ them from the designer's chat, 2026-12-31:
   The owner answered: "A approvo".
 - **The written design is approved.** Rex listed what had changed since and asked:
   "Approvi il documento così, o vuoi cambiare qualcosa?" The owner answered: "ok".
-- **Not decided:** both answers came before anything was built or measured. What to
-  do about the ways to win that do not hold, and about shooting head-on being the
-  fastest in two yards, waits for the owner to play them.
+- **The yards are redrawn at once, without waiting for the owner's play.** Both
+  answers above came before anything was built or measured. On 2027-01-01 rex asked
+  on the department's Discord, question `fa7a63af`: "Piazzali di Proving City:
+  nelle partite automatiche, sul cavalcavia e nel deposito sparare di fronte è il
+  modo più rapido, nel deposito le tre soluzioni previste non reggono e la finestra
+  della piazzetta non vince mai. Lo script mira in modo esatto e non schiva.
+  Scegli: A) prima li provi tu, poi decidiamo cosa ridisegnare (consigliato); B) li
+  ridisegno subito, senza aspettare la tua prova." The owner answered: "B", as rex
+  relayed it. How they change is not decided.
 
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
