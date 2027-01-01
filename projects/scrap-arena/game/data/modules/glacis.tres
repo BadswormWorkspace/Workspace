@@ -7,6 +7,7 @@
 script = ExtResource("1_module")
 id = &"glacis"
 display_name = "Glacis plate"
+purpose = "Sloped front armour that shields the blocks beside it"
 cubes = Array[Vector3i]([Vector3i(0, 1, 1), Vector3i(1, 1, 1), Vector3i(2, 0, 0), Vector3i(2, 0, 1), Vector3i(2, 1, 1), Vector3i(3, 0, 0), Vector3i(3, 0, 1), Vector3i(3, 1, 1), Vector3i(4, 0, 0), Vector3i(4, 0, 1), Vector3i(4, 1, 1), Vector3i(5, 0, 0), Vector3i(5, 0, 1), Vector3i(5, 1, 1), Vector3i(6, 1, 1), Vector3i(7, 1, 1)])
 shields_neighbours = true
 cube_health = 8.75

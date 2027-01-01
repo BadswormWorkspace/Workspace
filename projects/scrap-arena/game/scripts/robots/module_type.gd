@@ -36,6 +36,8 @@ enum JointKind {
 ## Unique key used by robot designs.
 @export var id: StringName
 @export var display_name := ""
+## What it is for, in a few words, for the player choosing one to unlock.
+@export var purpose := ""
 @export var kind: Kind = Kind.STRUCTURE
 ## The module's cubes in module space, where the module faces -Z. The cube at
 ## (0, 0, 0) is where a design places the module.

@@ -552,6 +552,12 @@ func _update_function() -> void:
 		destroy_module(get_core())
 
 
+## Whether it ended for having neither weapons nor mobility: its core shut down
+## and was not destroyed, which counts for what its blocks give.
+func is_taken_apart() -> bool:
+	return _defeated
+
+
 ## Where it wants to go, flat and of length 1, or zero to stay.
 func _wanted_direction(delta: float) -> Vector3:
 	var to_target := target.global_position - global_position

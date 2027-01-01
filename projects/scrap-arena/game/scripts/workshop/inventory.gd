@@ -2,7 +2,7 @@ class_name Inventory
 extends RefCounted
 
 ## What the player has collected and not mounted: whole modules, each with its
-## upgrade level, and scrap, counted in cubes, which pays for upgrades. It
+## upgrade level, and scrap, which pays for upgrades. It
 ## lasts the run, across waves and workshops.
 
 ## Scrap a module gives when it is scrapped in the workshop, per cube.
@@ -60,6 +60,17 @@ func entries() -> Array[Dictionary]:
 ## The scrap a module of a type gives when it is scrapped.
 static func scrap_value(type_id: StringName) -> int:
 	return int(round(ModuleCatalog.get_type(type_id).cubes.size() * SCRAP_PER_CUBE))
+
+
+## The scrap a block leaves in the field when it is destroyed, or was still on an
+## enemy killed at its core, with that many cubes standing: half for each, and at
+## most half of what the workshop pays for a whole one
+## (docs/scrap-arena/salvage-rule-design.md). A core leaves none.
+static func field_scrap(type: ModuleType, standing: int) -> int:
+	if type.is_core():
+		return 0
+	@warning_ignore("integer_division")
+	return mini(int(standing * SCRAP_PER_CUBE), scrap_value(type.id) / 2)
 
 
 ## Turns one module into scrap; returns the scrap it gave, 0 when there is
