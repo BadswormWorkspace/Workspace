@@ -71,6 +71,9 @@ it answers is not available.
   builds prepared for the owner's trials are kept.
 - **What exists stays as a working baseline.** Nothing is deleted, reset, merged or
   moved automatically. A fix the baseline needs is reported before it is started.
+  *Changed the same evening: the owner ended the work on Godot's tests, and as the partner
+  reads it the Godot game is not repaired any more either, not even after a report. The
+  words are recorded by pull request #434, in this section.*
 - **Work that does not depend on the engine goes on:** design, rules wiki, Art Bible,
   certification, interface, assets and documents.
 - **An Unreal trial is proposed on paper** (issue #398): driving, modular assembly,
