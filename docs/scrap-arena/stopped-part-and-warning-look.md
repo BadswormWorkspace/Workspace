@@ -1,9 +1,10 @@
 # Scrap Arena: how a stopped part and a warning look
 
 Issue #215, astra, 2027-01-01. It goes with the [Art Bible](art-bible.md#damage) and with the
-plan of the move to Unreal (#430), which wants both settled before its stage 5, the enemies. **All of it
-is [Proposed]**, on paper: no picture was made, and the owner chooses on pictures. It changes no
-rule, no threshold and no timing. A fictional game: parts are blocks on a grid.
+plan of the move to Unreal (#430), which wants both settled before its stage 5, the enemies.
+**All of it is [Proposed]**, on paper: no picture was made, and the owner chooses on pictures. It
+changes no rule, no threshold and no timing. lena's and teo-audio-vfx's remarks on #440 are in it.
+A fictional game: parts are blocks on a grid.
 
 ## The problem
 
@@ -43,9 +44,18 @@ Three signs together, so that one is always seen. None is a colour.
   gun is no longer a danger. The Art Bible proposes an open flame for a damaged Scavenger: it would
   stay for a machine that is dead, and its table changes if this page is accepted.
 - **The part stays where it is.** See [the pose](#the-pose-and-why-not-yet).
-- **The thread is thin** and starts at the part, so that one sees which. At most two on one
-  machine, on the parts that matter most: weapon, then what moves it. silas's budget (#219)
-  decides whether even that can be afforded.
+- **The thread is thin** and starts at the part, so that one sees which. First values by teo: at
+  least 0.25 m wide where it leaves the part, opening to 0.5 m, 1.5 m high, a few puffs that climb
+  slowly. Thinner, it is under two pixels at 54 m. At most two on one machine, on the parts that
+  matter most: weapon, then what moves it. silas's budget (#219) decides whether even that can be
+  afforded.
+- **Dark smoke is lost on a dark ground** or in the shade: there signs 2 and 3 are left, and the
+  test looks at it.
+- **Not a fire, and not a wreck.** A part that burns has flames and thin, low smoke
+  ([chains](chains-and-materials-design.md)); a stopped one has no flame. A dead machine does not
+  smoke today; if it will, one broad column from the whole body.
+- **The player's own smoke,** from the gunner's seat, stays at least 24 pixels from the crosshair,
+  as everything of the machine does there, and does not cover the arc of a hit.
 - **By faction,** only in the hanging piece and the smoke, as the Art Bible has for damage: a
   plate on a chain and black smoke; a square hatch and grey smoke; a shell segment hanging from
   one end, dark inside, and hardly any smoke. For the Martians, then, signs 2 and 3 must be enough.
@@ -62,8 +72,8 @@ Three signs together, so that one is always seen. None is a colour.
 
 ### The pose, and why not yet
 
-The idea I gave first, and that the plan of #430 reports, was a gun that drops to its lowest angle. It reads better than
-anything else from far away. But in this game **one hits what one sees**: each cube is a place to
+The idea I gave first, and that the plan of #430 reports, was a gun that drops to its lowest
+angle. I expect it to read best from far away. But in this game **one hits what one sees**: each cube is a place to
 shoot at, to cut and to salvage. If the gun drops only in the picture, shots pass through what is
 seen. If its cubes drop too, it is a change of the rules.
 
@@ -74,10 +84,18 @@ to nora-game-designer and ilan-gameplay-programmer as a rule, and then to the ow
 
 lena's, and already drawn in `hud-views-design.md` (#437): the cross `×`, on the silhouette and
 before the name, "× Gun stopped". The machine and the HUD say the same thing at the same moment.
-On an **enemy** there is no name: the three signs must be enough by themselves.
+The name is that of the part that stopped: with the ring stopped and the gun working, "× Turret
+ring stopped", never the gun. The cross is itself a proposal: if it changes there, it changes here.
 
-Question for lena: does the player need to know that an enemy's gun has stopped also in
-words, for example beside the mark of its core? I advise not: first we see whether the signs work.
+On an **enemy** there is no name: the three signs must be enough by themselves. lena agrees. Words
+beside the mark of its core would be a new piece of the HUD, to propose to the owner only if the
+signs fail.
+
+### The sound
+
+teo's proposal: one short sound at the part, once, a dull knock and a mechanism that runs down; no
+loop while the part stays stopped. The game has none today and none is made now. It starts muted,
+so the picture must be enough by itself.
 
 ## A warning
 
@@ -93,8 +111,13 @@ changes is how it is drawn.
 
 - **Dashed, then unbroken** says the same as clear, then solid, and survives full sun and a
   picture without colour.
-- **The machine helps:** the turret stops when the aim is locked. This is the game's behaviour
-  already, and it is not hidden by smoke or dust.
+- **The dashes are straight, even and still.** The energy arc of the
+  [supplement](art-bible-modules-and-effects.md#four-kinds-of-light) is a broken line too, but jagged
+  and changing path: the warning never moves like it.
+- **The line is drawn over dust and smoke.**
+- **Seen almost end on,** when it points at the player, the gaps close and dashes can look unbroken.
+  There the width of the line and the turret that stops must say it: the test has that picture.
+- **The machine helps:** the turret stops when the aim is locked, as in the game today.
 - **The charge of a disarmed enemy** keeps its line on the ground, drawn in the same way. Today the
   whole body pulses in its colour. In realistic light that would hide faction and damage:
   proposed, only its lamps and its light edges pulse, at the same pace, under three times a
@@ -104,12 +127,14 @@ changes is how it is drawn.
 
 ## The test
 
-One scene: the enemy tank, the grey vehicle, pale ground. In dante's test scene in Unreal if it
+One scene: the enemy tank, the grey vehicle, pale ground and, beside it, dark ruins. In dante's test scene in Unreal if it
 comes first, otherwise renders in a window of their own.
 
 - The tank whole; hit but working; with the gun stopped; with the ring stopped and the gun
   working; with the gun lost; aiming; locked.
 - At 10, 25 and 54 m, in full sun and in shade, from the game's camera.
+- The line seen from the side, and with the enemy aiming at the camera.
+- From the gunner's seat, with the player's own gun stopped.
 - Two people who have not read this page answer, for each picture: **can it still fire? is it
   about to? which part is broken?**
 
@@ -119,7 +144,9 @@ It passes if:
 - [ ] at 54 m both say whether it is about to fire;
 - [ ] the answers are the same on a copy without colour;
 - [ ] "hit but working" and "stopped" are never exchanged;
-- [ ] a stopped part is not taken for a dead machine, or for a warning;
+- [ ] a stopped part is not taken for a dead machine, for a fire, or for a warning;
+- [ ] with the enemy aiming at the camera, both say when the aim is locked;
+- [ ] from the gunner's seat the smoke stays 24 pixels from the crosshair and off the arc;
 - [ ] silas has measured what the smoke and the line cost.
 
 If the gun's state is not read at 54 m, that is noted and not a failure: there the line says
@@ -129,8 +156,8 @@ what matters.
 
 | What | Who | When |
 | --- | --- | --- |
-| The signs agree with the HUD | lena | now, on this page |
+| The signs agree with the HUD | lena | answered on #440: they do |
 | Nothing here touches a rule; the lamp on every part | nora-game-designer, ilan-gameplay-programmer | now, on this page |
-| Smoke, and the sound that goes with a part that stops | teo-audio-vfx | now, on this page |
+| Smoke, and the sound that goes with a part that stops | teo-audio-vfx | answered on #440 |
 | Cost | silas | with the test scene |
 | **The look** | **the owner, on the pictures** | before stage 5 of the move |
