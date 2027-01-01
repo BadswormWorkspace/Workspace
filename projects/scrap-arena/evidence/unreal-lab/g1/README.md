@@ -11,6 +11,9 @@ The limits a run must keep, and why, are in the
 [plan](../../../../../docs/scrap-arena/unreal-lab-g1-plan.md). They were written
 before the first run and did not move.
 
+> Passages about the engine's own code and files were taken out of this page on 2027-01-01, by the
+> owner's decision (pull request #434). What was found by running our project is unchanged.
+
 ## Result, 2027-01-01
 
 1. **Yes.** The editor build, the Development package and the Shipping package
@@ -29,21 +32,15 @@ second row of the plan's table applies, both packages made and the plugin failed
 Physical driving will use our own forces, and the module built on the plugin is
 dropped, as the design says.
 
-**The most likely cause.** `WheelModule.cpp` limits each wheel's braking and side
-grip to what would stop 200 kg in one step: `MassPerWheel`, 500, times 0.4. The
-value is written in the code and the plugin gives no way to set it. A wheel that
-carries less than 200 kg is pushed past its stop, and one that carries less than
-100 is pushed back faster than it came, more at every step. Ours carries 80: the
-machine circles before the throttle is touched. The threshold found below, between
-400 and 450 kg for four wheels, is where this reading puts it. Two things are
+**What the runs say about the cause.** The machine is too light for the plugin's
+wheels: it circles before the throttle is touched. With four
+wheels the threshold is between 400 and 450 kg, and ours weighs 320. Two things are
 left open:
 
-- the plugin was not rebuilt with another value to prove it;
-- the correction is the same at any step, so this does not explain why the
-  threshold moves at 30 steps a second.
+- the plugin was not rebuilt to prove it;
+- the threshold moves at 30 steps a second, and nothing here explains it.
 
-Wheel settings that the plugin does expose could hold the push back. They were
-not tried: see [the list](#what-was-not-tried).
+Not every wheel setting was tried: see [the list](#what-was-not-tried).
 
 ### The final series
 
@@ -63,7 +60,7 @@ means physics at its own fixed step, apart from the frame.
 | `drive-450-async` | Development | 450 | no | passed | as `drive-450` |
 | `remove-450-async` | Development | 450 | no | passed | fastest 14.2 m/s, highest rise 0.84 m |
 | `drive-heavy` | Development | 2000 | no | failed | 6.76 m (at least 10), drift 0.006%: too little torque for that mass |
-| `burst` | Development | 320 | no | failed | a handled error, `ModularVehicleBaseComponent.cpp:308`, when a part is added and another removed on the same frame |
+| `burst` | Development | 320 | no | failed | a handled error when a part is added and another removed on the same frame |
 | `seen` | Development, drawn | 320 | no | failed | as `drive`; `drive-320.png` shows the machine turned sideways |
 
 ### The wheels that leave
@@ -82,8 +79,8 @@ so there it is not known. What failed is the limit on thrown bodies, 25 m/s and
 
 With physics on the frame's own tick, a wheel moves about three times as far as
 its hull on the frame it leaves, at 320, 450 and 600 kg alike, and then goes on
-slowly. It looks like its position catching up as it leaves the cluster, not a
-throw; the engine's code was not followed to the cause. The speed was worked out
+slowly. It looks like its position catching up as it leaves the machine, not a
+throw; the cause was not followed further. The speed was worked out
 from positions, so the limit was in effect asking whether the hull goes faster
 than about 8 m/s.
 
@@ -105,7 +102,7 @@ Tries by hand, outside the gate. Driving:
 | 450, 500, 600, 800, 1000 | straight, stops, still at rest |
 
 These were played before the last engine setting below, so each one also logged
-the error of `AABBTree.h:461`. In Shipping, at 60 steps a second, 450 kg drives
+the handled error that it removes. In Shipping, at 60 steps a second, 450 kg drives
 and fails `remove` as in Development, and 600 kg passes both. It passes `remove`
 only because that machine is slower: its wheels jump by the same share on the
 frame they leave (23.7 m/s), and later go faster than the others (15.5 m/s).
@@ -121,14 +118,14 @@ with the frame rate. So it was not chosen.
 
 Each of these fails without a clear message. They are fixed in `project/`.
 
-| Needed | Without it | Where |
-|---|---|---|
-| `p.Chaos.EnableOverrideSingleParticleTypeToCluster=1` | the cluster drops static meshes: the machine falls apart | `ClusterUnionManager.cpp`, `PBDRigidsSolver.cpp` |
-| a number for each body (`FPhysicsObjectInterface::SetId`) | the same | `ClusterUnionComponent.cpp:218` |
-| simple collision only on the parts | the program stops | `CastingUtilities.h:122` |
-| physics prediction switched on | springs, motor and brakes never run | `NetworkPhysicsComponent.cpp:747`, `ChaosSimModuleManager.cpp` |
-| `SetLocallyControlled(true)` on a machine nobody possesses | throttle and brake are ignored | the plugin's input code |
-| `ClusterUnion.UseAccelerationStructure=0` | a handled error, `AABBTree.h:461`; its cause was not found | the cluster's own search structure |
+| Needed | Without it |
+|---|---|
+| a setting that lets the machine keep static meshes | they drop off: the machine falls apart |
+| a number for each body | the same |
+| simple collision only on the parts | the program stops |
+| physics prediction switched on | springs, motor and brakes never run |
+| a machine nobody drives marked as driven from here | throttle and brake are ignored |
+| one search structure of the physics switched off | a handled error; its cause was not found |
 
 Also: `-FPS` is ignored in Shipping, so the program sets its own step and the
 checker refuses a run at any other.
@@ -156,11 +153,9 @@ take longer.
 
 ## What was not tried
 
-- **The wheel's own settings**: `CorneringStiffness`, `FrictionMultiplier`,
-  `MaxBrakeTorque`, and the suspension's `SuspensionForceEffect`, which multiplies
-  the load used for the grip and is 100 by default. Lower values could reduce the
-  pushing. The plan let only the torque and the spring be tried. Whether any value
-  would stop the circling and still brake at the game's 22 m/s² is not known.
+- **The wheel's own settings** for grip, braking and suspension. The plan let only the
+  torque and the spring be tried. Whether any value would stop the circling and still
+  brake at the game's 22 m/s² is not known.
 - Steering: no run steers.
 - A wheel module of our own inside the plugin, or a changed copy of the plugin.
 - Other torque and spring values: the plan allowed three tries if they were the
@@ -201,9 +196,9 @@ The project, the packages, the cache of the content and the results go in
 `.superpowers/g1/`, which Git ignores. **The engine's own tools also write inside
 the shared engine folder**, and the script does not stop them:
 
-- `Engine/Intermediate/Build/BuildCookRun/StagedBuild_LabG1.ini`, ours by name;
-- `Engine/Saved/UnrealBuildTool/Cache/`, shared by every project;
-- `Engine/Programs/AutomationTool/Saved/ResponseFiles/`.
+- one settings file of the packaging step, with `LabG1` in its name;
+- the build tool's cache, shared by every project;
+- the packaging tool's lists of files.
 
 No source, setting or binary of the engine was changed. These files are left
 where they are. At the time limit the script stops only what it started.
