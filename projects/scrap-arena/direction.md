@@ -34,6 +34,14 @@ the direction spells them out.
    may be merged under the delegation of pull request #428, after nora-game-designer has
    read it, the final QA and a green CI.
 
+**Window 4 may start,** tonight after the renders that were running on the PC. The partner
+asked in its own chat, later the same day: "Do il via alla finestra 4? A) Sì, stasera dopo i
+render (consigliato), se il PC non ti serve; B) Sì, ma domani; C) No, per ora". The owner
+answered: "A". The partner had described it as a building to bring down by shooting its
+supports, at most 60 minutes, with no purchase, deletion or merge of the trial's branches,
+and a stop with the results if the building does not fall well or slows the game too much.
+Window 5 needs its own go.
+
 **What it does not cover**, as the same direction says: starting Unreal or any window by
 itself, deletions that cannot be undone, and merging the laboratory's branches without the
 authorisation they need. The partner had also told the owner that approving the plan allows
@@ -135,6 +143,12 @@ Partita completa (consigliata)".
 - **What it does not cover:** purchases, deletions, merges, moving the game, or gates G2
   to G6 of #370, which wait for another choice by the owner. Trials by hand already
   booked and the owner's use of the machine come first.
+
+**No more work on Godot's tests.** In the same message as the go for window 4, in the
+partner's chat, the owner wrote: "Ho letto che qualcuno lavorava su test godot, ma non lo
+usiamo piu'ì. correggiamo". As the partner reads it, nobody writes, fixes or runs Godot
+tests any more, nor repairs the Godot game; what is already merged stays, and nothing is
+deleted. Reading it, to copy its rules and numbers into Unreal, goes on.
 
 ## 2027-01-01: the quality of the renders, and the cel shading goes
 
