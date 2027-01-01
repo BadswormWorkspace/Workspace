@@ -53,7 +53,8 @@ empty slot, no "reserved".
 
 - **Core and armour are told apart.** The core is the one bar with a number: at
   zero the run ends. Armour has no bar, being modules: it shows on the
-  silhouette, as a plate that is whole, damaged or gone.
+  silhouette, as a plate that is whole, damaged, stopped or gone. A stopped
+  plate no longer shields the blocks beside it.
 - **Silhouette:** the player's own machine from above, drawn from its modules.
   Whole: plain. Damaged: hatched. Stopped: a cross. Lost: a dashed outline. The
   worst state is also written ("Gun stopped"), so no colour is needed.
