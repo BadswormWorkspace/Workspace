@@ -8,8 +8,8 @@ extends SceneTree
 ## without the shell too, so the two can be compared. Run from the game folder
 ## with a window:
 ##   godot --path . --resolution 1600x900 -s res://tests/bench_explosive_shell.gd
-## It prints the frame times, and the shots each side fired. It is not part of
-## the test suite.
+## It prints the frame times, the shots each side fired and the most fragments
+## there were at once. It is not part of the test suite.
 
 const DISTRICT_SCENE := "res://scenes/district.tscn"
 const TANK_DESIGN := "res://data/robots/tank.tres"
@@ -59,18 +59,20 @@ func _run() -> void:
 	var times := PackedFloat64Array()
 	var last := Time.get_ticks_usec()
 	var began := last
+	var fragments := 0
 	while last - began < FIGHT_SECONDS * 1e6:
 		await process_frame
 		var now := Time.get_ticks_usec()
 		times.append((now - last) / 1000.0)
 		last = now
+		fragments = maxi(fragments, CubeFragment.count_alive())
 	times.sort()
 	var sum := 0.0
 	for time in times:
 		sum += time
 	print("frame time ms (%d frames): mean %.3f | p50 %.3f | p95 %.3f | p99 %.3f | max %.3f" % [times.size(), sum / times.size(),
 		times[times.size() / 2], times[int(times.size() * 0.95)], times[int(times.size() * 0.99)], times[-1]])
-	print("shots: %d of the player's tank, %d of the siege tanks" % [_shots, _enemy_shots])
+	print("shots: %d of the player's tank, %d of the siege tanks; %d fragments at once at most" % [_shots, _enemy_shots, fragments])
 	quit()
 
 

@@ -12,8 +12,9 @@ extends Resource
 ## A cube's edge, in metres: a piece's box is a grid of cells this size.
 const CELL := 0.5
 ## The health of a cube by its material (cube_material): a pane breaks at any
-## hit, a steel member takes the most.
-const CUBE_HEALTH := {&"glass": 1.0, &"wood": 10.0, &"brick": 15.0, &"concrete": 25.0, &"steel": 40.0, &"asphalt": 20.0}
+## hit, a steel member takes the most. Sheet metal is the steel of the types
+## that say so (sheet_metal): an explosive shell opens about 1 m of it.
+const CUBE_HEALTH := {&"glass": 1.0, &"wood": 10.0, &"brick": 15.0, &"sheet_metal": 16.0, &"concrete": 25.0, &"steel": 40.0, &"asphalt": 20.0}
 
 ## How much harder an impact hits a cube of a material than its health says:
 ## brick is weak to impacts (docs/scrap-arena/weapons-and-damage-design.md,
@@ -35,6 +36,10 @@ const IMPACT_MULTIPLIER := {&"brick": 2.0}
 ## What the piece is made of in the district's cel-shaded look: &"asphalt",
 ## &"concrete", &"brick", &"steel" or &"glass". Empty in the M1 arena.
 @export var surface: StringName
+## Whether its steel is sheet metal, as a container's: its cubes of steel are
+## &"sheet_metal" (cube_material), which gives way sooner (CUBE_HEALTH). It
+## looks and sounds like steel, since the models call all their metal so.
+@export var sheet_metal := false
 ## The material its box is drawn with, one of data/materials/; null draws it
 ## in color, as the M1 arena does. A model's surfaces named after surface are
 ## drawn with it, so a painted copy of the type paints the model.
@@ -114,8 +119,9 @@ func cube_pieces() -> Dictionary:
 
 ## What a cube is made of (D1): the surface of its largest faces, by area,
 ## that are not cut; its type's surface where all its faces are cut, as for a
-## cube inside a solid part. Measured once for every cube of the type, from
-## the cube meshes' surface areas; empty where the type has no cube there.
+## cube inside a solid part. Steel is &"sheet_metal" where sheet_metal is set.
+## Measured once for every cube of the type, from the cube meshes' surface
+## areas; empty where the type has no cube there.
 func cube_material(cell: Vector3i) -> StringName:
 	if _cube_materials.size() < cube_pieces().size():
 		_measure_cubes()
@@ -220,7 +226,7 @@ func _material_of(cell: Vector3i, arrays: Array) -> StringName:
 		if areas[name] > most:
 			most = areas[name]
 			largest = name
-	return largest
+	return &"sheet_metal" if sheet_metal and largest == &"steel" else largest
 
 
 ## The area of a surface's triangles, from its arrays.

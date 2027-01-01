@@ -73,7 +73,7 @@ cubes are 0.5 m and a single shell can only give steps of that size.
 | A machine close behind it | the same: 6.5 damage to a vehicle half a metre behind | the same rule |
 | Ram at full speed | the same: 3 cubes | 3 cubes of a container, not 1; 2 of a storage tank, not 1 |
 | Something heavy falling on it | the same | about two and a half to three times the cubes |
-| Falling itself | the same | a container or a tank breaks in two when it falls 2.5 m; today a container does at 9 m, and a tank stays whole |
+| Falling itself | the same | first values, for the owner's trial to judge: in a free fall a container breaks in two from 1.3 m, not 6.7 m, a storage tank from 2.2 m, not 13.6 m, and a sheet roof from 8.4 m, where it did not up to 40 m (worked out by the landing rule; the last lines of `evidence/landing-break-check.md`) |
 
 - **Machines behind brick stay shielded as today.** The 0.9 is for the cubes of
   buildings only. Otherwise a brick wall would stop being cover before it falls.

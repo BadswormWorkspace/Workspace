@@ -5,7 +5,8 @@ extends Node3D
 ## chains plan adds fuses, fire and chains here). A blast reads everything in
 ## its radius first and damages it after, so its result does not depend on the
 ## order things are visited in: every standing cube takes its own share, by the
-## distance to its centre and the cubes that stand between (Explosion), every
+## distance to its centre, the cubes that stand between (Explosion) and its
+## material's weakness to impacts (PieceType.IMPACT_MULTIPLIER), every
 ## robot takes one hit, and loose bodies are pushed away.
 
 ## The most shapes a blast's sphere query returns: more than any blast reaches
@@ -96,15 +97,18 @@ static func _read_cubes(holders: Array, center: Vector3, blast: Reaction, along:
 			if distance >= blast.blast_radius:
 				continue
 			var at := holder.global_transform * middle
-			var damage := Explosion.damage_at(blast, distance, _crossed(holders, center, at, holder, cell))
+			var crossed := _crossed(holders, center, at, holder, cell)
+			var damage := Explosion.damage_at(blast, distance, crossed.x, crossed.y) \
+				* float(PieceType.IMPACT_MULTIPLIER.get(cubes.type.cube_material(cell), 1.0))
 			blows.append([holder, cell, damage, center.direction_to(at) if along.is_zero_approx() else along])
 	return blows
 
 
 ## How many standing cubes the line from the centre to a point in the world
-## crosses, over all the pieces near, but the cube of own at own_cell.
-static func _crossed(holders: Array, center: Vector3, at: Vector3, own: Node3D = null, own_cell := Vector3i.ZERO) -> int:
-	var count := 0
+## crosses, over all the pieces near, but the cube of own at own_cell: those of
+## brick in y, the others in x.
+static func _crossed(holders: Array, center: Vector3, at: Vector3, own: Node3D = null, own_cell := Vector3i.ZERO) -> Vector2i:
+	var count := Vector2i.ZERO
 	for near: Array in holders:
 		var holder: Node3D = near[0]
 		var cubes: PieceView = near[1]
@@ -113,15 +117,14 @@ static func _crossed(holders: Array, center: Vector3, at: Vector3, own: Node3D =
 		if cubes.cell_bounds().intersects_segment(from, to) == null:
 			continue
 		var boxes: Array[AABB] = []
-		var skip: Array[int] = []
+		var bricks: Array[AABB] = []
 		for cell in _cells_along(from, to, cubes.type.size):
-			if not cubes.is_standing(cell):
+			if not cubes.is_standing(cell) or holder == own and cell == own_cell:
 				continue
-			if holder == own and cell == own_cell:
-				skip.append(boxes.size())
 			var half := Vector3.ONE * PieceType.CELL / 2.0
-			boxes.append(AABB(PieceType.cell_center(cell, cubes.type.size) - half, half * 2.0))
-		count += Explosion.crossed(from, to, boxes, skip)
+			var box := AABB(PieceType.cell_center(cell, cubes.type.size) - half, half * 2.0)
+			(bricks if cubes.type.cube_material(cell) == &"brick" else boxes).append(box)
+		count += Vector2i(Explosion.crossed(from, to, boxes), Explosion.crossed(from, to, bricks))
 	return count
 
 
@@ -172,7 +175,9 @@ func _read_bodies(holders: Array, center: Vector3, blast: Reaction, struck: Node
 			continue
 		var at := _nearest_point(robot, robots, center)
 		var distance := center.distance_to(at)
-		var damage := Explosion.damage_at(blast, distance, _crossed(holders, center, at))
+		# Brick shields a robot as any other cube does.
+		var crossed := _crossed(holders, center, at)
+		var damage := Explosion.damage_at(blast, distance, crossed.x + crossed.y)
 		if damage > 0.0:
 			hits.append([robot, damage, at, center.direction_to(at) * Explosion.push_at(blast, distance)])
 

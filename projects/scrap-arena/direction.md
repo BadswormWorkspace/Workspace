@@ -67,6 +67,25 @@ was decided from it.
 The partner's remark, not a decision of the owner: the wall around the district
 cannot be broken, and nothing in its look says so.
 
+## 2027-01-01: the wider holes, and the medium calibre
+
+The owner played pull request #345 (issue #337, at `6dc15cf`, merged locally with
+`concept/scrap-arena` at `b0a0fe7`) for about two minutes, and said in the
+partner's chat, 2027-01-01: "come base va bene, colpo di medio calibro". The
+partner then listed the three points below and asked: "Confermi i tre punti?" The
+owner answered: "si".
+
+- **The holes are merged as they are,** with the containers that break more easily
+  ("container più fragili compresi").
+- **The tank's cannon is the reference for a medium calibre:** about 2.5 m in
+  brick and 1 m in sheet metal. Small calibres will open smaller holes, and large
+  ones larger.
+- **No other calibre is added for now.** nora-game-designer uses this scale for the
+  next weapons.
+
+**Not judged yet:** hurting yourself at close range, and whether enemy shells can be
+dodged and leave enough cover. The owner did not name them.
+
 ## 2027-01-01: the tank's sounds are made again
 
 All in the partner's chat, 2027-01-01, after the owner had played with the sound
@@ -126,6 +145,16 @@ mira-artist relayed them from the artist's chat, 2026-12-31:
   il teschio è passato dal fianco allo scudo. Quale preferisci?" The owner
   answered, after a remark on an animation test: "Per quanto righuarda questo, mi
   piace il 5, teniamo anche 2,3,4".
+- **What the owner asked between the rounds,** the same day. After the first, mira
+  asked: "Faccio il secondo giro, o ti vanno già bene così?" The owner answered: "si
+  esegui richieste piu' spinte. piu' armatura-tech-scudi , sono troppo simili.
+  esagera senza trasformala completamente". After the second, mira asked: "Dimmi il
+  numero che preferisci per ciascuna, o se vanno spinte ancora o trattenute." The
+  owner answered: "Come stile per città fortezza andiamo su ghost in the
+  shell-patlabor e altri anime di quel genere. mancano dei render sulla fazione
+  scifi". On space, mira asked: "Io però rifarei il giro tenendo guscio curvo e
+  scudi, con un abitacolo riconoscibile, un'arma grossa e una linea più cattiva. Lo
+  faccio?" The owner answered: "prova a fare altre 6 versioni della fazione scifi".
 
 **The three Proving City yards** (issue #218, pull request #264), as rex relayed
 them from the designer's chat, 2026-12-31:
