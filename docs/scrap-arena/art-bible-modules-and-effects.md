@@ -164,7 +164,8 @@ those at 900 lines, the size of the performance check, are silas's:
 | 54 m | 14 pixels | 12 | Only the source, the mark and the line |
 
 - **A line is never thinner than 2 pixels at 900 lines**, measured on the screen
-  and not in metres. The game does not smooth edges (no MSAA), so a thinner one
+  and not in metres. The project sets no edge smoothing (MSAA, off by
+  default in Godot), so a thinner one
   breaks into dots (silas).
 - **The brightest thing is where the player should look.** A module at rest has at
   most one small light.
@@ -202,8 +203,10 @@ order of preference:
 4. Smoke, last: few large puffs in flat bands. Stacked transparent layers are what
    costs most.
 
-No new light: today's flashes already have one, to be used again. No new
-full-screen pass. The limit is for the worst moment, several effects at once, and
+No new light source and no new full-screen pass. The game's explosion and muzzle
+blast each hold one light without shadows (`Flash`, an `OmniLight3D`, in
+`blast.tscn` and `muzzle_blast.tscn`): an effect that needs to light its
+surroundings uses that one again and adds none. The limit is for the worst moment, several effects at once, and
 not for one effect alone. Silas reviewed this order; the figures come with #219.
 
 ## The modules that have no look yet
