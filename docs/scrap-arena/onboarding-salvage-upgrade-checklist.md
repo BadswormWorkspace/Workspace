@@ -4,9 +4,12 @@ Issue #294, by pip-playtester, 2026-12-31. A document only. No game, test or
 benchmark was run to write it: the behaviour below is read from the code, and
 the numbers come from the evidence listed under "What is measured".
 
-- **Build described:** the game folder of `concept/scrap-arena` at `d8c7685`.
-  On a later build, check the figures again. The times measured by the bot come
-  from earlier builds and were not measured again.
+- **Build described:** the game folder of `concept/scrap-arena` at `b0a0fe7`,
+  rechecked on 2027-01-01 by reading what changed in the code since `d8c7685`.
+  The game was not played. On a later build, check the figures again. The times
+  measured by the bot come from earlier builds, before the cannon shells
+  exploded (#243) and before the camera moved to the middle (#326), and were not
+  measured again.
 - **Waves are a test.** Asked about them, the owner told the partner on
   2026-12-31, as the producer relayed it: "al momento e' test, non sappiamo se
   il gioco avrà anche le ondate" (for now it is a test; we do not know whether
@@ -34,12 +37,18 @@ $godot = "$env:LOCALAPPDATA\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64_co
 & $godot --path projects/scrap-arena/game *>&1 | Tee-Object "$env:TEMP\scrap-play.log"
 ```
 
+- **The game starts muted** (#262). `M`, or the button at the top right, turns
+  the sound on; `-- --sound` at the end of the last command starts with it on.
+  Whoever asks for the session says which one it is, and it goes on the record
+  sheet.
+
 - Import after every update of the checkout.
 - Read the log after the session, not only the screen: the workshop once looked
   right and printed errors every frame (#208).
-- Keys: `1` vehicle, `2` tank, `R` restart. In the workshop `Q`/`E` choose,
-  `F` turn, click mount, right click take off, `U` upgrade or buy back, `X`
-  scrap, `Enter` next wave.
+- Keys: `1` vehicle, `2` tank, `R` restart, `M` sound. In a fight, holding the
+  right button looks round without moving the aim. In the workshop `Q`/`E`
+  choose, `F` turn, click mount, right click take off, `U` upgrade or buy back,
+  `X` scrap, `Enter` next wave.
 - `U1` to `U4`, `U9` and `U10` need a **person who has not seen the game**, with
   no help. Do not explain the core, the ring or the salvage before the scenario
   that tests it.
@@ -48,18 +57,20 @@ $godot = "$env:LOCALAPPDATA\Programs\Godot\4.8-stable\Godot_v4.8-stable_win64_co
 
 | ID | Set up and do | What the build does (from the code and earlier runs) | Judge with |
 |---|---|---|---|
-| ON-1 | Launch. Give no instruction. Time the first move, aim and shot. | The fight starts at once with the mouse captured; no title, no pause. | U1 |
+| ON-1 | Launch. Give no instruction. Time the first move, aim and shot. | The fight starts at once with the mouse captured; no title, no pause. The sound is off, and the button at the top right says so. | U1 |
 | ON-2 | Vehicle, wave 1: do nothing. Repeat with the tank (`2`). | Defeat. A bot lasted 41.8 s in the vehicle and 51.3 s in the tank. | record the time |
-| ON-3 | Wave 1: watch for the orange line on the ground. | It warns of the enemy's shot; with the enemy behind, an arrow shows at the edge. | U2 |
+| ON-3 | Wave 1: watch for the orange line on the ground. | It warns of the enemy's shot; with the enemy out of view, an arrow round the middle of the screen points to it. | U2 |
 | ON-4 | Wave 1: let the tester aim where they like. Say nothing about the core. | A hollow white ring shows over the core of the enemy aimed at, with its name, core and weapons. The core's own cubes are yellow and show once the armour in front is gone. | T4 (what they aimed at, did they see the ring) |
 | ON-5 | Lose a wave. Ask why they lost, then time the next run. | End screen; `Enter` or `R` plays again. | U9 |
-| ON-6 | Press `R`, `1` and `2` during a fight; `Esc` during a fight. | Each of `R`, `1`, `2` restarts at once. `Esc` frees the mouse and the fight goes on. | U5 |
-| ON-7 | Read every text at 900 lines and in a larger window. | Text does not scale with the window (lena, F10). | U6, U7 |
+| ON-6 | Press `R`, `1` and `2` during a fight; `Esc` during a fight. | Each of `R`, `1`, `2` restarts at once. `Esc` frees the mouse and the fight goes on. The key line names the right button for looking round. | U5 |
+| ON-7 | Read every text at 900 lines and in a larger window. | Text does not scale with the window (lena, F10); the sound button does. | U6, U7 |
 
 ## Salvage
 
 Start each from a cleared wave 1. A core kill of the siege tank is the shortest
-way there.
+way there. Cannon shells now explode and push loose pieces, salvage included
+(read from the code): note on the record sheet when a piece is shot away before
+it is collected.
 
 | ID | Set up and do | What the build does | Judge with |
 |---|---|---|---|
@@ -101,6 +112,7 @@ One per session, posted on the issue that asked for it.
 Date / commit / machine:
 Tester:                      Has seen the game before (yes/no):
 Robot (vehicle/tank):        Input (person / scripted / bot):
+Sound (off / on):
 ID | what happened | time | the tester's words | capture
 T4: did a mount cost you something you wanted?
 T4: did you aim at anything but the core? did you find the turret ring?
