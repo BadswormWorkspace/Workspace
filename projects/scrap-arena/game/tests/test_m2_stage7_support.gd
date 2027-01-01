@@ -328,7 +328,7 @@ func _check_a_falling_piece_riding_a_tank_does_not_crush_it() -> void:
 ## a load, a LOAD_SIZE box weighing LOAD_MASS then falls on them. The tank is not
 ## pressed into the floor; and as it drives at the player for DRIVE_SECONDS it
 ## leaves the turret, and the load, behind. The load may also end on the floor
-## within 5 m of the tank, even dragged along by it: that is off the tank too,
+## within 5 m of the tank, even pushed along by it: that is off the tank too,
 ## as long as the tank still covers NEAR_DRIVE (#413). Once off the tank for
 ## Debris.LEFT_SECONDS, the turret is a loose prop again, which robots meet;
 ## under the load it may take longer than the drive to slide off. A turret that
