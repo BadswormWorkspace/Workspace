@@ -329,6 +329,18 @@ available.
   moved, variants that were not shown are not covered, and C46 is not archived because
   it is still to be checked ("da verificare").
 
+**The places are on Earth or on Mars, and not only desert** (issue #385), the owner's
+answer on the department's Discord, 2027-01-01, as astra relayed it. Astra had asked
+(`c7038343`): "Pacchetti gratuiti per gli ambienti: ne consiglio due. Junkyard (cumuli
+di rottami, utilizzabile anche nel gioco) e Sandstorm FX (tempeste di sabbia, solo per
+la prova in Unreal; gratis fino al 12 gennaio alle 15:59). Li puoi prendere solo tu,
+dal tuo account Fab. Ti vanno bene questi due: sì o no? È la stessa domanda fatta in
+chat." The owner answered: "non fermarti all'ambientazione desertica. siamo sul
+pianeta terra o su marte, ci possono essere diverse ambientazioni".
+
+- It is not a yes or a no to the two packs, as the partner reads it: astra asked again
+  with a wider list. Which places the game has is not decided.
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
