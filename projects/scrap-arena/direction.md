@@ -445,8 +445,14 @@ on the department's Discord, 2027-01-01; the answers as lena relayed them:
   italiano, come nel mockup. A o B?" The owner answered: "inglese", and a direction of
   12:37 pasted into lena's chat adds: "Solo inglese per ora".
 
-None of them changes the code order or approves the draft of the HUD (pull request
-#394), and nothing is built.
+- **The driver's cabin is built as soon as features resume**, instead of being decided
+  after the trial of the gunner's seat. In lena's chat, 2027-01-01, as lena relayed it
+  on the issue, the choices were: A) the cabin is still decided after trying the
+  gunner's seat (proposed); B) it is built, as soon as features resume. The owner
+  answered: "B". It replaces the order chosen with the first person design (issue #327,
+  below). With Godot's features frozen (issue #399), nothing is built now.
+
+None of them approves the draft of the HUD (pull request #394), and nothing is built.
 
 **The first wave stays as it is** (issue #145), asked by pip-playtester on the
 department's Discord, question `875bb0b6`, 2027-01-01, as pip-playtester relayed it:
@@ -632,6 +638,8 @@ confermo" ("anticipiamo" answers the question on the shell, below).
   partner had advised, since the cabin needs a model of its inside and shows less.
   So the gunner's seat is built, after the centred camera, and the cabin is not
   built until the owner has tried it and decided.
+  *Changed on 2027-01-01: the cabin is built as soon as features resume. See "Drones
+  with orders, the HUD's bar and its language" above.*
 - **The tank's explosive shell is brought forward.** The partner asked: "Il
   proiettile esplosivo del carro resta al suo posto nella coda, come ti
   consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
