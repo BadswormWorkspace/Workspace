@@ -20,24 +20,33 @@ int SignOf(double Value)
 }
 }
 
-double CarHandling::Step(double Throttle, double SteerInput, double TopSpeed, double Acceleration, double Wheelbase, double Delta, double Pull)
+double NextSteer(double Angle, double SteerInput, double Speed, double TopSpeed, double Delta)
+{
+	const double Share = TopSpeed > 0.0 ? std::clamp(std::abs(Speed) / TopSpeed, 0.0, 1.0) : 0.0;
+	const double Lock = Data::MaxSteer + (Data::MinSteer - Data::MaxSteer) * Share;
+	return MoveToward(Angle, std::clamp(SteerInput, -1.0, 1.0) * Lock, Data::SteerRate * Delta);
+}
+
+double NextSpeed(double Speed, double Throttle, double TopSpeed, double Acceleration, double Delta)
 {
 	const double Gas = std::clamp(Throttle, -1.0, 1.0);
-	const double Share = TopSpeed > 0.0 ? std::clamp(std::abs(ForwardSpeed) / TopSpeed, 0.0, 1.0) : 0.0;
-	const double Lock = Data::MaxSteer + (Data::MinSteer - Data::MaxSteer) * Share;
-	SteerAngle = MoveToward(SteerAngle, std::clamp(SteerInput, -1.0, 1.0) * Lock, Data::SteerRate * Delta);
-
 	const double Target = Gas * TopSpeed * (Gas < 0.0 ? Data::ReverseShare : 1.0);
 	double Rate = Acceleration;
-	if (TopSpeed <= 0.0 || (ForwardSpeed != 0.0 && Target != 0.0 && SignOf(Target) != SignOf(ForwardSpeed)))
+	if (TopSpeed <= 0.0 || (Speed != 0.0 && Target != 0.0 && SignOf(Target) != SignOf(Speed)))
 	{
 		Rate = Data::Brake;
 	}
-	else if (std::abs(Target) < std::abs(ForwardSpeed))
+	else if (std::abs(Target) < std::abs(Speed))
 	{
 		Rate = std::abs(Gas) < 1e-5 ? Data::Drag : std::max(Acceleration, Data::Drag);
 	}
-	const double Along = MoveToward(ForwardSpeed, Target, Rate * Delta);
+	return MoveToward(Speed, Target, Rate * Delta);
+}
+
+double CarHandling::Step(double Throttle, double SteerInput, double TopSpeed, double Acceleration, double Wheelbase, double Delta, double Pull)
+{
+	SteerAngle = NextSteer(SteerAngle, SteerInput, ForwardSpeed, TopSpeed, Delta);
+	const double Along = NextSpeed(ForwardSpeed, Throttle, TopSpeed, Acceleration, Delta);
 	const double Turned = Along * (std::tan(SteerAngle) / std::max(Wheelbase, Data::MinWheelbase) + Pull) * Delta;
 	// The body turns under its momentum: what was ahead is now partly sideways.
 	const double Aside = LateralSpeed;

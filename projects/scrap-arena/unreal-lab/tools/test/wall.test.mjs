@@ -23,9 +23,18 @@ test('a corner through the wall fails', () => {
 test('stopping against it without sliding fails', () => {
   assert.match(againstWall(path(0, 0), hull).failures.join(), /slide/);
 });
+test('with its nose flat on the wall it need not slide', () => {
+  assert.deepEqual(againstWall(path(0, 0), hull, false, false).failures, []);
+});
 test('being thrown off it fails', () => {
   const thrown = path(0, 0.3).map((f, i, all) => (i > 200 ? { ...f, z: f.z + 0.6 } : f));
   assert.match(againstWall(thrown, hull).failures.join(), /off the wall/);
+});
+test('gaining speed from the wall fails, unless it is a loose body', () => {
+  const kicked = path(0, 0.3);
+  for (let i = 201; i < 240; i++) kicked[i] = { ...kicked[i], x: kicked[i].x - ((i - 200) * 0.3) / 60 };
+  assert.match(againstWall(kicked, hull).failures.join(), /gains/);
+  assert.doesNotMatch(againstWall(kicked, hull, true).failures.join(), /gains/);
 });
 test('it must stand on its lowest cube at the end', () => {
   assert.deepEqual(standing({ off_ground_m: 0.001 }), []);

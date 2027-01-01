@@ -11,6 +11,7 @@ with the producer: the build loads the processor and the disk fully.
                seen       one scenario in a window, with a screenshot
                play       opens the yard for a player; ends when they quit
                all        reference, rules, build, try: the default
+  -Drive       formula (the game's own), forces (our wheels on a loose body) or both
   -Only        names of the scenarios to try; without it, every one
   -Engine      the folder UE_5.8; without it, the one registered for this user
   -Godot       the Godot 4.8 console program; without it, the usual place
@@ -24,6 +25,7 @@ only the processes it started.
 #>
 param(
   [ValidateSet('all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'all',
+  [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Engine = '',
   [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe",
@@ -170,7 +172,7 @@ try {
         '@echo off'
         "call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul || exit /b 1"
         "cd /d `"$build`" || exit /b 1"
-        "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\Robot.cpp`" `"$rules\Driving.cpp`" /Fe:rules-test.exe || exit /b 1"
+        "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\Robot.cpp`" `"$rules\Driving.cpp`" `"$rules\WheelForces.cpp`" /Fe:rules-test.exe || exit /b 1"
         "`"$build\rules-test.exe`" `"$($reference -replace '\\', '/')`""
       )
     }
@@ -203,10 +205,11 @@ try {
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
-    foreach ($name in $scenarios) {
-      $folder = Join-Path $results $name
+    $ways = $Drive -eq 'both' ? @('formula', 'forces') : @($Drive)
+    foreach ($way in $ways) { foreach ($name in $scenarios) {
+      $folder = Join-Path $results "$way/$name"
       if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-      $code = Invoke-Step $name $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
+      $code = Invoke-Step "$way-$name" $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
       if ($ShowOnly) { continue }
       $text = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name | Out-String
       Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
@@ -215,21 +218,22 @@ try {
       $why = @($check.failures | Where-Object { $_ })
       if ($check.passed -ne $true -and -not $why) { $why = @('the checker gave no answer') }
       if ($code -ne 0) { $why = @("exit code $code") + $why }
-      $rows += '| {0} | {1} | {2} | {3} |' -f $name, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($check.figures | ConvertTo-Json -Compress -Depth 5)
-      Write-Host "[$name] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
-    }
+      $rows += '| {0} | {1} | {2} | {3} |' -f "$way $name", ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($check.figures | ConvertTo-Json -Compress -Depth 5)
+      Write-Host "[$way $name] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+    } }
     Write-Summary $rows
     if (-not $ShowOnly -and @($rows -match 'FAILED')) { throw 'not every scenario passed' }
   } elseif ($Stage -eq 'seen') {
     $name = $Only ? $Only[0] : 'lost-moving'
+    $way = $Drive -eq 'formula' ? 'formula' : 'forces'
     $folder = Join-Path $results $name
     if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-    $code = Invoke-Step "seen-$name" $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialScenario=$name", "-TrialOut=$folder",
+    $code = Invoke-Step "seen-$name" $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder",
       "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 15
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
   } elseif ($Stage -eq 'play') {
-    $code = Invoke-Step 'play' $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-abslog=$(Join-Path $results 'game.log')") (Join-Path $results 'output.txt') $CapMinutes
+    $code = Invoke-Step 'play' $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
   } else { Write-Summary }

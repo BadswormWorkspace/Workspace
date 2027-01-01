@@ -46,6 +46,9 @@ void AScrapGameMode::StartPlay()
 	Super::StartPlay();
 	const TCHAR* Line = FCommandLine::Get();
 	FString Name;
+	FString Drive = TEXT("forces");
+	FParse::Value(Line, TEXT("TrialDrive="), Drive);
+	bForces = Drive == TEXT("forces");
 	FParse::Value(Line, TEXT("TrialOut="), OutFolder);
 	FParse::Value(Line, TEXT("TrialShot="), ShotPath);
 	if (FParse::Value(Line, TEXT("TrialScenario="), Name))
@@ -57,7 +60,7 @@ void AScrapGameMode::StartPlay()
 				Scenario = &One;
 			}
 		}
-		if (!Scenario || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
+		if (!Scenario || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
 			UE_LOG(LogTemp, Error, TEXT("Trial: wrong options: %s"), Line);
@@ -72,7 +75,11 @@ void AScrapGameMode::StartPlay()
 	SpawnYard(Scenario != nullptr);
 	Vehicle = GetWorld()->SpawnActor<AScrapVehicle>();
 	Vehicle->bScripted = Scenario != nullptr;
-	Vehicle->Build(Scenario && Scenario->bCannon, FTransform(Scenario ? FVector::ZeroVector : FVector(-6000.0, 0.0, 0.0)));
+	Vehicle->Build(Scenario && Scenario->bCannon, bForces, FTransform(Scenario ? FVector::ZeroVector : FVector(-6000.0, 0.0, 0.0)));
+	if (Scenario && bForces)
+	{
+		Vehicle->StartScript(*Scenario);
+	}
 	if (APlayerController* Player = GetWorld()->GetFirstPlayerController())
 	{
 		Player->Possess(Vehicle);
@@ -156,29 +163,81 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	if (Scenario && Vehicle)
 	{
-		Play();
+		if (bForces)
+		{
+			Watch();
+		}
+		else
+		{
+			Play();
+		}
 	}
+}
+
+void AScrapGameMode::Lose()
+{
+	bLost = true;
+	if (!Scenario->Lose.empty())
+	{
+		Vehicle->LoseSide(Scenario->Lose == "left" ? -1 : Scenario->Lose == "right" ? 1 : 0);
+	}
+}
+
+void AScrapGameMode::Note(const FString& Phase, const FTransform& Pose)
+{
+	const Scrap::Vec Place = ScrapShapes::ToGame(Pose.GetLocation());
+	Lines.Add(FString::Printf(TEXT("%d,%s,%.6f,%.6f,%.7f"), Frame, *Phase, Place.X, Place.Z, -FMath::DegreesToRadians(Pose.Rotator().Yaw)));
+	++Frame;
+}
+
+void AScrapGameMode::Watch()
+{
+	const TArray<FScrapFrame> Done = Vehicle->GetScriptFrames();
+	// The frame it asks for is a little ahead of the one the physics is at.
+	if (!bLost && Done.Num() >= Scenario->LoseAt)
+	{
+		Lose();
+	}
+	int32 Whole = 0;
+	for (const Scrap::Phase& Each : Scenario->Phases)
+	{
+		Whole += Each.Frames;
+	}
+	if (!bShot && !ShotPath.IsEmpty() && Done.Num() >= Whole - Scenario->Phases.back().Frames + ShotAfter)
+	{
+		bShot = true;
+		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
+	}
+	if (Done.Num() < Whole)
+	{
+		return;
+	}
+	for (const Scrap::Phase& Each : Scenario->Phases)
+	{
+		for (int32 Count = 0; Count < Each.Frames; ++Count)
+		{
+			Note(Words(Each.Name), Done[Frame].Pose);
+		}
+	}
+	Finish();
 }
 
 /** One frame of the scenario: the input, the step, and where the body is after it. */
 void AScrapGameMode::Play()
 {
 	const Scrap::Phase& Now = Scenario->Phases[PhaseIndex];
-	if (!Scenario->Lose.empty() && Frame == Scenario->LoseAt)
+	if (!bLost && Frame == Scenario->LoseAt)
 	{
-		Vehicle->LoseSide(Scenario->Lose == "left" ? -1 : Scenario->Lose == "right" ? 1 : 0);
+		Lose();
 	}
 	Vehicle->Advance(Now.Throttle, Now.Steer);
 
-	const FTransform Pose = Vehicle->MeasuredPose();
-	const Scrap::Vec Place = ScrapShapes::ToGame(Pose.GetLocation());
-	Lines.Add(FString::Printf(TEXT("%d,%s,%.6f,%.6f,%.7f"), Frame, *Words(Now.Name), Place.X, Place.Z, -FMath::DegreesToRadians(Pose.Rotator().Yaw)));
 	if (!ShotPath.IsEmpty() && PhaseIndex + 1 == static_cast<int32>(Scenario->Phases.size()) && PhaseFrame == ShotAfter)
 	{
 		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
 	}
 
-	++Frame;
+	Note(Words(Now.Name), Vehicle->MeasuredPose());
 	if (++PhaseFrame >= Now.Frames)
 	{
 		PhaseFrame = 0;
@@ -195,8 +254,8 @@ void AScrapGameMode::Finish()
 	const Scrap::Motion& Now = Vehicle->GetDriving()->Machine.GetMotion();
 	const Scrap::Box Hull = Vehicle->GetDriving()->Machine.Bounds(true);
 	const FString Result = FString::Printf(
-		TEXT("{\"scenario\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"off_ground_m\":%.4f,\"finished\":true}\n"),
-		*Words(Scenario->Name), *Words(Scrap::Data::GameCommit), Frame, Now.Mass, Now.TopSpeed * Now.Mobility, Vehicle->GetLooseCount(),
+		TEXT("{\"scenario\":\"%s\",\"drive\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"off_ground_m\":%.4f,\"finished\":true}\n"),
+		*Words(Scenario->Name), bForces ? TEXT("forces") : TEXT("formula"), *Words(Scrap::Data::GameCommit), Frame, Now.Mass, Now.TopSpeed * Now.Mobility, Vehicle->GetLooseCount(),
 		Hull.Low.X, Hull.Low.Z, Hull.High.X, Hull.High.Z,
 		Vehicle->MeasuredPose().GetLocation().Z / 100.0 + Vehicle->GetDriving()->Machine.Bounds(false).Low.Y);
 	Scenario = nullptr;

@@ -5,8 +5,10 @@ is for, its limits and its windows are in the
 [proposal](../../../docs/scrap-arena/unreal-trial-proposal.md). It does not choose
 the game's engine: the game is the Godot one, and nothing here changes it.
 
-**State: the vehicle of [window 1](../../../docs/scrap-arena/unreal-trial-window-1-plan.md)
-drives in Unreal as in Godot, by script.** Nobody has driven it by hand yet.
+**State: the vehicle drives in Unreal in two ways, both checked by script:** by the
+game's formula ([window 1](../../../docs/scrap-arena/unreal-trial-window-1-plan.md)) and
+by forces on a Chaos body ([window 2](../../../docs/scrap-arena/unreal-trial-window-2.md)).
+Nobody has driven it by hand yet.
 
 ## What is here
 
@@ -27,11 +29,12 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     node tools/export-rules.mjs                  # after changing scenarios.json
     pwsh run.ps1 -ShowOnly                       # what it would do
     pwsh run.ps1                                 # only in an agreed window
-    pwsh run.ps1 -Stage play                     # the yard, by hand
+    pwsh run.ps1 -Drive forces                   # only one way of driving
+    pwsh run.ps1 -Stage play                     # the yard, by hand; F changes the way
 
 ## Not like the game yet
 
-- The ground is flat, and the body does not lean.
+- The ground is flat. The body leans only when driven by forces.
 - Loose parts do not stop the vehicle, and it does not ram.
 - The turret does not aim and nothing shoots.
 - Parts are plain cubes in the game's colors.

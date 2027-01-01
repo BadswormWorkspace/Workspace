@@ -14,6 +14,8 @@ class AScrapVehicle;
  *
  *   -TrialScenario=<name>  -TrialOut=<absolute folder>   optional: -TrialShot=<png>
  *
+ * -TrialDrive=formula or forces says how the vehicle drives: by forces without it.
+ *
  * Exit code 0 when it reached the end, 2 on a wrong option, 3 when it could not write.
  */
 UCLASS()
@@ -30,6 +32,10 @@ private:
 	void SpawnLight();
 	void SpawnYard(bool bOpen);
 	void Play();
+	/** By forces the vehicle plays it, and this waits for the end. */
+	void Watch();
+	void Note(const FString& Phase, const FTransform& Pose);
+	void Lose();
 	void Finish();
 
 	UPROPERTY()
@@ -42,4 +48,7 @@ private:
 	int32 Frame = 0;
 	int32 PhaseIndex = 0;
 	int32 PhaseFrame = 0;
+	bool bForces = true;
+	bool bLost = false;
+	bool bShot = false;
 };

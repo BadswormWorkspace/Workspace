@@ -42,6 +42,10 @@
     { "name": "wall-turn", "cannon": false, "lose": "", "lose_at": 0, "wall": true, "phases": [
       { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
       { "name": "go", "frames": 120, "throttle": 1, "steer": 0 },
-      { "name": "into", "frames": 180, "throttle": 1, "steer": -1 } ] }
+      { "name": "into", "frames": 180, "throttle": 1, "steer": -1 } ] },
+    { "name": "wall-flat", "cannon": false, "lose": "", "lose_at": 0, "wall": true, "slides": false, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 75, "throttle": 1, "steer": 0 },
+      { "name": "into", "frames": 200, "throttle": 1, "steer": -1 } ] }
   ]
 }

@@ -5,6 +5,11 @@
 
 namespace Scrap
 {
+/** Where the front wheels are steered after one step: less, the faster it goes. */
+double NextSteer(double Angle, double SteerInput, double Speed, double TopSpeed, double Delta);
+/** The speed along its heading after one step: speeding up, braking or rolling. */
+double NextSpeed(double Speed, double Throttle, double TopSpeed, double Acceleration, double Delta);
+
 /** A car's speed, slide and steering. Angles in radians, positive to the left. */
 class CarHandling
 {

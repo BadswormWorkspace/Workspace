@@ -116,5 +116,7 @@ inline const std::vector<Scenario> Scenarios = {
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 180, 1.0, 0.0 } } },
 	{ .Name = "wall-turn", .bCannon = false, .Lose = "", .LoseAt = 0, .bWall = true,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 120, 1.0, 0.0 }, { "into", 180, 1.0, -1.0 } } },
+	{ .Name = "wall-flat", .bCannon = false, .Lose = "", .LoseAt = 0, .bWall = true,
+	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 75, 1.0, 0.0 }, { "into", 200, 1.0, -1.0 } } },
 };
 }

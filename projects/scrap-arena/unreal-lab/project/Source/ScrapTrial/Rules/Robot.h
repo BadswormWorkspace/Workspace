@@ -106,8 +106,8 @@ public:
 	const std::vector<PartPtr>& GetParts() const { return Parts; }
 	const Motion& GetMotion() const { return Now; }
 	bool IsAlive() const { return Core != nullptr; }
-	/** Round the standing cubes. Only those on the hull, when asked. */
-	Box Bounds(bool bHullOnly) const;
+	/** Round the standing cubes. Only those on the hull, or not the wheels, when asked. */
+	Box Bounds(bool bHullOnly, bool bWheels = true) const;
 
 private:
 	void Remove(const PartPtr& Target, Lost& Out);

@@ -140,6 +140,11 @@ Two things the tests found:
   of speeding up at 7. Nobody can see it; the game was not changed, and the
   test of the rules gives the vehicle the same rest.
 
-Not measured: frame times, and a machine slower than 60 frames a second. Starting
+Not covered by any run of this window: the keys, and how the vehicle steps and is
+drawn when the game runs above or below 60 frames a second. Window 2
+[tried them](unreal-trial-window-2.md) with a temporary probe, and found that the
+wall scenario above did not catch the fault in the code for walls it was for.
+
+Not measured: frame times. Starting
 Unreal took from 10 seconds to three minutes, nearly all of it reading the
 engine's files from the disk.

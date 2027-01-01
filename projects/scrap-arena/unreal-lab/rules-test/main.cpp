@@ -3,6 +3,7 @@
 // Prints a line for each check; exit code 0 only when all pass.
 #include "Driving.h"
 #include "GameData.h"
+#include "LooseBody.h"
 
 #include <algorithm>
 #include <cmath>
@@ -200,6 +201,90 @@ void TestItGoesOnFromWhatItMet()
 	Expect(Vehicle.Car.ForwardSpeed == 0.0 && Vehicle.Car.LateralSpeed == 0.0, "a wall stops it");
 }
 
+constexpr double FineTick = Tick / 2.0;
+
+/** Drives for some seconds. Returns how far its heading turned, in degrees, left positive. */
+double Drive(LooseBody& Vehicle, double Seconds, double Throttle, double Steer)
+{
+	double Turned = 0.0;
+	double Last = Vehicle.Yaw();
+	for (int Count = 0; Count < std::lround(Seconds / FineTick); ++Count)
+	{
+		Vehicle.Step(Throttle, Steer, FineTick);
+		Turned += std::remainder(Vehicle.Yaw() - Last, 360.0 * Degree);
+		Last = Vehicle.Yaw();
+	}
+	return Turned / Degree;
+}
+
+/** The fastest it goes in ten seconds with no input. */
+double Creep(LooseBody& Vehicle)
+{
+	double Most = 0.0;
+	for (int Count = 0; Count < 10 * 120; ++Count)
+	{
+		Vehicle.Step(0.0, 0.0, FineTick);
+		Most = std::max(Most, Vehicle.Speed());
+	}
+	return Most;
+}
+
+// The limits are those of the proposal: 10% of the game, under 0.05 m/s at rest.
+void TestTheForcesDriveAsTheGame()
+{
+	LooseBody Vehicle(false);
+	Expect(Creep(Vehicle) < 0.05, "on its springs it stands still");
+	Near(Vehicle.Place().Y, 0.0, 0.02, "and at the height it was designed");
+	double Seconds = 0.0;
+	for (; Vehicle.Speed() < 14.0 * 0.95 && Seconds < 10.0; Seconds += FineTick)
+	{
+		Vehicle.Step(1.0, 0.0, FineTick);
+	}
+	Near(Seconds, 1.9, 0.19, "by forces, seconds to 95% of its top speed");
+	Drive(Vehicle, 1.0, 1.0, 0.0);
+	Near(Vehicle.Speed(), 14.0, 0.5, "its top speed");
+	const Vec From = Vehicle.Place();
+	for (Seconds = 0.0; Vehicle.Speed() > 0.2 && Seconds < 5.0; Seconds += FineTick)
+	{
+		Vehicle.Step(-1.0, 0.0, FineTick);
+	}
+	Near(std::hypot(Vehicle.Place().X - From.X, Vehicle.Place().Z - From.Z), 4.34, 0.43, "metres to stop");
+
+	LooseBody Turning(false);
+	Drive(Turning, 3.0, 1.0, 0.0);
+	Near(Drive(Turning, 2.0, 1.0, 1.0), 63.9, 6.4, "two seconds to the left, in degrees");
+	Near(Drive(Turning, 2.0, 1.0, -1.0), -60.4, 6.0, "then two to the right");
+
+	LooseBody Heavy(true);
+	Drive(Heavy, 4.0, 1.0, 0.0);
+	Near(Heavy.Speed(), 11.65, 0.6, "with the heavy cannon its top speed");
+}
+
+void TestTheForcesWithoutWheels()
+{
+	for (const int Side : { -1, 1 })
+	{
+		const std::string Name = Side < 0 ? "without its left wheels " : "without its right wheels ";
+		LooseBody Vehicle(false);
+		Vehicle.LoseSide(Side);
+		Drive(Vehicle, 1.0, 0.0, 0.0);
+		Expect(-Side * Drive(Vehicle, 2.0, 1.0, 0.0) > 15.0, Name + "it pulls to that side");
+		Drive(Vehicle, 6.0, 0.0, 0.0);
+		Expect(Creep(Vehicle) < 0.05, Name + "it stands still");
+		Expect(Side * Drive(Vehicle, 2.0, 0.5, Side) > 3.0, Name + "it can be steered the other way");
+		Expect(Vehicle.Body.Up.Y > 0.9, Name + "it leans and does not fall over");
+	}
+	LooseBody Moving(false);
+	Drive(Moving, 3.0, 1.0, 0.0);
+	Moving.LoseSide(-1);
+	Expect(Drive(Moving, 2.0, 1.0, 0.0) > 15.0, "losing them at full speed it turns to that side");
+	LooseBody Bare(false);
+	Drive(Bare, 2.0, 1.0, 0.0);
+	Bare.LoseSide(0);
+	Drive(Bare, 8.0, 1.0, 1.0);
+	Expect(Bare.Speed() < 0.05 && Bare.Body.Up.Y > 0.9, "without wheels it slides on its hull and stops");
+}
+
 /** Plays a scenario on open ground and keeps to Godot's own run, frame by frame. */
 void TestAgainstGodot(const Scenario& Play, const std::string& Folder)
 {
@@ -273,6 +358,8 @@ int main(int Count, char** Arguments)
 	TestTheNeckAndTheCore();
 	TestTheFormula();
 	TestItGoesOnFromWhatItMet();
+	TestTheForcesDriveAsTheGame();
+	TestTheForcesWithoutWheels();
 	for (const Scenario& Play : Data::Scenarios)
 	{
 		if (!Play.bWall)

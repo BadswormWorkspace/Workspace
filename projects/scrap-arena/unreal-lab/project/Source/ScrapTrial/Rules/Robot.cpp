@@ -274,14 +274,14 @@ std::vector<std::vector<PartPtr>> Robot::Groups() const
 	return Result;
 }
 
-Box Robot::Bounds(bool bHullOnly) const
+Box Robot::Bounds(bool bHullOnly, bool bWheels) const
 {
 	Box Found;
 	bool bFirst = true;
 	const double Half = Data::CellSize / 2.0;
 	for (const PartPtr& One : Parts)
 	{
-		if (bHullOnly && One->Mount)
+		if ((bHullOnly && One->Mount) || (!bWheels && One->Type.Is == Kind::Locomotion))
 		{
 			continue;
 		}
