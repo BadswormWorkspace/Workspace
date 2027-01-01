@@ -30,7 +30,7 @@ MAX_CRACKS = 3
 MIN_SIDE = 3.0
 
 PIECES = ["window_wall", "brick_wall", "floor_slab", "concrete_wall", "concrete_pillar",
-          "steel_beam", "steel_column", "corrugated_roof", "catwalk_deck", "container"]
+          "steel_beam", "steel_column", "corrugated_roof", "catwalk_deck", "container", "storage_tank"]
 # Free fall through a height, but for the first storey, which is the speed the
 # workshop's roof had as it landed (93-collapse-bounce.md).
 FALLS = [("1.3 m", math.sqrt(2 * GRAVITY * 1.3)), ("one storey", 9.04),

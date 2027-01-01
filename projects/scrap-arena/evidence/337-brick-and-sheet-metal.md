@@ -55,9 +55,20 @@ All measure what the design changes:
   walls after 1 s.
 - **`landing-break-check.md`,** which `test_landing_break.gd` reads, was worked
   out again by its script with the health of sheet metal. Only the container
-  and the corrugated roof change. The roof now breaks in two in a free fall of
-  about 9 m or more. 9 m is at the edge, 160 to pay out of 166, so in the
-  design's trial the roof stayed whole. The design now says so.
+  and the corrugated roof change; the storage tank is new in it. The design's
+  trial had the roof whole at 9 m, which is near its edge, 160 to pay out of 166.
+
+The free fall from which a piece of sheet metal breaks in two, by the same rule
+in steps of 0.1 m. These are first values, for the owner's trial to judge:
+
+| Piece | Before | Now |
+|---|---|---|
+| `container` | 6.7 m | 1.3 m |
+| `storage_tank` | 13.6 m | 2.2 m |
+| `corrugated_roof` | not up to 40 m | 8.4 m |
+
+1.3 m is the lowest fall at which anything breaks (5 m/s). So a container that
+falls off another one, 2.5 m up, now breaks in two.
 
 The whole suite passes, 56 files of 56, and 57 of 57 with the centred camera of
 #326 merged in.
