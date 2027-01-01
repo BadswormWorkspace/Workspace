@@ -744,3 +744,12 @@ re-verified.
 - That it holds for enemies too is the producer's reading.
 - "Decided technical rules" above has the rule. Source: issue #365, and the
   producer's messages of that day for the last quote.
+
+**2027-01-01, a wreck stops an enemy's shells, so it moves (owner)**
+
+- Asked, on the departments' Discord, whether an enemy tank with a wreck between
+  it and the player moves to find a line of fire or shoots until the wreck is
+  gone, the owner answered "A i bot non sono stupidi": it moves, and the wreck
+  stays cover for the player (#372).
+- So loose pieces block an enemy's weapons as walls do, those lying on a robot
+  aside.
