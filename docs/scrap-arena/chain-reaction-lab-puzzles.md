@@ -67,8 +67,12 @@ The result does not depend on the order the nodes are looked at.
 3. Every `primed` node whose countdown has ended fires, then is `spent`; the
    others count down.
 
-A pulse that reaches a node in any other state is lost. A pulse sent in tick `t` arrives in `t + length`. A node that becomes `primed`
-in tick `t` fires in `t + hold`.
+A pulse that reaches a node in any other state is lost. A pulse sent in tick `t`
+arrives in `t + length`. A node that becomes `primed` in tick `t` fires in
+`t + hold`, so a relay sends in the tick after it receives.
+
+A fade leaves no state behind (the node is `idle` again), so the player has to
+be shown that it happened.
 
 ### What the player does
 
@@ -217,6 +221,10 @@ them.
   reasoning. A tap can be added later without changing the states.
 - **One solution a puzzle.** It makes them easy to check; a sandbox with several
   would be a different aim.
+- **How far ahead the player sees.** While the reaction runs, the next tick,
+  exactly. Before the start, the whole chain in the first puzzle only (lena's
+  proposal for the overlay): in the others, seeing the end before starting would
+  turn the puzzle into trying every choice.
 - **`goal` as a mark, not a kind,** so that any kind can be a goal.
 - Lengths are meant to be read off the drawing: the overlay has to show them.
 
