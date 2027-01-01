@@ -88,7 +88,10 @@ The scrap from one tank (84 at the core, 63 or 102 by the neck) is from
 
 The siege tank carries seven types. With slots, hull and engine deck have no
 place on either machine and are not offered (`slots-plan.md`, not built), which
-leaves five: turret, cannon, ring, glacis, track (worked out).
+leaves five: turret, cannon, ring, glacis, track (worked out). Of these the
+vehicle can mount three, cannon, ring and glacis; turret and tracks are for the
+tank. Today unlocks are saved and change nothing, until the starting choice is
+designed (#368; both points raised by kai, #383).
 
 | Way of killing | First tank | All five after |
 |---|---|---|
@@ -173,7 +176,17 @@ thresholds are proposals, for a first handful of runs, not statistics.
 | M8 | Undo used, and what for | watched | no use to repair a press the player did not mean, twice |
 | M9 | After a defeat, would change something in the build | asked | names a part and a reason |
 
-Nothing here measures how often a player comes back, and nothing aims at it.
+Three more are kai's (#383), with kai's thresholds:
+
+| # | Metric | How it is seen | Passes when |
+|---|---|---|---|
+| M10 | The player knows what the cannon cost | asked after the second fight | 4 of 5 name the lost speed and still keep it |
+| M11 | The player knows where a picked part mounts | on paper, with and without the line "Mounts on" | fewer than 3 of 5 right without it, 4 with it |
+| M12 | A second run starts differently | watched, once the starting choice is built | 3 of 5 start one unasked, with a changed start and a reason |
+
+M10 asks whether the cost is understood and M2 whether the choice is real: five
+players of five keeping the cannon would pass M10 and fail M2. M12 looks at one
+sitting. It is not retention, and nothing here aims at making a player return.
 
 ## 9. Open choices for the owner
 
@@ -184,8 +197,11 @@ Nothing here measures how often a player comes back, and nothing aims at it.
 3. **Reinforcements (#378):** A) there from the start; B) opened after the five
    tank types (recommended).
 
-The number and place of the extra slots, and how the starting configuration is
-chosen (#368), are nora-game-designer's.
+The number and place of the extra slots, and the design of the starting choice
+(#368), are nora-game-designer's. What limits the start is already choice 3 of
+kai's page (#383): A) one place takes one unlocked part; B) any places, within a
+weight limit. From the balance side A is the easier to check: on the vehicle it
+is one of three parts.
 
 ## 10. What is not covered
 
