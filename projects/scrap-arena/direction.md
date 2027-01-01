@@ -4,6 +4,27 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: new features in Godot are frozen
+
+Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
+chat, as the producer relayed it: "Sì, congela le nuove feature Godot". The question
+it answers is not available.
+
+- **No new mechanic is built in Godot.** Work already running finishes safely, and the
+  builds prepared for the owner's trials are kept.
+- **What exists stays as a working baseline.** Nothing is deleted, reset, merged or
+  moved automatically. A fix the baseline needs is reported before it is started.
+- **Work that does not depend on the engine goes on:** design, rules wiki, Art Bible,
+  certification, interface, assets and documents.
+- **An Unreal trial is proposed on paper** (issue #398): driving, modular assembly,
+  salvage and staged destruction, with success criteria and cost. It starts no build.
+
+The details of the points above, and the trial's scope, are as issues #399 and #398
+report the same direction. **The owner has not chosen Unreal:** the engine, any move of
+the game and any further build stay the owner's decisions. As the partner reads it, the
+code order below is suspended, not cancelled, and the rules approved so far hold in
+either engine.
+
 ## 2027-01-01: the Unreal laboratory is approved
 
 Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
