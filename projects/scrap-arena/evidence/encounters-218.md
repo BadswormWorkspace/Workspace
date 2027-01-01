@@ -26,6 +26,11 @@ fit the numbers.
 
 ## How it was measured
 
+- The runs, and the design's measures that come from them, were taken again
+  after a second merge of `concept/scrap-arena`, which brings the tank's explosive shell (#243). The
+  shell is the heavy cannon's: the siege tanks fire it, and the player's tank
+  (key 2). The vehicle's gun does not explode, so what the vehicle does to a
+  wall is as before. `open.gd` and `blow.gd` were not run again.
 - Yards after the commit "Merge concept/scrap-arena into
   218-proving-city-encounters (#218)", which brings the fixes of #282, #283,
   #284 and #285; scripts as of "Let the scripted player use the vehicle's whole
@@ -51,16 +56,16 @@ order of the times.
 | Yard | Way (`way=`) | Wins of 3 | Winning times | Core left |
 |---|---|---|---|---|
 | Overpass | `headon` | 3 | 6.9, 7.0, 7.2 | 80, 80, 80 |
-| Overpass | `drop` | 2 | 17.3, 19.3 | 43, 40 |
+| Overpass | `drop` | 3 | 16.0, 22.1, 28.6 | 77, 43, 40 |
 | Overpass | `flank` | 3 | 60.3, 71.4, 71.5 | 40, 33, 13 |
-| Overpass | `duel` | 3 | 24.6, 25.3, 27.5 | 80, 70, 80 |
+| Overpass | `duel` | 3 | 25.3, 25.7, 27.5 | 70, 80, 80 |
 | Square | `headon` (the alley) | 0 | — | — |
 | Square | `window` | 1 | 63.0 | 80 |
 | Square | `hole` | 3 | 69.7, 72.0, 118.0 | 40, 40, 80 |
-| Square | `breach` | 3 | 37.8, 43.9, 50.2 | 78, 50, 55 |
-| Depot | `headon` | 3 | 13.9, 20.7, 26.2 | 80, 80, 40 |
+| Square | `breach` | 3 | 37.8, 43.8, 45.2 | 78, 50, 55 |
+| Depot | `headon` | 3 | 13.9, 20.7, 24.8 | 80, 80, 40 |
 | Depot | `tower` | 0 | — | — |
-| Depot | `cover` | 2 | 52.3, 56.5 | 25, 40 |
+| Depot | `cover` | 2 | 56.5, 67.1 | 40, 25 |
 | Depot | `disarm` | 0 | — | — |
 
 ### How far to trust a row
@@ -73,7 +78,9 @@ order of the times.
   vehicle towards an enemy behind it, although the turret turns all the way
   round; the branch's review changed only that and `window` won two seeds
   instead of one, `disarm` none instead of one.
-- The merge above changed rows without any change to the yards or the script:
+- The second merge left the wins as they were but for `drop`, two before and
+  three now; the cause was not traced.
+- The first merge changed rows without any change to the yards or the script:
   overpass `headon` went from two wins to three, `window` from three to one and
   `hole` from two to three. Only `window` was traced (below).
 
@@ -99,8 +106,8 @@ shoots back down the same line. The design has the player step out between
 volleys, which the script does not do, so this says the mouth cannot be held by
 standing in it, not that the way cannot be won.
 
-**The tower** (`tower`). Two tanks shoot while the player waits, and in two
-seeds the script died before the legs were cut. When the blow lands it is
+**The tower** (`tower`). Two tanks shoot while the player waits, and in every
+seed the script died before both legs were cut. When the blow lands it is
 usually small (below).
 
 **Disarm** (`disarm`). The cannon takes too long to shoot off with the second
@@ -146,8 +153,8 @@ it moves. Since #283 the game says so and marks the spot.
 |---|---|
 | The tank stops under the deck | yes, at z 1.3 (`test_yard_overpass.gd`) |
 | What the slab destroys on a siege tank | 198 to 250 of 5280 (4 to 5 percent) with the tank at (0, 0) yaw 180, (0, 0) yaw 0 and (1, -1) yaw 180; never disarms; the tank drives on (`blow.gd`, both south pillars) |
-| How much sooner the fight ends | not sooner than head-on: `drop` median 18.3 s, `duel` 25.3 s, `headon` 7.0 s. The drop runs are won by the gun |
-| What the player loses while cutting the deck | 34, 68 and 197 of 3045 cube health |
+| How much sooner the fight ends | not sooner than head-on: `drop` median 22.1 s, `duel` 25.7 s, `headon` 7.0 s. The drop runs are won by the gun |
+| What the player loses while cutting the deck | 34, 77 and 152 of 3045 cube health |
 | Salvage under the slab | not measured: the script does not collect salvage |
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
 | The vehicle passes the alley, the tank cannot | yes (`test_yard_square.gd`), with 0.25 m to spare on each side of the vehicle |
