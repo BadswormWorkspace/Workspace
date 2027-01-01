@@ -44,8 +44,8 @@ and a stop with the results if the building does not fall well or slows the game
 Window 5 needs its own go.
 
 **Window 4 was tried twice that evening.** The first try stopped after four minutes: the
-floors dropped by about 0.5 m at their front edge, less at the middle, and rested on the
-stumps of the pillars. Two answers
+floors dropped by about 0.5 m at their front edge and rested on the stumps of the pillars.
+Two answers
 followed, both on 2027-01-01:
 
 - **The rules stay, and the supports are shot down to the ground.** In the partner's chat
