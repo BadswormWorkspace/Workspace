@@ -48,7 +48,7 @@ This is a choice among many results, not a survey.
 
 | Place | Planet | Pack | Facts on the listing | What we would take |
 | --- | --- | --- | --- | --- |
-| Woods | Earth | [Free Pack - Tree][tree], PolyOne Studio | Standard; FBX, 4.5 MB; 8 conifers, 500 to 2,000 triangles each | The trees, in our dark green. The closest to our look |
+| Woods | Earth | [Free Pack - Tree][tree], PolyOne Studio | Standard; FBX, 4.5 MB; a set of 8 trees, "500 to 2k tris per asset", 7,253 faces in all | The trees, in our dark green. The closest to our look |
 | Canyon, bare mountain | Both | [Desert Western Cliff Layered XXL 02][cliff], Quixel | Standard; FBX and glTF; about 61 m wide; low version 3 MB, 3,100 faces | One wall, repeated and turned: rust on Earth, red on Mars |
 | Canyon, lone rock | Both | [Canyon Sandstone Hoodoo][hoodoo], Quixel | Standard; FBX and glTF; about 21 m; low version 2.3 MB, 1,199 faces | A landmark seen from far away |
 | Ice, high mountain | Both | [Ice Cliff][ice], Quixel | Standard; FBX and glTF; about 6.6 m; low version 3 MB, 3,099 faces | Frozen walls; a polar edge on Mars |
@@ -110,9 +110,10 @@ List prices are the Personal tier, before VAT, as the page gives them. Both tier
 give the same rights. Personal is for buyers under USD 100,000 of gross revenue
 from commercial activity in the last twelve months.
 
-Triangle counts are not stated on any page, so the cost in the game is unknown.
-For Junkyard, silas suggests 1K or 2K textures and a look at the LODs for the
-GTX 1650 Ti; with flat colour we would use no texture at all.
+None of the six packs of the issue states a number of triangles on its page, so
+their cost in the game is unknown. For Junkyard, silas suggests 1K or 2K textures
+and a look at the LODs for the GTX 1650 Ti; with flat colour we would use no
+texture at all.
 
 ## Why, from the art side
 
@@ -189,6 +190,19 @@ and the note on Soul: City. They are in the data that the same page loads:
 - **Junkyard's archives:** `files[].name` and `files[].size` in
   [its FBX format data][junkdata], a different address from the Unreal one. The
   archives are `.zip` files.
+
+- **The packs for other places.** Faces and sizes of the files: `files[].faceCount`
+  and `files[].size` at `https://www.fab.com/i/listings/<id>/asset-formats/fbx`,
+  one entry for each version; the table gives the `_low` one. The same
+  numbers are the lower end of `techDetails.threeDModel.totalTrianglesCountRange`.
+  For the trees that total is 7,253, which agrees with "7k2 tris" in the
+  description; `trianglesCountRange`, 1,695, is a different field and fits one tree
+  of a set with "500 to 2k tris per asset". The description also says "8 Tree".
+- **Sizes in metres:** "Physical size" in the description: 23.66 x 60.56 x 17.46 m
+  for the cliff, 11.43 x 20.85 x 14.52 m for the hoodoo, 1.67 x 6.61 x 6.14 m for
+  the ice.
+- **12 props** of the port pack: in its title, "Free Sample (12 PBR Props)", and in
+  its description, which lists them.
 
 A copy of these fields, dated 2027-01-01 11:41 CET, is kept out of the
 repository by astra.
