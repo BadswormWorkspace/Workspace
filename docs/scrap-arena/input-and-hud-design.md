@@ -34,7 +34,7 @@ A number is the question, below, that settled the row.
 | `1` `2` `3` `4` | the ability of the module with that number | proposed |
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
-| `Tab`, held | analysis of what is under the crosshair: a machine's parts, or a level piece's links | what it shows: answered, 7; held and how it looks proposed; not built |
+| `Tab`, held | analysis of what is under the crosshair: a machine's parts, or a level piece's links | the owner answered «A e B dipende da cosa si sta mirando» (7); which of the two for what is lena's reading; held and how it looks proposed; not built |
 | `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
 | `R`, held while standing still | repair in the field: material closes the holes of modules still mounted | the key: answered, 6; that it is the repair approved before is lena's reading; not built |
 | `E` | interact | reserved: nothing to interact with yet |
@@ -124,8 +124,9 @@ screen is proposed.
 
 ## HUD: the analysis
 
-The owner chose that `Tab` shows a machine's parts or the level's links,
-according to what is aimed at. How it looks is proposed.
+«A e B dipende da cosa si sta mirando», the owner answered (question 7). lena's
+reading: `Tab` shows the parts of a machine when a machine is aimed at, and the
+links of a piece of the level when such a piece is. How it looks is proposed.
 
 **On a machine:**
 
@@ -137,7 +138,7 @@ according to what is aimed at. How it looks is proposed.
 
 - The piece draws its links: a line with an arrowhead to each piece it may set
   off, as the overlay of the Lab draws them
-  ([`chain-lab-overlay.md`](chain-lab-overlay.md)).
+  (`chain-lab-overlay.md`, not merged yet: #452).
 - The words say `may set off`. The chains come from rules and from what falls, so
   only what is within reach can be told ahead, not how it will end.
 
@@ -202,8 +203,10 @@ Asked one at a time. All are answered.
 
 | What | Who |
 |---|---|
-| How a module gets its number; which modules have an ability; the mobility ability; what the deconstructing module does | nora |
+| How a module gets its number; which modules have an ability; the mobility ability | nora |
 | Loading ammunition in the garage; orders to support robots in a fight | nora, and the owner |
 | Whether four slots give each kind of module a fair place | iris |
 | What the game can tell ahead about a chain, and what it costs | ilan |
 | Whether the approved repair is all that `R` does | nora |
+| The deconstructing module of `F`: an idea still to define, to be proposed in the module catalogue (#460) | nora |
+| The isometric view for moving on the map: not described anywhere yet | nora |
