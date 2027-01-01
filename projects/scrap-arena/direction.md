@@ -13,9 +13,12 @@ and the answer reached the partner's chat in a direction pasted there: "Sì, app
 (licenza dopo)". The questions are quoted from the partner's last list; the choices are as
 the direction spells them out.
 
-1. **Epic's licence: not answered yet.** The question: "Licenza di Epic letta e
-   accettata?" The direction says the licence is not confirmed and not accepted, and that
-   Unreal is not started. Until the owner says it is, nothing new is done in Unreal.
+1. **Epic's licence is accepted,** in a later answer. The question: "Licenza di Epic letta
+   e accettata?" The direction of 19:32 left it for later, with Unreal stopped until then.
+   Later the same day, in the partner's chat, where the partner had asked the owner to read
+   the text and then write "licenza accettata" or what was not convincing, the owner
+   answered: "licenza accettata". As the partner reads it, the stop on preparing the work
+   for Unreal ends; each window still needs its own go.
 2. **The passages taken from the engine's code come out of the files.** The question:
    "Togliere dai file i testi presi dal codice di Unreal?" The choice: yes. Quotations and
    the engine's names go out of the current files of the open branches. Git's history, the
@@ -36,8 +39,8 @@ itself, deletions that cannot be undone, and merging the laboratory's branches w
 authorisation they need. The partner had also told the owner that approving the plan allows
 no purchases, and that each window needs its own go.
 
-**While the licence waits, everyone in the studio keeps working on light tasks.** It is in
-the same direction; the producer hands them out.
+**While the licence waited, everyone in the studio was to keep working on light tasks.** It
+is in the same direction; the producer hands them out.
 
 ## 2027-01-01: the game moves to Unreal
 
