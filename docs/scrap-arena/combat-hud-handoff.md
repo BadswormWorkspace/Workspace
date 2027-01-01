@@ -36,7 +36,7 @@ text sits on a black backing at 60%.
 | Core | bar 320 × 20 px, number 22 px | flashes when it loses health |
 | State | 18 px | weapons that fire, mobility, how it steers |
 | Salvage | 16 px | parts and scrap held, until the collected panel exists |
-| Stopped part | 20 px | "Gun stopped", "Wheel stopped"; stays while it is stopped |
+| Stopped part | 20 px | "Gun stopped", "Track stopped"; stays while it is stopped |
 
 Gone from the fight: the module counts (intact, working, damaged) and the list
 of bonuses. The workshop still says which bonus a part has.
