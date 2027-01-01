@@ -100,6 +100,7 @@ export function checkShown(source, turn, at, models, boxes) {
     if (!same((run.before?.cubes ?? []).map((cube) => `cell_${cube}`), source.keys())) failures.push(`${name}: before the hit it does not have every cube`);
     if (!run.after?.cubes?.length || same(run.after.cubes, run.before?.cubes)) failures.push(`${name}: the hit took no cube, or all of them`);
   }
+  if (!(models.shells > 0) || models.shells !== boxes.shells) failures.push(`not the same hit: ${models.shells} shells with models, ${boxes.shells} with boxes`);
   if (!same(models.after?.cubes, boxes.after?.cubes)) failures.push('after the hit not the same cubes stand as with boxes');
   for (const [when, now] of [['before', models.before], ['after', models.after]]) {
     if (!now || !same(now.drawn?.map((each) => each.model), now.cubes?.map((cube) => `cell_${cube}`))) failures.push(`${when} the hit the pieces drawn are not those of the cubes that stand`);

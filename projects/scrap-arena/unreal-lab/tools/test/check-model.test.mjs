@@ -92,11 +92,11 @@ test('the materials keep their names', () => {
 const AT = [-1, 4, -9];
 const drawn = (names, turn = 90) => names.map((name) => ({ model: name, at_cm: placeOf(name, AT), yaw: turn }));
 const shown = (after = ['1_0_5'], turn = 90) => ({
-  finished: true,
+  finished: true, shells: 2,
   before: { boxes: false, cubes: ['0_0_0', '1_0_5'], drawn: drawn(['cell_0_0_0', 'cell_1_0_5'], turn) },
   after: { boxes: false, cubes: after, drawn: drawn(after.map((cube) => `cell_${cube}`), turn) },
 });
-const boxes = (after = ['1_0_5']) => ({ finished: true, before: { boxes: true, cubes: ['0_0_0', '1_0_5'], drawn: [] }, after: { boxes: true, cubes: after, drawn: [] } });
+const boxes = (after = ['1_0_5']) => ({ finished: true, shells: 2, before: { boxes: true, cubes: ['0_0_0', '1_0_5'], drawn: [] }, after: { boxes: true, cubes: after, drawn: [] } });
 const show = (models, plain = boxes(), turn = 90) => checkShown(source(), turn, AT, models, plain);
 
 test('where a piece goes, from its name alone', () => assert.deepEqual(placeOf('cell_1_0_5', AT), [175, 25, 225]));
@@ -114,6 +114,10 @@ test('what is shown wrong is said', () => {
   assert.match(show(shown(['0_0_0', '1_0_5']), boxes(['0_0_0', '1_0_5'])).join(), /took no cube/);
   assert.match(broken((run) => { run.after.boxes = true; }), /after the hit the boxes are seen over the models/);
   assert.match(broken(() => {}, { ...boxes(), before: { ...boxes().before, boxes: false } }), /before the hit no boxes are seen/);
+  // The same cubes, but after more shells: not the same hit.
+  assert.match(broken(() => {}, { ...boxes(), shells: 3 }), /2 shells with models, 3 with boxes/);
+  assert.match(broken((run) => { delete run.shells; }, { ...boxes(), shells: undefined }), /undefined shells with models/);
+  assert.match(broken((run) => { run.shells = 0; }, { ...boxes(), shells: 0 }), /0 shells with models/);
   // Boxes that were not boxes prove nothing.
   assert.match(show(shown(), shown()).join(), /drawn with models/);
   assert.notDeepEqual(show({}, {}), []);
