@@ -37,6 +37,8 @@ ALabG1Vehicle::ALabG1Vehicle()
 {
 	Cluster = CreateDefaultSubobject<UClusterUnionVehicleComponent>(TEXT("Cluster"));
 	SetRootComponent(Cluster);
+	// Only the scenario takes wheels off, never a knock.
+	Cluster->bEnableDamageFromCollision = false;
 
 	Simulation = CreateDefaultSubobject<UModularVehicleBaseComponent>(TEXT("Simulation"));
 	Simulation->SetClusterComponent(Cluster);
