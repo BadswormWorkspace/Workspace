@@ -1,13 +1,15 @@
 # Scrap Arena Certification Lab: consolidated review and proposal (#373)
 
-**Status: a proposal. Nothing here is built or approved.** It covers abstract
-rules of a video game, visual and interface compatibility, and software QA.
-Nothing concerns real weapons.
+**Status: a proposal, with five documentary criteria approved by the owner**
+(section 8, 2027-01-01). Everything else is still a proposal, and nothing here
+is built. It covers abstract rules of a video game, visual and interface
+compatibility, and software QA. Nothing concerns real weapons.
 
 Sources: the reviews on #373 by `quinn-qa`, `pip-playtester`,
 `ilan-gameplay-programmer`, `lena`, `astra` and `silas`, and `vera-partner` on
 the roadmap. `nora-game-designer` (rules, garage) and `iris` (balance) were
-asked again on 2027-01-01 and had not answered when this was written.
+asked again on 2027-01-01 and had still not answered when the owner's
+decisions were recorded.
 
 No engine, test or render was run for this document.
 
@@ -40,7 +42,7 @@ One file per asset id and version, in `docs/scrap-arena/certification/`.
 
 | Field | Content |
 |---|---|
-| Id and version | module id; sha256 of its `.tres` and the sha256 of its model in `assets.manifest`, where it has one |
+| Id and version | module or machine id; sha256 of its `.tres` and the sha256 of its model in `assets.manifest`, where it has one |
 | Build and engine | commit, engine and version |
 | Rule | link to the wiki or design rule |
 | Checks | criterion id, expected, observed, outcome, evidence, who, date |
@@ -111,10 +113,11 @@ consumption, selection, running out, cost, persistence.
 | Q05.1 | Every action shows its price or its return before it is taken | partly: upgrade and buy-back show a price, scrapping shows nothing |
 | Q05.2 | Every action previews mass, top speed, acceleration and height of the centre of mass | partly: only for a module about to be mounted (`test_debug_hangar_stats` checks the figures against the built body); a stability figure is to build and to define |
 | Q05.3 | No workshop action, save or reload loses or doubles a part or scrap | partly: `test_stage5` and `test_buy_wheel` cover some actions; save and reload are to build |
-| Q05.4 | Undo gives back design, inventory and scrap together | to build (on paper in #384) |
+| Q05.4 | Undo reverses every action of the garage visit, until leaving it, and gives back design, inventory and scrap together (decided) | to build (on paper in #384) |
 | Q05.5 | Each machine has its fixed frame, its slots and the extra weapon slots | to build (#217, PR #395) |
 | Q05.6 | Extending the structure: a reinforcement opens mount points chosen among designed ones | to build (#378) |
 | Q05.7 | A machine, its inventory and its scrap are saved and read back, with a file version | to build; today only unlocked types are kept between games, and the debug hangar saves one design |
+| Q05.8 | A run left halfway is saved and can be resumed (decided; built after the engine choice) | to build |
 
 ### Q06 Configurations
 
@@ -130,7 +133,7 @@ consumption, selection, running out, cost, persistence.
 |---|---|---|
 | Q07.1 | The fight HUD's texts are readable on their backing and scale with the window | verified (`test_combat_hud`); the card text size is still open (#396) |
 | Q07.2 | The game starts muted and the switch works | verified (`test_sound_mute`) |
-| Q07.3 | A person who has not seen the game, without help, tells what they are looking at and what to do | not verified: no such tester is on record |
+| Q07.3 | A person who has not seen the game, without help, tells what they are looking at and what to do | not verified: no such tester is on record. The first pilot has no external tester and this blocks nothing (decided) |
 | Q07.4 | Frame time within a budget on both reference machines | not verified: see below |
 
 **Performance evidence that exists, not rerun.** The RTX 4070 baseline of #219
@@ -144,12 +147,14 @@ performance is written on the passport and is **never a gate**.
 
 ## 5. Gate
 
-A pilot asset passes when every mandatory check passes and no blocker is open.
+A pilot asset passes when every mandatory check passes, no blocker is open and
+its passport is complete. **Approved by the owner for the pilot.**
 
 **Mandatory in the first pass:** Q01.1, Q01.2, Q02.1 to Q02.4, Q03.1, Q03.2 (in
 code), Q07.1, Q07.2, and a complete passport. This certifies **behaviour, not
 look**: the art checks (Q01.3 to Q01.5, Q02.5) are recorded, and become
-mandatory once the Art Bible is approved in its new style (#405).
+mandatory once the Art Bible is approved in its new style (#405). That later step
+is a proposal, outside the approval above.
 
 Three repetitions apply to automatic and scripted checks whose outcome can vary.
 A person is untold only once.
@@ -158,8 +163,8 @@ A person is untold only once.
 
 **Now, documents only:** QA confirms the criterion-to-test links; then the
 passports of the two machines and of one module as a sample, from existing
-evidence (S). Whether the other modules get theirs now or after the engine
-choice is decision 5. Captures need the engine and wait.
+evidence (S). The other modules get theirs after the engine choice (decided).
+Captures need the engine and wait.
 
 **After the freeze, on the engine chosen:**
 
@@ -202,23 +207,19 @@ reviewers' estimates, not measurements.
 - A passport belongs to one engine. Behaviour verified in Godot is not verified
   in Unreal.
 
-## 8. Decisions for the owner
+## 8. Decisions of the owner
 
-1. **Is the mandatory list of section 5 the gate of the first pass?** Yes or no.
-   Recommended: yes.
-2. **Human trial.** A: the owner finds a person who has not seen the game. B:
-   the first version has none, Q07.3 stays "not verified" and blocks nothing.
-   Recommended: B until such a person exists.
-3. **Undo in the garage.** A: every action of the visit, until leaving. B: only
-   the last one. Recommended: A.
-4. **A run left halfway.** A: lost, as today. B: saved and resumed.
-   Recommended: B, built after the freeze, since the garage milestone includes
-   saving.
-5. **Passports before the engine choice.** A: now the two machines and one
-   module as a sample, the others after the choice. B: all existing modules now.
-   `vera-partner` advises A, because a passport belongs to one engine and a move
-   to Unreal would mean doing them again. The owner's priority names the
-   existing modules, so this is the owner's call.
+The owner answered on 2027-01-01 at 15:44, pasted into the producer's chat:
+«Sì, approva tutti e cinque». These are approvals of documentary criteria only:
+no merge, implementation, heavy test or migration is approved with them.
+
+| # | Question | Decision |
+|---|---|---|
+| 1 | Is the mandatory list of section 5 the gate of the first pass? | **Yes**, for the pilot, with a complete passport |
+| 2 | Human trial | **B**: the first pilot has no external tester; Q07.3 stays "not verified" and blocks nothing |
+| 3 | Undo in the garage | **A**: every action of the visit |
+| 4 | A run left halfway | **B**: saved and resumed, built after the engine choice |
+| 5 | Passports before the engine choice | **A**: now the two machines and one module as a sample, the others after the choice |
 
 Whether the machine is changed only between fights or also during one is a
-roadmap question, asked by `vera-partner`.
+roadmap question, asked by `vera-partner`. It is not among these decisions.
