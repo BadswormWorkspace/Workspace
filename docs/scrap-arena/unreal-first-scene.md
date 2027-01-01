@@ -33,6 +33,9 @@ E, engine B, tracks B. The vehicle's own gun has no sound yet (#417). With the h
 the vehicle fires the gun those sounds were made for. The trial can already start that way. Driving
 the tank instead needs tracks, which are not made in Unreal.
 
+**If the tank's core goes first,** the turret can no longer be cut off: the scene says so and starts
+again with `Enter`. To avoid pulling the player there, the core is not marked.
+
 **Left out:** the falling building, several vehicles, the garage, enemies that move or shoot, tracks,
 the laptop.
 
@@ -44,10 +47,46 @@ the laptop.
 | Shapes | both machines, cut into one piece for each cube, in the asset store | bringing them into Unreal; drawing and removing their cubes one by one | dante, with silas and mira |
 | Materials | the greys by slot and no amber, recommended in the [review](certified-machines-restyle.md) | the materials in Unreal; what an uncovered cube looks like | mira, silas |
 | Place and light | a flat yard, a sun and a sky | the ground, a few rocks or wrecks, the Badlands' light | silas, mira |
-| Sound | the tank's four, chosen as files | playing them in Unreal; the vehicle's engine, wind, impacts, collecting | teo |
+| Sound | the tank's four, chosen as files; impacts, debris and steel from the Godot game | playing them in Unreal; the vehicle's engine, wheels, wind, collecting | teo |
 | Effects | Godot's, as a model of what they must do | all of them, made again | teo |
 | HUD | rows of text for testing | the few things this minute needs | lena |
 | Budget | readings of the Godot game on the PC | any limit for Unreal | silas |
+
+## What is heard and seen, by event
+
+From teo's answer. All proposed: the files were chosen by listening to them, never inside a game, so
+their level and distance are judged in Unreal. The files are in the asset store, never on GitHub.
+
+| Event | Sound | Effect, in the order they are made |
+|---|---|---|
+| The cannon fires | shot B, its three takes in turn | first: flash and smoke that do not hide the target, and the recoil of barrel, hull and camera, which is part of the shot |
+| The shell lands on the tank | blast E, two takes; `impact_steel_*` | second: the blast, sparks, the cubes that fly off |
+| It lands on the ground | blast E; `impact_concrete_*` | the same, with dust |
+| Cubes break | `debris_*` | with the blast |
+| The turret comes off, then lands | `steel_bend_*`, then `steel_crash_*`; picked for the steel of buildings, to be heard again here | third: dust where it falls |
+| The vehicle drives | **to decide**, see below; the wheels on the ground are **missing** | fourth: dust under the wheels |
+| The tank stands there | engine B idling, low | none |
+| The turret is collected | **missing**: a short mechanical catch | the HUD's line |
+| The place | **missing**: wind | none |
+
+Tracks B are not used: nothing on tracks moves. Nobody has looked for the missing ones yet.
+
+## What is on the screen
+
+From lena's answer on [#487](https://github.com/BadswormWorkspace/Workspace/pull/487), proposed.
+
+| In | What it shows |
+|---|---|
+| Keys, one line | `WASD drive · Mouse aim · Left fire · Middle look round · M sound` |
+| Sound, top right | `M  Sound: off / on`: the game starts muted |
+| Objective, one line | `Cut off the tank's turret`, then `Collect the turret`. New, for this scene only |
+| Crosshair | the normal one, and the out-of-reach shape where the gun cannot reach the tank |
+| Machine | the core's bar and its number |
+| Weapon | `HEAVY CANNON`, with a bar that fills between shots, then `ready` |
+| The part taken | a diamond with its name on the turret, then `Turret recovered` for 3 s; `Scrap +N` if it broke |
+| End | `Done · Enter to play again` |
+
+Out: everything else of the HUD, the mark on the enemy's core included.
 
 ## In which order
 
@@ -103,12 +142,18 @@ For the owner, after the parts below are confirmed.
    sooner, and the biggest doubt about the models is met first. It does not replace those stages.
 2. **The vehicle with the cannon, or the tank.** dante advises the vehicle, for the reason above.
 
+3. **The vehicle's engine.** Engine B is a heavy tank's, and on a vehicle with four wheels it would say
+   "tank" (teo). teo advises the truck engine made for version C, `tank_c_idle` and `tank_c_load`
+   (#361), from a library whose files may be used in the game and not published. The owner did not
+   choose it for the tank, and has not been asked about the vehicle. Until then, engine B, and said
+   to be provisional.
+
 ## Who confirms what
 
 | Who | What is asked | Answer |
 |---|---|---|
-| lena | the HUD for this minute only, and what stays out | waiting |
-| teo | sounds and effects by event; what is still missing | waiting |
+| lena | the HUD for this minute only, and what stays out | **confirmed**, 2027-01-01, on #487 |
+| teo | sounds and effects by event; what is still missing | **confirmed**, 2027-01-01, in a message to dante |
 | mira | which version of the two machines, and the materials by slot | waiting |
 | silas | the way in for the models, the place and light, and which limits hold | waiting |
 | quinn | the checks above, and how they are measured | waiting |
