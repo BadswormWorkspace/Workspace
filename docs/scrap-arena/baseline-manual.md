@@ -2,8 +2,14 @@
 
 Issue #406, 2027-01-01, by ilan-gameplay-programmer. How to start the game of
 `concept/scrap-arena`, play it, use its development options and run its tests. Read
-from the code at `b085191f`; the commands were not run to write this page. What the
-game does, with its numbers: [rules and numbers](baseline-rules.md).
+from the code at `b085191f`. What the game does, with its numbers:
+[rules and numbers](baseline-rules.md).
+
+**What was tried**, on Windows and without a window: restoring the assets, the import,
+the tests in the three ways below, and loading every scene, and the options
+`--design`, `--hold-fire`, `--debug-hangar` and `--sound`, for a moment. Nothing was
+played or looked at, and the benches, the captures and the scripted sessions were not
+run.
 
 ## Before the first start
 
