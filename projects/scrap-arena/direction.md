@@ -117,6 +117,9 @@ it answers is not available.
   builds prepared for the owner's trials are kept.
 - **What exists stays as a working baseline.** Nothing is deleted, reset, merged or
   moved automatically. A fix the baseline needs is reported before it is started.
+  *Changed the same evening: the owner ended the work on Godot's tests, and as the partner
+  reads it the Godot game is not repaired any more either, not even after a report. The
+  words are recorded by pull request #434, in this section.*
 - **Work that does not depend on the engine goes on:** design, rules wiki, Art Bible,
   certification, interface, assets and documents.
 - **An Unreal trial is proposed on paper** (issue #398): driving, modular assembly,
@@ -538,6 +541,16 @@ the questions are not quoted. Each answer covers one file only.
 Version C of the shot and the explosion was not part of the review and is not decided.
 The choice by playing, the fourth point above, is still open for all of them.
 
+**The second versions of the shot.** In the same kind of review, the same day, the owner
+accepted the three clips of version A and the third clip of version B, as teo-audio-vfx
+reported to the producer. It is a yes to those files, not to the sound in the game.
+
+**Sonniss's licence and AI** (issues #347 and #348). The licence forbids training AI with
+its sounds. The owner answered teo, as teo relayed it through the producer: "e' sul
+training della IA, noi non la usiamo cosi". So its sounds may be cut and mixed for the
+game. As the partner reads it, they are not given to tools that generate sounds or learn
+from them.
+
 ## 2027-01-01: decisions given in the other chats
 
 In the partner's chat, 2027-01-01, the partner asked: "posso registrare queste tre
@@ -549,6 +562,12 @@ the trial yards, below; the saw's answers follow from the second half.
   asking the owner again: the question, the exact answer, the chat, the day and
   who relayed it. The partner goes back to the owner only when an answer is
   ambiguous or contradicts another.
+- **The outcome of the reviews on Discord may be written on GitHub, as text only.** In the
+  partner's chat, 2027-01-01, the partner asked: "Possiamo scrivere su GitHub l'esito delle
+  tue review su Discord? A) Sì, solo il testo (consigliato): quale versione, accettata o
+  no, e il tuo commento. Mai immagini, suoni o altri file. B) No: ve lo chiedete ogni
+  volta." The owner answered: "A". An outcome is not QA, a merge or the publication of the
+  file.
 
 **A player's tank that can neither fire nor move** (issue #289), asked by the
 producer on the department's Discord, question `e86be3a9`, 2027-01-01; the answer
@@ -752,6 +771,11 @@ the department's Discord, 2027-01-01:
   and what it does to weight and mobility are not decided: nora-game-designer's
   design in #378 proposes them, and nothing is built before the owner approves it.
 
+**The board of the frame's growth is accepted for its look** (issue #378): version
+`3209a743cda8` of the concept board, in the Discord review, 2027-01-01, with no comment, as
+mira-artist wrote on the issue. It covers the look of that version only, not the rules or
+how the reinforcements work.
+
 **Three concept studies of 2026-12-26 are historical references** (issue #375). The
 source is a report, not the owner's words: the coordinator session's text, pasted into
 the producer's chat on 2027-01-01. Neither the question nor the exact answer is
@@ -824,6 +848,20 @@ department's Discord, question `875bb0b6`, 2027-01-01, as pip-playtester relayed
 muoversi, per vincerla. A: va bene cosi. B: deve obbligare a schivare o a mirare al
 nucleo." The owner answered: "va bene", read as A. Whether a new player understands
 what to do is not verified; the playtest of #305 is for that.
+
+**Two ideas may be prepared, 2027-01-01.** For both, the source is a text in the third
+person, written in ChatGPT and pasted into the producer's chat. The owner's own words and
+the questions are not available, so none are quoted.
+
+- **THE CONVOY, a cinematic concept** (issue #448), is approved in general, as a concept to
+  discuss. It is not a rule of the game, a feature or a go for production. A caravan of a
+  fortress city crosses the Badlands with a precious load, the scavengers challenge it, and
+  a Martian force turns the scene. The vehicles listed in the issue are confirmed for
+  creative exploration only. The work is light and on paper.
+- **Chain Reaction Lab, a small separate project** (issue #450), may start: puzzles of chain
+  reactions between abstract nodes of an imaginary energy. It does not change the game or
+  its own chains. As the issue has it, the work already assigned comes first, no engine
+  window is opened for it, and merging the prototype is the owner's decision.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
