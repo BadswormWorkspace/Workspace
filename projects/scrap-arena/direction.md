@@ -130,11 +130,14 @@ It was done from 23:26 to 23:33. What came out, as dante reported it to the part
   start, not even a blocked try. That log is the sending program's own. It stays on the PC and is
   not in the trial's results, because it holds identifiers. The partner read it too: it ends at
   23:27:35 and has no line that opens a session, while every earlier log of that program left on the
-  PC has one. Dante concludes that the line on usage data works; it is one start only. The line on
+  PC has one. By dante's conclusion the line on usage data worked in this one start. The line on
   crash reports is not tried, since nothing crashed.
 - **The fall:** wrong in all seven runs of the packaged game. Three ran without drawing anything and
-  four with the game's window open; no screenshot was taken in any of them. Dante concludes that the
-  cause is in the packaged program, and what it is is not known.
+  four with the game's window open; no screenshot was taken in any of them. So the
+  fault shows in the packaged game even when nothing is drawn. **The cause is not known.** Dante
+  first told the partner that it is in the packaged program, and then took that back as too much: it
+  may be there, or the fall may change at very small differences, which is dante's reading and not
+  shown.
 
 Another trial needs a new go.
 
