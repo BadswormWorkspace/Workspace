@@ -414,7 +414,9 @@ grey wheel in its place, the price, **U** to buy, and level 1 on return.
   preview.
 - Without enough scrap: `A wheel needs 12 scrap, you have [S]`.
 - **[Decided]** Who cannot pay still gets what it takes to move and fire, paying
-  only for what is missing (#445, as relayed from the producer's chat).
+  only for what is missing (#445, as relayed from the producer's chat). For a
+  vehicle with no wheel the owner had already accepted one wheel for the scrap
+  there is ([`buy-back-wheels-design.md`](buy-back-wheels-design.md)).
 - **[Proposed]** by nora, in the review of #430, first values. The test for
   "cannot pay": no locomotion, or no gun that fires, is mounted or held, and the
   scrap held plus the value of the parts held is under the price. The garage then
