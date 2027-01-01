@@ -74,6 +74,15 @@ it.** On the vehicle A gives darker greys to parts such as the hood and the rear
 share `paint` with the rest and are cut by cube. The tank here wears the enemy's colours. Applying A means
 building the models again, which ends their passports.
 
+## Seen since, in dante's try
+
+The heavy cannon and a wheel came into Unreal on 2027-01-02 with their materials' names
+([#492](https://github.com/BadswormWorkspace/Workspace/pull/492), not merged), so colours can be given by
+name. Only the cannon was seen in the game: where a cube came off, the dark `cut` face shows inside the
+barrel. Dante reports a very bright scene in which the lighter paints look almost white. Light and
+materials were not part of that step, but **the player's light grey is to be judged in the scene's light,**
+not from its value.
+
 ## When it is right
 
 - From the player's camera the vehicle, the tank and a recovered part are told apart, as the page of the
