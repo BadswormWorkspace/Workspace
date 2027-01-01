@@ -108,6 +108,7 @@ function Invoke-Step([string]$Name, [string]$File, [string[]]$Arguments, [string
   $left = [Math]::Min($Minutes, ($deadline - (Get-Date)).TotalMinutes)
   if ($left -le 0) { Write-Host "[$Name] not started: the window is over"; return 'timeout' }
   $watch = [Diagnostics.Stopwatch]::StartNew()
+  $began = Get-Date
   $process = Start-Process -FilePath $File -ArgumentList $line -NoNewWindow -PassThru -RedirectStandardOutput $Log -RedirectStandardError "$Log.err"
   $null = $process.Handle  # without it the exit code is lost
   $ended = $process.WaitForExit([int]($left * 60000))
@@ -115,7 +116,18 @@ function Invoke-Step([string]$Name, [string]$File, [string[]]$Arguments, [string
   $code = $ended ? $process.ExitCode : 'timeout'
   $times.Add(('| {0} | {1:n1} | {2} |' -f $Name, $watch.Elapsed.TotalSeconds, $code))
   Write-Host ('[{0}] exit code {1}, {2:n1} seconds' -f $Name, $code, $watch.Elapsed.TotalSeconds)
+  Assert-NothingSent $began
   return $code
+}
+
+# Stops everything if the step just played sent something to Epic. The program that sends ends
+# after the editor does, and only then opens its session: it is waited for.
+function Assert-NothingSent([datetime]$Since) {
+  $until = (Get-Date).AddSeconds(15)
+  while ((Get-Process -Name 'CrashReportClient*' -ErrorAction Ignore) -and (Get-Date) -lt $until) { Start-Sleep -Milliseconds 200 }
+  if (Get-Process -Name 'CrashReportClient*' -ErrorAction Ignore) { throw 'the program that sends crash reports is still running: not known whether it sent anything' }
+  $answer = node (Join-Path $PSScriptRoot 'tools/check-sending.mjs') (Join-Path $env:LOCALAPPDATA 'CrashReportClient/Saved/Logs') $Since.ToUniversalTime().ToString('o') | Out-String | ConvertFrom-Json
+  if ($answer.passed -ne $true) { throw "something was sent to Epic, nothing more is started: $(@($answer.failures) -join '; ')" }
 }
 
 # Starts to write down what the machine does, until Stop-Load.

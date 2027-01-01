@@ -131,11 +131,15 @@ off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages
 - **Each start of the editor also opens a session with Epic's usage statistics**, from that same
   program: every one of its logs that is left has it. What it sends is not in the logs. Whether the
   editor itself sends more is not known.
-- **How to switch it off, by [Epic's page](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine)**,
-  which is of version 5.9 while the trial uses 5.8: `bSendUnattendedBugReports=false` under
-  `[CrashReportClient]` in the project's `DefaultEngine.ini`, and "Don't Send" in the editor's
-  preferences, under Privacy, Bug Reports. The second is a setting of the owner's PC. Neither is made
-  or tried yet, and the page does not say whether they stop the usage statistics.
+- **Both kinds of sending are now switched off in the trial's own project**, by two lines in
+  `project/Config/DefaultEditorSettings.ini`. They are Epic's documented settings for
+  [crash reports](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/UnrealEd/UCrashReportsPrivacySettings)
+  and for [usage statistics](https://dev.epicgames.com/documentation/unreal-engine/API/Editor/UnrealEd/UAnalyticsPrivacySettings);
+  vera-partner found that a project may set them. Nothing on the PC outside the trial was changed.
+- **That it works is not shown yet:** Unreal was not started to try it. From now on `run.ps1` looks
+  after every step, with `tools/check-sending.mjs`, and starts nothing more if a session was opened
+  or a report sent. It can only tell after the step, so the next start has to be a short one. On the
+  logs of this evening the check fails, as it should.
 
 ## The vehicles that go too far
 
@@ -185,7 +189,7 @@ the two; nobody compared the colours with the values in the code, and the owner 
 
 ## What should follow, before the buildings are moved
 
-1. Keep crash reports on the PC, before anything of Unreal is started again.
+1. See, in a first short start, that nothing is sent to Epic any more. It needs a go, as every start.
 2. Play the same fall in the packaged game unseen, and with the window waiting for the screen. That
    tells whether its timing or the program itself changes the fall. It needs a new yes and a go.
 3. Find how a cube gets through the ground.

@@ -34,6 +34,9 @@ building and with 16 vehicles, though neither scene is right yet.
   the load of the machine and says which timed runs count, and what makes the cubes' material
   for the packaged game.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
+- **Nothing is sent to Epic**: `project/Config/DefaultEditorSettings.ini` switches off crash reports
+  and usage statistics, and `tools/check-sending.mjs` stops `run.ps1` if something was sent all the
+  same. Not tried in Unreal yet.
 
 No model, sound, picture or Unreal content is in Git. Everything is built in
 `.superpowers/trial-4/`, which Git ignores.
