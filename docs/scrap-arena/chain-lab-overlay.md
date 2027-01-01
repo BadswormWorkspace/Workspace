@@ -57,8 +57,9 @@ broken ring and `faded, 2 of 3`, until it charges again or `Reset`.
 
 - One line, one way, the arrowhead at the receiving end. No node on top of a
   line; where two lines cross without touching, one jumps over the other.
-- **Length** is drawn as one tick mark a tick, with the figure beside it. The
-  sketches write the figure.
+- **Length** is drawn as one tick mark a tick, with the figure beside it. A mark
+  is short, on one side of the line and never on a bend: a full stroke across a
+  slanted or bent line reads as the `×` of `spent`. The sketches write the figure.
 - **A pulse on the way** is a dot at its place on the line.
 - **A way a selector has not chosen** is dotted.
 - **A delay token** sits on its link and is written after the length: `1+2`.
