@@ -43,7 +43,17 @@ test('the program may start, as long as it sends nothing', (t) => {
   assert.deepEqual(answer, { passed: true, failures: [], logs: 1 });
 });
 
-test('no folder means that the program never wrote anything', () => {
+test('a program that started and left no log is a failure: nothing was looked at', (t) => {
+  const run = folderWith(t, [['game.log', 'LogWindows: Started CrashReportClient (pid=1)\n', AFTER]]);
+  const why = ['the program that sends started, and its log was not found'];
+  assert.deepEqual(checkSending(join(tmpdir(), 'no-such-folder-of-logs'), START, [join(run, 'game.log')]), { passed: false, failures: why, logs: 0 });
+  const old = folderWith(t, [['old.log', 'LogInit: nothing', BEFORE]]);
+  assert.deepEqual(checkSending(old, START, [join(run, 'game.log')]).failures, why);
+  const ours = folderWith(t, [['a.log', 'LogInit: nothing', AFTER]]);
+  assert.equal(checkSending(ours, START, [join(run, 'game.log'), join(run, 'not-there.txt')]).passed, true);
+});
+
+test('no folder passes only when the program did not start', () => {
   assert.deepEqual(checkSending(join(tmpdir(), 'no-such-folder-of-logs'), START), { passed: true, failures: [], logs: 0 });
 });
 
