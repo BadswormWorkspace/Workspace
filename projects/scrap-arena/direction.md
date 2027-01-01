@@ -4,6 +4,52 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the plan of the move to Unreal is approved
+
+Issues #399 and #398; the plan is pull request #430
+(`docs/scrap-arena/unreal-move-plan.md`, read by the partner at 50910450). The partner put six
+numbered questions to the owner in its own chat. The owner answered in ChatGPT at 19:32,
+and the answer reached the partner's chat in a direction pasted there: "Sì, approva 2–6
+(licenza dopo)". The questions are quoted from the partner's last list; the choices are as
+the direction spells them out.
+
+1. **Epic's licence is accepted,** in a later answer. The question: "Licenza di Epic letta
+   e accettata?" The direction of 19:32 left it for later, with Unreal stopped until then.
+   Later the same day, in the partner's chat, where the partner had asked the owner to read
+   the text and then write "licenza accettata" or what was not convincing, the owner
+   answered: "licenza accettata". As the partner reads it, the stop on preparing the work
+   for Unreal ends; each window still needs its own go.
+2. **The passages taken from the engine's code come out of the files.** The question:
+   "Togliere dai file i testi presi dal codice di Unreal?" The choice: yes. Quotations and
+   the engine's names go out of the current files of the open branches. Git's history, the
+   comments and the reviews are not rewritten, deleted or cleaned.
+3. **The garage comes before enemies and waves.** The question: "Garage prima o dopo nemici
+   e ondate?" The choice: before.
+4. **The building of window 4 falls by the game's rules**, with Unreal's visual rendering.
+   The question: "Palazzo della finestra 4: regole del gioco o distruzione di Unreal?" The
+   choice: the game's rules.
+5. **Window 5 also tries many vehicles together, and the laptop.** The question: "Nella
+   finestra 5, anche molti carri insieme e il portatile?" The choice: yes.
+6. **The plan is approved.** The question: "Approvi il piano?" The choice: yes. The document
+   may be merged under the delegation of pull request #428, after nora-game-designer has
+   read it, the final QA and a green CI.
+
+**Window 4 may start,** tonight after the renders that were running on the PC. The partner
+asked in its own chat, later the same day: "Do il via alla finestra 4? A) Sì, stasera dopo i
+render (consigliato), se il PC non ti serve; B) Sì, ma domani; C) No, per ora". The owner
+answered: "A". The partner had described it as a building to bring down by shooting its
+supports, at most 60 minutes, with no purchase, deletion or merge of the trial's branches,
+and a stop with the results if the building does not fall well or slows the game too much.
+Window 5 needs its own go.
+
+**What it does not cover**, as the same direction says: starting Unreal or any window by
+itself, deletions that cannot be undone, and merging the laboratory's branches without the
+authorisation they need. The partner had also told the owner that approving the plan allows
+no purchases, and that each window needs its own go.
+
+**While the licence waited, everyone in the studio was to keep working on light tasks.** It
+is in the same direction; the producer hands them out.
+
 ## 2027-01-01: the game moves to Unreal
 
 Issues #399 and #398. The owner answered in two chats on 2027-01-01: first in the
@@ -71,6 +117,9 @@ it answers is not available.
   builds prepared for the owner's trials are kept.
 - **What exists stays as a working baseline.** Nothing is deleted, reset, merged or
   moved automatically. A fix the baseline needs is reported before it is started.
+  *Changed the same evening: the owner ended the work on Godot's tests, and as the partner
+  reads it the Godot game is not repaired any more either, not even after a report. The
+  words are recorded by pull request #434, in this section.*
 - **Work that does not depend on the engine goes on:** design, rules wiki, Art Bible,
   certification, interface, assets and documents.
 - **An Unreal trial is proposed on paper** (issue #398): driving, modular assembly,
@@ -97,6 +146,12 @@ Partita completa (consigliata)".
 - **What it does not cover:** purchases, deletions, merges, moving the game, or gates G2
   to G6 of #370, which wait for another choice by the owner. Trials by hand already
   booked and the owner's use of the machine come first.
+
+**No more work on Godot's tests.** In the same message as the go for window 4, in the
+partner's chat, the owner wrote: "Ho letto che qualcuno lavorava su test godot, ma non lo
+usiamo piu'ì. correggiamo". As the partner reads it, nobody writes, fixes or runs Godot
+tests any more, nor repairs the Godot game; what is already merged stays, and nothing is
+deleted. Reading it, to copy its rules and numbers into Unreal, goes on.
 
 ## 2027-01-01: the quality of the renders, and the cel shading goes
 
@@ -133,6 +188,36 @@ shading. Forse lo useremo sui mezzi, ma per ora niente".
   is built in the engine the owner chooses. How factions, warnings and damage stay easy
   to read without flat colours and outlines is for the Art Bible to propose, and what the
   new look costs on the laptop is not measured.
+
+## 2027-01-01: three pillars, Notoriety, Bounty and Scrap
+
+Issue #463. The source is a text in the third person, pasted into the producer's chat at
+20:40, as the producer relayed it. The owner's own words and the question are not
+available, so nothing is quoted.
+
+**Approved as a direction of game design, not as rules:** the three pillars, together with
+three of the ideas put to the owner: the chain combo (1), salvage (2), and risk and reward
+(6).
+
+- **Notoriety** rises with successful combos in the game.
+- **Bounty** rises with notoriety. It is a growing difficulty and risk, and an extra prize
+  for who survives. It is lost on defeat, which does not have to wipe all progress.
+- **Scrap** is the garage's resource, and the choice between a careful salvage and a bigger
+  combo.
+
+**Not approved:** any number or formula, losing Scrap, and any change to the game. The
+matrix of rules on paper is #463's, and its new choices go to the owner.
+
+**To settle in that document,** as the partner reads it: "bounty" already has a meaning
+here. The bounty of a chain is cashed in by collecting ("robots and vehicles leave
+material" below), while this one grows over the run and is lost on defeat. Nothing here
+says that the new one replaces the old one. That a lost run keeps its unlocks is already
+decided, and stands.
+
+**The creative priority** is the Chain Reaction Lab (issue #450) with a catalogue of
+imaginary modules, on paper (issue #460). It comes from another third-person text pasted
+into the producer's chat the same evening. The catalogue's modules are proposals: none is
+approved by being in it.
 
 ## 2027-01-01: the Unreal laboratory is approved
 
@@ -230,6 +315,38 @@ correggere solo il test intermittente, non il gioco, come proposto da Ilan". The
 `test_m2_stage7_support`, which fails now and then. The producer does not have the exact
 text of that question.
 
+## 2027-01-01: the garage's starting values for the playtest
+
+Issue #445. The owner was asked elsewhere, and the answer was pasted into the producer's
+chat at 19:54, as the producer relayed it: "Sì, tutte come base di playtest". The text of
+the questions as the owner saw them is not available. The six choices below are as the
+pasted answer spells them out; nora-game-designer had proposed them in the review of pull
+request #430. **They are values to start the playtest from, not the final balance.**
+
+1. **One extra place on each machine, empty at the start.** It answers how many places for
+   extra weapons the base has, left open in "fixed places on the machine" below.
+2. **A part fits by its category on any machine,** and a part that cannot be used becomes
+   scrap.
+3. **Buying back a part costs 12 scrap, and 36 for the turret or a single track.** As nora
+   points out, the question on #430 meant the tank's turret: the vehicle's costs 12. The
+   pasted answer does not say which.
+4. **Who cannot pay gets a free minimum to start again, with no endless profit.** It
+   follows nora's and iris's (balance) updated rule: only the missing parts are paid for.
+5. **A game closed during a fight reopens at the start of that fight.** It completes the
+   fourth of the Certification Lab's decisions above, that a game left halfway is saved and
+   resumed.
+6. **The unlock chosen when the garage opens is permanent, and Undo does not cover it.** It
+   is an exception to "Undo in the garage covers every action of the visit", the third of
+   the same decisions.
+
+**No surcharge for the extra weapon, for now** (issue #439). The pasted answer left it
+open. Iris asked: "A) nessun sovraccarico per ora, e il carro si giudica giocando (la
+raccomando); B) sovraccarico di un quarto della spinta." The owner's answer, pasted into
+iris's chat at 19:56, as iris relayed it on the issue: "A — Nessuna penalità extra per
+ora". It is judged in play, and the balance is looked at again afterwards.
+
+**Not decided:** the cabin and the frame's reinforcements, and the starting configuration.
+
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
 Issue #217; the plan is pull request #395 (`docs/scrap-arena/slots-plan.md`). The owner
@@ -275,6 +392,12 @@ department's Discord.
 - **One press mounts a part, and Undo reverses it** (issue #384). In lena's chat,
   2027-01-01, as lena wrote on the issue, the choices were: A) that; B) whatever spends
   scrap asks for a second press. The owner answered: "A".
+- **Undo goes back one action at a time, with no button that undoes everything** (issue
+  #384). Lena asked on the department's Discord (`baefd695`): "Garage: Annulla torna
+  indietro un'azione per volta, fino a come sei entrato. Vuoi anche un pulsante «Undo all»,
+  che torna all'inizio con una sola pressione? A) no (consigliato: un tocco sbagliato costa
+  una sola azione, e non c'è un ripeti); B) sì. A o B?" The owner answered, 2027-01-01, as
+  lena wrote on the issue: "A ovviamente".
 - **Two parts that are not mounted can be compared** (issue #384). Lena asked on the
   department's Discord (`ed632267`): "Officina: confrontare i moduli. A) sempre il pezzo
   che punti contro quello montato; B) in più puoi fissare un pezzo e confrontarne due che
@@ -289,6 +412,24 @@ department's Discord.
   struttura della nuova modifica". It is a yes to the concept.
 
 Nothing is built while Godot's features are frozen (issue #399).
+
+## 2027-01-01: the studio's original art keeps all its rights
+
+Issue #433. The owner answered in ChatGPT, and the answer reached the producer's chat at
+19:36 in a pasted text, as the producer relayed it: "Sì, tutte e tre", with this third
+point: "Diritti riservati sulla sola arte originale dello studio, non MIT; mantenere
+licenze di terze parti e non alterare diritti già concessi."
+
+The text of the question put in ChatGPT is not available. The producer had asked in its
+own chat: "licenza della nostra arte, A) tutti i diritti riservati (consigliato) o B)
+MIT?"
+
+- **The studio's original art is all rights reserved, not MIT.** Only that art.
+- **The licences of other people's work stay as they are.**
+- **Rights already granted are not changed.**
+
+Nothing is changed in the licence files by this record. The other two points of the
+answer are tasks the producer follows, not directions for the game.
 
 ## 2027-01-01: the trailer takes the photorealistic finish
 
@@ -400,11 +541,45 @@ owner answered: "si".
   tracks following the speed, for the enemy tanks too.
 - **The owner chooses in the game:** two or three versions, heard while driving
   and firing, not as files on their own.
+- **New versions come from Freesound and Sonniss.** Later the same day, given to the
+  partner directly and quoted by it from its own chat, which is not on GitHub. The partner
+  asked: "Faccio preparare a Teo nuove versioni di sparo, esplosione e
+  cingoli, con Freesound e Sonniss?" The owner answered: "Usare Freesound e Sonniss
+  insieme. Non abbiamo problema di spazio, se non viene duplicato l'asset nel worktree del
+  dipendente". The answer says nothing else. As the partner reads it, the downloads are
+  kept once, outside everyone's worktree. **The partner's proposals, not the owner's
+  words:** from Freesound only sounds under CC0; the new versions heard as files first; the
+  final choice made in Unreal.
 
 The shot and the explosion come first, the engine and the tracks straight after.
 No spending: free recordings, sounds made by the studio and the libraries the
 owner already has. For the tank's cannon and its shell this reopens the choice of
 sounds the owner had made in teo-audio-vfx's chat.
+
+**The first versions, heard one file at a time.** The owner judged them in the audio
+review on the department's Discord, 2027-01-01, as written on issues #347 and #348, where
+the questions are not quoted. Each answer covers one file only.
+
+| Sound | Version A | Version B |
+|---|---|---|
+| The tank's shot | rejected: "non e' realistico" | rejected: "non e' realistico" |
+| The shell's explosion | changes requested: "questo sembra il botto di un mortaio che parte" | rejected, no comment |
+| Engine, idling | accepted | accepted |
+| Engine, under load | accepted | accepted |
+| Tracks | rejected | accepted |
+
+Version C of the shot and the explosion was not part of the review and is not decided.
+The choice by playing, the fourth point above, is still open for all of them.
+
+**The second versions of the shot.** In the same kind of review, the same day, the owner
+accepted the three clips of version A and the third clip of version B, as teo-audio-vfx
+reported to the producer. It is a yes to those files, not to the sound in the game.
+
+**Sonniss's licence and AI** (issues #347 and #348). The licence forbids training AI with
+its sounds. The owner answered teo, as teo relayed it through the producer: "e' sul
+training della IA, noi non la usiamo cosi". So its sounds may be cut and mixed for the
+game. As the partner reads it, they are not given to tools that generate sounds or learn
+from them.
 
 ## 2027-01-01: decisions given in the other chats
 
@@ -417,6 +592,12 @@ the trial yards, below; the saw's answers follow from the second half.
   asking the owner again: the question, the exact answer, the chat, the day and
   who relayed it. The partner goes back to the owner only when an answer is
   ambiguous or contradicts another.
+- **The outcome of the reviews on Discord may be written on GitHub, as text only.** In the
+  partner's chat, 2027-01-01, the partner asked: "Possiamo scrivere su GitHub l'esito delle
+  tue review su Discord? A) Sì, solo il testo (consigliato): quale versione, accettata o
+  no, e il tuo commento. Mai immagini, suoni o altri file. B) No: ve lo chiedete ogni
+  volta." The owner answered: "A". An outcome is not QA, a merge or the publication of the
+  file.
 
 **A player's tank that can neither fire nor move** (issue #289), asked by the
 producer on the department's Discord, question `e86be3a9`, 2027-01-01; the answer
@@ -505,6 +686,35 @@ them from the designer's chat, 2026-12-31:
   "meglio B" and over the tougher armour, so that the approved design's "No new game
   rule" stands. The partner told the owner so, and asked to be told if B was meant.
 
+- **One enemy tank in the depot instead of two,** so that bringing the tower down and
+  taking the guns off stay as ways to win. Rex asked on the department's Discord,
+  2027-01-01 (`7c1e13cf`), then again in plainer words (`61d2d142`): "Nel livello del
+  deposito combatti contro due carri nemici. Volevo che si potesse vincere anche facendo
+  cadere la torre su di loro, o staccando i loro cannoni. Nelle mie prove automatiche non
+  funziona: mentre lo fai, il secondo carro ti distrugge. Con un carro solo invece
+  funziona. A = più avanti metto un solo carro nemico nel deposito B = restano due carri e
+  rinunciamo a torre e cannoni (si vince attaccando di fronte o da un riparo) A o B?" The
+  owner chose A, as rex wrote on the issue. It is not built; which of the two tanks stays
+  is rex's advice there, not the owner's answer.
+
+**When the gun cannot reach the aim** (issue #351), in the producer's chat, 2027-01-01, as
+the issue records it. The owner, after trying the centred camera, had said: "l'arma non
+segue verticalmente il mouse e che il mirino arriva in posti dove la mia arma non puo'
+arrivare".
+
+- **The crosshair changes and says so; the gun keeps its angles.** The choices, in the
+  issue's words: A) the crosshair changes and warns that the gun does not reach; B) widen
+  the gun's angles; C) stop the view where the gun stops. The owner answered: "A". The
+  build of it, pull request #364, has not been tried by the owner.
+
+**The model of the outside-the-cities vehicle** (issue #322, pull request #369), in
+mira-artist's chat, 2027-01-01, as the pull request quotes it, cuts included:
+
+- **The final look is approved, and the exhaust is shortened,** because the cannon's tail
+  went through it. Mira asked: "1. Approvi l'aspetto finale? […] 2. Accorcio lo scarico,
+  che la coda del cannone attraversa quando la torretta gira? […] 3. Faccio push e PR?"
+  The owner answered: "1. si 2. si 3. si". The look shown still had the longer exhaust.
+
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
 advised another option in all five:
@@ -591,6 +801,11 @@ the department's Discord, 2027-01-01:
   and what it does to weight and mobility are not decided: nora-game-designer's
   design in #378 proposes them, and nothing is built before the owner approves it.
 
+**The board of the frame's growth is accepted for its look** (issue #378): version
+`3209a743cda8` of the concept board, in the Discord review, 2027-01-01, with no comment, as
+mira-artist wrote on the issue. It covers the look of that version only, not the rules or
+how the reinforcements work.
+
 **Three concept studies of 2026-12-26 are historical references** (issue #375). The
 source is a report, not the owner's words: the coordinator session's text, pasted into
 the producer's chat on 2027-01-01. Neither the question nor the exact answer is
@@ -663,6 +878,20 @@ department's Discord, question `875bb0b6`, 2027-01-01, as pip-playtester relayed
 muoversi, per vincerla. A: va bene cosi. B: deve obbligare a schivare o a mirare al
 nucleo." The owner answered: "va bene", read as A. Whether a new player understands
 what to do is not verified; the playtest of #305 is for that.
+
+**Two ideas may be prepared, 2027-01-01.** For both, the source is a text in the third
+person, written in ChatGPT and pasted into the producer's chat. The owner's own words and
+the questions are not available, so none are quoted.
+
+- **THE CONVOY, a cinematic concept** (issue #448), is approved in general, as a concept to
+  discuss. It is not a rule of the game, a feature or a go for production. A caravan of a
+  fortress city crosses the Badlands with a precious load, the scavengers challenge it, and
+  a Martian force turns the scene. The vehicles listed in the issue are confirmed for
+  creative exploration only. The work is light and on paper.
+- **Chain Reaction Lab, a small separate project** (issue #450), may start: puzzles of chain
+  reactions between abstract nodes of an imaginary energy. It does not change the game or
+  its own chains. As the issue has it, the work already assigned comes first, no engine
+  window is opened for it, and merging the prototype is the owner's decision.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
