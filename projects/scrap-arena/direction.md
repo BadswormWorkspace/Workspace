@@ -260,6 +260,17 @@ relayed them:
 - That the track's rule holds for the enemy tanks too is the producer's reading:
   the question named only "il carro".
 
+**An enemy tank whose shells a wreck stops** (issue #372), asked by the producer on
+the department's Discord, question `1647937b`, 2027-01-01; the answer as the
+producer relayed it:
+
+- **The tank moves to find a line of fire, and the wreck stays cover for the
+  player.** The question: "Un relitto in mezzo ferma i colpi di un carro nemico, che
+  oggi continua a sparargli contro. Cosa deve fare il carro? A) spostarsi per
+  trovare la linea di tiro, e il relitto resta un riparo per te (consigliato); B)
+  sparare finche' distrugge il relitto." The owner answered: "A i bot non sono
+  stupidi".
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
