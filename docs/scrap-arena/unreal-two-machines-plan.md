@@ -68,10 +68,10 @@ The same scene three times: with plain boxes, with the real shapes, with plain b
 | 4 | Shells at the tank: the glacis and a track, until each has lost a cube, then the ring until the turret comes off | the same; pictures before, close to the ring once a cube of it is gone, while the turret falls, and at rest |
 
 The scene fires the shells from places of its own, not from the vehicle's gun. That gun points down 10
-degrees at most, so with less than about 12 m between the middles of the two machines, which is 8.5 m
-from its muzzle, it cannot aim at the middle of the ring's nearest cubes
-([#498](https://github.com/BadswormWorkspace/Workspace/pull/498)). It changes nothing here, and is for the
-playable scene.
+degrees at most: with less than about 11 m between the middles of the two machines it cannot aim at the
+ring at all, and from about 14 m it can aim at the whole height of it
+([#498](https://github.com/BadswormWorkspace/Workspace/pull/498)). It changes nothing here, and is for
+the playable scene.
 
 A target that needs more than 30 shells ends the scene, which then has not been played to its end.
 
