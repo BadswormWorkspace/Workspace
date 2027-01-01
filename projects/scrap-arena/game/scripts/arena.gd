@@ -408,7 +408,7 @@ func get_pillar_aabb() -> AABB:
 ## A spot just in front of the pillar where, facing -Z, the pillar sits right on
 ## the camera's spring-arm line. Used by checks and captures.
 func get_spot_in_front_of_pillar() -> Vector3:
-	return PILLAR_POSITION + Vector3(-camera_rig.shoulder_offset, 0.05, -2.6)
+	return PILLAR_POSITION + Vector3(0.0, 0.05, -2.6)
 
 
 ## Removes every enemy but the first of a type and returns that one. Used by
@@ -457,7 +457,7 @@ func teleport_player(to: Vector3, facing_yaw: float) -> void:
 	player.car.lateral_speed = 0.0
 	player.rotation.y = facing_yaw
 	player.reset_physics_interpolation()
-	camera_rig.yaw = facing_yaw
+	camera_rig.look_ahead(facing_yaw)
 
 
 ## The player robot gone at once, and a new one of a design where the
@@ -483,10 +483,7 @@ func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
 	player.weapon_fired.connect(effects.on_fired.bind(player))
 	_watch_for_salvage(player)
 	add_child(player)
-	# A taller robot needs a higher camera to see over itself.
-	camera_rig.pivot_height = maxf(camera_rig.pivot_height, player.get_bounds().end.y)
-	camera_rig.target = player
-	camera_rig.yaw = at.basis.get_euler().y
+	camera_rig.follow(player, at.basis.get_euler().y)
 	for enemy in get_enemies():
 		enemy.target = player
 	if dummy:
@@ -858,6 +855,7 @@ func _build_hud() -> void:
 	aimed_enemy.arena = self
 	hud.add_child(aimed_enemy)
 	_crosshair = Crosshair.new()
+	_crosshair.camera_rig = camera_rig
 	hud.add_child(_crosshair)
 	threat_indicator = ThreatIndicator.new()
 	threat_indicator.name = "ThreatIndicator"
@@ -867,10 +865,10 @@ func _build_hud() -> void:
 	var keys := PackedStringArray()
 	for i in layout.player_designs.size():
 		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
-	_hint.text = "%s | Mouse aim | Left click fire | %s | R restart | Esc release mouse" % [
+	_hint.text = "%s | Mouse aim | Left click fire | Hold right click to look round | %s | R restart | Esc release mouse" % [
 		DRIVE_HINTS[player.get_handling()], ", ".join(keys)]
 	if debug_hangar:
-		_hint.text = "WASD drive | Mouse aim | Left click fire | T back to the editor | Esc release mouse"
+		_hint.text = "WASD drive | Mouse aim | Left click fire | Hold right click to look round | T back to the editor | Esc release mouse"
 	_hint.position = Vector2(16.0, 12.0)
 	_hint.add_theme_color_override("font_color", Color(1.0, 1.0, 1.0, 0.8))
 	hud.add_child(_hint)

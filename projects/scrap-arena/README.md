@@ -102,6 +102,8 @@ with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
   - Arenas and towns: third-person camera behind the robot, with free 3D aiming
     through a crosshair. Camera collision with buildings uses Godot's
     `SpringArm3D`.
+    It stands in the middle, over the robot; holding the right mouse button
+    looks round without moving the aim (`docs/scrap-arena/camera-view-design.md`).
 - Firing arcs: a weapon fires at the crosshair only when the target lies within
   the arc given by its mounting position.
 - Threats outside the view get an on-screen indicator in third person.
