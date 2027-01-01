@@ -189,7 +189,7 @@ between machines, only the blast is left to the tank's cannon.
 ## 7. What must always hold
 
 To become checks when the slots are built (nora's acceptance criteria, on #430,
-cover 3 and 4, and 1 for buying back):
+cover them):
 
 1. No sequence of buying, mounting, scrapping, upgrading and Undo ends with more
    in scrap, parts and levels together than it began with, beyond the part given
@@ -199,7 +199,7 @@ cover 3 and 4, and 1 for buying back):
 4. After any losses, with no scrap and nothing held, the machine leaves able to
    move and fire.
 
-### The free part: two abuses, and what closes them
+### The free part: two abuses, and the rule that closes them
 
 - **A loop.** A tank with no track and no scrap gets a track free, scraps it (24)
   and upgrades a part (24). It is back where it was, until every part is at the
@@ -207,32 +207,27 @@ cover 3 and 4, and 1 for buying back):
 - **Spending first** (nora). A tank with no track and 84 scrap puts 72 into
   upgrades, and then cannot pay and gets the track free.
 
-Nora's two rules against them (#430, first values):
-
-1. The garage does not scrap the last wheel or track the machine can use, nor the
-   last weapon, mounted or stored. Both can be taken off.
-2. While the machine cannot move or has no weapon, scrap pays only for that.
+**Nora's rule** (#430, first value): while the machine cannot move or has no gun,
+mounted or held, scrap pays only for that, with no upgrade and no other
+buy-back. The garage need not remember which part was free.
 
 Every sequence within one visit was tried on a model of the tank's garage, from
 816 start states (`projects/scrap-arena/evidence/439/`). The table counts the
 start states where each thing can happen.
 
-| Rules | Loop | Spending first | Stuck until a part is moved by hand |
+| | Loop | Spending first | Stuck until a part is moved by hand |
 |---|---|---|---|
-| none | 713 | 169 | 0 |
-| rule 1 only | 0 | 92 | 2 |
-| rule 2 only | 0 | 0 | 0 |
-| both | 0 | 0 | 3 |
-| both, counting as held only what can be scrapped | 0 | 0 | 0 |
+| Without the rule | 713 | 169 | 0 |
+| With it | 0 | 0 | 0 |
 
-**From the balance side rule 2 is enough.** Rule 1 closes nothing more; it stops
-a player from scrapping what they need. If it stays, "the value of the parts
-held" must leave out the part that cannot be scrapped. Otherwise a tank with no
-track, 30 scrap and its only cannon in store can neither buy a track (36) nor get
-one free, as 30 and the cannon's 6 count as enough. Mounting the cannon gets it
-out, which the player has no reason to guess.
+A second rule, that the last wheel, track or gun cannot be scrapped, was tried
+and dropped: it closed nothing more and could leave a machine stuck.
 
-**What neither rule stops:** a player who spends all scrap before every fight is
+A free part can still be taken, scrapped and taken again. The garage takes the
+scrap back, so nothing is gained: a check must count what is owned, not how often
+the part was given.
+
+**What the rule does not stop:** a player who spends all scrap before every fight is
 given the free part, and one who saves pays for it. Spending first is never
 worse. It is worth at most the least (48) a time; M4 and M13 show whether players
 find it.
@@ -276,7 +271,7 @@ player return.
 3. **Reinforcements (#378):** A) there from the start; B) opened after the five
    tank types (recommended).
 
-The rules against abusing the free part (section 7) are design work, not a choice
+The rule against abusing the free part (section 7) is design work, not a choice
 for the owner: the owner's question is whether who cannot pay still gets the
 least (nora's question 4 on #430).
 

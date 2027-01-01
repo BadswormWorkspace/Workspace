@@ -2,8 +2,8 @@
 
 A paper model of the tank's garage in an invented game (#439): two tracks, up to
 two cannons (the gun place and the extra place), scrap and upgrades. Prices and
-the two proposed rules are nora-game-designer's first values (comment on #430);
-scrap worth is the game's data. Every sequence is tried from every start state
+the rules tried are nora-game-designer's first values (comment on #430); she
+kept "needs first" and dropped "keep the last". Scrap worth is the game's data. Every sequence is tried from every start state
 within one visit. Run: python garage_loop_search.py
 
 - gain: what is owned (scrap, upgrades and parts at scrap worth) can grow by more
