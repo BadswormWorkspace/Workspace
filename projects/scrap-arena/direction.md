@@ -92,6 +92,55 @@ No spending: free recordings, sounds made by the studio and the libraries the
 owner already has. For the tank's cannon and its shell this reopens the choice of
 sounds the owner had made in teo-audio-vfx's chat.
 
+## 2027-01-01: decisions given in the other chats
+
+In the partner's chat, 2027-01-01, the partner asked: "posso registrare queste tre
+decisioni, e d'ora in poi quelle che dai nelle altre chat, senza richiedertele?"
+The owner answered: "si". The three are the combat HUD, the faction pictures and
+the trial yards, below.
+
+- **Answers the owner gives in other chats are recorded here as relayed,** without
+  asking the owner again: the question, the exact answer, the chat, the day and
+  who relayed it. The partner goes back to the owner only when an answer is
+  ambiguous or contradicts another.
+
+**The combat HUD** (issue #324, pull request #331), as lena relayed it from her chat:
+
+- On 2026-12-31 lena asked: "Resta a parte solo la HUD di combattimento: la vuoi
+  far costruire?" The owner answered: "si", then went on to the camera, recorded
+  below.
+- On 2027-01-01, after showing captures of the build, lena asked: "La HUD ti va
+  bene così (sì o no)?" The owner answered: "per il momento si". So it is approved
+  for now. The captures are from before the centred camera (#326).
+
+**The pictures of the three factions** (issue #209, pull request #314), as
+mira-artist relayed them from the artist's chat, 2026-12-31:
+
+- **Fortress cities:** `faction-board-fortress-03`, picture 2. **Space:**
+  `faction-board-space-03`, picture 1. With the three proposals side by side, mira
+  asked: "fuori città 3, città fortezza 2, sci-fi 1 … Confermi queste tre?" (the
+  cut is in the relay). The owner answered: "si mi piacciono".
+- **Outside the cities:** `faction-board-raiders-04`, picture 5, with 2, 3 and 4
+  kept. It replaces the picture 3 of that answer. After the picture was drawn
+  again in cel shading, mira asked: "Rispetto all'immagine 3 che avevi scelto, qui
+  il teschio è passato dal fianco allo scudo. Quale preferisci?" The owner
+  answered, after a remark on an animation test: "Per quanto righuarda questo, mi
+  piace il 5, teniamo anche 2,3,4".
+
+**The three Proving City yards** (issue #218, pull request #264), as rex relayed
+them from the designer's chat, 2026-12-31:
+
+- **Playable now, not on paper.** Rex offered A, "graybox giocabili adesso", with
+  today's pieces and rules, and B, "solo progetto su carta", and asked: "Approvi la
+  A con questi tre incontri, così scrivo il documento di design, o vuoi cambiare
+  qualcosa?" The three are the overpass, the old-town square and the depot tower.
+  The owner answered: "A approvo".
+- **The written design is approved.** Rex listed what had changed since and asked:
+  "Approvi il documento così, o vuoi cambiare qualcosa?" The owner answered: "ok".
+- **Not decided:** both answers came before anything was built or measured. What to
+  do about the ways to win that do not hold, and about shooting head-on being the
+  fastest in two yards, waits for the owner to play them.
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
