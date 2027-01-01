@@ -152,20 +152,25 @@ department's Discord, and the owner answered, 2027-01-01, as the producer relaye
   question on its own: "a PER ora".
 
 **The tank and the heavy cannon are approved for their behaviour; the vehicle is not.** In
-the producer's chat, 2027-01-01 at 18:08, as the producer wrote on issue #415, the
-producer asked about the three passports (pull request #416) and the owner answered: "sì,
-approva entrambi, carro e modulo campione cannone pesante, per il SOLO comportamento
+the producer's chat, 2027-01-01, as the producer relayed it, the producer asked about the
+passports (issue #415, pull request #416): "Approvi carro e cannone pesante? Sì o no.
+Approvi solo il comportamento, non l'aspetto. Del carro restano aperti i cingoli (#365) e
+il suono all'aperto (#347). Il veicolo resta bloccato (#417 e #418)." The owner answered at
+18:08: "sì, approva entrambi, carro e modulo campione cannone pesante, per il SOLO comportamento
 in-game verificato dai passaporti QA", and "Il terzo veicolo rimane bloccato (#417 e
 #418). Non è approvazione estetica, né merge, né nuove feature."
 
 - The vehicle waits for its gun's sound and flash (issue #417), and for its ram, which
   still protects the vehicle when it should have stopped (issue #418).
+- On the tank, the tracks (issue #365) and the sound in the open (issue #347) are still
+  open, as the question says.
 
 **An intermittent test is corrected, not the game** (issue #413). In the producer's chat,
-2027-01-01 at 18:12, as the producer wrote on the issue, the owner answered "Sì, approva
-tutti e tre" to three requests. Two were merges; the third was option B of this issue:
-correct only the test `test_m2_stage7_support`, which fails now and then, and leave the
-game as it is.
+2027-01-01 at 18:12, as the producer relayed it, the owner answered "Sì, approva tutti e
+tre" to three requests. Two were merges; on the third the answer says: "sceglie B:
+correggere solo il test intermittente, non il gioco, come proposto da Ilan". The test is
+`test_m2_stage7_support`, which fails now and then. The producer does not have the exact
+text of that question.
 
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
