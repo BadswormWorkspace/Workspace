@@ -22,9 +22,9 @@ signal became_real(building: Building)
 ## What a blast or a fire reaches beyond the farthest shot, in metres: the
 ## largest blast radius in the chains plan's first values, the storage tank's
 ## 8 m, plus the largest spread radius there, rubber's 2.5 m
-## (docs/scrap-arena/chains-plan.md). No blast or fire exists in the game yet;
-## the chains plan on cubes replaces this with the largest radius in its
-## reaction data.
+## (docs/scrap-arena/chains-plan.md). The only blast in the game yet, the
+## cannon shell's, reaches 2 m; the chains plan on cubes replaces this with the
+## largest radius in its reaction data.
 const BLAST_AND_FIRE_MARGIN := 10.5
 ## The enemy types, read as ModuleCatalog reads its folder.
 const ENEMIES_DIR := "res://data/enemies"

@@ -18,8 +18,12 @@ extends RefCounted
 ## instead: it is knocked over whole (Building.knock_over), the blow on it is
 ## LIGHT_SHARE of a ram's, and the vehicle drives on through it, losing only
 ## the speed the prop takes off it (speed_kept), until the prop has settled
-## clear of it (PlayerRobot._let_go_of_settled). Anything else that stands, a
-## wall or settled debris, gives the vehicle its share and takes nothing; loose
+## clear of it (PlayerRobot._let_go_of_settled). So does a settled part of a
+## building that stands loose, light and upright, as a wall cut along its foot
+## (gives_way); but one that something standing holds up, as a panel wider than
+## the gap behind it, cannot go over, and the vehicle breaks the cubes it meets
+## instead, at the same price, paid once (PlayerRobot._break_through). Any other
+## settled part takes the blow in its cubes; loose
 ## bodies, such as salvage, crates and pieces still falling, are not rammed.
 ## A thing struck is rammed once per COOLDOWN, however long the vehicle stays
 ## pressed against it. Pure rules: PlayerRobot applies them after each move on
@@ -37,6 +41,14 @@ const SELF_SHARE := 0.5
 const RAM_SHARE := 0.15
 ## The share of a ram's blow that knocking a light prop over is.
 const LIGHT_SHARE := 0.25
+## A settled part standing loose gives way as a light prop does when it weighs
+## at most this share of the vehicle, and stands more than UPRIGHT times as
+## high as its thinner side is wide (see gives_way; #284).
+const LOOSE_SHARE := 0.25
+const UPRIGHT := 2.0
+## A loose part is held up by what stands within this far ahead of it, in
+## metres (FallingPiece.is_held_from).
+const HOLD_REACH := 0.5
 ## A light prop knocked over leaves at this many times the vehicle's speed
 ## after the blow, the way the vehicle drove: thrown clear ahead of it.
 const KNOCK_SPEED := 1.5
@@ -53,6 +65,12 @@ static func damage(mass: float, closing_speed: float) -> float:
 	if closing_speed < MIN_RAM_SPEED:
 		return 0.0
 	return mass * closing_speed * DAMAGE_PER_MASS_SPEED
+
+
+## Whether a settled part of part_mass gives way to a vehicle of that mass, as
+## a light prop does: height is how high it stands, thickness its thinner side.
+static func gives_way(mass: float, part_mass: float, height: float, thickness: float) -> bool:
+	return part_mass <= mass * LOOSE_SHARE and height > thickness * UPRIGHT
 
 
 ## The level direction of length 1 a direction leans to: its horizontal part,

@@ -166,8 +166,8 @@ as cover.
 ## Pitch
 
 A 3D game about block-built robots, played in runs. Travel a generated world,
-fight, salvage random parts and mount them on your robot. The enemies' parts you
-do not destroy are unlocked for the start of the next runs. Towns and enemies
+fight, salvage random parts and mount them on your robot. The parts you take
+off the enemies are unlocked for the start of the next runs. Towns and enemies
 open third-person arenas where buildings and robots break apart piece by piece:
 knock out the pillars and the bridge lands on your opponent.
 

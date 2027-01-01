@@ -527,7 +527,7 @@ func _check_each_weapon_cuts_a_column() -> void:
 		"the weapon types with data, vehicle_gun and heavy_cannon among them, are %s" % [ids])
 	for weapon in weapons:
 		for column in COLUMNS:
-			var cut := await _cut_by_fire(column, weapon.damage, weapon.fire_interval, weapon.projectile_speed)
+			var cut := await _cut_by_fire(column, weapon)
 			_report_cut(weapon.id, column, cut, weapon.damage, weapon.fire_interval, "shot")
 	var stats := DesignStats.of(load(VEHICLE_DESIGN))
 	var blow := RamRule.damage(stats["mass"], RAM_SPEED)
@@ -537,18 +537,29 @@ func _check_each_weapon_cuts_a_column() -> void:
 		_report_cut(&"ram", column, cut, blow, RamRule.COOLDOWN, "blow")
 
 
-## Fires shots of damage every interval seconds at a column's face, where
-## _shot_target aims when each is fired, from MUZZLE_DISTANCE away at speed, through a ProjectileSystem, until
+## Fires a weapon's shots, each its hit and its blast if it has one (D2 of
+## docs/scrap-arena/explosive-shell-plan.md), at its rate at a column's face, where
+## _shot_target aims when each is fired, from MUZZLE_DISTANCE away, through a ProjectileSystem, until
 ## the column splits or the time and the shots allowed both run out. Returns
 ## {"hits": shots fired, "seconds": physics seconds from the first shot to the
 ## split, "split": whether it split} and what _cut_layer gives.
-func _cut_by_fire(column: PieceType, damage: float, interval: float, speed: float) -> Dictionary:
+func _cut_by_fire(column: PieceType, weapon: ModuleType) -> Dictionary:
+	var interval := weapon.fire_interval
+	var blast: Reaction = null
+	if weapon.blast_share > 0.0:
+		blast = Reaction.new()
+		blast.blast_radius = weapon.blast_radius
+		blast.blast_damage = weapon.damage * weapon.blast_share
+		blast.blast_push = weapon.blast_push
 	await _physics_frames(1)
 	var staged := _column_with_slab(column)
 	var world: Node3D = staged["world"]
 	var piece: BuildingPiece = staged["piece"]
 	var projectiles := ProjectileSystem.new()
 	world.add_child(projectiles)
+	projectiles.reactor = Reactor.new()
+	world.add_child(projectiles.reactor)
+	projectiles.reactor.watch_building(staged["building"])
 	var direction: Vector3 = _aim_of(piece)["direction"]
 	var split := [-1]
 	(staged["building"] as Building).piece_split.connect(func(_piece: BuildingPiece, _parts: Array[BuildingPiece]) -> void:
@@ -563,7 +574,8 @@ func _cut_by_fire(column: PieceType, damage: float, interval: float, speed: floa
 		var now := float(ticks) / Engine.physics_ticks_per_second
 		if now >= next - TOLERANCE:
 			var face := _shot_target(piece)
-			projectiles.spawn(face - direction * MUZZLE_DISTANCE, direction * speed, Layers.WORLD, damage)
+			projectiles.spawn(face - direction * MUZZLE_DISTANCE, direction * weapon.projectile_speed, Layers.WORLD,
+				weapon.damage * (1.0 - weapon.blast_share), blast)
 			shots += 1
 			next += interval
 		await physics_frame

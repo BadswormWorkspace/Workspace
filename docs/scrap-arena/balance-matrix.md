@@ -2,15 +2,17 @@
 
 Issue #220, 2026-12-31, by iris (balance and systems designer). It changes no
 game code. Of the proposals, the owner approved P1 to P3 on 2026-12-31 and left
-P4 open; P2 is in the game since #256 (see "Proposals").
+P4 open; P2 is in the game since #256 and P3 since #257 (see "Proposals").
 
 Each number is marked **data** (read from the game), **measured** (run on the
 game's own code, with the command), **worked out** (arithmetic on data) or
 **proposal**.
 
 All numbers are at `f2dc739` of `concept/scrap-arena`, Godot 4.8, headless. The
-full tables are in `projects/scrap-arena/evidence/balance-220/results.md`,
-printed by `balance_matrix.gd` beside it:
+script was run again at `de5f194` after #257: of its tables only the upgrade
+costs changed (#310). The full tables are in
+`projects/scrap-arena/evidence/balance-220/results.md`, printed by
+`balance_matrix.gd` beside it:
 
 ```
 godot --headless --fixed-fps 60 --path projects/scrap-arena/game \
@@ -32,8 +34,9 @@ The simulation is seeded: consecutive runs print the same output.
    vehicle pays with 14 to 9 m/s for two, the tank with 7 to 5.7.
 3. **The heavy cannon is weaker than the turret gun** against robots and against
    every measured column but the one-cube steel one, and weighs 16 times as much.
-4. **Salvage outruns upgrades.** The waves before the last one can pay more
-   scrap than it takes to raise every module to level 3.
+4. **Upgrades are now a choice, unless tracks are cut.** Since #257 the salvage
+   before the last wave no longer pays for every module at level 3. Cutting the
+   tanks' tracks for scrap brings it back close.
 5. **Some choices are traps or worth nothing:** one salvaged track, a wheel
    upgrade, and the fire-control bonus, which no module can start.
 
@@ -103,7 +106,7 @@ nothing, so no loadout has been played this way.
 | Mounted on the vehicle | What happens |
 |---|---|
 | one `track` | the strongest locomotion decides the handling: it steers like a tank, at 7 m/s instead of 14 |
-| wheel upgrades | no speed while thrust already exceeds mass; only the wheel's HP |
+| wheel upgrades | no speed while thrust already exceeds mass; only the wheel's HP, at 24 and 48 scrap |
 
 **Another trade-off (measured):** a `hull` on the vehicle's side.
 The vehicle carries 446 kg on 360 of thrust, so it drops from 14 to 11.3 m/s,
@@ -172,8 +175,9 @@ the side.
 | A core kill of a siege tank, from any side | all its modules but the core come off as salvage | measured |
 | Scrap if they are all scrapped | 170 | measured |
 | Scrap from the tanks before the last wave | up to 510 (three tanks, all salvage collected and scrapped) | worked out |
-| Scrap to raise every module to level 3 | vehicle 360, tank 324 | measured |
-| A lost wheel bought back | 12 scrap; all the scrap there is for a vehicle with no wheel that cannot pay | data |
+| The same, with both tracks of each tank cut before its core kill | up to 630: a cut track leaves 44 scrap, a whole one gives 24 (`progression-measurement-plan.md`) | worked out |
+| Scrap to raise every module to level 3 | vehicle 720, tank 648; before #257, 360 and 324 | measured |
+| A lost wheel bought back | 12 scrap; all the scrap there is for a vehicle with no wheel that cannot pay. The owner kept 12 when #257 doubled level 2, to be decided again after a play test (#257) | data |
 
 Salvage keeps a module's type and level, not its cubes: a battered module comes
 back whole. The owner's rules for what a block gives by its state, below, are
@@ -195,7 +199,7 @@ None of these is in the numbers above. Each changes the matrix when it lands.
 | Damage kinds (shots, blades, impacts) | approved, planned (`damage-kinds-plan.md`); robots take every kind normally at first | the column table |
 | The cannon's explosive shell, the enemies' too | decided by the owner (`direction.md`, 2026-12-31), next to be built (#243, `explosive-shell-plan.md`) | a direct hit on a tank or the vehicle deals what it does today (measured by that plan), so the duels hold; the blast adds damage around it, a job the gun does not do |
 | Ammunition: 480 rounds; 60 solid and 8 explosive shots; incendiaries | planned (`ammunition-plan.md`) | a full stock is 4800 damage for the gun and 3060 for the cannon (worked out, direct damage) |
-| What an enemy's block gives, by its state: still working, recovered and unlocked; not working but not destroyed, unlocked only; destroyed, half its scrap or less | decided by the owner (`direction.md`, 2026-12-31), not built (#255) | scrap from destroyed blocks adds to an income that already exceeds the upgrades |
+| What an enemy's block gives, by its state: still working, recovered and unlocked; not working but not destroyed, unlocked only; destroyed, half its scrap or less | decided by the owner (`direction.md`, 2026-12-31), not built (#255) | scrap from destroyed blocks adds to the income that the upgrades are measured against |
 | After a core kill, blocks still attached and working leave scrap, and unlock (P1) | decided by the owner (`direction.md`, 2026-12-31), not built (#255) | parts to use at once come from shooting them off; a core kill is still enough to unlock every block |
 | Three enemy factions | decided by the owner (`direction.md`, 2026-12-31), no game data | each faction's weapons need rows here |
 | Chain bounty, rubble, metal | decided in part, not built | the scrap economy |
@@ -210,14 +214,14 @@ None of these is in the numbers above. Each changes the matrix when it lands.
 | Shots to kill, a loadout over its base, front | up to x3.1 (tank + 2 cannons, for 1.3 m/s) | at most x1.5 without a stat paid |
 | Shots to kill the vehicle, side over front, cannon | 0.36 | 0.5 to 1 |
 | Shots to silence at the joint over shots to kill, front, shipped designs | 0.4 to 0.6 | 0.6 to 1; play-test whether the charge already makes it a real choice |
-| Scrap before the last wave over scrap to max a design | up to 1.4 (vehicle), 1.6 (tank) | 0.4 to 0.7 |
+| Scrap before the last wave over scrap to max a design | up to 0.7 (vehicle), 0.8 (tank); with tracks cut, 0.9 and 1.0 (worked out). Before #257, 1.4 and 1.6 | 0.4 to 0.7 |
 
 ## Proposals
 
 Asked about the four in iris's chat, 2026-12-31, the owner answered: "si a
 tutto, ma la cadenza del cannone non ne sono sicuro". So **P1, P2 and P3 are
-approved and P4 is open**. P2 is applied (#256). P1 (#255, nora-game-designer)
-and P3 (#257, ilan-gameplay-programmer) are not built.
+approved and P4 is open**. P2 is applied (#256) and P3 too (#257). P1 (#255,
+nora-game-designer) is not built.
 
 **P1 was confirmed with one addition** (`direction.md`, 2026-12-31, "After a
 core kill"): what a core kill leaves is scrap, and also unlocks.
@@ -231,7 +235,7 @@ than the gun, so expect it to be mounted less.
 |---|---|---|---|---|
 | P1 | A module is salvage whole only if it came off while the core still stood; what a core kill leaves is scrap | parts are earned by shooting them off: the joint gives turret and cannon, the core gives scrap. It needs the joint to be readable | code, and the core readout | approved |
 | P2 | `heavy_cannon.cube_mass` 1.25 → 10, so a cannon weighs 120 kg | one salvaged cannon takes the vehicle from 14 to 11.5 m/s, two to 9; on the tank, one takes it from 7 to 6.8, two to 5.7. The shipped tanks got heavier and kept their speed. A disarmed enemy's charge did not change: it has no cannon left | data | applied, #256 |
-| P3 | Upgrade costs 12 and 24 → 24 and 48 | the ratio of scrap to a maxed design goes to 0.7 (vehicle) and 0.8 (tank); the wheel price, 12 by #164 because a level 2 costs that, would be decided again | code | approved |
+| P3 | Upgrade costs 12 and 24 → 24 and 48 | the ratio of scrap to a maxed design goes to 0.7 (vehicle) and 0.8 (tank); the wheel price, 12 by #164 because a level 2 cost that, stays 12 until a play test | code | applied, #257 |
 | P4 | `heavy_cannon.fire_interval` 1.5 → 0.9, after P2 | the cannon over gun ratio goes to about 1.0 to 1.6. Enemy attacks do not use this field, so their pressure is unchanged | data | open |
 
 ## Test plan
