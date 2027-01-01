@@ -237,10 +237,10 @@ shapes.
 
 | On screen | Buggy | Carrier |
 | --- | --- | --- |
-| Slots listed on entering | Wheels 4/4 | Tracks 2/2 |
+| Slots listed on entering | Wheels | Tracks |
 | Extension | Side outrigger | Raised frame |
 | Gun of 3b | Fortress gun | Scavenger gun |
-| Plates of 3c | 2 | 4 |
+| Plates of 3c, how many | [..] | [..] |
 
 - Two side columns, each at most a quarter of the width, and a bottom bar. The
   lists of slots and of parts are one above the other, in the left column.
@@ -251,7 +251,8 @@ shapes.
   picked or previewed, such as `Gun · empty`.
 - English, at least 16 px at 900 lines, on a dark backing. Nothing is told by
   colour or sound alone: the game starts muted.
-- `[S]`, `[c]`, `[p]` and `[..]` stand for figures nobody has decided.
+- `[S]`, `[c]`, `[p]` and `[..]` stand for figures nobody has decided: costs,
+  weights, and how many slots or plates there are (nora, #378).
 
 ### 1. The base
 
@@ -259,7 +260,7 @@ shapes.
  WORKSHOP · Buggy                                                   Scrap [S]
 +--------------------+                               +-----------------------+
 | SLOTS              |                               | MACHINE               |
-| > Wheels      4/4  |                               | Mass             [..] |
+| > Wheels     [..]  |                               | Mass             [..] |
 |                    |         (the machine)         | Top speed        [..] |
 | REINFORCE          |                               | Acceleration     [..] |
 |   Side outrigger   |                               | Centre of mass   [..] |
@@ -277,10 +278,10 @@ shapes.
  WORKSHOP · Buggy                                                   Scrap [S]
 +--------------------+                               +-----------------------+
 | SLOTS              |                               | Side outrigger        |
-|   Wheels      4/4  |                               | PREVIEW · not bought  |
+|   Wheels     [..]  |                               | PREVIEW · not bought  |
 |                    |   (machine and clear shape,   | Cost: [c] scrap,      |
 | REINFORCE          |    tag: Gun · new)            |   [S] -> [S-c]        |
-| > Side outrigger   |                               | Opens: 1 gun slot     |
+| > Side outrigger   |                               | Opens: [..] gun slot  |
 |                    |                               | Mass        [..] more |
 |                    |                               | Top speed  [..] worse |
 +--------------------+                               +-----------------------+
@@ -297,7 +298,7 @@ shapes.
  WORKSHOP · Buggy                                                 Scrap [S-c]
 +--------------------+                               +-----------------------+
 | SLOTS              |                               | empty -> Fortress gun |
-|   Wheels      4/4  |                               | From: Fortress cities |
+|   Wheels     [..]  |                               | From: Fortress cities |
 | SIDE OUTRIGGER NEW |     (machine, outrigger,      | Damage a second  [..] |
 | > Gun       empty  |      clear gun on it,         | Arc              [..] |
 |   Plates    empty  |      tag: Gun · empty)        | Mass        [..] more |
@@ -312,7 +313,7 @@ shapes.
 | --- | --- | --- | --- | --- |
 | 3a | the extension's name | the extension has its own group, marked `NEW` | `[S] -> [S-c]` | `Undo: build Side outrigger` |
 | 3b | the gun | `Gun: Fortress gun` | unchanged | `Undo: mount Fortress gun` |
-| 3c | `Plates` | `Plates: mounted` | `[S-c] -> [S-c-p]` | `Undo: mount plates` |
+| 3c | `Plates` | `Plates: mounted` | `[S-c] -> [S-c-p]` | `Undo: build plates` |
 
 - The origin of a gun is written, not left to its colour.
 - The comparison is the one of #384: the slot's part against the pointed one, or
@@ -342,7 +343,7 @@ shapes.
 ### A question on the button
 
 How far `Undo` reaches is decided: everything done in the visit, until the player
-leaves (#373, question `48e3af22`, choice A). One action for each press is
+leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A). One action for each press is
 lena's reading of it. Still to ask the owner: should there **also** be an
 `Undo all` button, which returns to the entry in one press? **A)** no
 (recommended: a wrong press costs one action, and there is no redo); **B)** yes.
