@@ -2,14 +2,17 @@
 choose by listening (#347, #348): D, E and F, after the A, B and C before them.
 
 Where each source comes from and under what licence is in
-docs/scrap-arena/tank-sound-sources.md.
+docs/scrap-arena/tank-sound-sources.md, which arrives with #455: until that is
+merged, it is on its branch only.
 
     D  a 105 mm howitzer: its crack, its thump, and a cannon's tail in a forest
     E  a 155 mm howitzer with distant blasts behind it
     F  only CC0 recordings, so this version may be published
 
-A shot is built from a crack, a thump and a tail in the open, each from its own
-recording, and is shorter than the 1.5 s between two. Every shot and blast is as
+A shot is built in three layers, a crack, a thump and a tail in the open, and is
+shorter than the 1.5 s between two. In D each layer is a recording of its own.
+In E the crack and the thump are two parts of one shot of the howitzer, and in F
+the crack and the tail are two parts of one cannon shot. Every shot and blast is as
 loud for the ear as every other, so that no version wins by being louder.
 
 Run from projects/scrap-arena/, ffmpeg on the path, with the folder of the
