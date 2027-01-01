@@ -24,6 +24,42 @@ Godot può andare avanti senza." The owner answered: "dai l'approvazione".
   touched, and each build, editor session or measure waits for a window agreed with
   the producer.
 
+## 2027-01-01: the Certification Lab's five decisions
+
+Issue #373; the proposal is pull request #412
+(`docs/scrap-arena/certification-lab-review.md`). The producer asked the five questions on
+the department's Discord, and the owner answered them together at 15:44: "Sì, approva
+tutti e cinque". The answer reached the partner's chat in a direction pasted there, which
+spells out the choice on each point:
+
+1. **The gate of the first pass is the mandatory list of the document's section 5**, with
+   a complete passport. The question (`2a360fac`): "Certification Lab: per il primo
+   passaggio sono obbligatori solo i controlli di comportamento (guida, ruote e cingoli
+   persi, montaggio, recupero, cannone, testi a schermo, audio muto); l'aspetto si annota
+   soltanto. Va bene? Rispondi sì o no. Consiglio: sì." The choice: yes.
+2. **The first pilot has no outside tester.** The question (`774347d6`): "Prova con chi
+   non ha mai visto il gioco. A: trovi tu una persona. B: la prima versione la salta,
+   resta «non verificata» e non blocca. Rispondi A o B. Consiglio: B." The choice: B.
+   Q07.3 stays "not verified" and blocks nothing.
+3. **Undo in the garage covers every action of the visit.** The question (`48e3af22`):
+   "Annulla nel garage. A: si annulla tutto ciò che hai fatto nella visita, finché non
+   esci. B: solo l'ultima azione. Rispondi A o B. Consiglio: A." The choice: A.
+4. **A game left halfway is saved and resumed**, built after the engine choice. The
+   question (`3cf7b8f2`): "Partita lasciata a metà. A: si perde, come oggi. B: si salva e
+   si riprende (da costruire dopo il congelamento). Rispondi A o B. Consiglio: B." The
+   choice: B.
+5. **Passports now for the two machines and one sample module**, the others after the
+   engine choice. The question (`1ce90c0e`): "Schede di certificazione. A: ora solo i due
+   mezzi e un modulo d'esempio, il resto dopo la scelta del motore (consiglio di Vera: una
+   scheda vale per un motore solo). B: tutti i moduli esistenti subito. Rispondi A o B."
+   The choice: A.
+
+**What it does not cover**, as the same direction says: any merge, building, heavy tests,
+a move to another engine, and whether the machine can be changed during a fight, which is
+asked apart and not answered. Godot stays frozen (issue #399), and the third window of the
+Unreal trial (#398) waits for a new go-ahead. The Lab is about a video game only, never
+about real weapons.
+
 ## 2027-01-01: the game starts muted
 
 The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
