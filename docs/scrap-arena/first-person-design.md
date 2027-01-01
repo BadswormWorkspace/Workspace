@@ -66,8 +66,8 @@ owner decides on the cabin, no machine has one.
 One rule for every machine, whatever it is built from:
 
 - over the axis the gun's turret turns on, or over the core if there is none;
-- **1 m to the left** of it as the player looks, and **0.75 m above** the
-  machine's highest cube (first values);
+- **1 m to the left** of it as the player looks, and **1 m above** the machine's
+  highest cube (first values; 0.75 m until the build of #338, see below);
 - set when the wave starts, and it stays there. If the turret comes off, the
   player sees it go, the cabin's edges go with it, and the view stays: losing a
   part never costs the sight.
@@ -88,13 +88,19 @@ as full boxes: `python projects/scrap-arena/evidence/first-person-327/eye.py`):
 
 | | Eye at | The crosshair is clear of the own machine down to | Nearest ground under the crosshair |
 |---|---|---|---|
-| Vehicle, above the gun | 4.25 m | 17° | 14 m |
-| **Vehicle, beside it** | 4.25 m | 37° (30° with the hull turned) | 5.6 m (7.4 m) |
-| Tank, above the gun | 3.75 m | 16° | 13 m |
-| **Tank, beside it** | 3.75 m | 27° | 7.4 m |
+| Vehicle, above the gun | 4.5 m | 22° | 11 m |
+| **Vehicle, beside it** | 4.5 m | 40° (33° with the hull turned) | 5.4 m (6.9 m) |
+| Tank, above the gun | 4 m | 19° | 12 m |
+| **Tank, beside it** | 4 m | 34° | 5.9 m |
 
 Above the gun, the barrel would cover any target on the ground nearer than about
-14 m. Beside it, the gun is where a shooter's gun usually is on the screen.
+12 m. Beside it, the gun is where a shooter's gun usually is on the screen.
+
+**Why 1 m and not 0.75 m** (#338, ilan-gameplay-programmer). The table is about
+the middle of the crosshair; the check below asks for 24 px round it, down to
+25°. From 0.75 m the tank keeps them clear to 23° only, from 1 m to 31° (vehicle:
+26° and 29°, with the hull turned any way). While the turret is still on its way
+to the aim, its barrel can pass in front of the crosshair from either height.
 
 - **Nothing of the machine is hidden** but what the edges cover. The gun, the
   ram and the armour in view are the real ones: when a cube goes, the player
@@ -172,7 +178,7 @@ from each other and from the threat arrows, never by colour alone.
 - Going round with V at ten places of the district: the point under the
   crosshair moves by less than 0.1 m on what all the views can see.
 - From the gunner's seat of every machine the player can choose, with the turret
-  turned any way: nothing of the machine within 24 px of the crosshair down to
+  on the aim and the hull turned any way: nothing of the machine within 24 px of the crosshair down to
   25° below level.
 - Driving along walls, under the bridge and through a gate: the eye is never
   inside a cube or a wall.

@@ -179,6 +179,8 @@ var debug_hangar: DebugHangar
 var lost := false
 ## True once the leader is destroyed.
 var won := false
+## The machine's nose and where hits come from, round the crosshair.
+var fight_marks: FightMarks
 var end_screen: EndScreen
 var _status: Label
 var _leader_label: Label
@@ -238,6 +240,9 @@ func _ready() -> void:
 	camera_rig = CameraRig.new()
 	camera_rig.name = "CameraRig"
 	camera_rig.capture_mouse_on_start = dev_options == null
+	camera_rig.has_gunner_seat = level != "debug_hangar"
+	if dev_options == null and ViewChoice.is_for_play(OS.get_cmdline_args(), DisplayServer.get_name() == "headless"):
+		ViewChoice.keep_in(ViewChoice.PATH)
 	effects = ImpactEffects.new()
 	effects.name = "Effects"
 	effects.camera_rig = camera_rig
@@ -632,7 +637,7 @@ func _close_workshop(robot_design: RobotDesign) -> void:
 
 ## Shows or hides what the HUD shows during a fight; the workshop has its own.
 func _set_fight_hud(shown: bool) -> void:
-	for control: Control in [_crosshair, threat_indicator, aimed_enemy, _hint, _status]:
+	for control: Control in [_crosshair, fight_marks, threat_indicator, aimed_enemy, _hint, _status]:
 		control.visible = shown
 	_banner.visible = false
 	_message_left = 0.0
@@ -857,6 +862,10 @@ func _build_hud() -> void:
 	_crosshair = Crosshair.new()
 	_crosshair.camera_rig = camera_rig
 	hud.add_child(_crosshair)
+	fight_marks = FightMarks.new()
+	fight_marks.name = "FightMarks"
+	fight_marks.arena = self
+	hud.add_child(fight_marks)
 	threat_indicator = ThreatIndicator.new()
 	threat_indicator.name = "ThreatIndicator"
 	threat_indicator.arena = self
@@ -865,7 +874,7 @@ func _build_hud() -> void:
 	var keys := PackedStringArray()
 	for i in layout.player_designs.size():
 		keys.append("%d %s" % [i + 1, layout.design_labels[layout.player_designs[i]]])
-	_hint.text = "%s | Mouse aim | Left click fire | Hold right click to look round | %s | R restart | Esc release mouse" % [
+	_hint.text = "%s | Mouse aim | Left click fire | Hold right click to look round | V view | %s | R restart | Esc release mouse" % [
 		DRIVE_HINTS[player.get_handling()], ", ".join(keys)]
 	if debug_hangar:
 		_hint.text = "WASD drive | Mouse aim | Left click fire | Hold right click to look round | T back to the editor | Esc release mouse"

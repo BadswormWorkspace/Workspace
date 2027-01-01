@@ -29,7 +29,7 @@ const DUMMY_DESIGN := "res://tests/fixtures/prototypes/robots/target_dummy.tres"
 const TANK_DESIGN := "res://data/robots/tank.tres"
 const VEHICLE_DESIGN := "res://data/robots/vehicle.tres"
 const M1_SCENE := "res://scenes/arena.tscn"
-const M1_HINT := "WASD move | Mouse aim | Left click fire | Hold right click to look round | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
+const M1_HINT := "WASD move | Mouse aim | Left click fire | Hold right click to look round | V view | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
 ## The folders of the game, and the files in them that may name a file under
 ## tests/ (a folder ending in "/" stands for every file in it): the M1 bench,
 ## the mount bench and DevRunOptions.

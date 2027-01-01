@@ -1,7 +1,7 @@
 class_name CameraRig
 extends Node3D
 
-## Third-person camera behind the robot. The rig follows its target, turns with
+## Third-person camera behind the robot, and the view from its gunner's seat. The rig follows its target, turns with
 ## the mouse and keeps the camera out of walls through a SpringArm3D.
 ##
 ## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D -> mount -> Camera3D. The
@@ -41,7 +41,31 @@ extends Node3D
 ## above or behind its muzzle and its arc refuses the shot. Leaving cover
 ## with the view raised past max_pitch_degrees brings it down to that limit at
 ## COVER_RELEASE_DEGREES_PER_SECOND.
+##
+## CHANGE_SEAT moves the view into the gunner's seat and back at once, the
+## crosshair staying on its point (docs/scrap-arena/first-person-design.md).
+## There the rig itself is the eye, with no arm behind it: SEAT_ASIDE to the left
+## of the axis the gun's turret turns on, as the aim looks, and SEAT_OVER_TOP
+## over the machine. A ceiling brings it down and a wall brings it in. It
+## follows the machine's place, not its tilt, and steps are smoothed. The edges
+## of a small cabin stand round the view and turn with the aim; they go when the
+## turret does. A machine destroyed is seen from behind.
 
+## The gunner's eye: to the left of the turret's axis and over the machine's top,
+## in metres.
+const SEAT_ASIDE := 1.0
+const SEAT_OVER_TOP := 1.0
+## How strong a shake or a kick is there, against behind the machine.
+const SEAT_JOLT := 0.5
+## How fast the eye follows the machine up and down a step, a second, and how far
+## behind it may be, in metres.
+const STEP_FOLLOW := 12.0
+const STEP_LAG := 0.5
+## Radius of the ball that keeps the eye out of walls, in metres.
+const EYE_RADIUS := 0.15
+## How many times a change of place works out the view and what is in its way,
+## which hang on each other.
+const PLACING_ROUNDS := 6
 ## How far the view moves at the shake's strongest, in metres; it moves as the
 ## square of the shake, so a light one barely shows.
 const SHAKE_OFFSET := 0.22
@@ -107,6 +131,8 @@ var yaw := 0.0
 var pitch := deg_to_rad(-15.0)
 ## Capture the mouse when the arena starts (off in tests and evidence runs).
 var capture_mouse_on_start := true
+## Whether this arena has the gunner's seat.
+var has_gunner_seat := true
 ## Lets tests and evidence runs fire without a captured mouse.
 var force_aim := false
 ## How strong the shake is now, from 0 (none) to 1; see add_shake.
@@ -119,6 +145,8 @@ var _kick_age := INF
 
 var spring_arm: SpringArm3D
 var camera: Camera3D
+## The cabin's edges, seen from the gunner's seat only.
+var edges: GunnerEdges
 var _pitch_pivot: Node3D
 ## At the spring arm's end, which moves it; the camera rises from here.
 var _mount: Node3D
@@ -132,6 +160,21 @@ var _rise := 0.0
 var _top := 0.0
 var _lower_to := 0.0
 var _lowered := 0.0
+## Whether the view is in the gunner's seat; the axis it turns about there, in
+## the robot's own space, and the turret on that axis, null without one.
+var _seated := false
+var _seat_axis := Vector3.ZERO
+var _seat_turret: RobotModule
+var _eye_ball := SphereShape3D.new()
+## How far aside a wall lets the eye be and how far it is, in metres.
+var _aside_to := SEAT_ASIDE
+var _aside := SEAT_ASIDE
+## How far the eye is behind the robot's height, above it, while steps are
+## smoothed, and the robot's height it was worked out for.
+var _step_lag := 0.0
+var _last_height := 0.0
+## How long the arm was when _keep_off_walls last cast it.
+var _arm_length := 0.0
 var _look := Look.AHEAD
 ## The view's own angles while it is not the aim's, as (yaw, pitch).
 var _view := Vector2.ZERO
@@ -152,6 +195,14 @@ var _under_cover := false
 var _raised_under_cover := false
 
 
+func _init() -> void:
+	# Before _ready: the arena has it follow the robot first, which paints them.
+	edges = GunnerEdges.new()
+	edges.top_level = true
+	edges.visible = false
+	add_child(edges)
+
+
 func _ready() -> void:
 	# The rig is moved every rendered frame, so it must not be interpolated.
 	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
@@ -167,6 +218,7 @@ func _ready() -> void:
 	spring_arm.margin = 0.2
 	_probe.radius = PROBE_RADIUS
 	_lens.radius = LENS_RADIUS
+	_eye_ball.radius = EYE_RADIUS
 	spring_arm.shape = _probe
 	_pitch_pivot.add_child(spring_arm)
 	_mount = Node3D.new()
@@ -180,6 +232,7 @@ func _ready() -> void:
 	_mount.add_child(camera)
 
 	_follow_target()
+	_take_place()
 	if capture_mouse_on_start and DisplayServer.get_name() != "headless":
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
@@ -192,17 +245,26 @@ func _process(delta: float) -> void:
 		_look = Look.BACK
 	elif _look == Look.BACK:
 		_turn_back(delta)
+	if _seated != _wants_seat():
+		_take_place()
 	_lowered = _near(_lowered, _lower_to, delta)
+	_aside = _near(_aside, _aside_to, delta)
+	_smooth_steps(delta)
+	if _seated:
+		_keep_the_eye_clear()
 	_follow_target()
 	_rise_over_robot(delta)
 	_lower_after_cover(delta)
 	_shake_view(delta)
+	_place_edges()
 
 
 func _physics_process(_delta: float) -> void:
 	_under_cover = _structure_overhead()
-	_keep_under_ceiling()
-	_keep_off_walls()
+	# The eye in the seat looks for itself at every frame it is drawn.
+	if not _seated:
+		_keep_under_ceiling()
+		_keep_off_walls()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -211,6 +273,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed(InputActions.LOOK_ROUND) and is_aim_active():
 		_look_round()
+		return
+	if event.is_action_pressed(InputActions.CHANGE_SEAT):
+		change_seat()
 		return
 	var mouse_button := event as InputEventMouseButton
 	if mouse_button and mouse_button.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -229,7 +294,74 @@ func follow(robot: RobotBody, heading: float) -> void:
 	_top = robot.get_bounds().end.y
 	pivot_height = maxf(LEAST_PIVOT, _top + OVER_TOP)
 	target = robot
+	_seat_turret = null
+	for joint in robot.get_joints():
+		if robot.get_weapons().any(func(weapon: RobotModule) -> bool: return weapon.mount == joint):
+			_seat_turret = joint
+			break
+	var under := _seat_turret if _seat_turret else robot.get_core()
+	if under:
+		_seat_axis = under.footprint_center() * Vector3(1.0, 0.0, 1.0)
+		edges.paint(_edge_color(robot, under))
+	_last_height = robot.global_position.y
+	_step_lag = 0.0
 	look_ahead(heading)
+	_take_place()
+
+
+## Goes into the gunner's seat, or back behind the machine, and keeps the choice.
+## Nothing where there is no seat to go to.
+func change_seat() -> void:
+	if not has_gunner_seat or not _has_live_target():
+		return
+	ViewChoice.choose(not ViewChoice.gunner_seat)
+	var held: Variant = null
+	if not is_aim_held():
+		held = get_aim_point(_own_body())
+	_take_place(held)
+
+
+## Whether the view is from the gunner's seat now.
+func in_gunner_seat() -> bool:
+	return _seated
+
+
+func _wants_seat() -> bool:
+	return has_gunner_seat and ViewChoice.gunner_seat and _has_live_target()
+
+
+func _has_live_target() -> bool:
+	var robot := target as RobotBody
+	return robot != null and robot.alive
+
+
+## Puts the view where it belongs at once, in the seat or behind the machine,
+## with everything in its way already reckoned with; given a point, with the
+## crosshair on it.
+func _take_place(point: Variant = null) -> void:
+	if target == null or not is_inside_tree():
+		return
+	_seated = _wants_seat()
+	spring_arm.spring_length = 0.0 if _seated else spring_length
+	_step_lag = 0.0
+	_aside = SEAT_ASIDE
+	_lowered = 0.0
+	_rise = 0.0
+	for i in PLACING_ROUNDS:
+		_follow_target()
+		_keep_under_ceiling()
+		_lowered = _lower_to
+		_aside = _aside_to
+		_follow_target()
+		_keep_off_walls()
+		_rise = _rise_limit
+		if point != null:
+			_aim_at(point)
+	_follow_target()
+	# The spring arm gets there itself only at the next physics step.
+	_mount.position = Vector3(0.0, 0.0, _arm_length)
+	_rise_over_robot(0.0)
+	_place_edges()
 
 
 ## Turns the aim, and the view with it, to a heading, whether or not the player
@@ -278,11 +410,7 @@ func _set_view(angles: Vector2) -> void:
 
 func _look_round() -> void:
 	if _look == Look.AHEAD:
-		var robot := target as RobotBody
-		var exclude: Array[RID] = []
-		if robot:
-			exclude.append(robot.get_rid())
-		_held_point = get_aim_point(exclude)
+		_held_point = get_aim_point(_own_body())
 		_view = Vector2(yaw, pitch)
 	_look = Look.ROUND
 
@@ -290,18 +418,37 @@ func _look_round() -> void:
 ## Turns the aim's own angles to the place it is held on, seen from here, and
 ## the view a step towards them.
 func _turn_back(delta: float) -> void:
-	# The line the camera looks along when it is behind the aim: through the
-	# pivot, or as far over it as the camera has risen.
-	var to_point := _held_point - global_position - Vector3.UP * _rise
-	yaw = wrapf(atan2(-to_point.x, -to_point.z) + _turned_since.x, -PI, PI)
-	pitch = clampf(atan2(to_point.y, Vector2(to_point.x, to_point.z).length()) + _turned_since.y,
-		deg_to_rad(min_pitch_degrees), upper_pitch_limit())
+	_aim_at(_held_point, _turned_since)
 	_back_left -= delta
 	if _back_left <= 0.0:
 		_look = Look.AHEAD
 		return
 	var share := smoothstep(0.0, 1.0, 1.0 - _back_left / LOOK_BACK_SECONDS)
 	_view = Vector2(lerp_angle(_back_from.x, yaw, share), lerpf(_back_from.y, pitch, share))
+
+
+## Turns the aim's own angles to a point, seen from here, and a turn more.
+func _aim_at(point: Vector3, turn := Vector2.ZERO) -> void:
+	# The line the camera looks along when it is behind the aim: through the
+	# pivot, or as far over it as the camera has risen. From the seat it passes
+	# the axis as far to the left as the eye is, which hangs on the aim itself.
+	var from := _axis_global() if _seated else global_position
+	var aside := _aside if _seated else 0.0
+	var to_point := point - Vector3(from.x, global_position.y + _rise, from.z)
+	var away := Vector2(to_point.x, to_point.z).length()
+	var past := asin(aside / away) if away > aside else 0.0
+	var ahead := sqrt(maxf(away * away - aside * aside, 0.0))
+	yaw = wrapf(atan2(-to_point.x, -to_point.z) - past + turn.x, -PI, PI)
+	pitch = clampf(atan2(to_point.y, ahead) + turn.y, deg_to_rad(min_pitch_degrees), upper_pitch_limit())
+
+
+## The robot it follows, for a ray that is to pass through it.
+func _own_body() -> Array[RID]:
+	var robot := target as RobotBody
+	var exclude: Array[RID] = []
+	if robot:
+		exclude.append(robot.get_rid())
+	return exclude
 
 
 ## The highest the view may look now, in radians: higher under cover.
@@ -401,12 +548,58 @@ func _lower_after_cover(delta: float) -> void:
 func _follow_target() -> void:
 	if target == null:
 		return
-	var origin := target.get_global_transform_interpolated().origin
-	global_position = origin + Vector3.UP * (pivot_height - _lowered)
+	if _seated:
+		global_position = _axis_global() + Vector3.UP * (_top + _eye_over_top() - _lowered) + _left() * _aside
+	else:
+		global_position = target.get_global_transform_interpolated().origin + Vector3.UP * (pivot_height - _lowered)
 	var angles := view_angles()
 	rotation = Vector3(0.0, angles.x, 0.0)
 	if _pitch_pivot:
 		_pitch_pivot.rotation = Vector3(angles.y, 0.0, 0.0)
+
+
+## The seat's axis where the robot stands, at the height of its origin. A robot's
+## tilt does not move it.
+func _axis_global() -> Vector3:
+	var place := target.get_global_transform_interpolated()
+	return place.origin + Basis(Vector3.UP, place.basis.get_euler().y) * _seat_axis
+
+
+## The player's left, as the aim looks.
+func _left() -> Vector3:
+	return Basis(Vector3.UP, yaw) * Vector3.LEFT
+
+
+## The eye over the robot's top with nothing in the way, in metres.
+func _eye_over_top() -> float:
+	return maxf(SEAT_OVER_TOP + _step_lag, 0.0)
+
+
+## Lets the eye fall behind the robot's height, and catch up with it.
+func _smooth_steps(delta: float) -> void:
+	if target == null:
+		return
+	var height := target.get_global_transform_interpolated().origin.y
+	_step_lag = clampf(_step_lag + _last_height - height, -STEP_LAG, STEP_LAG)
+	_step_lag = _near(_step_lag, 0.0, delta, STEP_FOLLOW)
+	_last_height = height
+
+
+## The cabin's edges turn with the aim, not with the head, and jolt with the
+## view.
+func _place_edges() -> void:
+	edges.visible = _seated and (_seat_turret == null or _seat_turret.view != null)
+	if not edges.visible:
+		return
+	var aim := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, pitch)
+	var view := camera.global_basis
+	edges.global_transform = Transform3D(aim, global_position + view.x * camera.h_offset + view.y * camera.v_offset)
+	edges.fit(camera)
+
+
+## The colour of the part under the seat, as the robot is painted.
+static func _edge_color(robot: RobotBody, under: RobotModule) -> Color:
+	return under.type.color * (robot.design.tint if robot.design else Color.WHITE)
 
 
 ## Finds how far a ceiling over the robot brings the pivot down: as far as the
@@ -415,12 +608,28 @@ func _follow_target() -> void:
 func _keep_under_ceiling() -> void:
 	if target == null:
 		return
+	if _seated:
+		_keep_the_eye_clear()
+		return
 	var span := maxf(pivot_height - _top, 0.0)
 	var from := target.global_position + Vector3.UP * (pivot_height - span)
 	var up := span + maxf(-sin(view_angles().y), 0.0) * spring_arm.spring_length
 	_lower_to = clampf(up - _free_way(from, Vector3.UP, up), 0.0, span) if span > 0.0 else 0.0
 	if _lowered < _lower_to:
 		_lowered = clampf(span - _free_way(from, Vector3.UP, span, _lens), _lowered, _lower_to)
+
+
+## Finds how far a ceiling brings the gunner's eye down, to the robot's top at
+## the lowest, and how far in a wall brings it: up over the axis first, which
+## the robot itself keeps clear, and then aside. What would touch it moves it at
+## once. Called where the eye is moved, since each move of it is to be clear.
+func _keep_the_eye_clear() -> void:
+	var over := _eye_over_top()
+	var top := _axis_global() + Vector3.UP * _top
+	_lower_to = over - _free_way(top, Vector3.UP, over, _eye_ball)
+	_lowered = maxf(_lowered, _lower_to)
+	_aside_to = _free_way(top + Vector3.UP * (over - _lowered), _left(), SEAT_ASIDE, _eye_ball)
+	_aside = minf(_aside, _aside_to)
 
 
 ## Finds how far the camera may rise from the end of the arm. The arm is cast
@@ -435,6 +644,7 @@ func _keep_off_walls() -> void:
 	var from := spring_arm.global_position
 	var back := spring_arm.global_basis.z
 	var length := _free_way(from, back, spring_arm.spring_length)
+	_arm_length = length
 	var short := spring_arm.spring_length - length
 	var arm_end := from + back * length
 	var robot := target as RobotBody
@@ -470,8 +680,8 @@ func _rise_over_robot(delta: float) -> void:
 
 
 ## A height a step nearer the one it is to get to.
-static func _near(height: float, wanted: float, delta: float) -> float:
-	var next := lerpf(height, wanted, 1.0 - exp(-RISE_FOLLOW * delta))
+static func _near(height: float, wanted: float, delta: float, rate := RISE_FOLLOW) -> float:
+	var next := lerpf(height, wanted, 1.0 - exp(-rate * delta))
 	return wanted if absf(next - wanted) < 0.001 else next
 
 
@@ -482,7 +692,8 @@ func _shake_view(delta: float) -> void:
 	_kick_age += delta
 	if camera == null:
 		return
-	var back := kicked()
+	var jolt := SEAT_JOLT if _seated else 1.0
+	var back := kicked() * jolt
 	camera.fov = FOV + back * KICK_FOV_DEGREES
 	camera.h_offset = 0.0
 	camera.v_offset = back * KICK_LIFT
@@ -490,6 +701,6 @@ func _shake_view(delta: float) -> void:
 		return
 	_shake_time += delta
 	var turn := _shake_noise.get_noise_1d(_shake_time * SHAKE_RATE) * TAU * 2.0
-	var reach := shake * shake * SHAKE_OFFSET
+	var reach := shake * shake * SHAKE_OFFSET * jolt
 	camera.h_offset = cos(turn) * reach
 	camera.v_offset += sin(turn) * reach

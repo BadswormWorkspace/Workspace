@@ -4,7 +4,9 @@ extends Control
 ## Arrows round the middle of the screen pointing at enemies out of view:
 ## straight up is ahead of the view, straight down is behind. An enemy telegraphing an attack gets a large
 ## arrow in its attack's colour, ringed as the attack nears; any other a small
-## grey one. An enemy in view gets none: its telegraph shows in the world.
+## grey one. An enemy in view gets none: its telegraph shows in the world. From the
+## gunner's seat a telegraphing one has its arrow in view too: the machine may
+## hide what it warns with.
 
 ## Radius of the ring of arrows, as a share of the shorter side of the screen.
 const RING_SHARE := 0.34
@@ -38,7 +40,8 @@ func get_markers() -> Array[Dictionary]:
 	var radius := minf(size.x, size.y) * RING_SHARE
 	for enemy in arena.get_enemies():
 		var point := enemy.get_center_global()
-		if not camera.is_position_behind(point) and view.has_point(camera.unproject_position(point)):
+		var always := arena.camera_rig.in_gunner_seat() and enemy.is_telegraphing()
+		if not always and not camera.is_position_behind(point) and view.has_point(camera.unproject_position(point)):
 			continue
 		var local := camera.global_transform.affine_inverse() * point
 		var angle := atan2(local.x, -local.z)

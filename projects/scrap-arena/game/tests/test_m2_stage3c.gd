@@ -23,8 +23,8 @@ const DISTRICT_SCENE := "res://scenes/district.tscn"
 ## leave apart, not in one tick on one line.
 const LEADER_CHANGES: Array[StringName] = [&"id", &"display_name", &"design", &"leader", &"shots_per_weapon",
 	&"shot_spacing", &"tint"]
-const DISTRICT_HINT := "W S drive, A D steer | Mouse aim | Left click fire | Hold right click to look round | 1 vehicle, 2 tank | R restart | Esc release mouse"
-const M1_HINT := "WASD move | Mouse aim | Left click fire | Hold right click to look round | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
+const DISTRICT_HINT := "W S drive, A D steer | Mouse aim | Left click fire | Hold right click to look round | V view | 1 vehicle, 2 tank | R restart | Esc release mouse"
+const M1_HINT := "WASD move | Mouse aim | Left click fire | Hold right click to look round | V view | 1 starter, 2 robot, 3 tank, 4 vehicle | R restart | Esc release mouse"
 ## How long a wave may take to bring its enemies, in seconds.
 const WAVE_SECONDS := 10
 ## How many idle frames a scene reload may take before a check gives up on it.

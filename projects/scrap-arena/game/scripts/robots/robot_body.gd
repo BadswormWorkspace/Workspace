@@ -19,6 +19,9 @@ signal modules_detached(debris: Debris, modules: Array[RobotModule])
 ## The cubes left of a destroyed module came off as scrap.
 signal scrap_detached(debris: Debris)
 signal destroyed
+## Something hit it, pushing that way: a shot, a blast or another robot's ram,
+## but not its own.
+signal struck(push: Vector3)
 ## One of its weapons fired: emitted once for each projectile that leaves, so
 ## a fan of shots emits it several times in a tick. The muzzle is in world
 ## space, and the direction, of length 1, is the projectile's. For what a shot
@@ -270,6 +273,12 @@ func count_states() -> Dictionary:
 ## the standing cubes nearest the hit, deeper along the shot sooner than to the
 ## sides, until it runs out: a strong shot digs a hole, a weak one a dent.
 func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
+	if alive:
+		struck.emit(velocity)
+	_take(damage, hit_position, velocity)
+
+
+func _take(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
 	var direction := (global_basis.inverse() * velocity).normalized()
 	var entry := to_local(hit_position) + direction * HoleRule.PROBE
 	var left := damage
@@ -293,7 +302,7 @@ func take_hit(damage: float, hit_position: Vector3, velocity: Vector3) -> void:
 func take_ram_share(blow: float, at: Vector3, normal: Vector3, closing: float) -> void:
 	var struck := _module_struck(to_local(at), global_basis.inverse() * normal)
 	var share := RamRule.RAM_SHARE if struck and struck.type.ram else RamRule.SELF_SHARE
-	take_hit(blow * share, at, normal * closing)
+	_take(blow * share, at, normal * closing)
 
 
 ## The module whose cube a blow at a robot-space point, coming in along

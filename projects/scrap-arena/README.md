@@ -104,9 +104,14 @@ with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
     `SpringArm3D`. This is the main view. The camera stands in the middle, over
     the robot; holding the right mouse button looks round without moving the
     aim. Design: `docs/scrap-arena/camera-view-design.md`. First person is one
-    more way to play, chosen at any time in a fight, with the same aim, shots
-    and controls *(not built yet)*. Design:
+    more way to play, chosen at any time in a fight with V, with the same aim,
+    shots and controls: from the gunner's seat, beside the turret. The choice is
+    kept for the next time the game starts. The driver's cabin is *not built*:
+    the owner decides on it after trying the seat. Design:
     `docs/scrap-arena/first-person-design.md`.
+  - Round the crosshair, in both arena views: a chevron at the angle of the
+    machine's nose while that is more than 15 degrees off the aim, and an arc for
+    a second on the side a hit came from.
 - Firing arcs: a weapon fires at the crosshair only when the target lies within
   the arc given by its mounting position.
 - Threats outside the view get an on-screen indicator, in both arena views.
