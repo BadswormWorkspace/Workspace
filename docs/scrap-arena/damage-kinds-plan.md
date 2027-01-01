@@ -14,21 +14,31 @@
 > Not checked, since it is not merged yet: plan 1b's Task 6 and its final
 > fixes (#61, #63) and the stand-ins (branch `65-stand-ins`).
 
+> **Energy added** on 2026-12-31 (issue #258), after the owner approved
+> `docs/scrap-arena/weapon-system-design.md`: the fourth kind, its column, the
+> class of each robot module, and D5's exception for robots. This part was read
+> against the code, but not tried on a copy of the game as the rest was in #170.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Every source of damage deals one of the three kinds: shots, blades or
-impacts. Each structure material resists a kind, takes it normally or is weak
-to it, by the table of the design's section 2. A cube takes the damage that
+**Goal:** Every source of damage deals one of the four kinds: shots, blades,
+impacts or energy. Each structure material resists a kind, takes it normally or
+is weak to it, by the table of the design's section 2 and, for energy, by
+section 3 of `weapon-system-design.md`. Robots take the first three normally, and
+energy by the class of the module that is hit. A cube takes the damage that
 reaches it times its material's multiplier for that kind. The hit effect shows
-which of the three it was. No number of plan 1b changes: shots are normal on
-every structure material, and impacts are normal on concrete and steel, so
+which of the three steps it was. No number of plan 1b changes: shots are normal
+on every structure material, and impacts are normal on concrete and steel, so
 D11's cut times stay what plan 1b measured.
 
 **Architecture:**
 - **`DamageKind`** is a new pure class. It holds the enum `Kind { SHOTS,
-  BLADES, IMPACTS }`, the three steps (`RESISTS`, `NORMAL`, `WEAK`) with their
-  multipliers 0.5, 1 and 2, and the lookups `multiplier(kind, material)` and
-  `step(kind, material)`.
+  BLADES, IMPACTS, ENERGY }`, the three steps (`RESISTS`, `NORMAL`, `WEAK`)
+  with their multipliers 0.5, 1 and 2, and the lookups `multiplier(kind,
+  material)` and `step(kind, material)`, with `module_multiplier(kind, type)` and
+  `module_step(kind, type)` for robots.
+- **`ModuleType.energy_class`** says how a module takes energy: ordinary,
+  electronic or heavy.
 - **The table** is `PieceType.CUBE_RESISTANCE`, beside `PieceType.CUBE_HEALTH`,
   keyed the same way, by material.
 - **`PieceView.damage`** takes the kind and applies the multiplier. It is the
@@ -63,25 +73,28 @@ plans 1a and 1b, unless the owner chooses otherwise.
 - `projects/scrap-arena/direction.md`, "Weapons, ammunition and damage kinds,
   2026-12-29", and its "The code order" (pull request #40, merged on
   2026-12-29).
+- `docs/scrap-arena/weapon-system-design.md`, section 3: energy's column, the
+  classes of the modules, and what is left for the pulse cannon.
 - **Interfaces built on:** plan 1b's, as "Assumptions on plan 1b" lists them.
 
 ## Coverage of the design
 
 | Design | Task | Tests |
 |---|---|---|
-| Section 1: three kinds, three steps, ×0.5 / ×1 / ×2 | 1 | `_check_only_three_steps`, `_check_an_unknown_material_takes_every_kind_normally`, `_check_the_names_of_the_kinds` |
+| Section 1, and energy: four kinds, three steps, ×0.5 / ×1 / ×2 | 1 | `_check_only_three_steps`, `_check_an_unknown_material_takes_every_kind_normally`, `_check_the_names_of_the_kinds` |
 | Section 2: the table, every structure material (glass, wood, brick, concrete, steel, rubber, asphalt, dirt) | 1 | `_check_the_table_matches_the_design`, `_check_shots_are_normal_on_every_structure_material`, `_check_no_row_names_an_unknown_material` |
 | Section 1: a cube takes the damage that reaches it times its material's multiplier, on a standing piece and on a falling part | 2 | `_check_a_cube_takes_its_materials_multiplier`, `_check_two_kinds_on_one_cube`, `_check_a_falling_part_takes_the_kind` |
 | Section 1: the multiplier applies to the damage spread to neighbours, each cube by its own material | 2 | `_check_the_leftover_goes_on_in_the_hits_units`, `_check_a_hole_through_two_materials` |
 | Plan 1b's D12: the M1 boxes keep whole health | 2 | `_check_the_m1_boxes_ignore_the_kind` |
 | Section 1: the kinds change how much a cube takes, not where the damage left over goes | 2 | `_check_the_hole_has_the_same_shape_by_any_kind` |
-| Section 2, "Robots": a robot takes every kind normally | 2 | `_check_a_robot_takes_every_kind_normally` |
+| Section 2, "Robots": a robot takes shots, blades and impacts normally | 2 | `_check_a_robot_takes_three_kinds_normally` |
+| `weapon-system-design.md`, section 3: energy on a robot goes by the module's class | 2 | `_check_energy_goes_by_the_modules_class`, `_check_the_class_of_every_module_in_the_data` |
 | Section 1, "Which source deals which kind": every weapon in the data, enemy shots, the ram, the crush | 3 | `_check_every_weapon_in_the_data_deals_shots`, `_check_a_projectile_carries_its_kind`, `_check_enemy_shots_deal_shots`, `_check_a_ram_deals_impacts`, `_check_a_crush_deals_impacts` |
 | Section 1: blades, for the weapons to come | 3 | `_check_a_blade_weapon_needs_only_its_kind` |
 | Section 5: the weapons, at their data's damage and interval, and the ram give exactly D11's cut times | 3 | `_check_each_weapon_cuts_a_column` (plan 1b's, extended), `_check_the_kinds_leave_the_cut_times_unchanged` |
 | Section 4: the chains' blast deals impacts | not here: the chains plan builds the blast, on `PieceView.damage` with `IMPACTS` ("What this plan leaves for the chains plan") | |
-| Section 7, "How the kind met the material" | 4 | `_check_each_step_has_its_effect`, `_check_the_step_is_the_cubes`, `_check_the_ground_shows_no_step`, `_check_a_ram_shows_its_step`, `_check_too_many_hits_still_cost_no_more` |
-| The owner can see all three kinds before the chains (needed because no weapon deals blades yet) | 4 | `_check_the_dev_option_sets_the_players_kind` |
+| Section 7, "How the kind met the material" | 4 | `_check_each_step_has_its_effect`, `_check_the_step_is_the_cubes`, `_check_the_ground_shows_no_step`, `_check_a_ram_shows_its_step`, `_check_energy_on_a_robot_shows_its_step`, `_check_too_many_hits_still_cost_no_more` |
+| The owner can see all four kinds before the chains (needed because no weapon deals blades or energy yet) | 4 | `_check_the_dev_option_sets_the_players_kind` |
 | Earlier work keeps working; frame time | 5 | the whole suite, the M2 benches and the scale bench |
 | The owner's judgement | 6 | the play test |
 
@@ -110,7 +123,7 @@ plans 1a and 1b, unless the owner chooses otherwise.
 - **D3. The kind is the last argument, default shots.** Every `take_hit(damage,
   position, velocity)` gains `kind := DamageKind.Kind.SHOTS`:
   - `BuildingPiece` and `CubeHits` pass it on;
-  - `RobotBody` takes it and ignores it (D5);
+  - `RobotBody` uses it for energy only (D5);
   - the M1 arena's boxes (plan 1b's D12) ignore it, since they have no
     material.
   - A caller that passes none deals shots, which is ×1 on every structure
@@ -132,10 +145,21 @@ plans 1a and 1b, unless the owner chooses otherwise.
   - The ram is no projectile: `RamRule.KIND := IMPACTS`, and `PlayerRobot`
     passes it. A module with `ram = true` deals impacts whatever its
     `damage_kind` (design section 1).
-- **D5. Robots take every kind normally** (design section 2, "Robots").
-  `RobotBody.take_hit` and `damage_cube` are unchanged apart from the
-  argument. The skin will give robots materials later; then `RobotBody` reads
-  the same table.
+- **D5. Robots take shots, blades and impacts normally, and energy by class**
+  (design section 2, "Robots"; `weapon-system-design.md`, section 3).
+  - `ModuleType.energy_class := ORDINARY` (export), of `enum EnergyClass {
+    ORDINARY, ELECTRONIC, HEAVY }`. Heavy resists energy, electronic is weak to
+    it, ordinary takes it normally.
+  - Heavy, set in their `.tres`: `glacis`, `hull`, `turret`, `track`,
+    `engine_deck`, `vehicle_chassis`, `vehicle_ram`. Every other module keeps
+    the default. None is electronic yet: the first come with the drones.
+  - `RobotBody.take_hit` passes the kind to `_deal`, whose factor becomes
+    `module.damage_taken_factor() * DamageKind.module_multiplier(kind,
+    module.type)`. It already returns what it used in the hit's units, so what is
+    left goes on to the next cube by that cube's own class, as in D2.
+  - `damage_cube` is unchanged: what calls it removes health directly.
+  - The skin will give robots materials later; then `RobotBody` reads the same
+    table as the structures.
 - **D6. The ground has rows, not damage.** Asphalt and dirt are in the table.
   But the ground (`GroundGrid`) takes no damage until destructible world part
   3 (the proving city), so this plan only checks their rows. The hit effect
@@ -172,8 +196,15 @@ plans 1a and 1b, unless the owner chooses otherwise.
     has sound now, but no take for a ring, and nothing in the game can show
     one yet: no weapon deals blades and no kit piece is rubber. It comes with
     the first of the two.
-  - A robot is `ImpactEffects.ROBOT`, which takes every kind normally (D5),
-    so a shot on a robot looks as today.
+  - A robot is `ImpactEffects.ROBOT`. Shots, blades and impacts on it look as
+    today. **Energy shows its step** by the scale of the sparks alone:
+    `RESIST_SCALE`, 1.0 or `WEAK_SCALE`, with no chips. The module is the one
+    that `RobotBody.struck_type(hit_position, velocity)` gives, by the same
+    search as `take_hit`. `ProjectileSystem` emits `hit` before it calls
+    `take_hit`, so the cube is still there. What came off a robot (`Debris`)
+    looks as today by any kind.
+  - Energy's own effects (arcs, a light that slides off, a scorch) come with the
+    pulse cannon, in the drones step.
 - **D8. The signal keeps its shape.** `ProjectileSystem.hit` keeps its four
   arguments, because `autoplay_enemies.gd` and the tests connect four-argument
   callables to it (`grep -rn "hit.connect" scripts tests`, from `game/`). The
@@ -182,9 +213,9 @@ plans 1a and 1b, unless the owner chooses otherwise.
   once `hit` has been emitted. `Arena` connects `hit` to a callable that calls
   `ImpactEffects.on_hit` with that system's `hit_kind`; it does so for the
   player's system and the enemies'. `on_rammed` passes `RamRule.KIND`.
-- **D9. A dev option to deal any kind.** No weapon in the data deals blades,
-  and only the ram deals impacts. `dev_run_options.gd` gets
-  `--damage-kind=<shots|blades|impacts>`, which sets the kind every one of the
+- **D9. A dev option to deal any kind.** No weapon in the data deals blades or
+  energy, and only the ram deals impacts. `dev_run_options.gd` gets
+  `--damage-kind=<shots|blades|impacts|energy>`, which sets the kind every one of the
   player's weapons deals for the run. It is for the owner's play test and the
   captures, as `--design` is for designs. It touches no `.tres`, and it is
   held by the player's `RobotBody`, not written on the `ModuleType`: a type is
@@ -224,10 +255,11 @@ Each point names what this plan uses, as it is at `35e70cf`. Paths are under
 - **A2. A cube's material.** Holds: `PieceType.cube_material(cell)`, and
   `PieceType.CUBE_HEALTH` keyed by the same names (`glass`, `wood`, `brick`,
   `concrete`, `steel`, `asphalt`), with the health values the design's table
-  has. Every cube of every type in `data/structures/` is glass, brick,
-  concrete or steel. A piece may mix them: a brick wall's lowest and highest
-  rows are concrete. A material not in `CUBE_HEALTH` takes its type's
-  surface's health (`material_health`), but no multiplier but ×1.
+  has. Every cube of every type in `data/structures/` is glass, brick, concrete
+  or steel, and sheet metal once #337 is built. A piece may mix them: a brick
+  wall's lowest and highest rows are concrete. A material not in `CUBE_HEALTH`
+  takes its type's surface's health (`material_health`), but no multiplier but
+  ×1.
 - **A3. One hit path for kit pieces and parts.** Holds:
   `CubeHits.take_hit(holder, view, damage, hit_position, velocity)`, called by
   `BuildingPiece.take_hit` and `FallingPiece.take_hit`, both
@@ -274,9 +306,10 @@ Whichever comes second, that build or this plan, gives the source its kind:
   `Reactor.blast_at` passes `DamageKind.Kind.IMPACTS` to every `damage_cell` and
   `take_hit`, and `spawn` takes the kind after the shell's blast. Two things
   follow:
-  - a shell's hole in a brick wall grows from 4 or 5 cubes to 7
-    (`projects/scrap-arena/evidence/explosive-shell-235.md`), which is the size
-    the owner chose, 1.5 m;
+  - a shell's hole in a brick wall stays as it is, about 2.5 m, which the owner
+    chose on 2027-01-01. #337 builds it before this plan, with the blast already
+    x2 on brick (`brick-and-sheet-metal-design.md`). Task 3 moves that factor
+    into the kind: **it must not be applied twice**;
   - its cut times on concrete and steel do not change: both take shots and
     impacts normally.
 
@@ -310,14 +343,16 @@ well. In it:
 - **Ammunition:** stocks, types, the A/B key, boxes, crates, the workshop
   refill and the HUD counter. That is the ammunition plan, after the chains
   plan, as the owner ordered.
-- **The skin materials** (sheet metal, steel plate) and the skin's
-  resistances: the skin project.
+- **The skin materials** (sheet metal and steel plate on a machine) and the
+  skin's resistances: the skin project.
 - **Damage to the ground:** destructible world part 3. Only its rows are here
   (D6).
 - **New weapons** (W09, W17, W37, the blades and blunt weapons): the weapons
   batch.
 - **The dull ring** of "resists": with the first blade weapon or the first
   rubber piece (D7).
+- **Energy's own hit effects, weapons and electronic modules:** the drones step
+  (`weapon-system-design.md`, section 6).
 - **Any change to a number of plan 1b**, or to its text.
 
 ## Global Constraints
@@ -406,11 +441,14 @@ catch them. Each has its test in the task named.
    swaps entries on removal (`_remove_at`). Test in Task 3.
 5. **The effect never lies.** The step shown is the step dealt: the same
    material lookup, for the cube that was hit, even where the cube shows the
-   face of another surface. On the ground and on robots it is today's effect.
-   Test in Task 4.
+   face of another surface. On the ground it is today's effect, and on robots
+   too, apart from energy. Test in Task 4.
 6. **Brick walls are not all brick.** Their lowest and highest rows are
    concrete, and a ram and a crush strike just there. A check of ×2 on brick
    makes sure that brick is what is struck. Test in Task 3.
+7. **Energy and the shield bonus multiply once each.** A heavy module shielded by
+   a neighbour takes energy at both factors, and the hit uses up as much more, so
+   the next cube gets what is really left. Test in Task 2.
 
 ---
 
@@ -454,7 +492,7 @@ builds on an interface that does not exist.
 
 **Interfaces:**
 - `DamageKind`, `extends RefCounted`, static only:
-  - `enum Kind { SHOTS, BLADES, IMPACTS }`
+  - `enum Kind { SHOTS, BLADES, IMPACTS, ENERGY }`
   - `enum Step { RESISTS, NORMAL, WEAK }`
   - `const MULTIPLIER := {Step.RESISTS: 0.5, Step.NORMAL: 1.0, Step.WEAK: 2.0}`
   - `static func multiplier(kind: Kind, material: StringName) -> float`: the
@@ -463,28 +501,31 @@ builds on an interface that does not exist.
   - `static func step(kind: Kind, material: StringName) -> Step`: the step
     whose multiplier that is.
   - `static func from_name(name: String) -> Kind`, for D9's option: `shots`,
-    `blades`, `impacts`; anything else fails loudly.
+    `blades`, `impacts`, `energy`; anything else fails loudly.
+  - The two for robots, `module_multiplier` and `module_step`, come in Task 2
+    with the module classes.
 - `PieceType.CUBE_RESISTANCE`, only the pairs that are not normal (design,
-  section 2):
+  section 2; energy from `weapon-system-design.md`, section 3):
 
-  | Material | Shots | Blades | Impacts |
-  |---|---|---|---|
-  | `wood` | | 2.0 | |
-  | `brick` | | 0.5 | 2.0 |
-  | `concrete` | | 0.5 | |
-  | `steel` | | 0.5 | |
-  | `rubber` | | 2.0 | 0.5 |
-  | `asphalt` | 0.5 | 0.5 | |
-  | `dirt` | 0.5 | 0.5 | |
+  | Material | Shots | Blades | Impacts | Energy |
+  |---|---|---|---|---|
+  | `wood` | | 2.0 | | |
+  | `brick` | | 0.5 | 2.0 | 0.5 |
+  | `concrete` | | 0.5 | | 0.5 |
+  | `steel` | | 0.5 | | 0.5 |
+  | `rubber` | | 2.0 | 0.5 | 0.5 |
+  | `asphalt` | 0.5 | 0.5 | | 0.5 |
+  | `dirt` | 0.5 | 0.5 | | 0.5 |
 
-  Glass has no row: it takes every kind normally, and breaks at any hit.
+  Glass has no row: it takes every kind normally, and breaks at any hit. Nor has
+  `sheet_metal`, which takes every kind normally too.
 
 - [ ] **Step 1: Write the failing test** `tests/test_kinds_table.gd`:
 
   ```gdscript
-  # Every pair of section 2 of the design: for each material of the table
-  # and each kind, multiplier() and step() give the design's letter
-  # (R 0.5, N 1, W 2), glass included as N N N.
+  # Every pair of section 2 of the design, and energy's column: for each
+  # material of the table and each kind, multiplier() and step() give the
+  # design's letter (R 0.5, N 1, W 2), glass included as N N N N.
   func _check_the_table_matches_the_design() -> void
 
   # Every value in CUBE_RESISTANCE is 0.5 or 2.0: a 1.0 is not written, and
@@ -503,7 +544,7 @@ builds on an interface that does not exist.
   # Task 6): a typo in the table fails here.
   func _check_no_row_names_an_unknown_material() -> void
 
-  # from_name maps the three names, and nothing else.
+  # from_name maps the four names, and nothing else.
   func _check_the_names_of_the_kinds() -> void
   ```
 
@@ -526,7 +567,12 @@ builds on an interface that does not exist.
 - Modify: `game/scripts/structures/building_piece.gd` (`take_hit`, D3;
   `damage_cell`, D2)
 - Modify: `game/scripts/structures/falling_piece.gd` (the same two)
-- Modify: `game/scripts/robots/robot_body.gd` (`take_hit`: the argument, D5)
+- Modify: `game/scripts/robots/robot_body.gd` (`take_hit` and `_deal`, D5)
+- Modify: `game/scripts/robots/module_type.gd` (`energy_class`, D5)
+- Modify: `game/scripts/damage_kind.gd` (`module_multiplier`, `module_step`)
+- Modify, for their class (D5): `glacis.tres`, `hull.tres`, `turret.tres`,
+  `track.tres`, `engine_deck.tres`, `vehicle_chassis.tres` and
+  `vehicle_ram.tres` in `game/data/modules/`
 - Modify: `game/tests/test_stage2c.gd` and `game/tests/test_fire_signal.gd`
   (their own `take_hit`: the argument, D3)
 - Test: `game/tests/test_kinds_cubes.gd`
@@ -573,9 +619,20 @@ builds on an interface that does not exist.
   # by every kind.
   func _check_the_m1_boxes_ignore_the_kind() -> void
 
-  # A RobotBody of the vehicle design: a hit of each kind at the same point
-  # takes the same health from the same cubes.
-  func _check_a_robot_takes_every_kind_normally() -> void
+  # A RobotBody of the vehicle design: a hit of shots, blades and impacts at
+  # the same point takes the same health from the same cubes.
+  func _check_a_robot_takes_three_kinds_normally() -> void
+
+  # On a siege tank, one energy hit too small to break a cube: a glacis cube
+  # loses half of it, a core cube the whole. A copy of a type set ELECTRONIC
+  # loses twice. A hit that destroys a heavy cube uses up twice its health, and
+  # the next cube takes what is left by its own class. A heavy module with the
+  # SHIELDED bonus takes both factors.
+  func _check_energy_goes_by_the_modules_class() -> void
+
+  # Every type in data/modules/ (read from the folder): HEAVY for the seven D5
+  # names, ORDINARY for the others.
+  func _check_the_class_of_every_module_in_the_data() -> void
 
   # A falling part (plan 1b Task 4) hit by impacts on brick loses as a
   # standing piece does.
@@ -697,7 +754,8 @@ builds on an interface that does not exist.
 - Modify: `game/scripts/structures/cube_hits.gd` (`entry_cell`, D7)
 - Modify: `game/scripts/arena.gd` (passes `hit_kind` to the effects, D8)
 - Modify: `game/scripts/dev_run_options.gd` (`--damage-kind`, D9)
-- Modify: `game/scripts/robots/robot_body.gd` (holds D9's kind)
+- Modify: `game/scripts/robots/robot_body.gd` (holds D9's kind; `struck_type`,
+  D7)
 - Test: `game/tests/test_kinds_effects.gd`
 
 - [ ] **Step 1: Write the failing test** `tests/test_kinds_effects.gd`, with
@@ -718,9 +776,14 @@ builds on an interface that does not exist.
   # The same for a cube the ram has just destroyed.
   func _check_the_step_is_the_cubes() -> void
 
-  # A hit of every kind on the ground (GroundGrid, asphalt) and on a robot
-  # throws exactly today's effect.
+  # A hit of every kind on the ground (GroundGrid, asphalt), and of every kind
+  # but energy on a robot, throws exactly today's effect.
   func _check_the_ground_shows_no_step() -> void
+
+  # Energy on a siege tank: sparks at RESIST_SCALE on its glacis, at 1.0 on its
+  # cannon, at WEAK_SCALE on a module made ELECTRONIC, and nothing else. The
+  # shot that takes the cannon's last cube still shows 1.0. On Debris, today's.
+  func _check_energy_on_a_robot_shows_its_step() -> void
 
   # on_rammed on a brick cube shows the weak step, scaled by the blow as
   # today (1 + heavy) times WEAK_SCALE.
@@ -745,9 +808,12 @@ builds on an interface that does not exist.
   district:
   - the gun on a brick wall as shots, then with `--damage-kind=blades` and
     `--damage-kind=impacts`;
+  - the gun with `--damage-kind=energy` on a siege tank's glacis, then on its
+    cannon;
   - the ram into a brick wall.
 
-  Saved as `damage-kinds-brick-<kind>.png` and `damage-kinds-ram-brick.png`.
+  Saved as `damage-kinds-brick-<kind>.png`, `damage-kinds-energy-<module>.png`
+  and `damage-kinds-ram-brick.png`.
 - [ ] **Step 6: Evidence and commit.** Section "What the player sees"; Result
   line; commit `Show how each Scrap Arena damage kind met the material (damage kinds, task 4)`.
 
@@ -783,14 +849,16 @@ the command lines to run it:
 
 - the vehicle (key 1) as it is;
 - the gun with `--damage-kind=blades`;
-- the gun with `--damage-kind=impacts`.
+- the gun with `--damage-kind=impacts`;
+- the gun with `--damage-kind=energy`, against a siege tank.
 
 The owner judges:
 
 - **Can the three steps be told apart in a fight?**
   - a blade skidding off steel and concrete;
   - the ram and impact shots tearing brick;
-  - shots as today.
+  - shots as today;
+  - energy fading on a tank's armour, and biting on its cannon.
 - **Whether a ram on a brick wall is strong enough** (question 1 below).
 - **The two scales** (`RESIST_SCALE`, `WEAK_SCALE`): too faint or too loud.
 - **That nothing else changed:** shooting and ramming concrete and steel feel

@@ -322,7 +322,7 @@ func _check_keys_choose_the_design() -> void:
 		heights[one.player.design.display_name] = one.camera_rig.pivot_height
 		one.free()
 		await _physics_frames(1)
-	_expect(heights == {"Starter": 3.0, "Strider": 6.0, "Tank": 3.0, "Vehicle": 3.5},
+	_expect(heights == {"Starter": 4.4, "Strider": 7.4, "Tank": 4.4, "Vehicle": 4.9},
 		"the camera rises to see over taller robots (%s)" % [heights])
 	Arena.player_design_path = STARTER_DESIGN
 

@@ -6,7 +6,7 @@ extends SceneTree
 ## annex's front pillar and at a container, at their own rate of fire, the
 ## camera kept on what they shoot. Run from the game folder with a window
 ## (rendering needs one); Godot's movie writer records picture and sound:
-##   godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_impact_sounds.gd
+##   godot --path . --resolution 1280x720 --fixed-fps 60 --write-movie <file.avi> -s res://tests/capture_impact_sounds.gd -- --sound
 ## It prints when each part starts and each hit lands, in seconds of the movie.
 ## It is not part of the test suite.
 
@@ -30,6 +30,10 @@ func _initialize() -> void:
 
 
 func _run() -> void:
+	if AudioServer.is_bus_mute(0):
+		printerr("this records sound, and the game starts muted: add -- --sound")
+		quit(2)
+		return
 	Arena.enemies_enabled = false
 	BonusRules.enabled = false
 	InputActions.ensure()

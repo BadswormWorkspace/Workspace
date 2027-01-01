@@ -119,8 +119,10 @@ their letter.
 
 - **D1. Shielding compounds per cube.** Each standing cube on the line from
   the blast's centre to a cube halves what that cube takes
-  (`SHIELD_SHARE = 0.5` per cube). The chains design halves the damage behind
-  a wall. A wall is now cubes, so one 0.5 m layer halves and two layers
+  (`SHIELD_SHARE = 0.5` per cube; 0.9 for a brick cube, for the cubes of
+  buildings only, since #337: `brick-and-sheet-metal-design.md`). The chains
+  design halves the damage behind a wall. A wall is now cubes, so one 0.5 m
+  layer halves and two layers
   quarter. This gives the bowl the spec describes. As a result, a storage
   tank's blast cuts a wall one cube thick wide open, but cuts a 1 m concrete
   pillar through only within about 1 m of the tank's side. The owner judges
