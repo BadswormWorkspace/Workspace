@@ -341,11 +341,11 @@ shapes.
 ### One button
 
 How far `Undo` reaches is decided: everything done in the visit, until the player
-leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A). One
-action for each press is lena's reading of it. **[Decided]** There is no second
-`Undo all` button: asked whether to add one (**A** no, recommended; **B** yes),
-the owner answered on the department's Discord, 2027-01-01: «A ovviamente»
-(question `baefd695`).
+leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A).
+**[Decided]** Each press undoes one action, and there is no second `Undo all`
+button. Lena asked on the department's Discord (question `baefd695`): **A)** Undo
+only, one action for each press, back to how the visit began; **B)** also a button
+that returns there in one press. The owner answered, 2027-01-01: «A ovviamente».
 
 ### Not drawn here
 
