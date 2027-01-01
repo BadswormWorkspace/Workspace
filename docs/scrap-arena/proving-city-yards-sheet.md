@@ -72,9 +72,11 @@ in the baseline.
 | vehicle | 3.0 x 3.5 x 6.5 |
 | siege tank, and the player's tank | 4.0 x 3.0 x 7.5 |
 
-The siege tank's core is about 0.8 m up and the vehicle's gun about 3.25 m: the
-vehicle shoots over the front and into the core, which is why head-on is quick. A
-rebuild that changes either height changes every yard's balance.
+The siege tank's core is from 0.5 to 1.5 m up, and shots at it are aimed at
+0.75 m (`get_core_global` in `game/scripts/robots/robot_body.gd`); the vehicle's
+gun is at 3.25 m. The vehicle shoots over the front and into the core, which is
+why head-on is quick. A rebuild that changes either height changes every yard's
+balance.
 
 ## 1. The overpass
 
