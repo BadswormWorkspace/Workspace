@@ -56,8 +56,8 @@ without any of them. All of it plays on the `Effects` bus, and the master bus en
 The game starts muted, in every scene and every test run (#262):
 `game/scripts/sound_mute.gd`, an autoload, closes the `Master` bus, which every
 other bus sends to. The player opens and closes it with `M`, or with the button
-at the top right, which says which it is; a click on the button does not fire.
-Nothing is saved: the next start is muted again.
+at the top right, which says which it is; a click on the button does not fire,
+and neither Space nor Enter presses it. Nothing is saved: the next start is muted again.
 
 **For audio tests, start with the sound on** with `--sound` after `--`:
 

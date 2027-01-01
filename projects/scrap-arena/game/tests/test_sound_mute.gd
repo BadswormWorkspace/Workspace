@@ -3,8 +3,9 @@ extends SceneTree
 ## Checks of the global mute (#262): the game starts silent on every audio bus;
 ## M and the button at the top right turn the sound on and off, while the game
 ## is paused too and across a restart of the scene; the button says which it is,
-## has no keyboard focus and is left out of measuring and capture runs; and a
-## click on it neither fires nor reaches the game.
+## has no keyboard focus and is left out of measuring and capture runs; a
+## click on it neither fires nor reaches the game; and in the workshop a click,
+## Space and Enter do not turn the sound on by mistake.
 ## Run headless from the game folder:
 ##   godot --headless --path . -s res://tests/test_sound_mute.gd
 ## With "-- --sound", the option for audio tests, it checks that the game
@@ -18,6 +19,8 @@ const ELSEWHERE := Vector2(0.5, 0.5)
 ## The headless window is 64 pixels square: this is the size the button's are
 ## given for.
 const WINDOW := Vector2i(1600, 900)
+## A panel message no action of the workshop says.
+const UNTOUCHED := "untouched"
 
 var _failures := 0
 var _mute: Node
@@ -67,6 +70,7 @@ func _run() -> void:
 	await _check_the_key()
 	_check_the_button()
 	await _check_a_click(arena)
+	await _check_the_workshop(arena)
 
 	_mute.call("toggle")
 	reload_current_scene()
@@ -149,6 +153,46 @@ func _check_a_click(arena: Arena) -> void:
 	listener.free()
 
 
+## In the workshop: a click on the robot is the workshop's and leaves the sound
+## alone, one on the button never reaches the workshop, and Space and Enter,
+## right after that click, do not press the button; Enter still ends the
+## workshop. The sound is off on entering, and off again on leaving.
+func _check_the_workshop(arena: Arena) -> void:
+	arena.phase = Arena.Phase.CLEARED
+	arena.open_workshop()
+	await _physics_frames(10)
+	var workshop := arena.workshop
+	_expect(workshop != null and AudioServer.is_bus_mute(0), "the workshop opens with the sound off")
+	if workshop == null:
+		return
+
+	workshop.last_message = UNTOUCHED
+	await _click(workshop.camera.unproject_position(workshop.preview.get_center_global()), 0)
+	await _physics_frames(5)
+	_expect(workshop.last_message != UNTOUCHED and AudioServer.is_bus_mute(0),
+		"a click in the workshop is the workshop's, and leaves the sound off: %s" % workshop.last_message)
+
+	var modules := workshop.design.modules.size()
+	workshop.last_message = UNTOUCHED
+	await _click(_button().get_global_rect().get_center(), 0)
+	await _physics_frames(5)
+	_expect(not AudioServer.is_bus_mute(0), "a click on the button turns the sound on in the workshop")
+	_expect(workshop.last_message == UNTOUCHED and workshop.design.modules.size() == modules,
+		"that click does not reach the workshop")
+
+	# Off again, by the button, so that a key that pressed it would turn it on.
+	await _click(_button().get_global_rect().get_center(), 0)
+	await _physics_frames(5)
+	await _press_key(KEY_SPACE)
+	_expect(AudioServer.is_bus_mute(0) and arena.workshop == workshop,
+		"Space, right after a click on the button, does not press it")
+	# Each key on its own: two presses of the button would cancel each other.
+	var muted := AudioServer.is_bus_mute(0)
+	await _press_key(KEY_ENTER)
+	_expect(AudioServer.is_bus_mute(0) == muted, "nor does Enter")
+	_expect(arena.workshop == null, "and Enter still ends the workshop")
+
+
 ## How many buses nothing can be heard from: muted, or sending to one that is.
 func _silent_buses() -> int:
 	var count := 0
@@ -189,16 +233,24 @@ func _click(at: Vector2, held_frames: int) -> void:
 	Input.flush_buffered_events()
 
 
+## With both codes, as a real key sends: the game's actions read the physical
+## one, and the GUI's ui_accept, which presses a focused button, the other.
+## Flushed at once: headless, two physics frames can pass in a single turn of the
+## main loop, before Input has delivered the key.
 func _press_key(key: Key, echo := false) -> void:
 	var event := InputEventKey.new()
+	event.keycode = key
 	event.physical_keycode = key
 	event.pressed = true
 	event.echo = echo
 	Input.parse_input_event(event)
+	Input.flush_buffered_events()
 	await _physics_frames(2)
 	var release := InputEventKey.new()
+	release.keycode = key
 	release.physical_keycode = key
 	Input.parse_input_event(release)
+	Input.flush_buffered_events()
 	await _physics_frames(2)
 
 
