@@ -4,9 +4,8 @@ Designed in `docs/scrap-arena/camera-view-design.md` (#325, pull request #328).
 The owner approved it in ilan-gameplay-programmer's chat on 2027-01-01:
 «telecamera centrale (#328= facciamola».
 
-Everything here was run headless, at a fixed 60 frames a second. **Still open:**
-the captures, which the design asks for to settle the height, and the owner's
-trial.
+The checks were run headless, at a fixed 60 frames a second; the captures are of
+the game in a window, 1280 x 720. **Still open:** the owner's trial.
 
 ## The camera in the middle
 
@@ -16,7 +15,8 @@ trial.
 - Nearest cube to the crosshair at the starting 15 deg down, at 720 lines, over
   twelve headings of the hull and twelve of the turret (the design asks 24 px):
   the tank 29 px, the vehicle 37, the starter 56, the strider 76. These are
-  the cubes: whether a model reaches outside its cubes, the captures are to say.
+  the cubes. In the captures of all four, with the hull ahead and turned, the
+  models stay below the crosshair too: the height stays.
 - **Under a ceiling the pivot comes down,** as far as the robot's top. The
   design does not say so, but the vehicle's pivot is now at 4.9 m and the
   workshop's deck at 4.5 m: without it, #282 would be back. The view under a
@@ -24,6 +24,11 @@ trial.
 - **Up under a structure the view stops at 60 deg,** not 65. From the higher
   pivot, at 65 deg the vehicle's gun refused the shot at the water tower's tank;
   at 60 it fires from every place tried.
+
+| | |
+|---|---|
+| ![The tank at the starting pitch](../../../workspace/2026-12-25_scrap-arena/captures/centred-camera-tank-ahead.png) | ![The vehicle at the starting pitch](../../../workspace/2026-12-25_scrap-arena/captures/centred-camera-vehicle-ahead.png) |
+| ![Looking 25 degrees to the side, the crosshair on its point](../../../workspace/2026-12-25_scrap-arena/captures/centred-camera-vehicle-looking-round.png) | ![Looking back, the arrow to the point at the left edge](../../../workspace/2026-12-25_scrap-arena/captures/centred-camera-vehicle-point-behind.png) |
 
 ## Looking round
 
@@ -46,6 +51,13 @@ aimed enemy go out after their usual 2 s.
 
 ## What changes for the player
 
+- **Under a low deck the robot covers the crosshair when the view looks down:**
+  in the workshop, 4.5 m high, from about 4 deg down with the vehicle and 8 deg
+  with the tank (in the open, from between 20 and 30 deg). Looking level it is
+  clear. The camera has no room to go higher there, and from the side, as it was,
+  it saw past the robot. The shots go where the crosshair is all the same.
+
+  ![The vehicle under the workshop's deck, 15 degrees down](../../../workspace/2026-12-25_scrap-arena/captures/centred-camera-vehicle-under-deck.png)
 - **Above about 40 deg up the robot covers the crosshair.** The camera is behind
   it and lower than it, and in the middle that cannot be helped. The view goes
   there only under a structure.
