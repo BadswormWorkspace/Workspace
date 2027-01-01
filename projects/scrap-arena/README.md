@@ -725,3 +725,12 @@ re-verified.
 - On 2027-01-01, in the partner's chat, the owner approved the design, and the
   driver's cabin is decided after trying the gunner's seat ("A"; the words are in
   pull request #329).
+
+**2027-01-01, a wreck stops an enemy's shells, so it moves (owner)**
+
+- Asked, on the departments' Discord, whether an enemy tank with a wreck between
+  it and the player moves to find a line of fire or shoots until the wreck is
+  gone, the owner answered "A i bot non sono stupidi": it moves, and the wreck
+  stays cover for the player (#372).
+- So loose pieces block an enemy's weapons as walls do, those lying on a robot
+  aside.

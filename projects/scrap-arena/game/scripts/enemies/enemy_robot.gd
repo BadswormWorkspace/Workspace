@@ -51,6 +51,10 @@ const TRACK_ALIGN_DEGREES := 45.0
 const TRACK_REVERSE_DEGREES := 110.0
 ## How long it puts up with a place it cannot fire from, in seconds.
 const PATIENCE := 2.0
+## What a weapon needs out of its line: loose pieces too, such as a wreck, which
+## stop a shell as a wall does (#372). Not those that lie on a robot: they move
+## with it, and a shell that stops on them has reached it.
+const STOPS_SHOTS := Layers.WORLD | Layers.PROPS
 ## Cells of the search for a better place that it looks at in a step.
 const SEARCH_CELLS := 4
 ## It has reached a place on its way when nearer than this, in metres.
@@ -285,11 +289,11 @@ func _sight_from(at: Vector3) -> Vector3:
 
 
 func _has_clear_shot(weapon: RobotModule) -> bool:
-	return _clear_between(muzzle_global(weapon), aim_point)
+	return _clear_between(muzzle_global(weapon), aim_point, STOPS_SHOTS)
 
 
-func _clear_between(from: Vector3, to: Vector3) -> bool:
-	var query := PhysicsRayQueryParameters3D.create(from, to, Layers.WORLD)
+func _clear_between(from: Vector3, to: Vector3, mask := Layers.WORLD) -> bool:
+	var query := PhysicsRayQueryParameters3D.create(from, to, mask)
 	return get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 
 
@@ -328,7 +332,7 @@ func can_fire_from(at: Vector3) -> bool:
 	if not _clear_between(_sight_from(at), core):
 		return false
 	return get_weapons().any(func(weapon: RobotModule) -> bool:
-		return _clear_between(Vector3(at.x, muzzle_global(weapon).y, at.z), core))
+		return _clear_between(Vector3(at.x, muzzle_global(weapon).y, at.z), core, STOPS_SHOTS))
 
 
 ## Searches for a place to fire from once it has had none for PATIENCE seconds.
