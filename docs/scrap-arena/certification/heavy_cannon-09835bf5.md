@@ -58,5 +58,5 @@ Recorded, not part of the first gate.
 |---|---|
 | Defects | #347, the owner does not find the shot's sound right |
 | Open blockers | none. #347 is about how the shot sounds, which the mandatory list leaves out |
-| QA verdict | pending (`quinn-qa`) |
+| QA verdict | approved (`quinn-qa`, 2027-01-01, on #416 at `e60a3294`): the record is right; the approval of the asset is the owner's |
 | Owner's decision | |
