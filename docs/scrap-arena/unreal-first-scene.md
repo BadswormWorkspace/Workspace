@@ -96,15 +96,16 @@ files untouched.** The restyled variants are not waited for: the owner has not c
 | Material in the file | The player's vehicle | The enemy's tank |
 |---|---|---|
 | `paint` | `#a8abad` | hull ochre `#cf9432`, turret primer red `#a8402b` |
-| `panel` | `#777a7c` | to be said |
+| `panel` | `#777a7c` | `#a8402b` |
 | `steel` | `#4a4d50` | `#554f4b` |
 | `accent` | `#c6c9ca` | `#7d8a86` |
-| `marking` | `#8f9294` | to be said |
-| `lamp` | `#f2f4f5`, cold white | to be said |
+| `marking` | `#8f9294` | chalk `#d8c6a4` |
+| `lamp` | `#f2f4f5`, cold white | `#ffd58a`, warm white |
 | `rubber`, `track`, `glass` | as they are | as they are |
 
 - **The cannon on the vehicle has the enemy's colours, not grey.** It counts as recovered, and the
-  owner decided that a recovered part keeps the colours of who made it.
+  owner decided that a recovered part keeps the colours of who made it. Its sleeves are `panel`, so
+  they are red on the vehicle too.
 - **No amber and no orange** on the tank: orange is the warning of a shot. Its stripes, lights and
   latches share `accent` and change together.
 - **The enemy's colours are mira's proposal,** the Art Bible's Scavengers, and not an approved choice.
@@ -144,8 +145,8 @@ Each step ends with something to look at, and the work can stop after any of the
 | 5 | **HUD** | 1 | the texts are read at 1600 x 900 and hide nothing |
 | 6 | **The packaged scene.** Stop point | 2 to 5 | the checks below pass; then the owner plays it |
 
-**On paper, before any window:** the HUD's drawing, the enemy's missing colours and how the place looks.
-They can go on side by side.
+**On paper, before any window:** the HUD's drawing and how the place looks. They can go on side by
+side.
 
 ## When it is right
 
@@ -200,6 +201,6 @@ For the owner, after the parts below are confirmed.
 |---|---|---|
 | lena | the HUD for this minute only, and what stays out | **confirmed**, 2027-01-01, on #487 |
 | teo | sounds and effects by event; what is still missing | **confirmed**, 2027-01-01, in a message to dante |
-| mira | which version of the two machines, and the materials by name | **confirmed**, 2027-01-01, in a message to dante; three colours of the enemy still to say |
+| mira | which version of the two machines, and the materials by name | **confirmed**, 2027-01-01, in two messages to dante |
 | silas | the way in for the models, the place, and which limit holds | **confirmed**, 2027-01-01, in a message to dante |
 | quinn | the checks above, and how they are measured | waiting |
