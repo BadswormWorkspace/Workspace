@@ -56,7 +56,7 @@ accident. A mouse or a touchpad without a middle button needs the key remapped.
 | `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | the owner chose `Q` and the three views; the isometric one is for moving on the map (question 4) |
 | `T` | ammunition | planned on `C` and the wheel, not built: neither is bound in a fight, and only the workshop reads the wheel (`ammunition-plan.md`, D3) | the owner chose `T` (question 2); the wheel is kept |
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
-| `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | the owner gave `F` to a deconstructing module, to be defined (question 5); collecting by driving over does not change |
+| `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | the owner gave `F` to a deconstructing module, to be defined (question 5); that collecting by driving over stays is lena's reading, the answer does not mention it |
 | `R` | reload or recharge | restarts the run; ammunition is limited and has no reload | question 6 |
 | `1`-`4` | module abilities | `1` `2` restart with the vehicle or the tank | proposed below |
 | `Space` | mobility ability | nora's first value for the saw (the owner chose "a key of its own", not which) | the saw takes a numbered slot, which is a key of its own; nora to confirm |
@@ -140,7 +140,9 @@ One at a time.
    nothing in a fight. B) `F` collects or breaks down what is near: a new rule.
    **A was recommended. Answered** by the owner on the department's Discord,
    2027-01-01, with neither: «F verrà usato per il modulo che decostruisce , TBD»
-   (issue #468, comment 8290107071).
+   (issue #468, comment 8290107071). The
+   answer does not mention collecting: that it stays by driving over is lena's
+   reading.
 6. **`R`.** A) nothing reloads or recharges by a key. B) something does: nora
    designs what. **A recommended:** ammunition is a limited stock, as approved.
 7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
