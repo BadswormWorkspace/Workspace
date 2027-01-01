@@ -15,7 +15,7 @@ Video game only. Parts, weights and damage are the game's invented values.
   the owner has already changed them.
 - **The falling buildings come first after the base**, because they are the biggest doubt.
   If they do not hold, we stop with little spent, and the Godot game is still there.
-- **It costs about 22 to 29 windows of one hour on the owner's PC**, a rough estimate.
+- **It costs about 21 to 28 windows of one hour on the owner's PC**, a rough estimate.
   No money to start. Epic asks 5% of what the game earns after its first million dollars.
 - **Two things for the owner before any more work in Unreal:** read and accept Epic's current
   licence ([why](#epics-licence)), and say yes or no to the changes to the
@@ -28,7 +28,7 @@ Video game only. Parts, weights and damage are the game's invented values.
 | The game's rules run in Unreal as plain C++ and give the same results as Godot: driving by the formula, lost cubes, salvage | **Buildings that fall**, with the game's own rule |
 | Driving by forces works; the owner drove it and accepted it with one side's wheels lost | **Many enemies** at once, and any that move and shoot |
 | A cannon cut off, collected and mounted, played from start to end by a script (#429) | **The laptop** |
-| The project builds and makes a package on the PC (#376) | The real models and the new look; tracks and legs |
+| The project builds and makes a package on the PC (#376) | The real models and the new look; tracks |
 
 The plugin for vehicles that comes with Unreal failed and is not used: the driving is
 our own code.
@@ -51,6 +51,9 @@ Left behind does not mean deleted. **Godot stays, whole, as the reference.**
 World map, generated worlds, towns and several players are not built in Godot either.
 They are not part of this move.
 
+**Walking machines are not either.** No machine of today's game walks: the shapes of some exist, but
+there is no leg part and no machine built with one. Walking would be a new feature, for after the move.
+
 ## In which order
 
 Each stage ends with something to play or to see, and the owner can stop after any.
@@ -62,17 +65,33 @@ estimates.
 | 0 | **The ground.** Licence, engine version, where the project lives, how models get in without being on GitHub | vehicle and tank appear with their real shapes, made by one command | 1 to 2 |
 | 1 | **The rules.** Everything in "translated" above, and all the game's machines | the same inputs give the same results in both engines | 1 |
 | 2 | **Buildings and ground.** Cubes that break, floors that fall and crush, rubble. **Stop point** | the district's buildings fall by the game's rule, at the trial's speed limit on the PC; the laptop is measured | 4 to 6 |
-| 3 | **Machines.** Wheels, tracks, legs; the joints; third person and the gunner's seat | the owner drives each kind and accepts it | 3 to 4 |
-| 4 | **Enemies and waves.** Aim, warnings, ramming, the first prey, the whole fight in the district. **Stop point** | a run is won and lost, as in Godot | 3 to 4 |
-| 5 | **The garage.** [Below](#the-garage) | a part is collected, compared, mounted, undone, saved | 3 |
+| 3 | **Machines.** Wheels and tracks; the joints; third person and the gunner's seat | the owner drives vehicle and tank and accepts them | 2 to 3 |
+| 4 | **The garage.** [Below](#the-garage) | a part is collected, compared, mounted, undone, saved | 3 |
+| 5 | **Enemies and waves.** Aim, warnings, ramming, the first prey, the whole fight in the district. **Stop point** | a run is won and lost, as in Godot | 3 to 4 |
 | 6 | **Screen, sound, effects** | the HUD, sounds and warnings of today's game are there | 3 |
-| 7 | **The look**, beginning [earlier](#models-and-look) with one test scene | the owner accepts the look in the game, and its cost is measured | 3 to 4 |
+| 7 | **The look**, for machines and buildings, beginning [earlier](#models-and-look) with one test scene | the owner accepts the look in the game, and its cost is measured | 3 to 4 |
 | 8 | **The comparison.** quinn and pip check the list of what Godot does today | the owner says that the Unreal game takes its place | 1 to 2 |
 
-Stage 2 comes before the machines on purpose: driving has been tried, buildings have
+**Every stage keeps the round of window 3 playable and adds its own piece to it:** the real shapes
+(0), all the parts and machines (1), a building to bring down (2), the tank to drive (3), the whole
+garage (4), enemies that fight back (5), sounds and screen (6), the look (7). A stage that breaks the
+round is not finished.
+
+**Where the garage goes is the owner's choice.** The owner's priority of 2027-01-01 at 13:20, as vera
+relays it, puts the garage right after the existing machines and parts. The first draft of this
+plan had it after the enemies.
+
+- **A (advised by vera, and the order of the table):** buildings, machines, garage, then enemies and waves.
+  It follows the priority, but for the buildings, which stay first because they can stop the move.
+- **B:** buildings, machines, enemies and waves, then garage. A whole fight comes sooner, and the garage waits.
+
+The windows are the same. dante agrees with A: the garage needs the machines and not the
+enemies, and the crowd is measured in window 5 in any case.
+
+Buildings come before the machines on purpose: driving has been tried, buildings have
 not. Art and design can go on beside the code, on paper and in Blender, in their own time.
 
-**If stage 2 or 4 fails,** the owner chooses: fewer and simpler falling pieces, another
+**If stage 2 or 5 fails,** the owner chooses: fewer and simpler falling pieces, another
 way to do them, or back to Godot, which is where it was left.
 
 ## The garage
@@ -89,7 +108,7 @@ scrap; frame and battered parts come back whole, free; a run left halfway is sav
 **What the trial has:** three places on the vehicle, one press to mount, weight and speed
 before and after. No undo, comparison, prices or saving.
 
-**[Nora] to say before stage 5:**
+**[Nora] to say before stage 4:**
 
 - how many extra weapon places, where on each machine, and whether they start empty;
 - the prices to buy back each part, and what happens to who cannot pay;
@@ -108,26 +127,42 @@ and outlines were drawn by Godot's shaders, and those are made again.
 
 | | How | Size |
 |---|---|---|
-| **A. Materials made in Unreal (recommended by silas)** | one material for each kind of surface, with wear calculated, no textures to draw | small for each machine, after the first |
+| **A. Materials made in Unreal (recommended by silas)** | one material for each kind of surface, with wear calculated, no textures to draw | small or a little more for the first machine (silas's judgement, not measured); the next ones are not estimated |
 | B. Textures drawn for each part | a new step in every model's script | large; never done here |
 
 **First machine: the vehicle.** It uses almost every material and is the heaviest of the two
 in the game, so what works there works on the tank.
 
-**First look at it (astra):** one small scene with the grey vehicle carrying a part in an enemy's
-colors, the tank and a corner of a building, in full sun and in shade. It passes when quinn
+**First look at it (astra):** one small scene with the grey vehicle carrying a recovered part
+in the colors of its faction, the tank and a corner of a building, in full sun and in shade.
+The tank is shown whole, with a stopped part and with a broken one. Everything is seen from the
+game's camera, at 10, 25 and 54 m and from above. Low sun and haze come later. It passes when quinn
 and pip, without being told, recognise faction, weapon, damage and a stopped part, and
 silas has measured what it costs. Then the owner decides. The owner's render preset is
 the goal, not a requirement: it was written for still pictures, not for a running game.
 
-**To decide before the first fight (stage 4),** on pictures, because without outlines they are hard
+**To decide before the first fight (stage 5),** on pictures, because without outlines they are hard
 to read: **how a stopped part looks**, and **how an attack is announced**. Astra proposes,
-with lena, **[Nora]** and teo; the owner chooses.
+with lena, **[Nora]** and teo; the owner chooses. Astra would lower a stopped part, switch off its
+lamp and name it on the HUD. Lowering it touches the game, so nora and ilan must agree before the
+owner is asked.
+
+**Also before stage 5: the player's tank and the enemy's.** Today they are one shape in two
+tints. Who drives the tank must be able to tell them apart. Astra advises another shape for
+the enemy's, which may cost a new model, not counted in this plan.
+
+**The buildings of the district need new materials too.** Plain ones are enough for stage 2;
+stage 7 makes the real ones.
+
+**What the owner has decided about the look:** no cel shading, the preset for the renders, the
+player's machine in greys, recovered parts in the colors of their faction. Most of the rest of the
+Art Bible is still a proposal.
 
 **What worries them most:** the surface uncovered by a hit is a flat brown and needs a material
 of its own; seams between cubes may show under soft light; large smooth faces look like
-plastic; on the laptop the realistic light may cost too much. None of this has been
-tried.
+plastic; on the laptop the realistic light may cost too much. Godot draws all
+the cubes of a part as one piece, and Unreal needs a way to do the same, or it slows down. None of
+this has been tried.
 
 **No models on GitHub, as today.** Unreal keeps its content in files that are not text.
 So they are not committed either: models come from the asset store and a script brings them
@@ -139,13 +174,13 @@ this way is the first thing to try in stage 0.
 
 | | |
 |---|---|
-| **The PC** | 22 to 29 windows of 60 minutes at most, **a rough estimate**, after the trial's own. The trial's first three windows, with the writing between them, fit in one day and covered driving, one enemy standing still, salvage and a simple garage. Most of the code to translate is still to do, and buildings are harder |
+| **The PC** | 21 to 28 windows of 60 minutes at most, **a rough estimate**, after the trial's own. The trial's first three windows, with the writing between them, fit in one day and covered driving, one enemy standing still, salvage and a simple garage. Most of the code to translate is still to do, and buildings are harder |
 | **The calendar** | depends on when the PC is free: writing the code is the short part, a few hours of dante's own time in all *(estimate)*. At two windows a day, two to three weeks; at two a week, about three months |
 | **The owner** | accepting driving, fight, garage and look: about six short sessions |
 | **Money** | nothing to buy for now. The engine is installed and free until the game earns |
 | **Disk** | on D the first gate takes 10 GB and the trial 3, with 174 free on 2027-01-01. Real models and packages need more: 30 to 50 GB *(estimate)*. Deleting the first gate's files is a separate question |
 | **Speed of work** | most changes to the trial's code rebuilt in 6 to 30 seconds (the trial's build logs). Changes to materials and models are not measured |
-| **What is lost** | until stage 4 there is no new game to play, only pieces of it |
+| **What is lost** | until stage 5 there is no whole fight to play, only the round of window 3 that grows |
 
 ## Epic's licence
 
@@ -163,13 +198,13 @@ The owner should open the two pages before approving the move.
 
 **The point on AI matters now.** All the work in Unreal is done by AI, and which text the
 owner has accepted is not known. **dante asks the owner to read and accept the current one
-before window 4.** Until the owner has checked it, as the producer asked on 2027-01-01,
-dante reads and copies no more of the engine's code or material, and puts none in
+before any more work in Unreal.** Until then, as the producer asked on 2027-01-01, nothing new is
+done in Unreal, and dante reads and copies no more of the engine's code or material, and puts none in
 documents or messages. So the code of window 4 is not written either.
 
 **What dante, an AI, and its helper agents have already read** (2027-01-01, all in the
 engine installed on this PC, parts of files and not whole ones; the list comes from the
-record of the commands given):
+record of the commands given, so it may miss something):
 
 - the experimental plugin for vehicles and the vehicle code it rests on;
 - the physics: bodies, groups of bodies, contacts, settings;
@@ -181,11 +216,16 @@ record of the commands given):
 Nothing was changed in the engine, and no engine file is in our repository. But the
 laboratory's report and inventory (#376, also in the branches of #401 and #429) **describe** in
 words how some of that code behaves, with names of files, line numbers, one name and its values.
-They stay as they are until the owner has checked the licence; dante can take them out if
+**This repository is public**, so anyone can read them. They stay as they are until the owner has checked the licence; dante can take them out if
 it is needed.
 
-Not found: which credits or logo a published game must show, when a release must be
-announced to Epic, and whether the new text also covers 5.8.4, the version installed.
+The removal of the ban goes for all versions of Unreal, so for 5.8.4 too, the one installed. Who
+already used Unreal has to accept the new text; new users are shown it
+([Epic's announcement](https://www.unrealengine.com/ue-devs-can-now-choose-to-train-ai-models-on-their-projects),
+as a search quotes it).
+
+Not found: which credits or logo a published game must show, and when a release must be
+announced to Epic.
 They are to be found before anything is published or sold.
 
 Sources: [what changes with 5.9](https://www.unrealengine.com/news/whats-changing-in-the-unreal-engine-eula-with-5-9),
@@ -201,10 +241,10 @@ least.
 | Risk | How bad | When we know | What we do |
 |---|---|---|---|
 | **Buildings** do not fall well or are too slow with the game's rule | could stop the move | window 4, then stage 2 | try it first; fewer pieces moving at once; the stop point |
-| **Many enemies** slow the game | high | window 5, then stage 4 | measure a crowd before writing how it thinks |
+| **Many enemies** slow the game | high | window 5, then stage 5 | measure a crowd before writing how it thinks |
 | **The laptop** (GTX 1650 Ti) does not hold it. It has no hardware for ray tracing, and there is no measure there in Godot either | high for the laptop, none for the PC | window 5 | simple light on the laptop; the owner says how much the laptop counts |
 | The new look costs too much or hides damage and warnings | medium | the test scene | materials before textures; readability checked by who does not know the answers |
-| The workshop changes while it is built | medium | before stage 5 | nora's answers first |
+| The workshop changes while it is built | medium | before stage 4 | nora's answers first |
 | The estimate is wrong | likely | after stage 2 | a new estimate there, with what was measured |
 | The two games drift apart | low while Godot is frozen | always | one commit of Godot is the reference; a change to it is a decision |
 
@@ -225,13 +265,14 @@ one approved: six and one spare.
 
 vera puts these to the owner, with the recommended answer first.
 
-1. Read and accept Epic's current licence before window 4.
-2. Window 4: by the game's rule (recommended), or as it was approved.
-3. Window 5 with the crowd and the laptop: yes (recommended) or no.
-4. The plan: approved as it is, with changes, or not.
+1. Read and accept Epic's current licence, before any more work in Unreal.
+2. The garage before the enemies (A, recommended) or after (B).
+3. Window 4: by the game's rule (recommended), or as it was approved.
+4. Window 5 with the crowd and the laptop: yes (recommended) or no.
+5. The plan: approved as it is, with changes, or not.
 
 Later, each at its time: how much the laptop counts (before stage 2), how a stopped part
-and a warning look (before stage 4), and what happens to the Godot pull requests that are ready and not
+and a warning look and how the enemy's tank differs from the player's (before stage 5), and what happens to the Godot pull requests that are ready and not
 merged. dante's advice for these: they are the reference too, so none is closed before its
 rules have been copied.
 
