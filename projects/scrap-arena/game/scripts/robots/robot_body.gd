@@ -25,9 +25,9 @@ signal destroyed
 ## shows and sounds like: every robot emits it, the player's as an enemy's.
 signal weapon_fired(weapon: RobotModule, muzzle: Vector3, direction: Vector3)
 
-## Colour a cube fades towards as it loses health.
 ## How fast a gun tilts, in degrees a second.
 const ELEVATION_DEGREES_PER_SECOND := 90.0
+## Colour a cube fades towards as it loses health.
 const WORN := Color(0.12, 0.1, 0.09)
 ## Brightness of a stopped module's cubes.
 const DAMAGED_BRIGHTNESS := 0.55
