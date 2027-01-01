@@ -1,8 +1,8 @@
 # Scrap Arena in Unreal: the first scene to see and hear
 
 **Approved by the owner on paper, 2027-01-01,** with the [three choices](#decided-by-the-owner) below.
-Issue [#485](https://github.com/BadswormWorkspace/Workspace/issues/485), by dante, 2027-01-01. The owner
-asked to see and hear a first playable scene in Unreal. Nothing was run, rendered or built to write
+Issue [#485](https://github.com/BadswormWorkspace/Workspace/issues/485), by dante, 2027-01-01, brought up to date on 2027-01-02. The owner
+asked to see and hear a first playable scene in Unreal. Nothing was run, rendered or built to first write
 this, and nothing starts from it: every start of Unreal needs its own yes from the owner and the
 producer's go. A video game only.
 
@@ -12,8 +12,8 @@ producer's go. A video game only.
   it, hears it fire, and cuts the turret off a tank that stands still.
 - **The play exists already as plain boxes.** What is missing is all that one sees and hears: the real
   shapes, the materials, the place, the sound, the effects and the HUD.
-- **The first thing to try is one real part brought into Unreal by a script.** It has never been done,
-  and most of the rest waits for it.
+- **The first real part is in Unreal, brought in by a script:** the heavy cannon, on 2027-01-02. Most of
+  the rest waited for it. Next are the two whole machines.
 - **No building falls in it, and no enemy drives.** Neither is right in the packaged game yet
   ([#471](https://github.com/BadswormWorkspace/Workspace/pull/471)).
 
@@ -90,22 +90,23 @@ Out: everything else of the HUD, the mark on the enemy's core included.
 
 ## The two machines and their colours
 
-From mira's answer, proposed. **Today's models are used, with the materials given in Unreal and the
+From mira's answer, proposed, as corrected by mira on 2027-01-02: the tank's files have no `marking` and
+no `lamp`. dante read the same in them. **Today's models are used, with the materials given in Unreal and the
 files untouched.** The restyled variants are not waited for: the owner has not chosen one yet.
 
 | Material in the file | The player's vehicle | The enemy's tank |
 |---|---|---|
-| `paint` | `#a8abad` | hull ochre `#cf9432`, turret primer red `#a8402b` |
+| `paint` | `#a8abad` | ochre `#cf9432`, the cannon's too; primer red `#a8402b` on the part `turret` only |
 | `panel` | `#777a7c` | `#a8402b` |
 | `steel` | `#4a4d50` | `#554f4b` |
 | `accent` | `#c6c9ca` | `#7d8a86` |
-| `marking` | `#8f9294` | chalk `#d8c6a4` |
-| `lamp` | `#f2f4f5`, cold white | `#ffd58a`, warm white |
+| `marking` | `#8f9294` | not in its files |
+| `lamp` | `#f2f4f5`, cold white | not in its files |
 | `rubber`, `track`, `glass` | as they are | as they are |
 
 - **The cannon on the vehicle has the enemy's colours, not grey.** It counts as recovered, and the
   owner decided that "a recovered module keeps the colours of its faction"
-  ([Art Bible](art-bible.md#the-players-greys)). Its sleeves are `panel`, so
+  ([Art Bible](art-bible.md#the-players-greys)). It is ochre, and its sleeves are `panel`, so
   they are red on the vehicle too.
 - **No amber and no orange** on the tank: orange is the warning of a shot. Its stripes, lights and
   latches share `accent` and change together.
@@ -116,7 +117,8 @@ files untouched.** The restyled variants are not waited for: the owner has not c
 
 ## How a model has to come in
 
-From silas's answer, never tried in Unreal. dante read the same in the two models named here, by
+From silas's answer. **Tried on 2027-01-02 with the heavy cannon, and it holds; the wheel came in right
+too** ([#492](https://github.com/BadswormWorkspace/Workspace/pull/492)). Before that dante read the same in the two models named here, by
 their contents: 12 pieces in `tank/heavy_cannon.glb` and 5 in `vehicle/wheel.glb`, each with its
 `cell_x_y_z` name and no place of its own, positions and normals only. The rule of the names is
 written at the top of `build_tank.py` and `build_vehicle.py`. **The heavy cannon goes first:** it is
@@ -143,7 +145,7 @@ Each step ends with something to look at, and the work can stop after any of the
 | | Step | It needs | It is done when |
 |---|---|---|---|
 | 1 | **Nothing is sent to Epic.** One short start, by itself | #471 | **done in one start**, 2027-01-01: no session of the usage statistics was opened. The line for crash reports is not shown to work, since nothing crashed; the firewall blocks them (#471) |
-| 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
+| 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | **done for the cannon**, 2027-01-02 (#492); the wheel was only brought in; both machines are [planned](https://github.com/BadswormWorkspace/Workspace/pull/496) and wait for the owner. Done when one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
 | 3 | **Materials, place and light** | 2 | from the player's camera the vehicle, the tank and a recovered part can be told apart |
 | 4 | **Sound and effects** | 1 for the sound; 2 for where the effects go | each event of the minute is seen and heard when it happens |
 | 5 | **HUD** | 1 | the texts are read at 1600 x 900 and hide nothing |
@@ -170,8 +172,8 @@ this scene. It is not a graphics budget: that
 
 ## Not known yet
 
-- **Whether the real shapes come in well,** and what they cost once they can lose cubes. Files read in
-  Godot were never opened in Unreal. If each cube's piece has to be drawn by itself it may be too
+- **What the real shapes cost once they can lose cubes.** The cannon came in well; whole machines were
+  not tried. If each cube's piece has to be drawn by itself it may be too
   slow: nobody has tried.
 - **What realistic light and materials cost.** The trial's figures are of plain boxes, with no dust,
   sound or finished materials.
@@ -209,6 +211,6 @@ dante's summary.
 |---|---|---|
 | lena | the HUD for this minute only, and what stays out | answered, 2027-01-01, on #487 |
 | teo | sounds and effects by event; what is still missing | answered, 2027-01-01, in a message |
-| mira | which version of the two machines, and the materials by name | answered, 2027-01-01, in two messages |
+| mira | which version of the two machines, and the materials by name | answered, 2027-01-01, in two messages; corrected in a third, 2027-01-02 |
 | silas | the way in for the models, the place, and which limit holds | answered, 2027-01-01, in a message |
 | quinn | the review of this page | approved as text at `760517c7`; the models' files and the answers sent as messages were not checked |
