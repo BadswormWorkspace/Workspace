@@ -79,11 +79,46 @@ much as building 4's (`drops`, `floor_drop_m`, in each folder's `demolition.json
 | `20270101-223944-look-demolition-1` | 68 | 1.73 m | 3.55 m |
 | `20270101-224025-look-demolition-2` | 66 | 1.73 m | 3.55 m |
 
-- **Why is not known.** Two things changed together since window 4: the game is packaged, and the
-  code has what window 5 needed. Window 4's run was not played again with today's code in the
-  editor's program, so the two cannot be told apart yet.
+- **It is the packaged game and not the new code**, as a short try afterwards showed: see
+  [below](#the-try-after-it-the-same-fall-in-the-editors-program). What in it does this is not known.
 - The same shooting gives a different fall from one run to the next, much more than in window 4.
 - So criterion 7 stays "not passed in full", and is further from passing than window 4 said.
+
+## The try after it: the same fall in the editor's program
+
+On the same evening, 22:55 to 23:03, after the owner's «si ora» to at most 15 minutes, relayed by
+vera-partner, and the producer's go. Only to find the cause: nothing was corrected, no limit changed,
+and the frame times are no measure of speed. What each outcome would mean was written down before the
+first run (`20270101-2255-cause/BEFORE.md`).
+
+| Runs, with today's code in the editor's program | Frames of about | Shells on the twelve supports | Left and right floor |
+|---|---|---|---|
+| three unseen (`20270101-225528-falls`) | 0.4 ms | 4 13 6 4 9 5 4 3 6 4 3 3, every run | 3.64 and 3.78 m, every run |
+| `short-3`, with the window | 6 ms | the same | 3.64 and 3.78 m |
+| `short-2`, with the window | 6 ms | the same, but 2 on the last | 3.55 and 3.55 m |
+| `long-1` and `long-2`, waiting for the screen | 17 ms | the same | 3.64 and 3.78 m, both |
+| `short-1`, with the window | | none: the graphics card crashed at the fourth frame | |
+
+- **These are window 4's own figures.** So neither the code of window 5 nor the new material of the
+  cubes changed the fall. The one known defect is there too: a piece of the left bay stopped by the
+  time limit, in every run.
+- **How long a frame takes does not change it here.** That was vera-partner's guess. The physics goes
+  on in steps of one length. In the packaged game the guess stays open: there the runs differ among
+  themselves.
+- **Where the two part.** Up to the fall of the left floor they agree: the same shells on the first
+  support, the same moment, 12.30 s, and the same lean, 3.2 degrees. They differ from the second
+  support on, once pieces move. That points at how pieces move, or at when the game learns of it, and
+  not at the rules. Reading the rules again showed nothing that depends on the program, and the
+  settings that both logs list are the same but for four, none of physics.
+- **The crash** happened once, before the first shell. The four runs with the window after it ended
+  well. Its cause is not known.
+
+**A crash report went to Epic, and nobody had allowed it.** `run.ps1` and the script of this try start
+Unreal with `-unattended`, and with it Epic's own program sends a crash report without asking. It did
+at 22:57: the log of the run, a memory dump, a dump of the graphics card, and the description of the
+machine, with folder names and the identifiers of the PC and of the Epic account. dante had not
+checked what that option does. It cannot be taken back. Nothing is started again until it is switched
+off, or the owner accepts it.
 
 ## The vehicles that go too far
 
@@ -133,10 +168,11 @@ the two; nobody compared the colours with the values in the code, and the owner 
 
 ## What should follow, before the buildings are moved
 
-1. Play the building's fall in the editor's program with today's code. That tells whether the
-   packaging or the code changed it. It needs a go.
-2. Find how a cube gets through the ground.
-3. Keep the vehicles on their circles, or set the limit again **before** a new run, and then play 16
+1. Keep crash reports on the PC, before anything of Unreal is started again.
+2. Play the same fall in the packaged game unseen, and with the window waiting for the screen. That
+   tells whether its timing or the program itself changes the fall. It needs a new yes and a go.
+3. Find how a cube gets through the ground.
+4. Keep the vehicles on their circles, or set the limit again **before** a new run, and then play 16
    again, and 32 if they pass.
 
 Nothing here starts any of them.
