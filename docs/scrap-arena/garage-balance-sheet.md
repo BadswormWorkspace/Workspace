@@ -274,7 +274,7 @@ Three more are kai's (#383), with kai's thresholds:
 
 | # | Metric | How it is seen | Passes when |
 |---|---|---|---|
-| M10 | The player knows what the cannon cost | asked after the second fight | 4 of 5 name the lost speed |
+| M10 | The player knows what the cannon cost where they put it | asked after the second fight | 4 of 5 name the speed lost beside the turret gun; in its place, the speed and the fire or arc lost |
 | M11 | The player knows which types the vehicle can mount | on paper, the five types, with and without the line "Mounts on" | fewer than 3 of 5 right without it, 4 with it |
 | M12 | A second run starts differently | watched, once the starting choice is built | 3 of 5 start one unasked, with a changed start and a reason |
 
