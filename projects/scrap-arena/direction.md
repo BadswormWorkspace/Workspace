@@ -52,7 +52,8 @@ is in the same direction; the producer hands them out.
 
 ## 2027-01-01: window 5 has its go
 
-Issue #398; the plan is pull request #471, at 9e8b24fe. In the partner's chat, after 22:00,
+Issue #398; the plan is pull request #471. The questions were put on its head 9e8b24fe; the
+next one, 311f40ea, writes the owner's answers into it. In the partner's chat, after 22:00,
 the partner put five numbered questions to the owner:
 
 1. "Via alla finestra 5: A) sì, stasera · B) sì, ma domani · C) non ancora"
@@ -61,15 +62,22 @@ the partner put five numbered questions to the owner:
 4. "Portatile fuori da questa finestra: A) sì, più avanti · B) no, subito dopo"
 5. "Spegnere BadSwormStudio3D per quell'ora: A) sì · B) no"
 
-The partner advised "domani" for the first and A for the others. A second message narrowed the
-fifth to the part of that program that updates the staff's activity, and explained the
-possible answers, among them: "«sì a tutto»: la prova parte stasera, appena il codice compila
-e il PC è libero". The owner answered: "sì a tutto".
+The partner advised "domani" for the first and A for the others.
 
-So window 5 may start that evening, for 60 minutes at most, and the laptop's trial comes
-later. Before the five questions the partner had written that the window has no purchase,
-deletion or merge of the trial's branches, and that quinn-qa reads any correction of the code
-before it starts.
+**The owner answered: "sì a tutto".** These three words are all the owner wrote.
+
+**What the partner had told the owner before the answer,** in the partner's words:
+
+- in the message just before the answer, what "sì a tutto" would mean: "la prova parte stasera,
+  appena il codice compila e il PC è libero". The same message narrowed the fifth question to
+  the part of that program that updates the staff's activity;
+- in an earlier message of that evening, with the first four questions: "Dura al massimo 60
+  minuti", no purchase, deletion or merge of the trial's branches, and quinn-qa reads any
+  correction of the code before the start.
+
+**As the partner reads the answer,** it takes choice A of all five: the window on the evening
+of 2027-01-01, and the laptop's trial later. The 60 minutes are not in any of the choices: they
+are the limit in the plan and in the partner's message, and are kept as a ceiling.
 
 Earlier the same evening, at 21:52, an answer pasted into the producer's chat gave no go to a
 new Unreal window, as the producer relayed it. The answer above came later, and as the partner
