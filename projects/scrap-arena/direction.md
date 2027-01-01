@@ -4,6 +4,63 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the game moves to Unreal
+
+Issues #399 and #398. The owner answered in two chats on 2027-01-01: first in the
+partner's (vera-partner), then once more in the producer's (otto-producer), as a
+confirmation of the same things. The messages are quoted below in that order. The chats
+are not on GitHub: the partner quotes its own, and the producer's are as the producer
+relayed them.
+
+**1. In the partner's chat: the engine.** While trying pull request #377 in Godot, the
+owner wrote: "ma dobbiamo portarlo su unreal, ha senso preoccuparsene adesso?"
+The partner asked what "dobbiamo portarlo su Unreal" meant: "A) è l'intenzione, ma decidi
+dopo averlo provato (consigliato); B) hai già deciso: si passa a Unreal." The owner
+answered: "B".
+
+- **The engine of Scrap Arena is Unreal.** The partner had advised deciding after the
+  trial, because how Unreal does with the falling buildings, many enemies and the laptop,
+  and what the move costs, are not known yet. The choice is made with those still open.
+- **The rest of the Unreal trial prepares the move** instead of choosing the engine, as
+  the partner's question said of this answer.
+
+As the partner reads it:
+
+- **Godot is the reference**, for the rules and the numbers. Nothing of it is deleted, and
+  no work goes into refining it. The freeze of new features stands.
+- **The rules approved so far hold in Unreal.** What is suspended "until the engine
+  choice" or "until features resume" waits for a plan of the move, which the owner has to
+  approve.
+- **The answer starts nothing by itself:** each window on the owner's computer still needs
+  a go, and so do purchases, deletions, merges and the start of the move. What happens to
+  the approved Godot pull requests that are not merged is the owner's decision.
+
+**2. In the partner's chat: the next steps.** Later the same day the owner drove the
+vehicle of the trial's second window in Unreal and wrote: "funziona tutto benissimo, ma era
+un mezzo fatto di cubi. Apposta?" The trial uses plain solids on purpose. The partner then
+asked three numbered questions, and the owner answered: "1 si  2. si 3. si".
+
+- **Driving with one side lost is accepted.** The question: "Hai premuto 1 o 2 e guidato
+  senza le ruote di un lato, e ti è piaciuto? sì / no / non provato". It is criterion 4 of
+  the trial. Whether the owner prefers the driving by forces or by the game's formula was
+  asked and not answered; as the partner reads it, the forces stay, as the proposal has
+  them.
+- **The trial's third window may start.** The question: "Finestra 3, do il via? Dante
+  aggiunge il carro nemico, i pezzi da staccare e raccogliere, e gli slot del garage.
+  Massimo 60 minuti, con il computer libero. sì / no". The later windows need their own go.
+- **A plan of the move is written, on paper.** The question: "Piano del passaggio a Unreal,
+  lo facciamo scrivere? Solo carta: cosa si porta, in che ordine, costi, modelli e grafica,
+  licenza di Epic. Poi lo approvi tu. sì / no". The move itself starts only when the owner
+  approves the plan.
+
+**3. In the producer's chat: the confirmation.** Before starting anyone's work, the
+producer asked: "Confermi che si passa a Unreal, che avvio la finestra 3 di Dante e che
+faccio scrivere il piano del passaggio? Sì, oppure dimmi cosa no." The owner answered:
+"si". It is the answer that issues #398 and #399 record, and the one the producer acted
+on. It covers the move to Unreal, the third window, at most 60 minutes, and the plan on
+paper. It does not cover the later windows, the start of the move, merges, purchases or
+deletions.
+
 ## 2027-01-01: new features in Godot are frozen
 
 Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
@@ -20,10 +77,11 @@ it answers is not available.
   salvage and staged destruction, with success criteria and cost. It starts no build.
 
 The details of the points above, and the trial's scope, are as issues #399 and #398
-report the same direction. **The owner has not chosen Unreal:** the engine, any move of
-the game and any further build stay the owner's decisions. As the partner reads it, the
-code order below is suspended, not cancelled, and the rules approved so far hold in
-either engine.
+report the same direction. **The owner had not chosen Unreal** with this direction: the
+engine, any move of the game and any further build stayed the owner's decisions. As the
+partner reads it, the code order below is suspended, not cancelled, and the rules approved
+so far hold in either engine. *The engine was chosen later the same day: see "the game
+moves to Unreal" above.*
 
 **The small complete trial in Unreal is approved** (issue #398, pull request #401). In
 the partner's chat, 2027-01-01, the partner summed up dante's proposal and asked: "Cosa
