@@ -60,6 +60,22 @@ asked apart and not answered. Godot stays frozen (issue #399), and the third win
 Unreal trial (#398) waits for a new go-ahead. The Lab is about a video game only, never
 about real weapons.
 
+**Two answers on the passports** (issue #415). The producer asked two questions on the
+department's Discord, and the owner answered, 2027-01-01, as the producer relayed it:
+"tutte A". The producer reads it as A to both, and so does the partner.
+
+- **A shot must be seen and heard for every weapon** (Q03.2). The question (`63115efa`):
+  "Certification Lab: l'arma del veicolo spara senza suono né lampo, quindi il veicolo non
+  passa il controllo «lo sparo si vede e si sente». A) il controllo vale per tutte le
+  armi: resta bocciato, si corregge dopo il congelamento. B) vale solo per il cannone
+  pesante." So the vehicle does not pass for now, and its gun is corrected after the
+  freeze (issue #417).
+- **The missing automatic checks are written now.** The question (`81e55115`):
+  "Certification Lab: nessuno dei tre passaporti passa, perché alcune regole non hanno un
+  controllo sul pezzo giusto. A) si scrivono ora piccoli controlli automatici, senza
+  toccare il gioco. B) si aspetta la scelta del motore." They touch no script, scene or
+  data of the game. The freeze of new features stands, and no merge is approved.
+
 ## 2027-01-01: the game starts muted
 
 The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
