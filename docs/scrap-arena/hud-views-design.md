@@ -20,7 +20,7 @@ The concept shows things the game does not have, or has decided otherwise.
 |---|---|---|
 | Drones "explore / recover / follow" | The approved drone design has **Attack, Suicide and Repair**, chosen in the workshop and not changed in a fight; not built | The drone panel shows what the mounted bay does. The owner wants explore, follow and recover too; which ones a bay has may depend on the module (question 1, answered) |
 | Four numbered slots, one "ready", one "6s" | No module is activated by a number, none has a cooldown; `1` and `2` already choose vehicle and tank | Both, as the owner asked, not overlapping: a strip of the weapons with their state and numbered slots with keys (question 2, answered) |
-| Labels in Italian | The game's text is English | English in the wireframes (question 3) |
+| Labels in Italian | The game's text is English | English, as the owner chose (question 3, answered) |
 | A minimap | Not designed | In the overworld; in the arena only if wanted later |
 | "Chain x3 +120" | A chain multiplier and a score are approved; neither is built, the score not designed | A passing notice, when they exist |
 | A bar on the enemy's core | Built: a mark and a line on the enemy aimed at (#182) | Keep what is built |
@@ -221,5 +221,7 @@ On Discord and in lena's chat, one question at a time, A or B.
    game rules (A proposed). **Answered** by the owner on the department's
    Discord, 2027-01-01: «A e B, non sovrapposti».
 3. Text on screen: **A)** English, as today; **B)** Italian, as in the concept.
+   **Answered** by the owner on the department's Discord, 2027-01-01:
+   «inglese».
 4. Driver's cabin: **A)** still decided after trying the gunner's seat; **B)**
    build it now (A proposed).
