@@ -74,6 +74,7 @@ Status: **verified** (a passing test checks it), **partly**, **not verified**
 | Q01.3 | Wheels and tracks move at the speed of the ground | capture | wheels not verified; moving tracks exist only on the unmerged #377 |
 | Q01.4 | Facing, locomotion and main weapon are told at the Art Bible's distances | captures against its reading table | not verified; the table is proposed and #405 revises it |
 | Q01.5 | No floating part and no crossing parts through the range of each joint | captures | not verified |
+| Q01.6 | With the wheels or the track of one side lost, the machine pulls to that side (#365, decided) | automatic test | to build on the baseline: it exists only on the unmerged #377 |
 
 ### Q02 Modules
 
@@ -152,8 +153,9 @@ A person is untold only once.
 ## 6. Order
 
 **Now, documents only:** QA confirms the criterion-to-test links; then the
-passports of the two machines and their modules from existing evidence (S).
-Captures need the engine and wait.
+passports of the two machines and of one module as a sample, from existing
+evidence (S). Whether the other modules get theirs now or after the engine
+choice is decision 5. Captures need the engine and wait.
 
 **After the freeze, on the engine chosen:**
 
@@ -165,7 +167,20 @@ Captures need the engine and wait.
 2. **Lab-M2, range:** large structures and chains, the same steps in three tries
    rather than identical debris, the crane last.
 3. **Lab-M3, full loop:** garage, challenge, salvage, return, with onboarding.
-   What the player carries from one challenge to the next is not decided.
+   What the player carries from one challenge to the next is not decided: the
+   owner decides it before this stage, and `vera-partner` asks then.
+
+**Exit criteria of the stages** (proposed by `vera-partner`). Each stage closes
+with one trial by the owner.
+
+| Stage | Done when |
+|---|---|
+| Lab-M1 | Every action shows its price and its effects before it is confirmed; after a series of actions, undo and reload, no part or scrap is lost or doubled |
+| Lab-M2 | The same steps work in three tries; everything is at rest within a set time; frame p95 under 16.7 ms on the reference PC. First measure how much two equal runs differ. The time is still to set |
+| Lab-M3 | A person who does not know the game completes garage, challenge, salvage and return without help (#305 as the base). Without a tester it stays "not verified" |
+
+The 16.7 ms of Lab-M2 is the gate earlier plans used, for the stage as a whole.
+It does not make performance a gate for a single asset's passport.
 
 Legs (L) and ammunition (L) come after their own designs. Costs are the
 reviewers' estimates, not measurements.
@@ -193,6 +208,11 @@ reviewers' estimates, not measurements.
 4. **A run left halfway.** A: lost, as today. B: saved and resumed.
    Recommended: B, built after the freeze, since the garage milestone includes
    saving.
+5. **Passports before the engine choice.** A: now the two machines and one
+   module as a sample, the others after the choice. B: all existing modules now.
+   `vera-partner` advises A, because a passport belongs to one engine and a move
+   to Unreal would mean doing them again. The owner's priority names the
+   existing modules, so this is the owner's call.
 
 Whether the machine is changed only between fights or also during one is a
 roadmap question, asked by `vera-partner`.
