@@ -81,6 +81,7 @@ Every rule here that leaned on it. **[Proposed]**, except the style itself.
 | Every colour judged through the bands (`check_palette.py`) | That check holds for the Godot game. `check_places.py` gives a first estimate in realistic light |
 | A cut cube shows a flat face | It shows the broken material: torn plate, pale fracture, grey primer. The cubes stay |
 | Flat pale band on a Martian shell, flat bands on fortress paint ([supplement](art-bible-modules-and-effects.md)) | A narrow highlight that runs along the curve; a dull, even sheen on a flat plate |
+| Fire, smoke, dust and chips in hard bands | Each like the thing it is: see [Effects](#effects) |
 
 The plans and designs of the Godot game that ask for "the cel look" describe that
 game and stay as they are.
@@ -465,6 +466,20 @@ The look of imaginary modules, light effects included, has its own supplement:
 
 An effect lasts as long as what it tells. None hides the target it hits, and
 none is told by colour alone.
+
+**[Proposed]** Without the cel shading, from teo-audio-vfx's reading of the Godot
+effects (#404). Those stay as they are; this is for the look that follows.
+
+| | How it looks | Take care |
+| --- | --- | --- |
+| Fire | Brightest in the middle, with a soft, broken edge that turns to soot | The pale core is still the first thing seen |
+| Smoke and dust | Uneven puffs with soft edges, lit by the sun and the sky of the place | See-through layers that overlap cost the most: few large puffs, measured before they are adopted. Smoke thins before the next shot |
+| Chips and shards | The gloss and the broken face of the material they come from | Small ones vanish on a textured ground: movement and dust carry them |
+| Fragments of a machine | Torn plate and pale fracture, like a cut cube | |
+| Sparks, enemy warnings, markers | As today: they shine by themselves | A thin streak fades on a bright ground: to be checked in full sun |
+
+How bright fire and sparks are was set for the light of the Godot game, so it is set
+again for the new one.
 
 ### Sound
 
