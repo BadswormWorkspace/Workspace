@@ -2,7 +2,8 @@
 
 Issue #399, 2027-01-01, by ilan-gameplay-programmer, asked by the producer. Read
 from the branches, the issues and the reviews, against `concept/scrap-arena` at
-`8152fe9b`. Nothing was run, merged or changed.
+`8152fe9b`. Nothing was run, merged or changed. Brought up to date the same evening at
+`6505cf33`, after the owner chose the tank's sounds and #436 was merged.
 
 It says, for each open pull request that touches the Godot game, which rules and
 numbers it carries and what closing it would lose. **It does not say which to
@@ -24,8 +25,8 @@ ilan wrote #362 and #377, so those two are not an outside reading.
 | [#377](#377-a-dead-side-drags-and-tracks-run) | a dead side drags, tracks run | the rule | how hard it pulls, moving tracks, how enemies cope | no conflict |
 | [#364](#364-the-gun-tilts-and-the-crosshair-says-when-it-cannot-reach) | the gun tilts, the crosshair warns | the warning | the whole design, words and numbers | no conflict |
 | [#362](#362-the-gunners-seat) | the gunner's seat | the design | the corrected height of the eye, the build | conflict in `arena.gd` |
-| [#353](#353-the-tanks-shot-and-blast) | the tank's shot and blast | the four points; the version is not chosen | the versions' recipes | no conflict |
-| [#361](#361-the-engine-and-the-tracks-heard) | engine and tracks heard | version B's loops accepted as files | how sound follows driving, the recipes | on top of #353; conflict in `assets.manifest` |
+| [#353](#353-the-tanks-shot-and-blast) | the tank's shot and blast | the four points; shot B, by listening. The blast chosen, E, is not on it | the versions' recipes | no conflict |
+| [#361](#361-the-engine-and-the-tracks-heard) | engine and tracks heard | engine B accepted and tracks B chosen, as files | how sound follows driving, the recipes | on top of #353; conflict in `assets.manifest` |
 | [#264 and #371](#264-and-371-the-three-proving-city-yards) | three encounter yards, and their measures | the design, and what may stay | the design's text, the playable yards, the measures | no conflict |
 | [#369](#369-the-raiders-vehicle) | the raiders' vehicle, a model | the look | the script that builds it, its layout | no conflict |
 | [#396](#396-the-unlock-cards-text) | text of the unlock cards | nothing asked | one number and its test | no conflict |
@@ -33,8 +34,8 @@ ilan wrote #362 and #377, so those two are not an outside reading.
 **Three things closing would lose that no other page of the parent branch has:**
 
 1. **The approved design of the three yards.** `direction.md` records the approval;
-   the text approved is only on #264 and #371. Rex's engine-independent sheet, #436, open
-   and not merged, puts their layout, ways and choices on paper, and links to #371 for the rest.
+   the text approved is only on #264 and #371. Rex's engine-independent [sheet](proving-city-yards-sheet.md), merged with #436,
+   puts their layout, ways and choices on paper, and links to #371 for the rest.
 2. **The design of the gun's reach** (#364). The parent has single lines: the
    gun follows the aim, the crosshair warns.
 3. **The recipes** of the raiders' vehicle (#369) and of the tank's sounds (#353,
@@ -61,7 +62,8 @@ whatever happens to the pull requests, and would be the cheapest thing to save.
 | When the gun cannot reach, the crosshair changes and says so; the gun keeps its angles («A») | issue #351 |
 | One enemy tank in the depot yard instead of two, so that the tower and disarming stay («A»). Not built on any branch; #436 writes it down | issue #218, comment of 2027-01-01 11:36 UTC |
 | The first versions A and B of the shot are rejected («non e' realistico»); of the blast, A is to change and B is rejected | issue #347 |
-| Engine A and B accepted at idle and under load; tracks B accepted, tracks A rejected. By file, in the audio review; the choice by playing is still open | issue #348 |
+| Engine A and B accepted at idle and under load; tracks B accepted, tracks A rejected. By file, in the audio review | issue #348 |
+| The tank's sounds: shot B, shell's blast E, tracks B («Sparo: B · Scoppio: E · Cingoli: B»). By listening to the files, for Unreal and not for the Godot game; not heard in a game | issues #347 and #348, comments of 2027-01-01 20:40 UTC |
 | The raiders' vehicle: final look approved, exhaust shortened | pull request #369 |
 
 ## #377: a dead side drags, and tracks run
@@ -176,7 +178,8 @@ driver's cabin too.
 ## #353: the tank's shot and blast
 
 Branch `347-tank-shot-and-blast`, issue #347, by teo-audio-vfx. `qa: approved` at
-`ac90a52e`, its head. The owner has not chosen.
+`ac90a52e`, its head. The owner chose by listening, for Unreal: the shot is version B,
+whose three takes are this branch's; the blast is E, made later and not on it.
 
 **Rules.** The four points (in the open, dry, short tail; one weapon; engine and tracks;
 chosen in the game) are *decided*, in `direction.md`. The branch adds that **N** changes the
@@ -194,8 +197,10 @@ owner's complaint, and the sounds on the parent do not: they last 3.8 to 5 (issu
 
 **Closing it loses:** the recipe `build_tank.py`, the sources and licences in the audio
 README, the list of the files, the switch in the game and its test.
-**What stays anyway:** the four points; the sound files, in the store. The plan of the
-move carries the sounds over as they are, so the choice of version is useful in either engine.
+**What stays anyway:** the four points and the choice, on the issue; the sound files, in
+the store; the recipe of blast E, merged with #459. #475, open and not merged, lists the chosen
+files with their sources, outside the Godot game.
+**Still only here:** the recipe of shot B, the one chosen.
 
 ## #361: the engine and the tracks, heard
 
@@ -228,7 +233,8 @@ Branch `348-engine-and-tracks`, issue #348, by teo-audio-vfx. `qa: approved` at
 the recipe `build_engine.py`; the sound of the source video as a listed asset, from which #353's
 recipe can be run again too.
 **What stays anyway:** the decision that they are heard; the files, in the store; the
-acceptance of version B, on the issue.
+choice of engine B and tracks B, on the issue, and their list once #475 is merged. Their recipe,
+`build_engine.py`, is still only here.
 **Not checked there:** nobody has heard them in the game.
 
 ## #264 and #371: the three Proving City yards
@@ -265,7 +271,7 @@ these yards, and [the first encounter's proposal](first-encounter-proposal.md) q
 the tower's figures from here.
 **Closing #264 alone loses nothing,** if #371 stays.
 **What stays anyway:** the approval and the answer on head-on, in `direction.md`; the
-answer of one tank in the depot, on the issue; the layout, ways and choices, once #436 is merged. Its
+answer of one tank in the depot, on the issue; the layout, ways and choices, in the sheet. Its
 links to `c71cfa9a` need that commit to stay reachable.
 **Not checked there:** nobody has played the yards.
 
@@ -318,7 +324,7 @@ rule. **What stays anyway:** the rule, U7.
 
 ## If they were merged instead
 
-- **Two conflicts,** both small and seen by simulating the merge: #362 in `arena.gd`, #361 in
+- **Two conflicts,** both small and seen by simulating the merge, again at `6505cf33`: #362 in `arena.gd`, #361 in
   `assets.manifest`.
 - **Between themselves** the branches conflict only where #361 does, in the same file. That says
   nothing about how they behave together: #364 and #377 both change how robots work, and
@@ -333,7 +339,7 @@ rule. **What stays anyway:** the rule, U7.
 | #377 | the formula and the two shares, and how an enemy on one track drives |
 | #364 | `gun-reach-design.md` |
 | #362 | the height of 1 and why, in the design |
-| #353, #361 | the audio README and the two recipes; the table of numbers above |
-| #264, #371 | #436 for the yards; the design and the record, from #371 |
+| #353, #361 | the audio README and the two recipes, which made the shot, engine and tracks chosen; the table of numbers above |
+| #264, #371 | the sheet has the yards; the design and the record, from #371 |
 | #369 | `build_raider.py`, `raider_layout.json`, the manifest's lines |
 | #396 | nothing: U7 says it |
