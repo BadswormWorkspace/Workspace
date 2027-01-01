@@ -10,6 +10,10 @@ bringing the tower down, and disarm.** They wait for the owner's decision.
 Head-on is the fastest way in every yard, which the owner accepted on 2027-01-01
 ("The front rule" below).
 
+**Three of the rows that hold do so only with a correction of the scripted
+player,** not with any change to a yard: the window, the alley and the depot's
+cover ("What each correction moved").
+
 | Yard | Way | Holds (wins at least two seeds) |
 |---|---|---|
 | Overpass | drop the deck | yes, but the deck is not what wins it |
@@ -25,15 +29,15 @@ Head-on is the fastest way in every yard, which the owner accepted on 2027-01-01
 
 ## How it was measured
 
-- Every run in "Runs" was taken on the tree that merges `concept/scrap-arena` up
-  to the salvage rule (#320) and the stopped tracks (#365) into this branch; it
-  has the centred camera of #326 and the tank's explosive shell
-  (#243), which is the heavy cannon's: the siege tanks fire it, and the player's
-  tank (key 2); the vehicle's gun does not explode. `runs.gd` as it is in this
-  branch; Godot 4.8, headless, fixed 60 fps. Run from
+- The runs, `front.gd`, `around.gd`, `stalemate.gd`, `blow.gd`, `open.gd` and
+  `ram.gd` were all taken on one tree: `concept/scrap-arena` at `495484b3` (#367, with the salvage
+  rule #320 and the stopped tracks #365) merged into this branch. **#381, the fix
+  of #372, is not in it:** it was merged into the parent afterwards, and with it
+  an enemy moves when a wreck stops its shells, so numbers may change. The tree
+  has the centred camera of #326 and the tank's explosive shell (#243), which is
+  the heavy cannon's: the siege tanks fire it, and the player's tank (key 2); the
+  vehicle's gun does not explode. Godot 4.8, headless, fixed 60 fps. Run from
   `projects/scrap-arena/game/`.
-- `open.gd` and `blow.gd` were run on the first merge of the parent, the one with
-  the fixes of #282, #283, #284 and #285, and not again.
 - `evidence/encounters-218/runs.gd` plays one way with one seed by pressing the
   game's own actions; its header lists the arguments. The seed moves the start
   by a metre. A run is stopped at 240 s.
@@ -70,27 +74,50 @@ order of the times.
 
 - The same way and seed can end differently in another process: with an earlier
   version of the script, the square's `headon` with seed 1 gave a win and a
-  timeout alternately. The cause was not looked for. A way between one and two
-  wins of three is within the noise.
+  timeout alternately. The cause was not looked for.
+- **"Holds" is a rule of this record, not a finding:** a way holds when it wins at
+  least two seeds of three, and one of three fails it. Three seeds cannot tell a
+  way that wins one time in three from one that wins two, so every row with one or
+  two wins is close to the line, `disarm` among them.
 - The script decides much of the result. An earlier version turned the whole
   vehicle towards an enemy behind it, although the turret turns all the way
   round; the branch's review changed only that and `window` won two seeds
   instead of one, `disarm` none instead of one.
 - Rows also moved with each merge of the parent, without any change to the yards:
   with the centred camera `cover` went from two wins to one, `hole` from three
-  to two and the alley from none to one, and later `flank` from three to two.
-  None of these was traced.
-- An earlier version of this record said the window never wins with the centred
-  camera. That was the script: it judged the tank unseen by a line from middle to
-  middle, which runs under the window's sill, and so drove away from the window.
-  It now stays there.
-- The last corrections of the script, each after a run showed it doing what a
-  person would not, with the yards unchanged: in the depot it takes a shorter
-  road to the stack (it needed 18 s to get there, steering into the wall), takes
-  a wreck between it and the tank as not seeing it, and gives up a station it
-  cannot reach; in the alley it steps back while the tank warns, as the design
-  says. With them `cover` went from one win to two, `disarm` from none to one and
-  the alley from one to three.
+  to two and the alley from none to one, then `flank` from three to two, and with
+  #320 and #365 `disarm`, with the corrections out, from none to one, and the
+  cannon comes off in about half the time. None of these was traced.
+
+### What each correction moved
+
+The script that was approved with #264 has been corrected five times since, each
+time after a run showed it doing what a person would not. `without=<names>` takes
+corrections out, so each can be measured: the table starts with all five out and
+puts them back one at a time, in the order they were made. Same tree, seeds 1 to
+3, one series of every way per column. Wins of three:
+
+| Way | none (`without=all`) | + `window` | + `road` | + `wreck` | + `giveup` | + `alley` |
+|---|---|---|---|---|---|---|
+| Square `window` | 0 | 2 | 2 | 2 | 2 | 2 |
+| Square `headon` (the alley) | 1 | 1 | 1 | 1 | 1 | 3 |
+| Depot `cover` | 1 | 1 | 2 | 2 | 2 | 2 |
+| Depot `disarm` | 1 | 1 | 1 | 1 | 1 | 1 |
+
+- **`window`: the script stays at the window.** It judged the tank unseen by a
+  line from middle to middle, which runs under the sill, and drove away.
+- **`road`: a shorter road to the depot's stack.** It needed 18 s to get there,
+  steering into the wall. The one win of `disarm` also went from 59.3 to 50.0 s.
+- **`wreck` and `giveup`** (a wreck between the two hides the enemy; a station not
+  reached in 6 s is left) **changed no row on this tree.**
+- **`alley`: the script steps back while the tank warns,** as the design says the
+  alley is played.
+
+Every other row had the same winners, times and core in all six series.
+
+**Before #320 and #365** the corrections moved `disarm` too: none without them,
+one with `road` and `wreck` together (seeds 1 to 3, run then with throwaway
+copies of the script). On the tree above it is one either way.
 
 ### Head-on
 
@@ -102,26 +129,31 @@ rule.
 
 ## Why the failing ways fail
 
-**The tower** (`tower`). Two causes, both seen:
+**The tower** (`tower`). In all three runs the vehicle dies with both tanks
+alive: seed 1 while it waits for a tank to come under the tower, seed 2 as it
+reaches the place to cut from, seed 3 just after cutting the second leg. Probes
+made before the last merges, in memory and not run again, showed two causes:
 
 - Where the script waits, the tank stops just short of the tower: it stops where
   its range to the player is met, so the player chooses where it stands. From the
   south-east instead (about (11, 21)) the west tank does drive under the tower.
-- There nothing covers the player from the second tank, and it died while cutting
-  the second leg (tried with the vehicle put on the spot, in memory). A fifth
-  container stack to cover it, in three places, changes the tank's road so that it
-  mostly no longer goes under.
+- There nothing covers the player from the second tank. A fifth container stack to
+  cover it, in three places, changes the tank's road so that it mostly no longer
+  goes under.
 
 And when the blow lands it is usually small (below), with two tanks still to
 kill. I stopped moving things about: what the way asks, time spent cutting under
 two tanks for a blow that does not kill, is the difficulty.
 
-**Disarm** (`disarm`). The cannon takes too long to shoot off with the second
-tank firing, for a player that does not dodge.
+**Disarm** (`disarm`). The cannon does come off, 30 to 38 s after the start, with
+34 to 474 of 3045 cube health lost by then. In two seeds of three the vehicle then
+loses all the rest within 13 to 21 s. What takes it was not traced.
 
 **The wreck.** A disarmed tank charges, and its wreck can end between the player
-and the other tank. That tank checks its line against standing structures only,
-so it keeps shooting into the wreck without moving (`stalemate.gd`).
+and the other tank. That tank checked its line against standing structures only,
+so it kept shooting into the wreck without moving (#372; `stalemate.gd` showed it
+at `03ccdc34`). On the tree measured above that script no longer sets it up: its
+player is killed at 58 s.
 
 **The window** is glass, 2 m wide from 2 to 3.5 m up, and one hit breaks a cube of
 it. With the script standing there it wins two seeds of three, after about a
@@ -161,12 +193,12 @@ it moves. Since #283 the game says so and marks the spot.
 | Salvage under the slab | not measured: the script does not collect salvage |
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
 | The vehicle passes the alley, the tank cannot | yes (`test_yard_square.gd`), with 0.25 m to spare on each side of the vehicle |
-| Time to open a hole to shoot through | east run panel, 3.2 m lane: 15.3 s. House panel, at or above 1 m: 10.1 s from x = -17, a place inside the back wall, so it times the wall only |
+| Time to open a hole to shoot through | east run panel, 3.2 m lane: 15.3 s. House panel, at or above 1 m: 10.1 s from x = -17, a place inside the back wall, so it times the wall only (from the first merge of the parent, not run again) |
 | Whether a breach lets the vehicle through | yes: foot cut and rammed, or shot open wide and high enough (below) |
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
 | What its water tank destroys on a siege tank | 290 to 1630 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
 | Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
-| Time to shoot off the cannon | 13.5 to 13.8 s (overpass `duel`, on the tree before #320 and #365) |
+| Time to shoot off the cannon | 7.0 to 7.3 s (overpass `duel`); 13.5 to 13.8 s before #320 and #365 |
 
 ### The breach
 
@@ -196,8 +228,10 @@ and rammed from x = -3 and x = 1: nothing holds the panel, it goes over whole)
 and from outside (runs from x = 15, 20 and 26: the panel breaks) (`ram.gd`).
 
 So **the third way of the square can be the drive through the breach** that the
-design first asked for, besides the shot through it. The scripted `breach` wins
-were won by shooting, and were not run again with this correction in mind.
+design first asked for, besides the shot through it. **That rests on `open.gd` and
+`ram.gd` alone.** In the three `breach` wins of `runs.gd` the tank dies while the
+vehicle is still on its way through, so they are wins by shooting; its drive keeps
+the gun on the core, not forward, which is the error described above.
 
 ## For the gameplay programmer
 
@@ -207,6 +241,8 @@ Found here in shared code, left alone by this branch, and fixed since:
 - An enemy waiting for room without a word (#283).
 - A wall panel cut along its foot that the vehicle could not move (#284).
 - A water tank riding on a siege tank and pressing it down (#285).
+- A tank shooting into a wreck that stops its shells (#372), fixed in the parent
+  by #381, which the tree of "Runs" does not have.
 
 ## Captures
 
@@ -231,15 +267,16 @@ Asked whether to keep the aim that head-on is not the quickest way, the owner
 chose a stronger front, then to redraw the yards around a rule on the tank's
 front, and last to accept head-on as the quickest way and add no rule (that last
 answer given in vera-creative-director's chat, as relayed to me). The rule is not
-in the game: these were measures in memory, with the same seeds, on the tree
-before #320 and #365 and with the script as it was before its last
-corrections.
+in the game: these were measures in memory, with the same seeds. The first two
+rows are from throwaway probes, not committed, run on the tree before #320 and
+#365 with the script before its last corrections. The last two are from the tree
+and script of "Runs". None of them decides which ways hold.
 
 | Tried | What the scripted runs did |
 |---|---|
 | The siege tank's front plate 32 times as strong | Overpass head-on 25.0 s, the duel 24.7 to 28.1 s; `flank` never wins. The gun sits high and shoots over much of the plate |
 | A 2 m parapet across the overpass street, at one place only (z = 6) | Head-on still the quickest in the middle run: 14.2, 19.7 and 40.8 s; `drop` 30.1 to 42.9 s, `duel` 38.0 to 40.7 s, `flank` 50.5 to 51.4 s |
-| A tenth of the damage from within 60 degrees of the nose (`front.gd`) | Overpass: head-on, `drop` and `flank` never win, `duel` wins in 82 to 98 s. Depot: no way wins. Square: much the same as without it |
+| A tenth of the damage from within 60 degrees of the nose (`front.gd`) | Overpass: head-on, `drop` and `flank` never win, `duel` wins in 75 to 136 s. Depot: no way holds (`cover` wins one seed). Square: `hole` drops to one seed, the other rows win as often as without it |
 | That rule, and a driver that goes round the tank (`around.gd`) | One seed of three gets to the side and wins in 41.8 s; in the other two the tank, as it drives, keeps its nose on the vehicle |
 
 The scripted player does not dodge, and `runs.gd`'s `flank` does not try to stay

@@ -5,7 +5,12 @@ extends SceneTree
 ## changes no game code. It does not dodge. Run from the game folder:
 ##   godot --headless --fixed-fps 60 --path . -s <this file> -- yard=overpass way=drop seed=1
 ## Args: yard=overpass|square|depot way=<a key of WAYS[yard]> seed=<n>
-##       limit=<seconds> log=1 (a line every 2 s).
+##       limit=<seconds> log=1 (a line every 2 s)
+##       without=<corrections, comma separated, or all>: takes a correction of
+##       the scripted player out, to see what it moved. window (stay at the
+##       window), road (the depot's shorter road to the stack), wreck (a wreck
+##       hides the enemy), giveup (leave a station not reached), alley (step back
+##       while the tank warns).
 ## The seed moves the player's start 1 m: nothing else in a yard is random.
 ## The last line is RUN ... result=win|loss|timeout.
 
@@ -57,8 +62,9 @@ const PASSED := 4.0
 const TURN_RADIUS := 5.5
 ## A step that has not ended after this long is given up and noted.
 const STEP_SECONDS := 30.0
+const CORRECTIONS: Array[String] = ["window", "road", "wreck", "giveup", "alley"]
 
-var opt := {"yard": "overpass", "way": "headon", "seed": "1", "limit": "240", "log": "0"}
+var opt := {"yard": "overpass", "way": "headon", "seed": "1", "limit": "240", "log": "0", "without": ""}
 var arena: Arena
 var way: Dictionary
 var t := 0.0
@@ -81,11 +87,31 @@ func _initialize() -> void:
 		var kv := a.split("=")
 		opt[kv[0]] = kv[1]
 	seed(int(opt.seed))
-	way = WAYS[opt.yard][opt.way]
+	way = WAYS[opt.yard][opt.way].duplicate(true)
+	_take_out()
 	Arena.player_design_path = "res://data/robots/vehicle.tres"
 	arena = load("res://scenes/yards/%s.tscn" % opt.yard).instantiate()
 	root.add_child(arena)
 	current_scene = arena
+
+
+func _without(correction: String) -> bool:
+	var taken: PackedStringArray = opt.without.split(",", false)
+	return correction in taken or "all" in taken
+
+
+## The routes as they were before the corrections taken out.
+func _take_out() -> void:
+	for correction: String in opt.without.split(",", false):
+		assert(correction == "all" or correction in CORRECTIONS, "no such correction: %s" % correction)
+	if _without("window") and opt.yard == "square" and opt.way == "window":
+		way["steps"][-1] = ["drive", Vector3(-14, 0, -9)]
+		way["stations"] = [Vector3(-14, 0, -12), Vector3(-14, 0, -8)]
+	if _without("road") and opt.yard == "depot" and opt.way in ["cover", "disarm"]:
+		way["steps"][0] = ["drive", Vector3(-20, 0, 22)]
+		way["steps"][1] = ["drive", Vector3(-12, 0, 16)]
+	if _without("alley") and opt.yard == "square" and opt.way == "headon":
+		way["steps"].pop_back()
 
 
 func _physics_process(delta: float) -> bool:
@@ -212,13 +238,14 @@ func _warned() -> bool:
 func _shoot_core(player: PlayerRobot, target: EnemyRobot, keys: Dictionary, delta: float) -> void:
 	_aim_and_fire(target.get_core_global(), keys, delta)
 	# A wreck between the two stops the shots as a wall does.
-	var query := PhysicsRayQueryParameters3D.create(player.get_center_global(), target.get_center_global(), Layers.WORLD | Layers.PROPS)
+	var hides := Layers.WORLD if _without("wreck") else Layers.WORLD | Layers.PROPS
+	var query := PhysicsRayQueryParameters3D.create(player.get_center_global(), target.get_center_global(), hides)
 	var seen := player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	blind = 0.0 if seen else blind + delta
 	var stations: Array = way["stations"]
 	if stations.is_empty():
 		return
-	if blind > 8.0:
+	if blind > 8.0 and not _without("giveup"):
 		# A station not reached in 6 s is behind something: try the next.
 		station += 1
 		blind = 2.01
