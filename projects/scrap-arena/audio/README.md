@@ -139,7 +139,8 @@ The owner chose shot B, shell blast E and tracks B by listening to the files on
 2027-01-01, the tracks over engine B, accepted before. None is heard yet in the
 new game.
 
-Take 3 of shot B was also accepted on its own, in the Discord audio review.
+Take 3 of shot B was also accepted on its own, in the Discord audio review
+([#347](https://github.com/BadswormWorkspace/Workspace/issues/347#issuecomment-8288853549)).
 Takes 1 and 2 have no decision of their own: what covers them is the later
 choice of the version, «Sparo: B», and that it means all three takes is
 vera-partner's reading
