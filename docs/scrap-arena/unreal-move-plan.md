@@ -2,7 +2,8 @@
 
 > **Approved by the owner on 2027-01-01, at 19:32**, in the partner's chat: "Sì, approva 2–6
 > (licenza dopo)", recorded in pull request #434. Written by dante, on paper only (#399, #398,
-> pull request #423). **Epic's licence is not accepted yet, so nothing of the move starts.**
+> pull request #423). **The owner accepted Epic's licence later the same day** (#434). Nothing of
+> the move starts by that alone: each window still needs its own go.
 > What silas and astra say here is their opinion, given on paper on 2027-01-01.
 > **nora-game-designer has to read it before it is merged:** what waits for nora is marked
 > **[Nora]**. Then the final QA and a green CI.
@@ -18,8 +19,8 @@ Video game only. Parts, weights and damage are the game's invented values.
   If they do not hold, we stop with little spent, and the Godot game is still there.
 - **It costs about 21 to 28 windows of one hour on the owner's PC**, a rough estimate.
   No money to start. Epic asks 5% of what the game earns after its first million dollars.
-- **One thing still waits for the owner, before any more work in Unreal:** to read and accept Epic's
-  current licence ([why](#epics-licence)).
+- **Epic's licence is accepted** ([what it asks](#epics-licence)), so the code of window 4 can be
+  written. Unreal itself stays closed until that window has its own go.
 
 ## What the trial has shown so far
 
@@ -62,7 +63,7 @@ estimates.
 
 | | Stage | It is done when | Windows |
 |---|---|---|---|
-| 0 | **The ground.** Licence, engine version, where the project lives, how models get in without being on GitHub | vehicle and tank appear with their real shapes, made by one command | 1 to 2 |
+| 0 | **The ground.** Engine version, where the project lives, how models get in without being on GitHub | vehicle and tank appear with their real shapes, made by one command | 1 to 2 |
 | 1 | **The rules.** Everything in "translated" above, and all the game's machines | the same inputs give the same results in both engines | 1 |
 | 2 | **Buildings and ground.** Cubes that break, floors that fall and crush, rubble. **Stop point** | the district's buildings fall by the game's rule, at the trial's speed limit on the PC; the laptop is measured | 4 to 6 |
 | 3 | **Machines.** Wheels and tracks; the joints; third person and the gunner's seat | the owner drives vehicle and tank and accepts them | 2 to 3 |
@@ -184,7 +185,7 @@ this way is the first thing to try in stage 0.
 
 **Read this as a summary to check, not as legal advice.** Epic's pages refuse to be read by a
 program, so the points below come from a web search of 2027-01-01 that quotes them.
-The owner should open the two pages before approving the move.
+A person has to open the pages to check them: the owner was asked to read the text before accepting it.
 
 | | What the search reports |
 |---|---|
@@ -194,11 +195,17 @@ The owner should open the two pages before approving the move.
 | **Work done with AI** | older texts forbade giving the engine's material to AI programs. That ban was removed on 2026-10-30, **but only for who accepts the new text**. The text of 2026-12-10 also allows the engine to be used through AI agents, and whoever holds the licence answers for what they do |
 | **Our code** | the engine's own code stays under Epic's licence and cannot be put under a free one such as the GPL. Ours is ours *(dante's reading, to check)* |
 
-**The point on AI matters now.** All the work in Unreal is done by AI, and which text the
-owner has accepted is not known. **dante asks the owner to read and accept the current one
-before any more work in Unreal.** Until then, as the producer asked on 2027-01-01, nothing new is
-done in Unreal, and dante reads and copies no more of the engine's code or material, and puts none in
-documents or messages. So the code of window 4 is not written either.
+**The licence is accepted.** In the partner's chat the owner had been asked to read Epic's text and
+then to write "licenza accettata", or what was not convincing. The answer, on 2027-01-01 after the
+approval of 19:32, was "licenza accettata", as the partner recorded it in `direction.md` (#434, `351efd82`).
+The record does not name the version of the text. It matters because of the point on AI above: all the
+work in Unreal is done by AI.
+
+**What that changes,** as the partner reads it: the stop on preparing work for Unreal ends, so the code
+of window 4 can be written. **What it does not change:** Unreal is not started without a go for that
+window, which the partner asks for; the laboratory's branches are not merged; and, this repository
+being public, no quotation, internal name or value of the engine's code goes in files, commits,
+comments or messages.
 
 **What dante, an AI, and its helper agents have already read** (2027-01-01, all in the
 engine installed on this PC, parts of files and not whole ones; the list comes from the
@@ -282,7 +289,7 @@ least.
 The trial was made to choose the engine. Now it has to remove the doubts of the move. Window 3
 is done. **The owner approved the changes to windows 4 and 5 on 2027-01-01, one by one, and the
 rest with the plan** (#434). The number of windows stays: six and one spare. **Each still needs
-its own go, and none is given before the licence is accepted.**
+its own go: accepting the licence gives none.**
 
 | | Before | Now | Why |
 |---|---|---|---|
@@ -293,11 +300,12 @@ its own go, and none is given before the licence is accepted.**
 
 ## What the owner is asked
 
-vera put six questions to the owner. Five were answered on 2027-01-01 at 19:32 (#434):
+vera put six questions to the owner, all answered on 2027-01-01: points 2 to 6 at 19:32, the licence
+after them (#434):
 
 | | Question | Answer |
 |---|---|---|
-| 1 | Read and accept Epic's current licence, before any more work in Unreal | **open: "licenza dopo"** |
+| 1 | Read and accept Epic's current licence, before any more work in Unreal | first "licenza dopo", then **"licenza accettata"** |
 | 2 | The passages of the laboratory that quote or describe the engine's code | taken out of the current files ([done](#epics-licence)) |
 | 3 | The garage before the enemies or after | before |
 | 4 | Window 4 by the game's rule, or as it was approved | by the game's rule, drawn by Unreal |
