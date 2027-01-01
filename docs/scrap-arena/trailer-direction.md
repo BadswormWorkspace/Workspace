@@ -2,8 +2,9 @@
 
 Issue #272, astra, 2026-12-31. It goes with the storyboard,
 `docs/scrap-arena/trailer-30s-storyboard.md` (#271, PR #276), which sets the
-shots, the times and the delivery. Status: direction and prompts ready;
-**no keyframe is valid, all six are to be redone**.
+shots, the times and the delivery. Status on 2027-01-01: the owner accepted
+keyframes 1 and 2, remade in 3D; the second still has two corrections to come.
+**Keyframes 3 to 6 are not valid and are to be redone**, one at a time.
 
 A concept, not gameplay. The boards are private and stay out of the repository;
 they are named here by file name, with the part to cut out in pixels of the
@@ -40,12 +41,15 @@ So, for every shot:
 
 ## Casting
 
-The same cut-out serves both shots of a setting, so that the machine is the same.
+The same machine serves both shots of a setting. In shots 1 and 2 it is a 3D
+model built after the approved drawing. The cut-outs listed for the other shots
+were used for the withdrawn keyframes: they now say which drawing each model
+follows.
 
 | Role | Cut out from | Notes |
 | --- | --- | --- |
-| Scavenger buggy, 1 and 2 | `Comparativa-Famiglie`, scout: 200, 135, 580, 325 | Add the jointed arm and circular blade of our skull buggy, rendered in Blender at the same angle. Not the skull: that model still waits for the owner |
-| Martian machine, 1 and 2 | `Comparativa-Famiglie`, assault: 1100, 345, 1500, 535 | Mirrored, so that it faces the buggy. Keep four legs and paint out the ones behind |
+| Scavenger buggy, 1 and 2 | `Comparativa-Famiglie`, scout | 3D model after the drawing. Only the jointed arm with the round blade is added. No skull: that model still waits for the owner |
+| Martian machine, 1 and 2 | `Comparativa-Famiglie`, assault | 3D model after the drawing: four legs, plates, violet lights. The links between body and knee are longer than in the first model the owner saw, so that the blade can pass, and the feet are flat |
 | Martian column, 3 and 4 | `Comparativa-Famiglie`, heavy: 1065, 575, 1525, 765 | As drawn: it walks to the left. The segmented body reads from far away. One in front, two smaller behind |
 | Martian emitter, 3 and 4 | `Tre-Locomozioni-v2`, tracks: 1085, 415, 1515, 660 | One, at the side |
 | Martian drones, 3 and 4 | `Comparativa-Famiglie`, support: 1112, 805, 1180, 855 | Three to five, small, against the sky |
@@ -57,7 +61,7 @@ Backgrounds:
 
 | Setting | Cut out from | Take away |
 | --- | --- | --- |
-| Badlands | `02-Terre-di-Mezzo`: 960, 190, 1520, 498 | The people, the lorries on the road. The crop already leaves out the castle and the title |
+| Badlands | Built in 3D after `02-Terre-di-Mezzo` | No people, lorries, castle or title |
 | Outpost, 3 | `03-Marziani`: 872, 14, 1522, 372 | Nothing |
 | Outpost, 4 | `03-Marziani`: 872, 106, 1522, 464 | The large sign on the ground |
 | City | `01-Citta-Fortezza`: 872, 122, 1492, 463 | Every person, the parked machine. Machines and wet road cover the lower third |
@@ -70,11 +74,8 @@ Backgrounds:
   other two boards.
 - No lettering, no title, no logo, no person. **No red-white-red flag:** on
   `02-Terre-di-Mezzo` it is the flag of a real country. A torn red cloth instead.
-- One light for the whole picture. Machines cut from the paper boards are lit
-  flat: darken and tint them to the background, and put a contact shadow under
-  every wheel and foot. Without it they float.
-- The cut-outs of the comparison boards are small. Do not enlarge them more than
-  twice; if a machine must be larger, choose a wider frame.
+- One light for the whole picture, in one 3D scene, with a contact shadow under
+  every wheel and foot. Nothing is cut out of a board and pasted in.
 
 ## The shots
 
@@ -86,8 +87,8 @@ node `6`; the negative prompt is below, common to all.
 **Keyframe.** Low camera. Broken road and wet grass in front, arches and mist
 behind. The buggy at the left third, three-quarter view, already moving, dust and
 spray behind its wheels, blade arm folded over the roof. The Martian machine is
-small on the right, on the ridge line, ivory against grey: about a tenth of the
-frame's height, whole, not hidden by anything.
+small on the right, on top of the hill, ivory against grey: about a tenth of the
+frame's height, whole, all its feet on the ground, not hidden by anything.
 
 > A rusty ochre and red off-road buggy drives fast from left to right along a
 > broken wet road, its big wheels spinning, its body shaking on the suspension,
@@ -102,20 +103,28 @@ Seed 27201.
 
 ### 2. The cut
 
-**Keyframe.** The instant after contact. Buggy at the left, the arm stretched
-out, the blade still at the height of the cut, with the sparks between it and the
-leg. The Martian machine at the right, leaning towards the missing leg. **The severed leg is already apart, in the
-middle, just above the ground**, with a clear gap of background on both sides, a
-square mount and copper contacts at its end. Nothing in front of the gap.
+**Keyframe.** About two thirds of a second after the blade went through. The
+Martian machine walks off to the right; the buggy, at the left, has caught it from
+behind, has braked and has cut its right hind leg. The blade is out of the cut
+again, raised, against the trees. **The severed leg is apart: its foot still
+stands on the road and the rest has toppled outwards over the ankle.** Background
+shows between its end and the stump. Both faces of the cut glow at the edge and
+carry copper contacts. The machine sinks at the cut corner, and the foot opposite
+has left the ground. Embers bounce on the road under the cut; no jet of sparks,
+since the blade is no longer cutting.
 
-> A round saw blade on a mechanical arm has just cut through the leg of an ivory
-> four-legged machine. The severed mechanical leg drops, hits the ground, bounces
-> once and lies still in the middle of the road. Bright sparks and small ivory
-> fragments fly from the cut and fade. The ivory machine tilts and sinks slowly
-> toward its missing leg, its violet light flickering. The rusty buggy on the left
-> rolls away out of the frame. The camera is almost still, with a slight shake at
-> the start. Both machines keep their shape and their angle. Misty ruins behind.
-> Hand-painted illustration with dark ink outlines and flat shading.
+Only weight moves the two halves, as computed from the solids. The cut is within
+the arm's reach from where the buggy stands.
+
+> A round saw blade on a mechanical arm has just cut the right hind leg off an
+> ivory four-legged machine and is now raised above it. The severed mechanical leg
+> topples over, hits the wet road, rocks once and lies still. Small orange embers
+> bounce on the road and fade, and the glowing edges of the cut grow dark. The
+> ivory machine sinks slowly onto its cut corner, its violet light flickering. The
+> rusty buggy on the left stays for a moment, then rolls slowly backwards, away
+> from the leg. The camera is almost still, with a slight shake at the start. Both machines keep
+> their shape and their angle. Misty stone arches behind. Hand-painted
+> illustration with dark ink outlines and flat shading.
 
 Seed 27202. The leg on the ground is the point of the shot: a take in which it
 melts, disappears or grows back is refused, however good the rest.
@@ -225,7 +234,7 @@ takes in this order: 2, 4, 5, with the seed increased by 100. By the estimate in
 
 ## Reviewing the keyframes
 
-Each one is looked at before its job is queued. astra made the composites, so the
+Each one is looked at before its job is queued. astra makes the pictures, so the
 verdict is quinn-qa's, in the comments of #273. The first list asked too little
 about how things are built: all six passed it, and the owner then judged the
 pictures neither credible nor good enough. A keyframe passes if:
@@ -249,6 +258,8 @@ The strict review of 2026-12-31, made by astra after the owner's feedback,
 replaces the earlier "passes". A verdict that withdraws a keyframe can be the
 author's; one that lets it through cannot.
 
+The table is about those first six pictures.
+
 | Shot | Verdict | Why |
 | --- | --- | --- |
 | 1 | withdrawn | the arm stands on a tube with no mount; its light and rust are not the buggy's |
@@ -258,8 +269,16 @@ author's; one that lets it through cannot.
 | 5 | withdrawn | the muzzle flashes come out of a camera; the feet are lost in the mist; barrier and drones are flat boxes |
 | 6 | changes requested by quinn-qa | the vehicle floats: feet lost in the mist, no ground line, no contact shadow |
 
-**No video is made from a withdrawn keyframe.** All six are redone from 3D
-models, by the method on trial in #291, if the owner approves it.
+**No video is made from a withdrawn keyframe.** They are redone from 3D models,
+one at a time, and the next one starts when the owner has accepted the one before.
+
+**Keyframes 1 and 2, remade in 3D.** Shown both, with the Martian's changed legs
+and the two corrections named, the owner was asked in astra's chat on 2027-01-01:
+«I due fotogrammi ti convincono, zampe del marziano comprese, così dopo queste
+correzioni passo al terzo, l'avamposto marziano?» The answer: «si». The
+corrections to shot 2 are the ram of the saw arm, which did not follow the arm,
+and clear air between the severed leg and the buggy's front plate. No video has
+been made from either, and the prompts have not been tried.
 
 ## Points for the owner
 
