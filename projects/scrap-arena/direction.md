@@ -123,6 +123,19 @@ the trial yards, below; the saw's answers follow from the second half.
   who relayed it. The partner goes back to the owner only when an answer is
   ambiguous or contradicts another.
 
+**A player's tank that can neither fire nor move** (issue #289), asked by the
+producer on the department's Discord, question `e86be3a9`, 2027-01-01; the answer
+as the producer relayed it:
+
+- **It stays alive, and the match goes on.** The question: "Se al tuo carro si
+  fermano il cannone ed entrambi i cingoli, resti vivo ma non puoi fare nulla.
+  Scegli: A) la partita finisce li' con la sconfitta (consigliato); B) resta
+  cosi': aspetti che i nemici ti finiscano o premi R." The owner answered: "Resti
+  vivo, B."
+- This is the player's side only. For enemies the earlier rule stays: one with no
+  weapon that cannot move counts as defeated ("collapses, opening waves, enemies"
+  below).
+
 **The combat HUD** (issue #324, pull request #331), as lena relayed it from her chat:
 
 - On 2026-12-31 lena asked: "Resta a parte solo la HUD di combattimento: la vuoi
@@ -166,9 +179,15 @@ them from the designer's chat, 2026-12-31:
   The owner answered: "A approvo".
 - **The written design is approved.** Rex listed what had changed since and asked:
   "Approvi il documento così, o vuoi cambiare qualcosa?" The owner answered: "ok".
-- **Not decided:** both answers came before anything was built or measured. What to
-  do about the ways to win that do not hold, and about shooting head-on being the
-  fastest in two yards, waits for the owner to play them.
+- **The yards are redrawn at once, without waiting for the owner's play.** Both
+  answers above came before anything was built or measured. On 2027-01-01 rex asked
+  on the department's Discord, question `fa7a63af`: "Piazzali di Proving City:
+  nelle partite automatiche, sul cavalcavia e nel deposito sparare di fronte è il
+  modo più rapido, nel deposito le tre soluzioni previste non reggono e la finestra
+  della piazzetta non vince mai. Lo script mira in modo esatto e non schiva.
+  Scegli: A) prima li provi tu, poi decidiamo cosa ridisegnare (consigliato); B) li
+  ridisegno subito, senza aspettare la tua prova." The owner answered: "B", as rex
+  relayed it. How they change is not decided.
 
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
