@@ -14,10 +14,7 @@
 
 namespace
 {
-	/**
-	 * Unreal 5.8.4 numbers the bodies of skeletal meshes only, and a cluster drops
-	 * a body without a number, with no message. To be called once the body exists.
-	 */
+	/** Without a number of its own a part falls off the machine. To be called once the body exists. */
 	void NumberBody(UPrimitiveComponent* Body)
 	{
 		Chaos::FPhysicsObjectInterface::SetId(Body->GetPhysicsObjectById(0), 0);
@@ -60,8 +57,7 @@ ALabG1Vehicle::ALabG1Vehicle()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	Cube = CubeMesh.Object;
 	Cylinder = CylinderMesh.Object;
-	// A static mesh also brings its triangles into the cluster, and the cluster
-	// stops the program on them (CastingUtilities.h). In memory only.
+	// With any other collision the program stopped. In memory only.
 	for (UStaticMesh* Mesh : {Cube.Get(), Cylinder.Get()})
 	{
 		Mesh->GetBodySetup()->CollisionTraceFlag = CTF_UseSimpleAsComplex;
@@ -81,8 +77,7 @@ void ALabG1Vehicle::OnConstruction(const FTransform& Transform)
 	Hull->RegisterComponent();
 	NumberBody(Hull);
 
-	// The transmission hangs from the engine: side by side, the plugin makes two
-	// separate roots of them and no torque passes.
+	// The transmission hangs from the engine, so its torque reaches the wheels.
 	UVehicleSimEngineComponent* Engine = NewObject<UVehicleSimEngineComponent>(this);
 	Engine->MaxTorque = EngineTorque;
 	Engine->SetUsingAbsoluteScale(true);
@@ -104,8 +99,7 @@ void ALabG1Vehicle::BeginPlay()
 {
 	Simulation->OnModuleRemovedNativeEvent.AddWeakLambda(this, [this](const FName&, int, int) { ++RemovedModules; });
 	Super::BeginPlay();
-	// No player sits in these machines, and without one the plugin drops the
-	// throttle and the brake.
+	// No player sits in these machines. Without this they ignored throttle and brake.
 	Simulation->SetLocallyControlled(true);
 }
 
@@ -132,7 +126,7 @@ UStaticMeshComponent* ALabG1Vehicle::AddWheel(int32 Corner)
 	Body->RegisterComponent();
 	NumberBody(Body);
 
-	// The plugin removes the modules under the mesh that leaves, so both hang here.
+	// Both hang under the mesh, so they leave with it.
 	UVehicleSimSuspensionComponent* Suspension = NewObject<UVehicleSimSuspensionComponent>(this);
 	Suspension->SpringRate = SpringRate;
 	Suspension->SetUsingAbsoluteScale(true);

@@ -2,10 +2,12 @@
 
 Issue #370, 2027-01-01, by dante. **Approved by the owner**, 2027-01-01, in the
 producer's chat, as otto reported it on #370: asked about approach C, a first
-playable version and the gates, "si". What is installed, and where each fact was
-read: [inventory](../../projects/scrap-arena/evidence/unreal-lab/inventory.md).
+playable version and the gates, "si". What is installed:
+[inventory](../../projects/scrap-arena/evidence/unreal-lab/inventory.md).
 Added after the approval, at quinn's review of PR #376: the inputs of S1, S2 and
 S4, and how G2, G3 and G4 are checked. They put numbers on what was approved.
+On 2027-01-01 the descriptions of the engine's own code were taken out of this page, by
+the owner's decision (pull request #434); what is decided here did not change.
 
 **G1 ran on 2027-01-01.** The project builds and packages. The plugin for the
 wheels fails, so physical driving uses our own forces and the module built on the
@@ -39,10 +41,11 @@ rules, compared with a Godot scene that does more work.
 **Feasible, if our rules stay ours and Chaos only moves bodies.** The two
 libraries the issue names are installed and can be packaged, but:
 
-- Chaos Modular Vehicle is experimental, covers wheels, and has no tracks or
-  legs. G1 showed that it cannot drive a machine as light as ours either;
-- Chaos Destruction breaks by strain thresholds, not by cubes with health, so
-  letting it decide the damage would change the game.
+- Chaos Modular Vehicle is experimental, and G1 showed that it cannot drive a machine
+  as light as ours. Tracks and legs follow this game's rules, so they would be ours
+  in any case;
+- Chaos Destruction has its own rules for what breaks, and ours are cubes with
+  health, so letting it decide the damage would change the game.
 
 ## The difference that matters most
 
@@ -59,7 +62,7 @@ So the laboratory has both, behind one switch:
 ## Approaches
 
 **A. Chaos decides everything.** Geometry collections for machines and buildings,
-strain for damage, Modular Vehicle for driving. The fastest to look spectacular.
+Chaos for the damage, Modular Vehicle for driving. The fastest to look spectacular.
 The rules are not ours, the results cannot be compared, and it rests on
 experimental parts.
 
@@ -103,9 +106,9 @@ Vehicle. It is dropped since G1.
 Rules of construction:
 
 - **One way.** Chaos reports a contact (who, where, how fast). `ScrapRules`
-  decides the damage. Strain from collisions and breaking by physics are off.
+  decides the damage. Chaos never breaks anything by itself.
 - **One change of a machine's make-up for each frame.** Detachments wait in a
-  queue. Adding and removing on the same frame was a fault of the plugin; the
+  queue. In G1, adding and removing on the same frame ended in an error; the
   rule stays, since it also keeps the order of events the same in every run.
 - **Data comes from Godot, unchanged.** A script run outside the game exports the
   module, robot and structure resources to JSON. Nobody types a number twice.
@@ -273,7 +276,7 @@ A gate that fails stops the work there, and the report says so.
 
 All *first value*. A body's speed is the one the physics gives it, not its change
 of position between two frames. In G1 a wheel's position jumped on the frame it
-left the cluster, and read as 30 m/s on wheels that then went on at 10. That first
+came off, and read as 30 m/s on wheels that then went on at 10. That first
 frame is reported apart, as the distance of the jump. Runs with async physics do
 not repeat exactly, so each case is tried at least three times and the worst
 counts.
@@ -331,7 +334,7 @@ agreed with otto. Step 2 is mostly writing; its builds need a window too.
 | The plugin does not fit light machines, or breaks when parts are lost | **happened** | no wheels through the plugin | our own forces, as planned |
 | Our own forces take longer than the plugin would have, or tremble as it did | medium | physical driving late or missing | wheels before tracks and legs; G3; parity driving alone is enough for G4 and G5 |
 | The comparison is unfair without anyone noticing | high | a wrong conclusion | parity driving, G2, the matched look, packaged builds on both sides |
-| Physics at a fixed step is experimental in Unreal | medium | different results at different frame rates | S1 and S3 repeated at two frame rates in G3 |
+| Runs with Unreal's physics at its own fixed step do not repeat exactly | medium | different results at different frame rates | S1 and S3 repeated at two frame rates in G3 |
 | Legs take all the time | medium | no slice | last in the physical step; walking in parity is enough for G4 |
 | Builds and cooks get in others' way | high | disturbed measures and sessions | windows from otto; nothing starts without one |
 | The engine is shared with RefactorTactics | low | breaking that project | no source, setting or binary of the engine changes; its build tools leave files of their own there, listed with G1's results |
