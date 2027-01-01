@@ -3,7 +3,7 @@
 Proposal for issue #398, 2027-01-01, by dante with vera-partner. **The owner chose
 A, the full round, the same day**, as
 [reported on #398](https://github.com/BadswormWorkspace/Workspace/issues/398#issuecomment-8280163722).
-Each window still needs its own go. The text below is the proposal as it was read.
+Each window still needs its own go.
 
 Video game only. Parts, masses and damage are the game's invented values.
 
