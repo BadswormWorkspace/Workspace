@@ -9,9 +9,13 @@ It joins what the player hears, in
 shows, in [`garage-storyboard.md`](garage-storyboard.md) (#422), and says how
 both would be made. The screens are the storyboard's.
 
-The game moves to Unreal (`direction.md`, 2027-01-01) and the plan of the move
-is not approved yet. **The sounds can be made and chosen before that; the effects
-and the wiring cannot.**
+The game moves to Unreal
+([`projects/scrap-arena/direction.md`](../../projects/scrap-arena/direction.md),
+2027-01-01). The owner then approved the plan of that move (#430) except for
+Epic's licence, still to be accepted, and nothing new is done in Unreal until it
+is (recorded in #434, not merged yet). That approval does not cover this plan.
+**The sounds can be made and chosen before then; the effects and the wiring
+cannot.**
 
 **In short.**
 
@@ -25,7 +29,7 @@ and the wiring cannot.**
 
 | Moment | Sound | On the machine |
 |---|---|---|
-| A reinforcement or plate is pointed at | **Offer** | The clear shape appears, with its mount points |
+| A reinforcement or plate is pointed at (the preview) | **Offer** | The clear shape appears, with its mount points |
 | A part is pointed at | none | The part shows clear |
 | A part is mounted | **Seat**, light or heavy | The part is solid at once; a little dust lifts where it sits |
 | A reinforcement or plate is mounted | **Plate**: a thud, two bolts | Solid at once; dust at the joints, then two small puffs with the two bolts |
@@ -42,8 +46,9 @@ and the wiring cannot.**
 | **Dust** (mounting) | A few small flat puffs at the joint, dull as the floor, no higher than the part | at most 0.4 s |
 | **Going** (Off, Undo) | The part turns clear and fades | under 0.5 s |
 
-- The first and the third are the storyboard's. The dust is an addition of this
-  plan.
+- The first and the third are the storyboard's, and so is the dust that has
+  settled on a solid part. The puffs that lift when mounting are the addition of
+  this plan.
 - **No sparks, welding flash, smoke, falling pieces or soot:** nothing here may
   look like damage.
 - No flashing, no new shadowed light, nothing over the whole screen. One preview
@@ -65,11 +70,12 @@ and the wiring cannot.**
 | Back | 3 | library: a ratchet let go (`Ratchets-ChainHoist`) | synthesis |
 | Lid | 1 | library: a toolbox closing (`TOOLBOX`) | synthesis |
 
-- The names are those of files found by name in the libraries. **None was opened
-  or heard**, and a name does not say that the sound fits.
+- The names in brackets are of files found by listing what the owner's archives
+  hold. **None was opened or heard**, and a name does not say that the sound
+  fits.
 - Recordings come first because the owner has found synthesised gun sounds not
   realistic; short knocks and thuds that were synthesised have been accepted
-  (impacts, fuses).
+  (impacts and fuses, "Choices" in `projects/scrap-arena/audio/README.md`).
 - 48 kHz, 16-bit mono WAV, not placed in space. Repeated cues change take and
   pitch a little; Refused and Lid stay the same.
 - One cue at a time: a new one cuts the tail of the one before.
@@ -83,18 +89,22 @@ and the wiring cannot.**
 
 Proposals. **None is accepted or bought by this document.**
 
-| Source | What it would be used for | Licence | What is needed from the owner |
+For the library sounds the question of use is settled: the owner stated on
+2026-12-31 that they **may be used and may not be published**, and that no proof
+of purchase will be added (`projects/scrap-arena/audio/README.md`, "Licences of
+the library sounds"). The terms of sale of the owner's copies were not seen. A
+build given to anyone holds the sounds inside the game's package, not as loose
+files.
+
+| Source | What it would be used for | Licence, as the README records it | What is needed |
 |---|---|---|---|
 | Synthesis in the repository | fallbacks, Refused, the thud of Plate | the repository's own | nothing |
-| Audio Hero packs the owner has (`mechanical`, `darkwaveandindustrialpulse`) | ratchets, bolts, toolbox | [Audio Hero EULA](https://www.audiohero.com/end-user-license-agreement/): a valid subscription or bundle; files not to be published | to confirm the bundle is valid before a build is given to anyone |
-| Stormwave Audio pack the owner has (`industrialsoundeffectsbundle`) | latches, plates, ratchets | no published terms found: the licence is a PDF given to buyers | to find that PDF before a build is given to anyone; until then only the owner's statement covers it |
-| Other packs the owner has (`household`) | a latch | maker not established | not used unless established |
+| `industrialsoundeffectsbundle` (Stormwave Audio), in the README | latches, plates, ratchets | no published terms found: the owner's statement is the only basis | nothing |
+| `mechanical` and `darkwaveandindustrialpulse`, in the owner's Audio Hero folder, **not yet recorded in the repository** | ratchets, toolbox, bolts | Audio Hero by the folder's name; the [EULA](https://www.audiohero.com/end-user-license-agreement/) the README cites for its other packs | record them in the README and in `library_sounds.json` with the first cut |
+| `household`, **not yet recorded in the repository** | a latch | maker not checked: the archive is in the Audio Hero folder and in another collection | check the maker and record it before a cut is used; otherwise another latch |
 | Free recordings under [CC0](https://creativecommons.org/publicdomain/zero/1.0/) | only if the above do not serve | CC0, checked file by file | a separate yes before any download |
 | Fab's factory pack, its sounds | **not used** | they come from another site, for the demonstration only ([`fab-packs.md`](fab-packs.md)) | nothing |
 | Third-party effect packs | **none** | | nothing |
-
-The terms of sale of the owner's copies have not been seen
-(`projects/scrap-arena/audio/README.md`, "Licences of the library sounds").
 
 ## Order of work
 
@@ -105,6 +115,9 @@ The terms of sale of the owner's copies have not been seen
 | 3 | The clear material and the dust, with a capture to judge them | the plan of the move, and a window on the computer | S |
 | 4 | Wiring to the garage's events, and mute | the Unreal garage, with its slots, undo and saving | M |
 | 5 | The checks below, then the owner's trial | steps 2 to 4 | S |
+
+The move plan (#430) has the garage in its stage 4 and sound and effects in its
+stage 6; steps 3 and 4 fit there, and the move plan decides when.
 
 Sizes compare the steps with each other; they are not times. Sounds and effects
 are `teo`'s, screens `lena`'s, the events the Unreal programmer's.
