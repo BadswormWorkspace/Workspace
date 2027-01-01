@@ -143,8 +143,9 @@ with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
   | Incapacitated | down to 25% | none | none | links its neighbours |
   | Destroyed | below 25% | none | none | its remaining cubes fall as debris |
 
-  Incapacitated is decided and not built (#289): the build still calls that state
-  Damaged, and a module in it works at a reduced rate.
+  An incapacitated module does not fire, drive or turn (#289). The code still
+  names that state `DAMAGED`. A wheel never reaches it: it comes off with the
+  first cube it loses.
 
   A circuit bonus needs every module in the circuit intact, so the first hit on
   a key module breaks an enemy's circuit while its weapons keep firing.
@@ -691,8 +692,7 @@ re-verified.
   suggestion for the play test: check how often the player is left without
   weapons or unable to move, and if it is too often, change the threshold, which
   holds for both sides.
-- The build still has the old Damaged state; issue #289 changes it. An
-  incapacitated module keeps linking its neighbours, as a Damaged one did, until
+- Built by issue #289. An incapacitated module keeps linking its neighbours, as a Damaged one did, until
   someone decides otherwise.
 - Source: pull request #287, for `direction.md`.
 
