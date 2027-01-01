@@ -385,7 +385,7 @@ pianeta terra o su marte, ci possono essere diverse ambientazioni".
   domanda fatta in chat." The owner answered: "si certo". Only the owner can claim
   them, and the yes does not put any of them in the game.
 
-**Drones with orders, and the bar at the bottom of the HUD** (issue #391), asked by lena
+**Drones with orders, the HUD's bar and its language** (issue #391), asked by lena
 on the department's Discord, 2027-01-01; the answers as lena relayed them:
 
 - **Drones also explore, follow and recover, and it could depend on the module.** The
@@ -404,8 +404,13 @@ on the department's Discord, 2027-01-01; the answers as lena relayed them:
   richiedono regole di gioco nuove. A o B?" The owner answered: "A e B, non
   sovrapposti". Lena reads it as two blocks side by side, with a module in one of them
   only. What the slots' keys do is not decided.
+- **The text on screen is in English only, for now.** The question (`7afdf184`): "HUD,
+  terza domanda: le scritte a schermo. A) in inglese, come il gioco oggi; B) in
+  italiano, come nel mockup. A o B?" The owner answered: "inglese", and a direction of
+  12:37 pasted into lena's chat adds: "Solo inglese per ora".
 
-Neither changes the code order, and nothing is built.
+None of them changes the code order or approves the draft of the HUD (pull request
+#394), and nothing is built.
 
 **The first wave stays as it is** (issue #145), asked by pip-playtester on the
 department's Discord, question `875bb0b6`, 2027-01-01, as pip-playtester relayed it:
