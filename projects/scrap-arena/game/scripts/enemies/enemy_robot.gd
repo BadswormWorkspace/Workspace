@@ -7,17 +7,22 @@ extends RobotBody
 ## a telegraph shown for the type's whole telegraph time, in whose last part
 ## the aim stops following the target and the enemy holds still; its shots;
 ## then a pause. Only weapons whose arc covers the target take part, so a lost
-## weapon leaves its arc unthreatened, and an enemy with no weapon that can
-## reach the target, or none with a clear line to it, shows no telegraph at
-## all. A weapon whose line to the aim is blocked when the telegraph ends does
-## not fire; if none can, the attack is called off.
+## weapon, or one that has stopped (RobotModule.works), leaves its arc
+## unthreatened, and an enemy with no weapon that can reach the target, or none
+## with a clear line to it, shows no telegraph at all. A weapon whose line to
+## the aim is blocked when the telegraph ends does not fire; if none can, the
+## attack is called off.
 ##
 ## An enemy that has weapons but cannot fire from where it is, for PATIENCE
 ## seconds, looks for the nearest place it can fire from (FiringSpotSearch) and
 ## drives there, whatever its range, until it has fired.
 ##
-## With no weapon left it is disarmed: it rams its target (RamAttack), and once
-## it cannot move either it is defeated, as if shot in the core.
+## When the joint that carries its weapon has stopped, its hull aims instead:
+## where it could fire from, it stops and turns on the spot until the weapon
+## points at the target (docs/scrap-arena/disarmed-enemy-design.md).
+##
+## With no working weapon left it is disarmed: it rams its target (RamAttack),
+## and once it cannot move either it is defeated, as if shot in the core.
 
 signal attack_started(enemy: EnemyRobot)
 signal shot_fired(enemy: EnemyRobot, weapon: RobotModule, velocity: Vector3)
@@ -176,8 +181,8 @@ func is_warning_of_ram() -> bool:
 	return alive and ram.phase == RamAttack.Phase.WARNING
 
 
-## Whether no weapon is left on it. One whose weapon only has no line, or no
-## arc, is not disarmed.
+## Whether no weapon that works is left on it. One whose weapon only has no
+## line, or no arc, is not disarmed.
 func is_disarmed() -> bool:
 	return alive and get_weapons().is_empty()
 
@@ -195,7 +200,7 @@ func is_locked() -> bool:
 		and telegraph_time >= enemy_type.telegraph_seconds - enemy_type.lock_seconds)
 
 
-## The weapons of the current attack that are still standing.
+## The weapons of the current attack that still work.
 func attack_weapons() -> Array[RobotModule]:
 	var standing := get_weapons()
 	var weapons: Array[RobotModule] = []
@@ -268,7 +273,15 @@ func _in_arc(weapon: RobotModule, direction: Vector3) -> bool:
 
 ## Nothing of the world between it and the target's core.
 func _clear_line() -> bool:
-	return _clear_between(get_center_global(), target.get_core_global())
+	return _clear_between(_sight_from(global_position), target.get_core_global())
+
+
+## Where it looks at its target from when it stands at a place: the middle of
+## its hull; the axis it turns about when its hull aims, or beside a corner it
+## would gain and lose sight of the target as it turns.
+func _sight_from(at: Vector3) -> Vector3:
+	var middle := get_center_global() - global_position
+	return at + (Vector3.UP * middle.y if _stuck_weapon() else middle)
 
 
 func _has_clear_shot(weapon: RobotModule) -> bool:
@@ -305,15 +318,14 @@ func _fire_round() -> void:
 
 
 ## Whether a shot at the target from a place on the ground would have a clear
-## line, from the middle of the hull and from the height of its weapons.
+## line, from where it looks (_sight_from) and from the height of its weapons.
 func can_fire_from(at: Vector3) -> bool:
 	if is_disarmed():
 		return can_charge_from(at)
 	var core := target.get_core_global()
 	if at.distance_to(target.global_position) > enemy_type.max_attack_range:
 		return false
-	var here := global_position
-	if not _clear_between(at + (get_center_global() - here), core):
+	if not _clear_between(_sight_from(at), core):
 		return false
 	return get_weapons().any(func(weapon: RobotModule) -> bool:
 		return _clear_between(Vector3(at.x, muzzle_global(weapon).y, at.z), core))
@@ -354,6 +366,10 @@ func _look_for_a_spot(delta: float, engaged: bool) -> void:
 func _has_an_attack() -> bool:
 	if is_disarmed():
 		return can_charge_from(global_position)
+	# Until its hull has aimed a stuck weapon, the line from its muzzle means nothing.
+	var stuck := _stuck_weapon()
+	if stuck and _covering(aim_point, [stuck]).is_empty():
+		return _clear_line()
 	return _clear_line() and get_weapons().any(_has_clear_shot)
 
 
@@ -394,6 +410,12 @@ func _along_path(delta: float) -> Vector3:
 
 
 func _move(delta: float, engaged: bool) -> void:
+	var stuck := _stuck_weapon() if engaged and phase != Phase.FIRING and _path.is_empty() else null
+	if stuck and global_position.distance_to(target.global_position) <= enemy_type.max_attack_range and _clear_line():
+		drive(Vector3.ZERO, delta)
+		if not is_locked():
+			_aim_with_hull(stuck, delta)
+		return
 	var wish := Vector3.ZERO
 	var may_move := engaged and not is_locked() and (phase == Phase.WAITING or enemy_type.moves_while_attacking)
 	if may_move and not _path.is_empty():
@@ -406,6 +428,25 @@ func _move(delta: float, engaged: bool) -> void:
 	drive(wish * enemy_type.speed_scale, delta)
 	if engaged and not is_locked() and get_mobility() > 0.0:
 		turn_towards(target.global_position - global_position, delta)
+
+
+## A working weapon whose joint has stopped, when the hull can still turn to aim
+## it; null without one.
+func _stuck_weapon() -> RobotModule:
+	if get_mobility() <= 0.0:
+		return null
+	for weapon in get_weapons():
+		if weapon.mount and not weapon.mount.works():
+			return weapon
+	return null
+
+
+## Turns the hull a step towards where a weapon, at the angle its joint is stuck
+## at, points at the aim. Measured from the joint, as aim_joints_at does.
+func _aim_with_hull(weapon: RobotModule, delta: float) -> void:
+	var along := weapon.pose().basis * Vector3(weapon.facing)
+	var aside := atan2(-along.x, -along.z)
+	turn_towards((aim_point - to_global(weapon.mount.footprint_center())).rotated(Vector3.UP, -aside), delta)
 
 
 ## The way to go, round what stands in it; looked at every STEER_INTERVAL.

@@ -27,7 +27,7 @@ signal weapon_fired(weapon: RobotModule, muzzle: Vector3, direction: Vector3)
 
 ## Colour a cube fades towards as it loses health.
 const WORN := Color(0.12, 0.1, 0.09)
-## Brightness of a damaged module's cubes.
+## Brightness of a stopped module's cubes.
 const DAMAGED_BRIGHTNESS := 0.55
 ## How far a hit point is pushed along the shot to find the cube it entered:
 ## the hole rule's (HoleRule.PROBE), which digs robots and building pieces
@@ -163,10 +163,12 @@ func get_core() -> RobotModule:
 	return _core
 
 
+## The weapons that can fire: one that has stopped (RobotModule.works) is still
+## on the robot, but is none of them.
 func get_weapons() -> Array[RobotModule]:
 	var weapons: Array[RobotModule] = []
 	for module in _modules:
-		if module.type.is_weapon():
+		if module.type.is_weapon() and module.works():
 			weapons.append(module)
 	return weapons
 
@@ -387,15 +389,15 @@ func destroy_module(module: RobotModule) -> void:
 
 
 ## Fires every weapon that is ready and has the point inside its arc, then
-## waits its fire interval, or a given base interval, scaled by its state.
+## waits its fire interval, or a given base interval.
 ## Returns how many shots were fired.
 func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := false, base_interval := -1.0) -> int:
 	if not alive or projectiles == null:
 		return 0
 	var fired := 0
 	var to_local_basis := global_basis.inverse()
-	for module in _modules:
-		if not module.type.is_weapon() or (module.cooldown > 0.0 and not ignore_cooldown):
+	for module in get_weapons():
+		if module.cooldown > 0.0 and not ignore_cooldown:
 			continue
 		var pose := module.pose()
 		var muzzle := to_global(pose * module.muzzle_local())
@@ -413,21 +415,21 @@ func fire_weapons_at(point: Vector3, collision_mask: int, ignore_cooldown := fal
 
 
 ## Turns every rotating joint a step towards a world point, at its turn rate
-## (halved while damaged) and within its limits. Only rotors about the
-## vertical aim; a hinge or a plate, and a joint that has given way, stay
-## where they are. JointMotor drives the mount bench's joints instead.
+## and within its limits. Only rotors about the vertical aim; a hinge or a
+## plate, and a joint that has stopped or given way, stay where they are.
+## JointMotor drives the mount bench's joints instead.
 func aim_joints_at(point: Vector3, delta: float) -> void:
 	if not alive:
 		return
 	for joint in get_joints():
 		if joint.type.joint_kind != ModuleType.JointKind.ROTOR or joint.type.joint_axis != Vector3i.ZERO \
-				or _given_way.has(joint):
+				or _given_way.has(joint) or not joint.works():
 			continue
 		var to_point := global_basis.inverse() * (point - to_global(joint.footprint_center()))
 		if Vector2(to_point.x, to_point.z).length_squared() < 0.01:
 			continue
 		var want := atan2(-to_point.x, -to_point.z)
-		var step := deg_to_rad(joint.type.joint_turn_rate_degrees) * joint.function_factor() * joint.level_factor() * delta
+		var step := deg_to_rad(joint.type.joint_turn_rate_degrees) * joint.level_factor() * delta
 		var turned := joint.yaw
 		if joint.type.yaw_limit_degrees >= 180.0:
 			turned = wrapf(joint.yaw + clampf(angle_difference(joint.yaw, want), -step, step), -PI, PI)
@@ -675,8 +677,8 @@ func _update_function() -> void:
 
 
 ## How a robot with these modules moves, as a dictionary: "mobility" (0 to 1,
-## the thrust of its locomotion modules against its mass), and "top_speed",
-## "acceleration", "handling" and "turn_rate_degrees" of its strongest
+## the thrust of its working locomotion modules against its mass), and
+## "top_speed", "acceleration", "handling" and "turn_rate_degrees" of its strongest
 ## locomotion module (the first, among equals). "has_locomotion" is whether
 ## it has one; without, the speeds are the DEFAULT_ ones and the mobility is 0.
 ## The robot's own numbers and the debug hangar's stats both come from here.
@@ -687,7 +689,8 @@ static func locomotion_of(modules: Array[RobotModule]) -> Dictionary:
 	for module in modules:
 		mass += module.mass()
 		if module.type.is_locomotion():
-			thrust += module.type.thrust * module.function_factor() * module.level_factor()
+			if module.works():
+				thrust += module.type.thrust * module.level_factor()
 			if strongest == null or module.type.thrust > strongest.type.thrust:
 				strongest = module
 	var result := {

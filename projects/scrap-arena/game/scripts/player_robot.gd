@@ -402,7 +402,7 @@ func get_status_text() -> String:
 	if not alive:
 		return "Core destroyed - press R to restart"
 	var states := count_states()
-	return "%s | Core %d/%d | Weapons %d | Mobility %d%% | Modules: %d intact, %d working, %d damaged" % [
+	return "%s | Core %d/%d | Weapons %d | Mobility %d%% | Modules: %d intact, %d working, %d stopped" % [
 		design.display_name, ceili(core_health()), roundi(core_max_health()), get_weapons().size(),
 		roundi(get_mobility() * 100.0), states.get(RobotModule.State.INTACT, 0),
 		states.get(RobotModule.State.WORKING, 0), states.get(RobotModule.State.DAMAGED, 0)]
