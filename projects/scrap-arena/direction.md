@@ -316,6 +316,19 @@ the department's Discord, 2027-01-01:
   and what it does to weight and mobility are not decided: nora-game-designer's
   design in #378 proposes them, and nothing is built before the owner approves it.
 
+**Three concept studies of 2026-12-26 are historical references** (issue #375). The
+source is a report, not the owner's words: the coordinator session's text, pasted into
+the producer's chat on 2027-01-01. Neither the question nor the exact answer is
+available.
+
+- **What the report says the owner approved**, with the owner's name left out:
+  "approvato esplicitamente solo i tre concept mostrati (anteprime del 26/12). Sono
+  riferimenti storici, non asset candidati alla produzione". The three are the
+  `module-variants-realistic` studies of iena, portaferro and telaio-nove.
+- **Its limits**, from the same report: the label is reversible, no file is deleted or
+  moved, variants that were not shown are not covered, and C46 is not archived because
+  it is still to be checked ("da verificare").
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
