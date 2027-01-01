@@ -101,7 +101,7 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
 | `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
 | the other `library/*.wav` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
-| `audio/tank/b/shot_1.wav` to `shot_3.wav`, `idle.wav`, `load.wav`, `tracks.wav` | cut by `build_tank.py` (#353) and `build_engine.py` (#361) from a U.S. Army video, see [below](#the-tanks-chosen-sounds) | yes: the sound of the video | public domain, works of the U.S. Government |
+| `audio/tank/b/shot_1.wav` to `shot_3.wav`, `idle.wav`, `load.wav`, `tracks.wav` | cut by `build_tank.py` and `build_engine.py` from a U.S. Army video, see [below](#the-tanks-chosen-sounds) | yes: the sound of the video | public domain, works of the U.S. Government |
 | `audio/tank/e/blast_1.wav`, `blast_2.wav` | cut by `build_tank_def.py` (#459) from single files of the Sonniss GameAudioGDC bundles, see [below](#the-tanks-chosen-sounds) | yes: BluezoneCorp (2023), Gamemaster Audio (2017), Lukas Tvrdon (2018) | use in the game allowed, publishing the files not allowed: [GameAudioGDC licence](https://sonniss.com/gdc-bundle-license/) 2.0 |
 
 No generation provider was used.
@@ -156,8 +156,15 @@ They are cut from a video by Matthew Oldham, U.S. Army, [DVIDS
 marked a work of the U.S. Government in the public domain on [Wikimedia
 Commons](https://commons.wikimedia.org/wiki/File:Strong_Europe_Tank_Challenge_2017_Poland.ogv)
 (`PD-USGov-Military-Army`), where it was downloaded on 2027-01-01. The use of it
-implies no endorsement by the U.S. Department of Defense. Their recipes are in
-#353 and #361, not merged.
+implies no endorsement by the U.S. Department of Defense. Its sound is in the
+asset store as `audio/sources/dvids_525613.wav`. Make the files again from
+`projects/scrap-arena/`, with the folder of the libraries (the recipes write
+their other versions too):
+
+```
+python audio/build_tank.py <folder of the libraries> audio/sources audio
+python audio/build_engine.py <folder of the libraries> audio/sources audio
+```
 
 ### The shell's blast E
 
