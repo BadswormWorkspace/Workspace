@@ -47,7 +47,8 @@ Commit, push and merge on `concept/scrap-arena`, without asking at each step, of
 - Merging a proposal does not approve it.
 - The delegation changes no protection and no permission of the platform. An
   employee's session may still have to ask the owner before it pushes.
-- The earlier approval for the intermittent test of #413 (pull request #426) stays
-  as given. It does not extend to another intermittent check.
+- The owner's earlier choice for the intermittent test of #413 stays as given: fix
+  only the test, not the game, and merge only after QA and CI are green. It does not
+  extend to another intermittent check.
 - The owner is asked about the creative and technical points that matter, grouped
   where possible.
