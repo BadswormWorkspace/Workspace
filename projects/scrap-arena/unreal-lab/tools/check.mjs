@@ -1,0 +1,97 @@
+// Measures one scripted run and compares it with the same run in the Godot game.
+//   node tools/check.mjs <run folder> <reference folder> <scenario>
+// Each folder holds frames.csv as both games write it, in the game's axes: x to
+// the right, z backwards, metres; yaw in radians, positive to the left.
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const HZ = 60;
+// Fixed before the first run. The larger of the share and the least counts.
+const SHARE = 0.1;
+const LEAST = { mps: 0.1, s: 0.05, m: 0.1, deg: 1 };
+const STILL_MPS = 0.05;
+const STILL_FRAMES = 600;
+const COLUMNS = 'frame,phase,x_m,z_m,yaw_rad';
+
+export function parseFrames(text) {
+  const [head, ...rows] = text.trim().split(/\r?\n/);
+  if (head !== COLUMNS) throw new Error(`the columns are not ${COLUMNS}`);
+  return rows.map((row) => {
+    const [frame, phase, x, z, yaw] = row.split(',');
+    return { frame: Number(frame), phase, x: Number(x), z: Number(z), yaw: Number(yaw) };
+  });
+}
+
+const turn = (from, to) => Math.atan2(Math.sin(to - from), Math.cos(to - from));
+const round = (value) => Math.round(value * 1000) / 1000;
+
+/** What the vehicle did in each phase. The speed comes from two positions. */
+export function figures(frames) {
+  const moves = frames.map((now, i) => {
+    const last = frames[i - 1] ?? now;
+    const dx = now.x - last.x, dz = now.z - last.z;
+    return { phase: now.phase, dx, dz, m: Math.hypot(dx, dz), turned: turn(last.yaw, now.yaw) };
+  });
+  const result = {};
+  for (const phase of new Set(frames.map((f) => f.phase))) {
+    const first = moves.findIndex((m) => m.phase === phase);
+    const own = moves.filter((m) => m.phase === phase);
+    const top = Math.max(...own.map((m) => m.m)) * HZ;
+    const found = { top_mps: top, moved_m: own.reduce((sum, m) => sum + m.m, 0), turned_deg: own.reduce((sum, m) => sum + m.turned, 0) * 180 / Math.PI };
+    if (phase === 'go') found.to_top_s = (own.findIndex((m) => m.m * HZ >= top * 0.95) + 1) / HZ;
+    if (phase === 'brake') {
+      // Until it stands or begins to go back.
+      const before = moves[first - 1];
+      const end = own.findIndex((m) => m.m * HZ < STILL_MPS || m.dx * before.dx + m.dz * before.dz <= 0);
+      found.stop_m = end < 0 ? Infinity : own.slice(0, end).reduce((sum, m) => sum + m.m, 0);
+    }
+    if (phase === 'rest') found.drift_mps = Math.max(...own.slice(-STILL_FRAMES).map((m) => m.m)) * HZ;
+    result[phase] = Object.fromEntries(Object.entries(found).map(([name, value]) => [name, round(value)]));
+  }
+  return result;
+}
+
+/** What is wrong with the frames themselves: a run that stopped half way is no run. */
+function gaps(frames, scenario) {
+  const expected = scenario.phases.flatMap((p) => Array(p.frames).fill(p.name));
+  if (frames.length !== expected.length) return [`${frames.length} frames of ${expected.length}`];
+  const numbered = frames.findIndex((f, i) => f.frame !== i || ![f.x, f.z, f.yaw].every(Number.isFinite));
+  if (numbered >= 0) return [`frame ${numbered} is missing or has no number`];
+  const wrong = frames.findIndex((f, i) => f.phase !== expected[i]);
+  return wrong >= 0 ? [`frame ${wrong} is in phase ${frames[wrong].phase}, not ${expected[wrong]}`] : [];
+}
+
+export function compare(run, reference, scenario) {
+  const failures = [...gaps(run, scenario), ...gaps(reference, scenario).map((why) => `reference: ${why}`)];
+  if (failures.length) return { passed: false, failures };
+  const ours = figures(run), game = figures(reference);
+  for (const [phase, wanted] of Object.entries(game)) {
+    for (const [name, value] of Object.entries(wanted)) {
+      if (name === 'drift_mps') continue;
+      const limit = Math.max(Math.abs(value) * SHARE, LEAST[name.split('_').at(-1)]);
+      const got = ours[phase][name];
+      if (!(Math.abs(got - value) <= limit)) failures.push(`${phase}.${name} is ${got}, Godot ${value}`);
+    }
+    if (ours[phase].drift_mps >= STILL_MPS) failures.push(`${phase}: not still, ${ours[phase].drift_mps} m/s`);
+  }
+  return { passed: failures.length === 0, failures, figures: ours, reference: game };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [runFolder, referenceFolder, name] = process.argv.slice(2);
+  let answer;
+  try {
+    const all = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../scenarios.json'), 'utf8'));
+    const scenario = all.scenarios.find((s) => s.name === name);
+    if (!scenario) throw new Error(`no scenario ${name}`);
+    const load = (folder) => parseFrames(readFileSync(join(folder, 'frames.csv'), 'utf8'));
+    answer = compare(load(runFolder), load(referenceFolder), scenario);
+    const result = JSON.parse(readFileSync(join(runFolder, 'result.json'), 'utf8'));
+    if (result.finished !== true || result.scenario !== name) answer = { ...answer, passed: false, failures: [...answer.failures, 'result.json does not say that it finished'] };
+  } catch (error) {
+    answer = { passed: false, failures: [error.message] };
+  }
+  console.log(JSON.stringify(answer));
+  process.exitCode = answer.passed ? 0 : 1;
+}

@@ -1,0 +1,211 @@
+#Requires -Version 7
+<#
+Builds the Unreal trial of Scrap Arena (issue #398), plays its scenarios and
+checks them against the same scenarios in the Godot game. Only in a window agreed
+with the producer: the build loads the processor and the disk fully.
+
+  -Stage       rules      compiles and runs the tests of the rules, without Unreal
+               reference  plays the scenarios in a copy of the Godot game, unseen
+               build      builds the project for the editor
+               try        plays every scenario in Unreal, unseen, and checks it
+               seen       one scenario in a window, with a screenshot
+               play       opens the yard for a player; ends when they quit
+               all        reference, rules, build, try: the default
+  -Only        names of the scenarios to try; without it, every one
+  -Engine      the folder UE_5.8; without it, the one registered for this user
+  -Godot       the Godot 4.8 console program; without it, the usual place
+  -CapMinutes  after this long it stops what it started and says what is missing
+  -ShowOnly    prints every command and starts nothing
+
+It writes under .superpowers/trial/, which Git ignores: the copies of the two
+projects (p, game), the engine's cache (ddc), the reference and the results. The
+engine's own tools also write in the engine's folder, as in gate G1. It stops
+only the processes it started.
+#>
+param(
+  [ValidateSet('all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'all',
+  [string[]]$Only = @(),
+  [string]$Engine = '',
+  [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe",
+  [ValidateRange(1, 120)] [int]$CapMinutes = 60,
+  [switch]$ShowOnly
+)
+$ErrorActionPreference = 'Stop'
+[Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
+
+$repo = (Resolve-Path -LiteralPath "$PSScriptRoot/../../..").Path
+$work = Join-Path $repo '.superpowers/trial'
+$project = Join-Path $work 'p'
+$uproject = Join-Path $project 'ScrapTrial.uproject'
+$game = Join-Path $work 'game'
+$reference = Join-Path $work 'reference'
+$results = Join-Path $work "results/$(Get-Date -Format 'yyyyMMdd-HHmmss')-$Stage"
+$rules = Join-Path $PSScriptRoot 'project/Source/ScrapTrial/Rules'
+$scenarioFile = Join-Path $PSScriptRoot 'scenarios.json'
+$deadline = (Get-Date).AddMinutes($CapMinutes)
+$times = [Collections.Generic.List[string]]::new()
+
+$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') }
+
+# pwsh -File hands over 'whole,turn' as one string.
+$Only = @($Only -split ',' | Where-Object { $_ })
+$scenarios = @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name)
+$unknown = @($Only | Where-Object { $_ -notin $scenarios })
+if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
+if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
+
+if (-not $Engine) {
+  $builds = Get-ItemProperty 'HKCU:\Software\Epic Games\Unreal Engine\Builds' -ErrorAction SilentlyContinue
+  $Engine = $builds.'5.8'
+}
+if (-not $Engine -or -not (Test-Path -LiteralPath (Join-Path $Engine 'Engine/Build/Build.version'))) { throw 'Give -Engine, the folder UE_5.8.' }
+$version = Get-Content -Raw (Join-Path $Engine 'Engine/Build/Build.version') | ConvertFrom-Json
+$found = '{0}.{1}.{2}' -f $version.MajorVersion, $version.MinorVersion, $version.PatchVersion
+if ($found -ne '5.8.4') { throw "the engine is $found, and the trial is for 5.8.4" }
+$editor = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
+$window = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor.exe'
+
+# Runs one program to its end, or to the time it may take, and returns its exit
+# code; 'timeout' when it was stopped. The arguments are quoted here where needed.
+function Invoke-Step([string]$Name, [string]$File, [string[]]$Arguments, [string]$Log, [double]$Minutes) {
+  $line = ($Arguments | ForEach-Object { $_ -match '\s' ? "`"$_`"" : $_ }) -join ' '
+  if ($ShowOnly) { Write-Host "[$Name] $File $line"; return 0 }
+  $left = [Math]::Min($Minutes, ($deadline - (Get-Date)).TotalMinutes)
+  if ($left -le 0) { Write-Host "[$Name] not started: the window is over"; return 'timeout' }
+  $watch = [Diagnostics.Stopwatch]::StartNew()
+  $process = Start-Process -FilePath $File -ArgumentList $line -NoNewWindow -PassThru -RedirectStandardOutput $Log -RedirectStandardError "$Log.err"
+  $null = $process.Handle  # without it the exit code is lost
+  $ended = $process.WaitForExit([int]($left * 60000))
+  if (-not $ended) { taskkill /PID $process.Id /T /F | Out-Null }
+  $code = $ended ? $process.ExitCode : 'timeout'
+  $times.Add(('| {0} | {1:n1} | {2} |' -f $Name, $watch.Elapsed.TotalSeconds, $code))
+  Write-Host ('[{0}] exit code {1}, {2:n1} seconds' -f $Name, $code, $watch.Elapsed.TotalSeconds)
+  return $code
+}
+
+function Write-Summary([string[]]$Rows) {
+  if ($ShowOnly) { return }
+  $lines = @("# Unreal trial, stage $Stage", '', "- engine: $found, changelist $($version.Changelist)", "- commit: $(git -C $repo rev-parse --short HEAD)",
+    '', '| step | seconds | exit code |', '|---|---|---|') + $times
+  if ($Rows) { $lines += @('', '| scenario | result | why not | figures |', '|---|---|---|---|') + $Rows }
+  Set-Content -LiteralPath (Join-Path $results 'summary.md') -Value $lines -Encoding utf8
+  Write-Host "summary: $(Join-Path $results 'summary.md')"
+}
+
+function Stop-Here([string]$Why) { Write-Summary; throw $Why }
+
+if (-not $ShowOnly) {
+  # Unreal's build tools run inside dotnet, so their name is in the command line.
+  $busy = Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(godot|blender|UnrealEditor|UnrealBuildTool|AutomationTool|ShaderCompileWorker)' -or
+    ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool|AutomationTool') }
+  if ($busy) { throw "the machine is in use: $(($busy.Name | Sort-Object -Unique) -join ', ')" }
+  foreach ($letter in 'C', 'D') {
+    $free = (Get-PSDrive $letter).Free / 1GB
+    if ($free -lt 30) { throw ('{0}: has {1:n0} GB free, 30 needed' -f $letter, $free) }
+  }
+  New-Item -ItemType Directory -Force $work, $results, $project | Out-Null
+  $ignore = Join-Path $repo '.superpowers/.gitignore'
+  if (-not (Test-Path -LiteralPath $ignore)) { Set-Content -LiteralPath $ignore -Value '*' }
+  node (Join-Path $PSScriptRoot 'tools/export-rules.mjs') --check
+  if ($LASTEXITCODE -ne 0) { throw 'the exported rules are out of date' }
+}
+
+$cacheBefore = [Environment]::GetEnvironmentVariable('UE-LocalDataCachePath')
+try {
+  # For this process and what it starts, not for the user.
+  [Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', (Join-Path $work 'ddc'))
+
+  if (& $wants 'reference') {
+    $commit = [regex]::Match((Get-Content -Raw (Join-Path $PSScriptRoot 'tools/export-rules.mjs')), "GAME_COMMIT = '(\w+)'").Groups[1].Value
+    if (-not $ShowOnly) {
+      # The rules, the data and the scenes, without the models, which are not in Git.
+      if (Test-Path -LiteralPath $game) { Remove-Item -LiteralPath $game -Recurse -Force }
+      New-Item -ItemType Directory -Force $game, $reference | Out-Null
+      $archive = Join-Path $work 'game.tar'
+      git -C $repo archive -o $archive "${commit}:projects/scrap-arena/game" scripts data scenes shaders project.godot
+      if ($LASTEXITCODE -ne 0) { throw "no game at $commit" }
+      tar -x -f $archive -C $game
+      if ($LASTEXITCODE -ne 0) { throw 'the copy of the game failed' }
+      Remove-Item -LiteralPath $archive
+      foreach ($file in Get-ChildItem (Join-Path $game 'data/modules/*.tres')) {
+        $kept = Get-Content -LiteralPath $file.FullName | Where-Object { $_ -notmatch '^(\[ext_resource type="PackedScene"|model = )' }
+        Set-Content -LiteralPath $file.FullName -Value $kept -Encoding utf8NoBOM
+      }
+      Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'tools/reference.gd') -Destination $game
+    }
+    # The import complains of the missing models; what counts is the next step.
+    $null = Invoke-Step 'godot-import' $Godot @('--headless', '--path', $game, '--import') (Join-Path $results 'godot-import.txt') 5
+    $code = Invoke-Step 'reference' $Godot @('--headless', '--fixed-fps', '60', '--path', $game, '-s', 'res://reference.gd', '--', $scenarioFile, $reference) (Join-Path $results 'reference.txt') 5
+    if ($code -ne 0) { Stop-Here "Godot gave no reference: $(Join-Path $results 'reference.txt')" }
+  }
+
+  if (& $wants 'rules') {
+    $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+    $studio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+    if (-not $studio) { throw 'no Visual C++ found' }
+    $build = Join-Path $work 'rules'
+    $script = Join-Path $work 'rules.cmd'
+    if (-not $ShowOnly) {
+      New-Item -ItemType Directory -Force $build | Out-Null
+      Set-Content -LiteralPath $script -Encoding ascii -Value @(
+        '@echo off'
+        "call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul || exit /b 1"
+        "cd /d `"$build`" || exit /b 1"
+        "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\Robot.cpp`" `"$rules\Driving.cpp`" /Fe:rules-test.exe || exit /b 1"
+        "rules-test.exe `"$($reference -replace '\\', '/')`""
+      )
+    }
+    $log = Join-Path $results 'rules.txt'
+    $code = Invoke-Step 'rules' "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
+    if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^rules:|error|warning' } | ForEach-Object { Write-Host $_ } }
+    if ($code -ne 0) { Stop-Here "the tests of the rules failed: $log" }
+  }
+
+  if (& $wants 'build') {
+    if (-not $ShowOnly) {
+      Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'project/ScrapTrial.uproject') -Destination $uproject
+      foreach ($part in 'Config', 'Source') {
+        robocopy (Join-Path $PSScriptRoot "project/$part") (Join-Path $project $part) /MIR /NJH /NJS /NDL /NFL | Out-Null
+        if ($LASTEXITCODE -ge 8) { throw "copying $part failed" }
+      }
+    }
+    $log = Join-Path $results 'build.txt'
+    $code = Invoke-Step 'build' (Join-Path $Engine 'Engine/Build/BatchFiles/Build.bat') @('ScrapTrialEditor', 'Win64', 'Development', "-Project=$uproject", '-WaitMutex', '-NoHotReload') $log 30
+    if ($code -ne 0) {
+      if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | Where-Object { $_ -match 'error' } | Select-Object -First 20 | ForEach-Object { Write-Host $_ } }
+      Stop-Here "the build failed: $log"
+    }
+  }
+
+  if (& $wants 'try') {
+    $rows = @()
+    foreach ($name in $scenarios) {
+      $folder = Join-Path $results $name
+      if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+      $code = Invoke-Step $name $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
+      if ($ShowOnly) { continue }
+      $text = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name | Out-String
+      Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
+      $check = $text | ConvertFrom-Json
+      # Passed only when the checker says so: a checker that stops says nothing.
+      $why = @($check.failures | Where-Object { $_ })
+      if ($check.passed -ne $true -and -not $why) { $why = @('the checker gave no answer') }
+      if ($code -ne 0) { $why = @("exit code $code") + $why }
+      $rows += '| {0} | {1} | {2} | {3} |' -f $name, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($check.figures | ConvertTo-Json -Compress -Depth 5)
+      Write-Host "[$name] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+    }
+    Write-Summary $rows
+  } elseif ($Stage -eq 'seen') {
+    $name = $Only ? $Only[0] : 'lost-moving'
+    $folder = Join-Path $results $name
+    if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+    $null = Invoke-Step "seen-$name" $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialScenario=$name", "-TrialOut=$folder",
+      "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 15
+    Write-Summary
+  } elseif ($Stage -eq 'play') {
+    $null = Invoke-Step 'play' $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-abslog=$(Join-Path $results 'game.log')") (Join-Path $results 'output.txt') $CapMinutes
+    Write-Summary
+  } else { Write-Summary }
+} finally {
+  [Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', $cacheBefore)
+}
