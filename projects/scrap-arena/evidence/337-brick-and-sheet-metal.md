@@ -57,8 +57,8 @@ All measure what the design changes:
 - **`landing-break-check.md`,** which `test_landing_break.gd` reads, was worked
   out again by its script with the health of sheet metal. Only the container
   and the corrugated roof change. The roof now breaks in two in a free fall of
-  9 m or more, which the design does not mention: in its trial the roof stayed
-  whole from 9 m.
+  about 9 m or more. 9 m is at the edge, 160 to pay out of 166, so in the
+  design's trial the roof stayed whole. The design now says so.
 
 The whole suite passes, 56 files of 56.
 
