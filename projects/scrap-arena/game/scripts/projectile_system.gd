@@ -3,11 +3,14 @@ extends Node3D
 
 ## Projectiles handled in bulk. Positions and velocities live in packed arrays
 ## and one MultiMesh draws them all. Every physics tick casts a ray along each
-## projectile's path, so fast shots cannot pass through thin geometry.
+## projectile's path, so fast shots cannot pass through thin geometry. One with
+## a blast, a shell, explodes where it lands, on whatever that is.
 
 ## Emitted when a projectile hits something. While it is, hit_damage is the
-## projectile's damage.
+## damage of the projectile's hit, without its blast.
 signal hit(collider: Object, hit_position: Vector3, hit_normal: Vector3, projectile_velocity: Vector3)
+## Emitted after a shell's blast has done its damage.
+signal blasted(at: Vector3, blast: Reaction)
 
 ## How long a projectile flies before it is dropped, in seconds: the default
 ## of lifetime, a constant so the stand-in field can read it without a node
@@ -21,6 +24,8 @@ const LIFETIME := 3.0
 @export var radius := 0.12
 @export var color := Color(1.0, 0.72, 0.2)
 
+## What the shells' blasts go off in; without one they do not explode.
+var reactor: Reactor
 ## Duration of the last physics update of all projectiles, in microseconds.
 var last_physics_usec := 0
 ## The damage of the projectile that hit is telling of, before what it hit has
@@ -32,6 +37,7 @@ var _velocities := PackedVector3Array()
 var _ages := PackedFloat32Array()
 var _masks := PackedInt32Array()
 var _damages := PackedFloat32Array()
+var _blasts: Array[Reaction] = []
 var _multimesh: MultiMesh
 var _query := PhysicsRayQueryParameters3D.new()
 
@@ -63,8 +69,8 @@ func _ready() -> void:
 
 ## Adds a projectile. Returns false when the pool is full.
 ## A hit object with a take_hit(damage, position, velocity) method receives the
-## damage.
-func spawn(from: Vector3, velocity: Vector3, collision_mask: int, damage := 0.0) -> bool:
+## damage. With a blast, that goes off after the hit, in the reactor.
+func spawn(from: Vector3, velocity: Vector3, collision_mask: int, damage := 0.0, blast: Reaction = null) -> bool:
 	if _positions.size() >= max_projectiles:
 		return false
 	_positions.append(from)
@@ -72,6 +78,7 @@ func spawn(from: Vector3, velocity: Vector3, collision_mask: int, damage := 0.0)
 	_ages.append(0.0)
 	_masks.append(collision_mask)
 	_damages.append(damage)
+	_blasts.append(blast)
 	return true
 
 
@@ -85,6 +92,7 @@ func clear() -> void:
 	_ages.clear()
 	_masks.clear()
 	_damages.clear()
+	_blasts.clear()
 
 
 func _physics_process(delta: float) -> void:
@@ -105,7 +113,7 @@ func _step(delta: float) -> void:
 		_query.collision_mask = _masks[i]
 		var result := space.intersect_ray(_query)
 		if not result.is_empty():
-			_apply_hit(result, _velocities[i], _damages[i])
+			_apply_hit(result, _velocities[i], _damages[i], _blasts[i])
 			_remove_at(i)
 			continue
 		if _ages[i] >= lifetime:
@@ -125,7 +133,7 @@ func _process(_delta: float) -> void:
 		_multimesh.set_instance_transform(i, Transform3D(Basis.IDENTITY, _positions[i] + _velocities[i] * lead))
 
 
-func _apply_hit(result: Dictionary, velocity: Vector3, damage: float) -> void:
+func _apply_hit(result: Dictionary, velocity: Vector3, damage: float, blast: Reaction = null) -> void:
 	var collider: Object = result["collider"]
 	var hit_position: Vector3 = result["position"]
 	var hit_normal: Vector3 = result["normal"]
@@ -139,6 +147,11 @@ func _apply_hit(result: Dictionary, velocity: Vector3, damage: float) -> void:
 	hit_damage = 0.0
 	if damage > 0.0 and collider.has_method(&"take_hit"):
 		collider.call(&"take_hit", damage, hit_position, velocity)
+	if blast and reactor:
+		# The hit may have freed what it struck.
+		var struck := collider as Node3D if is_instance_valid(collider) else null
+		reactor.blast_at(hit_position, blast, struck, velocity.normalized())
+		blasted.emit(hit_position, blast)
 
 
 func _remove_at(i: int) -> void:
@@ -148,8 +161,10 @@ func _remove_at(i: int) -> void:
 	_ages[i] = _ages[last]
 	_masks[i] = _masks[last]
 	_damages[i] = _damages[last]
+	_blasts[i] = _blasts[last]
 	_positions.resize(last)
 	_velocities.resize(last)
 	_ages.resize(last)
 	_masks.resize(last)
 	_damages.resize(last)
+	_blasts.resize(last)
