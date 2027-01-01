@@ -138,8 +138,9 @@ off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages
   vera-partner found that a project may set them. Nothing on the PC outside the trial was changed.
 - **That it works is not shown yet:** Unreal was not started to try it. From now on `run.ps1` looks
   after every step, with `tools/check-sending.mjs`, and starts nothing more if a session was opened
-  or a report sent, or if that program started and left no log to read. It can only tell after the step, so the next start has to be a short one. On the
-  logs of this evening the check fails, as it should.
+  or a report sent, or if that program started and left no log to read. It can only tell after the
+  step, so the next start has to be a short one. On the logs of this evening the check fails, as it
+  should.
 
 ## The vehicles that go too far
 
