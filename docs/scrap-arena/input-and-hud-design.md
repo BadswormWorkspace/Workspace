@@ -9,7 +9,8 @@ A fictional game: no real weapon or targeting.
 It builds on [`hud-views-design.md`](hud-views-design.md),
 [`camera-view-design.md`](camera-view-design.md),
 [`first-person-design.md`](first-person-design.md),
-[`ammunition-plan.md`](ammunition-plan.md) and the
+[`ammunition-plan.md`](ammunition-plan.md),
+[`chains-and-materials-design.md`](chains-and-materials-design.md) and the
 [manual of the baseline](baseline-manual.md).
 
 ## One key, one meaning in each place
@@ -35,7 +36,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 | `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
 | `Tab`, held | analysis | open, 7 |
 | `F` | the deconstructing module | the key: answered, 5; the module is to be defined |
-| `R` | reload or recharge | open, 6 |
+| `R`, held while standing still | repair in the field: material closes the holes of modules still mounted | the key: answered, 6; the rule approved before, not built |
 | `E` | interact | reserved: nothing to interact with yet |
 | `G` | order to support robots | reserved: orders during a fight are not decided |
 | `M`, `Esc`, `Enter` | sound; free the mouse; go on after a wave | built |
@@ -56,8 +57,8 @@ accident. A mouse or a touchpad without a middle button needs the key remapped.
 | `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | the owner chose `Q` and the three views; the isometric one is for moving on the map (question 4) |
 | `T` | ammunition | planned on `C` and the wheel, not built: neither is bound in a fight, and only the workshop reads the wheel (`ammunition-plan.md`, D3) | the owner chose `T` (question 2); the wheel is kept |
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
-| `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | the owner gave `F` to a deconstructing module, to be defined (question 5); that collecting by driving over stays is lena's reading, the answer does not mention it |
-| `R` | reload or recharge | restarts the run; ammunition is limited and has no reload | question 6 |
+| `F` | salvage Scrap | salvage and ammunition boxes are collected by driving over them; rubble cubes by standing still (approved, not built) | the owner gave `F` to a deconstructing module, to be defined (question 5); that collecting stays as it is is lena's reading, the answer does not mention it |
+| `R` | reload or recharge | restarts the run. Repair in the field is approved, its key not chosen (`chains-and-materials-design.md`, where `G` is the designer's call) | the owner gave `R` to repair (question 6) |
 | `1`-`4` | module abilities | `1` `2` restart with the vehicle or the tank | proposed below |
 | `Space` | mobility ability | nora's first value for the saw (the owner chose "a key of its own", not which) | the saw takes a numbered slot, which is a key of its own; nora to confirm |
 | `G` | orders to support robots | one programme for each drone bay, not changed in a fight | left to nora |
@@ -110,6 +111,16 @@ with the mouse on the left, what has its own key on the right.
 - `T` is a tap. A wheel of types held open has nothing to show while a gun has two;
   it is worth drawing when one has three.
 
+## HUD: repair in the field
+
+The rule is the approved one; what follows on the screen is proposed.
+
+- The line of the materials held, by kind, is the one the design already asks for.
+- While `R` works, the notice line says `Repairing`, the module that gets cubes
+  back is marked on the silhouette, and the count of its material goes down.
+- A press that cannot act says why: `Stop to repair`, `No material`,
+  `Nothing to repair`.
+
 ## Questions for the owner
 
 One at a time.
@@ -141,10 +152,14 @@ One at a time.
    **A was recommended. Answered** by the owner on the department's Discord,
    2027-01-01, with neither: «F verrà usato per il modulo che decostruisce , TBD»
    (issue #468, comment 8290107071). The
-   answer does not mention collecting: that it stays by driving over is lena's
-   reading.
+   answer does not mention collecting: that it stays as it is is lena's
+   reading. The question said "driving over": that holds for salvage and
+   ammunition boxes. Rubble cubes are collected by standing still, as approved.
 6. **`R`.** A) nothing reloads or recharges by a key. B) something does: nora
-   designs what. **A recommended:** ammunition is a limited stock, as approved.
+   designs what. **A was recommended. Answered** by the owner on the department's
+   Discord, 2027-01-01: «B , stando fermi con R si usano macerie-ferro-altro per
+   ripararsi» (issue #468, comment 8290313397). This is the approved Repair in the field,
+   which the question should have named: nothing new to design, only its key.
 7. **`Tab`, the analysis.** A) the parts of the machine under the crosshair, each
    with its state. B) the links of the level: what would set off what.
    **A recommended:** the parts and their states exist in the game.
