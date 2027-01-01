@@ -12,8 +12,9 @@ producer: it loads the processor and the disk fully.
   -ShowOnly    prints every command and starts nothing
 
 Everything it writes is under .superpowers/g1/, which Git ignores: the copy of
-the project (p), the engine's cache (ddc), the packages (a) and the results. It
-writes nothing in the engine's folder and stops only the processes it started.
+the project (p), the engine's cache (ddc), the packages (a) and the results. The
+one exception is the engine's: packaging leaves StagedBuild_LabG1.ini in
+Engine/Intermediate/Build/BuildCookRun. It stops only the processes it started.
 #>
 param(
   [ValidateSet('all', 'build', 'package', 'play')] [string]$Stage = 'all',
@@ -57,6 +58,10 @@ $runs = @(
   @{ Name = 'drive-async'; Config = 'Development'; Scenario = 'drive'; Mass = 320; Extra = $physics + $async; Gate = $true }
   @{ Name = 'remove-async'; Config = 'Development'; Scenario = 'remove'; Mass = 320; Extra = $physics + $async; Gate = $true }
   @{ Name = 'drive-heavy'; Config = 'Development'; Scenario = 'drive'; Mass = 2000; Extra = $physics; Gate = $false }
+  @{ Name = 'drive-450'; Config = 'Development'; Scenario = 'drive'; Mass = 450; Extra = $physics; Gate = $false }
+  @{ Name = 'remove-450'; Config = 'Development'; Scenario = 'remove'; Mass = 450; Extra = $physics; Gate = $false }
+  @{ Name = 'drive-450-async'; Config = 'Development'; Scenario = 'drive'; Mass = 450; Extra = $physics + $async; Gate = $false }
+  @{ Name = 'remove-450-async'; Config = 'Development'; Scenario = 'remove'; Mass = 450; Extra = $physics + $async; Gate = $false }
   @{ Name = 'burst'; Config = 'Development'; Scenario = 'burst'; Mass = 320; Extra = $physics; Gate = $false }
   @{ Name = 'ship-drive'; Config = 'Shipping'; Scenario = 'drive'; Mass = 320; Extra = $physics; Gate = $true }
   @{ Name = 'ship-remove'; Config = 'Shipping'; Scenario = 'remove'; Mass = 320; Extra = $physics; Gate = $true }

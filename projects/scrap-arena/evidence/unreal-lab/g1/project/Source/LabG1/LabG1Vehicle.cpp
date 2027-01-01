@@ -6,12 +6,23 @@
 #include "ChaosModularVehicle/VehicleSimSuspensionComponent.h"
 #include "ChaosModularVehicle/VehicleSimTransmissionComponent.h"
 #include "ChaosModularVehicle/VehicleSimWheelComponent.h"
+#include "Chaos/PhysicsObjectInterface.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/StaticMesh.h"
+#include "PhysicsEngine/BodySetup.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
 {
+	/**
+	 * Unreal 5.8.4 numbers the bodies of skeletal meshes only, and a cluster drops
+	 * a body without a number, with no message. To be called once the body exists.
+	 */
+	void NumberBody(UPrimitiveComponent* Body)
+	{
+		Chaos::FPhysicsObjectInterface::SetId(Body->GetPhysicsObjectById(0), 0);
+	}
+
 	constexpr int32 WheelCount = 4;
 	// wheel.tres of the Godot game: five cubes of 0.875.
 	constexpr double WheelMass = 4.375;
@@ -49,6 +60,12 @@ ALabG1Vehicle::ALabG1Vehicle()
 	static ConstructorHelpers::FObjectFinder<UStaticMesh> CylinderMesh(TEXT("/Engine/BasicShapes/Cylinder.Cylinder"));
 	Cube = CubeMesh.Object;
 	Cylinder = CylinderMesh.Object;
+	// A static mesh also brings its triangles into the cluster, and the cluster
+	// stops the program on them (CastingUtilities.h). In memory only.
+	for (UStaticMesh* Mesh : {Cube.Get(), Cylinder.Get()})
+	{
+		Mesh->GetBodySetup()->CollisionTraceFlag = CTF_UseSimpleAsComplex;
+	}
 }
 
 void ALabG1Vehicle::OnConstruction(const FTransform& Transform)
@@ -62,6 +79,7 @@ void ALabG1Vehicle::OnConstruction(const FTransform& Transform)
 	const FVector HullCentre(0.0, 0.0, 100.0 + HullSize.Z / 2.0);
 	Hull = AddBody(Cube, FTransform(FQuat::Identity, HullCentre, HullSize / 100.0), TotalMass - WheelCount * WheelMass);
 	Hull->RegisterComponent();
+	NumberBody(Hull);
 
 	// The transmission hangs from the engine: side by side, the plugin makes two
 	// separate roots of them and no torque passes.
@@ -86,6 +104,9 @@ void ALabG1Vehicle::BeginPlay()
 {
 	Simulation->OnModuleRemovedNativeEvent.AddWeakLambda(this, [this](const FName&, int, int) { ++RemovedModules; });
 	Super::BeginPlay();
+	// No player sits in these machines, and without one the plugin drops the
+	// throttle and the brake.
+	Simulation->SetLocallyControlled(true);
 }
 
 UStaticMeshComponent* ALabG1Vehicle::AddBody(UStaticMesh* Mesh, const FTransform& Local, double Mass)
@@ -109,6 +130,7 @@ UStaticMeshComponent* ALabG1Vehicle::AddWheel(int32 Corner)
 	// While it is on the machine the suspension holds it up, not its own shape.
 	Body->SetCollisionResponseToChannel(ECC_WorldStatic, ECR_Ignore);
 	Body->RegisterComponent();
+	NumberBody(Body);
 
 	// The plugin removes the modules under the mesh that leaves, so both hang here.
 	UVehicleSimSuspensionComponent* Suspension = NewObject<UVehicleSimSuspensionComponent>(this);
