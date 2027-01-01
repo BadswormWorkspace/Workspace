@@ -64,8 +64,8 @@ By the clean colours alone, before any light, the contrast of `cut` against what
 
 Against `track` and `rubber` it is about 1.1 to 1: **a hole in a wheel or a track does not read by colour.**
 
-**The turret ring is where it matters and reads worst:** by surface, its pieces in the file are almost all
-`steel`, and it is what the player shoots at. Judge the ring first. If the hole does not read there, the
+**The turret ring is where it matters and reads worst:** leaving the `cut` faces aside, almost all of the
+surface of its pieces in the file is `steel`, and it is what the player shoots at. Judge the ring first. If the hole does not read there, the
 pale fractures of step 2 go in from the start.
 
 ## Without texture coordinates
@@ -91,9 +91,9 @@ building the models again, which ends their passports.
 The heavy cannon and a wheel came into Unreal on 2027-01-02 with their materials' names
 ([#492](https://github.com/BadswormWorkspace/Workspace/pull/492), not merged), so colours can be given by
 name. Only the cannon was seen in the game: where a cube came off, the dark `cut` face shows inside the
-barrel. Dante reports a very bright scene in which the lighter paints look almost white. Light and
-materials were not part of that step, but **the player's light grey is to be judged in the scene's light,**
-not from its value.
+barrel. The result posted on #492 also says the scene is very bright and the lighter paints look almost
+white. Light and materials were not part of that step, but **the player's light grey is to be judged in the
+scene's light,** not from its value.
 
 ## When it is right
 
