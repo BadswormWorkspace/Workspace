@@ -198,18 +198,27 @@ advised another option in all five:
 That the saw is never resisted, so that the table of damage kinds stays as it is,
 is nora's way to meet the first answer, not the owner's words.
 
-**A tank with one track destroyed** (issue #365), asked by the producer on the
-department's Discord, question `cd7080ae`, 2027-01-01; the answer as the producer
-relayed it:
+**A machine that loses one side's tracks or wheels** (issue #365), asked by the
+producer on the department's Discord, 2027-01-01; the answers as the producer
+relayed them:
 
-- **The side without a track drags, and the other one pushes.** The question:
+- **A tank without one track: that side drags, and the other one pushes.** Question
+  `cd7080ae`:
   "Quando al carro si distrugge un solo cingolo, oggi va ancora dritto, a due terzi
   della velocita'. Scegli: A) rallenta e tira dal lato rotto, quindi si guida storto
   (consigliato); B) resta com'e', dritto e solo piu' lento." The owner answered: "Si
   comporta come se avesse un solo cingolo. quindi il lato senza cingolo fa
   resistenza e l'altro si muove".
-- That it holds for the enemy tanks too is the producer's reading: the question
-  named only "il carro".
+- **The same for a vehicle without the wheels of one side.** Asked which other
+  systems keep working once destroyed (`a9326c83`), the owner answered: "ruote. ho
+  visto mezzi senza le ruote sul lato sx e cmq muoversi agilmente, solo piu'
+  lentamente". The producer then asked (`dc1d62e4`): "Un mezzo senza le ruote di un
+  lato deve comportarsi come il carro senza un cingolo: quel lato striscia, il mezzo
+  tira da quella parte e si guida male. Confermi (si), o senza un lato intero non
+  deve muoversi affatto (no)?" The owner answered: "si la fisica e meccanica
+  centrano."
+- That the track's rule holds for the enemy tanks too is the producer's reading:
+  the question named only "il carro".
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
