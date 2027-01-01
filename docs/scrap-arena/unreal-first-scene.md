@@ -1,7 +1,7 @@
 # Scrap Arena in Unreal: the first scene to see and hear
 
-**A proposal on paper, not approved.** Issue
-[#485](https://github.com/BadswormWorkspace/Workspace/issues/485), by dante, 2027-01-01. The owner
+**Approved by the owner on paper, 2027-01-01,** with the [three choices](#decided-by-the-owner) below.
+Issue [#485](https://github.com/BadswormWorkspace/Workspace/issues/485), by dante, 2027-01-01. The owner
 asked to see and hear a first playable scene in Unreal. Nothing was run, rendered or built to write
 this, and nothing starts from it: every start of Unreal needs its own yes from the owner and the
 producer's go. A video game only.
@@ -47,7 +47,7 @@ the laptop.
 | Shapes | both machines, cut into one piece for each cube, in the asset store | bringing them into Unreal; drawing and removing their cubes one by one | dante, with silas and mira |
 | Materials | the colours by name, below, from the [review](certified-machines-restyle.md) | the materials in Unreal; what an uncovered cube looks like | mira, silas |
 | Place and light | a flat yard, a sun and a sky | the ground and the Badlands' light; a few objects of ours, from the kit of the buildings. No Fab pack: none is known to be taken | silas, mira |
-| Sound | the tank's four, chosen as files; impacts, debris and steel from the Godot game | playing them in Unreal; the vehicle's engine, wheels, wind, collecting | teo |
+| Sound | the tank's four, chosen as files; impacts, debris and steel from the Godot game | playing them in Unreal; the files of the vehicle's engine on the game's branch (only in #361 today); wheels, wind, collecting | teo |
 | Effects | Godot's, as a model of what they must do | all of them, made again | teo |
 | HUD | rows of text for testing | the few things this minute needs | lena |
 | Budget | readings of the Godot game on the PC | any limit for Unreal | silas |
@@ -64,7 +64,7 @@ their level and distance are judged in Unreal. The files are in the asset store,
 | It lands on the ground | blast E; `impact_concrete_*` | the same, with dust |
 | Cubes break | `debris_*` | with the blast |
 | The turret comes off, then lands | `steel_bend_*`, then `steel_crash_*`; picked for the steel of buildings, to be heard again here | third: dust where it falls |
-| The vehicle drives | **to decide**, see below; the wheels on the ground are **missing** | fourth: dust under the wheels |
+| The vehicle drives | the truck engine of version C, `tank_c_idle` and `tank_c_load`; the wheels on the ground are **missing** | fourth: dust under the wheels |
 | The tank stands there | engine B idling, low | none |
 | The turret is collected | **missing**: a short mechanical catch | the HUD's line |
 | The place | **missing**: wind | none |
@@ -142,7 +142,7 @@ Each step ends with something to look at, and the work can stop after any of the
 
 | | Step | It needs | It is done when |
 |---|---|---|---|
-| 1 | **Nothing is sent to Epic.** One short start, by itself | #471, a go | the check in `run.ps1` finds nothing sent |
+| 1 | **Nothing is sent to Epic.** One short start, by itself | #471 | **done**, 2027-01-01: nothing was sent, not even tried (#471) |
 | 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
 | 3 | **Materials, place and light** | 2 | from the player's camera the vehicle, the tank and a recovered part can be told apart |
 | 4 | **Sound and effects** | 1 for the sound; 2 for where the effects go | each event of the minute is seen and heard when it happens |
@@ -175,9 +175,8 @@ this scene. It is not a graphics budget: that
   slow: nobody has tried.
 - **What realistic light and materials cost.** The trial's figures are of plain boxes, with no dust,
   sound or finished materials.
-- **Why a building falls wrongly only in the packaged game.** This scene has loose pieces too: the
+- **Why a building falls differently in the packaged game.** It does so unseen too (#471). This scene has loose pieces too: the
   turret that comes off has to be looked at in the package, not only in the editor.
-- **Whether the two lines that stop sending to Epic work.** Step 1 tells.
 - **How the cannon sits on the vehicle** with its real shape: it is a part of the tank. The trial
   mounts it as boxes.
 - **Whether the Badlands are a grey morning or full sun.** The trailer's direction says the first; the
@@ -185,21 +184,20 @@ this scene. It is not a graphics budget: that
 - **How long it takes.** Nothing of this kind was measured. What was: a package is made in about two
   minutes, and a changed line can be played after 14.2 to 15.6 seconds.
 
-## To decide
+## Decided by the owner
 
-For the owner, after the answers below and quinn's review.
+On 2027-01-01, in the producer's chat, as the producer relayed it: «A, A, A». The chat is not on
+GitHub. **It approves the scene on paper and starts nothing.**
 
-1. **It comes before its turn.** The approved plan of the move (#430) has real shapes in stage 0, but
-   sound and effects in stage 6 and the look in stage 7, after buildings, garage and enemies. This
-   scene takes a small part of both earlier. dante's advice is yes: the owner sees and hears the game
-   sooner, and the biggest doubt about the models is met first. It does not replace those stages.
-2. **The vehicle with the cannon, or the tank.** dante advises the vehicle, for the reason above.
+1. **The scene comes before its turn.** The approved plan of the move (#430) has real shapes in stage
+   0, but sound and effects in stage 6 and the look in stage 7, after buildings, garage and enemies.
+   This scene takes a small part of both earlier. It does not replace those stages.
+2. **The player drives the vehicle with the cannon,** not the tank.
+3. **The vehicle has a truck's engine:** the one teo made for version C, `tank_c_idle` and
+   `tank_c_load` (#361). It comes from a library whose files may be used in the game and not
+   published. How it sounds while driving is judged in Unreal.
 
-3. **The vehicle's engine.** Engine B is a heavy tank's, and on a vehicle with four wheels it would say
-   "tank" (teo). teo advises the truck engine made for version C, `tank_c_idle` and `tank_c_load`
-   (#361), from a library whose files may be used in the game and not published. The owner did not
-   choose it for the tank, and has not been asked about the vehicle. Until then, engine B, and said
-   to be provisional.
+What the colleagues propose, colours, sounds and HUD, was not asked one by one.
 
 ## Who answered what
 
@@ -213,4 +211,4 @@ dante's summary.
 | teo | sounds and effects by event; what is still missing | answered, 2027-01-01, in a message |
 | mira | which version of the two machines, and the materials by name | answered, 2027-01-01, in two messages |
 | silas | the way in for the models, the place, and which limit holds | answered, 2027-01-01, in a message |
-| quinn | the checks above, and how they are measured | waiting |
+| quinn | the review of this page | approved as text at `760517c7`; the models' files and the answers sent as messages were not checked |
