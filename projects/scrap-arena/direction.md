@@ -73,8 +73,9 @@ department's Discord, and the owner answered, 2027-01-01, as the producer relaye
 - **The missing automatic checks are written now.** The question (`81e55115`):
   "Certification Lab: nessuno dei tre passaporti passa, perché alcune regole non hanno un
   controllo sul pezzo giusto. A) si scrivono ora piccoli controlli automatici, senza
-  toccare il gioco. B) si aspetta la scelta del motore." They touch no script, scene or
-  data of the game. The freeze of new features stands, and no merge is approved.
+  toccare il gioco. B) si aspetta la scelta del motore." They are test files only,
+  under `game/tests/`: the scripts, scenes and data the game runs on do not change. The
+  freeze of new features stands, and no merge is approved.
 
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
