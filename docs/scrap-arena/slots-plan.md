@@ -86,12 +86,12 @@ turret, and on the vehicle only the cannon would be mounted.
 
 **2. A slot left empty because its part was destroyed. Answered: A**, 2027-01-01,
 with "e ripararli con i rottami" added. Asked whether that also means paying to
-repair parts that are only battered, the owner chose that they stay free, as today
-("A direi"). Today only wheels can be bought back. A gun needs its turret or ring under it. Today a vehicle that lost
-its turret can still put a gun on the cabin; with slots it could not, and **it
-could stay without a weapon for the rest of the run**. The extra weapon slots make
-this rarer, since a gun can go there without a turret, but only for who has a
-spare gun.
+repair parts that are only battered, the owner chose that they stay free, as
+today ("A direi"). Today only wheels can be bought back. A gun needs its turret
+or ring under it. Today a vehicle that lost its turret can still put a gun on the
+cabin; with slots it could not, and **it could stay without a weapon for the rest
+of the run**. The extra weapon slots make this rarer, since a gun can go there
+without a turret, but only for who has a spare gun.
 
 - **A (recommended, chosen).** The part the machine started with can be bought
   back with scrap in every slot, as wheels are today. Prices are for
