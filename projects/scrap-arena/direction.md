@@ -107,6 +107,30 @@ on. It covers the move to Unreal, the third window, at most 60 minutes, and the 
 paper. It does not cover the later windows, the start of the move, merges, purchases or
 deletions.
 
+## 2027-01-01: what window 5 has to hold
+
+Issue #398; the plan of the window is pull request #471. Late in the evening the partner put
+three questions in its own chat, and the owner answered in one message: "1. almeno 16 se
+parliamo delle vicinanze / 2. A / 3. B.. ma in futuro".
+
+- **At least 16 vehicles together, near the player.** The question: "Quanti carri insieme
+  devono restare fluidi? A) 8 (consigliato): in Godot un'ondata ne portava al massimo 3. Se
+  reggono, Dante prova anche 16 e 32 per trovare il limite. B) Di più: dimmi quanti." As the
+  partner reads "vicinanze", the 16 are all close to the player and in view; how close is
+  written in the plan before the window. It is a target for the trial, not the size of a
+  wave.
+- **A disturbed measure may be played again.** The question: "Se un altro programma disturba
+  una misura, si può ripetere? A) Sì (consigliato): i giri scartati si mostrano comunque, e
+  si scartano senza guardare se sono andati bene o male. B) No: conta anche il giro
+  disturbato." It holds for window 5. The rules of the Godot gate are not touched.
+- **The laptop comes later, over the home network.** The question: "Possiamo provare il gioco
+  anche sul portatile? A) Sì, con una chiavetta (consigliato). B) Sì, con la rete di casa.
+  C) Non ancora." No day is set, so nothing is copied or prepared on the laptop now. This
+  takes the laptop out of window 5, where the approved plan of the move had it.
+
+The partner had said that these answers do not start the window: it needs its own go, asked
+when the code is written and quinn-qa has reviewed it.
+
 ## 2027-01-01: new features in Godot are frozen
 
 Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
