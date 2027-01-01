@@ -42,6 +42,24 @@ supports, at most 60 minutes, with no purchase, deletion or merge of the trial's
 and a stop with the results if the building does not fall well or slows the game too much.
 Window 5 needs its own go.
 
+**Window 4 was tried twice that evening.** The first try stopped after four minutes: the
+floors dropped by half a metre and rested on the stumps of the pillars. Two answers
+followed, both on 2027-01-01:
+
+- **The rules stay, and the supports are shot down to the ground.** In the partner's chat
+  the choices were: A) the same rules and a harder trial, first the whole ground storey
+  taken away at once, then every support shot down to the ground; B) the rule changes at
+  once, and a cut pillar holds nothing any more. The partner advised A, with B as a
+  question straight after. The owner answered: "A adesso, e B come domanda subito dopo".
+- **The second try lasts 30 minutes at most.** In dante's chat, as dante relayed it through
+  the producer: "Vuoi che prepari la A e che, quando Otto dà il via, riapra Unreal per una
+  nuova prova di al massimo 30 minuti?" The owner answered: "si". The partner's question had
+  said 60 minutes; the stricter limit was used.
+
+In the second try the building came down, but criterion 7 did not pass in full: the figures
+are in pull request #451. Whether that is enough has not been decided by the owner. **B is
+still a question:** nora-game-designer prepares it on paper, and no rule has changed.
+
 **What it does not cover**, as the same direction says: starting Unreal or any window by
 itself, deletions that cannot be undone, and merging the laboratory's branches without the
 authorisation they need. The partner had also told the owner that approving the plan allows
@@ -149,6 +167,28 @@ partner's chat, the owner wrote: "Ho letto che qualcuno lavorava su test godot, 
 usiamo piu'ì. correggiamo". As the partner reads it, nobody writes, fixes or runs Godot
 tests any more, nor repairs the Godot game; what is already merged stays, and nothing is
 deleted. Reading it, to copy its rules and numbers into Unreal, goes on.
+
+## 2027-01-01: concrete modules, and combos that come from the map
+
+The source is two texts in the third person, pasted into the producer's chat between 20:53
+and 21:00, as the producer relayed them. The owner's own words and the questions are not
+available, so nothing is quoted.
+
+- **Scrap Arena is not an action role-playing game with magic powers used over and over.**
+  Combos come from what happens on the map, from interactions and from the damage of the
+  game.
+- **Modules are recognisable and concrete,** in five families: structural, locomotion,
+  combat, utility, systems.
+- **The order of the work on paper:** the Chain Reaction Lab (issue #450), the catalogue of
+  modules (issue #460), actions and HUD (issue #468), the garage.
+
+It is a direction, and it changes no approval already given.
+
+**Concepts to explore, not approvals:** five fictional modules the owner likes, listed in a
+comment on issue #460, and the mapping of actions and keys of issue #468. The mapping is all
+preliminary, and some of its keys clash with choices already recorded here; lena lists the
+clashes, and the open ones go to the owner. As the partner reads it, the five modules and
+the "abilities" of the mapping have to be checked against the first point above.
 
 ## 2027-01-01: the quality of the renders, and the cel shading goes
 
