@@ -46,6 +46,11 @@ The same scene twice: once with the real shapes, once with plain boxes.
 | 3 | It stops. Shells at the vehicle: a wheel, the cabin, the chassis | the cubes left, after each shell; a picture |
 | 4 | Shells at the tank: the glacis, a track, then the ring under the turret until it comes off | the same; pictures before, while it falls, and at rest |
 
+The scene fires the shells from places of its own, not from the vehicle's gun. That gun points down 10
+degrees at most, so closer than about 12 m it cannot aim at the ring
+([#498](https://github.com/BadswormWorkspace/Workspace/pull/498)). It changes nothing here, and is for the
+playable scene.
+
 A target that needs more than 30 shells ends the scene, which then has not been played to its end.
 
 **Frame times are noted, with no limit to pass.** Every cube becomes a piece drawn by itself:
