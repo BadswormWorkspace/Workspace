@@ -7,6 +7,11 @@ keyframes 1, 2 and 3, remade in 3D, and then chose a **photorealistic finish for
 trailer too** ([below](#the-finish)). Their models, actions and framings stay; the
 finish is made again. Keyframe 4, remade in 3D, is the first in the new finish, and the
 owner accepted it. Keyframes 5 and 6 are not valid and are to be redone, one at a time.
+The owner's answers are in the comments of #273.
+
+**What is approved and what is not.** Approved by the owner: the photorealistic finish and
+keyframes 1 to 4 as pictures, the first three in the earlier finish. Everything else on how to draw, light, build or prompt a
+shot is **[Proposed]** by astra, also where it is written as a rule.
 
 A concept, not gameplay. The boards are private and stay out of the repository;
 they are named here by file name, with the part to cut out in pixels of the
@@ -30,16 +35,20 @@ preset of 2027-01-01 holds for the trailer too, the owner answered: «si per fav
 The preset is in `projects/scrap-arena/direction.md` (PR #397) and how to work with it
 in the guide of #407 (PR #408).
 
-- **No ink line and no flat shading.** Edges, gaps, gloss and contact shadows do that
-  work.
-- **The machines and places do not change shape**, nor do the action and the camera of
-  an accepted keyframe.
-- **Ivory is ceramic, iron is iron.** The Martians' even tan is what looks most like a
-  toy today. Violet lamps stay small and do not hide their own shape.
-- **Order.** Keyframe 4 is the first in the new finish, and the owner accepted it. Now 1,
-  2 and 3 follow, each shown again beside its earlier version.
-- **No video starts from a keyframe in the old finish.** An earlier yes covers the
-  scene, not the new finish.
+**[Approved]** by that answer, since the question said so:
+
+- **The drawn outline goes**, and materials, reflections and light are realistic.
+- **Models and framings stay** those of the accepted keyframes, and the finish of every
+  keyframe is made again.
+
+**[Proposed]** by astra, not approved:
+
+- Edges, gaps, gloss and contact shadows do the work of the outline.
+- Ivory reads as ceramic and iron as iron: the Martians' even tan is what looks most like
+  a toy today. Violet lamps stay small and do not hide their own shape.
+- Keyframes 1, 2 and 3 follow keyframe 4, each shown again beside its earlier version.
+- No video starts from a keyframe in the old finish: an earlier yes covers the scene, not
+  the new finish.
 
 ## What the earlier tests teach
 
@@ -86,7 +95,7 @@ Backgrounds:
 | Outpost, 4 | `03-Marziani`: 872, 106, 1522, 464 | The large sign on the ground |
 | City | `01-Citta-Fortezza`: 872, 122, 1492, 463 | Every person, the parked machine. Machines and wet road cover the lower third |
 
-**For all keyframes**
+**For all keyframes [Proposed]**
 
 - 1280×704. The edit cuts 14 pixels on the left and on the right: nothing
   important there.
@@ -99,6 +108,7 @@ Backgrounds:
 
 ## The shots
 
+**[Proposed]**, prompts and negative prompt included: none has been tried in this form.
 Each prompt describes what moves, then the camera, then the look. They are for
 node `6`; the negative prompt is below, common to all.
 
@@ -308,13 +318,14 @@ and clear air between the severed leg and the buggy's front plate. No video has
 been made from either, and the prompts have not been tried.
 
 **Keyframe 3, remade in 3D**, was accepted on Discord on 2027-01-01 (question
-`88717844`): «si vai». All three acceptances came before the new finish.
+`88717844`, quoted in #273): «si vai». All three acceptances came before the new finish.
 
 **Keyframe 4, remade in 3D and in the new finish**, was accepted in astra's chat on
 2027-01-01. The question said that the tower falls to the left, where the first direction
 said right, that the walker in the background cannot be made out in a small copy, and
 that two small defects were still to be mended: a rung in front of the break and dark
-steps along the edge of the falling block. The answer: «si». No video has been made from
+steps along the edge of the falling block. The answer, quoted with the question in #273,
+was one «si» to this and to the look of the modules of #386. No video has been made from
 it, and the prompt has not been tried.
 
 ## Points for the owner
