@@ -6,6 +6,10 @@ approved, with the words and the date) and specified in the project
 [`README.md`](../../../projects/scrap-arena/README.md). Each row here says it in
 one line and points there. If a row and its source disagree, the source wins.
 
+What the game does today, with its numbers, is in
+[the baseline's rules and numbers](../baseline-rules.md); how to start and play it,
+in [its manual](../baseline-manual.md).
+
 ## States
 
 | State | Meaning |
