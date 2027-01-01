@@ -11,11 +11,10 @@ both would be made. The screens are the storyboard's.
 
 The game moves to Unreal
 ([`projects/scrap-arena/direction.md`](../../projects/scrap-arena/direction.md),
-2027-01-01). The owner then approved the plan of that move (#430) except for
-Epic's licence, still to be accepted, and nothing new is done in Unreal until it
-is (recorded in #434, not merged yet). That approval does not cover this plan.
-**The sounds can be made and chosen before then; the effects and the wiring
-cannot.**
+2027-01-01). The owner then approved the plan of that move (#430) and accepted
+Epic's licence (recorded in #434, not merged yet). Neither covers this plan, and
+each window in the engine still needs the owner's go. **The sounds can be made
+and chosen without the engine; the effects and the wiring need it.**
 
 **In short.**
 
@@ -112,7 +111,7 @@ files.
 |---|---|---|---|
 | 1 | Cut and synthesise the takes, on the computer, without an engine | the owner's yes to this plan | M |
 | 2 | A listening page; the owner chooses, take by take | step 1 | S |
-| 3 | The clear material and the dust, with a capture to judge them | the plan of the move, and a window on the computer | S |
+| 3 | The clear material and the dust, with a capture to judge them | the Unreal project, and the owner's go for a window | S |
 | 4 | Wiring to the garage's events, and mute | the Unreal garage, with its slots, undo and saving | M |
 | 5 | The checks below, then the owner's trial | steps 2 to 4 | S |
 
