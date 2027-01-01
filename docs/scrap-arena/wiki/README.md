@@ -99,6 +99,7 @@ A date in "Source" is the heading of `direction.md`. A merged pull request with
 |---|---|---|---|
 | Wasteland cel shading; finishes by level: scrap, industrial, painted | APPROVED | 2026-12-29, three machines | |
 | Detailed, believable, aggressive machines | APPROVED | 2026-12-29, three machines | |
+| The three `module-variants-realistic` studies of Iena, Portaferro and Telaio Nove are historical references, not assets for production; no other variant is covered | APPROVED | #375, 2027-01-01, not in `direction.md` | #375 |
 | The tank's shot and blast sound outdoors; versions are chosen in game | APPROVED | 2027-01-01, sounds | #347, #353 |
 | Engine and tracks are heard, enemies' too | APPROVED | 2027-01-01, sounds | #348 |
 

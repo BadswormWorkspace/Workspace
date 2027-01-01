@@ -1,4 +1,4 @@
-# Proposed asset audit of Scrap Arena (#215). A proposal: nothing here is approved or carried out.
+# Proposed asset audit of Scrap Arena (#215). A proposal: nothing here is approved or carried out, but for the rows that name the owner's decision.
 # Read by check_audit.py, explained in docs/scrap-arena/art-audit.md. The first rule that matches a path wins.
 # pattern	group	class	faction	step	work proposed
 ^projects/scrap-arena/game/data/models/vehicle/	vehicle model	adapt	fortress	1	Palette by slot; fewer amber edges; wear kept low. Shape and grid unchanged.
@@ -24,6 +24,10 @@
 ^projects/scrap-arena/art/siege_artillery/siege_artillery\.blend$	siege artillery model	adapt	scavengers	2	The source follows the model, as a new version.
 ^projects/scrap-arena/game/data/models/skull_buggy/	skull buggy model	adapt	scavengers	2	Palette by slot. The model still waits for the owner (#76).
 ^projects/scrap-arena/art/skull_buggy/skull_buggy\.blend$	skull buggy model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/fang_truck/	fang truck model	adapt	scavengers	2	Palette by slot. Fanged snout, bare drums and hoses; the owner approved the look (#202).
+^projects/scrap-arena/art/fang_truck/fang_truck\.blend$	fang truck model	adapt	scavengers	2	The source follows the model, as a new version.
+^projects/scrap-arena/game/data/models/manta/	manta model	adapt	martians	2	Palette by slot. The space faction's first machine, on wheels; the owner approved the silhouette (#321).
+^projects/scrap-arena/art/manta/manta\.blend$	manta model	adapt	martians	2	The source follows the model, as a new version.
 ^projects/scrap-arena/game/data/models/spider_walker/	spider walker model	adapt	scavengers	2	Palette by slot. Six legs do not make it Martian: hull, teeth and stacks are Scavenger. Finishes still wait for the owner.
 ^projects/scrap-arena/art/spider_walker/spider_walker\.blend$	spider walker model	adapt	scavengers	2	The source follows the model, as a new version.
 ^projects/scrap-arena/game/data/models/spiked_coupe/	spiked coupe model	adapt	scavengers	2	Palette by slot; the cream finish reads as Martian ivory and leaves the vehicle.
@@ -54,6 +58,7 @@
 ^projects/scrap-arena/art/studies/chassis-candidates/	chassis candidates	keep	neutral	3	Shapes to choose from, faction still to be given when one is chosen.
 ^projects/scrap-arena/art/studies/vehicle-loadouts/evidence/	loadout studies	reclassify	none	4	Label: history. Captures of a review page.
 ^projects/scrap-arena/art/studies/vehicle-loadouts/	loadout studies	reclassify	neutral	3	Label: assembly reference. Shows how loadouts change a silhouette.
+^projects/scrap-arena/art/studies/(iena|portaferro|telaio-nove)-module-variants-realistic\.png$	vehicle studies, historical	reclassify	scavengers	3	Label: historical reference, not for production. Decided by the owner, 2027-01-01 (#375), for these three pictures only. To undo it, delete this row: the next one applies again.
 ^projects/scrap-arena/art/studies/(iena|portaferro|telaio-nove)-	vehicle studies	reclassify	scavengers	3	Label: Scavenger reference.
 ^projects/scrap-arena/art/studies/	vehicle studies	reclassify	neutral	3	Label: early study, before the factions.
 ^workspace/2026-12-25_scrap-arena/media/module-review/blockout-c46-r2\.png$	review copies	keep	none	4	No other copy of it is recorded.
@@ -61,3 +66,4 @@
 ^workspace/2026-12-25_scrap-arena/(carriage|suspension)-bench/models/	review copies	reclassify	none	4	Label: copy for the review pages. The blockouts are the originals.
 ^projects/scrap-arena/evidence/variants-	readability evidence	keep	none	4	Batch A and its measures; the owner has not chosen yet.
 ^projects/scrap-arena/evidence/	other evidence	keep	none	4	Evidence of a finished step.
+^workspace/2026-12-25_scrap-arena/trailer/fonts/	trailer font	keep	none	4	Lettering of the trailer's cards. Not part of the game.
