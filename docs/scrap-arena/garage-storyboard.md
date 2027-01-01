@@ -343,9 +343,12 @@ shapes.
 How far `Undo` reaches is decided: everything done in the visit, until the player
 leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A).
 **[Decided]** Each press undoes one action, and there is no second `Undo all`
-button. Lena asked on the department's Discord (question `baefd695`): **A)** Undo
-only, one action for each press, back to how the visit began; **B)** also a button
-that returns there in one press. The owner answered, 2027-01-01: «A ovviamente».
+button. Lena asked on the department's Discord (question `baefd695`): «Garage:
+Annulla torna indietro un'azione per volta, fino a come sei entrato. Vuoi anche
+un pulsante «Undo all», che torna all'inizio con una sola pressione? A) no
+(consigliato: un tocco sbagliato costa una sola azione, e non c'è un ripeti);
+B) sì. A o B?» The owner answered, 2027-01-01: «A ovviamente». One action for
+each press was stated in the question, and the answer keeps it.
 
 ### Not drawn here
 
