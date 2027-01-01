@@ -152,8 +152,10 @@ chat on 2026-12-31: "Sì, tienila" (`buy-back-wheels-design.md`).
 
 ### How it is worked
 
-- **Hold the right mouse button** (first value; nothing uses it in a fight
-  today, data, `input_actions.gd`; the workshop does, and no fight runs there).
+- **Hold the space bar** (first value; no action of the game uses it, data,
+  `input_actions.gd`). The thumb holds it while the other fingers drive and the
+  mouse aims. It was the right mouse button until the centred camera took that
+  for looking round (#325, #326).
   The disc spins up and the arm unfolds towards the crosshair, in about 0.6 s
   (first value). Release it: the arm folds back and the disc stops.
 - **The arm goes where the player aims.** Its foot turns to the crosshair's
@@ -161,6 +163,8 @@ chat on 2026-12-31: "Sì, tienila" (`buy-back-wheels-design.md`).
   its range. Aim at the knee and it cuts at the knee.
 - **The left button still fires the guns,** at the same time if the player
   wants.
+- **Looking round does not move the saw:** the aim stays on its point, and the
+  arm with it.
 - **The reach is short,** and the crosshair says when a thing is within it: it
   changes shape (first value).
 
@@ -310,7 +314,7 @@ Four pieces, so that each can be played before the next.
 
 **What the owner judges in play:** whether a leg comes off too easily with the
 gun; whether cutting a leg feels different from destroying the core; whether
-the right button is the right key; whether a mech on the ground is a threat or
+the space bar is the right key; whether a mech on the ground is a threat or
 a chore.
 
 ## What this changes in other documents
