@@ -230,6 +230,32 @@ correggere solo il test intermittente, non il gioco, come proposto da Ilan". The
 `test_m2_stage7_support`, which fails now and then. The producer does not have the exact
 text of that question.
 
+## 2027-01-01: the garage's starting values for the playtest
+
+Issue #445. The owner was asked elsewhere, and the answer was pasted into the producer's
+chat at 19:54, as the producer relayed it: "Sì, tutte come base di playtest". The text of
+the questions as the owner saw them is not available. The six choices below are as the
+pasted answer spells them out; nora-game-designer had proposed them in the review of pull
+request #430. **They are values to start the playtest from, not the final balance.**
+
+1. **One extra place on each machine, empty at the start.** It answers how many places for
+   extra weapons the base has, left open in "fixed places on the machine" below.
+2. **A part fits by its category on any machine,** and a part that cannot be used becomes
+   scrap.
+3. **Buying back a part costs 12 scrap, and 36 for the turret or a single track.**
+4. **Who cannot pay gets a free minimum to start again, with no endless profit.** It
+   follows nora's and iris-data-analyst's updated rule: only the missing parts are paid
+   for.
+5. **A game closed during a fight reopens at the start of that fight.** It completes the
+   fourth of the Certification Lab's decisions above, that a game left halfway is saved and
+   resumed.
+6. **The unlock chosen when the garage opens is permanent, and Undo does not cover it.** It
+   is an exception to "Undo in the garage covers every action of the visit", the third of
+   the same decisions.
+
+**Not decided:** the surcharge for the overload of an extra weapon, the cabin and the
+frame's reinforcements, and the starting configuration.
+
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
 Issue #217; the plan is pull request #395 (`docs/scrap-arena/slots-plan.md`). The owner
@@ -400,6 +426,14 @@ owner answered: "si".
   tracks following the speed, for the enemy tanks too.
 - **The owner chooses in the game:** two or three versions, heard while driving
   and firing, not as files on their own.
+- **New versions come from Freesound and Sonniss.** Later the same day, in the partner's
+  chat, the partner asked: "Faccio preparare a Teo nuove versioni di sparo, esplosione e
+  cingoli, con Freesound e Sonniss?" The owner answered: "Usare Freesound e Sonniss
+  insieme. Non abbiamo problema di spazio, se non viene duplicato l'asset nel worktree del
+  dipendente". So the downloads are kept once, outside everyone's worktree. From Freesound
+  only sounds under CC0, as the partner had proposed; Sonniss under its own licence. They
+  are heard as files first. The partner proposed making the final choice in Unreal, and the
+  owner has not answered on that.
 
 The shot and the explosion come first, the engine and the tracks straight after.
 No spending: free recordings, sounds made by the studio and the libraries the
