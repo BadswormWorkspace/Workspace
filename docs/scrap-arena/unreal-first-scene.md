@@ -45,8 +45,8 @@ the laptop.
 |---|---|---|---|
 | Play | driving, firing, cutting off and collecting, in the trial (#411, #429) | a start and an end for this scene | dante |
 | Shapes | both machines, cut into one piece for each cube, in the asset store | bringing them into Unreal; drawing and removing their cubes one by one | dante, with silas and mira |
-| Materials | the greys by slot and no amber, recommended in the [review](certified-machines-restyle.md) | the materials in Unreal; what an uncovered cube looks like | mira, silas |
-| Place and light | a flat yard, a sun and a sky | the ground, a few rocks or wrecks, the Badlands' light | silas, mira |
+| Materials | the colours by name, below, from the [review](certified-machines-restyle.md) | the materials in Unreal; what an uncovered cube looks like | mira, silas |
+| Place and light | a flat yard, a sun and a sky | the ground and the Badlands' light; a few objects of ours, from the kit of the buildings. No Fab pack: none is known to be taken | silas, mira |
 | Sound | the tank's four, chosen as files; impacts, debris and steel from the Godot game | playing them in Unreal; the vehicle's engine, wheels, wind, collecting | teo |
 | Effects | Godot's, as a model of what they must do | all of them, made again | teo |
 | HUD | rows of text for testing | the few things this minute needs | lena |
@@ -88,6 +88,49 @@ From lena's answer on [#487](https://github.com/BadswormWorkspace/Workspace/pull
 
 Out: everything else of the HUD, the mark on the enemy's core included.
 
+## The two machines and their colours
+
+From mira's answer, proposed. **Today's models are used, with the materials given in Unreal and the
+files untouched.** The restyled variants are not waited for: the owner has not chosen one yet.
+
+| Material in the file | The player's vehicle | The enemy's tank |
+|---|---|---|
+| `paint` | `#a8abad` | hull ochre `#cf9432`, turret primer red `#a8402b` |
+| `panel` | `#777a7c` | to be said |
+| `steel` | `#4a4d50` | `#554f4b` |
+| `accent` | `#c6c9ca` | `#7d8a86` |
+| `marking` | `#8f9294` | to be said |
+| `lamp` | `#f2f4f5`, cold white | to be said |
+| `rubber`, `track`, `glass` | as they are | as they are |
+
+- **The cannon on the vehicle has the enemy's colours, not grey.** It counts as recovered, and the
+  owner decided that a recovered part keeps the colours of who made it.
+- **No amber and no orange** on the tank: orange is the warning of a shot. Its stripes, lights and
+  latches share `accent` and change together.
+- **The enemy's colours are mira's proposal,** the Art Bible's Scavengers, and not an approved choice.
+  In realistic light the player's grey comes close to ochre, so the red turret has to stay in view.
+- Seen as they are for now: the number 07, in grey, because it shares `marking` with the crosses of
+  the mount points; and the hood and the rear box, both pale.
+
+## How a model has to come in
+
+From silas's answer, read in the files and never tried. **The heavy cannon goes first:** it is small,
+12 cubes in 12 pieces, and the scene needs it. Then a wheel, because it is placed more than once and
+has the materials the cannon lacks.
+
+- **Where a piece goes is written only in its name.** Each piece is called `cell_x_y_z` and is drawn
+  round its own centre, which is at (x + 0.5, y + 0.5, z + 0.5) times 0.5 m. If bringing it in joins
+  the pieces, renames them or places them by what the file says, they all end up on top of each
+  other. This is the first thing to look at.
+- Metres with Y up and -Z ahead become centimetres with Z up and X ahead, the placements too, and
+  nothing may come out mirrored.
+- The normals are kept and not made again. There are no texture coordinates.
+- Materials go by name and never by number: a piece carries only those it uses. `cut` is the inner
+  face that a hit uncovers.
+- Cubes, health, weight, muzzle and arc are not in the model. The trial already exports them from the
+  game's data.
+- The files are only read: exporting one again would end the validity of its passport.
+
 ## In which order
 
 Each step ends with something to look at, and the work can stop after any of them.
@@ -95,23 +138,25 @@ Each step ends with something to look at, and the work can stop after any of the
 | | Step | It needs | It is done when |
 |---|---|---|---|
 | 1 | **Nothing is sent to Epic.** One short start, by itself | #471, a go | the check in `run.ps1` finds nothing sent |
-| 2 | **One real part, then both machines.** Stop point | 1 | one command brings them in, with no file on GitHub; the slot names are still there; a hit removes the same cubes as with plain boxes |
+| 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
 | 3 | **Materials, place and light** | 2 | from the player's camera the vehicle, the tank and a recovered part can be told apart |
 | 4 | **Sound and effects** | 1 for the sound; 2 for where the effects go | each event of the minute is seen and heard when it happens |
 | 5 | **HUD** | 1 | the texts are read at 1600 x 900 and hide nothing |
 | 6 | **The packaged scene.** Stop point | 2 to 5 | the checks below pass; then the owner plays it |
 
-**On paper, before any window:** the list of materials by slot, the list of sounds by event, the HUD's
-drawing and the limits. They can go on side by side.
+**On paper, before any window:** the HUD's drawing, the enemy's missing colours and how the place looks.
+They can go on side by side.
 
 ## When it is right
 
-Written before any run. The limit for the frames is the trial's own; whether it holds for this scene
-is silas's to confirm.
+Written before any run. The limit for the frames is the trial's own, confirmed by silas for this
+scene. It is not a graphics budget: that does not exist yet, and will cover the laptop too.
 
 - A person who has not seen it plays it to the end without help, in about a minute.
 - That person can say, without being told, which machine is theirs and when the turret came off.
-- At least 95 frames in 100 within 16.7 ms on the PC, packaged, at 1600 x 900, in three runs.
+- At least 95 frames in 100 within 16.7 ms on the PC, packaged, at 1600 x 900, without
+  waiting for the screen and on a quiet PC, in three runs, with the scene's final materials, effects and
+  sound.
 - With the sound on, no event of the minute is silent. The game starts muted, as the owner decided, so
   the screen says which key turns the sound on.
 - Nothing was sent to Epic.
@@ -126,9 +171,10 @@ is silas's to confirm.
 - **Why a building falls wrongly only in the packaged game.** This scene has loose pieces too: the
   turret that comes off has to be looked at in the package, not only in the editor.
 - **Whether the two lines that stop sending to Epic work.** Step 1 tells.
-- **The two restyled variants do not exist.** The scene can put the greys on the models as they are,
-  but on the tank the stripes share a material with lights and latches, so the amber may not come off
-  by itself.
+- **How the cannon sits on the vehicle** with its real shape: it is a part of the tank. The trial
+  mounts it as boxes.
+- **Whether the Badlands are a grey morning or full sun.** The trailer's direction says the first; the
+  first look astra advised for the plan (#430) says the second.
 - **How long it takes.** Nothing of this kind was measured. What was: a package is made in about two
   minutes, and a changed line can be played after 14.2 to 15.6 seconds.
 
@@ -154,6 +200,6 @@ For the owner, after the parts below are confirmed.
 |---|---|---|
 | lena | the HUD for this minute only, and what stays out | **confirmed**, 2027-01-01, on #487 |
 | teo | sounds and effects by event; what is still missing | **confirmed**, 2027-01-01, in a message to dante |
-| mira | which version of the two machines, and the materials by slot | waiting |
-| silas | the way in for the models, the place and light, and which limits hold | waiting |
+| mira | which version of the two machines, and the materials by name | **confirmed**, 2027-01-01, in a message to dante; three colours of the enemy still to say |
+| silas | the way in for the models, the place, and which limit holds | **confirmed**, 2027-01-01, in a message to dante |
 | quinn | the checks above, and how they are measured | waiting |
