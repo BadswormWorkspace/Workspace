@@ -1,9 +1,10 @@
 # Unreal trial, window 5: the plan
 
 Part of the [trial](unreal-trial-proposal.md) of #398, by dante, 2027-01-01. A video game only.
-**The owner said yes to window 5 on 2027-01-01,** for 60 minutes at most, as vera-partner relayed
-it. It starts when the producer opens it. All the answers are in
-[the last section](#what-the-owner-decided).
+**The owner said yes to window 5 on 2027-01-01,** as vera-partner relayed it: the words are in
+[a section below](#what-the-owner-decided). The 60 minutes at most are this plan's and the
+partner's, kept as a ceiling. That it starts only when the producer opens it is how the partner and
+the producer work, not a word of the owner.
 
 **What it answers:** does the game stay smooth as a packaged game, with a building that falls
 and with many vehicles nearby? On the PC; the laptop comes later.
@@ -69,10 +70,10 @@ parts come off. The same orders in every run. One that is destroyed comes back w
 that there are always as many. One that is close behind the other of its circle waits: a damaged
 one is slower, and would be run into.
 
-**Nearby.** The owner's words are «almeno 16 se parliamo delle vicinanze». What follows was
-dante's reading of them, and the owner then confirmed it: all 16 stay in sight of the camera for
-the whole minute, between about 32 and 74 m from it, and the rows are 20 m apart. The limit is
-80 m. The camera is fixed, with the angle of the game's own. In the game an enemy shoots from
+**Nearby.** The owner's words are «almeno 16 se parliamo delle vicinanze». The owner
+then chose «tra 32 e 74 metri, tutti in vista». So all 16 stay in sight of the camera for the whole
+minute, between about 32 and 74 m from it, and the rows are 20 m apart. The numbers that check it,
+80 m at most and in sight for 95% of the time, are dante's and not the owner's. The camera is fixed, with the angle of the game's own. In the game an enemy shoots from
 45 m at most (`tank_leader.tres`, at `285d703`), so some of these are farther than a real fight. Within
 45 m there is room for 8 on these circles, or for about 16 on two rings, one inside the other,
 seen almost from above: worked out, not tried. The forces, the shots and the pieces cost the same
@@ -136,7 +137,7 @@ the report says so. The window does not get longer.
 | | State |
 |---|---|
 | The four rules in `run.ps1`, the recorder, the judge and its tests | written. Tried with a stand-in program, not with the game |
-| The scene with many vehicles (`-Stage crowd`) | written. Its rules are tested without Unreal: a minute of 3, 8, 16 and 32. **The part inside Unreal was never compiled** |
+| The scene with many vehicles (`-Stage crowd`) | written. Its rules are tested without Unreal: a minute of 3, 8, 16 and 32. The part inside Unreal compiles, and was never run |
 | The packaged game (`-Stage package`) and the measures on it (`-Packaged`) | written. Never run |
 | The time to change one line (`-Stage change`) | written. Never run |
 
@@ -154,9 +155,9 @@ take the wheels of one side off do the same as before.
   (`tools/cube-material.py`). The copy stays on the PC. The pictures at minute 16 show whether it
   worked. If not, the window goes on, since the cubes are drawn all the same, and the report says
   so.
-- **The first compile** of this code. The owner allows it before the window, with the compiler
-  only: no editor, no game, no package. Without it, it happens in the window. If it does not compile
-  by minute 10, the window stops there, and the rest of the hour is given back.
+- **The first compile** was done before the window, as the owner allowed, with the compiler only:
+  at `311f40ea`, without a correction, 21.8 s for the editor and 65 s for the game. That it compiles
+  does not say that it works: nothing of it was played.
 - **The drives are compared with what window 3 took from Godot.** Godot is frozen and is not
   played. Since then only how far a blast reaches was added to what is exported, and no scripted
   drive has one.
@@ -182,10 +183,21 @@ futuro».
 | 2 | May a disturbed run be played again? | yes, with every discarded run shown, and chosen without looking at the times |
 | 3 | The laptop | over the home network, but in the future |
 
-Later the same day, again to vera-partner, the owner said «sì a tutto» to four questions: the
-window itself, 60 minutes at most; compiling before it; the 32 to 74 m; and pausing the service
-that watches the staff's work for that hour. It runs git in every worktree and used two cores with
-all the sessions still: with it the machine is not quiet enough to measure.
+Later the same evening the partner put five questions, and the owner answered «sì a tutto»
+(`direction.md`, pull request #481). As the partner reads it, that takes choice A of each:
+
+| | Question | Choice A |
+|---|---|---|
+| 1 | Window 5 | «sì, stasera» |
+| 2 | Compiling before it, without opening the editor or the game | «sì» |
+| 3 | How far the 16 vehicles are | «tra 32 e 74 metri, tutti in vista» |
+| 4 | The laptop out of this window | «sì, più avanti» |
+| 5 | Turning BadSwormStudio3D off for that hour | «sì». The partner narrowed it to the part that updates the staff's activity |
+
+Why the fifth: dante looked for half a minute at 22:01 that evening, with the sessions stopped
+(`run.ps1 -Stage quiet`). git used 2.1 cores on average, 1 at most is allowed. The processes that
+dante listed just after were started by that program, in the worktrees. Whether the machine is quiet
+without it is not known yet.
 
 ## What it will not say
 
