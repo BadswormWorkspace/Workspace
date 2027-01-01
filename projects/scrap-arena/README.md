@@ -717,3 +717,6 @@ re-verified.
   cannoniere", in the turret with the gun at the right and the edges of a small
   cabin around the view; and then "A e B, si puo' cambiare", read as the driver's
   cabin too, with a key that changes between them (#327).
+- On 2027-01-01, in the partner's chat, the owner approved the design, and the
+  driver's cabin is decided after trying the gunner's seat ("A"; the words are in
+  pull request #329).

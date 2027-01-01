@@ -1,8 +1,9 @@
 # Scrap Arena: playing in first person
 
-Design for issue #327, 2026-12-31, by nora-game-designer. A **proposal**: the
-owner has chosen where the player sits, and has still to approve the whole. The
-build is a later issue and starts only after that.
+Design for issue #327, 2026-12-31, by nora-game-designer. **Approved by the
+owner** on 2027-01-01, with one change: the gunner's seat is built, and whether
+to build the driver's cabin is decided after trying it. The build of the
+gunner's seat is #338.
 
 Marks: **owner** (decided by the owner, cited), **data** (read from the game),
 **worked out** (arithmetic on data), **first value** (the game designer's call,
@@ -19,6 +20,8 @@ message, a camera in the middle and looking round without moving the aim, are
 lena's design (#325, `camera-view-design.md`).
 
 ## In one paragraph
+
+This is the whole design, both seats. The first build has the gunner's seat only.
 
 In a fight the player presses **V** and sits in the gunner's seat: the gun at
 the right, the edges of a small cabin around the view, both turning with the
@@ -55,7 +58,8 @@ a small cabin around the view; and then wrote "A e B, si puo' cambiare". Read
 as: both places are there, and the player changes between them.
 
 **V goes round:** behind the machine, gunner's seat, driver's cabin, behind. A
-machine without a cabin skips it: today the tank has only the gunner's seat.
+machine without a cabin skips it: the tank has only the gunner's seat. Until the
+owner decides on the cabin, no machine has one.
 
 ### The gunner's seat
 
@@ -119,8 +123,10 @@ Above the gun, the barrel would cover any target on the ground nearer than about
 - **If the cabin comes off or is destroyed,** the view goes to the gunner's
   seat.
 
-It is built second: the gunner's seat needs one simple model and works on every
-machine, the cabin needs its inside.
+**It is not built yet.** The gunner's seat needs one simple model and works on
+every machine; the cabin needs its inside and shows less. The owner decides on it
+after trying the gunner's seat. Until then no machine has a cabin to sit in, so V
+goes between two views: behind the machine and the gunner's seat.
 
 ## How it feels
 
@@ -151,9 +157,10 @@ from each other and from the threat arrows, never by colour alone.
 
 - **#326 first:** the free view gives the camera angles of its own, and first
   person uses the same.
-- The model of the gunner's edges, then the inside of the vehicle's cabin, for
-  the art side. The view can be built and tried without it.
-- `CameraRig` with two more places for the camera, no spring arm in it; `V` as
+- The model of the gunner's edges, for the art side; the inside of the vehicle's
+  cabin only if the owner wants the cabin. The view can be built and tried
+  without either.
+- `CameraRig` with one more place for the camera, no spring arm in it; `V` as
   an action, free today (data, `input_actions.gd`).
 - The three HUD marks above. `stopped` needs the incapacitated state (#289);
   until then only `lost` is shown.
@@ -197,6 +204,12 @@ from each other and from the threat arrows, never by colour alone.
 - Zoom or a gun sight.
 - A view for each gun, or a camera on a drone.
 
-## For the owner
+## The owner's approval
 
-Where the player sits is decided. What is left is the approval of the whole.
+On 2027-01-01, in the partner's chat, after a summary of this design in four
+points (the words are in #329). Asked "Approvi la prima persona?", the owner
+chose "A: sì, e la cabina si decide dopo aver provato il posto del cannoniere",
+which the partner had advised.
+
+Still to ask, once the gunner's seat has been tried: is the driver's cabin worth
+building? The checks above that name the cabin wait for that answer.
