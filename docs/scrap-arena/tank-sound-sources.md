@@ -146,3 +146,5 @@ Order of work, once the producer says the computer is free:
   requests.
 - The origin of qubodup's extracts is as the uploader states it; the videos were
   not identified.
+- That 329800 was recorded in Finland is the uploader's statement too, not
+  checked.

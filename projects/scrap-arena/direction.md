@@ -78,6 +78,39 @@ no purchases, and that each window needs its own go.
 **While the licence waited, everyone in the studio was to keep working on light tasks.** It
 is in the same direction; the producer hands them out.
 
+## 2027-01-01: window 5 has its go
+
+Issue #398; the plan is pull request #471. The questions were put on its head 9e8b24fe; the
+next one, 311f40ea, writes the owner's answers into it. In the partner's chat, after 22:00,
+the partner put five numbered questions to the owner:
+
+1. "Via alla finestra 5: A) sì, stasera · B) sì, ma domani · C) non ancora"
+2. "Compilare prima, senza aprire l'editor né il gioco: A) sì · B) no"
+3. "Distanza dei 16 carri: A) tra 32 e 74 metri, tutti in vista · B) tutti entro 45 metri"
+4. "Portatile fuori da questa finestra: A) sì, più avanti · B) no, subito dopo"
+5. "Spegnere BadSwormStudio3D per quell'ora: A) sì · B) no"
+
+The partner advised "domani" for the first and A for the others.
+
+**The owner answered: "sì a tutto".** These three words are all the owner wrote.
+
+**What the partner had told the owner before the answer,** in the partner's words:
+
+- in the message just before the answer, what "sì a tutto" would mean: "la prova parte stasera,
+  appena il codice compila e il PC è libero". The same message narrowed the fifth question to
+  the part of that program that updates the staff's activity;
+- in an earlier message of that evening, with the first four questions: "Dura al massimo 60
+  minuti", no purchase, deletion or merge of the trial's branches, and quinn-qa reads any
+  correction of the code before the start.
+
+**As the partner reads the answer,** it takes choice A of all five: the window on the evening
+of 2027-01-01, and the laptop's trial later. The 60 minutes are not in any of the choices: they
+are the limit in the plan and in the partner's message, and are kept as a ceiling.
+
+Earlier the same evening, at 21:52, an answer pasted into the producer's chat gave no go to a
+new Unreal window, as the producer relayed it. The answer above came later, and as the partner
+reads it, takes its place.
+
 ## 2027-01-01: the game moves to Unreal
 
 Issues #399 and #398. The owner answered in two chats on 2027-01-01: first in the
@@ -134,6 +167,33 @@ faccio scrivere il piano del passaggio? Sì, oppure dimmi cosa no." The owner an
 on. It covers the move to Unreal, the third window, at most 60 minutes, and the plan on
 paper. It does not cover the later windows, the start of the move, merges, purchases or
 deletions.
+
+## 2027-01-01: what window 5 has to hold
+
+Issue #398; the plan of the window is pull request #471. Late in the evening the partner put
+three questions in its own chat, and the owner answered in one message: "1. almeno 16 se
+parliamo delle vicinanze / 2. A / 3. B.. ma in futuro".
+
+- **At least 16 vehicles together, near the player.** The question: "Quanti carri insieme
+  devono restare fluidi? A) 8 (consigliato): in Godot un'ondata ne portava al massimo 3. Se
+  reggono, Dante prova anche 16 e 32 per trovare il limite. B) Di più: dimmi quanti." As the
+  partner reads "vicinanze", the 16 are all close to the player and in view; how close is
+  written in the plan before the window. It is a target for the trial, not the size of a
+  wave.
+- **A disturbed measure may be played again.** The question: "Se un altro programma disturba
+  una misura, si può ripetere? A) Sì (consigliato): i giri scartati si mostrano comunque, e
+  si scartano senza guardare se sono andati bene o male. B) No: conta anche il giro
+  disturbato." The partner had said that the Godot gate had the opposite rule. As the partner
+  reads it, the answer is about window 5, and says nothing on the Godot gate.
+- **The laptop comes later, over the home network.** The question: "Possiamo provare il gioco
+  anche sul portatile? A) Sì, con una chiavetta (consigliato). B) Sì, con la rete di casa.
+  C) Non ancora." The owner set no day. As the partner reads "ma in futuro", nothing is
+  copied or prepared on the laptop now, and its trial comes after the coming window 5. Point
+  5 of the approved plan still has the laptop in that window, until the owner confirms the
+  change; the partner asks it together with the go.
+
+The partner had said that these answers do not start the window: it needs its own go, asked
+when the code is written and quinn-qa has reviewed it.
 
 ## 2027-01-01: new features in Godot are frozen
 
@@ -364,6 +424,52 @@ tre" to three requests. Two were merges; on the third the answer says: "sceglie 
 correggere solo il test intermittente, non il gioco, come proposto da Ilan". The test is
 `test_m2_stage7_support`, which fails now and then. The producer does not have the exact
 text of that question.
+
+## 2027-01-01: the keys of a fight
+
+Issue #468. lena-ui-ux asked seven questions on the department's Discord, 2027-01-01; the
+last was answered in lena's chat too. lena relayed the answers, which are quoted in that
+issue's comments. Accents are restored in the questions. Only the last column is the owner's
+words. The middle one is the partner's summary: it puts each answer together with the choice
+it answers, or with lena's reading, and it can say more than the owner did.
+
+| Key | The partner's summary | The owner's words |
+|---|---|---|
+| Right button | the close-up view, a new one; looking round moves to another key | "A ovvio" |
+| Middle button | looking round without moving the aim | "usiamo tasto centrale del mouse" |
+| `T` | changes the kind of ammunition, in place of the planned `C`; the wheel stays as planned | "A ok" |
+| `Q` | changes the view, in place of `V`: behind the vehicle, gunner's seat, cabin | "Q ok", then "A, la visuale isometrica la lasciamo per il roaming sulla mappa" |
+| `F` | kept for a module that takes things apart, still to be defined | "F verrà usato per il modulo che decostruisce , TBD" |
+| `R` | repairs with materials while standing still | "B , stando fermi con R si usano macerie-ferro-altro per ripararsi" |
+| `Tab` | shows the parts of the machine aimed at, or the links of the piece of level aimed at | "B", then "A e B dipende da cosa si sta mirando" |
+
+**What the answers refer to:**
+
+- **Looking round.** The question: "il tasto per guardarsi intorno, ora che il destro è la
+  vista ravvicinata. A) Alt tenuto, come nella tua lista. B) C tenuto (consigliato: con Alt
+  premuto, Tab fa cambiare finestra a Windows, e Tab è nella lista per l'analisi)." The owner
+  chose neither. lena reads the middle button as held, as in both choices.
+- **The isometric view is not one of a fight's views.** The owner leaves it for roaming the
+  map, which nothing here describes yet.
+- **`F`.** The question: "A) si raccoglie ancora passandoci sopra e in combattimento F non fa
+  nulla (consigliato: per le casse di munizioni avevi scelto così). B) F raccoglie o smonta
+  quello che hai vicino: è una regola nuova." The owner chose neither. The module is an idea
+  to define, not one approved for building.
+- **`R`.** The question: "A) nessun tasto ricarica: le munizioni restano una scorta limitata,
+  come approvato (consigliato). B) qualcosa si ricarica o si rigenera con R: Nora disegna
+  cosa." lena reads the answer as the repair in the field that is already approved
+  (`docs/scrap-arena/chains-and-materials-design.md`), which now has its key;
+  nora-game-designer confirms whether that rule covers all of it. The answer does not speak of
+  ammunition; as the partner reads it, its limited supply stays as approved.
+- **`Tab`.** The question: "A) mostra i pezzi del mezzo che hai nel mirino, ognuno col suo
+  stato (consigliato: nel gioco esistono già). B) mostra i collegamenti del livello: cosa
+  farebbe scattare cosa." The "B" came first, in lena's chat, and the longer answer after it,
+  on Discord. lena reads the second as taking the place of the first.
+
+**What changes:** the right button of issue #325, `V` of issue #327 and `C` of the ammunition
+plan. As the partner reads the answers, what those keys did is not withdrawn, only moved to
+another key, and these are the keys of the game on Unreal, since Godot is frozen. The rest
+of the owner's list of keys stays preliminary, and nothing here is approved for building.
 
 ## 2027-01-01: the garage's starting values for the playtest
 
@@ -624,6 +730,22 @@ The choice by playing, the fourth point above, is still open for all of them.
 **The second versions of the shot.** In the same kind of review, the same day, the owner
 accepted the three clips of version A and the third clip of version B, as teo-audio-vfx
 reported to the producer. It is a yes to those files, not to the sound in the game.
+
+**The versions chosen for the tank.** In the partner's chat, late the same evening, the owner
+pasted the choice made on teo-audio-vfx's listening page: "Sparo: B · Scoppio: E · Cingoli:
+B". The page is not on GitHub. As the partner describes it, it offered versions A to F of the
+shot and the blast, and B to F of the tracks, always with engine B under the tracks.
+
+- **The shot is version B,** in its second version. As the partner reads it, all three takes
+  are meant, since the page plays them in turn; only the third had been accepted before.
+- **The blast is version E,** one of the new ones, made from the Sonniss bundle.
+- **The tracks are version B's.** The owner had accepted that file in the audio review of the
+  same day: the table of decisions in issue #348, comment 8277306784, and the row
+  "Tracks" under "The first versions, heard one file at a time", above.
+
+It is a choice made on files, on a page outside the game. As the partner reads the fourth
+point above, hearing them while driving and firing, in Unreal, is still to come. Whether the
+other accepted files are kept for something else was not asked.
 
 **Sonniss's licence and AI** (issues #347 and #348). The licence forbids training AI with
 its sounds. The owner answered teo, as teo relayed it through the producer: "e' sul

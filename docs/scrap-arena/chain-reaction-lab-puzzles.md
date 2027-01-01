@@ -103,6 +103,8 @@ link and pulse as at the start.
 `pulse_wasted`, `node_charged`, `node_primed`, `node_faded`, `node_jammed`,
 `node_fired`, `link_opened`, `puzzle_solved`, `puzzle_stalled`, `puzzle_reset`.
 
+`puzzle_reset` is a name without an event: a reset throws the list away with the run.
+
 `pulse_blocked`: a node fires and a way it would send on is closed, so nothing
 leaves. A `selector`'s unchosen ways are not blocked. `pulse_wasted`: a pulse
 reaches a node that can no longer use it.
@@ -114,8 +116,9 @@ ilan, building the event graph (#454).
 
 - The last goal fires while other pulses travel: the puzzle is `solved` at the
   end of that tick, and the rest stops.
-- More than N pulses at once on a `collector` or a `meet`: it is complete, and
-  the extra ones are wasted.
+- More than N pulses at once on a `collector` or a `meet`: it is complete. The
+  extra ones have no `pulse_wasted`: the list shows every arrival and then the
+  node, and that is enough.
 - A link that enters a `source` is not allowed: such a puzzle is rejected.
 
 ## The puzzles
