@@ -213,11 +213,37 @@ record of the commands given, so it may miss something):
   files that declare what a program may call;
 - parts of the build tools, the version files and the default settings.
 
-Nothing was changed in the engine, and no engine file is in our repository. But the
-laboratory's report and inventory (#376, also in the branches of #401 and #429) **describe** in
-words how some of that code behaves, with names of files, line numbers, one name and its values.
-**This repository is public**, so anyone can read them. They stay as they are until the owner has checked the licence; dante can take them out if
-it is needed.
+Nothing was changed in the engine, and no engine file is in our repository. But **this repository is
+public, and some of the laboratory's files quote comments of the engine's code word for word, or
+describe how that code behaves.** Where, without repeating it:
+
+| File | Lines | What is there | Commits |
+|---|---|---|---|
+| `projects/scrap-arena/evidence/unreal-lab/inventory.md` | 75-77, 91, 92, 96 | **word for word**: short pieces of comments or messages of the code | `4cd2765a`, `c5a3da67`, `132ef90e` |
+| the same | 30-34, 69-73, 82-84, 86-95, 99, 108-112 | described, with names of files and of parts of the code, and some values | the same |
+| `projects/scrap-arena/evidence/unreal-lab/g1/README.md` | 32-43, 66, 108, 122-131, 159-163 | described, with names, values and line numbers | `c5a3da67`, `132ef90e`, `4a645f8a` |
+| `docs/scrap-arena/unreal-lab-g1-plan.md` | 57-58, 150-178, 194, 228 | described, with names and one value | `4f33e19f`, `440f9953`, `132ef90e` |
+| `docs/scrap-arena/unreal-lab-design.md` | 42-45, 107-109 | described in general, no names of the code | `4cd2765a`, `401b3c88`, `c5a3da67`, `132ef90e`, `4a645f8a` |
+| under `projects/scrap-arena/evidence/unreal-lab/g1/project/`: `Config/DefaultEngine.ini` | 9-17 | described, in comments beside our settings | `913da20f`, `cdddaeff` |
+| the same folder: `Source/LabG1/LabG1Vehicle.cpp` | 17-20, 63-64, 84-85, 107-108, 135 | described, in comments of our code | `913da20f`, `b1d7ad3d`, `cdddaeff` |
+| the same folder: `Source/LabG1/LabG1Vehicle.h` | 14-16, 29 | the same | `913da20f` |
+
+- **Branches:** `370-unreal-lab` (#376), and the ones that start from it, with the same files:
+  `398-unreal-trial-proposal` (#401), `398-unreal-trial` (#411) and `398-unreal-window-3` (#429).
+  The lines are those at `4a645f8a`. The commits are all those that touched each file.
+- **Outside the files:** the message of commit `cdddaeff` describes some of it, and a few comments on
+  #376 repeat names and values from the engine's own files.
+- **#429 adds none of its own.** #411 adds one remark on how the engine treats contacts
+  (`docs/scrap-arena/unreal-trial-window-2.md`, line 105, and a comment in `ScrapVehicle.cpp`, line 417
+  on its branch, commit `20d027ae`); whether it comes from the runs or from reading the code is not sure.
+- `concept/scrap-arena` has none of these files.
+
+The list was made by reading our own files, not the engine, so it may miss something.
+
+**The owner is asked now, before any merge of the laboratory's branches: keep these passages or take
+them out?** Taking them out of the files leaves them in Git's history and in the pull requests already
+published; removing them from there too is a separate and harder step. Until the owner answers,
+nobody touches those files and none of those branches is merged.
 
 The removal of the ban goes for all versions of Unreal, so for 5.8.4 too, the one installed. Who
 already used Unreal has to accept the new text; new users are shown it
@@ -266,10 +292,12 @@ one approved: six and one spare.
 vera puts these to the owner, with the recommended answer first.
 
 1. Read and accept Epic's current licence, before any more work in Unreal.
-2. The garage before the enemies (A, recommended) or after (B).
-3. Window 4: by the game's rule (recommended), or as it was approved.
-4. Window 5 with the crowd and the laptop: yes (recommended) or no.
-5. The plan: approved as it is, with changes, or not.
+2. The passages of the laboratory that quote or describe the engine's code: keep or take out
+   ([where they are](#epics-licence)), before any merge of its branches.
+3. The garage before the enemies (A, recommended) or after (B).
+4. Window 4: by the game's rule (recommended), or as it was approved.
+5. Window 5 with the crowd and the laptop: yes (recommended) or no.
+6. The plan: approved as it is, with changes, or not.
 
 Later, each at its time: how much the laptop counts (before stage 2), how a stopped part
 and a warning look and how the enemy's tank differs from the player's (before stage 5), and what happens to the Godot pull requests that are ready and not
