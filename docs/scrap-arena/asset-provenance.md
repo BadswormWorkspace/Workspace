@@ -59,27 +59,31 @@ neither copied nor committed ([mech-m31-design.md](mech-m31-design.md)).
 | `projects/scrap-arena/import/` | **Other people's pictures**, kept as references, never committed | **Unknown** | Yes, in the store |
 | Silhouettes and sketches of the buggy among the captures | Drafts of the artist. **Tool not recorded** | None recorded | Yes, in the store |
 | Assets of branches not merged (raider models, tank audio and its source) | Their pull requests | See each | Yes, in the store |
-| What lives only in ignored `jobs/` folders and audio `candidates/`, among them astra's trailer models and the buggy accepted for the trailer | Local work | None recorded | **No** |
+| The ignored `jobs/` folders of astra, mira-artist, silas and teo-audio-vfx, among them astra's trailer models and the buggy accepted for the trailer | Local work | None recorded | **Yes, as of 2027-01-01:** copied once to the external disk, and every file's SHA-256 compared after the copy |
+| teo-audio-vfx's audio `candidates/` | Audio auditions | See `audio/README.md` | **No** |
 
-The last row was not listed file by file: those folders are outside Git and the
-store, and this pass did not walk every worktree.
+The `jobs/` folders were copied whole: their files are not listed here, and their
+origin and licence were not looked at one by one. What is made in them after that
+day has no copy until another one is made.
 
 ## Gaps, by weight
 
 1. **Library sounds.** They rest on the owner's statement. No proof of purchase
    and no terms of the owner's copies. They stay out of Git and, in a build, only
    inside the game's package (`audio/README.md`).
-2. **Our own art has no stated licence**: models, renders, captures.
+2. **Our own art has no licence stated in the repository yet**: models, renders,
+   captures. It is decided (below) and not yet written in the notices.
 3. **Generated pictures** mostly do not say which generator made them, and none
    states a licence. Faction boards and loadout boards do name the tool.
 4. **Third-party pictures** in the store and its backup: keep them as private
    references, out of Git, of builds and of anything published.
-5. **Work that exists on one disk**: the `jobs/` folders, astra's accepted buggy
-   among them.
+5. **Work that exists on one disk**: the audio candidates, other untracked drafts,
+   and what is added to `jobs/` after the copy.
 
-## One question for the owner, not urgent
+## Decided by the owner, 2027-01-01
 
-Under what terms is the project's own art? **A)** all rights reserved, said in one
-line of `THIRD_PARTY_NOTICES.md` (recommended: the files are not published
-anyway, and it can be opened later); **B)** MIT, like the code, which cannot be
-taken back for what was released under it.
+The studio's own original art keeps **all rights reserved**: it is not under MIT.
+Third-party material keeps its own licence, and no right already granted is
+changed; the sounds that `audio/README.md` records under the root `LICENSE` stay
+so. The line in `THIRD_PARTY_NOTICES.md` is a separate change, with its exact
+text approved by the owner; until it is merged the table says "none recorded".
