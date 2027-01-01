@@ -93,6 +93,10 @@ Status: **verified** (a passing test checks it), **partly**, **not verified**
 | Q03.1 | Every heavy cannon shot hits and then explodes where it lands, by the blast rule | `test_explosive_shell`, `test_blast` | verified |
 | Q03.2 | A shot is shown and sounded on the call that fires it | `test_cannon_shot`, `test_fire_signal` | verified in code; by eye and ear not verified |
 
+`teo-audio-vfx` proposes further checks by eye and ear for shots, impacts,
+blasts and collapses (Q03.3 to Q03.10, on #373). They are proposals with their
+own thresholds, none verified and none mandatory.
+
 ### Q04 Virtual ammunition
 
 **To build, all of it:** there is no type, stock or selection, and
