@@ -20,7 +20,7 @@ The concept shows things the game does not have, or has decided otherwise.
 |---|---|---|
 | Drones "explore / recover / follow" | The approved drone design has **Attack, Suicide and Repair**, chosen in the workshop and not changed in a fight; not built | The drone panel shows what the mounted bay does. The owner wants explore, follow and recover too; which ones a bay has may depend on the module (question 1, answered) |
 | Four numbered slots, one "ready", one "6s" | No module is activated by a number, none has a cooldown; `1` and `2` already choose vehicle and tank | Both, as the owner asked, not overlapping: a strip of the weapons with their state and numbered slots with keys (question 2, answered) |
-| Labels in Italian | The game's text is English | English, as the owner chose (question 3, answered) |
+| Labels in Italian | The game's text is English | English only, for now: labels and text, as the owner chose (question 3, answered) |
 | A minimap | Not designed | In the overworld; in the arena only if wanted later |
 | "Chain x3 +120" | A chain multiplier and a score are approved; neither is built, the score not designed | A passing notice, when they exist |
 | A bar on the enemy's core | Built: a mark and a line on the enemy aimed at (#182) | Keep what is built |
@@ -67,6 +67,24 @@ empty slot, no "reserved".
 - **World warnings:** the HUD's rule does not cover what blinks in the world;
   one such warning is already reported (#389).
 
+### The numbered slots and the drone panel
+
+```
+ WEAPONS (mouse)     KEYS                          DRONES
+ [TURRET GUN ]       [K SAW    ] [K AMMO   ]       Attack · 2 in flight · 7 left
+ [ready      ]       [ready    ] [HE 12    ]       Order: Follow
+```
+
+- `K` stands for the key, not chosen yet. The slots hold what is used with its
+  own key. In the approved designs that is the saw (#342), the ammunition
+  switch, the jammer and the drone mark (#299); none is built. The numbers need
+  nora: `1` and `2` choose vehicle and tank today, and the ammunition plan puts
+  the switch on `C`.
+- The drone panel names the bay's programme, the drones in flight and those
+  left, and the order in force among explore, follow and recover. Only what the
+  mounted bay has is listed. How an order is given, and whether in a fight, is
+  not designed.
+
 ## 1. Overworld, isometric
 
 **State: new.** Nothing of it is built or designed.
@@ -111,7 +129,7 @@ its distance is 7 m for every machine.
  |                                                               |
  |                        [ your machine ]                       |
  |                    ◆ Component recovered                      |
- | +-------------------------+ [TURRET GUN] [1 SAW   ] +-------+ |
+ | +-------------------------+ [TURRET GUN] [K SAW   ] +-------+ |
  | | [sil] CORE ████░ 64/80  | [ready     ] [stopped ] |DRONES | |
  | |       Mobility 78% Car  |                         |Attack | |
  | |  ▲ Track stopped        |                         | 2 · 7 | |
@@ -222,6 +240,6 @@ On Discord and in lena's chat, one question at a time, A or B.
    Discord, 2027-01-01: «A e B, non sovrapposti».
 3. Text on screen: **A)** English, as today; **B)** Italian, as in the concept.
    **Answered** by the owner on the department's Discord, 2027-01-01:
-   «inglese».
+   «inglese», and then, in lena's chat: «Solo inglese per ora».
 4. Driver's cabin: **A)** still decided after trying the gunner's seat; **B)**
    build it now (A proposed).
