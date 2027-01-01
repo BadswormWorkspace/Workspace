@@ -26,9 +26,10 @@ every disarmed enemy counts as defeated, and that it withdraws.
 
 ## The rule
 
-An enemy is **disarmed** when no weapon is left on it (data,
-`get_weapons()` is empty). An enemy whose weapon only has no line, or no arc,
-is not: it looks for a place to fire from, as since #143.
+An enemy is **disarmed** when no working weapon is left on it (data,
+`get_weapons()` is empty): one below 60% of its cubes has stopped and is no
+weapon (#289). An enemy whose weapon only has no line, or no arc, is not: it
+looks for a place to fire from, as since #143.
 
 ### It can still move: it rams
 
@@ -81,6 +82,27 @@ salvage ("How a machine dies" in `chains-and-materials-design.md`).
 It holds for the leader too (first value): a leader with no weapon and no
 tracks ends the run with a victory. The order does not matter, tracks first or
 cannon first.
+
+## A weapon that cannot turn is not disarmed
+
+Added for #289 by nora-game-designer, 2027-01-01. An enemy whose turret ring has
+stopped keeps a weapon that works, stuck at the angle it had. Its hull aims
+instead. All of it is first values.
+
+- **When:** it has a working weapon, the joint that carries it has stopped, and
+  it can still move.
+- **Where it could fire from** (in range, with a clear line), it stops and turns
+  on the spot until the weapon points at its aim. The line is judged from the
+  axis it turns about, not from the middle of its hull: beside a corner it would
+  otherwise lose the line as it turns.
+- **Anywhere else** it drives as any other does, hull first, and aims there.
+- **During the warning** the hull follows the player until the aim locks, as the
+  turret does, and then stands still. The warning keeps its length.
+- **How fast:** its tracks' own rate, 60 degrees a second by the mobility left,
+  against the ring's 90.
+- **If it cannot move either,** it stays alive, fires at what crosses its
+  weapon's arc, and is a still target. It does not count as defeated: that rule
+  is the owner's for enemies without weapons.
 
 ## What it gives the player
 
