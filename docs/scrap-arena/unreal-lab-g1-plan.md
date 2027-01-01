@@ -4,7 +4,9 @@
 > differently from this text, is in the
 > [README of G1](../../projects/scrap-arena/evidence/unreal-lab/g1/README.md).
 > One line below proved wrong: the engine's own build tools do write some files
-> in the engine's folder. The text below is the plan as it was approved.
+> in the engine's folder. The text below is the plan as it was approved, but for the
+> names and descriptions of the engine's own code, taken out on 2027-01-01 by the
+> owner's decision (pull request #434).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -54,8 +56,8 @@ Ways this could mislead us, each with the test that pins it:
    tried: `removals not on consecutive frames fail` (Task 1).
 4. The wheel leaves but its modules stay, and keep pushing the hull:
    `modules left behind fail` (Task 1).
-5. The machine stops but trembles, because the plugin limits each wheel as if it
-   carried 500 kg: `trembling at rest fails` (Task 1).
+5. The machine stops but trembles, because it is too light for the plugin's wheels:
+   `trembling at rest fails` (Task 1).
 
 ## Files
 
@@ -110,7 +112,7 @@ All under `projects/scrap-arena/evidence/unreal-lab/g1/`:
 | `missing file fails` | no `game.log` | `/game\.log/` |
 | `unfinished run fails` | `finished: false`; and again with the field absent | `/finish/` |
 | `non-finite value fails` | one `x_m` is `nan`; and again `-nan(ind)` | `/not a number/` |
-| `assertion in the log fails` | each of `Ensure condition failed`, `Assertion failed`, `Fatal error`, `Unhandled Exception` | `/log/` |
+| `assertion in the log fails` | each of the error markers named in `check.mjs` | `/log/` |
 | `drifting fails` | y reaches 6% of x | `/drift/` |
 | `standing still fails` | x covers 1 m | `/distance/` |
 | `not stopping fails` | 0.5 m/s through `brake` | `/stop/` |
@@ -148,34 +150,28 @@ All under `projects/scrap-arena/evidence/unreal-lab/g1/`:
 **Settings that are decided:**
 
 - `.uproject`: engine association `5.8`; plugin `ChaosModularVehicle` on.
-- Targets: `BuildSettingsVersion.V7`, `EngineIncludeOrderVersion.Unreal5_8`, as in
-  the engine's `TP_Blank` template.
-- Modules: Core, CoreUObject, Engine, Chaos, PhysicsCore, ChaosVehiclesCore,
-  ChaosModularVehicle, ChaosModularVehicleEngine, Json.
-- Map `/Engine/Maps/Entry`, game mode `ALabG1GameMode`; `/Engine/BasicShapes` in
-  the folders always cooked. Lumen, Nanite and virtual shadow maps off.
-- `[/Script/Engine.PhysicsSettings]`: `bTickPhysicsAsync=False`,
-  `AsyncFixedTimeStepSize=0.016667`. The runner turns the first on for the second
-  series.
+- Targets: the build settings of version 5.8.
+- Modules: the engine's core and physics, the plugin, and Json; `LabG1.Build.cs`
+  lists them.
+- An empty map, game mode `ALabG1GameMode`; the engine's basic shapes are always
+  cooked. Lumen, Nanite and virtual shadow maps off.
+- Physics on the frame's own tick, with the fixed step set to 1/60 s. The runner
+  switches to the fixed step for the second series.
 
-**`ALabG1Vehicle : public AModularVehicleClusterPawn`**
+**`ALabG1Vehicle`**
 
-- Hull: a cube mesh, 6 x 3 x 1 m, attached to the cluster union. Wheels:
-  cylinders of radius 0.75 m, attached to the hull at x ±2.25 m, y ±1.5 m. Each
-  wheel mesh carries a `UVehicleSimSuspensionComponent`, and that one a
-  `UVehicleSimWheelComponent` (`WheelRadius` 75, `AxisType` X, steering on the
-  front pair). The plugin removes the modules *under* a detached mesh, so this
-  order matters.
-- On the hull: one `UVehicleSimEngineComponent` and one
-  `UVehicleSimTransmissionComponent`, plugin defaults except `-G1Torque`.
+- Hull: a cube, 6 x 3 x 1 m. Wheels: cylinders of radius 0.75 m, held by the hull at
+  x ±2.25 m, y ±1.5 m. Each carries the plugin's suspension and wheel, with steering
+  on the front pair. They hang under the wheel's mesh, so that they leave with it.
+- On the hull: one engine and one transmission of the plugin, with its own settings
+  except `-G1Torque`.
 - Mass: each wheel 4.375, the hull the rest of `-G1Mass` (320 by default), set on
   each mesh's body.
-- `bRequiresControllerForInputs = false`; inputs by `SetInput` with `Throttle`,
-  `Brake`, `Steering`.
+- Nobody sits in it: throttle, brake and steering are given by the scenario.
 - `void Drive(double Throttle, double Brake)`
-- `bool DetachWheel(int32 Index)`: `RemoveComponentFromCluster` on that mesh, then
-  it is detached from the hull and simulates on its own. False when already gone.
-- `int32 RemovedModules`: counted from `OnModuleRemovedNativeEvent`.
+- `bool DetachWheel(int32 Index)`: the wheel leaves the machine and moves on its
+  own. False when already gone.
+- `int32 RemovedModules`: how many of its modules the plugin says it removed.
 
 **`ALabG1GameMode`** spawns a floor of 400 x 400 m and plays, at 60 frames a
 second:
@@ -190,9 +186,8 @@ It writes `finished: true` last, after `frames.csv` is closed.
 
 - [ ] **Step 1:** write the files. There is no local test before the window; the
   checker of Task 1 is this task's test, and it runs in Task 4.
-- [ ] **Step 2:** check every plugin name used against the headers in
-  `<UE>/Engine/Plugins/Experimental/ChaosModularVehicle/Source`, by searching for
-  each one. Expected: every name is found.
+- [ ] **Step 2:** check that every name of the plugin used in the project exists.
+  Expected: every name is found.
 - [ ] **Step 3:** `git status --short` shows only text files. Commit,
   `Add the throwaway project of the Unreal laboratory's first gate (#370)`.
 
@@ -209,7 +204,7 @@ It writes `finished: true` last, after `frames.csv` is closed.
 
 **What it does, in order:**
 
-1. Refuses to start when the engine is not 5.8.4 (`Build.version`), when Godot,
+1. Refuses to start when the engine is not 5.8.4, when Godot,
    Blender or Unreal is running, or when the C and D drives have less than 30 GB
    free each.
 2. Copies `project/` to `.superpowers/g1/p/`, a short path, since Windows limits
@@ -225,7 +220,7 @@ It writes `finished: true` last, after `frames.csv` is closed.
 |---|---|---|---|---|---|
 | `drive`, `remove` | Development | same | 320 | with the frame | yes |
 | `drive-async`, `remove-async` | Development | same | 320 | async, fixed step | yes, as the alternative |
-| `drive-heavy` | Development | `drive` | 2000 | with the frame | no: shows the 500 kg limit |
+| `drive-heavy` | Development | `drive` | 2000 | with the frame | no: shows a heavy machine |
 | `burst` | Development | `burst` | 320 | with the frame | no |
 | `ship-drive`, `ship-remove` | Shipping | same | 320 | with the frame | yes |
 | `seen` | Development, drawn at 1600 x 900 | `drive` | 320 | with the frame | no: one picture |
@@ -267,7 +262,6 @@ At the time cap it stops its own process tree, and says what is missing.
 | A package cannot be made | failed | the work stops; report to the owner |
 
 - [ ] **Step 3:** correct the inventory where the runs prove it wrong, above all the
-  two rows marked "to be tested". The motor module is not used here, so its row
-  stays as it is.
+  rows marked "to be tested".
 - [ ] **Step 4:** put the picture in the asset store, commit the text, tell the
   owner, and write the plan for G2.
