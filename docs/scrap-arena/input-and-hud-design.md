@@ -28,7 +28,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 | `W` `A` `S` `D` | drive | built |
 | Mouse, left button | aim; fire every weapon that reaches | built |
 | Right button, held | close-up view: nearer the crosshair, nothing else changes | the button: answered, 1; the view itself proposed; not built |
-| Middle button, held | free view: only the camera moves round; the aim and the vehicle's heading stay; release brings the view back | the button: answered, 3; built on the right button, not yet moved |
+| Middle button, held | free view: only the camera moves round; the aim and the vehicle's heading stay; release brings the view back | the button: answered, 3; held or pressed once is open, held is lena's reading; built on the right button, not yet moved |
 | `T` | next ammunition type; the wheel does the same, either way | the keys: answered, 2; not built |
 | `1` `2` `3` `4` | the ability of the module with that number | proposed |
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
@@ -124,7 +124,9 @@ One at a time.
    in the list. B) `C`, held. **B was recommended:** with `Alt` held, `Tab`
    switches window. **Answered** by the owner on the department's Discord,
    2027-01-01, with neither: «usiamo tasto centrale del mouse» (issue #468,
-   comment 8290011343).
+   comment 8290011343). The
+   words do not say whether it is held or pressed once to switch the view on
+   and off: held is lena's reading, as both choices were, and it stays open.
 4. **Views in a fight.** A) `Q` takes the place of `V`, with the approved views:
    behind, gunner's seat, cabin. B) an isometric view is added to them.
    **A recommended:** an isometric fight needs its own rules for aiming.
