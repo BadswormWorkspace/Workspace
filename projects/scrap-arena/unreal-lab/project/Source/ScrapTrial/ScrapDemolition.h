@@ -3,6 +3,8 @@
 #include "CoreMinimal.h"
 #include "Rules/Demolition.h"
 
+#include <optional>
+
 class AScrapBuilding;
 class AScrapGameMode;
 class APlayerController;
@@ -32,6 +34,8 @@ private:
 	void Shoot(AScrapGameMode& Mode, double Seconds);
 	void WatchFall(const AScrapBuilding& Building);
 	void Picture(const TCHAR* Name) const;
+	/** How far each floor and the roof over it came down, and what stands of the ground storey. */
+	void Measure(const Scrap::Structure& Rules);
 	/** How many frames, the share within a sixtieth of a second, and the slow ones, in ms. */
 	static FString Times(TArray<double> Frames);
 
@@ -48,6 +52,7 @@ private:
 	FString CutNotes;
 	FString FallNotes;
 	FString EndNotes;
+	std::optional<Scrap::DropMeter> Meter;
 	FString Failed;
 	bool bLeaned = false;
 	int32 TimedOutBefore = 0;

@@ -53,4 +53,58 @@ bool FindAim(const Structure& Building, const Cut& Now, Vec& Out)
 	}
 	return bFound;
 }
+
+DropMeter::DropMeter(const Structure& Whole)
+{
+	for (const auto& [Id, One] : Whole.GetPieces())
+	{
+		Pieces[Id] = { One->Name, One->Place, One->Place.ToWorld(One->Centre()).Y, One->Count, Underside(*One) < 0.1 };
+	}
+}
+
+double DropMeter::DropOf(const Structure& Now, const std::string& Names) const
+{
+	const auto Meant = [&Names](const Built& Was) { return Was.Name.rfind(Names, 0) == 0; };
+	double Sum = 0.0;
+	int Count = 0;
+	for (const auto& [Id, One] : Now.GetPieces())
+	{
+		const Built& Was = Pieces.at(One->Origin);
+		if (Meant(Was) && One->Count > 0)
+		{
+			// Its cubes keep their cells, so the same point of the piece is compared.
+			const Vec Middle = One->Centre();
+			Sum += (Was.Place.ToWorld(Middle).Y - One->Place.ToWorld(Middle).Y) * One->Count;
+			Count += One->Count;
+		}
+	}
+	if (Count > 0)
+	{
+		return Sum / Count;
+	}
+	for (const auto& [Id, Was] : Pieces)
+	{
+		if (Meant(Was))
+		{
+			Sum += Was.Height * Was.Count;
+			Count += Was.Count;
+		}
+	}
+	return Count > 0 ? Sum / Count : 0.0;
+}
+
+double DropMeter::GroundStandingPercent(const Structure& Now) const
+{
+	int All = 0;
+	int Standing = 0;
+	for (const auto& [Id, Was] : Pieces)
+	{
+		All += Was.bOnGround ? Was.Count : 0;
+	}
+	for (const auto& [Id, One] : Now.GetPieces())
+	{
+		Standing += One->bStands && Pieces.at(One->Origin).bOnGround ? One->Count : 0;
+	}
+	return All > 0 ? 100.0 * Standing / All : 0.0;
+}
 }

@@ -508,6 +508,50 @@ void TestTheWorkshop()
 	}
 	Expect(!bUp, "with both floors gone nothing above them stands, after " + std::to_string(Fired) + " shells");
 }
+
+void TestHowFarItCameDown()
+{
+	Structure Building(Workshop({ 0.0, 0.0, 0.0 }));
+	const DropMeter Meter(Building);
+	const auto Lower = [&Building](const std::string& Name, double By) { Building.Find(Name)->Place.Origin.Y -= By; };
+	Near(Meter.DropOf(Building, "Bay0Floor"), 0.0, 1e-9, "a whole building has not come down");
+	Near(Meter.GroundStandingPercent(Building), 100.0, 1e-9, "and all of its ground storey stands");
+
+	Lower("Bay0Floor", 0.25);
+	// Leaning by 90 degrees about its middle, which is as low as before.
+	Building.Find("Bay0Floor")->Place.AxisX = { 0.0, 1.0, 0.0 };
+	Building.Find("Bay0Floor")->Place.AxisY = { -1.0, 0.0, 0.0 };
+	Near(Meter.DropOf(Building, "Bay0Floor"), 0.25, 1e-9, "a floor that leans came down as far as its middle");
+	Near(Meter.DropOf(Building, "Bay1Floor"), 0.0, 1e-9, "the floor beside it did not");
+
+	Lower("Bay0RoofBack", 4.0);
+	Lower("Bay0RoofFront", 4.0);
+	Lower("Bay0RoofBeamLeft", 4.0);
+	Lower("Bay0RoofBeamRight", 4.0);
+	Near(Meter.DropOf(Building, "Bay0Roof"), 4.0, 1e-9, "a roof is its sheets and its beams");
+
+	// 8 pillars of 36 cubes and 4 walls of 72 make 576.
+	Structure Ground(Workshop({ 0.0, 0.0, 0.0 }));
+	BreakAll(Ground, "Bay1GroundPillarFrontLeft");
+	Near(Meter.GroundStandingPercent(Ground), 93.75, 1e-9, "without one pillar 540 cubes of 576 stand");
+	Near(Meter.DropOf(Ground, "Bay1GroundPillarFrontLeft"), 2.25, 1e-9, "what is gone came down to the ground");
+	Ground.Find("Bay0GroundPillarBackLeft")->bStands = false;
+	Near(Meter.GroundStandingPercent(Ground), 87.5, 1e-9, "a loose one does not count as standing, wherever it is");
+
+	// A slab of 20 cells cut along its middle: two halves of as many cubes.
+	Structure Slab = Alone("floor_slab");
+	const DropMeter OfSlab(Slab);
+	const PiecePtr Whole = Slab.Find("Piece");
+	Break(Slab, Whole, CubesWhere(*Whole, [](const Cell& At) { return At.X == 9 || At.X == 10; }));
+	Expect(Slab.GetPieces().size() == 2, "the slab is in two");
+	double By = 1.0;
+	for (const auto& [Id, Half] : Slab.GetPieces())
+	{
+		Half->Place.Origin.Y -= By;
+		By += 2.0;
+	}
+	Near(OfSlab.DropOf(Slab, "Piece"), 2.0, 1e-9, "its halves, 1 m and 3 m lower, came down by 2 m");
+}
 }
 
 int main()
@@ -523,6 +567,7 @@ int main()
 	TestWhatCollides();
 	TestFalling();
 	TestTheWorkshop();
+	TestHowFarItCameDown();
 	std::cout << (Failures ? "building: FAIL\n" : "building: PASS\n");
 	return Failures ? 1 : 0;
 }

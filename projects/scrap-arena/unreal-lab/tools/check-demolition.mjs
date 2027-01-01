@@ -41,12 +41,15 @@ export function checkDemolition(run) {
   for (const fall of falls) {
     expect(fall.rests === true && fall.rest_s <= REST_SECONDS, `${fall.floor} was at rest after ${fall.rest_s} s, ${REST_SECONDS} wanted`);
     expect(fall.timed_out === 0, `${fall.timed_out} pieces of ${fall.floor} were stopped by the time limit, not at rest`);
-    expect(fall.floor_drop_m >= DROP, `${fall.floor} came down ${fall.floor_drop_m} m, ${DROP} wanted`);
-    expect(fall.roof_drop_m >= DROP, `the roof over ${fall.floor} came down ${fall.roof_drop_m} m, ${DROP} wanted`);
     expect(fall.leans !== 'flat', `${fall.floor} fell flat, not towards what was cut`);
   }
   expect(run.lowest_m >= LOWEST, `a cube went into the ground: its middle ${run.lowest_m} m up`);
   expect(run.upstairs_standing === 0, `${run.upstairs_standing} pieces still stand above`);
+  for (const floor of FLOORS) {
+    const drop = run.drops?.find((each) => each.floor === floor);
+    expect(drop?.floor_drop_m >= DROP, `${floor} came down ${drop?.floor_drop_m} m, ${DROP} wanted`);
+    expect(drop?.roof_drop_m >= DROP, `the roof over ${floor} came down ${drop?.roof_drop_m} m, ${DROP} wanted`);
+  }
   expect(run.ground_standing_percent <= GROUND_STANDING, `${run.ground_standing_percent}% of the ground storey's cubes still stand, ${GROUND_STANDING} at most`);
   return failures;
 }

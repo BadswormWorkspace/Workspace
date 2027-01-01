@@ -73,8 +73,11 @@ Each needs the owner's choice and a go of its own:
 - the roof over it at least 3 m lower, measured the same way;
 - at most 50 % of the ground storey's cubes still standing where they were built.
 
-They are dante's proposal. The game does not write these figures yet, so for now no run can
-pass; writing them is part of A.
+They are dante's proposal. The scripted run now measures these figures at its end, also when
+it is stopped (`DropMeter` in `Rules/Demolition.*`): every cube that is left against where it
+was built. They serve A and B alike. **This code was written after the window and has not been
+compiled**, nor have its tests in `rules-test/building.cpp` run. The three runs of the window
+do not have the figures, and fail.
 
 ### Not tried
 

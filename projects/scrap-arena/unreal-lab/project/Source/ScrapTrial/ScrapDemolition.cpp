@@ -91,6 +91,7 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 		if (InStep >= StandsFor)
 		{
 			EndNotes += FString::Printf(TEXT(",\"fell_untouched\":%d"), Building.GetFallen().Num());
+			Meter.emplace(Building.GetRules());
 			Picture(TEXT("whole"));
 			SinceShot = Scrap::FindType("heavy_cannon").FireInterval;
 			Next(EStep::Cut);
@@ -119,7 +120,28 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 		// A frame later, for the last picture.
 		return InStep > 0.1;
 	}
+	if (Now == EStep::Over)
+	{
+		// At the end, and also when it was stopped: then it says how far it had got.
+		Measure(Building.GetRules());
+	}
 	return false;
+}
+
+void FScrapDemolition::Measure(const Scrap::Structure& Rules)
+{
+	FString DropNotes;
+	for (const Scrap::Cut& Each : Cuts)
+	{
+		if (Each.bLast)
+		{
+			// "Bay0Floor" and "Bay0Roof", with its beams and sheets.
+			const std::string Roof = Each.Floor.substr(0, Each.Floor.rfind("Floor")) + "Roof";
+			DropNotes += FString::Printf(TEXT("%s{\"floor\":\"%s\",\"floor_drop_m\":%.2f,\"roof_drop_m\":%.2f}"), DropNotes.IsEmpty() ? TEXT("") : TEXT(","),
+				*ScrapShapes::Words(Each.Floor), Meter->DropOf(Rules, Each.Floor), Meter->DropOf(Rules, Roof));
+		}
+	}
+	EndNotes += FString::Printf(TEXT(",\"drops\":[%s],\"ground_standing_percent\":%.1f"), *DropNotes, Meter->GroundStandingPercent(Rules));
 }
 
 void FScrapDemolition::Shoot(AScrapGameMode& Mode, double Seconds)
