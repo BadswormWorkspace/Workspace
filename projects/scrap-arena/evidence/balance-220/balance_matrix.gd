@@ -8,8 +8,9 @@ extends SceneTree
 ##
 ## Duels are a lower bound: a robot stands still and every shot goes to the same
 ## aim point from the same side. Each shot is a ray against the target's own
-## colliders, then RobotBody.take_hit, so the hole rule, the shields and the
-## loss of modules are the game's.
+## colliders, then RobotBody.take_hit with the weapon's hit, then, for a shell,
+## Reactor.blast_at, as ProjectileSystem does (#344). So the hole rule, the
+## shields, the blast and the loss of modules are the game's.
 
 const SHOT_DISTANCE := 30.0
 const MAX_SHOTS := 3000
@@ -68,14 +69,16 @@ func _print_modules() -> void:
 			"yes" if type.base_part else "", cubes, _n(type.cube_health), _n(cubes * type.cube_health),
 			_n(cubes * type.cube_mass), type.cube_health / type.cube_mass, ", ".join(special)])
 	print("\n## weapons\n")
-	print("| id | level | damage | interval s | DPS | DPS paired | arc deg | pitch deg | shot m/s |")
-	print("|---|---|---|---|---|---|---|---|---|")
+	print("| id | level | damage | of it blast | blast m | interval s | DPS | DPS paired | arc deg | pitch deg | shot m/s |")
+	print("|---|---|---|---|---|---|---|---|---|---|---|")
 	for type in _types():
 		if not type.is_weapon():
 			continue
 		for level in range(1, RobotModule.MAX_LEVEL + 1):
 			var module := RobotModule.new(type, Vector3i.ZERO, RobotDesign.DEFAULT_FACING, level)
-			print("| %s | %d | %s | %s | %.1f | %.1f | %s | %s..%s | %s |" % [type.id, level, _n(module.damage()),
+			var blast := module.blast()
+			print("| %s | %d | %s | %s | %s | %s | %.1f | %.1f | %s | %s..%s | %s |" % [type.id, level, _n(module.damage()),
+				_n(blast.blast_damage if blast else 0.0), _n(type.blast_radius if blast else 0.0),
 				_n(module.fire_interval()), module.damage() / module.fire_interval(),
 				module.damage() * BonusRules.PAIRED_DAMAGE / module.fire_interval(), _n(type.arc_degrees),
 				_n(type.min_pitch_degrees), _n(type.max_pitch_degrees), _n(type.projectile_speed)])
@@ -210,6 +213,9 @@ func _spawn(name: String) -> Dictionary:
 	robot.collision_layer = Layers.ENEMIES
 	robot.collision_mask = 0
 	world.add_child(robot)
+	var reactor := Reactor.new()
+	reactor.name = "Reactor"
+	world.add_child(reactor)
 	await physics_frame
 	await physics_frame
 	return {"world": world, "robot": robot}
@@ -217,7 +223,9 @@ func _spawn(name: String) -> Dictionary:
 
 ## Shoots a standing target until done returns true. Returns the shots it took,
 ## or -1 when the shots stop finding the target or reach MAX_SHOTS.
-func _shoot(target: RobotBody, side: Vector3, damage: float, aim: Callable, done: Callable) -> int:
+func _shoot(target: RobotBody, side: Vector3, weapon: Dictionary, aim: Callable, done: Callable) -> int:
+	var reactor: Reactor = target.get_parent().get_node("Reactor")
+	var blast: Reaction = weapon["blast"]
 	var missed := 0
 	for shot in range(1, MAX_SHOTS + 1):
 		var point: Vector3 = aim.call()
@@ -231,7 +239,9 @@ func _shoot(target: RobotBody, side: Vector3, damage: float, aim: Callable, done
 				return -1
 		else:
 			missed = 0
-			target.take_hit(damage, hit["position"], -side * 80.0)
+			target.take_hit(weapon["damage"], hit["position"], -side * 80.0)
+			if blast:
+				reactor.blast_at(hit["position"], blast, target, -side)
 		if done.call():
 			return shot
 		await physics_frame
@@ -242,7 +252,7 @@ func _weapon(type_id: StringName, level: int, paired := false) -> Dictionary:
 	var module := RobotModule.new(ModuleCatalog.get_type(type_id), Vector3i.ZERO, RobotDesign.DEFAULT_FACING, level)
 	if paired:
 		module.bonuses = RobotModule.PAIRED
-	return {"damage": module.damage(), "interval": module.fire_interval()}
+	return {"damage": module.hit_damage(), "blast": module.blast(), "interval": module.fire_interval()}
 
 
 func _attackers() -> Dictionary:
@@ -265,7 +275,7 @@ func _print_kills() -> void:
 			for attacker: String in attackers:
 				var spawned: Dictionary = await _spawn(name)
 				var robot: RobotBody = spawned["robot"]
-				var shots := await _shoot(robot, SIDES[side], attackers[attacker]["damage"],
+				var shots := await _shoot(robot, SIDES[side], attackers[attacker],
 					func() -> Vector3: return robot.get_core_global(),
 					func() -> bool: return not robot.alive)
 				cells.append(_shots_cell(shots, attackers[attacker]["interval"]))
@@ -291,7 +301,7 @@ func _print_disarm() -> void:
 						if robot.alive:
 							for type in debris.module_types:
 								whole.append(String(type.id)))
-					var shots := await _shoot(robot, SIDES[side], attackers[attacker]["damage"],
+					var shots := await _shoot(robot, SIDES[side], attackers[attacker],
 						_aim_at.bind(robot, aim, SIDES[side]), _silenced.bind(robot, aim))
 					var cell := _shots_cell(shots, attackers[attacker]["interval"])
 					if aim == "joint" and not whole.is_empty():
@@ -353,7 +363,7 @@ func _print_salvage() -> void:
 			robot.modules_detached.connect(func(debris: Debris, _modules: Array[RobotModule]) -> void:
 				got.append_array(debris.module_types))
 			robot.scrap_detached.connect(func(debris: Debris) -> void: scrap[0] += debris.scrap_cubes)
-			await _shoot(robot, SIDES[side], cannon["damage"],
+			await _shoot(robot, SIDES[side], cannon,
 				func() -> Vector3: return robot.get_core_global(),
 				func() -> bool: return not robot.alive)
 			var names := PackedStringArray()
