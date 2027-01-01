@@ -44,13 +44,14 @@ const FILES := {
 	&"blast_metal": "res://data/audio/library/blast_metal",
 }
 ## The versions of the sounds that have them, and where each one's takes are.
-## A is computed, B is the real guns with their tails taken off, C one gun of
-## the libraries (audio/build_tank.py).
+## A is a real tank's shots and a library's explosion, B the same shots heavier
+## and explosions with a real crack and debris, C one gun of the libraries
+## (audio/build_tank.py).
 const VERSIONS: Array[String] = ["A", "B", "C"]
 const VERSIONED := {
 	&"cannon": ["res://data/audio/tank/a/shot", "res://data/audio/tank/b/shot",
 		"res://data/audio/library/tank_c_shot"],
-	&"shell_blast": ["res://data/audio/tank/a/blast", "res://data/audio/tank/b/blast",
+	&"shell_blast": ["res://data/audio/library/tank_a_blast", "res://data/audio/library/tank_b_blast",
 		"res://data/audio/library/tank_c_blast"],
 }
 ## What a sound has other than VOICES, MIN_GAP, HIT_DB, UNIT_SIZE and

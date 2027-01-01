@@ -60,20 +60,33 @@ press M first.
 
 | Version | Shot | Shell's blast |
 | --- | --- | --- |
-| A | computed from sines and seeded noise | the same recipe, lower and longer, with debris |
-| B | the real guns of `cannon_*`, their long tail taken off and darkened | four of the same takes played slower, with debris |
-| C | Stormwave's Light Naval Cannon Blast, takes 3, 6, 12, 10, cut the same way | takes 2, 13, 15, 18 played slower, with debris |
+| A | a real Leopard 2's 120 mm gun, as recorded | a library's explosion, and the same played slower |
+| B | the same shots, their low end raised | two library explosions behind the first crack of a real shot, with the debris of a third |
+| C | Stormwave's Light Naval Cannon Blast, takes 3, 6, 12, 10, their tail cut short and darkened | takes 2, 13, 15, 18 played slower, with debris |
 
-A shot lasts 1.3 s, less than the heavy cannon's 1.5 s between two; a blast
-1.6 s. All are as loud for the ear as each other. The `cannon_*` files of before
-are no longer played: they are the source of B. A barrel's blast keeps
-`blast_*`.
+A shot of A and B lasts 1.4 s, of C 1.3 s, less than the heavy cannon's 1.5 s
+between two; a blast 2.0 s, of C 1.6 s. All are as loud for the ear as each
+other. The `cannon_*` files of before are no longer played. A barrel's blast
+keeps `blast_*`.
 
-Make them again, from `projects/scrap-arena/`, with the `cannon_*` files in
-place and the folder of the libraries:
+**A first A and a first B were rejected** by the owner on 2027-01-01 (see
+[Choices](#choices)): one computed from sines and noise, one cut from the
+artillery recordings of `cannon_*` with their tails darkened. Their recipe is in
+`build_tank.py` at commit `2f96aa8`.
+
+The real shots are from a video by Matthew Oldham, U.S. Army, [DVIDS
+525613](https://www.dvidshub.net/video/525613/strong-europe-tank-challenge-2017-poland),
+downloaded on 2027-01-01 from [Wikimedia
+Commons](https://commons.wikimedia.org/wiki/File:Strong_Europe_Tank_Challenge_2017_Poland.ogv),
+where it is marked a work of the U.S. Government in the public domain
+(`PD-USGov-Military-Army`, licence reviewed). The use of it implies no
+endorsement by the U.S. Department of Defense.
+
+Make them again, from `projects/scrap-arena/`, with the folder of the libraries
+and the folder that holds the video as `dvids_525613.*`:
 
 ```
-python audio/build_tank.py <folder of the libraries> game/data/audio
+python audio/build_tank.py <folder of the libraries> <folder of the video> game/data/audio
 ```
 
 ## The engine and the tracks (#348)
@@ -91,7 +104,7 @@ As for the gun, every start is on A and a restart keeps the choice.
 | Version | Engine | Tracks |
 | --- | --- | --- |
 | A | computed: twelve cylinders firing in turn, a turbocharger under load | computed: link after link, with their rumble |
-| B | a real Leopard 2A5, from the U.S. Army's video below, its low end raised | the same tank driving, above 600 Hz |
+| B | a real Leopard 2A5, from the U.S. Army's video of [the shots](#the-tanks-versions-347), its low end raised | the same tank driving, above 600 Hz |
 | C | a heavy truck from Fusehive's sports library, its middle raised | an iron chain dragged on stone, from Stormwave's library |
 
 Every loop is as loud for the ear as the same loop of the other versions. Make
@@ -101,14 +114,6 @@ the folder that holds the video as `dvids_525613.*`:
 ```
 python audio/build_engine.py <folder of the libraries> <folder of the video> game/data/audio
 ```
-
-The video of B is by Matthew Oldham, U.S. Army, [DVIDS
-525613](https://www.dvidshub.net/video/525613/strong-europe-tank-challenge-2017-poland),
-downloaded on 2027-01-01 from [Wikimedia
-Commons](https://commons.wikimedia.org/wiki/File:Strong_Europe_Tank_Challenge_2017_Poland.ogv),
-where it is marked a work of the U.S. Government in the public domain
-(`PD-USGov-Military-Army`, licence reviewed). The use of it implies no
-endorsement by the U.S. Department of Defense.
 
 ## Playback
 
@@ -162,14 +167,14 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | --- | --- | --- | --- |
 | `impact/impact_steel_*.wav`, `impact/impact_concrete_*.wav` | synthesised by `build_impacts.py` in this folder, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
-| `tank/a/*.wav` | synthesised by `build_tank.py`, from sines and seeded noise | none | the repository's own (`LICENSE`) |
-| `tank/b/*.wav` | cut by `build_tank.py` from `cannon/cannon_*.wav`, the blasts with debris synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
+| `tank/a/shot_*.wav`, `tank/b/shot_*.wav` | cut by `build_tank.py` from the video of [the tank's versions](#the-tanks-versions-347) | yes: the sound of the video | public domain, works of the U.S. Government |
+| `library/tank_a_blast_*.wav`, `tank_b_blast_*.wav` | cut by `build_tank.py` from `explosionzone` (Audio Hero); B with the first crack of a shot of the video | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed |
 | `library/tank_c_shot_*.wav`, `tank_c_blast_*.wav` | cut by `build_tank.py` from `scifigamesoundeffectsbundle` (Stormwave Audio) | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed; no published terms found |
 | `tank/a/idle.wav`, `load.wav`, `tracks.wav` | synthesised by `build_engine.py`, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `tank/b/idle.wav`, `load.wav`, `tracks.wav` | cut by `build_engine.py` from the video of [the engine's version B](#the-engine-and-the-tracks-348) | yes: the sound of the video | public domain, works of the U.S. Government |
 | `library/tank_c_idle.wav`, `tank_c_load.wav`, `tank_c_tracks.wav` | cut by `build_engine.py` from `sportssoundeffectsbundle` (Fusehive) and `industrialsoundeffectsbundle` (Stormwave Audio) | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed |
 | `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
-| the other `library/*.wav` but `tank_c_*` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
+| the other `library/*.wav` but `tank_*` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 
 No generation provider was used.
 
@@ -264,6 +269,8 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-31 | the same, heard and seen in the game (`capture_cannon_shot.gd`, recorded with the library sounds in place) | level, flash, smoke and recoil as they are | approved |
 | 2026-12-31 | fuse | M1 to M5 synthesised, one of them with a public domain fire; four of the libraries | M1, M2, M3, and the libraries' ML1 and ML4: takes 1 to 5, in this order |
 | 2026-12-31 | fire | F1 to F5 from free recordings and synthesis, four of the libraries | the libraries' FL1 to FL4: takes 1 to 4 |
+| 2027-01-01 | the tank's shot, first versions, in the Discord audio review | A synthesised, B artillery | both rejected: «non e' realistico» |
+| 2027-01-01 | the shell's blast, first versions, in the Discord audio review | A synthesised, B artillery | A to change: «questo sembra il botto di un mortaio che parte»; B rejected |
 
 The fuse and the fire were auditioned on a page, not yet in the game. The
 synthesised fuses are not in Git either, by the owner's rule on assets (see
