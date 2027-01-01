@@ -26,16 +26,24 @@ function driveFrames() {
   return rows;
 }
 
-/** A good removal: a hull at 5 m/s and a lost wheel rolling beside it. */
+/** A good removal: hulls at 5 m/s and fifty lost wheels, each from its own frame. */
 function removeFrames() {
   const rows = [];
-  for (let frame = 300; frame < 400; frame += 1) {
-    const common = { frame, time_s: frame / FPS, phase: "limp", y_m: 0 };
-    rows.push({ ...common, body: "v0", x_m: frame / 12, z_m: 1, speed_mps: 5 });
-    rows.push({ ...common, body: "v0.w0", x_m: frame / 12, z_m: 0.75, speed_mps: 4 });
+  for (let frame = 0; frame < 650; frame += 1) {
+    const common = { frame, time_s: frame / FPS, phase: frame < 300 ? "settle" : "limp", y_m: 0, x_m: frame / 12 };
+    rows.push({ ...common, body: "v0", z_m: 1, speed_mps: 5 });
+    for (let wheel = 0; wheel < 50 && frame >= 300 + wheel; wheel += 1) {
+      const speed = frame === 300 + wheel ? 0 : 4;
+      rows.push({ ...common, body: `v${Math.floor(wheel / 4)}.w${wheel % 4}`, z_m: 0.75, speed_mps: speed });
+    }
   }
   return rows;
 }
+
+/** A burst: the checker reports it and puts no limit on its bodies. */
+const burstFrames = () => removeFrames().filter((row) => row.frame <= 600);
+
+const FRAMES = { drive: driveFrames, remove: removeFrames, burst: burstFrames };
 
 const consecutive = (count) => Array.from({ length: count }, (_, i) => 300 + i);
 
@@ -45,16 +53,17 @@ const RESULTS = {
   burst: { scenario: "burst", mass_kg: 320, finished: true, removed_components: 5, removed_modules: 10, removal_frames: [300, 300, 300, 300, 300] },
 };
 
-function check(t, scenario, { result = {}, frames = (rows) => rows, log = "LogInit: started\n", without } = {}) {
+function check(t, scenario, { result = {}, frames = (rows) => rows, log = "LogInit: started\n", without, text, mass } = {}) {
   const folder = fs.mkdtempSync(path.join(os.tmpdir(), "g1-check-"));
   t.after(() => fs.rmSync(folder, { recursive: true, force: true }));
-  const rows = frames(scenario === "drive" ? driveFrames() : removeFrames());
+  const rows = frames(FRAMES[scenario]());
   const columns = HEADER.split(",");
   fs.writeFileSync(path.join(folder, "result.json"), JSON.stringify({ ...RESULTS[scenario], ...result }));
   fs.writeFileSync(path.join(folder, "frames.csv"), [HEADER, ...rows.map((row) => columns.map((name) => row[name]).join(","))].join("\r\n") + "\r\n");
   fs.writeFileSync(path.join(folder, "game.log"), log);
   if (without) fs.rmSync(path.join(folder, without));
-  return checkRun(folder);
+  if (text !== undefined) fs.writeFileSync(path.join(folder, "result.json"), text);
+  return checkRun(folder, mass);
 }
 
 function assertFails(outcome, pattern) {
@@ -100,6 +109,46 @@ test("frames of the wrong length fail", (t) => {
   const half = (rows) => rows.map((row) => ({ ...row, time_s: row.time_s * 2 }));
   assertFails(check(t, "drive", { frames: half }), /step/);
   assertFails(check(t, "remove", { frames: half }), /step/);
+});
+
+test("an unreadable result fails, and does not stop the checker", (t) => {
+  // What the program writes when the mass is not a number.
+  assertFails(check(t, "drive", { text: '{"scenario":"drive","mass_kg":nan,"finished":true}' }), /result\.json/);
+  assertFails(check(t, "drive", { text: "null" }), /result\.json/);
+});
+
+test("another mass than the one asked for fails", (t) => {
+  assertFails(check(t, "drive", { mass: 450 }), /mass/);
+  assert.equal(check(t, "drive", { mass: 320 }).passed, true);
+});
+
+test("missing frames fail", (t) => {
+  const keep = (wanted) => ({ frames: (rows) => rows.filter((row) => wanted(row.frame)) });
+  assertFails(check(t, "remove", keep((frame) => frame < 310 || frame > 640)), /frames/);
+  assertFails(check(t, "remove", keep((frame) => frame <= 305)), /frames/);
+  assertFails(check(t, "remove", keep((frame) => frame === 300)), /frames/);
+  assertFails(check(t, "drive", keep((frame) => frame > 0)), /frames/);
+});
+
+test("uneven steps fail", (t) => {
+  const uneven = (rows) => rows.map((row) => ({ ...row, time_s: row.time_s + (row.frame === 200 ? 0.008 : 0) }));
+  assertFails(check(t, "remove", { frames: uneven }), /step/);
+});
+
+test("removed wheels that were not watched fail", (t) => {
+  assertFails(check(t, "remove", { frames: (rows) => rows.filter((row) => row.body === "v0") }), /wheels/);
+  assertFails(check(t, "remove", { frames: (rows) => rows.filter((row) => row.body !== "v3.w1") }), /wheels/);
+});
+
+test("the frame a wheel leaves on is told apart from the ones after", (t) => {
+  const jump = (rows) => {
+    for (const row of rows) if (row.body === "v1.w0") row.speed_mps = row.frame === 305 ? 30 : row.frame === 306 ? 9 : row.speed_mps;
+    return rows;
+  };
+  const outcome = check(t, "remove", { frames: jump });
+  assertFails(outcome, /thrown/); // the limit was set before the runs and does not move
+  assert.equal(outcome.figures.release_top_mps, 30);
+  assert.equal(outcome.figures.after_release_top_mps, 9);
 });
 
 test("unknown scenario fails", (t) => {

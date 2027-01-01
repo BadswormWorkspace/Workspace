@@ -103,8 +103,10 @@ function Write-Summary([string[]]$Rows) {
 }
 
 if (-not $ShowOnly) {
-  $busy = Get-Process | Where-Object { $_.ProcessName -match '^(godot|blender|UnrealEditor|UnrealBuildTool|AutomationTool|ShaderCompileWorker)' }
-  if ($busy) { throw "the machine is in use: $(($busy.ProcessName | Sort-Object -Unique) -join ', ')" }
+  # Unreal's build tools run inside dotnet, so their name is in the command line.
+  $busy = Get-CimInstance Win32_Process | Where-Object { $_.Name -match '^(godot|blender|UnrealEditor|UnrealBuildTool|AutomationTool|ShaderCompileWorker)' -or
+    ($_.Name -eq 'dotnet.exe' -and $_.CommandLine -match 'UnrealBuildTool|AutomationTool') }
+  if ($busy) { throw "the machine is in use: $(($busy.Name | Sort-Object -Unique) -join ', ')" }
   foreach ($letter in 'C', 'D') {
     $free = (Get-PSDrive $letter).Free / 1GB
     if ($free -lt 30) { throw ('{0}: has {1:n0} GB free, 30 needed' -f $letter, $free) }
@@ -158,10 +160,12 @@ try {
 
       # A Shipping program writes no log; the checker wants the file all the same.
       if ($run.Config -eq 'Shipping') { New-Item -ItemType File -Force (Join-Path $folder 'game.log') | Out-Null }
-      $text = node (Join-Path $PSScriptRoot 'check.mjs') $folder | Out-String
+      $text = node (Join-Path $PSScriptRoot 'check.mjs') $folder $run.Mass | Out-String
       Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
       $check = $text | ConvertFrom-Json
-      $why = @($check.failures)
+      # Passed only when the checker says so: a checker that stops says nothing.
+      $why = @($check.failures | Where-Object { $_ })
+      if ($check.passed -ne $true -and -not $why) { $why = @('the checker gave no answer') }
       if ($code -ne 0) { $why = @("exit code $code") + $why }
       $rows += '| {0} | {1} | {2} | {3} | {4} |' -f $run.Name, ($run.Gate ? 'yes' : 'no'), ($why ? 'FAILED' : 'passed'),
         (($why -join '; ') -replace '\|', '/'), ($check.figures | ConvertTo-Json -Compress -Depth 5)

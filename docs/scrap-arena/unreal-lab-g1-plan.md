@@ -1,8 +1,10 @@
 # Unreal laboratory, gate G1: implementation plan
 
-> **Status: written, not started** (issue #370). Tasks 1 to 3 are text and
-> light scripts. Task 4 builds and runs Unreal, **only in a window agreed with
-> otto**.
+> **Status: carried out, 2027-01-01** (issue #370). The result, and what went
+> differently from this text, is in the
+> [README of G1](../../projects/scrap-arena/evidence/unreal-lab/g1/README.md).
+> One line below proved wrong: the engine's own build tools do write some files
+> in the engine's folder. The text below is the plan as it was approved.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 

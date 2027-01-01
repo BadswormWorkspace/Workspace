@@ -1,7 +1,8 @@
 // Reads the files of one run of the Unreal laboratory's gate G1 (#370) and says
 // whether it passed. Needs no Unreal. The program in project/ writes them.
 //
-//   node check.mjs <folder of the run>     exit code 0 passed, 1 failed
+//   node check.mjs <folder of the run> [mass asked for]
+//   exit code 0 passed, 1 failed
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -19,12 +20,13 @@ const THROWN_SPEED = 25;
 const THROWN_HEIGHT_M = 3;
 const STEP_SECONDS = 1 / 60;
 
-const SCENARIOS = ["drive", "remove", "burst"];
+/** How many frames the program plays, by scenario, from frame 0. */
+const SCENARIO_FRAMES = { drive: 780, remove: 650, burst: 601 };
 const FILES = ["result.json", "frames.csv", "game.log"];
 const NUMBERS = ["frame", "time_s", "x_m", "y_m", "z_m", "speed_mps"];
 const BAD_LOG = /Ensure condition failed|Assertion failed|Fatal error|Unhandled Exception/i;
 
-export function checkRun(folder) {
+export function checkRun(folder, mass) {
   const failures = [];
   const figures = {};
   const missing = FILES.filter((name) => !fs.existsSync(path.join(folder, name)));
@@ -33,9 +35,12 @@ export function checkRun(folder) {
   }
   const read = (name) => fs.readFileSync(path.join(folder, name), "utf8");
 
-  const result = JSON.parse(read("result.json"));
+  const result = readResult(read("result.json"));
+  if (!result) return { passed: false, failures: ["result.json cannot be read"], figures };
   if (result.finished !== true) failures.push("the run did not finish");
-  if (!SCENARIOS.includes(result.scenario)) failures.push(`unknown scenario: ${result.scenario}`);
+  const length = SCENARIO_FRAMES[result.scenario];
+  if (!length) failures.push(`unknown scenario: ${result.scenario}`);
+  if (mass !== undefined && result.mass_kg !== mass) failures.push(`mass: ${result.mass_kg}, ${mass} asked for`);
 
   const badLines = read("game.log").split(/\r?\n/).filter((line) => BAD_LOG.test(line));
   if (badLines.length) failures.push(`the log has ${badLines.length} error lines, the first: ${badLines[0].trim()}`);
@@ -47,11 +52,20 @@ export function checkRun(folder) {
 
   if (rows.length && !broken) {
     Object.assign(figures, extremes(rows));
-    checkStep(rows, failures);
+    checkFrames(rows, length, failures);
     if (result.scenario === "drive") checkDrive(rows, figures, failures);
-    if (result.scenario === "remove") checkRemoval(result, figures, failures);
+    if (result.scenario === "remove") checkRemoval(result, rows, figures, failures);
   }
   return { passed: failures.length === 0, failures, figures };
+}
+
+/** The result, or null when it is not one: the program writes nan as it is. */
+function readResult(text) {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return null;
+  }
 }
 
 function readFrames(text) {
@@ -66,13 +80,20 @@ function readFrames(text) {
   });
 }
 
-/** Runs compare only when a frame is as long in all of them. */
-function checkStep(rows, failures) {
-  const [first, last] = [rows[0], rows.at(-1)];
-  if (last.frame === first.frame) return;
-  const step = (last.time_s - first.time_s) / (last.frame - first.frame);
-  if (Math.abs(step - STEP_SECONDS) > STEP_SECONDS / 100) {
-    failures.push(`step: ${step.toFixed(4)} s a frame, ${STEP_SECONDS.toFixed(4)} needed`);
+/** Every frame of the scenario is there, each as long as it must be. */
+function checkFrames(rows, length, failures) {
+  const times = new Map(rows.map((row) => [row.frame, row.time_s]));
+  const frames = [...times.keys()];
+  if (length && (frames.length !== length || frames.some((frame, i) => frame !== i))) {
+    failures.push(`frames: ${frames.length}, from ${frames[0]} to ${frames.at(-1)}; ${length} needed, one after the other from 0`);
+  }
+  // Runs compare only when a frame is as long in all of them.
+  for (let i = 1; i < frames.length; i += 1) {
+    const step = (times.get(frames[i]) - times.get(frames[i - 1])) / (frames[i] - frames[i - 1]);
+    if (Math.abs(step - STEP_SECONDS) > STEP_SECONDS / 100) {
+      failures.push(`step: ${step.toFixed(4)} s at frame ${frames[i]}, ${STEP_SECONDS.toFixed(4)} needed`);
+      return;
+    }
   }
 }
 
@@ -121,7 +142,7 @@ function checkDrive(rows, figures, failures) {
   }
 }
 
-function checkRemoval(result, figures, failures) {
+function checkRemoval(result, rows, figures, failures) {
   const frames = result.removal_frames ?? [];
   if (result.removed_components !== REMOVALS || frames.length !== REMOVALS) {
     failures.push(`removals: ${result.removed_components}, on ${frames.length} recorded frames, ${REMOVALS} needed`);
@@ -132,6 +153,16 @@ function checkRemoval(result, figures, failures) {
   const modules = REMOVALS * MODULES_PER_WHEEL;
   if (result.removed_modules !== modules) failures.push(`modules: ${result.removed_modules} removed, ${modules} expected`);
 
+  // A wheel has no speed on its first frame: the second is the one it leaves on.
+  const wheels = new Map();
+  for (const row of rows.filter((row) => row.body.includes(".w"))) {
+    wheels.set(row.body, [...(wheels.get(row.body) ?? []), Math.abs(row.speed_mps)]);
+  }
+  if (wheels.size !== REMOVALS) failures.push(`wheels: ${wheels.size} watched after leaving, ${REMOVALS} needed`);
+  const speeds = [...wheels.values()];
+  figures.release_top_mps = Math.max(0, ...speeds.map((one) => one[1] ?? 0));
+  figures.after_release_top_mps = Math.max(0, ...speeds.flatMap((one) => one.slice(2)));
+
   const { fastest_body: fastest, highest_body: highest } = figures;
   if (fastest.speed_mps > THROWN_SPEED) failures.push(`thrown: ${fastest.body} at ${fastest.speed_mps.toFixed(1)} m/s, frame ${fastest.frame}`);
   if (highest.rise_m > THROWN_HEIGHT_M) failures.push(`thrown: ${highest.body} rose ${highest.rise_m.toFixed(1)} m, frame ${highest.frame}`);
@@ -139,10 +170,10 @@ function checkRemoval(result, figures, failures) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   if (!process.argv[2]) {
-    console.error("usage: node check.mjs <folder of the run>");
+    console.error("usage: node check.mjs <folder of the run> [mass asked for]");
     process.exit(1);
   }
-  const outcome = checkRun(process.argv[2]);
+  const outcome = checkRun(process.argv[2], process.argv[3] && Number(process.argv[3]));
   console.log(JSON.stringify(outcome, null, 2));
   process.exit(outcome.passed ? 0 : 1);
 }

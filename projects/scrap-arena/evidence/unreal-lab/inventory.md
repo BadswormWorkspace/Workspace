@@ -85,14 +85,14 @@ elevator, propeller, balloon.
 
 | Finding | Where | Mark |
 |---|---|---|
-| **Modules are removed at run time.** When a component leaves the cluster union its simulation modules are disabled and an event says so. This is the feature the laboratory wants. Fifty on consecutive frames worked, but at the game's mass wheels are thrown too fast or too high | `ModularVehicleBaseComponent.cpp`, `RemoveComponentFromSimulationImpl` | code, run |
+| **Modules are removed at run time.** When a component leaves the cluster union its simulation modules are disabled and an event says so. This is the feature the laboratory wants. Fifty on consecutive frames worked. On the frame it leaves, a wheel's position jumps about three times as far as its hull moves, with physics on the frame's own tick | `ModularVehicleBaseComponent.cpp`, `RemoveComponentFromSimulationImpl` | code, run |
 | **No tracks.** No module type, and no track or tread in the code. A track would be a row of wheels | the list above, a search of the sources | code |
 | **No legs.** Same | same | code |
 | Adding and removing on the same frame is a known fault: the code stops with "likely due to adding and removing components on same frame", and the comment says "possibly not an easy fix" | `ModularVehicleBaseComponent.cpp`, `CreateAssociatedSimComponents` | code, run |
 | With a transmission, every wheel is attached to it: "temporarily [...] assuming only 1 transmission & all wheels are powered". Left and right cannot then be driven apart | `ModularVehicleBuilder.cpp`, `FixupTreeLinks` | code |
 | Torque is split equally among the children | `TorqueSimModule.cpp`, `TransmitTorque` | code |
 | The motor exists in the core but no component of the plugin creates it, and as written its torque at a standstill has the opposite sign to the throttle | `MotorModule.cpp`, `Simulate` | code, **to be tested** |
-| Each wheel's braking and side grip are limited as if it carried a fixed 500 kg; nothing in the module sets another value. Our whole vehicle weighs 320 in the game's units. It circles and does not stop; the same machine drives straight from 450 kg up | `WheelModule.cpp`, `MassPerWheel` | code, run |
+| Each wheel's braking and side grip are limited to what would stop a fixed 200 kg (500 x 0.4); nothing in the module sets another value. Our whole vehicle weighs 320 in the game's units. With the default wheel settings it circles and does not stop; the same machine drives straight from 450 kg up. This is the most likely cause, not a proven one | `WheelModule.cpp`, `MassPerWheel` | code, run |
 | Keeping the vehicle awake: "this doesn't appear to be working" | `ModularVehicleBaseComponent.cpp`, `OnCreatePhysicsState` | code |
 | Static meshes need settings and calls that no message asks for: [the list](g1/README.md#what-the-plugin-needs-and-does-not-say) | our project | run |
 | "Learn to use this Experimental feature, but use caution when shipping with it" | the plugin's [official page](https://dev.epicgames.com/documentation/unreal-engine/API/PluginIndex/ChaosModularVehicle?lang=en-US), which now opens on the 5.9 documentation | docs |

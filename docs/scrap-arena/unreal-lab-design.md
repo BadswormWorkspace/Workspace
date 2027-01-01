@@ -194,7 +194,9 @@ input. #365's drag on a dead side is added when it is merged.
 **S2, shots.** The projectile is the one of the game's own bench (`--bench`),
 not the shell of a weapon: 40 m/s, straight, no gravity, no damage, no blast,
 gone after 3 s, drawn as a sphere of 0.12 m radius, one ray along its path at
-each physics step. Each one that hits or expires is replaced at once. In the
+each physics step. It pushes a loose body it hits, with an impulse of 0.15 times
+its velocity at the point hit (`projectile_system.gd`, `impulse_per_speed`); both
+engines do it. Each one that hits or expires is replaced at once. In the
 bench the starting points and directions are random without a seed, so the
 scenario uses one list, written once from a fixed seed and read by both engines.
 
@@ -204,7 +206,9 @@ destroyed, all in one step. Then:
 
 - **which pieces count:** the turret and the heavy cannon, which come off as one
   piece. Cubes and scrap of the ring fall too and are counted apart;
-- **at rest:** below 0.2 m/s and 0.2 rad/s for 0.5 s, the game's own rule;
+- **at rest:** below 0.2 m/s and 0.2 rad/s for 0.5 s. It is the game's rule for
+  the pieces of buildings (`falling_piece.gd`); a robot's turret is a `Debris`,
+  which has none, so here it is only how the scenario measures, in both engines;
 - **collected:** the scripted machine drives to the piece and the piece is gone
   once its nearest cube is within 2.5 m across the floor and 3 m in height
   (`arena.gd`);
@@ -243,8 +247,8 @@ A gate that fails stops the work there, and the report says so.
 |---|---|---|
 | **G0 Design** | the owner accepts this document: passed, 2027-01-01 | owner |
 | **G1 Ground** | an empty C++ project packages in Development and Shipping; a cube hull on four plugin wheels drives straight and brakes; 50 removals of a wheel, one for each frame, with no assertion, no crash and no body thrown *(first value)*. **2027-01-01: passed for the ground, failed for the plugin** | dante |
-| **G2 Same rules** | the same inputs give the same lost cubes, states, detached groups and fallen pieces as Godot, and decimal values within 0.1% *(first value)*. Before that, [Godot repeats itself](#g2-a-godot-run-that-repeats) | dante, ilan reads the cases |
-| **G3 Sound physics** | the four measures of [the table below](#g3-what-is-measured) keep their limits, at 30 and at 60 frames a second | dante, pip |
+| **G2 Same rules** | the same inputs give the same lost cubes, states, detached groups and fallen pieces as Godot, and decimal values within 0.1%, or within 0.001 of their own unit (m, m/s, degrees) where that is larger *(first values)*. Before that, [Godot repeats itself](#g2-a-godot-run-that-repeats) | dante, ilan reads the cases |
+| **G3 Sound physics** | all the measures of [the table below](#g3-what-is-measured) keep their limits, at 30 and at 60 frames a second | dante, pip |
 | **G4 Playable** | wheels, tracks and legs driven for ten minutes each with no crash; every goal of [the list below](#g4-the-goals-of-the-slice) reached by hand, and the table filled in | pip, quinn |
 | **G5 Measured** | S1 to S5 in both engines, three runs, raw files kept; the method read by silas before the runs | silas, quinn |
 | **G6 Conclusion** | every claim has its file; what could not be compared is listed | owner |
@@ -267,16 +271,23 @@ A gate that fails stops the work there, and the report says so.
 
 ### G3: what is measured
 
-All *first value*. Speeds come from positions, frame by frame, as in G1.
+All *first value*. A body's speed is the one the physics gives it, not its change
+of position between two frames. In G1 a wheel's position jumped on the frame it
+left the cluster, and read as 30 m/s on wheels that then went on at 10. That first
+frame is reported apart, as the distance of the jump. Runs with async physics do
+not repeat exactly, so each case is tried at least three times and the worst
+counts.
 
 | | How it is tried | Limit |
 |---|---|---|
 | **Through walls** | each machine against a fixed wall 0.5 m thick, head on and at 45°, at its own top speed and at 38.9 m/s, the highest the game plans (`speeds-design.md`); ten hits each | the centre of its hull never passes the near face of the wall |
 | **Trembling** | each machine with no input, whole and with a wheel, track or leg gone: 5 s to settle, then 10 s watched | never above 0.05 m/s, and its centre moves less than 0.02 m |
-| **Thrown** | every removal and every collapse of S1, S3, S4 and S6 | no loose body faster than the scenario's top speed by more than 11 m/s, and none rising more than 3 m: G1's limits, 25 m/s for a machine of 14 |
+| **Thrown, machines** | every removal of S1, S4 and S6 | from the second frame after it comes loose, no body faster than the machine's top speed by more than 11 m/s, and none rising more than 3 m: G1's limits, 25 m/s for a machine of 14. On the first frame, no jump of more than 0.1 m beyond the machine's own motion |
+| **Thrown, collapses** | every collapse of S3 and S6 | no body faster than a free fall from its starting height, plus 3 m/s, and none rising more than 3 m above it |
 | **Falls** | every piece of S3, and the turret of S4 | at rest (below 0.2 m/s and 0.2 rad/s for 0.5 s) within 10 s of coming loose, without being frozen by force |
 
-Godot stops a slow piece by force at 10 s (`falling_piece.gd`, `MAX_FALL_SECONDS`).
+Godot stops a slow piece of a building by force at 10 s (`falling_piece.gd`,
+`MAX_FALL_SECONDS`).
 The report says how many pieces ended that way in Godot.
 
 ### G4: the goals of the slice

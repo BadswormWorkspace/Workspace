@@ -15,20 +15,31 @@ before the first run and did not move.
 
 1. **Yes.** The editor build, the Development package and the Shipping package
    were all made.
-2. **No.** At 320 kg, the mass of the game's vehicle, the plugin passes neither
-   driving nor losing wheels, in any of the builds and physics ticks tried.
+2. **No.** At 320 kg, the mass of the game's vehicle, the plugin with its own
+   wheel settings does not drive, in any of the builds and physics ticks tried.
+   Losing wheels works: all fifty leave, one for each frame. Those runs fail our
+   limit on thrown bodies too, mostly
+   [because of how we measured](#the-wheels-that-leave).
 
 The plan's row that applies: *passed for the ground, failed for the plugin*.
 Physical driving will use our own forces, and the module built on the plugin is
 dropped, as the design says.
 
-**Why it cannot drive our machine.** `WheelModule.cpp` corrects each wheel's
-braking and side grip as if it carried 500 kg (`MassPerWheel`). The value is
-written in the code and the plugin gives no way to set it. Under about 100 kg for each
-wheel the correction is larger than the wheel's own motion, so the machine
-pushes itself around. Ours puts 80 kg on each wheel: it circles before the
-throttle is touched. That the threshold found below agrees with this reading is
-evidence for it; the plugin was not rebuilt with another value to prove it.
+**The most likely cause.** `WheelModule.cpp` limits each wheel's braking and side
+grip to what would stop 200 kg in one step: `MassPerWheel`, 500, times 0.4. The
+value is written in the code and the plugin gives no way to set it. A wheel that
+carries less than 200 kg is pushed past its stop, and one that carries less than
+100 is pushed back faster than it came, more at every step. Ours carries 80: the
+machine circles before the throttle is touched. The threshold found below, between
+400 and 450 kg for four wheels, is where this reading puts it. Two things are
+left open:
+
+- the plugin was not rebuilt with another value to prove it;
+- the correction is the same at any step, so this does not explain why the
+  threshold moves at 30 steps a second.
+
+Wheel settings that the plugin does expose could hold the push back. They were
+not tried: see [the list](#what-was-not-tried).
 
 ### The final series
 
@@ -51,11 +62,34 @@ means physics at its own fixed step, apart from the frame.
 | `burst` | Development | 320 | no | failed | a handled error, `ModularVehicleBaseComponent.cpp:308`, when a part is added and another removed on the same frame |
 | `seen` | Development, drawn | 320 | no | failed | as `drive`; `drive-320.png` shows the machine turned sideways |
 
-In the `remove` runs all 50 removals happened on consecutive frames, with no
-crash and no assertion. What failed is the limit on thrown bodies. The fastest
-wheel covers about 0.45 m in the single frame it leaves, then goes on at 6 to
-7 m/s, so the 30 m/s may be a correction of its position and not a real speed.
-The limit counts it all the same.
+### The wheels that leave
+
+In the `remove` runs all 50 removals happened on consecutive frames and no run
+stopped. Development's logs have no assertion; a Shipping program writes no log,
+so there it is not known. What failed is the limit on thrown bodies, 25 m/s and
+3 m, and the frames kept from the runs say why:
+
+| Run | Wheels over 25 m/s on the frame they leave | Over it on any later frame | Fastest on a later frame |
+|---|---|---|---|
+| `remove`, `ship-remove` | 18 of 50 | 0 | 10.6 m/s |
+| `remove-450` | 17 of 50 | 0 | 11.6 m/s |
+| `remove-async` | 0 | 0 | 18.7 m/s |
+| `remove-450-async` | 0 | 0 | 14.2 m/s |
+
+With physics on the frame's own tick, a wheel moves about three times as far as
+its hull on the frame it leaves, at 320, 450 and 600 kg alike, and then goes on
+slowly. It looks like its position catching up as it leaves the cluster, not a
+throw; the engine's code was not followed to the cause. The speed was worked out
+from positions, so the limit was in effect asking whether the hull goes faster
+than about 8 m/s.
+
+`remove-async` fails on height because of one wheel. It leaves beside its own
+hull, which has lost all its wheels, sinks under it and is squeezed out upwards
+about 1.5 s later. That is ordinary contact, not the removal.
+
+So G1 does not show that the plugin throws the wheels it loses. The runs stay
+failed, since the limit was written before them, and `drive` alone is enough for
+the verdict. G3 measures thrown bodies in another way.
 
 ### Where the plugin starts to work
 
@@ -68,11 +102,12 @@ Tries by hand, outside the gate. Driving:
 
 These were played before the last engine setting below, so each one also logged
 the error of `AABBTree.h:461`. In Shipping, at 60 steps a second, 450 kg drives
-and fails `remove` as in Development, and 600 kg passes both (fastest wheel
-23.7 m/s).
+and fails `remove` as in Development, and 600 kg passes both. It passes `remove`
+only because that machine is slower: its wheels jump by the same share on the
+frame they leave (23.7 m/s), and later go faster than the others (15.5 m/s).
 
 **The threshold depends on the step.** At 30 steps a second, in Shipping, 450 kg
-no longer came to rest (2.0 m/s).
+no longer came to rest (2.0 m/s). Why is not known.
 
 Making our machines heavier would pass the gate and lose the game's masses. It
 would also leave the M1 and M2 machines at the mercy of a threshold that moves
@@ -100,7 +135,9 @@ checker refuses a run at any other.
   and no part removed, because of the first two rows above. Its `burst` passed
   only because nothing was attached.
 - **Second series** (commit `cdddaeff`): the Shipping runs went at 30 steps a
-  second. The Development results are those of the final series.
+  second. The Development results are the same as the final series', except that
+  the runs with async physics do not repeat exactly: the fastest wheel of
+  `remove-async` went at 21.1 m/s there and at 18.7 in the final series.
 
 ### Time taken
 
@@ -115,6 +152,11 @@ take longer.
 
 ## What was not tried
 
+- **The wheel's own settings**: `CorneringStiffness`, `FrictionMultiplier`,
+  `MaxBrakeTorque`, and the suspension's `SuspensionForceEffect`, which multiplies
+  the load used for the grip and is 100 by default. Lower values could reduce the
+  pushing. The plan let only the torque and the spring be tried. Whether any value
+  would stop the circling and still brake at the game's 22 m/s² is not known.
 - Steering: no run steers.
 - A wheel module of our own inside the plugin, or a changed copy of the plugin.
 - Other torque and spring values: the plan allowed three tries if they were the
