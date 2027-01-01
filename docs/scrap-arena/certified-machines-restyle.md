@@ -1,9 +1,9 @@
 # Scrap Arena: restyling the two certified machines
 
 **A review, not a change.** Issue [#461](https://github.com/BadswormWorkspace/Workspace/issues/461).
-No model, game file, collision or certified rig is changed. This part, by
-mira-artist, 2027-01-01, is the visual comparison; astra's art direction and
-silas's notes on the files and the cost are not in it yet.
+No model, game file, cube, mount point, collision, certified rig or passport is
+changed. mira-artist holds this document. The visual comparison is here, 2027-01-01;
+astra's art direction and silas's notes on the files and the cost are not in it yet.
 
 The two machines are the player's wheeled vehicle and the tank of the
 [certification passports](certification/) (#415).
@@ -32,7 +32,24 @@ white lamps, and materials under realistic light.
 | Colour meanings | Amber is the fortress signal | Amber stripes are close to the orange that warns a tank is about to fire |
 | Surface | Panels and small parts already carry detail | Large plain faces, few seams, no wear |
 
+## Against the three factions
+
+Both are `adapt` in the [art audit](art-audit.md#step-1-what-the-game-loads),
+which reads their shape as fortress. The player belongs to no faction, and the
+tank's shape also serves the siege tank and the leader.
+
+| Faction ([Art Bible](art-bible.md#the-factions)) | Vehicle | Tank |
+|---|---|---|
+| Fortress cities: symmetrical, boxy, large plain faces, equal wheels, track under a straight skirt | The closest: boxy, equal wheels, full arches. The blade is the one Scavenger-like part | The closest: symmetrical, chamfered turret, straight skirt |
+| Scavengers: asymmetrical, one oversized part, broken outline | Far: nothing oversized or tied on | Far |
+| Martians: one closed curve in overlapping segments | Far | Far |
+
+So for the player the shape stays fortress-like and the greys have to say "not
+theirs": clean of emblems, and none of the fortress amber.
+
 ## Recommendation
+
+mira-artist's, from the picture side; astra's opinion for each machine comes next.
 
 - **Vehicle: restyle, keep the outline.** Take off the emblem plates and the
   number, turn amber into pale grey edges with cold white lamps, and break the
