@@ -142,7 +142,7 @@ Each step ends with something to look at, and the work can stop after any of the
 
 | | Step | It needs | It is done when |
 |---|---|---|---|
-| 1 | **Nothing is sent to Epic.** One short start, by itself | #471 | **done**, 2027-01-01: nothing was sent, not even tried (#471) |
+| 1 | **Nothing is sent to Epic.** One short start, by itself | #471 | **done in one start**, 2027-01-01: no session of the usage statistics was opened. The line for crash reports is not shown to work, since nothing crashed; the firewall blocks them (#471) |
 | 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
 | 3 | **Materials, place and light** | 2 | from the player's camera the vehicle, the tank and a recovered part can be told apart |
 | 4 | **Sound and effects** | 1 for the sound; 2 for where the effects go | each event of the minute is seen and heard when it happens |
@@ -186,8 +186,8 @@ this scene. It is not a graphics budget: that
 
 ## Decided by the owner
 
-On 2027-01-01, in the producer's chat, as the producer relayed it: «A, A, A». The chat is not on
-GitHub. **It approves the scene on paper and starts nothing.**
+On 2027-01-01, in the producer's chat, as the producer relayed it: «A, A, A». The questions and
+the answers are in [#488](https://github.com/BadswormWorkspace/Workspace/pull/488). **It approves the scene on paper and starts nothing.**
 
 1. **The scene comes before its turn.** The approved plan of the move (#430) has real shapes in stage
    0, but sound and effects in stage 6 and the look in stage 7, after buildings, garage and enemies.
