@@ -74,6 +74,8 @@ The game designer's calls, which the owner can overturn at the trial (Task 3).
 - **D8. Before the damage kinds, brick takes the blast once.** A shell opens 4
   or 5 cubes of a brick wall, 1 to 1.5 m across. After the damage kinds it will
   open 7, 1.5 m across. Concrete, steel and machines do not change (measured).
+  **Replaced after the trial** (owner, 2027-01-01): about 2.5 m in brick and 1 m
+  in sheet metal, before the damage kinds. See `brick-and-sheet-metal-design.md`.
 
 What one shell does, from the evidence: a one-cube steel column is cut; a
 concrete wall loses one cube; 3 shells cut the concrete pillar and 4 the water

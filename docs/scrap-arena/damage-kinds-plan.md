@@ -225,7 +225,7 @@ Each point names what this plan uses, as it is at `35e70cf`. Paths are under
   `PieceType.CUBE_HEALTH` keyed by the same names (`glass`, `wood`, `brick`,
   `concrete`, `steel`, `asphalt`), with the health values the design's table
   has. Every cube of every type in `data/structures/` is glass, brick,
-  concrete or steel. A piece may mix them: a brick wall's lowest and highest
+  concrete or steel, and sheet metal once #337 is built. A piece may mix them: a brick wall's lowest and highest
   rows are concrete. A material not in `CUBE_HEALTH` takes its type's
   surface's health (`material_health`), but no multiplier but ×1.
 - **A3. One hit path for kit pieces and parts.** Holds:
@@ -274,9 +274,10 @@ Whichever comes second, that build or this plan, gives the source its kind:
   `Reactor.blast_at` passes `DamageKind.Kind.IMPACTS` to every `damage_cell` and
   `take_hit`, and `spawn` takes the kind after the shell's blast. Two things
   follow:
-  - a shell's hole in a brick wall grows from 4 or 5 cubes to 7
-    (`projects/scrap-arena/evidence/explosive-shell-235.md`), which is the size
-    the owner chose, 1.5 m;
+  - a shell's hole in a brick wall stays as it is, about 2.5 m, which the owner
+    chose on 2027-01-01. #337 builds it before this plan, with the blast already
+    x2 on brick (`brick-and-sheet-metal-design.md`). Task 3 moves that factor
+    into the kind: **it must not be applied twice**;
   - its cut times on concrete and steel do not change: both take shots and
     impacts normally.
 
@@ -310,8 +311,8 @@ well. In it:
 - **Ammunition:** stocks, types, the A/B key, boxes, crates, the workshop
   refill and the HUD counter. That is the ammunition plan, after the chains
   plan, as the owner ordered.
-- **The skin materials** (sheet metal, steel plate) and the skin's
-  resistances: the skin project.
+- **The skin materials** (sheet metal and steel plate on a machine) and the
+  skin's resistances: the skin project.
 - **Damage to the ground:** destructible world part 3. Only its rows are here
   (D6).
 - **New weapons** (W09, W17, W37, the blades and blunt weapons): the weapons
@@ -477,7 +478,8 @@ builds on an interface that does not exist.
   | `asphalt` | 0.5 | 0.5 | |
   | `dirt` | 0.5 | 0.5 | |
 
-  Glass has no row: it takes every kind normally, and breaks at any hit.
+  Glass has no row: it takes every kind normally, and breaks at any hit. Nor has
+  `sheet_metal`, which takes every kind normally too.
 
 - [ ] **Step 1: Write the failing test** `tests/test_kinds_table.gd`:
 

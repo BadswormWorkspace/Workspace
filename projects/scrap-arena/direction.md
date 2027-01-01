@@ -4,6 +4,50 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the trial of the explosive shell
+
+The owner played the shell's branch (pull request #254, at `7449c1b`) on
+2027-01-01, with the player's tank, for a little over a minute. All the answers
+below were given in the partner's chat on that day.
+
+**The verdict.** The partner asked about the size of the hole and of the
+explosion, enemy shells landing close, hurting yourself at close range, and the
+sound. The owner answered: "allora sui nemici mi sembra ok, non capisco la forma
+ma il numero di cubi che vedo che perde vanno bene. sono gli edifici che sembra
+che non vengano danneggiati, un arma esplosiva su un muro di mattoni dovrebbe
+essere molto efficace, su una lamiera meno, ma ap'rirebvbe un buco". The partner
+asked what the shots at buildings had shown, with "B: si bucava, ma troppo poco"
+among three choices. The owner answered: "B".
+
+Then the partner asked three numbered questions, and the owner answered: "1B, 2
+sì, 3 sì".
+
+- **A shell opens a hole about 2.5 m wide in brick.** The question: "Mattoni:
+  quanto deve essere largo il buco di un colpo?", with "A: circa 1,5 m, con 7
+  cubi, come già previsto" and "B: circa 2,5 m". The partner had said what B
+  costs: brick cover lasts less and buildings come down sooner. This replaces, for
+  brick, the 7 cubes that the damage kinds plan expects from a shell.
+- **Sheet metal becomes a material of its own on buildings.** The question:
+  "Lamiera: la rendiamo un materiale a sé?", described as: "Un colpo ci aprirebbe
+  un buco visibile, di circa 1 m, più piccolo che nei mattoni. Varrebbe per
+  container, serbatoi, recinzioni e tetti di lamiera. Travi e colonne d'acciaio
+  restano resistenti come ora."
+- **The shell is merged as it is, and brick and sheet metal follow at once.** The
+  question: "Uniamo la #254 così com'è e correggiamo mattoni e lamiera subito
+  dopo?", "dopo il controllo di Quinn". The corrections are a pull request of
+  their own, for the owner to try.
+
+The partner told the owner that the widths are aims, that nora-game-designer finds
+the values, and that the damage to vehicles does not change.
+
+**Not judged yet,** for the next trial: hurting yourself at close range, the
+sound, and whether enemy shells can be dodged and leave enough cover. The owner's
+"non capisco la forma" is about the shape of the damage on the enemies; nothing
+was decided from it.
+
+The partner's remark, not a decision of the owner: the wall around the district
+cannot be broken, and nothing in its look says so.
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
@@ -157,6 +201,30 @@ confermo" ("anticipiamo" answers the question on the shell, below).
 - **The demolition trial session is postponed.** Kai had proposed one without
   code. The owner answered: "la sessione di prova possiamo rimandarla per il
   momento."
+- **The arena's camera is centred, turns without moving the aim, and first person
+  is one more way to play.** In lena's chat, 2026-12-31, as the producer relayed
+  it, the owner said: "già che ci siamo la telecamera e' come sulla spalla,
+  starebbe meglio centrale. e la possibilità di ruotare la telecamera senza
+  spostare la mira attuale. e la possibilità da giocare in prima persona". The
+  same day, in the partner's chat, the partner quoted those words, read them as a
+  centred camera behind the vehicle, free to turn to look around without moving
+  the aim, with the view from behind staying the main one, and asked: "Confermi 1
+  e 2, con la prima persona come scelta in più, dopo la telecamera centrale?",
+  the cameras being the second. The owner answered: "s i". So first person is
+  built after the centred camera. The partner had warned that from inside the
+  player sees much less of the vehicle changing and losing pieces, and that aim
+  and indicators need more work. The camera's design is issue #325, first
+  person's is #327; the spec still says third person until #327.
+- **The first person design is approved, and the driver's cabin is decided after
+  trying the gunner's seat** (issue #327, pull request #330). In the partner's
+  chat, 2027-01-01, the partner summed the design up in four points (the V key,
+  the gunner's seat built first, the driver's cabin built second, the warnings on
+  the screen) and asked: "Approvi la prima persona?", with "A: sì, e la cabina si
+  decide dopo aver provato il posto del cannoniere", "B: sì, tutto com'è, cabina
+  compresa" and "C: no, cambierei qualcosa". The owner answered: "A", which the
+  partner had advised, since the cabin needs a model of its inside and shows less.
+  So the gunner's seat is built, after the centred camera, and the cabin is not
+  built until the owner has tried it and decided.
 - **The tank's explosive shell is brought forward.** The partner asked: "Il
   proiettile esplosivo del carro resta al suo posto nella coda, come ti
   consiglio, o lo anticipiamo?" The owner answered: "anticipiamo". The partner
