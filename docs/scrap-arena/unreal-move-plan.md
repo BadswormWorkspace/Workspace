@@ -1,10 +1,11 @@
 # Moving Scrap Arena to Unreal: the plan
 
-> **Draft of 2027-01-01, by dante, on paper only.** The owner chose Unreal and asked
-> for this plan the same day (#399, #398, pull request #423). vera-partner reads it
-> again, then the owner approves it or not. Until then nothing of the move starts.
+> **Approved by the owner on 2027-01-01, at 19:32**, in the partner's chat: "Sì, approva 2–6
+> (licenza dopo)", recorded in pull request #434. Written by dante, on paper only (#399, #398,
+> pull request #423). **Epic's licence is not accepted yet, so nothing of the move starts.**
 > What silas and astra say here is their opinion, given on paper on 2027-01-01.
-> **nora-game-designer has not seen it yet:** what waits for nora is marked **[Nora]**.
+> **nora-game-designer has to read it before it is merged:** what waits for nora is marked
+> **[Nora]**. Then the final QA and a green CI.
 
 Video game only. Parts, weights and damage are the game's invented values.
 
@@ -17,9 +18,8 @@ Video game only. Parts, weights and damage are the game's invented values.
   If they do not hold, we stop with little spent, and the Godot game is still there.
 - **It costs about 21 to 28 windows of one hour on the owner's PC**, a rough estimate.
   No money to start. Epic asks 5% of what the game earns after its first million dollars.
-- **Two things for the owner before any more work in Unreal:** read and accept Epic's current
-  licence ([why](#epics-licence)), and say yes or no to the changes to the
-  [trial's last windows](#what-changes-in-the-trials-windows).
+- **One thing still waits for the owner, before any more work in Unreal:** to read and accept Epic's
+  current licence ([why](#epics-licence)).
 
 ## What the trial has shown so far
 
@@ -77,16 +77,9 @@ estimates.
 garage (4), enemies that fight back (5), sounds and screen (6), the look (7). A stage that breaks the
 round is not finished.
 
-**Where the garage goes is the owner's choice.** The owner's priority of 2027-01-01 at 13:20, as
-it reached the producer's chat, in a pasted block: "focalizziamoci sul Certification Lab #373, prima
-sui veicoli e moduli di gioco già esistenti". It does not say where the garage goes in this plan.
-
-- **A (advised by vera, and the order of the table):** buildings, machines, garage, then enemies and waves.
-  The buildings stay first because they can stop the move.
-- **B:** buildings, machines, enemies and waves, then garage. A whole fight comes sooner, and the garage waits.
-
-The windows are the same. dante agrees with A: the garage needs the machines and not the
-enemies, and the crowd is measured in window 5 in any case.
+**The garage comes before enemies and waves: the owner's choice of 2027-01-01** (#434), as the partner
+advised. The garage needs the machines and not the enemies, and the crowd is measured in window 5
+in any case. The buildings stay first because they can stop the move.
 
 Buildings come before the machines on purpose: driving has been tried, buildings have
 not. Art and design can go on beside the code, on paper and in Blender, in their own time.
@@ -123,7 +116,9 @@ lena draws the screens and ilan reads the rules against Godot's.
 
 **Models (silas).** Their shapes need no work by hand. Each part is already cut into one piece for
 each cube, which the damage needs. They have flat colors and no textures: dirt, wear
-and outlines were drawn by Godot's shaders, and those are made again.
+and outlines were drawn by Godot's shaders, and those are made again. In the kit of the buildings
+**the name of a material is data of the game**: a cube's health comes from the one that covers most of it.
+So bringing a model in must keep those names (silas, #432).
 
 | | How | Size |
 |---|---|---|
@@ -143,9 +138,12 @@ the goal, not a requirement: it was written for still pictures, not for a runnin
 
 **To decide before the first fight (stage 5),** on pictures, because without outlines they are hard
 to read: **how a stopped part looks**, and **how an attack is announced**. Astra proposes,
-with lena, **[Nora]** and teo; the owner chooses. Astra would lower a stopped part, switch off its
-lamp and name it on the HUD. Lowering it touches the game, so nora and ilan must agree before the
-owner is asked.
+with lena, **[Nora]** and teo; the owner chooses. Astra's proposal changed after the plan was
+approved, and is in pull request #440: a stopped part gives off a thread of smoke, a piece of its skin
+hangs, its lamp is off and the HUD marks it with a ×. It is no longer lowered, because shots hit the cubes
+that are seen and that would be a new rule; lowering comes back only if the signs cannot be read in the
+test scene. The warning keeps its line and its times, dashed while the enemy aims and solid once
+the aim is locked. Nothing of this is decided.
 
 **Also before stage 5: the player's tank and the enemy's.** Today they are one shape in two
 tints. Who drives the tank must be able to tell them apart. Astra advises another shape for
@@ -213,39 +211,42 @@ record of the commands given, so it may miss something):
   files that declare what a program may call;
 - parts of the build tools, the version files and the default settings.
 
-Nothing was changed in the engine, and no engine file is in our repository. But **this repository is
-public, and some of the laboratory's files quote comments of the engine's code word for word, or
-describe how that code behaves.** Where, without repeating it:
+Nothing was changed in the engine, and no engine file is in our repository. But this repository is
+public, and some of the laboratory's files quoted comments of the engine's code word for word, or
+described how that code behaves. **The owner decided on 2027-01-01 to take those passages out**
+(#434): out of the current files of the open branches, without rewriting or deleting Git's history,
+the comments or the reviews. Done the same day:
 
-| File | Lines | What is there | Commits |
-|---|---|---|---|
-| `projects/scrap-arena/evidence/unreal-lab/inventory.md` | 75-77, 91, 92, 96 | **word for word**: short pieces of comments or messages of the code | `4cd2765a`, `c5a3da67`, `132ef90e` |
-| the same | 30-34, 69-73, 82-84, 86-95, 99, 108-112 | described, with names of files and of parts of the code, and some values | the same |
-| `projects/scrap-arena/evidence/unreal-lab/g1/README.md` | 32-43, 66, 108, 122-131, 159-163 | described, with names, values and line numbers | `e61b9de9`, `c5a3da67`, `132ef90e`, `4a645f8a` |
-| `docs/scrap-arena/unreal-lab-g1-plan.md` | 57-58, 150-178, 194, 228 | described, with names and one value | `4f33e19f`, `440f9953`, `132ef90e` |
-| `docs/scrap-arena/unreal-lab-design.md` | 42-45, 107-109 | described in general, no names of the code | `4cd2765a`, `401b3c88`, `c5a3da67`, `132ef90e`, `4a645f8a` |
-| under `projects/scrap-arena/evidence/unreal-lab/g1/project/`: `Config/DefaultEngine.ini` | 9-17 | described, in comments beside our settings | `913da20f`, `cdddaeff` |
-| the same folder: `Source/LabG1/LabG1Vehicle.cpp` | 17-20, 63-64, 84-85, 107-108, 135 | described, in comments of our code | `913da20f`, `b1d7ad3d`, `cdddaeff` |
-| the same folder: `Source/LabG1/LabG1Vehicle.h` | 14-16, 29 | the same | `913da20f` |
+| Branch | Taken out with |
+|---|---|
+| `370-unreal-lab` (#376) | `69607378` |
+| `398-unreal-trial-proposal` (#401) | `f6ca6782` |
+| `398-unreal-trial` (#411) | `af1799b9`, `c698716b` |
+| `398-unreal-window-3` (#429) | `a22650c6`, `b939c2be` |
 
-- **Branches:** `370-unreal-lab` (#376), and the ones that start from it, with the same files:
-  `398-unreal-trial-proposal` (#401), `398-unreal-trial` (#411) and `398-unreal-window-3` (#429).
-  The lines are those at `4a645f8a`. The commits are all those that touched each file on
-  `370-unreal-lab`. The other branches have the same ones, but for `4a645f8a`: the same change is
-  `66d4fe09` on #401's branch and `8466502e` on those of #411 and #429.
-- **Outside the files:** the message of commit `cdddaeff` describes some of it, and a few comments on
-  #376 repeat names and values from the engine's own files.
-- **#429 adds none of its own.** #411 adds one remark on how the engine treats contacts
-  (`docs/scrap-arena/unreal-trial-window-2.md`, line 105, and a comment in `ScrapVehicle.cpp`, line 417
-  on its branch, commit `20d027ae`); whether it comes from the runs or from reading the code is not sure.
-- `concept/scrap-arena` has none of these files.
+Where they were, by the lines of the older commit `4a645f8a`:
 
-The list was made by reading our own files, not the engine, so it may miss something.
+| File | Lines | What was there |
+|---|---|---|
+| `projects/scrap-arena/evidence/unreal-lab/inventory.md` | 75-77, 91, 92, 96 | word for word: short pieces of comments or messages of the code |
+| the same | 22-34, 69-73, 82-84, 86-95, 99, 108-112 | described, with names of files and of parts of the code, and some values |
+| `projects/scrap-arena/evidence/unreal-lab/g1/README.md` | 32-43, 66, 108, 122-131, 159-163, 204-206 | described, with names, values and line numbers |
+| `docs/scrap-arena/unreal-lab-g1-plan.md` | 57-58, 113, 150-178, 194, 212, 228 | described, with names and one value |
+| `docs/scrap-arena/unreal-lab-design.md` | 42-45, 61-62, 105-109, the risk on the fixed step | described in general |
+| under `projects/scrap-arena/evidence/unreal-lab/g1/project/`: `Config/DefaultEngine.ini`, `Source/LabG1/LabG1Vehicle.cpp`, `LabG1Vehicle.h` | comments | described, beside our settings and code |
+| #411 and #429 only: `docs/scrap-arena/unreal-trial-window-2.md`, and a comment in `ScrapVehicle.cpp` | 69, 105; 417 | two remarks on how the engine behaves, one of which may come only from our runs |
 
-**The owner is asked now, before any merge of the laboratory's branches: keep these passages or take
-them out?** Taking them out of the files leaves them in Git's history and in the pull requests already
-published; removing them from there too is a separate and harder step. Until the owner answers,
-nobody touches those files and none of those branches is merged.
+What stays, and why:
+
+- **the names our own code, settings and scripts must use** to call the engine: without them they do
+  not work. The checker also keeps the error markers it looks for in a log;
+- the names of Epic's products and plugins, such as Chaos, Nanite and Modular Vehicle;
+- the results of our own runs;
+- **Git's history, the message of commit `cdddaeff` and a few comments on #376**, which still repeat
+  some of it, as the owner's decision says.
+
+The list was made by reading our own files, not the engine, so it may miss something. None of the
+laboratory's branches is merged by this.
 
 The removal of the ban goes for all versions of Unreal, so for 5.8.4 too, the one installed. Who
 already used Unreal has to accept the new text; new users are shown it
@@ -279,32 +280,35 @@ least.
 ## What changes in the trial's windows
 
 The trial was made to choose the engine. Now it has to remove the doubts of the move. Window 3
-is done. **No change starts without the owner's yes**, and the number of windows stays the
-one approved: six and one spare.
+is done. **The owner approved the changes to windows 4 and 5 on 2027-01-01, one by one, and the
+rest with the plan** (#434). The number of windows stays: six and one spare. **Each still needs
+its own go, and none is given before the licence is accepted.**
 
-| | As approved | Proposed | Why |
+| | Before | Now | Why |
 |---|---|---|---|
-| **4** | a building that Unreal breaks in its own way | **a building that breaks and falls by the game's rule**, cube by cube | the first would be a good show, and would not say whether the game can move |
-| **5** | package and measures on the PC | the same, and **a crowd of tanks, and a run on the laptop** | they are the other two doubts. The laptop needs its own go |
+| **4** | a building that Unreal breaks in its own way | **a building that breaks and falls by the game's rule**, cube by cube, drawn by Unreal | the first would be a good show, and would not say whether the game can move |
+| **5** | package and measures on the PC | the same, and **a crowd of vehicles, and a run on the laptop** | they are the other two doubts. The laptop needs its own go |
 | **6** | the owner plays both versions | the owner plays the Unreal one. The same day in Godot only if wanted | the engine is chosen; what counts is whether it is good to play |
 | **spare** | for what goes wrong | if still free, **astra's test scene with the vehicle** | the owner has asked about the plain cubes already |
 
 ## What the owner is asked
 
-vera puts these to the owner, with the recommended answer first.
+vera put six questions to the owner. Five were answered on 2027-01-01 at 19:32 (#434):
 
-1. Read and accept Epic's current licence, before any more work in Unreal.
-2. The passages of the laboratory that quote or describe the engine's code: keep or take out
-   ([where they are](#epics-licence)), before any merge of its branches.
-3. The garage before the enemies (A, recommended) or after (B).
-4. Window 4: by the game's rule (recommended), or as it was approved.
-5. Window 5 with the crowd and the laptop: yes (recommended) or no.
-6. The plan: approved as it is, with changes, or not.
+| | Question | Answer |
+|---|---|---|
+| 1 | Read and accept Epic's current licence, before any more work in Unreal | **open: "licenza dopo"** |
+| 2 | The passages of the laboratory that quote or describe the engine's code | taken out of the current files ([done](#epics-licence)) |
+| 3 | The garage before the enemies or after | before |
+| 4 | Window 4 by the game's rule, or as it was approved | by the game's rule, drawn by Unreal |
+| 5 | Window 5 with many vehicles and the laptop | yes |
+| 6 | The plan | approved |
 
 Later, each at its time: how much the laptop counts (before stage 2), how a stopped part
 and a warning look and how the enemy's tank differs from the player's (before stage 5), and what happens to the Godot pull requests that are ready and not
 merged. dante's advice for these: they are the reference too, so none is closed before its
 rules have been copied.
 
-**What a yes to the plan does not allow:** purchases, deletions, merges, a new engine
-version, or a window without its own go.
+**What the yes to the plan does not allow:** starting Unreal, purchases, deletions, merging the
+laboratory's branches, a new engine version, or a window without its own go. This document alone may be
+merged, after nora has read it.
