@@ -14,10 +14,12 @@ whoever makes renders and for the night shift.
 > glow, no uniform rust.
 
 The rest of this page is **[Proposed]**: how to get there and how to tell that we did.
-The first renders with it were made on 2027-01-01 (#386, #273) and are **in review: none
-is accepted yet**. The numbers are starting values, to be corrected by the first one that
-is. What each tool controls, and several starting
-values, come from silas's draft for #380.
+Two renders made with it are **accepted by the owner for their look**, both on
+2027-01-01: the three light modules (recorded in #386) and keyframe 4 of the trailer
+(recorded in #273). That yes is for the two pictures: it does not approve the rules below.
+What is not proven is [at the end](#state-on-2027-01-01-and-what-is-not-proven). The
+numbers are starting values. What each tool controls, and several of those values, come
+from silas's draft for #380.
 
 It covers pictures of materials, light and invented machines. It is not a way to design
 or test a real weapon, and it changes nothing in the Godot game, which is frozen (#399).
@@ -51,8 +53,9 @@ study a render is the quickest way to approve something nobody can build.
 2. **One unit is one metre**, and something of known size is in the scene: a door, a
    drum, a person's height.
 3. **Every part has a material** from the table below. No part is left on a default.
-4. **There is a window.** otto-producer opens it; dante's come first, and the night
-   production keeps 02:00 to 07:00. One render at a time.
+4. **There is a window for it.** This page sets no rule on the owner's machine: what
+   holds is in `projects/scrap-arena/direction.md`, "the quality of the renders". A
+   proposal only: otto-producer opens each window, and one render runs at a time.
 
 ## Materials
 
@@ -74,9 +77,9 @@ drawn with a mask. Gloss is a range, never one number.
 | Glass | 0 | .05 to .20 | Dark, with the surroundings in it |
 | Dust, over any of them | 0 | about .90 | On top faces and near the ground |
 
-- The Martian range is glossier than the .62 of the Art Bible. That value comes from
-  models made for a drawn look. If the first accepted render confirms this one, the Art
-  Bible changes.
+- The Martian range is glossier than the .62 of the Art Bible, which comes from models
+  made for a drawn look. The two accepted renders use .34 and .42 as the middle value.
+  Which one the Art Bible takes is still to be settled.
 - **Colour comes from the [palette](art-bible.md#colour)** and holds no light or shadow.
   Wear and dust shift it: keep them within the limits the Art Bible gives.
 - **Each material is told from the next with the colour removed.** If a grey copy of the
@@ -215,8 +218,8 @@ are kept: a new one gets a new name.
 Two subjects were rendered with this guide: the light modules of the three factions
 (#386) and keyframe 4 of the trailer (#273). silas-3d and quinn-qa reviewed them and
 asked for changes; the pictures were made again. **The owner accepted the look of both**,
-in astra's chat: the question named the picture, its limits and what comes next, and the
-answer was «si». That decides the look only. Each single idea on the #386 boards, and
+in astra's chat, with one «si» to a question on the two; the words are in the comments of
+#386 and #273. That decides the look only. Each single idea on the #386 boards, and
 keyframes 1 to 3 in this finish, are still to be shown.
 
 Made on the modules, on the version the owner accepted:
