@@ -3,6 +3,12 @@
 Design for issue #255, 2026-12-31, by nora-game-designer. It changes no code: the
 build is an issue of its own, after #289.
 
+**Built by #320.** The smoke of a stopped block is #363; no block has lights to put
+out yet. The pick cannot be skipped: until it is made, Enter, R and the number
+keys do nothing else. Restarting with R during a fight, before the pick, gives it
+up *(the build's choice, for the game designer to confirm)*. What gives nothing
+lies on the floor until the workshop opens, which clears it.
+
 Each number is marked **data** (read from the game, cited), **worked out**
 (arithmetic on data), **first value** (the game designer's call, changed by the
 play test) or **owner** (decided by the owner). In this document a block is a

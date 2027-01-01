@@ -793,7 +793,7 @@ func _run_wave_scenario() -> void:
 
 ## The gunner alone, in front of the robot; it loses its left cannon cube by
 ## cube, which leaves scrap, then its core, which leaves the rest of its
-## modules. The camera looks at the marked pieces once they lie still.
+## modules as scrap. The camera looks at the marked pieces once they lie still.
 func _run_salvage_scenario() -> void:
 	_silence_dummy()
 	var gunner := arena.keep_only_enemy(&"gunner")

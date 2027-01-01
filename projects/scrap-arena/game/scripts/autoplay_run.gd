@@ -53,6 +53,7 @@ func _end_of_run() -> void:
 	_log("end screen: %s | %s | %s | game stopped: %s" % [screen.title.text, screen.reason.text,
 		screen.summary.text.replace("\n", " | "), get_tree().paused])
 	await _capture("victory" if arena.won else "defeat")
+	await _pick_unlocks()
 	_log("pressing Enter")
 	_restart_requested = true
 	var press := InputEventAction.new()

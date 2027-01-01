@@ -347,30 +347,33 @@ func _shots_cell(shots: int, interval: float) -> String:
 	return "%d (%.1f s)" % [shots, (shots - 1) * interval]
 
 
-# Salvage.
+# Salvage, by the rule of docs/scrap-arena/salvage-rule-design.md.
 
 func _print_salvage() -> void:
 	print("## salvage from a core kill (cannon L1 from the front)\n")
-	print("| target | modules left whole | scrap if all are scrapped | scrap cubes on the floor |")
+	print("| target | blocks still on it | scrap they leave | scrap from those destroyed |")
 	print("|---|---|---|---|")
 	var cannon := _weapon(&"heavy_cannon", 1)
 	for name: String in ["tank", "leader"]:
 		for side: String in SIDES:
 			var spawned: Dictionary = await _spawn(name)
 			var robot: RobotBody = spawned["robot"]
-			var got: Array[ModuleType] = []
+			var left: Array[RobotModule] = []
 			var scrap: Array[int] = [0]
-			robot.modules_detached.connect(func(debris: Debris, _modules: Array[RobotModule]) -> void:
-				got.append_array(debris.module_types))
-			robot.scrap_detached.connect(func(debris: Debris) -> void: scrap[0] += debris.scrap_cubes)
+			robot.modules_detached.connect(func(_debris: Debris, modules: Array[RobotModule]) -> void:
+				if not robot.alive:
+					left.append_array(modules))
+			robot.scrap_detached.connect(func(debris: Debris) -> void: scrap[0] += debris.scrap)
 			await _shoot(robot, SIDES[side], cannon,
 				func() -> Vector3: return robot.get_core_global(),
 				func() -> bool: return not robot.alive)
 			var names := PackedStringArray()
 			var value := 0
-			for type in got:
-				names.append(String(type.id))
-				value += int(round(type.cubes.size() * Inventory.SCRAP_PER_CUBE))
+			for module in left:
+				names.append(String(module.type.id))
+				# As Arena settles them: one that has stopped leaves nothing.
+				if module.works():
+					value += Inventory.field_scrap(module.type, module.cubes.size())
 			print("| %s (%s) | %s | %d | %d |" % [name, side, ", ".join(names), value, scrap[0]])
 			spawned["world"].free()
 	print("\n| design | modules | scrap to take every module to L3 |")

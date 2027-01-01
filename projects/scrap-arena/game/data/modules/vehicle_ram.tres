@@ -7,6 +7,7 @@
 script = ExtResource("1_module")
 id = &"vehicle_ram"
 display_name = "Ram"
+purpose = "Hits what you drive into, and shields the blocks beside it"
 cubes = Array[Vector3i]([Vector3i(0, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(1, 1, 0), Vector3i(2, 0, 0), Vector3i(2, 1, 0), Vector3i(3, 0, 0), Vector3i(3, 1, 0), Vector3i(4, 0, 0), Vector3i(4, 1, 0), Vector3i(5, 0, 0), Vector3i(5, 1, 0)])
 cube_health = 8.75
 cube_mass = 1.75

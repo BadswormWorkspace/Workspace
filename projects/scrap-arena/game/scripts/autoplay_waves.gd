@@ -154,6 +154,16 @@ func _nearest_salvage(skip: Array[Debris]) -> Debris:
 	return best
 
 
+## Chooses the first block each time the game asks which one to unlock.
+func _pick_unlocks() -> void:
+	if arena.unlock_pick:
+		await _capture("unlock-pick")
+	while arena.unlock_pick:
+		_log("asked which to unlock: %s" % ", ".join(arena.unlock_pick.choices))
+		_press_action(InputActions.CHOOSE_DESIGN[0])
+		await _ticks(5)
+
+
 ## Presses Enter for the workshop, mounts a collected module where the ghost
 ## shows green, upgrades it if it can, and presses Enter for the next wave.
 func _use_workshop() -> void:
@@ -163,6 +173,7 @@ func _use_workshop() -> void:
 	if workshop == null:
 		_log("Enter did not open the workshop")
 		return
+	await _pick_unlocks()
 	_log("workshop: %d modules on the robot | %s" % [workshop.design.modules.size(), arena.inventory.summary()])
 	if not workshop.select(&"cannon") and not workshop.select(&"heavy_cannon"):
 		workshop.choose(0)

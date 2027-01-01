@@ -159,7 +159,7 @@ func _check_a_destroyed_module_drops_its_cubes_and_cuts_off_the_rest() -> void:
 	_world.child_entered_tree.disconnect(watch)
 	var scrap := debris_bodies.filter(func(d: Debris) -> bool: return d.module_types.is_empty())
 	var whole := debris_bodies.filter(func(d: Debris) -> bool: return not d.module_types.is_empty())
-	_expect(scrap.size() == 1 and left[0] > 0 and scrap[0].scrap_cubes == left[0]
+	_expect(scrap.size() == 1 and left[0] > 0 and scrap[0].scrap == Inventory.field_scrap(armor.type, left[0])
 			and scrap[0].find_children("*", "MeshInstance3D", false, false).size() == 1,
 		"the destroyed plate's remaining %d cubes fall as one piece of scrap (%d scrap pieces)" % [left[0], scrap.size()])
 	_expect(whole.size() == 1 and whole[0].module_types == [ModuleCatalog.get_type(&"cannon")]
