@@ -19,7 +19,7 @@ The concept shows things the game does not have, or has decided otherwise.
 | In the concept | In the game | Proposed here |
 |---|---|---|
 | Drones "explore / recover / follow" | The approved drone design has **Attack, Suicide and Repair**, chosen in the workshop and not changed in a fight; not built | The drone panel shows what the mounted bay does. The owner wants explore, follow and recover too; which ones a bay has may depend on the module (question 1, answered) |
-| Four numbered slots, one "ready", one "6s" | No module is activated by a number, none has a cooldown; `1` and `2` already choose vehicle and tank | A strip of the mounted weapons and their state; today each machine has one (question 2) |
+| Four numbered slots, one "ready", one "6s" | No module is activated by a number, none has a cooldown; `1` and `2` already choose vehicle and tank | Both, as the owner asked, not overlapping: a strip of the weapons with their state and numbered slots with keys (question 2, answered) |
 | Labels in Italian | The game's text is English | English in the wireframes (question 3) |
 | A minimap | Not designed | In the overworld; in the arena only if wanted later |
 | "Chain x3 +120" | A chain multiplier and a score are approved; neither is built, the score not designed | A passing notice, when they exist |
@@ -39,7 +39,7 @@ empty slot, no "reserved".
  |                     CENTRE: crosshair only                    |
  |                                                               |
  |                        short notice                           |
- | +-- MACHINE ---+     [equipment strip]         +-- DRONES --+ |
+ | +-- MACHINE ---+   [weapons]  [1][2][3]        +-- DRONES --+ |
  +----------------------------------------------------------------+
 ```
 
@@ -53,6 +53,11 @@ empty slot, no "reserved".
   goes on this run's inventory, unlocked stays for the next runs.
 - **Crosshair:** game feedback on the screen. Normal, and out of reach (#351).
   The ammunition counter, approved and not built, goes beside it.
+- **Weapons and keys are two blocks** at the bottom, side by side. A module
+  shows in one only: a weapon that fires with the mouse in the strip, with its
+  state; something used with its own key in a numbered slot. This is lena's
+  reading of the owner's "not overlapping". What goes in the slots and on which
+  keys needs nora's rules: `1` and `2` choose vehicle and tank today.
 - **Notices:** one line, 3 s, one at a time. Nothing lies in the middle 40% of
   the screen.
 - **Reading:** at 900 lines nothing under 16 px, on a 60% black backing, scaling
@@ -106,8 +111,8 @@ its distance is 7 m for every machine.
  |                                                               |
  |                        [ your machine ]                       |
  |                    ◆ Component recovered                      |
- | +-------------------------+ [TURRET GUN ][SAW     ] +-------+ |
- | | [sil] CORE ████░ 64/80  | [ready      ][stopped ] |DRONES | |
+ | +-------------------------+ [TURRET GUN] [1 SAW   ] +-------+ |
+ | | [sil] CORE ████░ 64/80  | [ready     ] [stopped ] |DRONES | |
  | |       Mobility 78% Car  |                         |Attack | |
  | |  ▲ Track stopped        |                         | 2 · 7 | |
  | |  Parts 3 · Scrap 18     |                         +-------+ |
@@ -180,7 +185,8 @@ design, which the owner chose to decide after trying the gunner's seat
 | Drones: attack, suicide, repair | Approved, not built, after ammunition | #299 |
 | Score | Approved, not designed | wiki |
 | Silhouette with module states | Proposed here | |
-| Strip of weapons and their state | Proposed here | |
+| Strip of weapons and their state | Wanted by the owner; not built | question 2 |
+| Numbered slots with keys | Wanted by the owner; no rule yet | question 2 |
 | Framing by the machine's size | Proposed here | |
 | Overworld HUD | Places only; the overworld is not built | |
 | Minimap, objective, run progress | Not designed | |
@@ -193,7 +199,8 @@ Each step is small, has its captures and is tried by the owner before the next.
 1. The stopped or lost line (#356). S.
 2. The concept's look on the panel that exists: shapes, icons, type. S.
 3. The silhouette with module states. M.
-4. The strip of weapons and their state. S.
+4. The strip of weapons and their state. S. The numbered slots come with the
+   rules of what they use.
 5. Framing by the machine's size (camera). S.
 6. The same HUD checked from the gunner's seat, once #362 is in. S.
 7. With their systems, not before: ammunition, chains, saw, drones, cabin,
@@ -211,7 +218,8 @@ On Discord and in lena's chat, one question at a time, A or B.
    rule (one programme a bay, not changed in a fight) does not allow today.
 2. Bottom of the screen: **A)** the mounted weapons and their state, with no new
    keys; **B)** numbered slots with keys, as in the concept, which needs new
-   game rules (A proposed).
+   game rules (A proposed). **Answered** by the owner on the department's
+   Discord, 2027-01-01: «A e B, non sovrapposti».
 3. Text on screen: **A)** English, as today; **B)** Italian, as in the concept.
 4. Driver's cabin: **A)** still decided after trying the gunner's seat; **B)**
    build it now (A proposed).
