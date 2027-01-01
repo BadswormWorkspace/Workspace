@@ -204,10 +204,9 @@ their own; that the owner's copy was sold under them is
 ma posso usarli. non ho la possibilita' di darti la ricevuta». They are about
 the library sounds in general and name no pack. That they cover these two files,
 chosen the next day, rests on the owner's answer in the producer's chat on
-2027-01-01, as the producer reports it word for word. The question: «Quella
-risposta non copre la #489. La unisco? Sì o no, confermando così che la tua
-frase del 31/12 («non posso pubblicarli ma posso usarli…») vale anche per i due
-suoni del motore da camion.» The answer: «si». The producer reports having asked
+2027-01-01, as the producer reports it. The question ended: «La unisco? Sì o
+no, confermando così che la tua frase del 31/12 («non posso pubblicarli ma posso
+usarli…») vale anche per i due suoni del motore da camion.» The answer: «si». The producer reports having asked
 the same just before, naming the Fusehive pack and saying that the coverage was
 teo-audio-vfx's reading. The producer's chat is not on GitHub; the yes is also
 [recorded at the merge](https://github.com/BadswormWorkspace/Workspace/pull/489#issuecomment-8293388917).
