@@ -289,9 +289,11 @@ text of that question.
 
 Issue #468. lena-ui-ux asked seven questions on the department's Discord, 2027-01-01; the
 last was answered in lena's chat too. lena relayed the answers, which are quoted in that
-issue's comments. Accents are restored in the questions.
+issue's comments. Accents are restored in the questions. Only the last column is the owner's
+words. The middle one is the partner's summary: it puts each answer together with the choice
+it answers, or with lena's reading, and it can say more than the owner did.
 
-| Key | In a fight | The owner's words |
+| Key | The partner's summary | The owner's words |
 |---|---|---|
 | Right button | the close-up view, a new one; looking round moves to another key | "A ovvio" |
 | Middle button | looking round without moving the aim | "usiamo tasto centrale del mouse" |
@@ -325,9 +327,9 @@ issue's comments. Accents are restored in the questions.
   on Discord. lena reads the second as taking the place of the first.
 
 **What changes:** the right button of issue #325, `V` of issue #327 and `C` of the ammunition
-plan. What those keys did is not withdrawn: only the key is another. These are the keys of
-the game on Unreal, as the partner reads it, since Godot is frozen. The rest of the
-owner's list of keys stays preliminary, and nothing here is approved for building.
+plan. As the partner reads the answers, what those keys did is not withdrawn, only moved to
+another key, and these are the keys of the game on Unreal, since Godot is frozen. The rest
+of the owner's list of keys stays preliminary, and nothing here is approved for building.
 
 ## 2027-01-01: the garage's starting values for the playtest
 
