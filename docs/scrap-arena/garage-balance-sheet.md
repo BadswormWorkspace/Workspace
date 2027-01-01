@@ -38,7 +38,7 @@ pull request #446 and issue #439), **worked out** (arithmetic on data) or
 | When | the machine changes only between fights; one press mounts; Undo covers the visit, but not the unlock choice |
 | Comparing | any two parts can be compared, mounted or not |
 | Tank turret on the vehicle | scrap; it stays unlocked for the tank |
-| A destroyed starting part | bought back for 12 scrap; 36 for the turret or one track |
+| A destroyed starting part | bought back for 12 scrap; 36 for the tank's turret or one of its tracks |
 | Who cannot pay | gets the least to start again, free, with no endless gain: scrap pays only for what is missing |
 | A battered part, and the frame | come back whole, free |
 | A game closed during a fight | reopens at the start of that fight |
@@ -108,7 +108,7 @@ fight destroys, which only runs or play can say (M13).
 
 | Choice | Benefit | Risk |
 |---|---|---|
-| Break the neck before the core | turret and cannon at once; the first time, three unlocks instead of one | longer under fire; 63 scrap instead of 84 from that tank |
+| Break the neck before the core | turret and cannon at once; the first time, three unlocks instead of one; 96 scrap and the cannon for a vehicle | longer under fire; a tank that keeps both gets 63 scrap instead of 84 |
 | Go for the core | quick; 84 scrap and one unlock | no part to use |
 | Scrap a part | scrap now | the part is gone; Undo only until leaving |
 | Level a part up | toughness, and function where it has one | on wheels or tracks the extra capacity does nothing while the machine is under it |
@@ -116,7 +116,10 @@ fight destroys, which only runs or play can say (M13).
 | Cannon on the turret instead of the turret gun | the blast, aimed by the turret | fire, reach and, on the vehicle, speed |
 
 The scrap from one tank (84 at the core, 63 or 102 by the neck) is from
-`salvage-rule-design.md`, and is an upper bound.
+`salvage-rule-design.md`, and is an upper bound. A vehicle cannot use the tank's
+turret, which turns into its 33 of scrap: 63 + 33 = 96, and the cannon is kept.
+**For a vehicle the neck is then better on every count but the time under fire**
+(M3).
 
 ## 5. Unlock progression
 
@@ -259,6 +262,14 @@ thresholds are proposals, for a first handful of runs, not statistics.
 | M9 | After a defeat, would change something in the build | asked | names a part and a reason |
 | M13 | A buy-back wanted and not affordable, and for which part | each visit | not more than one visit in five |
 
+Three follow the signs of nora's `garage-rules-design.md` (section 7):
+
+| # | Metric | How it is seen | Passes when |
+|---|---|---|---|
+| M14 | The free least is given | each visit | in fewer than half of the visits |
+| M15 | A fight closed on purpose | watched | no player closes the game to escape a defeat |
+| M16 | An unlock chosen by mistake | watched, and asked | no player asks to take one back |
+
 Three more are kai's (#383), with kai's thresholds:
 
 | # | Metric | How it is seen | Passes when |
@@ -282,8 +293,8 @@ player return.
 - **The driver's cabin** is approved and in no stage of the move; this sheet
   gives it no numbers.
 
-The garage rules are written down as a document by nora-game-designer (#445).
-This sheet holds the numbers behind them and the metrics to judge them by.
+The garage rules are written out by nora-game-designer in
+`garage-rules-design.md` (#445, pull request #449). This sheet holds the numbers behind them and the metrics to judge them by.
 
 ## 10. What is not covered
 
