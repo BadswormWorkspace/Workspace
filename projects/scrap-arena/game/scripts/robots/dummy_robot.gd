@@ -2,15 +2,15 @@ class_name DummyRobot
 extends RobotBody
 
 ## A stationary target robot. Each weapon whose arc covers the target fires
-## once per volley interval, so a lost weapon leaves its side uncovered and a
-## damaged one fires more slowly. It aims at a robot's core, ahead of it when
+## once per volley interval, so a lost weapon, or one that has stopped, leaves
+## its side uncovered. It aims at a robot's core, ahead of it when
 ## it moves, so the modules in front of the core take the hits until they are
 ## gone.
 
 ## The node to shoot at.
 var target: Node3D
 var fire_enabled := true
-## Seconds between shots of an undamaged weapon.
+## Seconds between shots of a weapon.
 var volley_interval := 0.5
 ## Aim this far above the target's origin, unless it is a robot: then aim at
 ## its core.

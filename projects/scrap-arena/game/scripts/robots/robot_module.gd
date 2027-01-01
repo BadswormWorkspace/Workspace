@@ -6,7 +6,8 @@ extends RefCounted
 ## cubes left, with thresholds from its type:
 ##   intact     all cubes      full function, all bonuses
 ##   working    >= working     full function, own and neighbour bonuses
-##   damaged    >= damaged     reduced function, no bonuses, still links
+##   damaged    >= damaged     stopped: no function, no bonuses, still links;
+##                             the design calls it incapacitated
 ##   destroyed  below damaged  no function; the remaining cubes fall off
 ## A module that breaks by sections is destroyed as well once its cubes no
 ## longer cover every section (see is_cut).
@@ -134,14 +135,10 @@ func is_cut() -> bool:
 	return false
 
 
-## Share of its function the module delivers in its current state.
-func function_factor() -> float:
-	match state():
-		State.INTACT, State.WORKING:
-			return 1.0
-		State.DAMAGED:
-			return type.damaged_function
-	return 0.0
+## Whether the module does what it is for: fires, drives or turns. Below its
+## working threshold it has stopped.
+func works() -> bool:
+	return state() == State.INTACT or state() == State.WORKING
 
 
 ## Health of each of its cubes when whole, raised by its level.
@@ -188,7 +185,7 @@ func damage_taken_factor() -> float:
 
 ## True while the module gives and receives its own and neighbour bonuses.
 func gives_bonuses() -> bool:
-	return state() == State.INTACT or state() == State.WORKING
+	return works()
 
 
 ## True while the module counts towards circuit (set) bonuses.
@@ -196,11 +193,10 @@ func counts_for_circuits() -> bool:
 	return state() == State.INTACT
 
 
-## Seconds between shots in the current state: a damaged weapon fires more
-## slowly, one in a fire-control circuit faster. Pass a base interval to scale
-## another rhythm, such as a volley.
+## Seconds between shots: fewer in a fire-control circuit. Pass a base interval
+## to scale another rhythm, such as a volley.
 func fire_interval(base := -1.0) -> float:
-	var interval := (type.fire_interval if base < 0.0 else base) / maxf(function_factor(), 0.01)
+	var interval := type.fire_interval if base < 0.0 else base
 	return interval * (BonusRules.FIRE_CONTROL_INTERVAL if has_bonus(FIRE_CONTROL) else 1.0)
 
 

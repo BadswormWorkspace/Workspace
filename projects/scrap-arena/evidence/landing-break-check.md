@@ -1,9 +1,11 @@
 # Which kit pieces break on landing
 
 The output of `landing_break_check.py`, run on 2026-12-30 for issue #87 on the
-piece data and cube models of `concept/scrap-arena`. It is arithmetic on the
-rule of `docs/scrap-arena/landing-damage-design.md`: no physics, no Godot. The
-numbers after "parts" are the cubes in each part left.
+piece data and cube models of `concept/scrap-arena`, and again on 2027-01-01 for
+issue #337, which makes the container and the corrugated roof sheet metal and
+adds the storage tank. It is arithmetic on the rule of
+`docs/scrap-arena/landing-damage-design.md`: no physics, no Godot. The numbers
+after "parts" are the cubes in each part left.
 
 ```
 python projects/scrap-arena/evidence/landing_break_check.py
@@ -57,8 +59,8 @@ steel_column: mass 6.75, 9 cubes, steel
 corrugated_roof: mass 50, 200 cubes, steel
   1.3 m       5.05 m/s  damage    63.1  panes  0  cracks 0  parts 1: [200]
   one storey  9.04 m/s  damage   113.0  panes  0  cracks 0  parts 1: [200]
-  9 m        13.28 m/s  damage   166.0  panes  0  cracks 0  parts 1: [200]
-  18 m       18.78 m/s  damage   234.8  panes  0  cracks 0  parts 1: [200]
+  9 m        13.28 m/s  damage   166.0  panes  0  cracks 1  parts 2: [100, 90]
+  18 m       18.78 m/s  damage   234.8  panes  0  cracks 1  parts 2: [100, 90]
 
 catwalk_deck: mass 192, 192 cubes, steel
   1.3 m       5.05 m/s  damage   242.3  panes  0  cracks 1  parts 2: [96, 90]
@@ -67,10 +69,29 @@ catwalk_deck: mass 192, 192 cubes, steel
   18 m       18.78 m/s  damage   901.6  panes  0  cracks 3  parts 4: [48, 42, 42, 42]
 
 container: mass 225, 402 cubes, steel
-  1.3 m       5.05 m/s  damage   283.9  panes  0  cracks 0  parts 1: [402]
-  one storey  9.04 m/s  damage   508.5  panes  0  cracks 0  parts 1: [402]
-  9 m        13.28 m/s  damage   747.1  panes  0  cracks 1  parts 2: [201, 185]
-  18 m       18.78 m/s  damage  1056.5  panes  0  cracks 1  parts 2: [201, 185]
+  1.3 m       5.05 m/s  damage   283.9  panes  0  cracks 1  parts 2: [201, 185]
+  one storey  9.04 m/s  damage   508.5  panes  0  cracks 1  parts 2: [201, 185]
+  9 m        13.28 m/s  damage   747.1  panes  0  cracks 2  parts 3: [185, 105, 80]
+  18 m       18.78 m/s  damage  1056.5  panes  0  cracks 3  parts 4: [105, 89, 80, 80]
+
+storage_tank: mass 432, 840 cubes, steel
+  1.3 m       5.05 m/s  damage   545.2  panes  0  cracks 0  parts 1: [840]
+  one storey  9.04 m/s  damage   976.3  panes  0  cracks 1  parts 2: [400, 396]
+  9 m        13.28 m/s  damage  1434.4  panes  0  cracks 2  parts 3: [396, 200, 172]
+  18 m       18.78 m/s  damage  2028.6  panes  0  cracks 3  parts 4: [200, 198, 174, 172]
 
 tower at 9.04 m/s: 94 parts fall, 247 after the landing, 207 drawn anew
+
+lowest free fall that breaks a piece in two, in steps of 0.1 m
+  window_wall      1.3 m
+  brick_wall       1.3 m
+  floor_slab       1.3 m
+  concrete_wall    6.3 m
+  concrete_pillar  6.3 m
+  steel_beam       5.9 m
+  steel_column     28.7 m
+  corrugated_roof  8.4 m; as steel, before #337: not up to 40 m
+  catwalk_deck     1.3 m
+  container        1.3 m; as steel, before #337: 6.7 m
+  storage_tank     2.2 m; as steel, before #337: 13.6 m
 ```

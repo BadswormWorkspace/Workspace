@@ -12,6 +12,7 @@ display_name = "Water tower roof"
 density = 1.5
 color = Color(0.34, 0.34, 0.35, 1)
 surface = &"steel"
+sheet_metal = true
 material = ExtResource("2_material")
 model = ExtResource("3_model")
 cube_model = ExtResource("1_f6vwk")

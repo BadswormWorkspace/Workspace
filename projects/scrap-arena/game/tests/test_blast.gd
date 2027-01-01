@@ -23,7 +23,7 @@ const GRAZE := 0.001
 ## The step a line is sampled at to count what it crosses, in metres.
 const SAMPLE := 0.0002
 const SETTLE_SECONDS := FallingPiece.MAX_FALL_SECONDS + 2.0
-const EXPECTED_CHECKS := 17
+const EXPECTED_CHECKS := 18
 
 var _failures := 0
 var _checks_run := 0
@@ -47,6 +47,7 @@ func _run() -> void:
 	_check_what_a_line_crosses()
 	await _check_each_cube_loses_its_own_share()
 	await _check_cubes_behind_standing_cubes_take_less()
+	await _check_brick_shields_less()
 	await _check_the_blast_does_not_depend_on_order()
 	await _check_a_robot_in_the_blast_takes_a_hit()
 	await _check_one_robot_does_not_hide_another()
@@ -70,10 +71,12 @@ func _check_the_fall_off() -> void:
 		open.append(Explosion.damage_at(blast, distance, 0))
 	var one := Explosion.damage_at(blast, 3.0, 1)
 	var two := Explosion.damage_at(blast, 3.0, 2)
+	var brick := Explosion.damage_at(blast, 3.0, 0, 1)
+	var both := Explosion.damage_at(blast, 3.0, 1, 1)
 	var push := Explosion.push_at(blast, 3.0)
-	_expect(open == [90.0, 45.0, 0.0, 0.0] and one == 22.5 and two == 11.25 and push == 4.0 and Explosion.push_at(blast, 7.0) == 0.0,
-		"a blast of 90 over 6 m deals %s at 0, 3, 6 and 7 m, %.2f and %.2f at 3 m behind one and two cubes, and pushes at %.1f of 8 m/s at 3 m"
-			% [open, one, two, push])
+	_expect(open == [90.0, 45.0, 0.0, 0.0] and one == 22.5 and two == 11.25 and is_equal_approx(brick, 40.5) and is_equal_approx(both, 20.25) and push == 4.0 and Explosion.push_at(blast, 7.0) == 0.0,
+		"a blast of 90 over 6 m deals %s at 0, 3, 6 and 7 m, %.2f and %.2f at 3 m behind one and two cubes, %.2f behind one that lets brick's share through, %.2f behind one of each, and pushes at %.1f of 8 m/s at 3 m"
+			% [open, one, two, brick, both, push])
 
 
 func _check_what_a_line_crosses() -> void:
@@ -81,13 +84,13 @@ func _check_what_a_line_crosses() -> void:
 	for x in 4:
 		boxes.append(AABB(Vector3(x, 0, 0), Vector3.ONE))
 	var from := Vector3(-1.0, 0.5, 0.5)
-	var through := Explosion.crossed(from, Vector3(3.5, 0.5, 0.5), boxes, [3])
-	var short := Explosion.crossed(from, Vector3(1.0, 0.5, 0.5), boxes, [])
-	var along_a_face := Explosion.crossed(Vector3(-1.0, 1.0, 0.5), Vector3(5.0, 1.0, 0.5), boxes, [])
-	var past_an_edge := Explosion.crossed(Vector3(-1.0, 0.0, 0.5), Vector3(1.0, 2.0, 0.5), boxes, [])
-	var inside := Explosion.crossed(Vector3(0.5, 0.5, 0.5), Vector3(0.5, 5.0, 0.5), boxes, [])
+	var through := Explosion.crossed(from, Vector3(2.5, 0.5, 0.5), boxes)
+	var short := Explosion.crossed(from, Vector3(1.0, 0.5, 0.5), boxes)
+	var along_a_face := Explosion.crossed(Vector3(-1.0, 1.0, 0.5), Vector3(5.0, 1.0, 0.5), boxes)
+	var past_an_edge := Explosion.crossed(Vector3(-1.0, 0.0, 0.5), Vector3(1.0, 2.0, 0.5), boxes)
+	var inside := Explosion.crossed(Vector3(0.5, 0.5, 0.5), Vector3(0.5, 5.0, 0.5), boxes)
 	_expect(through == 3 and short == 1 and along_a_face == 0 and past_an_edge == 0 and inside == 1,
-		"a line counts the boxes it goes through inside: three of a row, the fourth left out (%d); one up to its far face (%d); none along a face (%d) nor past an edge (%d); the one it starts in (%d)"
+		"a line counts the boxes it goes through inside: three of a row of four (%d); one up to its far face (%d); none along a face (%d) nor past an edge (%d); the one it starts in (%d)"
 			% [through, short, along_a_face, past_an_edge, inside])
 
 
@@ -138,6 +141,37 @@ func _check_cubes_behind_standing_cubes_take_less() -> void:
 		due.append(Explosion.damage_at(blast, 1.25 + 0.5 * i, i))
 	_expect(range(3).all(func(i: int) -> bool: return absf(lost[i] - due[i]) <= TOLERANCE) and lost[0] > lost[1] and lost[1] > lost[2] and lost[2] > 0.0,
 		"on the axis of a blast on a wall three cubes thick, the layers lose %s, each the half of its share for every cube in front (%s)" % [lost, due])
+	world.free()
+
+
+# A brick wall before a concrete one and a vehicle: brick lets 0.9 of a blast
+# through to the cubes of buildings, and half to machines, as concrete does
+# (docs/scrap-arena/brick-and-sheet-metal-design.md).
+func _check_brick_shields_less() -> void:
+	var world := await _world()
+	var robot := _robot(world, Vector3.ZERO)
+	await _physics_frames(2)
+	var surface := _surface(robot, Vector3(10, robot.get_center_global().y, robot.get_center_global().z))
+	var building := _building(world)
+	var type := _hard(BRICK_WALL)
+	building.add_piece(type, "Before", Vector3(surface.x + 0.5, 2.25, surface.z + 0.25), type.size, 1)
+	var wall := building.add_piece(type, "First", Vector3(20, 2.25, 0), type.size)
+	var behind_type := _hard(CONCRETE_WALL)
+	var behind := building.add_piece(behind_type, "Behind", Vector3(20, 2.25, -0.5), behind_type.size)
+	var reactor := _reactor(world, [building])
+	var blast := _reaction(6.0, 90.0, 8.0)
+	await _physics_frames(2)
+	reactor.blast_at(Vector3(20.25, 1.75, 1.25), blast)
+	var lost: Array[float] = []
+	for piece: BuildingPiece in [wall, behind]:
+		lost.append(HARD - piece.cubes.health(PieceType.cell_at(piece.to_local(Vector3(20.25, 1.75, piece.position.z)), piece.type.size)))
+	var due := [Explosion.damage_at(blast, 1.25, 0) * 2.0, Explosion.damage_at(blast, 1.75, 0) * 0.9]
+	reactor.blast_at(surface + Vector3(1, 0, 0), _reaction(3.0, 40.0, 8.0))
+	var hit: float = robot.hits[0][0] if robot.hits.size() == 1 else -1.0
+	_expect(absf(lost[0] - due[0]) <= TOLERANCE and absf(lost[1] - due[1]) <= TOLERANCE
+		and absf(hit - Explosion.damage_at(_reaction(3.0, 40.0, 8.0), 1.0, 1)) <= TOLERANCE,
+		"a brick cube takes a blast twice (%.2f) and lets 0.9 of it through to the concrete behind (%.2f); a vehicle behind brick still takes half (%.2f)"
+			% [lost[0], lost[1], hit])
 	world.free()
 
 
@@ -420,6 +454,7 @@ func _expected_losses(holders: Array, center: Vector3, blast: Reaction) -> Dicti
 			var to := PieceType.cell_center(cell, cubes.type.size)
 			var distance := from.distance_to(to)
 			var between := {}
+			var brick := 0
 			if distance < blast.blast_radius:
 				for i in range(1, ceili(distance / SAMPLE)):
 					var point := from.lerp(to, i * SAMPLE / distance)
@@ -427,7 +462,10 @@ func _expected_losses(holders: Array, center: Vector3, blast: Reaction) -> Dicti
 					var off := (point - PieceType.cell_center(at, cubes.type.size)).abs()
 					if at != cell and cubes.is_standing(at) and maxf(off.x, maxf(off.y, off.z)) < PieceType.CELL / 2.0 - GRAZE:
 						between[at] = true
-			losses[[holder, cell]] = Explosion.damage_at(blast, distance, between.size())
+			for at: Vector3i in between:
+				brick += int(cubes.type.cube_material(at) == &"brick")
+			losses[[holder, cell]] = Explosion.damage_at(blast, distance, between.size() - brick, brick) \
+				* (2.0 if cubes.type.cube_material(cell) == &"brick" else 1.0)
 	return losses
 
 

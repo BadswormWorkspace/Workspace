@@ -145,7 +145,7 @@ func _check_a_track_keeps_working_with_a_few_cubes_gone() -> void:
 				tank.damage_cube(track, cube, 1000.0)
 	_expect(tank.get_modules().has(track) and not track.is_cut() and track.state() == RobotModule.State.DAMAGED
 		and scraps.is_empty() and tank.get_mobility() > 0.0,
-		"most of a track's cubes gone but none of its slices, it is damaged by the usual states and still drives (%d of 48 cubes, mobility %.2f)" % [
+		"most of a track's cubes gone but none of its slices, it stops by the usual states, and the tank drives on the other (%d of 48 cubes, mobility %.2f)" % [
 			track.cubes.size(), tank.get_mobility()])
 	tank.free()
 	await _clear_debris()
