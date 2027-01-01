@@ -40,7 +40,7 @@ Nowhere, because I knew the answers. Where I **guess** a new player would stop:
 |---|---|
 | #499 | "How to read it" leaves out signs the puzzles use: the cross of a fired node, the gate, the tokens, the dial, the faded ring |
 | #500 | The screen does not say that nodes are pressed, or what the `+1` and `+2` buttons are |
-| #501 | A jam at tick 6 is announced as `Stalled at tick 8: N is jammed` |
+| #501 | N jams at tick 6; the line at the end says `Stalled at tick 8: N is jammed, two or more pulses in one tick`, 8 being when the run ended |
 | #502 | Replay runs the earlier choices and nothing says so, even when it ends in `Solved` |
 
 ## Noticed, not filed
