@@ -342,6 +342,9 @@ The rules below are **[Proposed]**. Budgets are silas's (#219); sounds and
 effects are teo-audio-vfx's. The physics, the damage and the timing do not
 change: only what is seen and heard on top of them.
 
+The look of imaginary modules, light effects included, has its own supplement:
+[modules and effects](art-bible-modules-and-effects.md).
+
 | | Scavengers | Fortress cities | Martians |
 | --- | --- | --- | --- |
 | Muzzle | Dirty, uneven flash, thick smoke | Short square flash, side vents | Violet gathers inward, then a thin pulse |
@@ -368,6 +371,9 @@ a faction adds one layer on top.
 
 The three families are **[Direction]**; the rest is **[Proposed]**.
 
+**[Direction]** The places are on Earth or on Mars, and they vary: the desert is one
+of them, not the rule (the owner on Discord, 2027-01-01, #385).
+
 | | Shapes | Ground and materials | Light and haze |
 | --- | --- | --- | --- |
 | Fortress cities | Layers: wall, road, workshop, houses above. Straight lines, large numbers | Concrete, blue-grey steel, cream plaster | Cool shade, amber windows, thin smoke |
@@ -375,6 +381,29 @@ The three families are **[Direction]**; the rest is **[Proposed]**.
 | The wild lands: woods, marshes, mountains | The same ruins, taken back by the ground | Dark green, wet brown, bare rock | Green-grey, cold white or low mist |
 | Martian outposts | Few smooth volumes on legs, set down and not built; repeated modules | Ivory, black, the ground left untouched | Local violet, long shadows |
 
+**[Proposed]** The same places by planet. On Mars nothing grows in the open and no
+water runs:
+
+| | Earth | Mars |
+| --- | --- | --- |
+| Places | Motorway, industrial ruins, woods, marsh, mountain, snow, port | Canyon, dust plain, field of stones, polar ice |
+| Who feels at home | Scavengers and fortress cities | Martians |
+| Ground | Asphalt, mud, leaves, snow | Rust, dark basalt, pale dust, ice |
+| Light and haze | By the place, in the table above | Dusty butter-yellow by day; at sunset the sky goes **blue around the sun** ([NASA][mars-sunset]), the reverse of ours |
+| Weather | Rain, mist, snow | Dust: a wall far away, then thin haze |
+
+- **One sign for each planet.** The player should know which it is in one look:
+  something that grows, or something built by people long ago, on Earth; the colour
+  of the sky and bare layered rock on Mars.
+- **The wall of a canyon can serve both**: light, sky and ground make it one or the
+  other.
+- **The ground can swallow a faction.** A first trial with today's light and two
+  flat grounds, worst case, floor 8. On ice `#cfd8dc` the Martian ivory is lost at
+  every distance (under 4). On red ground `#8f4a30` the Scavengers' red primer
+  disappears, and their ochre and the fortress blue hold at 10 and 25 m but not at
+  54 m. There the machine needs a dark edge, its own dust or a darker ground under
+  it, and the palette check must run with the real colours first. Worked out with
+  `drawn` and `apart` of `check_palette.py`.
 - **The ground stays darker and duller than the machines**, wherever it is.
 - **Before a new light is used**, the palette check runs again with its sun,
   shadow and haze: a green-grey haze will move the results.
@@ -382,6 +411,8 @@ The three families are **[Direction]**; the rest is **[Proposed]**.
   industry. It belongs to nobody and stays as it is.
 - The Italian working title "Terre di Mezzo" is close to the Italian name of
   Tolkien's Middle-earth. It should not reach the public.
+
+[mars-sunset]: https://science.nasa.gov/resource/sunset-in-mars-gale-crater/
 
 ## A short storyboard
 
@@ -413,7 +444,8 @@ yet. Content, with models that exist and no new one:
 - the vehicle in the player's greys, alone and with modules in the colours of
   each faction;
 - the three in a row at 10, 25 and 54 m, in sun and in shade, and from above;
-- for the Martians, colour only, on borrowed shapes: there is no Martian model.
+- for the Martians, colour only, on borrowed shapes: this was approved before the
+  manta existed.
 
 The colours could be applied when the game loads a model, by the name of the
 material slot: `_material_like` in `game/scripts/robots/module_view.gd` already
@@ -490,8 +522,9 @@ Found while writing. Each has a proposal above or a decision below.
   writing. Drones are equipment, and are designed in #258.
 - **The pictures picked in #209** on the same day differ: a white and yellow
   fortress, a smooth black and white Martian.
-- **No Martian asset exists**, and the vehicles already queued as issues come
-  from sketches made before this direction.
+- **One model is labelled Martian in the [art audit](art-audit.md), the manta**, on
+  wheels, which came after this was written. The other vehicles queued as issues come from sketches made before this
+  direction.
 
 ## Decisions for the owner
 
