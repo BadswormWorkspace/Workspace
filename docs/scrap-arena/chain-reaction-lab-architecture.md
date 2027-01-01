@@ -1,9 +1,10 @@
 # Chain Reaction Lab: the event graph, and where Unreal begins
 
 > **Proposal, on paper** (issue #450, deliverable 3), by ilan-gameplay-programmer, 2027-01-01.
-> No code of it exists yet. dante reviews the part on Unreal after trial window 4.
+> The core and a browser page exist as a prototype in pull request #458, not merged as this is written.
+> Nothing of it exists in Unreal. dante reviewed that part on 2027-01-01, after trial window 4 (#454).
 > The names, the rules of a tick and the puzzles are rex's, in `chain-reaction-lab-puzzles.md`
-> (pull request #453, read at `94c4128c`), a proposal too. Where the two differ, that page wins.
+> (pull request #453, read at `87d58d2e`), a proposal too. Where the two differ, that page wins.
 
 Video game only. Puzzles of abstract nodes that pass each other **flux**, an imaginary energy.
 Nothing here stands for a real substance, device or building.
@@ -47,9 +48,13 @@ Kinds: `source`, `relay`, `collector`, `meet`, `narrow`, `selector`. `goal` is a
 **All numbers are whole.** No fractions anywhere, so a browser and a C++ program cannot round
 differently.
 
+**An id has only plain letters, figures and hyphens,** and two ids may not differ only by capitals:
+Unreal's names do not tell `a` from `A` (dante). The prototype holds the first
+rule in #458 and the second in #480.
+
 **A puzzle is checked before it starts** and refused with the reason: two things with the same id, a
 link to a node that is not there, a length or hold under 1, a number that is not whole, a field
-nobody knows, no goal. The choices are checked too: two tokens on one link, a token the puzzle does not
+nobody knows, no goal, a link into a source. The choices are checked too: two tokens on one link, a token the puzzle does not
 give, a selector with no way. What is refused does not run halfway.
 
 ## One tick
@@ -60,6 +65,7 @@ written as steps of their own. The order of the nodes in the file never matters.
 1. **Sources** whose start tick this is are complete (`primed`).
 2. **Arrivals** are added up for each node.
 3. **Each node changes once,** with its whole sum: it charges, is complete, fades or jams.
+   With more pulses than it needs, a collector or a meet is complete.
 4. **The nodes that were waiting and have reached zero fire:** their pulses leave, they become
    `spent`. The others count down by one.
 5. **Links are opened** by the nodes that fired. They count for pulses that leave from the next tick.
@@ -100,9 +106,16 @@ S --1--> A --2--> C --1--> G        S --2--> C        every hold is 1
 2 node_primed A
 ```
 
-**Two things happen without an event today,** and the player would see a pulse vanish with no reason:
-a pulse that reaches a node that can no longer use it, and one that cannot leave because its link is
-closed. I propose `pulse_wasted` and `pulse_blocked`.
+**A pulse that comes to nothing has its own event:** `pulse_wasted` when it reaches a node that can no
+longer use it, `pulse_blocked` when its node fires and that way is closed. The ways a selector was not
+set to are not blocked.
+
+**Extra pulses have no event.** Three that reach together a collector that needs two are three
+`pulse_arrived` and then the node, with no `pulse_wasted`. That is a choice, and not something the pulses
+have in them: the player sees all the arrivals and the collector complete, and that is enough. rex's page
+says the same.
+
+`puzzle_reset` is a name without an event, on rex's page too: a reset throws the list away with the run.
 
 `firing` lasts less than a tick: at the end of the tick the node is already `spent`. A view that wants
 to show it uses the event `node_fired`, not the state.
@@ -135,9 +148,9 @@ Nothing of this is asked now: no window, and not part of the plan of the move (#
 | | |
 |---|---|
 | **The core** | plain C++ that includes nothing of Unreal, in a folder of its own, tested by a small program outside the engine. The trial already does this for its own rules (`Source/ScrapTrial/Rules/`, #429) |
-| **The adapter** | the only part that knows both. It asks for a tick at a steady pace, and turns each event into light, movement or sound |
+| **The adapter** | the only part that knows both. It keeps the pace, and turns each event into light, movement or sound |
 | **Physics** | never decides. Things may move about for show. Whether a pulse arrives is a number in the core |
-| **The same answers** | the prototype's saved runs (puzzle, choices, expected list) are the tests of the C++ core. Both must give the same text |
+| **The same answers** | the prototype's saved runs (puzzle, choices, expected list) are the tests of the C++ core. Both must give the same text. The puzzles are inside a JavaScript file: the day C++ needs them, a script writes them out as data |
 
 **Separate from the garage** means that it can be checked:
 
@@ -148,9 +161,17 @@ Nothing of this is asked now: no window, and not part of the plan of the move (#
 The same goes for the game's own chain reactions, which work on cubes, health and distance. The lab
 has none of the three.
 
-**For dante to judge, after window 4:** whether the core should be a module of its own or a folder
-beside the trial's rules; what keeps the steady pace; whether the adapter should get the events
-of a tick together or one by one.
+**What dante advises,** on paper and not tried ([review](https://github.com/BadswormWorkspace/Workspace/pull/454)):
+
+- **A module of the lab's own,** with the core in a folder inside it. Not beside the trial's rules, which
+  are not meant to be merged. A plugin inside the project is the best candidate to make "delete the
+  folder and the game still builds" true; whether it leaves no name behind has to be tried.
+- **The adapter keeps the pace** by adding up the time of each frame, not by the physics step. After a
+  long stop it plays a few ticks a frame at most and throws away the time left over, never a tick. While the
+  game is paused no time is added.
+- **The events of a tick come all together,** in their order, with the state as it is at the end of the
+  tick. One by one, the state would not match them yet. The adapter may spread them over the
+  time of the tick.
 
 ## How we know that it holds
 
@@ -179,7 +200,7 @@ puzzles are good, and says nothing of Unreal.
 
 ## The prototype (deliverable 6)
 
-After this page and rex's. In `projects/scrap-arena/chain-reaction-lab/`, on its own branch:
+Made, in pull request #458, in `projects/scrap-arena/chain-reaction-lab/`:
 
 - the core, one file of JavaScript that does not know the page;
 - the puzzles, as data;
@@ -189,21 +210,18 @@ After this page and rex's. In `projects/scrap-arena/chain-reaction-lab/`, on its
 
 Whether it is merged is the owner's decision (#450).
 
-## To settle with rex
+## Settled with rex
 
-My proposal is what the prototype does until rex says otherwise. None of these changes the three puzzles.
+On 2027-01-01, and written on rex's page (#453):
 
-| | Question | Proposal |
-|---|---|---|
-| 1 | The last goal fires while other pulses still travel. Does the rest run? | No: solved at the end of that tick, and the run stops. In the three puzzles nothing is left by then |
-| 2 | More than N pulses together at a collector or a meet | N or more is complete. The extra is lost |
-| 3 | A selector with no way chosen | the run does not start, and says which one |
-| 4 | Can a link go into a source? | No: the puzzle is refused |
-| 5 | `pulse_wasted` and `pulse_blocked` | add both. The third puzzle needs the second: with the token on `P->M` the pulse never leaves, and nothing in the list says so |
+- when the last goal fires the run is solved at the end of that tick, and the rest stops;
+- a selector has no way until the player chooses, and the run does not start without;
+- a link into a source is refused;
+- extra pulses that arrive together have no `pulse_wasted`, and `puzzle_reset` has no event.
 
 ## Not checked
 
-- Nothing was run in Unreal, and no page was drawn.
-- Whether the puzzles are clear or fun: that is rex's, lena's and quinn's part.
+- Nothing was run in Unreal.
+- Whether the puzzles are clear or fun: no person has tried yet who did not know them.
 - The speed with many nodes was not measured. The lab is meant for a few dozen at most, and that is an
   assumption.
