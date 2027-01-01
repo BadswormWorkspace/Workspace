@@ -32,7 +32,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 | `T` | next ammunition type; the wheel does the same, either way | the keys: answered, 2; not built |
 | `1` `2` `3` `4` | the ability of the module with that number | proposed |
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
-| `Q` | next view | the key: answered, 4; which views is still open; not built |
+| `Q` | next view: behind, gunner's seat, cabin | answered, 4; not built |
 | `Tab`, held | analysis | open, 7 |
 | `F` | salvage | open, 5 |
 | `R` | reload or recharge | open, 6 |
@@ -53,7 +53,7 @@ accident. A mouse or a touchpad without a middle button needs the key remapped.
 | Right button | close-up view | looks round, approved (#325) and built | the owner chose the close-up (question 1) |
 | `Alt` | free view | the same thing is on the right button | the owner chose the middle mouse button (question 3) |
 | `Alt` with `Tab` | free view and analysis | `Alt`+`Tab` is Windows' own: it leaves the game | gone: `Alt` is not used |
-| `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | the owner chose `Q` (question 4); whether the isometric view joins is open |
+| `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | the owner chose `Q` and the three views; the isometric one is for moving on the map (question 4) |
 | `T` | ammunition | planned on `C` and the wheel, not built: neither is bound in a fight, and only the workshop reads the wheel (`ammunition-plan.md`, D3) | the owner chose `T` (question 2); the wheel is kept |
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
 | `F` | salvage Scrap | what is on the floor is collected by driving over it, as the owner chose for ammunition boxes | question 5 |
@@ -131,8 +131,9 @@ One at a time.
    behind, gunner's seat, cabin. B) an isometric view is added to them.
    **A recommended:** an isometric fight needs its own rules for aiming.
    **Answered in part** by the owner on the department's Discord, 2027-01-01:
-   «Q ok» (issue #468, comment 8290033264). `Q` is the key; whether the isometric view
-   is added is asked again.
+   «Q ok» (issue #468, comment 8290033264). `Q` is the key. Asked again about the
+   views, the same day: «A, la visuale isometrica la lasciamo per il roaming
+   sulla mappa» (comment 8290050285).
 5. **`F`.** A) things are still collected by driving over them, and `F` does
    nothing in a fight. B) `F` collects or breaks down what is near: a new rule.
    **A recommended.**
