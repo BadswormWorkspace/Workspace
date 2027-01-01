@@ -3,8 +3,10 @@
 Issue #272, astra, 2026-12-31. It goes with the storyboard,
 `docs/scrap-arena/trailer-30s-storyboard.md` (#271, PR #276), which sets the
 shots, the times and the delivery. Status on 2027-01-01: the owner accepted
-keyframes 1 and 2, remade in 3D; the second still has two corrections to come.
-**Keyframes 3 to 6 are not valid and are to be redone**, one at a time.
+keyframes 1, 2 and 3, remade in 3D, and then chose a **photorealistic finish for the
+trailer too** ([below](#the-finish)). Their models, actions and framings stay; the
+finish is made again. Keyframes 4 to 6 are not valid and are to be redone, one at a
+time.
 
 A concept, not gameplay. The boards are private and stay out of the repository;
 they are named here by file name, with the part to cut out in pixels of the
@@ -20,6 +22,24 @@ city stands. A viewer without sound should tell the factions apart by that alone
 | Badlands | Grey morning, mist, wet green | Ochre and red primer | The ivory machine |
 | Martian outpost | Storm, almost no colour | Ivory on black | Violet, only from machines and towers |
 | Fortress city | Blue dusk, wet street | Blue and cream | Amber lamps |
+
+## The finish
+
+Asked on Discord (question `748d43a2`) whether the owner's photorealistic render
+preset of 2027-01-01 holds for the trailer too, the owner answered: «si per favore».
+The preset is in `projects/scrap-arena/direction.md` (PR #397) and how to work with it
+in the guide of #407 (PR #408).
+
+- **No ink line and no flat shading.** Edges, gaps, gloss and contact shadows do that
+  work.
+- **The machines and places do not change shape**, nor do the action and the camera of
+  an accepted keyframe.
+- **Ivory is ceramic, iron is iron.** The Martians' even tan is what looks most like a
+  toy today. Violet lamps stay small and do not hide their own shape.
+- **Order.** Keyframe 4 is the first in the new finish. If the owner accepts it, 1, 2 and
+  3 follow, each shown again beside its earlier version.
+- **No video starts from a keyframe in the old finish.** An earlier yes covers the
+  scene, not the new finish.
 
 ## What the earlier tests teach
 
@@ -90,14 +110,14 @@ spray behind its wheels, blade arm folded over the roof. The Martian machine is
 small on the right, on top of the hill, ivory against grey: about a tenth of the
 frame's height, whole, all its feet on the ground, not hidden by anything.
 
-> A rusty ochre and red off-road buggy drives fast from left to right along a
-> broken wet road, its big wheels spinning, its body shaking on the suspension,
-> dust and water thrown up behind it. A folded mechanical arm with a round saw
-> blade is fixed on its roof. Far away on the misty hill an ivory four-legged
-> machine takes one slow step. Low camera close to the ground, moving smoothly
-> sideways with the buggy. The buggy keeps the same three-quarter view, the same
-> shape and four wheels. Ruined stone arches, green hills, drifting mist.
-> Hand-painted illustration with dark ink outlines and flat shading.
+> A rusty ochre and red off-road buggy drives fast from left to right along a broken
+> wet road, its big wheels spinning, its body shaking on the suspension, dust and
+> water thrown up behind it. A folded mechanical arm with a round saw blade is fixed
+> on its roof. Far away on the misty hill an ivory four-legged machine takes one
+> slow step. Low camera close to the ground, moving smoothly sideways with the
+> buggy. The buggy keeps the same three-quarter view, the same shape and four
+> wheels. Ruined stone arches, green hills, drifting mist. Photorealistic film shot,
+> real materials, natural light, soft contact shadows, natural colours.
 
 Seed 27201.
 
@@ -116,15 +136,15 @@ since the blade is no longer cutting.
 Only weight moves the two halves, as computed from the solids. The cut is within
 the arm's reach from where the buggy stands.
 
-> A round saw blade on a mechanical arm has just cut the right hind leg off an
-> ivory four-legged machine and is now raised above it. The severed mechanical leg
-> topples over, hits the wet road, rocks once and lies still. Small orange embers
-> bounce on the road and fade, and the glowing edges of the cut grow dark. The
-> ivory machine sinks slowly onto its cut corner, its violet light flickering. The
-> rusty buggy on the left stays for a moment, then rolls slowly backwards, away
-> from the leg. The camera is almost still, with a slight shake at the start. Both machines keep
-> their shape and their angle. Misty stone arches behind. Hand-painted
-> illustration with dark ink outlines and flat shading.
+> A round saw blade on a mechanical arm has just cut the right hind leg off an ivory
+> four-legged machine and is now raised above it. The severed mechanical leg topples
+> over, hits the wet road, rocks once and lies still. Small orange embers bounce on
+> the road and fade, and the glowing edges of the cut grow dark. The ivory machine
+> sinks slowly onto its cut corner, its violet light flickering. The rusty buggy on
+> the left stays for a moment, then rolls slowly backwards, away from the leg. The
+> camera is almost still, with a slight shake at the start. Both machines keep their
+> shape and their angle. Misty stone arches behind. Photorealistic film shot, real
+> materials, natural light, soft contact shadows, natural colours.
 
 Seed 27202. The leg on the ground is the point of the shot: a take in which it
 melts, disappears or grows back is refused, however good the rest.
@@ -133,8 +153,10 @@ melts, disappears or grows back is refused, however good the rest.
 
 **Keyframe.** Wide. The base and its ring in the upper half, storm behind. The
 column on the platform from the right, the emitter beside it. At the left edge of
-the platform, a rough concrete bastion with two pillars, old and human: it must
-be recognised in shot 4. Drones in the sky, dark against the brightest cloud.
+the platform, a rough concrete bastion with two pillars, old and human, and behind it
+the slim tower it will fall against: both must be recognised in shot 4. Drones in the
+sky, dark against the brightest cloud. The tower is not in the accepted version: it
+comes with the new finish.
 
 > Wide view of an ivory and black outpost under a dark storm sky, with a tall
 > central tower and a large ring around it. A column of long segmented ivory
@@ -142,26 +164,29 @@ be recognised in shot 4. Drones in the sky, dark against the brightest cloud.
 > drones glide in a line across the sky. Violet lights pulse along the towers and
 > run around the ring. The camera moves forward very slowly. The buildings stay
 > still and keep their shape. Wet dark ground with reflections, low clouds moving.
-> Hand-painted illustration with dark ink outlines and flat shading.
+> Photorealistic film shot, real materials, natural light, soft contact shadows,
+> natural colours.
 
 Seed 27203.
 
 ### 4. The chain
 
-**Keyframe.** The same place, closer, camera on the bastion. Three things in a
-line from left to right, each with air around it: the bastion with its first
-pillar already broken and its top leaning right; a slim tower beside it, still
-standing, in the path of the fall; a walkway that rests on the tower. The base
-stays behind, whole. Two drones and one machine in the background, away from the
-line.
+**Keyframe.** The same place, closer, seen from beside the bastion, on the side
+opposite to shot 3: so the fall goes **to the left**. Three things in a line, each with
+air around it: the bastion, one pillar already broken and its top leaning left; a slim
+tower beside it, struck and starting to bend; a walkway that rests on the tower. The
+base stays behind, whole. Two drones and one machine in the background, away from the
+line. What is still up must be able to stand up: each piece rests on something, with its
+weight between its supports.
 
-> A broken concrete bastion leans and falls slowly to the right. Its heavy top
-> block hits the slim tower next to it. The tower bends in the middle and falls in
-> turn onto the walkway, and the walkway breaks and drops piece by piece. The
-> collapse travels from left to right, one structure after the other. Large flat
-> chunks of concrete, grey dust close to the ground, a few orange sparks at the breaks.
-> Two drones fly away in the background. The camera follows slowly to the right.
-> Hand-painted illustration with dark ink outlines and flat shading.
+> A broken concrete bastion leans and falls slowly to the left. Its heavy top block
+> hits the slim tower next to it. The tower bends in the middle and falls in turn
+> onto the walkway, and the walkway breaks and drops piece by piece. The collapse
+> travels from right to left, one structure after the other. Large flat chunks of
+> concrete, grey dust close to the ground, a few orange sparks at the breaks. Two
+> drones fly away in the background. The camera follows slowly to the left.
+> Photorealistic film shot, real materials, natural light, soft contact shadows,
+> natural colours.
 
 Seed 27204. This is the shot the model is most likely to get wrong. If the steps
 do not read, teo-audio-vfx can hold a frame between them in the edit. A single
@@ -175,14 +200,14 @@ the left, facing them, their blades low, the first against the barrier and tilte
 back by the blow. Wall, viaduct and lit windows behind. Three small drones above
 the garrison, on the side of the brighter sky. No person anywhere.
 
-> Street level in a walled industrial city at dusk. Two heavy blue and cream
-> walking machines stand firm behind a low metal barrier and fire short bursts to
-> the left, with small square flashes. Two rusty ochre tractors with steel blades
-> are pushed back to the left, wheels slipping on the wet road, sparks on their
-> blades. Three small box-shaped drones with amber lamps hold their place above.
-> The camera moves slowly to the right along the street. All machines keep their
-> shape and their angle. Wet reflections, thin smoke, warm windows. Hand-painted
-> illustration with dark ink outlines and flat shading.
+> Street level in a walled industrial city at dusk. Two heavy blue and cream walking
+> machines stand firm behind a low metal barrier and fire short bursts to the left,
+> with small square flashes. Two rusty ochre tractors with steel blades are pushed
+> back to the left, wheels slipping on the wet road, sparks on their blades. Three
+> small box-shaped drones with amber lamps hold their place above. The camera moves
+> slowly to the right along the street. All machines keep their shape and their
+> angle. Wet reflections, thin smoke, warm windows. Photorealistic film shot, real
+> materials, natural light, soft contact shadows, natural colours.
 
 Seed 27205.
 
@@ -200,7 +225,8 @@ left and the centre stay calm and dark: **the card goes there**.
 > brighter and hold. The machine lowers its weight once and then stays completely
 > still. Far away, small dark vehicles leave. The camera moves in very slowly and
 > stops. The machine keeps its shape and its angle. Dark blue dusk, wet metal.
-> Hand-painted illustration with dark ink outlines and flat shading.
+> Photorealistic film shot, real materials, natural light, soft contact shadows,
+> natural colours.
 
 Seed 27206. The last 1.5 seconds must be almost still, since the card lies on
 them.
@@ -211,7 +237,8 @@ For node `7`: the text of the template, unchanged, with this after it.
 
 > turning, rotating vehicle, changing angle, morphing, melting, extra legs, extra
 > wheels, missing wheels, floating objects, people, person, face, blood, text,
-> letters, logo, watermark, flag of a country, photograph, 3D render, pink light,
+> letters, logo, watermark, flag of a country, plastic toy, illustration, ink
+> outlines, flat shading, excessive glow, uniform rust, pink light,
 > magenta light
 
 It has not been tried in this form. The part against turning comes from
@@ -280,13 +307,13 @@ corrections to shot 2 are the ram of the saw arm, which did not follow the arm,
 and clear air between the severed leg and the buggy's front plate. No video has
 been made from either, and the prompts have not been tried.
 
+**Keyframe 3, remade in 3D**, was accepted on Discord on 2027-01-01 (question
+`88717844`): «si vai». All three acceptances came before the new finish.
+
 ## Points for the owner
 
-- **The look.** The clips follow the boards: ink outlines and painted shading.
-  The owner's choice for the game is the "wasteland" cel shading
-  (`projects/scrap-arena/direction.md`), which is plainer, so the trailer will
-  look richer than the game does today. How strongly it is cel shaded is open.
-  That every faction is made of cubes is a suggestion of the partner in the same
-  document, not a condition set by the owner.
+- **The look.** Decided: photorealistic, like the renders ([the finish](#the-finish)).
+  The cel shading goes from the game too, but the Godot game keeps it while it is frozen
+  (#399), so the trailer will look different from the game as it runs today.
 - **Not in the game:** the outpost, the city, the Martians, every drone, and a
   Scavenger buggy with this body.
