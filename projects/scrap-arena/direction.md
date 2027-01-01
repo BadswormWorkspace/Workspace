@@ -198,6 +198,19 @@ advised another option in all five:
 That the saw is never resisted, so that the table of damage kinds stays as it is,
 is nora's way to meet the first answer, not the owner's words.
 
+**A tank with one track destroyed** (issue #365), asked by the producer on the
+department's Discord, question `cd7080ae`, 2027-01-01; the answer as the producer
+relayed it:
+
+- **The side without a track drags, and the other one pushes.** The question:
+  "Quando al carro si distrugge un solo cingolo, oggi va ancora dritto, a due terzi
+  della velocita'. Scegli: A) rallenta e tira dal lato rotto, quindi si guida storto
+  (consigliato); B) resta com'e', dritto e solo piu' lento." The owner answered: "Si
+  comporta come se avesse un solo cingolo. quindi il lato senza cingolo fa
+  resistenza e l'altro si muove".
+- That it holds for the enemy tanks too is the producer's reading: the question
+  named only "il carro".
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
