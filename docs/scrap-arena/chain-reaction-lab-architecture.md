@@ -72,9 +72,14 @@ puzzle, and a third ending.
 
 ## The list of events
 
-rex's events, each with its tick and the id of its node or link. Inside a tick they follow the six
-steps above, and inside a step the alphabetical order of the ids. **This order is part of the rules:**
+rex's events, each with its tick and the id of its node or link. **Their order is part of the rules:**
 without it two correct programs would write different lists.
+
+- Inside a tick, the six steps above, one after the other.
+- Inside a step, by id: nodes in steps 1, 3 and 4, links in steps 2 and 5. Ids are compared by the code
+  of their characters, not by the language of the computer.
+- In step 1 a source's `source_tapped` comes before its `node_primed`. In step 4 each node's
+  `node_fired` is followed at once by what its own links do, by the id of the link.
 
 A source S feeds a relay A and a collector C that needs 2, and A feeds C too:
 
