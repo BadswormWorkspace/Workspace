@@ -145,7 +145,7 @@ func _check_a_track_keeps_working_with_a_few_cubes_gone() -> void:
 				tank.damage_cube(track, cube, 1000.0)
 	_expect(tank.get_modules().has(track) and not track.is_cut() and track.state() == RobotModule.State.DAMAGED
 		and scraps.is_empty() and tank.get_mobility() > 0.0,
-		"most of a track's cubes gone but none of its slices, it is damaged by the usual states and still drives (%d of 48 cubes, mobility %.2f)" % [
+		"most of a track's cubes gone but none of its slices, it stops by the usual states, and the tank drives on the other (%d of 48 cubes, mobility %.2f)" % [
 			track.cubes.size(), tank.get_mobility()])
 	tank.free()
 	await _clear_debris()
@@ -175,9 +175,9 @@ func _check_a_track_is_destroyed_by_a_cut_slice() -> void:
 		and states[states.size() - 1] == RobotModule.State.DESTROYED and destroyed == [track],
 		"three cubes of a slice leave the track standing, the fourth destroys it at once (states %s)" % [
 			states.map(func(state: RobotModule.State) -> String: return RobotModule.State.keys()[state])])
-	_expect(scraps.size() == 1 and scraps[0].scrap_cubes == 44 and scraps[0].module_types.is_empty(),
-		"the 44 cubes it had left come off as one piece of scrap (%d pieces, %d cubes)" % [
-			scraps.size(), scraps[0].scrap_cubes if not scraps.is_empty() else 0])
+	_expect(scraps.size() == 1 and scraps[0].cube_points.size() == 44 and scraps[0].scrap == 12 and scraps[0].module_types.is_empty(),
+		"the 44 cubes it had left come off as one piece, worth 12 scrap (%d pieces, %d scrap)" % [
+			scraps.size(), scraps[0].scrap if not scraps.is_empty() else 0])
 	_expect(tank.alive and tank.get_mobility() < full and tank.get_mobility() > 0.0,
 		"the tank's mobility drops, and it still has its other track (%.2f of %.2f)" % [tank.get_mobility(), full])
 	tank.free()
@@ -206,7 +206,7 @@ func _check_a_wheel_breaks_with_one_cube() -> void:
 	for i in wheels.size():
 		var cube := wheels[i].cubes[i] if i > 0 else dented
 		vehicle.damage_cube(wheels[i], cube, cube.health)
-		if not vehicle.get_modules().has(wheels[i]) and scraps.size() == i + 1 and scraps[i].scrap_cubes == 4:
+		if not vehicle.get_modules().has(wheels[i]) and scraps.size() == i + 1 and scraps[i].cube_points.size() == 4 and scraps[i].scrap == 1:
 			gone += 1
 	var destroyed_states := states.filter(func(entry: Array) -> bool:
 		return entry[0] == &"wheel" and entry[1] == RobotModule.State.DESTROYED)
@@ -263,8 +263,8 @@ func _check_no_steering_without_front_wheels() -> void:
 
 
 ## In the district, a wheel of the player's vehicle that loses the cube at its
-## hub is gone at once, and the vehicle picks up the 4 cubes it had left as
-## scrap, as it does with anything that close.
+## hub is gone at once, and the vehicle picks up the scrap its other 4 cubes
+## give, as it does with anything that close.
 func _check_the_players_wheel_comes_off_as_scrap() -> void:
 	var arena := await _district_with(VEHICLE_DESIGN)
 	var vehicle := arena.player
@@ -273,8 +273,8 @@ func _check_the_players_wheel_comes_off_as_scrap() -> void:
 	vehicle.damage_cube(wheel, _cube_at(wheel, Vector3i(0, 1, 1)), 1000.0)
 	await _physics_frames(5)
 	_expect(vehicle.alive and not vehicle.get_modules().has(wheel) and _wheels(vehicle).size() == 3
-		and arena.inventory.scrap == before + 4,
-		"the player's vehicle loses a wheel with the cube at its hub and collects its other 4 cubes as scrap (%d to %d)" % [
+		and arena.inventory.scrap == before + 1,
+		"the player's vehicle loses a wheel with the cube at its hub and collects the 1 scrap its other 4 cubes give (%d to %d)" % [
 			before, arena.inventory.scrap])
 	arena.free()
 	await _physics_frames(2)

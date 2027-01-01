@@ -188,14 +188,16 @@ func _check_salvage_is_collected_by_driving_over_it() -> void:
 	while cannon.state() != RobotModule.State.DESTROYED:
 		gunner.damage_cube(cannon, cannon.cubes[0], cannon.cubes[0].health)
 	var scrap: Array[Debris] = arena.salvage.duplicate()
-	_expect(scrap.size() == 1 and scrap[0].module_types.is_empty() and scrap[0].scrap_cubes == 3,
-		"a destroyed cannon leaves its last cubes as scrap: %s" % [scrap.map(func(debris: Debris) -> int: return debris.scrap_cubes)])
+	_expect(scrap.size() == 1 and scrap[0].module_types.is_empty() and scrap[0].cube_points.size() == 3 and scrap[0].scrap == 1,
+		"a destroyed cannon leaves its last cubes as scrap: %s" % [scrap.map(func(debris: Debris) -> int: return debris.scrap)])
+	# What is on it when its core goes is scrap.
+	_take_off(gunner, gunner.get_weapons()[0])
 	gunner.destroy_module(gunner.get_core())
 	await _physics_frames(2)
 	var from_gunner := _salvaged_types(arena)
 	var markers := arena.get_children().filter(func(node: Node) -> bool: return node is SalvageMarker).size()
-	_expect(from_gunner.count(&"cannon") == 1 and from_gunner.size() == 5 and markers == arena.salvage.size(),
-		"a destroyed gunner leaves the modules it still had as marked salvage: %s" % [from_gunner])
+	_expect(from_gunner == [&"cannon"] and markers == arena.salvage.size(),
+		"a gunner leaves the cannon that came off before its core went, and the rest as scrap, all marked: %s" % [from_gunner])
 	await _physics_frames(90)
 	_expect(arena.inventory.is_empty() and arena.inventory.scrap == 0, "salvage far from the player stays where it lies")
 	# Drive over each piece in turn.
@@ -207,9 +209,9 @@ func _check_salvage_is_collected_by_driving_over_it() -> void:
 	await _physics_frames(2)
 	_expect(arena.salvage.is_empty() and arena.inventory.count(&"cannon") == 1 and arena.inventory.scrap >= 3,
 		"driving over the salvage collects it: %s" % arena.inventory.summary())
-	var shown := "Salvage: %d modules, scrap %d" % [arena.inventory.module_count(), arena.inventory.scrap]
-	_expect(arena._message.visible and arena._message.text.begins_with("Collected") and arena._status.text.contains(shown),
-		"collecting says what was collected, and the status line shows the salvage")
+	var shown := "Parts %d · Scrap %d" % [arena.inventory.module_count(), arena.inventory.scrap]
+	_expect(arena._message.visible and arena._message.text.begins_with("Collected") and arena.combat_hud.salvage.text == shown,
+		"collecting says what was collected, and the HUD shows the salvage")
 	arena.free()
 
 
@@ -294,6 +296,7 @@ func _check_a_module_from_an_enemy_works_in_the_next_wave() -> void:
 	var lost_cannon := player.find_module_at(Vector3i(1, 2, -1))
 	player.destroy_module(lost_cannon)
 	var gunner: EnemyRobot = arena.enemies[0]
+	_take_off(gunner, gunner.get_weapons()[0])
 	gunner.destroy_module(gunner.get_core())
 	await _physics_frames(2)
 	for debris: Debris in arena.salvage.duplicate():
@@ -310,6 +313,10 @@ func _check_a_module_from_an_enemy_works_in_the_next_wave() -> void:
 
 	_press(InputActions.CONTINUE)
 	await _physics_frames(2)
+	# First a block to unlock for each enemy killed at its core.
+	while arena.unlock_pick:
+		_press(InputActions.CHOOSE_DESIGN[0])
+		await _physics_frames(1)
 	var workshop := arena.workshop
 	_expect(arena.phase == Arena.Phase.WORKSHOP and workshop != null and workshop.camera.current and arena.player == null,
 		"Enter opens the workshop, with its own camera")
@@ -435,6 +442,13 @@ static func _first(modules: Array[RobotModule], id: StringName) -> RobotModule:
 static func _wear_to(module: RobotModule, wanted: RobotModule.State) -> void:
 	while module.state() < wanted and module.cubes.size() > 1:
 		module.cubes.pop_back()
+
+
+## Takes a working module off a robot whole. The gunner's cannons touch its core,
+## so no part of it can be broken to make one fall.
+func _take_off(robot: RobotBody, module: RobotModule) -> void:
+	var group: Array[RobotModule] = [module]
+	robot._detach_modules(group)
 
 
 func _press(action: StringName) -> void:

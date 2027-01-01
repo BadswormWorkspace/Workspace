@@ -38,8 +38,8 @@ func _run() -> void:
 	await _check_states_change_as_cubes_go()
 	await _check_a_damaged_module_still_links()
 	await _check_a_destroyed_module_drops_its_cubes_and_cuts_off_the_rest()
-	await _check_a_damaged_cannon_fires_more_slowly()
-	await _check_damaged_legs_walk_more_slowly()
+	await _check_a_damaged_cannon_does_not_fire()
+	await _check_a_damaged_leg_does_not_drive()
 	await _check_status_and_look_show_the_states()
 
 	print("stage 2b: %s" % ("PASS" if _failures == 0 else "FAIL (%d failed)" % _failures))
@@ -75,9 +75,9 @@ func _check_what_each_state_keeps() -> void:
 	var rows := []
 	for blocks in [3, 2, 1, 0]:
 		module.cubes.resize(blocks * 8)
-		rows.append([module.function_factor(), module.gives_bonuses(), module.counts_for_circuits()])
-	_expect(rows == [[1.0, true, true], [1.0, true, false], [0.5, false, false], [0.0, false, false]],
-		"function, bonuses and circuit bonuses by state: intact all, working no circuits, damaged half function, destroyed nothing (%s)" % [rows])
+		rows.append([module.works(), module.gives_bonuses(), module.counts_for_circuits()])
+	_expect(rows == [[true, true, true], [true, true, false], [false, false, false], [false, false, false]],
+		"function, bonuses and circuit bonuses by state: intact all, working no circuits, damaged and destroyed nothing (%s)" % [rows])
 
 
 func _check_a_hit_removes_only_the_cube_it_strikes() -> void:
@@ -159,7 +159,7 @@ func _check_a_destroyed_module_drops_its_cubes_and_cuts_off_the_rest() -> void:
 	_world.child_entered_tree.disconnect(watch)
 	var scrap := debris_bodies.filter(func(d: Debris) -> bool: return d.module_types.is_empty())
 	var whole := debris_bodies.filter(func(d: Debris) -> bool: return not d.module_types.is_empty())
-	_expect(scrap.size() == 1 and left[0] > 0 and scrap[0].scrap_cubes == left[0]
+	_expect(scrap.size() == 1 and left[0] > 0 and scrap[0].scrap == Inventory.field_scrap(armor.type, left[0])
 			and scrap[0].find_children("*", "MeshInstance3D", false, false).size() == 1,
 		"the destroyed plate's remaining %d cubes fall as one piece of scrap (%d scrap pieces)" % [left[0], scrap.size()])
 	_expect(whole.size() == 1 and whole[0].module_types == [ModuleCatalog.get_type(&"cannon")]
@@ -169,7 +169,7 @@ func _check_a_destroyed_module_drops_its_cubes_and_cuts_off_the_rest() -> void:
 	await _clear_debris()
 
 
-func _check_a_damaged_cannon_fires_more_slowly() -> void:
+func _check_a_damaged_cannon_does_not_fire() -> void:
 	var design := RobotDesign.new()
 	design.add_module(&"core", M.origin(Vector3i(0, 0, 0))).add_module(&"cannon", M.origin(Vector3i(0, 0, -1)))
 	var robot := _spawn_robot(design, Vector3(30, 0, 0))
@@ -178,14 +178,14 @@ func _check_a_damaged_cannon_fires_more_slowly() -> void:
 	var intact_shots := await _shots_in(robot, 120)
 	M.destroy_block(robot, cannon, Vector3i(0, 0, -1))
 	var damaged_shots := await _shots_in(robot, 120)
-	_expect(cannon.state() == DAMAGED and intact_shots >= 9 and damaged_shots * 2 <= intact_shots + 1,
-		"a damaged cannon fires at half the rate (%d shots in 2 s intact, %d damaged)" % [intact_shots, damaged_shots])
+	_expect(cannon.state() == DAMAGED and intact_shots >= 9 and damaged_shots == 0,
+		"a damaged cannon does not fire (%d shots in 2 s intact, %d damaged)" % [intact_shots, damaged_shots])
 	robot.free()
 	_projectiles.clear()
 	await _clear_debris()
 
 
-func _check_damaged_legs_walk_more_slowly() -> void:
+func _check_a_damaged_leg_does_not_drive() -> void:
 	var robot := _spawn_robot(load(PLAYER_DESIGN), Vector3(0, 0.05, 20))
 	var leg := robot.find_module_at(M.cell(Vector3i(-1, 0, 0)))
 	var full_speed := await _speed_after_driving(robot)
@@ -216,9 +216,9 @@ func _check_status_and_look_show_the_states() -> void:
 	M.destroy_block(player, armor, Vector3i(0, 2, 0))
 	var damaged_text := player.get_status_text()
 	var after := _brightness(armor.cubes[0].color)
-	_expect(start_text.ends_with("Modules: 7 intact, 0 working, 0 damaged")
-			and working_text.ends_with("6 intact, 1 working, 0 damaged")
-			and damaged_text.ends_with("6 intact, 0 working, 1 damaged"),
+	_expect(start_text.ends_with("Modules: 7 intact, 0 working, 0 stopped")
+			and working_text.ends_with("6 intact, 1 working, 0 stopped")
+			and damaged_text.ends_with("6 intact, 0 working, 1 stopped"),
 		"the HUD line counts modules by state (%s)" % damaged_text)
 	_expect(after < before * 0.7, "a damaged module is drawn darker (brightness %.2f to %.2f)" % [before, after])
 	# Cubes of one module touch; a gap separates them from other modules.

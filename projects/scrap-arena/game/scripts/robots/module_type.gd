@@ -36,6 +36,8 @@ enum JointKind {
 ## Unique key used by robot designs.
 @export var id: StringName
 @export var display_name := ""
+## What it is for, in a few words, for the player choosing one to unlock.
+@export var purpose := ""
 @export var kind: Kind = Kind.STRUCTURE
 ## The module's cubes in module space, where the module faces -Z. The cube at
 ## (0, 0, 0) is where a design places the module.
@@ -70,12 +72,10 @@ enum JointKind {
 @export var leads_fire_control := false
 
 @export_group("States")
-## Share of cubes left at which the module is still working rather than damaged.
+## Share of cubes left at which the module is still working; below it, it stops.
 @export_range(0.0, 1.0) var working_threshold := 0.6
 ## Share of cubes left below which the module is destroyed.
 @export_range(0.0, 1.0) var damaged_threshold := 0.25
-## Share of its function a damaged module keeps.
-@export_range(0.0, 1.0) var damaged_function := 0.5
 
 @export_group("Locomotion")
 ## Thrust that moves this much mass at full speed.

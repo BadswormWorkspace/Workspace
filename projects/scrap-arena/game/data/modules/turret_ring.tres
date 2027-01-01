@@ -7,6 +7,7 @@
 script = ExtResource("1_module")
 id = &"turret_ring"
 display_name = "Turret ring"
+purpose = "Turns what stands on it towards the aim"
 kind = 4
 cubes = Array[Vector3i]([Vector3i(0, 0, 1), Vector3i(0, 0, 2), Vector3i(1, 0, 0), Vector3i(1, 0, 1), Vector3i(1, 0, 2), Vector3i(1, 0, 3), Vector3i(2, 0, 0), Vector3i(2, 0, 1), Vector3i(2, 0, 2), Vector3i(2, 0, 3), Vector3i(3, 0, 1), Vector3i(3, 0, 2)])
 cube_health = 11.25

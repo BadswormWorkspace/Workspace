@@ -8,8 +8,9 @@ extends SceneTree
 ##
 ## Duels are a lower bound: a robot stands still and every shot goes to the same
 ## aim point from the same side. Each shot is a ray against the target's own
-## colliders, then RobotBody.take_hit, so the hole rule, the shields and the
-## loss of modules are the game's.
+## colliders, then RobotBody.take_hit with the weapon's hit, then, for a shell,
+## Reactor.blast_at, as ProjectileSystem does (#344). So the hole rule, the
+## shields, the blast and the loss of modules are the game's.
 
 const SHOT_DISTANCE := 30.0
 const MAX_SHOTS := 3000
@@ -39,6 +40,8 @@ func _run() -> void:
 	await _print_kills()
 	await _print_disarm()
 	await _print_salvage()
+	await _print_ways_to_kill()
+	await _print_cuts()
 	_print_enemy_pressure()
 	quit()
 
@@ -68,14 +71,16 @@ func _print_modules() -> void:
 			"yes" if type.base_part else "", cubes, _n(type.cube_health), _n(cubes * type.cube_health),
 			_n(cubes * type.cube_mass), type.cube_health / type.cube_mass, ", ".join(special)])
 	print("\n## weapons\n")
-	print("| id | level | damage | interval s | DPS | DPS paired | arc deg | pitch deg | shot m/s |")
-	print("|---|---|---|---|---|---|---|---|---|")
+	print("| id | level | damage | of it blast | blast m | interval s | DPS | DPS paired | arc deg | pitch deg | shot m/s |")
+	print("|---|---|---|---|---|---|---|---|---|---|---|")
 	for type in _types():
 		if not type.is_weapon():
 			continue
 		for level in range(1, RobotModule.MAX_LEVEL + 1):
 			var module := RobotModule.new(type, Vector3i.ZERO, RobotDesign.DEFAULT_FACING, level)
-			print("| %s | %d | %s | %s | %.1f | %.1f | %s | %s..%s | %s |" % [type.id, level, _n(module.damage()),
+			var blast := module.blast()
+			print("| %s | %d | %s | %s | %s | %s | %.1f | %.1f | %s | %s..%s | %s |" % [type.id, level, _n(module.damage()),
+				_n(blast.blast_damage if blast else 0.0), _n(type.blast_radius if blast else 0.0),
 				_n(module.fire_interval()), module.damage() / module.fire_interval(),
 				module.damage() * BonusRules.PAIRED_DAMAGE / module.fire_interval(), _n(type.arc_degrees),
 				_n(type.min_pitch_degrees), _n(type.max_pitch_degrees), _n(type.projectile_speed)])
@@ -210,6 +215,9 @@ func _spawn(name: String) -> Dictionary:
 	robot.collision_layer = Layers.ENEMIES
 	robot.collision_mask = 0
 	world.add_child(robot)
+	var reactor := Reactor.new()
+	reactor.name = "Reactor"
+	world.add_child(reactor)
 	await physics_frame
 	await physics_frame
 	return {"world": world, "robot": robot}
@@ -217,7 +225,9 @@ func _spawn(name: String) -> Dictionary:
 
 ## Shoots a standing target until done returns true. Returns the shots it took,
 ## or -1 when the shots stop finding the target or reach MAX_SHOTS.
-func _shoot(target: RobotBody, side: Vector3, damage: float, aim: Callable, done: Callable) -> int:
+func _shoot(target: RobotBody, side: Vector3, weapon: Dictionary, aim: Callable, done: Callable) -> int:
+	var reactor: Reactor = target.get_parent().get_node("Reactor")
+	var blast: Reaction = weapon["blast"]
 	var missed := 0
 	for shot in range(1, MAX_SHOTS + 1):
 		var point: Vector3 = aim.call()
@@ -231,7 +241,9 @@ func _shoot(target: RobotBody, side: Vector3, damage: float, aim: Callable, done
 				return -1
 		else:
 			missed = 0
-			target.take_hit(damage, hit["position"], -side * 80.0)
+			target.take_hit(weapon["damage"], hit["position"], -side * 80.0)
+			if blast:
+				reactor.blast_at(hit["position"], blast, target, -side)
 		if done.call():
 			return shot
 		await physics_frame
@@ -242,7 +254,7 @@ func _weapon(type_id: StringName, level: int, paired := false) -> Dictionary:
 	var module := RobotModule.new(ModuleCatalog.get_type(type_id), Vector3i.ZERO, RobotDesign.DEFAULT_FACING, level)
 	if paired:
 		module.bonuses = RobotModule.PAIRED
-	return {"damage": module.damage(), "interval": module.fire_interval()}
+	return {"damage": module.hit_damage(), "blast": module.blast(), "interval": module.fire_interval()}
 
 
 func _attackers() -> Dictionary:
@@ -265,7 +277,7 @@ func _print_kills() -> void:
 			for attacker: String in attackers:
 				var spawned: Dictionary = await _spawn(name)
 				var robot: RobotBody = spawned["robot"]
-				var shots := await _shoot(robot, SIDES[side], attackers[attacker]["damage"],
+				var shots := await _shoot(robot, SIDES[side], attackers[attacker],
 					func() -> Vector3: return robot.get_core_global(),
 					func() -> bool: return not robot.alive)
 				cells.append(_shots_cell(shots, attackers[attacker]["interval"]))
@@ -291,7 +303,7 @@ func _print_disarm() -> void:
 						if robot.alive:
 							for type in debris.module_types:
 								whole.append(String(type.id)))
-					var shots := await _shoot(robot, SIDES[side], attackers[attacker]["damage"],
+					var shots := await _shoot(robot, SIDES[side], attackers[attacker],
 						_aim_at.bind(robot, aim, SIDES[side]), _silenced.bind(robot, aim))
 					var cell := _shots_cell(shots, attackers[attacker]["interval"])
 					if aim == "joint" and not whole.is_empty():
@@ -337,30 +349,33 @@ func _shots_cell(shots: int, interval: float) -> String:
 	return "%d (%.1f s)" % [shots, (shots - 1) * interval]
 
 
-# Salvage.
+# Salvage, by the rule of docs/scrap-arena/salvage-rule-design.md.
 
 func _print_salvage() -> void:
 	print("## salvage from a core kill (cannon L1 from the front)\n")
-	print("| target | modules left whole | scrap if all are scrapped | scrap cubes on the floor |")
+	print("| target | blocks still on it | scrap they leave | scrap from those destroyed |")
 	print("|---|---|---|---|")
 	var cannon := _weapon(&"heavy_cannon", 1)
 	for name: String in ["tank", "leader"]:
 		for side: String in SIDES:
 			var spawned: Dictionary = await _spawn(name)
 			var robot: RobotBody = spawned["robot"]
-			var got: Array[ModuleType] = []
+			var left: Array[RobotModule] = []
 			var scrap: Array[int] = [0]
-			robot.modules_detached.connect(func(debris: Debris, _modules: Array[RobotModule]) -> void:
-				got.append_array(debris.module_types))
-			robot.scrap_detached.connect(func(debris: Debris) -> void: scrap[0] += debris.scrap_cubes)
-			await _shoot(robot, SIDES[side], cannon["damage"],
+			robot.modules_detached.connect(func(_debris: Debris, modules: Array[RobotModule]) -> void:
+				if not robot.alive:
+					left.append_array(modules))
+			robot.scrap_detached.connect(func(debris: Debris) -> void: scrap[0] += debris.scrap)
+			await _shoot(robot, SIDES[side], cannon,
 				func() -> Vector3: return robot.get_core_global(),
 				func() -> bool: return not robot.alive)
 			var names := PackedStringArray()
 			var value := 0
-			for type in got:
-				names.append(String(type.id))
-				value += int(round(type.cubes.size() * Inventory.SCRAP_PER_CUBE))
+			for module in left:
+				names.append(String(module.type.id))
+				# As Arena settles them: one that has stopped leaves nothing.
+				if module.works():
+					value += Inventory.field_scrap(module.type, module.cubes.size())
 			print("| %s (%s) | %s | %d | %d |" % [name, side, ", ".join(names), value, scrap[0]])
 			spawned["world"].free()
 	print("\n| design | modules | scrap to take every module to L3 |")
@@ -370,6 +385,128 @@ func _print_salvage() -> void:
 		var count: int = _designs[name].modules.size()
 		print("| %s | %d | %d |" % [name, count, count * each])
 	print("")
+
+
+# Iris's indicators E1 to E3 (docs/scrap-arena/progression-measurement-plan.md),
+# on a siege tank, shot with a level 1 cannon.
+
+## E3, and with its scrap E1: three ways to end a tank. "strip" silences it and
+## stops it, which ends it with its core standing. Attacks are worked out from
+## the tank's cycle, with the first warning at the first shot.
+func _print_ways_to_kill() -> void:
+	print("## three ways to end a siege tank (cannon L1)\n")
+	print("| way | side | shots | seconds | armed for s | attacks | recovered | unlocked | scrap | scrap with the recovered scrapped | tanks for every vehicle upgrade | for every tank upgrade |")
+	print("|---|---|---|---|---|---|---|---|---|---|---|---|")
+	var cannon := _weapon(&"heavy_cannon", 1)
+	var enemy: EnemyType = load("res://data/enemies/siege_tank.tres")
+	var cycle := enemy.telegraph_seconds + enemy.shot_spacing * (enemy.shots_per_weapon - 1) + enemy.attack_cooldown
+	var each := DesignRules.upgrade_cost(1) + DesignRules.upgrade_cost(2)
+	for way: String in ["core", "ring, then core", "strip"]:
+		for side: String in SIDES:
+			var spawned: Dictionary = await _spawn("tank")
+			var robot: RobotBody = spawned["robot"]
+			var took := {"scrap": 0, "shots": 0, "armed": 0}
+			var off: Array[RobotModule] = []
+			robot.modules_detached.connect(func(_debris: Debris, modules: Array[RobotModule]) -> void:
+				if robot.alive:
+					off.append_array(modules)
+				else:
+					for module in modules:
+						if module.works():
+							took["scrap"] += Inventory.field_scrap(module.type, module.cubes.size()))
+			robot.scrap_detached.connect(func(debris: Debris) -> void: took["scrap"] += debris.scrap)
+			var aims: Array = {"core": [&"core"], "ring, then core": [&"joint", &"core"], "strip": [&"joint", &"locomotion"]}[way]
+			for aim: StringName in aims:
+				var shots := await _shoot(robot, SIDES[side], cannon,
+					func() -> Vector3: return robot.get_core_global() if aim == &"core" else _aim_at(robot, aim, SIDES[side]),
+					func() -> bool:
+						if not robot.get_weapons().is_empty():
+							took["armed"] += 1
+						return not robot.alive or (aim == &"joint" and robot.get_joints().is_empty()) \
+							or (aim == &"locomotion" and robot.get_mobility() <= 0.0))
+				if shots < 0:
+					took["shots"] = -1
+					break
+				took["shots"] += shots
+			if took["shots"] < 0:
+				print("| %s | %s | the shots do not reach |" % [way, side])
+				spawned["world"].free()
+				continue
+			var ended := "the core went first" if way == "strip" and not robot.alive else ""
+			if robot.alive:
+				for module in robot.get_modules():
+					if module.type.kind != ModuleType.Kind.CORE:
+						off.append(module)
+			var kept := PackedStringArray()
+			var unlocked := {}
+			var worth: int = took["scrap"]
+			for module in off:
+				unlocked[module.type.id] = true
+				if module.works():
+					kept.append(String(module.type.id))
+					worth += Inventory.scrap_value(module.type.id)
+			var armed: float = took["armed"] * float(cannon["interval"])
+			var attacks := 0 if armed < enemy.telegraph_seconds else 1 + int((armed - enemy.telegraph_seconds) / cycle)
+			print("| %s%s | %s | %d | %.1f | %.1f | %d | %s | %d%s | %d | %d | %d | %d |" % [way, " (%s)" % ended if ended else "", side,
+				took["shots"], (took["shots"] - 1) * float(cannon["interval"]), armed, attacks,
+				", ".join(kept) if kept else "none", unlocked.size(), " and one picked" if not robot.alive else "", took["scrap"], worth,
+				ceili(float(_designs["vehicle"].modules.size() * each) / worth), ceili(float(_designs["tank"].modules.size() * each) / worth)])
+			spawned["world"].free()
+	print("\nThe cheapest upgrade costs %d scrap.\n" % DesignRules.upgrade_cost(1))
+
+
+## E2: each type of a tank shot until it is destroyed, from the side that takes
+## the fewest shots, against the same type scrapped whole.
+func _print_cuts() -> void:
+	print("## scrap of a block destroyed, against scrapped whole (cannon L1)\n")
+	print("| block | side | shots | scrap destroyed | scrap whole |")
+	print("|---|---|---|---|---|")
+	var cannon := _weapon(&"heavy_cannon", 1)
+	var seen := {}
+	for entry: Dictionary in _designs["tank"].modules:
+		var id: StringName = entry["type"]
+		if id == &"core" or seen.has(id):
+			continue
+		seen[id] = true
+		var best := []
+		for side: String in SIDES:
+			var spawned: Dictionary = await _spawn("tank")
+			var robot: RobotBody = spawned["robot"]
+			var target: RobotModule
+			for module in robot.get_modules():
+				if module.type.id == id and (target == null or module.footprint_center().dot(SIDES[side]) > target.footprint_center().dot(SIDES[side])):
+					target = module
+			var got := [0]
+			var off := [false]
+			robot.scrap_detached.connect(func(debris: Debris) -> void:
+				if target.state() == RobotModule.State.DESTROYED or target.is_cut():
+					got[0] = debris.scrap)
+			robot.modules_detached.connect(func(_debris: Debris, modules: Array[RobotModule]) -> void:
+				off[0] = off[0] or modules.has(target))
+			var shots := await _shoot(robot, SIDES[side], cannon,
+				func() -> Vector3: return _nearest_cube(robot, target, SIDES[side]),
+				func() -> bool: return not robot.get_modules().has(target))
+			if shots > 0 and not off[0] and (best.is_empty() or shots < best[1]):
+				best = [side, shots, got[0]]
+			spawned["world"].free()
+		if best.is_empty():
+			print("| %s | none: it comes off or the core goes first | | | %d |" % [id, Inventory.scrap_value(id)])
+		else:
+			print("| %s | %s | %d | %d | %d |" % [id, best[0], best[1], best[2], Inventory.scrap_value(id)])
+	print("")
+
+
+func _nearest_cube(robot: RobotBody, module: RobotModule, side: Vector3) -> Vector3:
+	var middle := module.footprint_center()
+	var best := middle
+	var best_along := -INF
+	for cube in module.cubes:
+		var at := RobotModule.cell_center(cube.cell)
+		var along := at.dot(side) * 10.0 - at.distance_squared_to(middle)
+		if along > best_along:
+			best_along = along
+			best = at
+	return robot.to_global(module.pose() * best)
 
 
 # Enemy pressure.

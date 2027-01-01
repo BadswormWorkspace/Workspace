@@ -28,7 +28,8 @@ const CONTACTS := 32
 var module_types: Array[ModuleType] = []
 ## The upgrade level of each module in module_types.
 var module_levels: Array[int] = []
-var scrap_cubes := 0
+## The scrap it gives when collected.
+var scrap := 0
 ## The middle of its pieces, in its own space, where it was when it came off.
 var local_center := Vector3.ZERO
 ## How far its pieces reach from that middle, in metres.

@@ -89,8 +89,9 @@ work under pressure.
   Incapacitated. One stopped only for a moment, such as overheated, counts as
   working.
 
-Decided, not built yet; what is open is under "Open questions". The whole rule,
-with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
+What a block gives, the pick and the kept unlocks are built (#320); choosing the
+starting configuration is not. What is open is under "Open questions". The whole
+rule, with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
 
 ## Decided technical rules
 
@@ -143,8 +144,9 @@ with the scrap it pays: `docs/scrap-arena/salvage-rule-design.md`.
   | Incapacitated | down to 25% | none | none | links its neighbours |
   | Destroyed | below 25% | none | none | its remaining cubes fall as debris |
 
-  Incapacitated is decided and not built (#289): the build still calls that state
-  Damaged, and a module in it works at a reduced rate.
+  An incapacitated module does not fire, drive or turn (#289). The code still
+  names that state `DAMAGED`. A wheel never reaches it: it comes off with the
+  first cube it loses.
 
   A circuit bonus needs every module in the circuit intact, so the first hit on
   a key module breaks an enemy's circuit while its weapons keep firing.
@@ -484,7 +486,9 @@ re-verified.
     player's, are salvage under a green diamond; the last cubes of a
     destroyed module are scrap under a yellow one. Driving within 2.5 m of
     any of their cubes collects them, during a fight or after. The dummy's
-    pieces are not salvage.
+    pieces are not salvage. Since #320 what an enemy's module gives depends on
+    its state and on the core ("Between runs" above), and scrap is no longer one
+    for each cube.
   - **Waves.** A wave is one enemy of each type and ends when all three are
     destroyed; this replaces the stage 4 rule that a destroyed enemy comes
     back after 6 s. Enter opens the workshop, and salvage still on the floor
@@ -691,8 +695,7 @@ re-verified.
   suggestion for the play test: check how often the player is left without
   weapons or unable to move, and if it is too often, change the threshold, which
   holds for both sides.
-- The build still has the old Damaged state; issue #289 changes it. An
-  incapacitated module keeps linking its neighbours, as a Damaged one did, until
+- Built by issue #289. An incapacitated module keeps linking its neighbours, as a Damaged one did, until
   someone decides otherwise.
 - Source: pull request #287, for `direction.md`.
 
