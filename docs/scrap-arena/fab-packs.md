@@ -5,7 +5,8 @@ side. **A recommendation: nothing has been acquired or downloaded.** Only the
 owner acquires, and claiming a pack accepts its licence.
 
 Prices, formats and dates were read on each listing on 2027-01-01 and can change.
-"Not stated" means the page does not say it.
+"Not stated" means the listing does not say it. Some facts are not in the text of
+the page: [where each one is](#where-each-fact-is).
 
 ## In short
 
@@ -37,7 +38,7 @@ and Blueprints, Niagara effects and PCG tools stay behind.
 
 | Pack | Setting | Licence for Godot | Format | Size | Price and deadline |
 | --- | --- | --- | --- | --- | --- |
-| Junkyard, Quixel Megascans | Wild lands: ruins and scrap | Yes; the page names Godot | FBX and JPG; Unreal 5.4 to 5.9 | FBX archives: low 59 MB, mid 292 MB, high 1.1 GB, raw 9.6 GB. Textures 1K to 8K | Free, no deadline shown |
+| Junkyard, Quixel Megascans | Wild lands: ruins and scrap | Yes | FBX and JPG, for use in Godot too, says the description; Unreal files for 5.4 to 5.9 (the description still says 5.4 to 5.6) | FBX archives: low 59 MB, mid 292 MB, high 1.1 GB, raw 9.6 GB. Textures 1K to 8K | Free, no deadline shown |
 | Sandstorm FX, VFX4GAME | Wild lands, and a storm behind any setting | Yes, but the effects need Unreal | Unreal 5.0 to 5.9, Niagara | Download not stated; 38 Niagara systems, 4K textures | Free until 12 January, 15:59 CET; list price EUR 37.93 |
 | Factory Environment Collection, Denys Rutkovskyi | Fortress city: workshop and interiors | Yes, after an export | Unreal 4.20 to 5.6, a complete project | Download not stated; 854 meshes, 706 textures, mostly 2K | Free, no deadline shown |
 | Forest Strip, EzBiomes | Wild lands: woods | Yes, but the generator needs Unreal | Unreal 5.6 to 5.8 with the PCG plugin, a complete project | Not stated | Free until 12 January, 15:59 CET; list price EUR 18.96 |
@@ -99,6 +100,26 @@ video models. That is a caution of ours, not a reading of the law.
 - The full licence was read by silas; astra read its official summary and the
   page on tiers.
 
+## Where each fact is
+
+The text of a listing leaves out the deadline, the Unreal versions of the files
+and the note on Soul: City. They are in the data that the same page loads:
+
+- **Deadline and prices:** `startingPrice` in the source of the listing page.
+  For Sandstorm FX and Forest Strip `discountEndDate` is `2027-01-12T14:59:00Z`,
+  which is 15:59 in Italy. Fab's [limited-time page][free] lists both.
+- **Unreal versions:** `engineVersions` at
+  `https://www.fab.com/i/listings/<id>/asset-formats/unreal-engine`, where `<id>`
+  is the last part of the listing's address. They say for which versions a file is
+  offered, not that it was tried there.
+- **Soul: City, Unreal only:** `additionalInformation` at the same address, for
+  [Soul: City][souldata]. In a browser it is under the technical details of the
+  Unreal format. The licence field of the page does not repeat it.
+- **Junkyard's archives:** `files` at the same address, ending in `fbx`.
+
+A copy of these fields, dated 2027-01-01 11:41 CET, is kept out of the
+repository by astra.
+
 ## Sources
 
 The six listings linked above; the [Fab licence][eula]; [licences and pricing in
@@ -110,6 +131,8 @@ Fab][tiers]; the two forum threads.
 [forest]: https://www.fab.com/listings/473b11b3-12c7-463e-8627-c37c8b4a68aa
 [outpost]: https://www.fab.com/listings/91fba78b-82b7-4096-a537-74d322171c40
 [soul]: https://www.fab.com/listings/dd77fee6-0ad2-41ce-b32c-09300c24c9f3
+[souldata]: https://www.fab.com/i/listings/dd77fee6-0ad2-41ce-b32c-09300c24c9f3/asset-formats/unreal-engine
+[free]: https://www.fab.com/limited-time-free
 [eula]: https://www.fab.com/eula
 [tiers]: https://dev.epicgames.com/documentation/fab/licenses-and-pricing-in-fab?lang=en-US
 [noai]: https://forums.unrealengine.com/t/noai-content-inputs-or-training-inputs/2838630
