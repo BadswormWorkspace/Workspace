@@ -29,12 +29,13 @@ before the try and were not changed, and neither was any rule.
   pillar, and the run with pictures differs a little too. Why is not known. That the number
   of shells must agree is dante's addition: the proposal asks for the same supports and the
   same side first, and those agree.
-- **Frame times, a first figure only**: 99.95 % within 16.7 ms, half of them within 6.2 ms,
+- **Frame times, an indication only, on a machine that was not kept idle**: 99.95 % within 16.7 ms, half of them within 6.2 ms,
   the slowest 31.7 ms; while pieces fall, 99.98 %. At 1600 x 900, in the editor's program and
   not in a packaged build, so criterion 8 stays open.
-- **One run was slow and it is not known why**: the one with pictures, half of its frames over
-  20 ms and one of 20 s. The third unseen run took five times as long as the others. Nothing
-  else was seen running right after; the timed run came next.
+- **One run was slow**: the one with pictures, half of its frames over 20 ms and one of 20 s.
+  The third unseen run took five times as long as the others. Other sessions were working on
+  the machine from 20:53 to 20:59, during both. Whether that explains the 20 s is not known.
+  The timed run began at 20:59, after the others were asked to stop.
 
 Not tried: playing it by hand, a packaged build, and the scenarios of windows 1 to 3 in this
 build.
