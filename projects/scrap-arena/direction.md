@@ -242,10 +242,11 @@ request #430. **They are values to start the playtest from, not the final balanc
    extra weapons the base has, left open in "fixed places on the machine" below.
 2. **A part fits by its category on any machine,** and a part that cannot be used becomes
    scrap.
-3. **Buying back a part costs 12 scrap, and 36 for the turret or a single track.**
+3. **Buying back a part costs 12 scrap, and 36 for the turret or a single track.** As nora
+   points out, the question on #430 meant the tank's turret: the vehicle's costs 12. The
+   pasted answer does not say which.
 4. **Who cannot pay gets a free minimum to start again, with no endless profit.** It
-   follows nora's and iris-data-analyst's updated rule: only the missing parts are paid
-   for.
+   follows nora's and iris's (balance) updated rule: only the missing parts are paid for.
 5. **A game closed during a fight reopens at the start of that fight.** It completes the
    fourth of the Certification Lab's decisions above, that a game left halfway is saved and
    resumed.
@@ -253,8 +254,13 @@ request #430. **They are values to start the playtest from, not the final balanc
    is an exception to "Undo in the garage covers every action of the visit", the third of
    the same decisions.
 
-**Not decided:** the surcharge for the overload of an extra weapon, the cabin and the
-frame's reinforcements, and the starting configuration.
+**No surcharge for the extra weapon, for now** (issue #439). The pasted answer left it
+open. Iris asked: "A) nessun sovraccarico per ora, e il carro si giudica giocando (la
+raccomando); B) sovraccarico di un quarto della spinta." The owner's answer, pasted into
+iris's chat at 19:56, as iris relayed it on the issue: "A — Nessuna penalità extra per
+ora". It is judged in play, and the balance is looked at again afterwards.
+
+**Not decided:** the cabin and the frame's reinforcements, and the starting configuration.
 
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
