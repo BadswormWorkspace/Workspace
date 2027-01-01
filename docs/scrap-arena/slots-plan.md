@@ -1,16 +1,16 @@
 # Fixed base with slots: how it would be built
 
-> **Status: a proposal, nothing built**, and not to be built while new Godot
-> features are frozen (#399). The producer asked for it to bring to the owner
-> before any code. The design is "Workshop" in
+> **Status: nothing built**, and not to be built while new Godot features are
+> frozen (#399). The owner made the choices it needed on 2027-01-01; the plan as a
+> whole is not approved yet. The design is "Workshop" in
 > [`first-ten-minutes-design.md`](first-ten-minutes-design.md) (#217).
 
 **In short.** Today the player can place a part on any free face of the machine.
 The approved design gives each machine a fixed frame and a few slots, each for
 one kind of part. Building it takes **four pull requests**, and the game can be
-played after each one. Three choices are needed from the owner first, because the
-design meets cases it does not settle. The most important: **the tank's turret
-does not fit in the place of the vehicle's**.
+played after each one. The owner has settled three cases that the design left
+open. The most important: **the tank's turret does not fit in the place of the
+vehicle's**, and gives scrap there.
 
 ## What is already decided
 
@@ -24,6 +24,7 @@ does not fit in the place of the vehicle's**.
 | The tank's turret, taken by who drives the vehicle, gives scrap and stays unlocked for the tank: "A" | the owner, 2027-01-01, ilan-gameplay-programmer's chat (choice 1 below) |
 | A destroyed part the machine started with can be bought back with scrap, in every slot: "A e ripararli con i rottami" | the owner, 2027-01-01, Discord (question `f4acf35a`; choice 2 below) |
 | Battered parts that are not destroyed still come back whole in the workshop, free: "A direi" | the owner, 2027-01-01, Discord (question `1c762f47`) |
+| The frame comes back whole in the workshop, free: "A per la parte del mezzo base" | the owner, 2027-01-01, Discord (question `f41a64e2`; choice 3 below) |
 | Reinforcements will open new mount points on the frame, chosen among designed ones for now | the owner, 2027-01-01, Discord (#378, its design still to write) |
 
 The question of `e5ac54c1` was: A) fixed places for everything, and freedom comes
@@ -34,7 +35,8 @@ not opened by a reinforcement, is how ilan-gameplay-programmer reads it.
 
 Proposed by the design and **not confirmed**: a part fits by its kind, whichever
 machine it comes from; and a part with no slot on the current machine becomes
-scrap. This plan assumes both, with the exceptions below.
+scrap, which the owner has answered for the tank's turret only. This plan assumes
+both, with the exceptions below.
 
 ## The slots, with the parts in the game
 
@@ -69,12 +71,12 @@ Of what a siege tank drops, the vehicle could then mount the cannon, the glacis
 plate and a ring that comes off whole. Turret, tracks, hull and engine deck would
 be scrap.
 
-## Three choices for the owner
+## The three cases, as the owner settled them
 
 **1. The tank's turret, taken by who drives the vehicle. Answered: A**, 2027-01-01.
 
-- **A (recommended for now, chosen).** It has no slot on the vehicle and gives scrap, 33,
-  what scrapping it pays today. It stays unlocked for the tank.
+- **A (recommended for now, chosen).** It has no slot on the vehicle and gives
+  scrap, 33, what scrapping it pays today. It stays unlocked for the tank.
 - **B.** The vehicle gets a second place on top of its turret, and the gun moves
   forward when it is used. More armour, more weight, and how it looks has to be
   judged. It can be added later without redoing the rest.
@@ -85,24 +87,25 @@ turret, and on the vehicle only the cannon would be mounted.
 **2. A slot left empty because its part was destroyed. Answered: A**, 2027-01-01,
 with "e ripararli con i rottami" added. Asked whether that also means paying to
 repair parts that are only battered, the owner chose that they stay free, as today
-("A direi"). Today only wheels can be
-bought back. A gun needs its turret or ring under it. Today a vehicle that lost
+("A direi"). Today only wheels can be bought back. A gun needs its turret or ring under it. Today a vehicle that lost
 its turret can still put a gun on the cabin; with slots it could not, and **it
 could stay without a weapon for the rest of the run**. The extra weapon slots make
 this rarer, since a gun can go there without a turret, but only for who has a
 spare gun.
 
-- **A (recommended, chosen).** The part the machine started with can be bought back with
-  scrap in every slot, as wheels are today. Prices are for nora-game-designer.
-  As with the last wheel, who cannot pay for a turret and a gun gets them anyway.
+- **A (recommended, chosen).** The part the machine started with can be bought
+  back with scrap in every slot, as wheels are today. Prices are for
+  nora-game-designer. Proposed, and not in the question the owner answered: as
+  with the last wheel, who cannot pay for a turret and a gun gets them anyway.
 - **B.** The turret and the ring count as frame and come back free; the other
   slots stay empty until a part is found.
 
-**3. Frame parts destroyed in a fight.** Today they stay lost, and salvage can put
-some back by hand. With a fixed frame they cannot be mounted. A vehicle that
-loses its chassis keeps only the core, cabin, turret and gun.
+**3. Frame parts destroyed in a fight. Answered: A**, 2027-01-01, read as the
+frame of both machines. Today they stay lost, and salvage can put some back by
+hand. With a fixed frame they cannot be mounted. A vehicle that loses its chassis
+keeps only the core, cabin, turret and gun.
 
-- **A (recommended).** The frame comes back whole in the workshop, free.
+- **A (recommended, chosen).** The frame comes back whole in the workshop, free.
 - **B.** It comes back for scrap. Who cannot pay goes on with a broken machine.
 
 ## The four pull requests
@@ -126,6 +129,8 @@ together: apart, the player would lose parts that could still be mounted.
   hangs from. A design without slots works as it does now.
 - A slot can give a kind of part its own cell: the glacis plate and the ram do
   not start at the same cube.
+- The extra weapon slots are entries like the others, without a joint. This step
+  waits for nora-game-designer to say how many and where.
 - `ModuleType` gets the kind of slot it goes in. Empty for frame parts.
 - `DesignRules.design_of` keeps the slots when it reads a machine after a fight.
 - Checks: every part of a machine is either frame or in one slot; every part
