@@ -116,8 +116,10 @@ department's Discord.
   per la parte del mezzo base".
 - **The machine is changed only between fights.** In the partner's chat, 2027-01-01, the
   partner asked: "Garage: il veicolo si modifica A) solo tra un combattimento e l'altro
-  (consigliato) o B) anche durante?" The owner answered: "A". It is how the workshop
-  works today, and it goes for the garage of the Lab's first stage (issue #373).
+  (consigliato) o B) anche durante?" The owner answered: "si A", one message for two
+  questions: the "si" is for the merge of pull request #397, asked first, and the "A" is
+  for this one. It is how the workshop works today, and it goes for the garage of the
+  Lab's first stage (issue #373).
 
 Nothing is built while Godot's features are frozen (issue #399).
 
