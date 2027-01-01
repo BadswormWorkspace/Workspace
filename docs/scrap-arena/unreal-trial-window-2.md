@@ -56,8 +56,8 @@ Also seen or measured:
 
 What these figures do not say:
 
-- **The pull is partly a rule.** Dragging the hull alone turns it 15 to 20 degrees,
-  less than the game wants, so half of the game's own pull is added to the tyres.
+- **The pull is partly a rule.** In the small body simulation, dragging the
+  hull alone turns it 13 to 17 degrees, less than the game wants, so half of the game's own pull is added to the tyres.
   It still pulls less than in Godot. The owner's hands decide whether it is enough.
 - **It is not a real car.** The game brakes at 22 m/s², more than real tyres hold.
   Ours hold three times their load, and push near the height of the centre of mass,
