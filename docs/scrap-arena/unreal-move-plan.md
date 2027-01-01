@@ -221,7 +221,7 @@ describe how that code behaves.** Where, without repeating it:
 |---|---|---|---|
 | `projects/scrap-arena/evidence/unreal-lab/inventory.md` | 75-77, 91, 92, 96 | **word for word**: short pieces of comments or messages of the code | `4cd2765a`, `c5a3da67`, `132ef90e` |
 | the same | 30-34, 69-73, 82-84, 86-95, 99, 108-112 | described, with names of files and of parts of the code, and some values | the same |
-| `projects/scrap-arena/evidence/unreal-lab/g1/README.md` | 32-43, 66, 108, 122-131, 159-163 | described, with names, values and line numbers | `c5a3da67`, `132ef90e`, `4a645f8a` |
+| `projects/scrap-arena/evidence/unreal-lab/g1/README.md` | 32-43, 66, 108, 122-131, 159-163 | described, with names, values and line numbers | `e61b9de9`, `c5a3da67`, `132ef90e`, `4a645f8a` |
 | `docs/scrap-arena/unreal-lab-g1-plan.md` | 57-58, 150-178, 194, 228 | described, with names and one value | `4f33e19f`, `440f9953`, `132ef90e` |
 | `docs/scrap-arena/unreal-lab-design.md` | 42-45, 107-109 | described in general, no names of the code | `4cd2765a`, `401b3c88`, `c5a3da67`, `132ef90e`, `4a645f8a` |
 | under `projects/scrap-arena/evidence/unreal-lab/g1/project/`: `Config/DefaultEngine.ini` | 9-17 | described, in comments beside our settings | `913da20f`, `cdddaeff` |
@@ -230,7 +230,9 @@ describe how that code behaves.** Where, without repeating it:
 
 - **Branches:** `370-unreal-lab` (#376), and the ones that start from it, with the same files:
   `398-unreal-trial-proposal` (#401), `398-unreal-trial` (#411) and `398-unreal-window-3` (#429).
-  The lines are those at `4a645f8a`. The commits are all those that touched each file.
+  The lines are those at `4a645f8a`. The commits are all those that touched each file on
+  `370-unreal-lab`. The other branches have the same ones, but for `4a645f8a`: the same change is
+  `66d4fe09` on #401's branch and `8466502e` on those of #411 and #429.
 - **Outside the files:** the message of commit `cdddaeff` describes some of it, and a few comments on
   #376 repeat names and values from the engine's own files.
 - **#429 adds none of its own.** #411 adds one remark on how the engine treats contacts
