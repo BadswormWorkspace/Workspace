@@ -1,5 +1,5 @@
 // Measures one scripted run and compares it with the same run in the Godot game.
-//   node tools/check.mjs <run folder> <reference folder> <scenario>
+//   node tools/check.mjs <run folder> <reference folder> <scenario> <formula or forces>
 // result.json says how the vehicle was driven. By the game's formula every figure
 // must be the game's; by forces, those the trial promised (byForces).
 // A scenario with a wall has no twin in Godot: it must stop at it and slide along.
@@ -17,7 +17,7 @@ const STILL_MPS = 0.05;
 const STILL_FRAMES = 600;
 /** As in ScrapGameMode.cpp: a wall 1 m thick, its middle ahead of the start, turned to the right. */
 export const WALL = { ahead_m: 20, turn_deg: 30 };
-const WALL_MARGIN = { through: 0.02, looseThrough: 0.15, near: 0.1, off: 0.25, slide: 1, gain: 0.15 };
+const WALL_MARGIN = { through: 0.02, looseThrough: 0.15, near: 0.1, off: 0.25, looseOff: 1, slide: 1, gain: 0.15 };
 const COLUMNS = 'frame,phase,x_m,z_m,yaw_rad';
 
 export function parseFrames(text) {
@@ -84,8 +84,8 @@ export function compare(run, reference, scenario) {
   return { passed: failures.length === 0, failures, figures: ours, reference: game };
 }
 
-/** Whether it stops at the wall and slides along it; with its nose flat on it, it only stops. A loose body may bounce, and only must not go through. The hull is its box, [x, z] in metres. */
-export function againstWall(frames, hull, loose = false, slides = true) {
+/** Whether it stops at the wall and slides along it; with its nose flat on it, it only stops, and some scenarios drive away again. A loose body may bounce a little. The hull is its box, [x, z] in metres. */
+export function againstWall(frames, hull, { loose = false, slides = true, leaves = false } = {}) {
   const angle = WALL.turn_deg * Math.PI / 180;
   const face = WALL.ahead_m * Math.cos(angle) - 0.5;
   const corners = [hull.low, hull.high].flatMap(([x]) => [hull.low, hull.high].map(([, z]) => [x, z]));
@@ -105,23 +105,33 @@ export function againstWall(frames, hull, loose = false, slides = true) {
   const gain = Math.max(0, ...speeds.slice(1).map((v, i) => v - speeds[i]));
   const failures = [];
   if (!loose && gain > WALL_MARGIN.gain) failures.push(`it gains ${round(gain)} m/s in a frame from the wall`);
-  if (!loose && off > WALL_MARGIN.off) failures.push(`it is thrown ${round(off)} m off the wall`);
+  if (!leaves && off > (loose ? WALL_MARGIN.looseOff : WALL_MARGIN.off)) failures.push(`it is thrown ${round(off)} m off the wall`);
   if (!(nearest <= face + (loose ? WALL_MARGIN.looseThrough : WALL_MARGIN.through))) failures.push(`it goes ${round(nearest - face)} m through the wall`);
-  if (!at.length) failures.push('it does not reach the wall');
-  else if (!loose && slides && slid < WALL_MARGIN.slide) failures.push(`it does not slide along the wall: ${round(slid)} m`);
+  // By forces it turns round its rear wheels, as the formula does not, and may pass beside it.
+  if (!at.length && !(loose && leaves)) failures.push('it does not reach the wall');
+  else if (!loose && !leaves && slides && slid < WALL_MARGIN.slide) failures.push(`it does not slide along the wall: ${round(slid)} m`);
   return { passed: failures.length === 0, failures, figures: { short_of_wall_m: round(face - nearest), slid_m: round(slid), off_m: round(off), gain_mps: round(gain) } };
 }
 
-// By forces, fixed before the first run in Unreal. Whole, the figures of criteria 2 and
+// By forces. Fixed before the first run in Unreal, but for how far it goes, its lean and
+// its height without wheels, added when a review showed what passed without them. Whole, the figures of criteria 2 and
 // 5 within SHARE of the game's. Without wheels the game's figures are only the aim.
-const PROMISED = { go: ['top_mps', 'to_top_s'], brake: ['stop_m'], left: ['turned_deg'], right: ['turned_deg'] };
-const FORCES = { pull_deg: 15, steer_deg: 3, moved_m: 3, least_speed: 0.5, skid_m: 0.5, height_m: 0.05 };
+const PROMISED = { go: ['top_mps', 'to_top_s'], brake: ['stop_m'], left: ['turned_deg', 'moved_m'], right: ['turned_deg', 'moved_m'] };
+const FORCES = { pull_deg: 15, steer_deg: 3, moved_m: 3, least_speed: 0.5, skid_m: 0.5, height_m: 0.05, sunk_m: 0.3, lean_deg: 15 };
 
 export function byForces(run, reference, scenario, result) {
   const failures = [...gaps(run, scenario), ...gaps(reference, scenario).map((why) => `reference: ${why}`)];
   if (failures.length) return { passed: false, failures };
   const ours = figures(run), game = figures(reference);
   const side = { left: 1, right: -1 }[scenario.lose];
+  const goes = (phase) => {
+    const got = ours[phase]?.moved_m, wanted = game[phase]?.moved_m;
+    if (wanted !== undefined && !(got >= wanted * FORCES.least_speed)) failures.push(`${phase}: it goes only ${got} m, Godot ${wanted}`);
+  };
+  if (!(result.lean_deg <= FORCES.lean_deg)) failures.push(`it leans ${result.lean_deg} degrees`);
+  // Without one side's wheels it stands lower, on its hull.
+  const low = side ? -FORCES.sunk_m : -FORCES.height_m;
+  if (!(result.off_ground_m >= low && result.off_ground_m <= FORCES.height_m)) failures.push(`it ends ${result.off_ground_m} m off the ground`);
   if (!scenario.lose) {
     for (const [phase, names] of Object.entries(PROMISED)) {
       for (const name of names) {
@@ -131,7 +141,6 @@ export function byForces(run, reference, scenario, result) {
         if (!(Math.abs(got - value) <= limit)) failures.push(`${phase}.${name} is ${got}, Godot ${value}`);
       }
     }
-    if (!(Math.abs(result.off_ground_m) <= FORCES.height_m)) failures.push(`it ends ${result.off_ground_m} m off the ground`);
   } else if (scenario.lose === 'all') {
     if (!(ours.go.moved_m <= FORCES.skid_m)) failures.push(`without wheels it goes ${ours.go.moved_m} m`);
   } else if (scenario.name === 'lost-held') {
@@ -140,11 +149,21 @@ export function byForces(run, reference, scenario, result) {
   } else {
     const phase = ours.after ? 'after' : 'go';
     if (!(ours[phase].turned_deg * side >= FORCES.pull_deg)) failures.push(`${phase}: it does not pull to the ${scenario.lose}: ${ours[phase].turned_deg} degrees`);
+    goes(phase);
+    goes('back');
     const top = ours[phase].top_mps, wanted = game[phase].top_mps;
     if (!(top >= wanted * FORCES.least_speed && top <= wanted * (1 + SHARE))) failures.push(`${phase}: ${top} m/s, Godot ${wanted}`);
   }
   if (ours.rest && !(ours.rest.drift_mps < STILL_MPS)) failures.push(`rest: not still, ${ours.rest.drift_mps} m/s`);
   return { passed: failures.length === 0, failures, figures: ours, reference: game };
+}
+
+/** Whether the result is of the run that was asked for, and that one finished. */
+export function whose(result, name, way) {
+  const failures = [];
+  if (result.finished !== true || result.scenario !== name) failures.push('result.json does not say that it finished');
+  if (result.drive !== way) failures.push(`it drove by ${result.drive}, not by ${way}`);
+  return failures;
 }
 
 /** What is wrong with the height it ends at: its lowest cube stands on the ground. */
@@ -153,7 +172,7 @@ export function standing(result) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [runFolder, referenceFolder, name] = process.argv.slice(2);
+  const [runFolder, referenceFolder, name, way] = process.argv.slice(2);
   let answer;
   try {
     const all = JSON.parse(readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../scenarios.json'), 'utf8'));
@@ -164,10 +183,10 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const run = load(runFolder);
     if (scenario.wall) {
       const missing = gaps(run, scenario);
-      answer = missing.length ? { passed: false, failures: missing } : againstWall(run, result.hull_m, result.drive === 'forces', scenario.slides);
+      answer = missing.length ? { passed: false, failures: missing } : againstWall(run, result.hull_m, { loose: result.drive === 'forces', slides: scenario.slides, leaves: scenario.leaves });
     } else if (result.drive === 'forces') answer = byForces(run, load(referenceFolder), scenario, result);
     else answer = compare(run, load(referenceFolder), scenario);
-    if (result.finished !== true || result.scenario !== name) answer.failures.push('result.json does not say that it finished');
+    answer.failures.push(...whose(result, name, way));
     if (result.drive !== 'forces') answer.failures.push(...standing(result));
     answer.passed = answer.failures.length === 0;
   } catch (error) {

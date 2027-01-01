@@ -254,10 +254,11 @@ void AScrapGameMode::Finish()
 	const Scrap::Motion& Now = Vehicle->GetDriving()->Machine.GetMotion();
 	const Scrap::Box Hull = Vehicle->GetDriving()->Machine.Bounds(true);
 	const FString Result = FString::Printf(
-		TEXT("{\"scenario\":\"%s\",\"drive\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"off_ground_m\":%.4f,\"finished\":true}\n"),
+		TEXT("{\"scenario\":\"%s\",\"drive\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"off_ground_m\":%.4f,\"lean_deg\":%.2f,\"finished\":true}\n"),
 		*Words(Scenario->Name), bForces ? TEXT("forces") : TEXT("formula"), *Words(Scrap::Data::GameCommit), Frame, Now.Mass, Now.TopSpeed * Now.Mobility, Vehicle->GetLooseCount(),
 		Hull.Low.X, Hull.Low.Z, Hull.High.X, Hull.High.Z,
-		Vehicle->MeasuredPose().GetLocation().Z / 100.0 + Vehicle->GetDriving()->Machine.Bounds(false).Low.Y);
+		Vehicle->MeasuredPose().GetLocation().Z / 100.0 + Vehicle->GetDriving()->Machine.Bounds(false).Low.Y,
+		FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Vehicle->MeasuredPose().GetRotation().GetUpVector().Z, -1.0, 1.0))));
 	Scenario = nullptr;
 	Lines.Insert(TEXT("frame,phase,x_m,z_m,yaw_rad"), 0);
 	const auto Save = [this](const TCHAR* Name, const FString& All)

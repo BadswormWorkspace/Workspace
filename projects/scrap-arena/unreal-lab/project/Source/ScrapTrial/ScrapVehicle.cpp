@@ -295,6 +295,15 @@ void AScrapVehicle::FeelGround()
 	Under = MoveTemp(Found);
 }
 
+void AScrapVehicle::EndPlay(const EEndPlayReason::Type Reason)
+{
+	{
+		FScopeLock Lock(&Guard);
+		bPushing = false;
+	}
+	Super::EndPlay(Reason);
+}
+
 /** On the physics thread: what the wheels do to the hull in this step. */
 void AScrapVehicle::AsyncPhysicsTickActor(float DeltaTime, float SimTime)
 {
@@ -402,10 +411,12 @@ void AScrapVehicle::Move(const FVector& Target, const FQuat& Turned)
 	FVector Left = Target - From;
 	FVector Pushed = FVector::ZeroVector;
 	bool bMet = false;
-	for (int32 Try = 0; Try < 5; ++Try)
+	for (int32 Try = 0; Try < 6; ++Try)
 	{
 		FHitResult Hit;
-		Hull->MoveComponent(Left, Turned, true, &Hit);
+		// Unreal overlooks what the turn put it into when it drives away from it, so the
+		// first try asks for that too. Only the first: where it just touches, it may go.
+		Hull->MoveComponent(Left, Turned, true, &Hit, Try == 0 ? MOVECOMP_NeverIgnoreBlockingOverlaps : MOVECOMP_NoFlags);
 		if (!Hit.bBlockingHit)
 		{
 			break;

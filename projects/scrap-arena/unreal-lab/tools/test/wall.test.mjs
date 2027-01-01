@@ -24,17 +24,33 @@ test('stopping against it without sliding fails', () => {
   assert.match(againstWall(path(0, 0), hull).failures.join(), /slide/);
 });
 test('with its nose flat on the wall it need not slide', () => {
-  assert.deepEqual(againstWall(path(0, 0), hull, false, false).failures, []);
+  assert.deepEqual(againstWall(path(0, 0), hull, { slides: false }).failures, []);
 });
 test('being thrown off it fails', () => {
   const thrown = path(0, 0.3).map((f, i, all) => (i > 200 ? { ...f, z: f.z + 0.6 } : f));
   assert.match(againstWall(thrown, hull).failures.join(), /off the wall/);
 });
+test('a loose body may bounce a little, not be thrown far off', () => {
+  const thrown = (d) => path(0, 0.3).map((f, i) => (i > 200 ? { ...f, z: f.z + d } : f));
+  assert.deepEqual(againstWall(thrown(0.6), hull, { loose: true }).failures, []);
+  assert.match(againstWall(thrown(10), hull, { loose: true }).failures.join(), /off the wall/);
+});
+test('it may drive away when the scenario does, never through', () => {
+  const away = (past) => path(past, 0.3).map((f, i) => (i > 200 ? { ...f, z: f.z + 4 } : f));
+  assert.deepEqual(againstWall(away(0), hull, { leaves: true }).failures.filter((f) => !/gains/.test(f)), []);
+  assert.match(againstWall(away(0.1), hull, { leaves: true }).failures.join(), /through/);
+});
+test('only a loose body in a scenario that drives away may miss the wall', () => {
+  const short = path(-1, 0);
+  assert.deepEqual(againstWall(short, hull, { loose: true, leaves: true }).failures, []);
+  assert.match(againstWall(short, hull, { leaves: true }).failures.join(), /reach/);
+  assert.match(againstWall(short, hull, { loose: true }).failures.join(), /reach/);
+});
 test('gaining speed from the wall fails, unless it is a loose body', () => {
   const kicked = path(0, 0.3);
   for (let i = 201; i < 240; i++) kicked[i] = { ...kicked[i], x: kicked[i].x - ((i - 200) * 0.3) / 60 };
   assert.match(againstWall(kicked, hull).failures.join(), /gains/);
-  assert.doesNotMatch(againstWall(kicked, hull, true).failures.join(), /gains/);
+  assert.doesNotMatch(againstWall(kicked, hull, { loose: true }).failures.join(), /gains/);
 });
 test('it must stand on its lowest cube at the end', () => {
   assert.deepEqual(standing({ off_ground_m: 0.001 }), []);

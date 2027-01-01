@@ -58,6 +58,7 @@ public:
 	void StartScript(const Scrap::Scenario& Play);
 	/** Every frame of it so far. */
 	TArray<FScrapFrame> GetScriptFrames();
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 	virtual void AsyncPhysicsTickActor(float DeltaTime, float SimTime) override;
 
 	/** The game mode calls Advance itself, and the keys do nothing. */

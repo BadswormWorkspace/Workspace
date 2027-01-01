@@ -211,7 +211,7 @@ try {
       if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
       $code = Invoke-Step "$way-$name" $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
       if ($ShowOnly) { continue }
-      $text = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name | Out-String
+      $text = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name $way | Out-String
       Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
       $check = $text | ConvertFrom-Json
       # Passed only when the checker says so: a checker that stops says nothing.
