@@ -30,6 +30,8 @@ func _run() -> void:
 	var arena := await _open()
 	var drive := arena.effects.drive
 
+	_expect(DriveSounds.version == 1 and _label(drive) == "Engine sound: B  [B]",
+		"every start is on B, the engine the owner accepted whole")
 	_check_the_files(drive)
 	_stand_in(drive)
 	await _check_idle_and_driving(arena)
@@ -113,8 +115,9 @@ func _check_the_key(arena: Arena) -> void:
 	var tank := arena.player
 	var wrong := PackedStringArray()
 	var idles: Array = []
+	var first := DriveSounds.version
 	for turn in DriveSounds.VERSIONS.size() + 1:
-		var on: int = turn % DriveSounds.VERSIONS.size()
+		var on: int = (first + turn) % DriveSounds.VERSIONS.size()
 		var players := drive.players_of(tank)
 		if DriveSounds.version != on or _label(drive) != "Engine sound: %s  [B]" % DriveSounds.VERSIONS[on]:
 			wrong.append("turn %d: version %d, label '%s'" % [turn, DriveSounds.version, _label(drive)])
@@ -127,8 +130,9 @@ func _check_the_key(arena: Arena) -> void:
 	_expect(wrong.is_empty(), "B goes round the versions, and the label and the loops follow (wrong: %s)" % [wrong])
 	_expect(idles[0] != idles[1] and idles[1] != idles[2] and idles[3] == idles[0],
 		"the three versions are three different idles, and then the first again")
+	var chosen := (first + 1) % DriveSounds.VERSIONS.size()
 	await _press_key(KEY_B, true)
-	_expect(DriveSounds.version == 1, "a key held down goes no further")
+	_expect(DriveSounds.version == chosen, "a key held down goes no further")
 
 	var gun := arena.effects.sounds.find_child("Version", true, false) as Label
 	var engine := drive.find_child("Version", true, false) as Label
@@ -143,7 +147,8 @@ func _check_the_key(arena: Arena) -> void:
 	reload_current_scene()
 	await _physics_frames(10)
 	var after := (current_scene as Arena).effects.drive
-	_expect(DriveSounds.version == 1 and _label(after) == "Engine sound: B  [B]", "a restart keeps the version chosen")
+	_expect(DriveSounds.version == chosen and _label(after) == "Engine sound: %s  [B]" % DriveSounds.VERSIONS[chosen],
+		"a restart keeps the version chosen")
 
 
 ## On the arena the restart of _check_the_key left.

@@ -29,7 +29,7 @@ versions to choose by playing ([below](#the-tanks-versions-347)).
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
 | A cannon's shell explodes | `ProjectileSystem.blasted` | any | `shell_blast` of the version on, quieter by its reach | `blast.tscn` at 0.4 of its size, shake | wired; version not chosen yet |
 | Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon` of the version on | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; version not chosen yet |
-| A tracked machine stands or drives, the player's or an enemy's | `DriveSounds`, from its speed and turning | | idle, load and tracks loops of the version on | none | wired; version not chosen yet |
+| A tracked machine stands or drives, the player's or an enemy's | `DriveSounds`, from its speed and turning | | idle, load and tracks loops of the version on | none | wired; starts on B, choice by playing open |
 | A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; takes 4 and 5 library |
 | A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
 
@@ -99,7 +99,8 @@ loud and as high as they run fast, also on the spot. A destroyed tank falls
 silent; a vehicle on wheels has none.
 
 **B** goes to the next version, and a label under the gun's says which is on.
-As for the gun, every start is on A and a restart keeps the choice.
+Every start is on **B**, which the owner accepted whole (idle, load and
+tracks) in the Discord audio review of 2027-01-01; a restart keeps the choice.
 
 | Version | Engine | Tracks |
 | --- | --- | --- |
@@ -270,6 +271,7 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-31 | fuse | M1 to M5 synthesised, one of them with a public domain fire; four of the libraries | M1, M2, M3, and the libraries' ML1 and ML4: takes 1 to 5, in this order |
 | 2026-12-31 | fire | F1 to F5 from free recordings and synthesis, four of the libraries | the libraries' FL1 to FL4: takes 1 to 4 |
 | 2027-01-01 | the tank's shot, first versions, in the Discord audio review | A synthesised, B artillery | both rejected: «non e' realistico» |
+| 2027-01-01 | the engine's loops, in the Discord audio review | A synthesised, B a real tank | idle and load: both accepted; tracks: B accepted, A rejected |
 | 2027-01-01 | the shell's blast, first versions, in the Discord audio review | A synthesised, B artillery | A to change: «questo sembra il botto di un mortaio che parte»; B rejected |
 
 The fuse and the fire were auditioned on a page, not yet in the game. The

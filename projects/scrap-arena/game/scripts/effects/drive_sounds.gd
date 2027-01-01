@@ -47,8 +47,9 @@ const PULL := 0.4
 ## A loop quieter than this is not heard at all.
 const SILENT_DB := -80.0
 
-## Which of VERSIONS is on.
-static var version := 0
+## Which of VERSIONS is on. Every start is on B, the real tank's, which the
+## owner accepted whole (idle, load and tracks) in the audio review.
+static var version := 1
 
 ## The loops of each version, by loop; none where its file is not here.
 var loops: Array[Dictionary] = []
