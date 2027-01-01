@@ -40,7 +40,7 @@ Partita completa (consigliata)".
   to G6 of #370, which wait for another choice by the owner. Trials by hand already
   booked and the owner's use of the machine come first.
 
-## 2027-01-01: the quality of the renders
+## 2027-01-01: the quality of the renders, and the cel shading goes
 
 The owner's direction of 12:54, pasted into mira-artist's chat and sent on by mira word
 for word. It is for whoever makes renders and for the night production.
@@ -61,12 +61,20 @@ for word. It is for whoever makes renders and for the night production.
 - **It starts nothing:** no render, download, engine or benchmark by day. Dante's
   windows come first, and the night production keeps 02:00 to 07:00.
 
-**Not decided:** whether the game changes too. The game's look is the wasteland cel
-shading ("How the machines should look", 2026-12-29, below). Mira asked on the
-department's Discord (`f15240a8`): "Nuovo preset fotorealistico per i render: A) vale per
-i render di concept e modelli, il gioco resta cel shading; B) vuoi cambiare anche lo
-stile del gioco. Rispondi A o B." Until the owner answers, the preset is for renders
-only, as the partner reads it.
+**The cel shading goes, in the game too.** Mira asked on the department's Discord
+(`f15240a8`): "Nuovo preset fotorealistico per i render: A) vale per i render di concept
+e modelli, il gioco resta cel shading; B) vuoi cambiare anche lo stile del gioco.
+Rispondi A o B." The owner answered, 2027-01-01, as mira relayed it: "B, togliamo il cell
+shading. Forse lo useremo sui mezzi, ma per ora niente".
+
+- It replaces the "wasteland" cel shading of 2026-12-26, kept on 2026-12-29 ("The look
+  stays cel shaded", below). It may come back on the machines; for now it is used on
+  nothing.
+- **Not decided:** when the running game changes. As the partner reads it, the freeze of
+  new features in Godot (issue #399) holds, so nothing is redone there now, and the look
+  is built in the engine the owner chooses. How factions, warnings and damage stay easy
+  to read without flat colours and outlines is for the Art Bible to propose, and what the
+  new look costs on the laptop is not measured.
 
 ## 2027-01-01: the Unreal laboratory is approved
 
@@ -755,6 +763,8 @@ The partner's suggestions for the boards, not conditions set by the owner:
 - Shape and colour say the faction; the finish (L1 scrap, L2 clean industrial,
   L3 painted) keeps saying the module's level.
 - Every faction is made of cubes and drawn in the wasteland cel shading.
+  *The cel shading goes since 2027-01-01: see "the quality of the renders, and the
+  cel shading goes" above.*
 
 **Not decided:** the genre. The owner wrote: "Survival? Action? Non e' il
 momento per decidere, anche se mi piace la struttura roguelike". Also open: each
@@ -925,6 +935,8 @@ Decided by the owner with the partner on 2026-12-29:
   L1 scrap, L2 clean industrial and L3 painted, or the study sheets' Scrap,
   Normal and Industrial (`docs/scrap-arena/module-quality-tiers.md`). The
   owner chose the option "Vale il README" (the README holds).
+  *The cel shading goes since 2027-01-01: see "the quality of the renders, and the
+  cel shading goes" above. The finishes by level are not touched by that answer.*
 
 Who does what is for the producer to propose: the combinations of modules
 for each machine are design work (nora-game-designer), the T05 model and the
