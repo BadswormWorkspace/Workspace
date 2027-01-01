@@ -21,6 +21,7 @@ does not fit in the place of the vehicle's**.
 | One press mounts, and Undo reverses it | the owner, 2027-01-01, lena's chat ("A", #384) |
 | Two parts that are not mounted can be compared | the owner, 2027-01-01, Discord ("la B", #384) |
 | Every place is fixed, and the base has slots for extra weapons: "A ma ci sono dei slot sulla base per armi extra" | the owner, 2027-01-01, Discord (question `e5ac54c1`; below) |
+| The tank's turret, taken by who drives the vehicle, gives scrap and stays unlocked for the tank: "A" | the owner, 2027-01-01, ilan-gameplay-programmer's chat (choice 1 below) |
 | Reinforcements will open new mount points on the frame, chosen among designed ones for now | the owner, 2027-01-01, Discord (#378, its design still to write) |
 
 The question of `e5ac54c1` was: A) fixed places for everything, and freedom comes
@@ -68,9 +69,9 @@ be scrap.
 
 ## Three choices for the owner
 
-**1. The tank's turret, taken by who drives the vehicle.**
+**1. The tank's turret, taken by who drives the vehicle. Answered: A**, 2027-01-01.
 
-- **A (recommended for now).** It has no slot on the vehicle and gives scrap, 33,
+- **A (recommended for now, chosen).** It has no slot on the vehicle and gives scrap, 33,
   what scrapping it pays today. It stays unlocked for the tank.
 - **B.** The vehicle gets a second place on top of its turret, and the gun moves
   forward when it is used. More armour, more weight, and how it looks has to be
