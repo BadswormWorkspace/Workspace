@@ -18,7 +18,7 @@ The concept shows things the game does not have, or has decided otherwise.
 
 | In the concept | In the game | Proposed here |
 |---|---|---|
-| Drones "explore / recover / follow" | The approved drone design has **Attack, Suicide and Repair**, chosen in the workshop and not changed in a fight; not built | Show the approved three until the owner decides (question 1) |
+| Drones "explore / recover / follow" | The approved drone design has **Attack, Suicide and Repair**, chosen in the workshop and not changed in a fight; not built | The drone panel shows what the mounted bay does. The owner wants explore, follow and recover too; which ones a bay has may depend on the module (question 1, answered) |
 | Four numbered slots, one "ready", one "6s" | No module is activated by a number, none has a cooldown; `1` and `2` already choose vehicle and tank | A strip of the mounted weapons and their state; today each machine has one (question 2) |
 | Labels in Italian | The game's text is English | English in the wireframes (question 3) |
 | A minimap | Not designed | In the overworld; in the arena only if wanted later |
@@ -184,7 +184,7 @@ design, which the owner chose to decide after trying the gunner's seat
 | Framing by the machine's size | Proposed here | |
 | Overworld HUD | Places only; the overworld is not built | |
 | Minimap, objective, run progress | Not designed | |
-| Drone orders explore, follow, recover | Asked now, not designed; differs from the approved drones | |
+| Drone orders explore, follow, recover | Wanted by the owner, not designed; may depend on the module | question 1 |
 
 ## Order of building
 
@@ -205,6 +205,10 @@ On Discord and in lena's chat, one question at a time, A or B.
 
 1. Drones: **A)** the approved attack, suicide and repair; **B)** also orders
    explore, follow and recover, which nora would design (A proposed).
+   **Answered** by the owner on the department's Discord, 2027-01-01: «b ma
+   potrebbe dipendere dal modulo». Open for the design of the orders: which bay
+   has which, and whether they are given during a fight, which the approved
+   rule (one programme a bay, not changed in a fight) does not allow today.
 2. Bottom of the screen: **A)** the mounted weapons and their state, with no new
    keys; **B)** numbered slots with keys, as in the concept, which needs new
    game rules (A proposed).
