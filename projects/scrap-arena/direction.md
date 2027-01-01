@@ -4,6 +4,25 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the game starts muted
+
+The owner asked for it in the producer's chat on 2026-12-31, as the producer wrote
+in issue #262: the game starts without sound, and the sound comes back only by a
+deliberate action.
+
+On 2027-01-01 the owner played pull request #266 (`c52ff44`, merged locally with
+`concept/scrap-arena` at `9487c9f`). In the partner's chat the partner asked: "il
+gioco partiva muto, e M e il pulsante funzionavano? Se sì, scrivi «muto ok,
+unisci»". The owner answered: "muto ok, unisci".
+
+- **The game starts muted,** and M or the button at the top right turns the sound
+  on and off.
+- **Not confirmed one by one:** that Enter and Space leave the sound alone, and
+  that a click on the button in the workshop mounts no part. The partner had asked
+  the owner to try them, and the answer does not name them.
+
+The answer is about the mute, not about how the sounds are.
+
 ## 2027-01-01: the trial of the explosive shell
 
 The owner played the shell's branch (pull request #254, at `7449c1b`) on
@@ -47,6 +66,31 @@ was decided from it.
 
 The partner's remark, not a decision of the owner: the wall around the district
 cannot be broken, and nothing in its look says so.
+
+## 2027-01-01: the tank's sounds are made again
+
+All in the partner's chat, 2027-01-01, after the owner had played with the sound
+for about twenty minutes. The owner said: "l'audio non e' buono, non sembra di un
+tank". Asked which sound, among the engine and tracks that are missing, the
+cannon's shot, the shell's explosion and "tutto l'insieme" (D), the owner
+answered: "D, sembra finto o esploso in ambiente chiuso".
+
+The partner then proposed four points and asked: "Confermi i quattro punti?" The
+owner answered: "si".
+
+- **The shot is in the open:** dry and heavy, with a short tail that fades into
+  the distance and does not pile up when firing without pause.
+- **The explosion is of one weapon:** a few variants that sound like the same
+  weapon, always immediate.
+- **The engine and the tracks are added:** the engine idling and under load, the
+  tracks following the speed, for the enemy tanks too.
+- **The owner chooses in the game:** two or three versions, heard while driving
+  and firing, not as files on their own.
+
+The shot and the explosion come first, the engine and the tracks straight after.
+No spending: free recordings, sounds made by the studio and the libraries the
+owner already has. For the tank's cannon and its shell this reopens the choice of
+sounds the owner had made in teo-audio-vfx's chat.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
