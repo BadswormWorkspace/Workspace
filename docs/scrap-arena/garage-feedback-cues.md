@@ -96,7 +96,8 @@ Paying has no sound of its own: the figure changes, and one press gives one cue.
 - Whether Undo only goes one step for each press, or the screen also offers
   `Undo all`, is the owner's choice, asked in `lena`'s storyboard of #384 and
   not repeated here. Either way one press gives one **Back**.
-- With nothing to undo the button is off, and a press gets **Refused**.
+- With nothing to undo the button looks off but still takes the press, which
+  gets **Refused**, as for an action that costs too much.
 - Leaving the workshop ends what Undo can reach. Starting the next fight stays a
   control apart from the ones above.
 
