@@ -26,7 +26,8 @@ const WAYS := {
 		"duel": {"steps": [["drive", Vector3(-2, 0, 14)], ["cannon"]], "stations": [Vector3(3, 0, 14), Vector3(-3, 0, 14)]},
 	},
 	"square": {
-		"headon": {"steps": [["drive", Vector3(9, 0, 25)], ["drive", Vector3(6, 0, 18)], ["drive", Vector3(0, 0, 16)]], "stations": [Vector3(0, 0, 15), Vector3(0, 0, 8)]},
+		# Out to the alley's mouth to shoot, back while the tank warns, as designed.
+		"headon": {"steps": [["drive", Vector3(9, 0, 25)], ["drive", Vector3(6, 0, 18)], ["drive", Vector3(0, 0, 16)], ["peek", Vector3(4, 0, 19), Vector3(0, 0, 14.5)]], "stations": [Vector3(0, 0, 15), Vector3(0, 0, 8)]},
 		# No stations: once at the window it stays. Between the two middles there is
 		# the sill, so the test below would always call it blind and drive it off.
 		"window": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-14, 0, -12)]],
@@ -42,9 +43,9 @@ const WAYS := {
 		"tower": {"steps": [["drive", Vector3(-6, 0, 22)], ["drive", Vector3(-12, 0, 16)], ["wait", Vector3(2, 0, 0), 6.0, 30.0],
 			["drive", Vector3(-3, 0, 17)], ["cut", "Tower", "Leg0", "Tank"], ["cut", "Tower", "Leg2", "Tank"]],
 			"stations": [Vector3(0, 0, 16), Vector3(10, 0, 16), Vector3(-10, 0, 16)]},
-		"cover": {"steps": [["drive", Vector3(-20, 0, 22)], ["drive", Vector3(-12, 0, 16)], ["peek", Vector3(-12, 0, 16), Vector3(-2, 0, 15)]],
+		"cover": {"steps": [["drive", Vector3(-6, 0, 21)], ["drive", Vector3(-11, 0, 15)], ["peek", Vector3(-12, 0, 16), Vector3(-2, 0, 15)]],
 			"stations": [Vector3(0, 0, 15)]},
-		"disarm": {"steps": [["drive", Vector3(-20, 0, 22)], ["drive", Vector3(-12, 0, 16)], ["cannon", Vector3(-12, 0, 16), Vector3(-2, 0, 15)]],
+		"disarm": {"steps": [["drive", Vector3(-6, 0, 21)], ["drive", Vector3(-11, 0, 15)], ["cannon", Vector3(-12, 0, 16), Vector3(-2, 0, 15)]],
 			"stations": [Vector3(0, 0, 15), Vector3(-10, 0, 15)]},
 	},
 }
@@ -210,12 +211,17 @@ func _warned() -> bool:
 ## moves to the next station or towards it.
 func _shoot_core(player: PlayerRobot, target: EnemyRobot, keys: Dictionary, delta: float) -> void:
 	_aim_and_fire(target.get_core_global(), keys, delta)
-	var query := PhysicsRayQueryParameters3D.create(player.get_center_global(), target.get_center_global(), Layers.WORLD)
+	# A wreck between the two stops the shots as a wall does.
+	var query := PhysicsRayQueryParameters3D.create(player.get_center_global(), target.get_center_global(), Layers.WORLD | Layers.PROPS)
 	var seen := player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	blind = 0.0 if seen else blind + delta
 	var stations: Array = way["stations"]
 	if stations.is_empty():
 		return
+	if blind > 8.0:
+		# A station not reached in 6 s is behind something: try the next.
+		station += 1
+		blind = 2.01
 	if blind > 2.0:
 		if _drive(player, stations[station % stations.size()], keys):
 			station += 1

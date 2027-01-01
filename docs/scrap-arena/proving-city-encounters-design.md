@@ -262,7 +262,8 @@ Changed from the first values above:
 
 The measures, the ways that did not hold in the scripted runs and what they ask
 of the owner are in `projects/scrap-arena/evidence/encounters-218.md`. The
-encounters above are left as approved.
+encounters above are left as approved; two of the depot's ways do not hold and
+wait for the owner's decision.
 
 ## Left to the builder
 

@@ -5,25 +5,22 @@ Level and encounter designer (rex), 2026-12-31. Design:
 
 ## Result
 
-The three yards run. **With the centred camera of #326 the scripted player wins
-by fewer of the designed ways: in the depot none wins two seeds. Head-on is the
-fastest way in the overpass and the depot.** In the square it wins one seed of
-three, and that run is the quickest win there.
-**The owner accepted head-on as the quickest way** (2027-01-01, "The front rule"
-below); the ways that do not win are still to be fixed. No approved way was
-removed or redrawn to fit the numbers.
+The three yards run. **Every designed way holds but two, both in the depot:
+bringing the tower down, and disarm.** They wait for the owner's decision.
+Head-on is the fastest way in every yard, which the owner accepted on 2027-01-01
+("The front rule" below).
 
 | Yard | Way | Holds (wins at least two seeds) |
 |---|---|---|
 | Overpass | drop the deck | yes, but the deck is not what wins it |
 | Overpass | flank | yes |
 | Overpass | duel: shoot off the cannon | yes |
-| Square | the alley, standing at its mouth | **no** |
+| Square | the alley, out between volleys | yes |
 | Square | the window | yes |
 | Square | the window's wall, opened | yes |
 | Square | the breach, shooting through it or driving through | yes (driving through: measured, not played by the script) |
 | Depot | bring the tower down | **no** |
-| Depot | one at a time from cover | **no** |
+| Depot | one at a time from cover | yes |
 | Depot | disarm | **no** |
 
 ## How it was measured
@@ -60,14 +57,14 @@ order of the times.
 | Overpass | `drop` | 3 | 16.0, 24.9, 25.6 | 77, 43, 40 |
 | Overpass | `flank` | 2 | 53.7, 69.3 | 35, 15 |
 | Overpass | `duel` | 3 | 23.0, 23.9, 23.9 | 70, 80, 80 |
-| Square | `headon` (the alley) | 1 | 38.3 | 40 |
+| Square | `headon` (the alley) | 3 | 30.9, 41.2, 46.7 | 80, 80, 70 |
 | Square | `window` | 2 | 62.5, 62.6 | 80, 80 |
 | Square | `hole` | 2 | 73.6, 75.0 | 40, 40 |
 | Square | `breach` | 3 | 39.2, 41.6, 45.3 | 60, 70, 60 |
 | Depot | `headon` | 3 | 18.8, 20.4, 21.8 | 70, 70, 60 |
 | Depot | `tower` | 0 | — | — |
-| Depot | `cover` | 1 | 48.9 | 40 |
-| Depot | `disarm` | 0 | — | — |
+| Depot | `cover` | 2 | 41.7, 63.9 | 32, 25 |
+| Depot | `disarm` | 1 | 79.5 | 20 |
 
 ### How far to trust a row
 
@@ -79,7 +76,7 @@ order of the times.
   vehicle towards an enemy behind it, although the turret turns all the way
   round; the branch's review changed only that and `window` won two seeds
   instead of one, `disarm` none instead of one.
-- Rows moved with each merge of the parent, without any change to the yards:
+- Rows also moved with each merge of the parent, without any change to the yards:
   with the centred camera `cover` went from two wins to one, `hole` from three
   to two and the alley from none to one, and later `flank` from three to two.
   None of these was traced.
@@ -87,44 +84,48 @@ order of the times.
   camera. That was the script: it judged the tank unseen by a line from middle to
   middle, which runs under the window's sill, and so drove away from the window.
   It now stays there.
+- The last corrections of the script, each after a run showed it doing what a
+  person would not, with the yards unchanged: in the depot it takes a shorter
+  road to the stack (it needed 18 s to get there, steering into the wall), takes
+  a wreck between it and the tank as not seeing it, and gives up a station it
+  cannot reach; in the alley it steps back while the tank warns, as the design
+  says. With them `cover` went from one win to two, `disarm` from none to one and
+  the alley from one to three.
 
 ### Head-on
 
-The design asks that driving up and shooting never be the fastest way.
-
-- **Overpass and depot: not met.** From about 22 m the vehicle gun reaches a
-  siege tank's core from the front, and the tank dies within seconds. Every
-  other way spends longer than that getting into place.
-- **Square: not settled.** Standing at the alley's mouth wins one seed of three,
-  sooner than any win by the breach or the opened wall. One win of three is
-  within the noise.
-
-The yards were not re-tuned: I see no change of distances that adds the missing
-time without redrawing them, and I did not try one. The choices are the owner's:
-judge it after a person has played (the scripted aim is exact), redraw the two
-yards so the start gives no quick line to the tank, or ask the gameplay
-programmer for a core harder to reach from the front.
+The design asked that driving up and shooting never be the fastest way. **It is
+the fastest in all three yards:** from about 22 m the vehicle gun reaches a siege
+tank's core from the front and the tank dies within seconds, and every other way
+spends longer than that getting into place. **The owner accepted it**, with no new
+rule.
 
 ## Why the failing ways fail
 
-**The alley.** The script stands at the mouth and shoots; the tank in the square
-shoots back down the same line. The design has the player step out between
-volleys, which the script does not do, so this says the mouth cannot be held by
-standing in it, not that the way cannot be won.
+**The tower** (`tower`). Two causes, both seen:
 
-**The tower** (`tower`). Two tanks shoot while the player waits, and in every
-seed the script died before both legs were cut. When the blow lands it is
-usually small (below).
+- Where the script waits, the tank stops just short of the tower: it stops where
+  its range to the player is met, so the player chooses where it stands. From the
+  south-east instead (about (11, 21)) the west tank does drive under the tower.
+- There nothing covers the player from the second tank, and it died while cutting
+  the second leg (tried with the vehicle put on the spot, in memory). A fifth
+  container stack to cover it, in three places, changes the tank's road so that it
+  mostly no longer goes under.
+
+And when the blow lands it is usually small (below), with two tanks still to
+kill. I stopped moving things about: what the way asks, time spent cutting under
+two tanks for a blow that does not kill, is the difficulty.
 
 **Disarm** (`disarm`). The cannon takes too long to shoot off with the second
 tank firing, for a player that does not dodge.
 
+**The wreck.** A disarmed tank charges, and its wreck can end between the player
+and the other tank. That tank checks its line against standing structures only,
+so it keeps shooting into the wreck without moving (`stalemate.gd`).
+
 **The window** is glass, 2 m wide from 2 to 3.5 m up, and one hit breaks a cube of
 it. With the script standing there it wins two seeds of three, after about a
 minute.
-
-**From cover** (`cover`). Two seeds of three die before both tanks do. Not
-traced.
 
 ## The camera
 
@@ -231,7 +232,7 @@ chose a stronger front, then to redraw the yards around a rule on the tank's
 front, and last to accept head-on as the quickest way and add no rule (that last
 answer given in vera-creative-director's chat, as relayed to me). The rule is not
 in the game: these were measures in memory, same tree and seeds as the table
-above.
+above, with the script as it was before its last corrections.
 
 | Tried | What the scripted runs did |
 |---|---|
