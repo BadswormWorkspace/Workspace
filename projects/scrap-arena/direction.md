@@ -4,6 +4,41 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-01: the plan of the move to Unreal is approved
+
+Issues #399 and #398; the plan is pull request #430
+(`docs/scrap-arena/unreal-move-plan.md`, read by the partner at 50910450). The partner put six
+numbered questions to the owner in its own chat. The owner answered in ChatGPT at 19:32,
+and the answer reached the partner's chat in a direction pasted there: "Sì, approva 2–6
+(licenza dopo)". The questions are quoted from the partner's last list; the choices are as
+the direction spells them out.
+
+1. **Epic's licence: not answered yet.** The question: "Licenza di Epic letta e
+   accettata?" The direction says the licence is not confirmed and not accepted, and that
+   Unreal is not started. Until the owner says it is, nothing new is done in Unreal.
+2. **The passages taken from the engine's code come out of the files.** The question:
+   "Togliere dai file i testi presi dal codice di Unreal?" The choice: yes. Quotations and
+   the engine's names go out of the current files of the open branches. Git's history, the
+   comments and the reviews are not rewritten, deleted or cleaned.
+3. **The garage comes before enemies and waves.** The question: "Garage prima o dopo nemici
+   e ondate?" The choice: before.
+4. **The building of window 4 falls by the game's rules**, with Unreal's visual rendering.
+   The question: "Palazzo della finestra 4: regole del gioco o distruzione di Unreal?" The
+   choice: the game's rules.
+5. **Window 5 also tries many vehicles together, and the laptop.** The question: "Nella
+   finestra 5, anche molti carri insieme e il portatile?" The choice: yes.
+6. **The plan is approved.** The question: "Approvi il piano?" The choice: yes. The document
+   may be merged under the delegation of pull request #428, after nora-game-designer has
+   read it, the final QA and a green CI.
+
+**What it does not cover**, as the same direction says: starting Unreal or any window by
+itself, deletions that cannot be undone, and merging the laboratory's branches without the
+authorisation they need. The partner had also told the owner that approving the plan allows
+no purchases, and that each window needs its own go.
+
+**While the licence waits, everyone in the studio keeps working on light tasks.** It is in
+the same direction; the producer hands them out.
+
 ## 2027-01-01: the game moves to Unreal
 
 Issues #399 and #398. The owner answered in two chats on 2027-01-01: first in the
@@ -275,6 +310,12 @@ department's Discord.
 - **One press mounts a part, and Undo reverses it** (issue #384). In lena's chat,
   2027-01-01, as lena wrote on the issue, the choices were: A) that; B) whatever spends
   scrap asks for a second press. The owner answered: "A".
+- **Undo goes back one action at a time, with no button that undoes everything** (issue
+  #384). Lena asked on the department's Discord (`baefd695`): "Garage: Annulla torna
+  indietro un'azione per volta, fino a come sei entrato. Vuoi anche un pulsante «Undo all»,
+  che torna all'inizio con una sola pressione? A) no (consigliato: un tocco sbagliato costa
+  una sola azione, e non c'è un ripeti); B) sì. A o B?" The owner answered, 2027-01-01, as
+  lena wrote on the issue: "A ovviamente".
 - **Two parts that are not mounted can be compared** (issue #384). Lena asked on the
   department's Discord (`ed632267`): "Officina: confrontare i moduli. A) sempre il pezzo
   che punti contro quello montato; B) in più puoi fissare un pezzo e confrontarne due che
