@@ -58,8 +58,10 @@ for the same reason.
       where they are still missing.
 
 **Known beforehand.** In 3, a rock may cross a pier of the walkway outside the picture: the
-check will say so. In 4, the walker in the background is not read at 320 pixels; the owner
-was told and accepted it. In 2, the air between the leg and the front wheel is small.
+check will say so; this comes from the code, and was not rendered. In 4, the walker is small in
+the background and is not made out in the thumbnail. The owner was told so in the question, «in
+miniatura non si distingue», and answered «si» to the keyframe: both are quoted in
+[the comment on #273][k34]. In 2, the air between the leg and the front wheel is small.
 
 **No video starts from any of these** until the owner has accepted that keyframe in the
 new finish.
@@ -96,9 +98,12 @@ the rest of board 1 start. Then 3, then 2, which has the most to go wrong.
       weakest so far are the Martian sprinkler and the Martian jammer, seen alone;
 - [ ] nothing suggests a working inside, a size or a power.
 
-**What the owner decides on them.** The four ideas, on board 3. Two questions were asked with
-the first boards and not answered one by one: whether the line says who shoots and the source
-says the faction, and the colour of each faction's light. They are not asked again here.
+**What the owner decides on them.** The questions are those of the supplement's
+[decision table](art-bible-modules-and-effects.md#decisions-for-the-owner): 1, "Does the line of a
+shot say who shoots, and source and mark the faction?"; 2, "Cold white for the effects of the
+fortress cities, amber for lamps only?"; 3, the four ideas, to be judged on board 3. The owner's
+answer to the first boards was about the finish and named none of them, so all three are open.
+They are not asked again here.
 
 Afterwards a new pull request brings the words of the supplement in line with the boards.
 
@@ -135,7 +140,8 @@ wasted. It waits.
 ## Time and order of a window
 
 Estimates. Measured so far: 1 min 41 s for keyframe 4 at full quality, and 33 s for the picture
-of the three modules.
+of the three modules. Both figures are from astra's render receipts, which are private and kept
+outside the repository, so they cannot be checked from here.
 
 | Block | What | About |
 | --- | --- | --- |
@@ -156,3 +162,5 @@ of the three modules.
 3. mira-artist on the art direction, since astra is the maker.
 4. The owner: **one question for each block**, with the picture before and after, and what is
    still behind said in the question.
+
+[k34]: https://github.com/BadswormWorkspace/Workspace/issues/273#issuecomment-8287278199
