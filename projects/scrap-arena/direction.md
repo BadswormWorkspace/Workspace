@@ -341,6 +341,35 @@ pianeta terra o su marte, ci possono essere diverse ambientazioni".
 - It is not a yes or a no to the two packs, as the partner reads it: astra asked again
   with a wider list. Which places the game has is not decided.
 
+**Drones with orders, and the bar at the bottom of the HUD** (issue #391), asked by lena
+on the department's Discord, 2027-01-01; the answers as lena relayed them:
+
+- **Drones also explore, follow and recover, and it could depend on the module.** The
+  question (`0f86b945`): "HUD per le tre visuali: la bozza è pronta (3 wireframe e
+  tabella). Prima domanda, sui droni. A) restano attacco, suicida e riparazione, già
+  approvati (consigliato); B) in più gli ordini esplora, segui e recupera, che Nora
+  disegnerebbe. A o B?" The owner answered: "b ma potrebbe dipendere dal modulo". The
+  partner reads it as fitting what is approved with the design of weapons and drones,
+  below: one programme for each drone module, chosen in the workshop and not changed
+  during a fight. Giving orders during a fight would change that, and is not decided:
+  nora-game-designer's design is to ask it.
+- **The bar shows the mounted weapons and their state, and numbered slots with a key
+  each, without overlap.** The question (`70660f95`): "HUD, seconda domanda: la barra
+  in basso al centro. A) mostra le armi montate e il loro stato, senza tasti nuovi
+  (consigliato); B) slot numerati con un tasto ciascuno, come nel mockup, che
+  richiedono regole di gioco nuove. A o B?" The owner answered: "A e B, non
+  sovrapposti". Lena reads it as two blocks side by side, with a module in one of them
+  only. What the slots' keys do is not decided.
+
+Neither changes the code order, and nothing is built.
+
+**The first wave stays as it is** (issue #145), asked by pip-playtester on the
+department's Discord, question `875bb0b6`, 2027-01-01, as pip-playtester relayed it:
+"Prima ondata: con mira perfetta basta tenere il fuoco sul centro del carro, senza
+muoversi, per vincerla. A: va bene cosi. B: deve obbligare a schivare o a mirare al
+nucleo." The owner answered: "va bene", read as A. Whether a new player understands
+what to do is not verified; the playtest of #305 is for that.
+
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
 The owner gave the first answers below on 2026-12-31 in kai's chat, and kai
