@@ -11,10 +11,10 @@ producer: it loads the processor and the disk fully.
   -CapMinutes  after this long it stops what it started and says what is missing
   -ShowOnly    prints every command and starts nothing
 
-Everything it writes is under .superpowers/g1/, which Git ignores: the copy of
-the project (p), the engine's cache (ddc), the packages (a) and the results. The
-one exception is the engine's: packaging leaves StagedBuild_LabG1.ini in
-Engine/Intermediate/Build/BuildCookRun. It stops only the processes it started.
+It writes under .superpowers/g1/, which Git ignores: the copy of the project
+(p), the engine's cache (ddc), the packages (a) and the results. The engine's own
+tools also write in the engine's folder (README.md lists where). It stops only
+the processes it started.
 #>
 param(
   [ValidateSet('all', 'build', 'package', 'play')] [string]$Stage = 'all',

@@ -1,14 +1,15 @@
 # Unreal laboratory: what is installed (issue #370)
 
 Read on the reference PC (RTX 4070, i7-12700K, 63.8 GB of RAM) on 2027-01-01, by
-dante. **Nothing was launched:** no editor, no build, no cook. Everything below
-comes from files on disk, so it says what is present and what the code reads
-like, not how it behaves.
+dante. It was written before anything was launched: it says what is present and
+what the code reads like, not how it behaves. The rows marked **run** were
+corrected afterwards, the same day, by the runs of [gate G1](g1/README.md).
 
 Each finding is marked:
 
 - **file**: read in a descriptor, a configuration file or a folder listing;
 - **code**: read in the engine's source; the behavior is not tested;
+- **run**: seen in the runs of gate G1;
 - **docs**: official documentation;
 - **unverified**: a second-hand source, or a deduction.
 
@@ -20,8 +21,8 @@ Paths are relative to `<UE>`, the folder `UE_5.8` of the installation.
 |---|---|---|---|
 | Engine version | 5.8.4, changelist 58902052, branch `++UE5+Release-5.8` | `<UE>/Engine/Build/Build.version` | file |
 | Kind of build | installed (binary) build, with source and debug symbols | `<UE>/Engine/Build/InstalledBuild.txt` | file |
-| Registration | `5.8` under the user's engine builds; the machine-wide key lists only 5.4 | registry | file |
-| Game targets for Win64 | DebugGame, Development, Shipping. **No Test target** | `<UE>/Engine/Binaries/Win64/UnrealGame*.target` | file |
+| Registration | `5.8` under the user's engine builds; the machine-wide keys hold only older ones, 5.4 and, in the 32-bit view, 5.0 | registry, `HKCU\Software\Epic Games\Unreal Engine\Builds`, `HKLM\SOFTWARE\EpicGames\Unreal Engine` and the same under `WOW6432Node` | file |
+| Game targets for Win64 | DebugGame, Development, Shipping. **No Test target**. Development is the file without a suffix, `UnrealGame.target` (`"Configuration": "Development"`) | `<UE>/Engine/Binaries/Win64/UnrealGame*.target` | file |
 | Compiler | MSVC 14.50, compiler 19.50.35737; also 14.51 | Visual Studio 2026 Community | file |
 | Windows SDK | 10.0.22621 (the version the engine names as main) and 10.0.26100 | Windows Kits | file |
 | Godot export templates | none installed | Godot's user data folder | file |
@@ -30,10 +31,13 @@ Paths are relative to `<UE>`, the folder `UE_5.8` of the installation.
 14.50 up to 14.50.35722, and the toolchain's folder is named `14.50.35717`. The
 build tool checks the ban on the version of `cl.exe`, 35737, and uses the
 folder's name only to rank it (`MicrosoftPlatformSDK.cs`, `AddVisualCppToolChain`
-and `IsValidToolChainDirMSVC`). Code; the first build confirms it.
+and `IsValidToolChainDirMSVC`). Code, and run: the editor and both packages were
+built.
 
 RefactorTactics' card names 5.8.1; this installation is 5.8.4. The engine is
-shared with that project, so the laboratory changes nothing inside `<UE>`.
+shared with that project, so the laboratory changes no source, setting or binary
+inside `<UE>`. Its build tools do leave files of their own there; the
+[gate's page](g1/README.md) lists them.
 
 ## Plugins
 
@@ -81,20 +85,21 @@ elevator, propeller, balloon.
 
 | Finding | Where | Mark |
 |---|---|---|
-| **Modules are removed at run time.** When a component leaves the cluster union its simulation modules are disabled and an event says so. This is the feature the laboratory wants | `ModularVehicleBaseComponent.cpp`, `RemoveComponentFromSimulationImpl` | code |
+| **Modules are removed at run time.** When a component leaves the cluster union its simulation modules are disabled and an event says so. This is the feature the laboratory wants. Fifty on consecutive frames worked, but at the game's mass wheels are thrown too fast or too high | `ModularVehicleBaseComponent.cpp`, `RemoveComponentFromSimulationImpl` | code, run |
 | **No tracks.** No module type, and no track or tread in the code. A track would be a row of wheels | the list above, a search of the sources | code |
 | **No legs.** Same | same | code |
-| Adding and removing on the same frame is a known fault: the code stops with "likely due to adding and removing components on same frame", and the comment says "possibly not an easy fix" | `ModularVehicleBaseComponent.cpp`, `CreateAssociatedSimComponents` | code |
+| Adding and removing on the same frame is a known fault: the code stops with "likely due to adding and removing components on same frame", and the comment says "possibly not an easy fix" | `ModularVehicleBaseComponent.cpp`, `CreateAssociatedSimComponents` | code, run |
 | With a transmission, every wheel is attached to it: "temporarily [...] assuming only 1 transmission & all wheels are powered". Left and right cannot then be driven apart | `ModularVehicleBuilder.cpp`, `FixupTreeLinks` | code |
 | Torque is split equally among the children | `TorqueSimModule.cpp`, `TransmitTorque` | code |
 | The motor exists in the core but no component of the plugin creates it, and as written its torque at a standstill has the opposite sign to the throttle | `MotorModule.cpp`, `Simulate` | code, **to be tested** |
-| Each wheel's braking and side grip are limited as if it carried a fixed 500 kg; nothing in the module sets another value. Our whole vehicle weighs 320 in the game's units | `WheelModule.cpp`, `MassPerWheel` | code, **to be tested** |
+| Each wheel's braking and side grip are limited as if it carried a fixed 500 kg; nothing in the module sets another value. Our whole vehicle weighs 320 in the game's units. It circles and does not stop; the same machine drives straight from 450 kg up | `WheelModule.cpp`, `MassPerWheel` | code, run |
 | Keeping the vehicle awake: "this doesn't appear to be working" | `ModularVehicleBaseComponent.cpp`, `OnCreatePhysicsState` | code |
+| Static meshes need settings and calls that no message asks for: [the list](g1/README.md#what-the-plugin-needs-and-does-not-say) | our project | run |
 | "Learn to use this Experimental feature, but use caution when shipping with it" | the plugin's [official page](https://dev.epicgames.com/documentation/unreal-engine/API/PluginIndex/ChaosModularVehicle?lang=en-US), which now opens on the 5.9 documentation | docs |
 | Vehicles from static meshes only, without cluster unions, are new in 5.8 | `AddSimulationComponentsFromOwnedActor` in the code; the [release notes](https://dev.epicgames.com/documentation/en-us/unreal-engine/unreal-engine-5-8-release-notes) through a search engine's summary | code; notes unverified |
 
-**Reading:** good for wheels that come off. Not enough for tracks without work of
-our own, and no help with legs.
+**Reading:** not for this game. It cannot drive a machine as light as ours, it
+has no tracks, and it is no help with legs. Physical driving uses our own forces.
 
 ## Chaos Destruction: what it does and does not do
 
@@ -116,5 +121,5 @@ that decides damage, it would be a different game from ours.
   performance: the site draws them in the browser, and both a plain fetch and a
   headless browser failed on 2027-01-01. Known issues listed there are missing
   from this inventory.
-- How any of it behaves, compiles or performs.
+- How any of it performs, and how anything behaves that gate G1 did not run.
 - The laptop (GTX 1650 Ti): nothing was checked there.
