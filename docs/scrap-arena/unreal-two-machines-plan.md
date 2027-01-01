@@ -44,7 +44,7 @@ The same scene twice: once with the real shapes, once with plain boxes.
 | 1 | Both machines stand, 3 s | every piece drawn, and where; pictures |
 | 2 | The vehicle sets off and steers to one side, then to the other | the wheels' pieces, at four moments; a picture while it steers |
 | 3 | It stops. Shells at the vehicle: a wheel, the cabin, the chassis | the cubes left, after each shell; a picture |
-| 4 | Shells at the tank: the glacis, a track, then the ring under the turret until it comes off | the same; pictures before, while it falls, and at rest |
+| 4 | Shells at the tank: the glacis, a track, then the ring under the turret until it comes off | the same; pictures before, close to the ring once a cube of it is gone, while the turret falls, and at rest |
 
 The scene fires the shells from places of its own, not from the vehicle's gun. That gun points down 10
 degrees at most, so closer than about 12 m it cannot aim at the ring
@@ -100,6 +100,10 @@ Read on 2027-01-02 from the source files and the exported rules, with Unreal clo
 - How the cannon looks on the vehicle: it is a part of the tank, and was seen there only as boxes.
 - Whether the real pieces leave holes or overlap where two parts meet. No criterion measures it: the
   pictures are looked at, and what is seen is written down.
+- Whether the hole left by a cube can be seen. mira works out a contrast of about 2 to 1 on the ring,
+  which is mostly `steel`, and about 1.1 to 1 on `track` and `rubber`, from the plain colours before any
+  light. The ring is what the player fires at, so its picture is looked at first. No criterion
+  measures it.
 - Whether the turret's fall in the packaged game is right. This is the editor only.
 
 ## If the owner prefers less
