@@ -14,7 +14,8 @@ driven it and accepted it with one side's wheels lost. Window by window:
 [2](../../../docs/scrap-arena/unreal-trial-window-2.md),
 [3](../../../docs/scrap-arena/unreal-trial-window-3.md),
 [4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that comes
-down when its supports are shot away.
+down when its supports are shot away. The
+[plan of window 5](../../../docs/scrap-arena/unreal-trial-window-5-plan.md) is a proposal.
 
 ## What is here
 
@@ -28,7 +29,8 @@ down when its supports are shot away.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
   the round and the building that falls, which are only here and are written in
   `ScrapRound.cpp` and `ScrapDemolition.cpp`.
-- `tools/`: the exporter, the checker and what plays the scenarios in Godot.
+- `tools/`: the exporter, the checker, what plays the scenarios in Godot, and what records
+  the load of the machine and says which timed runs count.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
 
 No model, sound, picture or Unreal content is in Git. Everything is built in
@@ -41,6 +43,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -ShowOnly                       # what it would do
     node tools/export-pieces.mjs                 # after changing kit-cubes.json
     pwsh run.ps1                                 # the building; only in an agreed window
+    pwsh run.ps1 -Stage quiet                    # is the machine quiet enough to measure?
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
     pwsh run.ps1 -Stage all -Drive forces        # only one way of driving
     pwsh run.ps1 -Stage seen -Only round         # the round in a window, with pictures

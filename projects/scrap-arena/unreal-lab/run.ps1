@@ -9,8 +9,11 @@ with the producer: the build loads the processor and the disk fully.
                           shot down three times unseen and once with pictures. It ends at
                           the first that does not pass. The default
                falls      the same without compiling; -Only control, falls, pictures or
-                          timed for some of it. Only -Only timed measures the frames, and
-                          nothing else may run meanwhile
+                          timed for some of it. Only -Only timed measures the frames: it
+                          starts on a quiet machine, records what else runs, and plays
+                          until three runs count, six at most
+               quiet      only says whether the machine is quiet enough to measure, and who
+                          is at work. Starts nothing of Unreal; about half a minute
                building-rules  compiles and runs the tests of the building's rules, without
                           Unreal and without the Godot game
                rules      compiles and runs the tests of the other rules; needs the reference
@@ -36,7 +39,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Engine = '',
@@ -98,6 +101,37 @@ function Invoke-Step([string]$Name, [string]$File, [string[]]$Arguments, [string
   $times.Add(('| {0} | {1:n1} | {2} |' -f $Name, $watch.Elapsed.TotalSeconds, $code))
   Write-Host ('[{0}] exit code {1}, {2:n1} seconds' -f $Name, $code, $watch.Elapsed.TotalSeconds)
   return $code
+}
+
+# Starts to write down what the machine does, until Stop-Load.
+function Start-Load([string]$Folder) {
+  $stop = Join-Path $Folder 'load.stop'
+  $recorder = Start-Process -FilePath (Get-Process -Id $PID).Path -NoNewWindow -PassThru -RedirectStandardError (Join-Path $Folder 'load.err') -ArgumentList @('-NoProfile', '-File',
+    "`"$(Join-Path $PSScriptRoot 'tools/record-load.ps1')`"", '-Out', "`"$(Join-Path $Folder 'load.jsonl')`"", '-Stop', "`"$stop`"", '-Root', $PID)
+  # Its first look takes a while: what it records must cover the start of the run too.
+  $until = (Get-Date).AddSeconds(30)
+  while (-not (Test-Path -LiteralPath (Join-Path $Folder 'load.jsonl'))) {
+    if ($recorder.HasExited -or (Get-Date) -gt $until) { Stop-Load @{ process = $recorder; stop = $stop }; throw "the load is not recorded: $(Get-Content -Raw (Join-Path $Folder 'load.err'))" }
+    Start-Sleep -Milliseconds 200
+  }
+  return @{ process = $recorder; stop = $stop }
+}
+function Stop-Load($Recorder) {
+  Set-Content -LiteralPath $Recorder.stop -Value ''
+  if (-not $Recorder.process.WaitForExit(10000)) { Stop-Process -Id $Recorder.process.Id -Force }
+  Remove-Item -LiteralPath $Recorder.stop -ErrorAction Ignore
+}
+
+# Half a minute of looking. Says who is at work; nothing is measured until nobody is.
+function Assert-Quiet {
+  if ($ShowOnly) { Write-Host '[quiet] half a minute of tools/record-load.ps1, then node tools/check-load.mjs --quiet'; return }
+  $folder = Join-Path $results 'quiet'
+  New-Item -ItemType Directory -Force $folder | Out-Null
+  $recorder = Start-Load $folder
+  try { Start-Sleep -Seconds 30 } finally { Stop-Load $recorder }
+  $answer = node (Join-Path $PSScriptRoot 'tools/check-load.mjs') --quiet (Join-Path $folder 'load.jsonl') | Out-String | ConvertFrom-Json
+  if ($answer.passed -ne $true) { throw "the machine is not quiet: $($answer.failures -join '; ')" }
+  Write-Host '[quiet] yes'
 }
 
 function Write-Summary([string[]]$Rows) {
@@ -230,6 +264,7 @@ try {
     if (-not $ShowOnly) { Set-Content -LiteralPath $builtFrom -Value $print }
   }
 
+  if ($Stage -eq 'quiet') { Assert-Quiet }
   if ($Stage -in 'seen', 'play', 'building', 'falls' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
@@ -264,6 +299,34 @@ try {
       @{ name = 'timed'; runs = @('timed'); file = $window; scenario = 'demolition'; more = $seen + '-novsync' }
     ) | Where-Object { $_.name -in $scenarios -and ($_.name -ne 'timed' -or $_.name -in $Only) }
     foreach ($check in $checks) {
+      if ($check.name -eq 'timed') {
+        # Which runs count is check-load.mjs's to say, and it does not look at the frames for it.
+        Assert-Quiet
+        $folders = @()
+        do {
+          $run = "timed-$($folders.Count + 1)"
+          $folder = Join-Path $results $run
+          $arguments = @($uproject, '-game') + $check.more + @('-nosound', '-unattended', "-TrialScenario=$($check.scenario)", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")
+          if ($ShowOnly) {
+            $null = Invoke-Step $run $check.file $arguments (Join-Path $folder 'output.txt') 12
+            Write-Host '[check] node tools/check-load.mjs --runs, after each run, until three count: four runs at least, six at most'
+            break
+          }
+          New-Item -ItemType Directory -Force $folder | Out-Null
+          $recorder = Start-Load $folder
+          try { $code = Invoke-Step $run $check.file $arguments (Join-Path $folder 'output.txt') 12 } finally { Stop-Load $recorder }
+          $folders += $folder
+          $text = node (Join-Path $PSScriptRoot 'tools/check-load.mjs') --runs @folders | Out-String
+          Set-Content -LiteralPath (Join-Path $results 'check-timed.json') -Value $text -Encoding utf8
+          $answer = $text | ConvertFrom-Json
+          Write-Host "[$run] $($run -in $answer.kept ? 'counts' : "does not count: $((@($answer.discarded) | Where-Object name -eq $run).why -join '; ')")"
+        } while ($answer.more -and $code -ne 'timeout')
+        if ($ShowOnly) { continue }
+        foreach ($one in $answer.building) { if ($one.failures) { Write-Host "[$($one.name)] the building, apart from the times: $($one.failures -join '; ')" } }
+        $rows += '| {0} | {1} | {2} | {3} |' -f 'timed', ($answer.passed -eq $true ? 'passed' : 'FAILED'), ((@($answer.failures) -join '; ') -replace '\|', '/'), (@{ counted = $answer.figures; not_counted = $answer.discarded } | ConvertTo-Json -Compress -Depth 6)
+        Write-Host "[timed] $($answer.passed -eq $true ? 'passed' : "FAILED: $($answer.failures -join '; ')")"
+        continue
+      }
       $why = @()
       $folders = @(
         foreach ($run in $check.runs) {
@@ -275,9 +338,8 @@ try {
           $folder
         }
       )
-      $arguments = @($check.name -eq 'timed' ? '--timed' : $null | Where-Object { $_ }) + $folders
-      if ($ShowOnly) { Write-Host "[check] node tools/check-demolition.mjs $arguments"; continue }
-      $text = node (Join-Path $PSScriptRoot 'tools/check-demolition.mjs') @arguments | Out-String
+      if ($ShowOnly) { Write-Host "[check] node tools/check-demolition.mjs $folders"; continue }
+      $text = node (Join-Path $PSScriptRoot 'tools/check-demolition.mjs') @folders | Out-String
       Set-Content -LiteralPath (Join-Path $results "check-$($check.name).json") -Value $text -Encoding utf8
       $answer = $text | ConvertFrom-Json
       $why += @($answer.failures | Where-Object { $_ })
