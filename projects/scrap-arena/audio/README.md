@@ -29,6 +29,7 @@ versions to choose by playing ([below](#the-tanks-versions-347)).
 | Barrel explodes | none yet: the reactor of `docs/scrap-arena/chains-plan.md` calls `ImpactEffects.blast` | | `blast_*` with `blast_metal_*` | `blast.tscn`, shake | in `scenes/blast_bench.tscn`, library |
 | A cannon's shell explodes | `ProjectileSystem.blasted` | any | `shell_blast` of the version on, quieter by its reach | `blast.tscn` at 0.4 of its size, shake | wired; version not chosen yet |
 | Heavy cannon fires | `RobotBody.weapon_fired` | | `cannon` of the version on | `muzzle_blast.tscn`, recoil of barrel, hull and camera | wired; version not chosen yet |
+| A tracked machine stands or drives, the player's or an enemy's | `DriveSounds`, from its speed and turning | | idle, load and tracks loops of the version on | none | wired; version not chosen yet |
 | A fuse runs | none yet: `ImpactEffects.on_fuse_started` of `docs/scrap-arena/chains-plan.md` | | `fuse_*` | none yet | sounds chosen by the owner, not wired; takes 4 and 5 library |
 | A piece burns | none yet: `ImpactEffects.on_ignited` of the same plan | | `fire_*`, a loop | none yet | sounds chosen by the owner, not wired, library |
 
@@ -74,6 +75,40 @@ place and the folder of the libraries:
 ```
 python audio/build_tank.py <folder of the libraries> game/data/audio
 ```
+
+## The engine and the tracks (#348)
+
+Every tank, the player's and the enemies', has three loops where it stands: the
+engine idling, the engine under load and the tracks
+(`game/scripts/effects/drive_sounds.gd`). Speed, turning and speeding up move
+the engine from the idle to the load and raise its pitch; the tracks are as
+loud and as high as they run fast, also on the spot. A destroyed tank falls
+silent; a vehicle on wheels has none.
+
+**V** goes to the next version, and a label under the gun's says which is on.
+As for the gun, every start is on A and a restart keeps the choice.
+
+| Version | Engine | Tracks |
+| --- | --- | --- |
+| A | computed: twelve cylinders firing in turn, a turbocharger under load | computed: link after link, with their rumble |
+| B | a real Leopard 2A5, from the U.S. Army's video below, its low end raised | the same tank driving, above 600 Hz |
+| C | a heavy truck from Fusehive's sports library, its middle raised | an iron chain dragged on stone, from Stormwave's library |
+
+Every loop is as loud for the ear as the same loop of the other versions. Make
+them again, from `projects/scrap-arena/`, with the folder of the libraries and
+the folder that holds the video as `dvids_525613.*`:
+
+```
+python audio/build_engine.py <folder of the libraries> <folder of the video> game/data/audio
+```
+
+The video of B is by Matthew Oldham, U.S. Army, [DVIDS
+525613](https://www.dvidshub.net/video/525613/strong-europe-tank-challenge-2017-poland),
+downloaded on 2027-01-01 from [Wikimedia
+Commons](https://commons.wikimedia.org/wiki/File:Strong_Europe_Tank_Challenge_2017_Poland.ogv),
+where it is marked a work of the U.S. Government in the public domain
+(`PD-USGov-Military-Army`, licence reviewed). The use of it implies no
+endorsement by the U.S. Department of Defense.
 
 ## Playback
 
@@ -129,7 +164,10 @@ same (see [Licences of the library sounds](#licences-of-the-library-sounds)).
 | `cannon/cannon_*.wav` | cut by `build_cannon.py` from the three videos below; takes 1 to 3 have a low end synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
 | `tank/a/*.wav` | synthesised by `build_tank.py`, from sines and seeded noise | none | the repository's own (`LICENSE`) |
 | `tank/b/*.wav` | cut by `build_tank.py` from `cannon/cannon_*.wav`, the blasts with debris synthesised by it | yes: the sound of the videos | public domain, works of the U.S. Government |
-| `library/tank_c_*.wav` | cut by `build_tank.py` from `scifigamesoundeffectsbundle` (Stormwave Audio) | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed; no published terms found |
+| `library/tank_c_shot_*.wav`, `tank_c_blast_*.wav` | cut by `build_tank.py` from `scifigamesoundeffectsbundle` (Stormwave Audio) | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed; no published terms found |
+| `tank/a/idle.wav`, `load.wav`, `tracks.wav` | synthesised by `build_engine.py`, from sines and seeded noise | none | the repository's own (`LICENSE`) |
+| `tank/b/idle.wav`, `load.wav`, `tracks.wav` | cut by `build_engine.py` from the video of [the engine's version B](#the-engine-and-the-tracks-348) | yes: the sound of the video | public domain, works of the U.S. Government |
+| `library/tank_c_idle.wav`, `tank_c_load.wav`, `tank_c_tracks.wav` | cut by `build_engine.py` from `sportssoundeffectsbundle` (Fusehive) and `industrialsoundeffectsbundle` (Stormwave Audio) | yes | as the other library sounds: use in the game on the owner's statement, publishing the files not allowed |
 | `library/fuse_1.wav` to `fuse_3.wav` | synthesised by `build_fuses.py` in this folder, from seeded noise | none | the repository's own (`LICENSE`) |
 | the other `library/*.wav` but `tank_c_*` | cut by `cut_library.py` from the packs named in `library_sounds.json` | yes: Audiohero Game Audio Collection and the packs of a "Game Audio Collection" | use in the game allowed, publishing the files not allowed: stated by the owner, terms of sale not seen, see [below](#licences-of-the-library-sounds) |
 

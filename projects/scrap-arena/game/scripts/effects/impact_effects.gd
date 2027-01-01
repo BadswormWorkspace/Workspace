@@ -141,6 +141,8 @@ const STRUCTURES_DIR := "res://data/structures"
 var camera_rig: CameraRig
 ## The sounds of the hits, made with the effects.
 var sounds: ImpactSounds
+## The engines and tracks of the machines followed, made with the effects.
+var drive: DriveSounds
 ## The recoil of the machines whose heavy guns fire.
 var recoil := ShotRecoil.new()
 
@@ -191,6 +193,9 @@ func _ready() -> void:
 	sounds = ImpactSounds.new()
 	sounds.name = "Sounds"
 	add_child(sounds)
+	drive = DriveSounds.new()
+	drive.name = "DriveSounds"
+	add_child(drive)
 
 
 func _physics_process(delta: float) -> void:

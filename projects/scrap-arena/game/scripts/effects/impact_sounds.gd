@@ -29,7 +29,6 @@ extends Node3D
 ## projects/scrap-arena/audio/README.md.
 
 const BUS := &"Effects"
-const SoundMute := preload("res://scripts/sound_mute.gd")
 ## Where each sound's takes are: files <path>_1.wav, <path>_2.wav and so on.
 const FILES := {
 	&"steel": "res://data/audio/impact/impact_steel",
@@ -100,7 +99,7 @@ var takes := {}
 
 ## The takes of each version of the sounds of VERSIONED, by sound.
 var _versions := {}
-var _version_label: Label
+var _version_label := VersionLabel.new()
 
 ## The players of each sound, as Voices, by sound.
 var _voices := {}
@@ -141,7 +140,7 @@ func _ready() -> void:
 		_last_start[sound] = -INF
 		_last_take[sound] = -1
 	InputActions.ensure()
-	_add_the_version_label()
+	add_child(_version_label)
 	use_version(version)
 
 
@@ -162,39 +161,12 @@ func use_version(number: int) -> void:
 		else:
 			takes[sound] = own
 		_last_take[sound] = -1
-	_version_label.text = "Gun sound: %s  [N]" % VERSIONS[version]
+	_version_label.show_text("Gun sound: %s  [N]" % VERSIONS[version])
 
 
 ## The takes of one version of a sound of VERSIONED; empty without its files.
 func takes_of(sound: StringName, number: int) -> Array:
 	return _versions[sound][number]
-
-
-## At the top right, under the sound button, and left out where that is.
-func _add_the_version_label() -> void:
-	var layer := CanvasLayer.new()
-	layer.visible = SoundMute.shows_indicator(OS.get_cmdline_args() + OS.get_cmdline_user_args())
-	add_child(layer)
-	_version_label = Label.new()
-	_version_label.name = "Version"
-	_version_label.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_version_label.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_version_label.add_theme_color_override("font_color", Color.WHITE)
-	_version_label.add_theme_color_override("font_outline_color", Color(0.0, 0.0, 0.0, 0.9))
-	_version_label.add_theme_constant_override("outline_size", 6)
-	layer.add_child(_version_label)
-	get_viewport().size_changed.connect(_fit_the_version_label)
-	_fit_the_version_label()
-
-
-## Keeps the label 10 pixels under the sound button, growing as it does.
-func _fit_the_version_label() -> void:
-	var scale_by := maxf(1.0, get_viewport().get_visible_rect().size.y / SoundMute.FULL_SIZE_HEIGHT)
-	var margin := roundf(SoundMute.MARGIN * scale_by)
-	_version_label.add_theme_font_size_override("font_size", roundi(SoundMute.FONT_SIZE * scale_by))
-	_version_label.offset_left = -margin
-	_version_label.offset_right = -margin
-	_version_label.offset_top = margin + roundf((SoundMute.HEIGHT + 10.0) * scale_by)
 
 
 func _physics_process(delta: float) -> void:
@@ -274,7 +246,7 @@ static func _setting(sound: StringName, what: String, otherwise: float) -> float
 static func _takes_at(path: String) -> Array:
 	var found := []
 	var file := path + "_1.wav"
-	while _is_here(file):
+	while is_here(file):
 		found.append(load(file))
 		file = "%s_%d.wav" % [path, found.size() + 1]
 	return found
@@ -283,7 +255,7 @@ static func _takes_at(path: String) -> Array:
 ## Whether a sound file can be loaded. Its .import file is in the repository and
 ## is enough for ResourceLoader, so outside an exported game, which holds no
 ## source files, the file itself is looked for too.
-static func _is_here(file: String) -> bool:
+static func is_here(file: String) -> bool:
 	return ResourceLoader.exists(file) and (OS.has_feature("template") or FileAccess.file_exists(file))
 
 

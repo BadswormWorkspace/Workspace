@@ -481,6 +481,7 @@ func _spawn_player(robot_design: RobotDesign, at: Transform3D) -> void:
 	player.destroyed.connect(_on_player_destroyed)
 	player.rammed.connect(effects.on_rammed)
 	player.weapon_fired.connect(effects.on_fired.bind(player))
+	effects.drive.follow(player)
 	_watch_for_salvage(player)
 	add_child(player)
 	camera_rig.follow(player, at.basis.get_euler().y)
@@ -702,6 +703,7 @@ func _spawn_enemy(index: int, at: Vector3) -> void:
 	enemy.destroyed.connect(_on_enemy_destroyed.bind(index, enemy))
 	enemy.rammed.connect(effects.on_rammed)
 	enemy.weapon_fired.connect(effects.on_fired.bind(enemy))
+	effects.drive.follow(enemy)
 	_watch_for_salvage(enemy)
 	enemies[index] = enemy
 	if type.leader:
