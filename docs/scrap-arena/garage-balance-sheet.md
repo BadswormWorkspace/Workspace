@@ -22,6 +22,8 @@ Each number is marked **data** (read from the game's files at `2c25bd7`),
 4. **A tank that lost much cannot pay to buy it back** with what one tank leaves.
    A vehicle can.
 5. **With slots, the tank's parts are all unlocked after three to five tanks.**
+6. **The free part for who cannot pay would give the tank upgrades without end,**
+   as the rule is written today (section 7).
 
 ## 1. What the owner has decided
 
@@ -81,18 +83,16 @@ prices, for destroyed parts only:
 | | Vehicle | Tank |
 |---|---|---|
 | Everything but the frame | 84 | 144 |
-| The least to move and fire | 36: a wheel, the turret, the gun | 96: a track, the ring, the turret, the cannon |
-| Against 84 | pays everything | pays neither |
+| The least to move and fire | 24: a wheel and the gun | 48: a track and the cannon |
+| Against 84 | pays everything | pays the least, not everything |
 
 - With 84 in hand the tank is short when it lost both tracks and two of ring,
   cannon and glacis (96), both tracks and the turret (108), or a track, the
   turret and two of those three (96).
 - After one upgrade (60 left), the vehicle is short from six parts lost.
-- At the low end of the intervals the tank's least is 81, within one tank.
-- **A gap to close:** the rule for who cannot pay names "the joint and the
-  starting gun". On the tank the gun stands on the turret too. Either the turret
-  is included, or the free cannon goes in the extra place, which needs no joint
-  (48 instead of 96).
+- The least counts on the extra place: the free gun goes in its own place if
+  that can still hold it, otherwise there (nora's rule, corrected). With no extra
+  place the tank needs ring and turret too, 96.
 
 **How often a player is short cannot be worked out.** It needs which parts a
 fight destroys, which only runs or play can say (M13).
@@ -189,16 +189,33 @@ between machines, only the blast is left to the tank's cannon.
 ## 7. What must always hold
 
 To become checks when the slots are built (nora's acceptance criteria, on #430,
-cover 1, 3 and 4):
+cover 3 and 4, and 1 for buying back):
 
-1. No sequence of buying, mounting, scrapping and Undo ends with more scrap or
-   more parts than it began with.
-2. A part given free, to who cannot pay, scraps for nothing. `slots-plan.md`
-   proposes the free part; without this rule it could be scrapped and offered
-   again without end.
+1. No sequence of buying, mounting, scrapping, upgrading and Undo ends with more
+   in scrap, parts and levels together than it began with, beyond the part given
+   free to who cannot pay.
+2. The free part cannot start a loop (below).
 3. Undo gives back machine, stock and scrap together.
 4. After any losses, with no scrap and nothing held, the machine leaves able to
    move and fire.
+
+**A loop in the free part, as the rule stands** (worked out). A free track scraps
+for 24, and an upgrade to level 2 costs 24:
+
+1. A tank has no track, mounted or held, and no scrap.
+2. It gets a track free, scraps it (24) and upgrades a part (0).
+3. It again has no track and no scrap: back to 2, until every part is at the top.
+
+Nothing need be destroyed first: a player can scrap both tracks, spend the 48,
+and begin. The vehicle does not loop: its free wheel and gun scrap for 9
+together, less than anything costs, and the next free part takes it. Today's game
+is safe too: only wheels can be bought back, and one scraps for 3.
+
+Two ways to close it:
+
+- **A (recommended).** The garage does not scrap the last wheel or track, nor the
+  last gun. A part can still be taken off. Nothing to remember.
+- **B.** A part given free scraps for nothing. The store must remember which.
 
 ## 8. Playtest metrics
 
@@ -235,10 +252,11 @@ player return.
 1. **A surcharge on the extra weapon:** A) none now, judged in play
    (recommended); B) a quarter of capacity (section 6).
 2. **Buying back:** nora's question 3 on #430, 12 and 36. From the balance side
-   the same, provided the free gun on the tank also gets its turret, or goes in
-   the extra place.
+   the same.
 3. **Reinforcements (#378):** A) there from the start; B) opened after the five
    tank types (recommended).
+4. **The loop in the free part:** A) the last wheel, track and gun cannot be
+   scrapped (recommended); B) a free part scraps for nothing.
 
 The number of extra places is nora's question 1 on #430. The design of the
 starting choice (#368) is nora's too, and has no proposal for its limit yet.
