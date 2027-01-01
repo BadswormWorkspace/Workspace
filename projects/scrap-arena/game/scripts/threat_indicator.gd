@@ -1,8 +1,8 @@
 class_name ThreatIndicator
 extends Control
 
-## Arrows round the crosshair pointing at enemies out of view: straight up is
-## ahead, straight down is behind. An enemy telegraphing an attack gets a large
+## Arrows round the middle of the screen pointing at enemies out of view:
+## straight up is ahead of the view, straight down is behind. An enemy telegraphing an attack gets a large
 ## arrow in its attack's colour, ringed as the attack nears; any other a small
 ## grey one. An enemy in view gets none: its telegraph shows in the world.
 
@@ -27,7 +27,7 @@ func _process(_delta: float) -> void:
 
 
 ## The arrows to draw, as {enemy, direction, position, threat, progress}, with
-## direction a unit vector on the screen from the crosshair.
+## direction a unit vector on the screen from its middle.
 func get_markers() -> Array[Dictionary]:
 	var markers: Array[Dictionary] = []
 	if arena == null or arena.camera_rig == null or arena.camera_rig.camera == null:

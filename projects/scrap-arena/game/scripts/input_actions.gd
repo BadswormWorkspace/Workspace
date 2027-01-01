@@ -9,6 +9,8 @@ const MOVE_BACK := &"move_back"
 const MOVE_LEFT := &"move_left"
 const MOVE_RIGHT := &"move_right"
 const FIRE := &"fire"
+## Held, the mouse turns the view and leaves the aim where it is.
+const LOOK_ROUND := &"look_round"
 const RELEASE_MOUSE := &"release_mouse"
 const RESTART := &"restart"
 ## Restart the arena with the first, second, third or fourth design.
@@ -33,6 +35,7 @@ static func ensure() -> void:
 	_add_key(MOVE_LEFT, KEY_A)
 	_add_key(MOVE_RIGHT, KEY_D)
 	_add_mouse_button(FIRE, MOUSE_BUTTON_LEFT)
+	_add_mouse_button(LOOK_ROUND, MOUSE_BUTTON_RIGHT)
 	_add_key(RELEASE_MOUSE, KEY_ESCAPE)
 	_add_key(RESTART, KEY_R)
 	_add_key(CHOOSE_DESIGN[0], KEY_1)
