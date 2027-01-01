@@ -246,7 +246,7 @@ A gate that fails stops the work there, and the report says so.
 | Gate | Passes when | Who |
 |---|---|---|
 | **G0 Design** | the owner accepts this document: passed, 2027-01-01 | owner |
-| **G1 Ground** | an empty C++ project packages in Development and Shipping; a cube hull on four plugin wheels drives straight and brakes; 50 removals of a wheel, one for each frame, with no assertion, no crash and no body thrown *(first value)*. **2027-01-01: passed for the ground, failed for the plugin** | dante |
+| **G1 Ground** | an empty C++ project packages in Development and Shipping; a cube hull on four plugin wheels drives straight and brakes; 50 removals of a wheel, one for each frame, with no assertion, no crash and no body thrown *(first value)*. **2027-01-01: both packages made; no counted run passes, the plugin fails `drive` and `remove`** | dante |
 | **G2 Same rules** | the same inputs give the same lost cubes, states, detached groups and fallen pieces as Godot, and decimal values within 0.1%, or within 0.001 of their own unit (m, m/s, degrees) where that is larger *(first values)*. Before that, [Godot repeats itself](#g2-a-godot-run-that-repeats) | dante, ilan reads the cases |
 | **G3 Sound physics** | all the measures of [the table below](#g3-what-is-measured) keep their limits, at 30 and at 60 frames a second | dante, pip |
 | **G4 Playable** | wheels, tracks and legs driven for ten minutes each with no crash; every goal of [the list below](#g4-the-goals-of-the-slice) reached by hand, and the table filled in | pip, quinn |
