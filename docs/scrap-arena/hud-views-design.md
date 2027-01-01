@@ -1,6 +1,7 @@
 # Scrap Arena: the HUD in three views
 
-By lena, 2027-01-01. **A proposal: nothing here is approved or built.** The
+By lena, 2027-01-01. **A proposal: as a whole not approved, and not built.** The owner answered the
+four questions at the end. The
 owner asked for it the same day, in lena's chat, with priority, and chose the
 second of the HUD concept pictures as its direction. The picture is a concept,
 not a capture of the game, and is not in this repository.
@@ -154,8 +155,9 @@ this HUD for them is proposed.
 
 Two seats, already designed. The **gunner's seat** is approved and in review
 (#362). The **pilot's seat** asked now is the **driver's cabin** of the same
-design, which the owner chose to decide after trying the gunner's seat
-(question 4). The wireframe is the cabin's.
+design. The owner had chosen to decide on it after trying the gunner's seat, and
+on 2027-01-01 chose to have it built (question 4), once Godot features resume.
+The wireframe is the cabin's.
 
 ```
  +----------------------------------------------------------------+
@@ -196,7 +198,7 @@ design, which the owner chose to decide after trying the gunner's seat
 | Stopped or lost part, in words | Approved, not built | #356 |
 | "Wave cleared" panel: parts, unlocked, scrap | Approved, being built | #304 |
 | Gunner's seat | In review | #338, #362 |
-| Driver's cabin | Designed; decided after the gunner's seat | #327 |
+| Driver's cabin | Designed; the owner wants it built; waits for features to resume | #327, question 4 |
 | Ammunition counter | Approved, not built | [`ammunition-plan.md`](ammunition-plan.md) |
 | Chain multiplier | Approved, not built | wiki |
 | Saw on its own key | Approved, not built | #342 |
@@ -242,4 +244,5 @@ On Discord and in lena's chat, one question at a time, A or B.
    **Answered** by the owner on the department's Discord, 2027-01-01:
    «inglese», and then, in lena's chat: «Solo inglese per ora».
 4. Driver's cabin: **A)** still decided after trying the gunner's seat; **B)**
-   build it now (A proposed).
+   build it, as soon as features resume (A proposed). **Answered** by the owner
+   in lena's chat, 2027-01-01: «B».
