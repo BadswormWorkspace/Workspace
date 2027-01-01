@@ -554,7 +554,8 @@ shot and the blast, and B to F of the tracks, always with engine B under the tra
   are meant, since the page plays them in turn; only the third had been accepted before.
 - **The blast is version E,** one of the new ones, made from the Sonniss bundle.
 - **The tracks are version B's.** The owner had accepted that file in the audio review of the
-  same day (issue #348, comment 8277306784, and the table above).
+  same day: the table of decisions in issue #348, comment 8277306784, and the row
+  "Tracks" under "The first versions, heard one file at a time", above.
 
 It is a choice made on files, on a page outside the game. As the partner reads the fourth
 point above, hearing them while driving and firing, in Unreal, is still to come. Whether the
