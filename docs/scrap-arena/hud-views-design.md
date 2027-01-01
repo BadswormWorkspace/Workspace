@@ -59,6 +59,9 @@ empty slot, no "reserved".
   worst state is also written ("Gun stopped"), so no colour is needed.
 - **Recovered and unlocked are different words** and never one count: recovered
   goes on this run's inventory, unlocked stays for the next runs.
+- **One sign, one meaning:** `▲` is a threat out of view and nothing else; `×` a
+  stopped part, as on the silhouette; a diamond only something to collect. On the
+  map `➢`, an open dart, is the player, `○` the goal and `□` a town.
 - **Crosshair:** game feedback on the screen. Normal, and out of reach (#351).
   The ammunition counter, approved and not built, goes beside it.
 - **Weapons and keys are two blocks** at the bottom, side by side. A module
@@ -110,10 +113,10 @@ fought, are open: this only reserves places.
  +----------------------------------------------------------------+
  | Wastes · day 2                                       [sound]   |
  |                                                  +-- MAP ---+  |
- |                                                  | you  ▲   |  |
- |           ◇ recovery                             | goal ◆   |  |
+ |                                                  | you  ➢   |  |
+ |           ◇ recovery                             | goal ○   |  |
  |                    [ your machine ]              +----------+  |
- |                          . . . route . . >   ◆ Town            |
+ |                          . . . route . . >   □ Town            |
  |                                                                |
  | +-------------------------+          +----------------------+  |
  | | [sil] CORE ████░ 64/80  |          | OBJECTIVE            |  |
@@ -146,7 +149,7 @@ its distance is 7 m for every machine.
  | +-------------------------+ [TURRET GUN] [K SAW   ] +-------+  |
  | | [sil] CORE ████░ 64/80  | [ready     ] [stopped ] |DRONES |  |
  | |       Mobility 78% Car  |                         |Attack |  |
- | |  ▲ Track stopped        |                         | 2 · 7 |  |
+ | |  × Track stopped        |                         | 2 · 7 |  |
  | |  Parts 3 · Scrap 18     |                         +-------+  |
  | +-------------------------+                                    |
  +----------------------------------------------------------------+
@@ -186,7 +189,7 @@ soon as features resume", which now means after the plan of the move.
  |  ==============================================|________|====  |
  | +-------------------------+ [TURRET GUN]             +-------+ |
  | | [sil] CORE ████░ 64/80  | [ready     ]             |DRONES | |
- | |  ▲ Heavy cannon stopped |                          | 2 · 7 | |
+ | |  × Heavy cannon stopped |                          | 2 · 7 | |
  | |  Parts 3 · Scrap 18     |                          +-------+ |
  | +-------------------------+                                    |
  +----------------------------------------------------------------+
@@ -213,7 +216,7 @@ soon as features resume", which now means after the plan of the move.
  | |====================== bonnet ============================|   |
  | | +-------------------------+ [TURRET GUN]    +----------+ |   |
  | | | [SIL, larger] CORE 64/80| [ready     ]    | DRONES   | |   |
- | | |  ▲ Track stopped        |                 | 2 · 7    | |   |
+ | | |  × Track stopped        |                 | 2 · 7    | |   |
  | +-+-------------------------+-----------------+----------+-+   |
  +----------------------------------------------------------------+
 ```
