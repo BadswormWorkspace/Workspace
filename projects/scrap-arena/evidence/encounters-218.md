@@ -10,9 +10,9 @@ bringing the tower down, and disarm.** They wait for the owner's decision.
 Head-on is the fastest way in every yard, which the owner accepted on 2027-01-01
 ("The front rule" below).
 
-**Three of the rows that hold do so only with a correction of the scripted
-player,** not with any change to a yard: the window, the alley and the depot's
-cover ("What each correction moved").
+**Two of the rows that hold do so only with a correction of the scripted
+player,** not with any change to a yard: the window and the alley ("What each
+correction moved").
 
 | Yard | Way | Holds (wins at least two seeds) |
 |---|---|---|
@@ -29,15 +29,17 @@ cover ("What each correction moved").
 
 ## How it was measured
 
-- The runs, `front.gd`, `around.gd`, `stalemate.gd`, `blow.gd`, `open.gd` and
-  `ram.gd` were all taken on one tree: `concept/scrap-arena` at `495484b3` (#367, with the salvage
-  rule #320 and the stopped tracks #365) merged into this branch. **#381, the fix
-  of #372, is not in it:** it was merged into the parent afterwards, and with it
-  an enemy moves when a wreck stops its shells, so numbers may change. The tree
-  has the centred camera of #326 and the tank's explosive shell (#243), which is
-  the heavy cannon's: the siege tanks fire it, and the player's tank (key 2); the
-  vehicle's gun does not explode. Godot 4.8, headless, fixed 60 fps. Run from
-  `projects/scrap-arena/game/`.
+- "Runs" and "What each correction moved" were taken on `concept/scrap-arena` at
+  `e73e8997` merged into this branch: it has the salvage rule (#320), the stopped
+  tracks (#365) and #381, with which an enemy moves when a wreck stops its shells.
+- `front.gd`, `around.gd`, `stalemate.gd`, `blow.gd`, `open.gd` and `ram.gd` were
+  taken on the tree before #381 (`495484b3` merged) and not run again. None of
+  them decides a row but the drive through the breach, which `open.gd` and
+  `ram.gd` measure with no enemy in the yard.
+- The tree has the centred camera of #326 and the tank's explosive shell (#243),
+  which is the heavy cannon's: the siege tanks fire it, and the player's tank
+  (key 2); the vehicle's gun does not explode. Godot 4.8, headless, fixed 60 fps.
+  Run from `projects/scrap-arena/game/`.
 - `evidence/encounters-218/runs.gd` plays one way with one seed by pressing the
   game's own actions; its header lists the arguments. The seed moves the start
   by a metre. A run is stopped at 240 s.
@@ -68,7 +70,7 @@ order of the times.
 | Depot | `headon` | 3 | 18.8, 20.4, 21.8 | 70, 70, 60 |
 | Depot | `tower` | 0 | — | — |
 | Depot | `cover` | 2 | 41.9, 63.9 | 32, 25 |
-| Depot | `disarm` | 1 | 50.0 | 33 |
+| Depot | `disarm` | 1 | 49.0 | 33 |
 
 ### How far to trust a row
 
@@ -87,7 +89,8 @@ order of the times.
   with the centred camera `cover` went from two wins to one, `hole` from three
   to two and the alley from none to one, then `flank` from three to two, and with
   #320 and #365 `disarm`, with the corrections out, from none to one, and the
-  cannon comes off in about half the time. None of these was traced.
+  cannon comes off in about half the time. With #381 `cover`, with the
+  corrections out, went from one to two. None of these was traced.
 
 ### What each correction moved
 
@@ -101,23 +104,30 @@ puts them back one at a time, in the order they were made. Same tree, seeds 1 to
 |---|---|---|---|---|---|---|
 | Square `window` | 0 | 2 | 2 | 2 | 2 | 2 |
 | Square `headon` (the alley) | 1 | 1 | 1 | 1 | 1 | 3 |
-| Depot `cover` | 1 | 1 | 2 | 2 | 2 | 2 |
+| Depot `cover` | 2 | 2 | 2 | 2 | 2 | 2 |
 | Depot `disarm` | 1 | 1 | 1 | 1 | 1 | 1 |
 
 - **`window`: the script stays at the window.** It judged the tank unseen by a
   line from middle to middle, which runs under the sill, and drove away.
 - **`road`: a shorter road to the depot's stack.** It needed 18 s to get there,
-  steering into the wall. The one win of `disarm` also went from 59.3 to 50.0 s.
-- **`wreck` and `giveup`** (a wreck between the two hides the enemy; a station not
-  reached in 6 s is left) **changed no row on this tree.**
+  steering into the wall. It changes which seeds of `cover` win (2 and 3 without
+  it, 1 and 2 with it), not how many, and the one win of `disarm` goes from 59.3
+  to 49.0 s.
+- **`wreck` and `giveup`** (a wreck between the two hides the enemy for the
+  script; a station not reached in 6 s is left) **changed no row on this tree.**
+  `wreck` is the script's side of what #381 changed for the enemy: without one the
+  script shoots into a wreck, without the other the tank did.
 - **`alley`: the script steps back while the tank warns,** as the design says the
   alley is played.
 
 Every other row had the same winners, times and core in all six series.
 
-**Before #320 and #365** the corrections moved `disarm` too: none without them,
-one with `road` and `wreck` together (seeds 1 to 3, run then with throwaway
-copies of the script). On the tree above it is one either way.
+**The game has since done on its own what two corrections did.** On the tree without
+#381 `cover` won one seed until `road` was put in, so this record then counted it
+as held by a correction: with the corrections out its seed 2 ran to the 240 s
+limit, and with #381, the only game code changed since, it wins at 94.6 s. Before
+#320 and #365 `disarm` won none without the corrections and one with `road` and
+`wreck` together (run then with throwaway copies of the script).
 
 ### Head-on
 
@@ -152,8 +162,8 @@ loses all the rest within 13 to 21 s. What takes it was not traced.
 **The wreck.** A disarmed tank charges, and its wreck can end between the player
 and the other tank. That tank checked its line against standing structures only,
 so it kept shooting into the wreck without moving (#372; `stalemate.gd` showed it
-at `03ccdc34`). On the tree measured above that script no longer sets it up: its
-player is killed at 58 s.
+at `03ccdc34`). #381 fixed it: the tank moves. By `495484b3`, before the fix,
+that script no longer set it up, as its player was killed at 58 s.
 
 **The window** is glass, 2 m wide from 2 to 3.5 m up, and one hit breaks a cube of
 it. With the script standing there it wins two seeds of three, after about a
@@ -241,8 +251,7 @@ Found here in shared code, left alone by this branch, and fixed since:
 - An enemy waiting for room without a word (#283).
 - A wall panel cut along its foot that the vehicle could not move (#284).
 - A water tank riding on a siege tank and pressing it down (#285).
-- A tank shooting into a wreck that stops its shells (#372), fixed in the parent
-  by #381, which the tree of "Runs" does not have.
+- A tank shooting into a wreck that stops its shells (#372, fixed by #381).
 
 ## Captures
 
@@ -269,8 +278,8 @@ front, and last to accept head-on as the quickest way and add no rule (that last
 answer given in vera-creative-director's chat, as relayed to me). The rule is not
 in the game: these were measures in memory, with the same seeds. The first two
 rows are from throwaway probes, not committed, run on the tree before #320 and
-#365 with the script before its last corrections. The last two are from the tree
-and script of "Runs". None of them decides which ways hold.
+#365 with the script before its last corrections. The last two are from the
+script of "Runs" on the tree before #381. None of them decides which ways hold.
 
 | Tried | What the scripted runs did |
 |---|---|
