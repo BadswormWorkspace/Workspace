@@ -122,11 +122,14 @@ parliamo delle vicinanze / 2. A / 3. B.. ma in futuro".
 - **A disturbed measure may be played again.** The question: "Se un altro programma disturba
   una misura, si può ripetere? A) Sì (consigliato): i giri scartati si mostrano comunque, e
   si scartano senza guardare se sono andati bene o male. B) No: conta anche il giro
-  disturbato." It holds for window 5. The rules of the Godot gate are not touched.
+  disturbato." The partner had said that the Godot gate had the opposite rule. As the partner
+  reads it, the answer is about window 5, and says nothing on the Godot gate.
 - **The laptop comes later, over the home network.** The question: "Possiamo provare il gioco
   anche sul portatile? A) Sì, con una chiavetta (consigliato). B) Sì, con la rete di casa.
-  C) Non ancora." No day is set, so nothing is copied or prepared on the laptop now. This
-  takes the laptop out of window 5, where the approved plan of the move had it.
+  C) Non ancora." The owner set no day. As the partner reads "ma in futuro", nothing is
+  copied or prepared on the laptop now, and its trial comes after the coming window 5. Point
+  5 of the approved plan still has the laptop in that window, until the owner confirms the
+  change; the partner asks it together with the go.
 
 The partner had said that these answers do not start the window: it needs its own go, asked
 when the code is written and quinn-qa has reviewed it.
