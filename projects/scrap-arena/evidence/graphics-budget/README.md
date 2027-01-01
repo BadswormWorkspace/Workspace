@@ -4,10 +4,21 @@ The measurement behind the graphics budget for the reference PC (RTX 4070) and
 the laptop (GTX 1650 Ti). This file sets no budget number: none is set before
 the baseline exists.
 
+The scenarios in detail and the provisional work list are in
+[preparation.md](preparation.md).
+
 ## What is measured
 
 The build is pinned to `0a2c1aa`, the one that passed the scale gate of #65,
 at 1600x900 with vsync off. The same series runs on both machines.
+
+`-Commit <hash>` measures another build, with its own checkout: to compare a
+fix, run the series once on the commit before it and once on the fix, with the
+same `-Commit` given to `-Setup` and to the series. A commit with an asset
+manifest takes its models from the asset store
+([docs/asset-store](../../../../docs/asset-store/README.md)): `-Setup` restores
+them and stops if one is missing. The baseline's own commit holds its models in
+Git and needs no store.
 
 | set | scenario | why |
 |---|---|---|

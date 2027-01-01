@@ -1,13 +1,19 @@
 #Requires -Version 7
 <#
 The graphics baseline of Scrap Arena (issue #219), on one machine, in one
-command. The same series runs on the reference PC and on the laptop, always on
-the same pinned commit, so before and after compare the same scenario.
+command. The same series runs on the reference PC and on the laptop, on a
+pinned commit, so before and after compare the same scenario.
 
+  -Commit       the commit measured; without it, 0a2c1aa, the build that passed
+                the scale gate of #65. To compare a fix, run the series once on
+                the commit before it and once on the fix
   -Godot        Godot 4.8's console program; without it, the GODOT variable's,
                 or the one under LOCALAPPDATA/Programs/Godot/4.8-stable
   -Setup        makes the pinned checkout and imports it, then stops. Run it
-                before the measuring window: it is not a measurement
+                before the measuring window: it is not a measurement. Where the
+                commit has an asset manifest, it first restores the assets from
+                the store (npm run assets -- restore; docs/asset-store), which
+                the machine must have
   -Out          the output folder; without it, one named after the GPU and time
   -Runs         runs of each set, except the cold one
   -ShowOnly     prints the command of each run and starts nothing
@@ -31,6 +37,7 @@ nvidia-smi samples the GPU beside each run. summarize.ps1 then writes
 summary.md in the output folder.
 #>
 param(
+  [ValidatePattern('^[0-9a-f]{7,40}$')] [string]$Commit = '0a2c1aa',
   [string]$Godot = $env:GODOT,
   [switch]$Setup,
   [string]$Out = '',
@@ -41,10 +48,9 @@ param(
 $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
 
-# The build that passed the scale gate of #65.
-$Commit = '0a2c1aa'
+$short = $Commit.Substring(0, 7)
 $repo = (Resolve-Path -LiteralPath "$PSScriptRoot/../../../..").Path
-$checkout = Join-Path $repo ".superpowers/baseline/game-$Commit"
+$checkout = Join-Path $repo ".superpowers/baseline/game-$short"
 $game = Join-Path $checkout 'projects/scrap-arena/game'
 $runner = Join-Path $checkout 'projects/scrap-arena/evidence/cubes-stage-2/gate_runs.ps1'
 $probe = (Join-Path $PSScriptRoot 'render_probe.gd') -replace '\\', '/'
@@ -64,6 +70,11 @@ if ($Setup) {
     git -C $repo worktree add --detach $checkout $Commit
     if ($LASTEXITCODE) { throw "no checkout of $Commit at $checkout" }
   }
+  if (Test-Path -LiteralPath (Join-Path $checkout 'assets.manifest')) {
+    Push-Location -LiteralPath $checkout
+    try { node scripts/asset-store/store.mjs restore } finally { Pop-Location }
+    if ($LASTEXITCODE) { throw 'assets missing or different: nothing imported' }
+  }
   & $Godot --headless --path $game --import
   if ($LASTEXITCODE) { throw "the import failed, exit code $LASTEXITCODE" }
   "ready: $checkout"
@@ -74,8 +85,8 @@ if (-not (Test-Path -LiteralPath $runner)) { throw "no pinned checkout at ${chec
 
 $gpuName = 'unknown-gpu'
 if (-not $ShowOnly) {
-  $head = git -C $checkout rev-parse --short HEAD
-  if ($head -ne $Commit) { throw "$checkout is at $head, not $Commit" }
+  $head = git -C $checkout rev-parse HEAD
+  if (-not $head.StartsWith($Commit.ToLower())) { throw "$checkout is at $head, not $Commit" }
   if (git -C $checkout status --porcelain) { throw "$checkout is not clean" }
   if (-not (Test-Path -LiteralPath (Join-Path $game '.godot'))) { throw 'the checkout is not imported: run with -Setup first' }
   $shares = foreach ($i in 1..10) {
@@ -91,7 +102,7 @@ if (-not $ShowOnly) {
 
 if (-not $Out) {
   $slug = ($gpuName -replace 'NVIDIA|GeForce', '').Trim().ToLower() -replace '[^a-z0-9]+', '-'
-  $Out = Join-Path $repo ".superpowers/baseline/results/$slug-$(Get-Date -Format 'yyyyMMdd-HHmm')"
+  $Out = Join-Path $repo ".superpowers/baseline/results/$slug-$short-$(Get-Date -Format 'yyyyMMdd-HHmm')"
 }
 $Out = (New-Item -ItemType Directory -Force $Out).FullName
 
