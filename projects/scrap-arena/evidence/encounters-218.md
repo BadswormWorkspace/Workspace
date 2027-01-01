@@ -25,9 +25,9 @@ Head-on is the fastest way in every yard, which the owner accepted on 2027-01-01
 
 ## How it was measured
 
-- Every run below was taken on the tree that merges `concept/scrap-arena` up to
-  pull request #345 (brick and sheet metal under explosive shells) into this
-  branch; it has the centred camera of #326 and the tank's explosive shell
+- Every run in "Runs" was taken on the tree that merges `concept/scrap-arena` up
+  to the salvage rule (#320) and the stopped tracks (#365) into this branch; it
+  has the centred camera of #326 and the tank's explosive shell
   (#243), which is the heavy cannon's: the siege tanks fire it, and the player's
   tank (key 2); the vehicle's gun does not explode. `runs.gd` as it is in this
   branch; Godot 4.8, headless, fixed 60 fps. Run from
@@ -56,15 +56,15 @@ order of the times.
 | Overpass | `headon` | 3 | 9.8, 9.8, 10.3 | 80, 80, 80 |
 | Overpass | `drop` | 3 | 16.0, 24.9, 25.6 | 77, 43, 40 |
 | Overpass | `flank` | 2 | 53.7, 69.3 | 35, 15 |
-| Overpass | `duel` | 3 | 23.0, 23.9, 23.9 | 70, 80, 80 |
+| Overpass | `duel` | 3 | 19.1, 21.5, 21.9 | 80, 80, 80 |
 | Square | `headon` (the alley) | 3 | 30.9, 41.2, 46.7 | 80, 80, 70 |
 | Square | `window` | 2 | 62.5, 62.6 | 80, 80 |
 | Square | `hole` | 2 | 73.6, 75.0 | 40, 40 |
 | Square | `breach` | 3 | 39.2, 41.6, 45.3 | 60, 70, 60 |
 | Depot | `headon` | 3 | 18.8, 20.4, 21.8 | 70, 70, 60 |
 | Depot | `tower` | 0 | — | — |
-| Depot | `cover` | 2 | 41.7, 63.9 | 32, 25 |
-| Depot | `disarm` | 1 | 79.5 | 20 |
+| Depot | `cover` | 2 | 41.9, 63.9 | 32, 25 |
+| Depot | `disarm` | 1 | 50.0 | 33 |
 
 ### How far to trust a row
 
@@ -156,7 +156,7 @@ it moves. Since #283 the game says so and marks the spot.
 |---|---|
 | The tank stops under the deck | yes, at z 1.3 (`test_yard_overpass.gd`) |
 | What the slab destroys on a siege tank | 198 to 250 of 5280 (4 to 5 percent) with the tank at (0, 0) yaw 180, (0, 0) yaw 0 and (1, -1) yaw 180; never disarms; the tank drives on (`blow.gd`, both south pillars) |
-| How much sooner the fight ends | not sooner than head-on: `drop` median 24.9 s, `duel` 23.9 s, `headon` 9.8 s. The drop runs are won by the gun |
+| How much sooner the fight ends | not sooner than head-on: `drop` median 24.9 s, `duel` 21.5 s, `headon` 9.8 s. The drop runs are won by the gun |
 | What the player loses while cutting the deck | 34, 111 and 122 of 3045 cube health |
 | Salvage under the slab | not measured: the script does not collect salvage |
 | Sizes | vehicle 3.0 w x 3.5 h x 6.5 l; siege tank 4.0 x 3.0 x 7.5 |
@@ -166,7 +166,7 @@ it moves. Since #283 the game says so and marks the spot.
 | Which way the tower falls | towards the cut side, but the water tank comes down nearly where it stood |
 | What its water tank destroys on a siege tank | 290 to 1630 of 5280, by where and how the tank stands; in three of five placements the cannon is destroyed (`blow.gd`) |
 | Whether an enemy shot finishes a leg | not measured: no run isolates the enemy's fire on a cut leg |
-| Time to shoot off the cannon | 13.5 to 13.8 s (overpass `duel`) |
+| Time to shoot off the cannon | 13.5 to 13.8 s (overpass `duel`, on the tree before #320 and #365) |
 
 ### The breach
 
@@ -231,8 +231,9 @@ Asked whether to keep the aim that head-on is not the quickest way, the owner
 chose a stronger front, then to redraw the yards around a rule on the tank's
 front, and last to accept head-on as the quickest way and add no rule (that last
 answer given in vera-creative-director's chat, as relayed to me). The rule is not
-in the game: these were measures in memory, same tree and seeds as the table
-above, with the script as it was before its last corrections.
+in the game: these were measures in memory, with the same seeds, on the tree
+before #320 and #365 and with the script as it was before its last
+corrections.
 
 | Tried | What the scripted runs did |
 |---|---|
