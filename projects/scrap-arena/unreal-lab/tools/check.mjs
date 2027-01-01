@@ -113,9 +113,10 @@ export function againstWall(frames, hull, { loose = false, slides = true, leaves
   return { passed: failures.length === 0, failures, figures: { short_of_wall_m: round(face - nearest), slid_m: round(slid), off_m: round(off), gain_mps: round(gain) } };
 }
 
-// By forces. Fixed before the first run in Unreal, but for how far it goes, its lean and
-// its height without wheels, added when a review showed what passed without them. Whole, the figures of criteria 2 and
-// 5 within SHARE of the game's. Without wheels the game's figures are only the aim.
+// By forces. Whole, the figures of criteria 2 and 5 within SHARE of the game's. With a
+// side gone these are only a floor: passing does not mean that it pulls as the game does.
+// docs/scrap-arena/unreal-trial-window-2.md says which limits came before the first run
+// in Unreal and which after it.
 const PROMISED = { go: ['top_mps', 'to_top_s'], brake: ['stop_m'], left: ['turned_deg', 'moved_m'], right: ['turned_deg', 'moved_m'] };
 const FORCES = { pull_deg: 15, steer_deg: 3, moved_m: 3, least_speed: 0.5, skid_m: 0.5, height_m: 0.05, sunk_m: 0.3, lean_deg: 15 };
 

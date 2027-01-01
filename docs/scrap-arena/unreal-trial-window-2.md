@@ -21,20 +21,35 @@ The forces are in `Rules/WheelForces.cpp`, plain C++ without Unreal, tested in
 seconds with a small body simulation. The formula of window 1 is still there: F
 changes between the two while playing, and `run.ps1 -Drive` chooses for scripts.
 
-Limits of `tools/check.mjs` (`byForces`), fixed before the first run in Unreal:
-criteria 2 and 5 within 10% of the game's figures; at rest under 0.05 m/s; with one
-side gone at least 15 degrees to that side in the run, with at least half the
-game's speed; held the other way, at least 3 degrees that way.
+## The limits, and when each was set
 
-A review during the window showed broken vehicles that would still pass. Added then,
-after the first runs: how far it goes in a turn (10%), after losing a side and
-backwards (half the game's), its lean (15 degrees), its height without wheels, and
-how far a wall may throw it (1 m).
+Criteria 2, 3 and 5 have their numbers in the proposal. Criterion 4 has none there:
+every number for it below is dante's. Git cannot show the order, because the checker
+and the first results came in with the same commit, `46a8cddf`.
+
+| Limit in `tools/check.mjs`, by forces | Set |
+|---|---|
+| whole: top speed, time to it, metres to stop and degrees turned within 10% of Godot's run | proposal (criteria 2 and 5) |
+| at rest under 0.05 m/s for 10 s | proposal (criterion 3) |
+| one side gone: at least 15 degrees to that side, top speed at least half the game's and at most 10% above it | before the first run in Unreal, but after seeing the small body simulation |
+| held the other way: at least 3 degrees that way and 3 m | the same |
+| no wheels: at most 0.5 m; whole: height within 5 cm; a wall: at most 15 cm into it | the same |
+| metres gone in a turn within 10%; with a side gone, metres forwards and backwards at least half the game's | after the first runs, from the review |
+| leaning at most 15 degrees; at most 30 cm lower with a side gone; thrown at most 1 m off a wall | after the first runs, from the review |
+| in `wall-away` it may pass beside the wall | after a run failed there |
+
+Dante keeps the later ones. All but the last make the check stricter, and no value of
+the driving was changed to meet them. The last one did turn a failure into a pass: that scenario is
+there for a fault of the formula, and by forces the vehicle takes another path.
+They are not first values, and a later window may not loosen them to pass.
 
 ## Result
 
-**Criteria 2 to 5 pass by script. The owner has not driven it yet**, and criterion 4
-asks for that too.
+**Criteria 2, 3 and 5 pass by script. Criterion 4 is open.** Its scripted run passes,
+but only a floor: it pulls to the side without wheels by 15 degrees or more,
+and can be held. It is not within 10% of the game, nor near it: 39 degrees against 85 passes. So the
+pass does not say that the pull is good. The owner decides that by driving, and has
+not driven it yet.
 
 | Criterion | Godot | By forces in Unreal |
 |---|---|---|
@@ -56,7 +71,8 @@ Also seen or measured:
 - Every key was pressed by a temporary probe inside the game, several at once too:
   losing wheels, changing cannon, starting again and changing the way of driving,
   while moving. No error. The same runs exercise the formula below and above 60
-  frames a second. The probe is not in Git: these were single measurements.
+  frames a second. **Not reproducible:** the probe is not in Git, and this and the
+  frame rates above were measured once.
 - By forces it stops at a wall and does not go through.
 - It turns round its rear wheels, as a vehicle on four wheels does; the game's
   formula turns it round its middle. In a turn it therefore ends up to 2 m from
@@ -64,8 +80,9 @@ Also seen or measured:
 
 What these figures do not say:
 
-- **The pull is partly a rule.** In the small body simulation, dragging the
-  hull alone turns it 13 to 17 degrees, less than the game wants, so half of the game's own pull is added to the tyres.
+- **The pull is partly a rule.** In the small body simulation, dragging the hull alone
+  turns it 13 to 17 degrees, less than the game wants, so half of the game's own
+  pull is added to the tyres.
   It still pulls less than in Godot. The owner's hands decide whether it is enough.
 - **It is not a real car.** The game brakes at 22 m/s², more than real tyres hold.
   Ours hold three times their load, and push near the height of the centre of mass,
@@ -81,7 +98,7 @@ All scenarios by the formula pass again with the corrected code. The old code fo
 walls **also passed** the scenarios written to catch it, `wall` and `wall-turn`: they
 proved nothing about the fault. Looking further, a turn into the wall while still
 speeding up shows it: the old code gains 0.32 m/s in one frame, where the engine
-can give 0.12. That is now the scenario `wall-flat`, and the checker refuses such a
+can give 0.12 (measured once, by putting the old code back). That is now the scenario `wall-flat`, and the checker refuses such a
 gain. The old code fails it and the new one passes. The fault was real and small.
 
 The same search found a second one, in the new code too: turning away from the wall
