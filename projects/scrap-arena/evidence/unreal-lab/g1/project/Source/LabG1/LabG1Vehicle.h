@@ -11,9 +11,7 @@ class UStaticMeshComponent;
 
 /**
  * A hull and four wheels driven by Chaos Modular Vehicle, with the mass, wheel
- * radius and top speed of Scrap Arena's vehicle. The plugin's own pawn cannot be
- * derived from in C++ (its constructor is not exported), so this is put together
- * from the same two components.
+ * radius and top speed of Scrap Arena's vehicle.
  */
 UCLASS()
 class ALabG1Vehicle : public APawn
@@ -26,7 +24,7 @@ public:
 	virtual void OnConstruction(const FTransform& Transform) override;
 	virtual void BeginPlay() override;
 
-	/** Both from 0 to 1. To be called on every frame: the plugin forgets its inputs. */
+	/** Both from 0 to 1. To be called on every frame. */
 	void Drive(double Throttle, double Brake, double SpeedMps);
 
 	/** Lets a wheel go. False when it is gone already. */
