@@ -78,6 +78,69 @@ no purchases, and that each window needs its own go.
 **While the licence waited, everyone in the studio was to keep working on light tasks.** It
 is in the same direction; the producer hands them out.
 
+## 2027-01-01: a first scene to see and hear in Unreal comes earlier
+
+Issue #485; the page is pull request #487. The owner answered three questions in the producer's
+chat, late in the evening, and the producer relayed the questions and the answers word for word.
+The questions came with this line: "nessuna risposta avvia qualcosa, si approva solo su carta".
+
+1. **The scene comes before its turn.** "Nel piano approvato, suono, effetti e aspetto arrivano
+   dopo edifici, garage e nemici. Anticipiamo questa scena? A (consigliata): sì. La vedi e la
+   senti prima, e proviamo subito se i modelli veri entrano bene nel motore. B: no, seguiamo
+   l'ordine del piano; in questo caso le altre due domande non servono adesso." The owner
+   answered: "A".
+2. **The player drives the vehicle with the cannon mounted.** "In questa scena che cosa guidi? A
+   (consigliata): il veicolo con il cannone già montato. Si può già guidare, e con il cannone usa
+   i suoni che hai scelto. B: il carro, ma prima vanno fatti i cingoli in Unreal." The owner
+   answered: "A".
+3. **The vehicle has the truck's engine.** "Che motore deve avere il veicolo? A (consigliata da
+   Teo): il motore da camion già pronto. B: il motore del carro che hai già accettato." The owner
+   answered: "A". A listening page came with the question; the producer had written there that
+   its version C is answer A, the truck, and its version B is answer B, the tank.
+
+As the partner reads the first answer, the stages of the approved plan of the move stay as they
+are, and this scene takes a small part of two of them earlier. The rest of the page, its
+details included, is still a proposal. Nothing starts from these answers: no engine, no render, no
+production.
+
+## 2027-01-01: crash reports stay on the PC
+
+Issue #398. During the try of 22:55 a crash report went from the PC to Epic by itself, and nobody
+had allowed it: the facts are on the results page of window 5, in pull request #471. The partner
+told the owner, and that evening asked in its own chat how to stop it: A) two lines in the trial
+project only; B) "Anche il firewall di Windows", which blocks the program that sends, before the
+next start; C) "Lascia tutto com'è". The partner's last advice was B. The owner answered: "B".
+
+In the producer's chat, as the producer relayed it, the owner also answered "entrambe" to two
+points: "1. #484: unisco le ricette dei suoni. 2. Firewall: blocco del solo programma di Epic che
+invia i rapporti di crash."
+
+The owner wrote "fatto" in the partner's chat after applying the block. At 23:22 the partner read
+Windows' firewall rules on the PC, and by that reading both copies of the program in Unreal 5.8 were
+blocked from sending. This is the partner's own reading; no file in the repository shows it.
+
+**Then a short try, the same evening.** The partner asked in its own chat: "Dante può riaprire
+Unreal per 15 minuti al massimo?", for two things: a short start, to check that nothing tries to
+leave for Epic any more, and the building's fall in the packaged game, to narrow down the cause. "A)
+Sì, domani (consigliato)", "B) Sì, ora", "C) No, per ora". The owner answered: "B".
+
+It was done from 23:26 to 23:33. What came out, as dante reported it to the partner:
+
+- **Sending:** no session with Epic's usage statistics appeared in the log of the editor's one short
+  start, not even a blocked try. That log is the sending program's own. It stays on the PC and is
+  not in the trial's results, because it holds identifiers. The partner read it too: it ends at
+  23:27:35 and has no line that opens a session, while every earlier log of that program left on the
+  PC has one. By dante's conclusion the line on usage data worked in this one start. The line on
+  crash reports is not tried, since nothing crashed.
+- **The fall:** wrong in all seven runs of the packaged game. Three ran without drawing anything and
+  four with the game's window open; no screenshot was taken in any of them. So the
+  fault shows in the packaged game even when nothing is drawn. **The cause is not known.** Dante
+  first told the partner that it is in the packaged program, and then took that back as too much: it
+  may be there, or the fall may change at very small differences, which is dante's reading and not
+  shown.
+
+Another trial needs a new go.
+
 ## 2027-01-01: window 5 has its go
 
 Issue #398; the plan is pull request #471. The questions were put on its head 9e8b24fe; the
