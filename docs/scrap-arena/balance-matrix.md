@@ -8,9 +8,9 @@ Each number is marked **data** (read from the game), **measured** (run on the
 game's own code, with the command), **worked out** (arithmetic on data) or
 **proposal**.
 
-All numbers are at `f2dc739` of `concept/scrap-arena`, Godot 4.8, headless. The
-script was run again at `de5f194` after #257: of its tables only the upgrade
-costs changed (#310). The full tables are in
+All numbers are at `229573b` of `concept/scrap-arena`, Godot 4.8, headless, run
+for #344, except the times of whole runs and of the idle bot: those come from
+their own evidence, taken before the explosive shell. The full tables are in
 `projects/scrap-arena/evidence/balance-220/results.md`, printed by
 `balance_matrix.gd` beside it:
 
@@ -19,7 +19,10 @@ godot --headless --fixed-fps 60 --path projects/scrap-arena/game \
   -s <absolute path>/projects/scrap-arena/evidence/balance-220/balance_matrix.gd
 ```
 
-The simulation is seeded: consecutive runs print the same output.
+The simulation is seeded: consecutive runs print the same output. Since #344 the
+script fires the cannon as the game does, a hit and then the blast. Before that
+change it printed at `229573b` the same tables as before, because it did not see
+the shell.
 
 The waves are today's test, and the game may not have them (owner,
 `direction.md`, 2026-12-31). So since #319 income is counted in siege tanks
@@ -36,8 +39,9 @@ salvaged, not in waves.
 2. **Stacking salvaged cannons now costs speed, and is still strong.** It
    multiplies firepower and, from the front, the tank's survival. Since #256 the
    vehicle pays with 14 to 9 m/s for two, the tank with 7 to 5.7.
-3. **The heavy cannon is weaker than the turret gun** against robots and against
-   every measured column but the one-cube steel one, and weighs 16 times as much.
+3. **The heavy cannon is weaker than the turret gun,** its shell included: against
+   robots, the concrete pillar and the catwalk leg. It equals it on the water
+   tower leg, wins on the one-cube steel column, and weighs 16 times as much.
 4. **Upgrades take several enemies.** Since #257, every module at level 3 takes
    five siege tanks for the vehicle and four for the tank, salvaged whole and
    scrapped. The salvage rule designed in #255, not built, raises that to between
@@ -61,7 +65,7 @@ salvaged, not in waves.
 | `vehicle_turret` | joint | 180 | 24 | 7.5 | turns what it carries | own vehicle | HP, turn rate |
 | `track` | locomotion | 1440 | 42 | 34 | thrust 300, 7 m/s, turns on the spot | tanks | HP, thrust |
 | `wheel` | locomotion | 150 | 4.4 | 34 | thrust 90, 14 m/s, car handling | own vehicle; a lost one is bought back for 12 scrap | HP, thrust |
-| `heavy_cannon` | weapon | 720 | 120 | 6 | 45 every 1.5 s, arc 16°, pitch -10° to 20°, 90 m/s | tanks | HP, damage |
+| `heavy_cannon` | weapon | 720 | 120 | 6 | 45 every 1.5 s, half of it a 2 m blast, arc 16°, pitch -10° to 20°, 90 m/s | tanks | HP, damage |
 | `vehicle_gun` | weapon | 720 | 7.5 | 96 | 10 every 0.2 s, arc 120°, pitch -30° to 85°, 70 m/s | own vehicle | HP, damage |
 
 **The turret gun is the best armour there is:** 96 HP per kilogram, against 5
@@ -131,11 +135,11 @@ single shots.
 | Target | Front | Side | Rear |
 |---|---|---|---|
 | vehicle | 29 / 11 | 15 / 4 | 27 / 7 |
-| tank | 29 / 9 | 31 / 8 | 19 / 7 |
+| tank | 29 / 9 | 31 / 8 | 19 / 6 |
 | leader (level 3 tank) | 45 / 13 | 47 / 13 | 30 / 9 |
 | vehicle + hull | 29 / 11 | 29 / 11 | 27 / 7 |
 | vehicle + 2 cannons | 29 / 11 | 15 / 4 | 27 / 7 |
-| tank + 2 cannons | 89 / 17 | 31 / 8 | 19 / 7 |
+| tank + 2 cannons | 89 / 17 | 31 / 8 | 19 / 6 |
 
 In seconds of steady fire, the cannon takes 1.6 to 2.7 times as long as the gun
 on the vehicle, the tank and the leader, and longer in every other case
@@ -153,7 +157,7 @@ silence at the weapon / shots to silence at the joint:
 
 At the joint the weapons come off whole: the tank's turret with its cannon, the
 vehicle's gun. Stacked cannons shield the ring from the front only: from the
-side the tank with two more still loses it in 14 gun shots or 5 cannon shots,
+side the tank with two more still loses it in 14 gun shots or 4 cannon shots,
 and drops all three cannons.
 
 A tank's track takes about six times the shots of its core from the side: there
@@ -167,9 +171,26 @@ the side.
 | Column | Turret gun | Heavy cannon | Ram |
 |---|---|---|---|
 | `concrete_pillar` | 1.8 s | 3.0 s | 0.5 s |
-| `water_tower_leg` | 3.0 s | 4.5 s | 1.0 s |
+| `water_tower_leg` | 3.0 s | 3.0 s | 1.0 s |
 | `catwalk_leg` | 3.8 s | 6.0 s | 3.0 s |
 | `steel_column` | 0.6 s | first shot | first blow |
+
+## What the shell changed (measured, #344)
+
+Nothing changes for the turret gun, for the vehicle as shipped, for the
+loadouts' stats or for the salvage from a core kill. What does, in cannon shots,
+before and with the shell:
+
+| Case | Level 1 | Level 3 |
+|---|---|---|
+| Core kill, rear: tank, and with one cannon, two cannons or a glacis added | 7 → 6 | 5 → 6 |
+| Core kill, front: tank; vehicle + glacis | same | 8 → 7; 9 → 8 |
+| Core kill, front: tank + cannon; + 2 cannons; + glacis | same | 7 → 8; 13 → 14; 6 → 8 |
+| Joint: tank and tank + 2 cannons, side; rear | 5 → 4; 8 → 6 | same |
+| Weapons: leader, rear; tank + 2 cannons, rear | same | 20 → 21; 23 → 15 |
+| Column: `water_tower_leg` | 4.5 s → 3.0 s | |
+
+Some cases take fewer shots and some more. Why was not measured.
 
 ## Pressure, salvage, upgrades
 
@@ -204,10 +225,10 @@ not built.
 
 **How far to trust the duels.** The district's idle bot, which stands still
 against one siege tank, was lost at 41.8 s in the vehicle and 51.3 s in the
-tank (measured, `evidence/145-opening-waves.md`). The duels' shot counts and the
-tank's attack cycle give 18 to 51 s for the vehicle and 32 to 41 s for the tank,
-by side. The tank's measured time is outside that range, so the duels compare
-loadouts and do not predict a fight.
+tank (measured before the shell, `evidence/145-opening-waves.md`). The duels'
+shot counts and the tank's attack cycle give 18 to 51 s for the vehicle and 27 to
+41 s for the tank, by side. The tank's measured time is outside that range, so the
+duels compare loadouts and do not predict a fight.
 
 ## Not in the numbers above (theoretical)
 
@@ -216,7 +237,7 @@ Each of these changes the matrix once it is in the game and measured.
 | What | State | What to check then |
 |---|---|---|
 | Damage kinds (shots, blades, impacts) | approved, planned (`damage-kinds-plan.md`); robots take every kind normally at first | the column table |
-| The cannon's explosive shell, the enemies' too | **in the game since #254** (`explosive-shell-plan.md`), after the numbers above were taken; they were not run again | by that plan a direct hit on a tank or the vehicle deals what it did, so the duels should hold; the blast adds damage around it, a job the gun does not do. Run T1 |
+| A shell opens about 2.5 m in brick and 1 m in sheet metal | decided by the owner (`direction.md`, 2027-01-01), in review (#337) | brick and sheet metal have no row here yet; it may be the job the cannon wins |
 | Ammunition: 480 rounds; 60 solid and 8 explosive shots; incendiaries | planned (`ammunition-plan.md`) | a full stock is 4800 damage for the gun and 3060 for the cannon (worked out, direct damage) |
 | What an enemy's block gives, by its state: still working, recovered and unlocked; not working but not destroyed, unlocked only; destroyed, half its scrap or less | decided by the owner (`direction.md`, 2026-12-31), designed (`salvage-rule-design.md`), not built (#320) | the scrap per tank, in the table of "Pressure, salvage, upgrades" |
 | After a core kill, blocks still attached leave scrap and the player picks **one** of them to unlock; blocks taken off before all unlock (P1) | decided by the owner (`direction.md`, 2026-12-31), not built (#320) | parts to use at once come from shooting them off; a core kill alone gives one unlock |
@@ -253,12 +274,15 @@ core kill"): what a core kill leaves is scrap, and also unlocks. The same day th
 owner limited the unlock to one block for each core kill, picked by the player
 ("A core kill unlocks one block").
 
-**On P4,** the recommendation is to decide after the explosive shell (#243) is in
-the game and play-tested: with an area of effect, a slow cannon may be fair. The
-shell is in the game since #254 and the owner has tried it (`direction.md`,
-2027-01-01); the matrix has not been run with it. Until then a salvaged cannon
-costs speed while it still kills robots more slowly than the gun, so expect it to
-be mounted less.
+**On P4,** the shell is in the game (#254), the owner has tried it
+(`direction.md`, 2027-01-01) and the matrix has been run with it (#344). On
+direct hits it changes little: against robots the cannon still takes 1.6 to 2.7
+times as long as the gun, above the 0.8 to 1.25 proposed below. P4 would bring
+that to about 1.0 to 1.6 (worked out). What the blast adds, on a miss, beside the
+target and on buildings, is not in the duels. My recommendation is to ask after
+#337: a wide hole in brick may be the named job the cannon wins, and then its
+rate need not change. Until then a salvaged cannon costs speed while it still
+kills robots more slowly than the gun, so expect it to be mounted less.
 
 | # | Proposal | Effect (worked out) | Where | Owner |
 |---|---|---|---|---|
@@ -282,6 +306,7 @@ Progression and resources have their own plan, with the tests from T5:
 
 ## What this matrix does not measure
 
-Movement, aim error, arcs during a fight, two enemies at once, loadouts placed
-differently (the script picks one place for each mounted module), and the
-debug hangar, where nothing is scarce.
+Movement, aim error, shells that miss and burst beside (6.5 damage at 1 m from
+the vehicle's side, `evidence/explosive-shell.md`), arcs during a fight, two
+enemies at once, loadouts placed differently (the script picks one place for each
+mounted module), and the debug hangar, where nothing is scarce.
