@@ -1,7 +1,8 @@
 # Scrap Arena: the view in the arena
 
-Issue #325, 2026-12-31, by lena. A **proposal** for the owner's requests, not
-built: the code is #326 and starts only when the owner has approved this.
+Issue #325, 2026-12-31, by lena, for the owner's requests. **Approved by the
+owner**, 2027-01-01, in ilan's chat, as ilan reported it: "telecamera centrale
+(#328= facciamola". Not built: the code is #326.
 
 The owner, in lena's chat, 2026-12-31: "la telecamera e' come sulla spalla,
 starebbe meglio centrale. e la possibilità di ruotare la telecamera senza
@@ -39,6 +40,12 @@ passes through it.
 For the build: `player_robot.gd` reads `camera_rig.yaw` both to move and to aim,
 so the free view needs angles of its own and leaves that one alone. In the
 workshop the right button keeps taking a part off.
+
+**The arrow to the aim point** (a look added by lena after the approval): the
+crosshair's small cross with an open chevron pointing outwards, white with a dark
+edge, 32 px in from the edge of the screen. The threat arrows are filled
+triangles on a ring round the middle, so the two differ in shape and place. It
+never lies over the HUD's panel or top lines: there it slides along the edge.
 
 **Passes when:** holding the button and turning half round, the aim point does
 not move and the robot's heading with a key held does not change; releasing puts
