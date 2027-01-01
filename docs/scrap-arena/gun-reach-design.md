@@ -43,7 +43,8 @@ cannot say one thing and the gun do another. It changes no rule.
 The player's gun turns up and down towards the aim, within its limits, at 90
 degrees a second (first value). It tilts about the back end of its barrel; the
 vehicle's gun 1 m ahead of it (`trunnion` in the module's data), so that its
-barrel clears the turret better (first value, to check on captures).
+barrel clears the turret better (first value; what it looks like is in
+`projects/scrap-arena/evidence/gun-reach/`).
 
 - **What is seen is what is hit:** the tilt is part of the module's pose, so
   mesh, colliders, damage lookup and muzzle move together. Agreed with ilan, who
