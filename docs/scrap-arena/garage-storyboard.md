@@ -204,12 +204,13 @@ Three presses, each one a picture of its own:
 Everything done in the visit goes back. The machine is the one of moment 1: same parts,
 same places, same dirt, same lean. The sketches are those of the base.
 
+- **The pictures of moment 3, backwards:** 3c, 3b, 3a, 1, one for each press of Undo
+  ([Screens](#screens)). Plates, then module, then extension: nothing
+  is ever seen hanging without its support.
 - **It does not look like damage.** No sparks, smoke, falling pieces or soot: what was
   added turns clear, as in the preview, and is gone in less than half a second.
-- The order is the reverse of the mounting: plates, module, extension. Nothing is ever
-  seen hanging without its support.
-- If Undo also works one action at a time, the pictures are those above, backwards: 3c,
-  3b, 3a, 1.
+- If the owner wants an `Undo all` button too, everything turns clear together and the
+  machine is at once that of moment 1.
 - The machine does not say that the scrap and the parts are back: the screens do.
 
 ## The storyboard in one table
@@ -360,6 +361,7 @@ allowed.
 - [ ] The gun's faction is told at the size it has on the screen.
 - [ ] No part hangs, crosses another or touches a wheel. The outrigger clears the front
       wheel at full steer and the rear one at full travel; the gun on the carrier clears
-      the cabin as it turns.
+      the cabin as it turns. The steering part needs a new model: the front wheels of the
+      trailer's buggy do not steer (mira-artist).
 - [ ] No letters, marks or emblem; no shape taken from an existing work.
 - [ ] Nothing is under a panel, in any moment.
