@@ -342,6 +342,9 @@ The rules below are **[Proposed]**. Budgets are silas's (#219); sounds and
 effects are teo-audio-vfx's. The physics, the damage and the timing do not
 change: only what is seen and heard on top of them.
 
+The look of imaginary modules, light effects included, has its own supplement:
+[modules and effects](art-bible-modules-and-effects.md).
+
 | | Scavengers | Fortress cities | Martians |
 | --- | --- | --- | --- |
 | Muzzle | Dirty, uneven flash, thick smoke | Short square flash, side vents | Violet gathers inward, then a thin pulse |
@@ -413,7 +416,8 @@ yet. Content, with models that exist and no new one:
 - the vehicle in the player's greys, alone and with modules in the colours of
   each faction;
 - the three in a row at 10, 25 and 54 m, in sun and in shade, and from above;
-- for the Martians, colour only, on borrowed shapes: there is no Martian model.
+- for the Martians, colour only, on borrowed shapes: this was approved before the
+  manta existed.
 
 The colours could be applied when the game loads a model, by the name of the
 material slot: `_material_like` in `game/scripts/robots/module_view.gd` already
@@ -490,8 +494,9 @@ Found while writing. Each has a proposal above or a decision below.
   writing. Drones are equipment, and are designed in #258.
 - **The pictures picked in #209** on the same day differ: a white and yellow
   fortress, a smooth black and white Martian.
-- **No Martian asset exists**, and the vehicles already queued as issues come
-  from sketches made before this direction.
+- **The only Martian model is the manta**, on wheels, which came after this was
+  written. The other vehicles queued as issues come from sketches made before this
+  direction.
 
 ## Decisions for the owner
 
