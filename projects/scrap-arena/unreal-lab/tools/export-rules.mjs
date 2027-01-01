@@ -100,6 +100,7 @@ function parseDefaults(text, names) {
 
 const KINDS = ['Structure', 'Core', 'Locomotion', 'Weapon', 'Joint'];
 const HANDLINGS = ['Free', 'Tracks', 'Car'];
+const vector = (at) => `{ ${at.map(real).join(', ')} }`;
 const real = (number) => (Number.isInteger(number) ? `${number}.0` : String(number));
 const quote = (text) => JSON.stringify(text);
 const cell = (at) => `{ ${at.join(', ')} }`;
@@ -108,10 +109,12 @@ const cells = (all) => (all.length ? `{ ${all.map(cell).join(', ')} }` : '{}');
 /** The header. read gives a file of the game by its path from the game's folder. */
 export function exportHeader(read, scenarios, commit) {
   const design = parseResource(read('data/robots/vehicle.tres'));
+  const tank = parseResource(read('data/robots/tank.tres'));
   const defaults = parseDefaults(read('scripts/robots/module_type.gd'),
-    ['working_threshold', 'damaged_threshold', 'thrust', 'top_speed', 'acceleration', 'wheel_radius']);
-  const types = [...new Set([...design.modules.map((m) => m.type), 'heavy_cannon'])].map((id) => {
-    const type = { kind: 0, handling: 0, blocked_faces: [], section_axes: [0, 0, 0], ...defaults, ...parseResource(read(`data/modules/${id}.tres`)) };
+    ['working_threshold', 'damaged_threshold', 'thrust', 'top_speed', 'acceleration', 'wheel_radius', 'joint_turn_rate_degrees',
+      'fire_interval', 'projectile_speed', 'damage', 'blast_share', 'arc_degrees', 'min_pitch_degrees', 'max_pitch_degrees']);
+  const types = [...new Set([...design.modules, ...tank.modules].map((m) => m.type).concat('heavy_cannon'))].map((id) => {
+    const type = { kind: 0, handling: 0, blocked_faces: [], section_axes: [0, 0, 0], shields_neighbours: false, muzzle_cube: [0, 0, 0], muzzle_offset: [0, 0, 0], ...defaults, ...parseResource(read(`data/modules/${id}.tres`)) };
     for (const needed of ['id', 'display_name', 'cubes', 'cube_health', 'cube_mass', 'color']) {
       if (type[needed] === undefined) throw new Error(`${id} has no ${needed}`);
     }
@@ -121,22 +124,36 @@ export function exportHeader(read, scenarios, commit) {
       + `\t  .BlockedFaces = ${cells(type.blocked_faces)},\n`
       + `\t  .WorkingFrom = ${real(type.working_threshold)}, .StoppedFrom = ${real(type.damaged_threshold)},\n`
       + `\t  .Thrust = ${real(type.thrust)}, .Drives = Handling::${HANDLINGS[type.handling]}, .TopSpeed = ${real(type.top_speed)}, .Acceleration = ${real(type.acceleration)},\n`
-      + `\t  .WheelRadius = ${real(type.wheel_radius)}, .SectionAxes = ${cell(type.section_axes)} },`;
+      + `\t  .WheelRadius = ${real(type.wheel_radius)}, .SectionAxes = ${cell(type.section_axes)},\n`
+      + `\t  .bShields = ${type.shields_neighbours}, .TurnRate = ${real(type.joint_turn_rate_degrees)}, .MuzzleCube = ${cell(type.muzzle_cube)}, .MuzzleOffset = ${vector(type.muzzle_offset)},\n`
+      + `\t  .FireInterval = ${real(type.fire_interval)}, .ShotSpeed = ${real(type.projectile_speed)}, .Damage = ${real(type.damage)}, .BlastShare = ${real(type.blast_share)},\n`
+      + `\t  .Arc = ${real(type.arc_degrees)}, .LowestPitch = ${real(type.min_pitch_degrees)}, .HighestPitch = ${real(type.max_pitch_degrees)} },`;
   });
-  const placements = design.modules.map((m) => {
+  const place = (m) => {
     const facing = m.facing ?? [0, 0, -1];
     if (facing[1] !== 0) throw new Error(`${m.type}: a part facing up or down is not in the trial, facing ${facing}`);
     return `\t{ .Type = ${quote(m.type)}, .At = ${cell(m.cell)}, .Facing = ${cell(facing)}, .bMounted = ${Boolean(m.mount)}, .Mount = ${cell(m.mount ?? [0, 0, 0])} },`;
-  });
+  };
   const plays = scenarios.scenarios.map((s) => `\t{ .Name = ${quote(s.name)}, .bCannon = ${s.cannon}, .Lose = ${quote(s.lose)}, .LoseAt = ${s.lose_at}, .bWall = ${Boolean(s.wall)},\n`
     + `\t  .Phases = { ${s.phases.map((p) => `{ ${quote(p.name)}, ${p.frames}, ${real(p.throttle)}, ${real(p.steer)} }`).join(', ')} } },`);
+
+  const volleys = (scenarios.shots ?? []).map((s) => `\t{ .Name = ${quote(s.name)}, .bTank = ${s.machine === 'tank'}, .Damage = ${real(s.damage)}, .Times = ${s.times}, .Direction = ${vector(s.direction)},\n`
+    + `\t  .At = { ${s.at.map(vector).join(', ')} } },`);
 
   const car = parseConstants(read('scripts/robots/car_handling.gd'),
     ['MAX_STEER', 'MIN_STEER', 'STEER_RATE', 'REVERSE_SHARE', 'BRAKE', 'DRAG', 'GRIP', 'MIN_WHEELBASE']);
   const pull = parseConstants(read('scripts/robots/side_pull.gd'), ['TRACKS_SHARE', 'WHEELS_SHARE', 'MIDDLE']);
-  const size = parseConstants(read('scripts/robots/robot_module.gd'), ['CELL_SIZE']);
+  const size = parseConstants(read('scripts/robots/robot_module.gd'), ['CELL_SIZE', 'MUZZLE_REACH']);
+  const hole = parseConstants(read('scripts/robots/hole_rule.gd'), ['PROBE', 'DEPTH_WEIGHT', 'REACH']);
+  const salvage = {
+    ...parseConstants(read('scripts/robots/bonus_rules.gd'), ['SHIELDED_DAMAGE']),
+    ...parseConstants(read('scripts/workshop/inventory.gd'), ['SCRAP_PER_CUBE']),
+    ...parseConstants(read('scripts/arena.gd'), ['PICKUP_RADIUS', 'PICKUP_HEIGHT']),
+    ...parseConstants(read('scripts/projectile_system.gd'), ['LIFETIME']),
+    ...parseDefaults(read('scripts/projectile_system.gd'), ['impulse_per_speed']),
+  };
   const camel = (name) => name.toLowerCase().replace(/(?:^|_)(\w)/g, (_, letter) => letter.toUpperCase());
-  const constants = Object.entries({ ...car, ...pull, ...size }).map(([name, number]) => `constexpr double ${camel(name)} = ${real(number)};`);
+  const constants = Object.entries({ ...car, ...pull, ...size, ...hole, ...salvage }).map(([name, number]) => `constexpr double ${camel(name)} = ${real(number)};`);
 
   return `// Written by tools/export-rules.mjs from the Scrap Arena game at ${commit}
 // and from scenarios.json. Do not edit: run the script again.
@@ -157,11 +174,19 @@ ${types.join('\n')}
 };
 
 inline const std::vector<Placement> Vehicle = {
-${placements.join('\n')}
+${design.modules.map(place).join('\n')}
+};
+
+inline const std::vector<Placement> Tank = {
+${tank.modules.map(place).join('\n')}
 };
 
 inline const std::vector<Scenario> Scenarios = {
 ${plays.join('\n')}
+};
+
+inline const std::vector<Volley> Volleys = {
+${volleys.join('\n')}
 };
 }
 `;

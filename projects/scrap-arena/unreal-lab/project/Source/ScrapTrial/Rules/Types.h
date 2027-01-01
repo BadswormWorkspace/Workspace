@@ -55,6 +55,23 @@ struct PartType
 	double WheelRadius = 0.0;
 	/** The axes that tell its sections apart; all zero when it has none. */
 	Cell SectionAxes;
+	/** Armour: the working parts linked to it take less damage. */
+	bool bShields = false;
+	/** How fast a joint turns what it carries, in degrees a second. */
+	double TurnRate = 90.0;
+	/** Where its shots leave from, in its own space, and how far off the cube's middle. */
+	Cell MuzzleCube;
+	Vec MuzzleOffset;
+	/** Seconds from a shot to the next, and metres a second. */
+	double FireInterval = 0.5;
+	double ShotSpeed = 50.0;
+	double Damage = 10.0;
+	/** The share of its damage that goes off where the shot lands. */
+	double BlastShare = 0.0;
+	/** Degrees: how wide it fires, and how low and high. */
+	double Arc = 150.0;
+	double LowestPitch = -30.0;
+	double HighestPitch = 45.0;
 };
 
 /** Where a design puts a part. */
@@ -87,5 +104,16 @@ struct Scenario
 	/** A slanting wall stands in its way. */
 	bool bWall = false;
 	std::vector<Phase> Phases;
+};
+
+/** The same shots for both games: each place in turn, so many times over. */
+struct Volley
+{
+	std::string Name;
+	bool bTank = false;
+	double Damage = 0.0;
+	int Times = 0;
+	Vec Direction;
+	std::vector<Vec> At;
 };
 }

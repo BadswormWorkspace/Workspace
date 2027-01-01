@@ -8,11 +8,12 @@ with the producer: the build loads the processor and the disk fully.
                reference  plays the scenarios in a copy of the Godot game, unseen
                build      builds the project for the editor
                try        plays every scenario in Unreal, unseen, and checks it
-               seen       one scenario in a window, with a screenshot
+               seen       one scenario in a window, with screenshots
                play       opens the yard for a player; ends when they quit
                all        reference, rules, build, try: the default
   -Drive       formula (the game's own), forces (our wheels on a loose body) or both
-  -Only        names of the scenarios to try; without it, every one
+  -Only        names of the scenarios to try, 'round' for the round that plays
+               itself; without it, every one
   -Engine      the folder UE_5.8; without it, the one registered for this user
   -Godot       the Godot 4.8 console program; without it, the usual place
   -CapMinutes  after this long it stops what it started and says what is missing
@@ -51,7 +52,8 @@ $wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'r
 
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
-$scenarios = @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name)
+# The round is a player's: the Godot game has no reference for it.
+$scenarios = @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
 $unknown = @($Only | Where-Object { $_ -notin $scenarios })
 if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
 if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
@@ -172,7 +174,7 @@ try {
         '@echo off'
         "call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul || exit /b 1"
         "cd /d `"$build`" || exit /b 1"
-        "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\Robot.cpp`" `"$rules\Driving.cpp`" `"$rules\WheelForces.cpp`" /Fe:rules-test.exe || exit /b 1"
+        "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\*.cpp`" /Fe:rules-test.exe || exit /b 1"
         "`"$build\rules-test.exe`" `"$($reference -replace '\\', '/')`""
       )
     }
@@ -211,7 +213,7 @@ try {
       if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
       $code = Invoke-Step "$way-$name" $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', "-TrialDrive=$way", "-TrialScenario=$name", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
       if ($ShowOnly) { continue }
-      $text = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name $way | Out-String
+      $text = ($name -eq 'round' ? (node (Join-Path $PSScriptRoot 'tools/check-round.mjs') $folder $way) : (node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder (Join-Path $reference $name) $name $way)) | Out-String
       Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
       $check = $text | ConvertFrom-Json
       # Passed only when the checker says so: a checker that stops says nothing.

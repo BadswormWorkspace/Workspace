@@ -1,7 +1,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
-#include "Rules/Types.h"
+#include "Rules/Robot.h"
 
 class AActor;
 class UInstancedStaticMeshComponent;
@@ -22,8 +22,23 @@ namespace ScrapShapes
 	/** A plain color, as the game writes it. */
 	UMaterialInterface* Paint(UObject* Owner, const Scrap::Rgb& Color);
 
-	/** The cubes of one part, drawn and nothing else. Registered under Parent. */
-	UInstancedStaticMeshComponent* MakeCubes(AActor* Owner, USceneComponent* Parent, const Scrap::PartType& Type);
+	FString Words(const std::string& From);
+
+	/** The cubes of one part, registered under Parent. Solid ones stop what meets them; the others are only drawn. */
+	UInstancedStaticMeshComponent* MakeCubes(AActor* Owner, USceneComponent* Parent, const Scrap::PartType& Type, bool bSolid = false);
 	/** Puts one cube at each place, in the component's own space. */
 	void SetCubes(UInstancedStaticMeshComponent* Cubes, const TArray<FVector>& Places);
 }
+
+/** The parts a machine has now, drawn under one component. The actor owns what it makes. */
+class FScrapDrawing
+{
+public:
+	/** Each part stands about its own middle, so that a wheel can turn about its axle. */
+	void Update(AActor* Owner, USceneComponent* Body, const Scrap::Robot& Machine, bool bSolid);
+	void Clear();
+	UInstancedStaticMeshComponent* Find(const Scrap::Part* One) const { return Drawn.FindRef(One); }
+
+private:
+	TMap<const Scrap::Part*, UInstancedStaticMeshComponent*> Drawn;
+};

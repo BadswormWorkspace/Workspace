@@ -3,6 +3,7 @@
 #include "GameData.h"
 
 #include <algorithm>
+#include <cmath>
 #include <map>
 #include <set>
 
@@ -60,9 +61,20 @@ std::vector<Placement> VehicleDesign(bool bCannon)
 	return Design;
 }
 
+std::vector<Placement> DesignOf(const Robot& Machine)
+{
+	std::vector<Placement> Design;
+	for (const PartPtr& One : Machine.GetParts())
+	{
+		Design.push_back(One->From);
+	}
+	return Design;
+}
+
 Part::Part(const PartType& InType, const Placement& Place)
 	: Type(InType)
 	, Facing(Place.Facing)
+	, From(Place)
 {
 	for (const Cell& Offset : Type.Cubes)
 	{
@@ -183,6 +195,80 @@ void Robot::Damage(PartPtr Target, const Cell& At, double Amount, Lost& Out)
 	Refresh();
 }
 
+void Robot::Hit(const Vec& At, const Vec& Direction, double Amount, Lost& Out)
+{
+	const double Length = std::sqrt(Direction.X * Direction.X + Direction.Y * Direction.Y + Direction.Z * Direction.Z);
+	const Vec Along = Length > 0.0 ? Vec{ Direction.X / Length, Direction.Y / Length, Direction.Z / Length } : Vec{};
+	const Vec Entry = { At.X + Along.X * Data::Probe, At.Y + Along.Y * Data::Probe, At.Z + Along.Z * Data::Probe };
+	const auto Axis = [](double Value) { return static_cast<int>(std::floor(Value / Data::CellSize)); };
+	const Cell First = { Axis(Entry.X), Axis(Entry.Y), Axis(Entry.Z) };
+
+	double Left = Amount;
+	const std::vector<PartPtr> Before = Parts;
+	for (const PartPtr& One : Before)
+	{
+		if (std::any_of(One->Cubes.begin(), One->Cubes.end(), [&](const Cube& Each) { return Each.At == First; }))
+		{
+			Left -= Deal(One, First, Left, Out);
+			break;
+		}
+	}
+	if (Left <= 0.0 || !IsAlive())
+	{
+		return;
+	}
+
+	struct Near
+	{
+		double Distance;
+		PartPtr Of;
+		Cell At;
+	};
+	std::vector<Near> Reached;
+	for (const PartPtr& One : Parts)
+	{
+		for (const Cube& Each : One->Cubes)
+		{
+			const Vec Middle = CellCentre(Each.At);
+			const Vec Off = { Middle.X - Entry.X, Middle.Y - Entry.Y, Middle.Z - Entry.Z };
+			const double Deep = Off.X * Along.X + Off.Y * Along.Y + Off.Z * Along.Z;
+			if (Deep < -Data::CellSize * 0.5)
+			{
+				continue;
+			}
+			const Vec Side = { Off.X - Along.X * Deep, Off.Y - Along.Y * Deep, Off.Z - Along.Z * Deep };
+			const double Distance = std::sqrt(Side.X * Side.X + Side.Y * Side.Y + Side.Z * Side.Z + Deep * Deep * Data::DepthWeight * Data::DepthWeight);
+			if (Distance <= Data::Reach)
+			{
+				Reached.push_back({ Distance, One, Each.At });
+			}
+		}
+	}
+	std::stable_sort(Reached.begin(), Reached.end(), [](const Near& A, const Near& B) { return A.Distance < B.Distance; });
+	for (const Near& Next : Reached)
+	{
+		if (Left <= 0.0 || !IsAlive())
+		{
+			return;
+		}
+		Left -= Deal(Next.Of, Next.At, Left, Out);
+	}
+}
+
+double Robot::Deal(const PartPtr& Target, const Cell& At, double Amount, Lost& Out)
+{
+	const auto Struck = std::find_if(Target->Cubes.begin(), Target->Cubes.end(), [&](const Cube& One) { return One.At == At; });
+	// An earlier cube of the same shot may have taken it off.
+	if (Struck == Target->Cubes.end() || std::find(Parts.begin(), Parts.end(), Target) == Parts.end())
+	{
+		return 0.0;
+	}
+	const double Factor = Target->bShielded ? Data::ShieldedDamage : 1.0;
+	const double Taken = std::min(Amount * Factor, Struck->Health);
+	Damage(Target, At, Amount * Factor, Out);
+	return Taken / Factor;
+}
+
 void Robot::Destroy(PartPtr Target, Lost& Out)
 {
 	const std::vector<Cube> Standing = Target->Cubes;
@@ -208,14 +294,14 @@ void Robot::LoseSide(int Side, Lost& Out)
 /** Takes a destroyed part away, and every part that only it held to the core. */
 void Robot::Remove(const PartPtr& Target, Lost& Out)
 {
-	if (!Target->Cubes.empty())
-	{
-		Out.Groups.push_back({ { Target }, true });
-	}
 	std::erase(Parts, Target);
 	if (Target == Core)
 	{
 		Core.reset();
+	}
+	if (!Target->Cubes.empty())
+	{
+		Out.Groups.push_back({ { Target }, true, !Core });
 	}
 	for (const std::vector<PartPtr>& Group : Groups())
 	{
@@ -223,13 +309,13 @@ void Robot::Remove(const PartPtr& Target, Lost& Out)
 		{
 			continue;
 		}
-		Out.Groups.push_back({ Group, false });
+		Out.Groups.push_back({ Group, false, !Core });
 		std::erase_if(Parts, [&](const PartPtr& One) { return std::find(Group.begin(), Group.end(), One) != Group.end(); });
 	}
 }
 
-/** The parts that hold together: two are linked where their cells share an open face. */
-std::vector<std::vector<PartPtr>> Robot::Groups() const
+/** For each part, those linked to it: their cells share a face open on both sides. */
+std::vector<std::vector<PartPtr>> Robot::Links() const
 {
 	std::map<Cell, PartPtr> Owners;
 	for (const PartPtr& One : Parts)
@@ -239,6 +325,36 @@ std::vector<std::vector<PartPtr>> Robot::Groups() const
 			Owners[At] = One;
 		}
 	}
+	std::vector<std::vector<PartPtr>> Result;
+	for (const PartPtr& From : Parts)
+	{
+		std::vector<PartPtr> Linked;
+		for (const Cell& At : From->Footprint)
+		{
+			for (const Cell& Direction : Directions)
+			{
+				const auto Found = Owners.find(Add(At, Direction));
+				if (Found == Owners.end() || Found->second == From || !SameSide(From, Found->second)
+					|| std::find(Linked.begin(), Linked.end(), Found->second) != Linked.end())
+				{
+					continue;
+				}
+				const PartPtr& To = Found->second;
+				if (From->IsFaceOpen(Direction) && To->IsFaceOpen({ -Direction.X, -Direction.Y, -Direction.Z }))
+				{
+					Linked.push_back(To);
+				}
+			}
+		}
+		Result.push_back(Linked);
+	}
+	return Result;
+}
+
+/** The parts that hold together. */
+std::vector<std::vector<PartPtr>> Robot::Groups() const
+{
+	const std::vector<std::vector<PartPtr>> Linked = Links();
 	std::set<PartPtr> Seen;
 	std::vector<std::vector<PartPtr>> Result;
 	for (const PartPtr& Start : Parts)
@@ -250,28 +366,23 @@ std::vector<std::vector<PartPtr>> Robot::Groups() const
 		std::vector<PartPtr> Group = { Start };
 		for (std::size_t Next = 0; Next < Group.size(); ++Next)
 		{
-			const PartPtr From = Group[Next];
-			for (const Cell& At : From->Footprint)
+			const auto Index = std::find(Parts.begin(), Parts.end(), Group[Next]) - Parts.begin();
+			for (const PartPtr& To : Linked[static_cast<std::size_t>(Index)])
 			{
-				for (const Cell& Direction : Directions)
+				if (Seen.insert(To).second)
 				{
-					const auto Found = Owners.find(Add(At, Direction));
-					if (Found == Owners.end() || Seen.contains(Found->second) || !SameSide(From, Found->second))
-					{
-						continue;
-					}
-					const PartPtr To = Found->second;
-					if (From->IsFaceOpen(Direction) && To->IsFaceOpen({ -Direction.X, -Direction.Y, -Direction.Z }))
-					{
-						Seen.insert(To);
-						Group.push_back(To);
-					}
+					Group.push_back(To);
 				}
 			}
 		}
 		Result.push_back(Group);
 	}
 	return Result;
+}
+
+bool Robot::HoldsTogether() const
+{
+	return Core && Groups().size() == 1;
 }
 
 Box Robot::Bounds(bool bHullOnly, bool bWheels) const
@@ -307,6 +418,13 @@ Box Robot::Bounds(bool bHullOnly, bool bWheels) const
 
 void Robot::Refresh()
 {
+	const std::vector<std::vector<PartPtr>> Linked = Links();
+	for (std::size_t Index = 0; Index < Parts.size(); ++Index)
+	{
+		Parts[Index]->bShielded = Parts[Index]->Works() && std::any_of(Linked[Index].begin(), Linked[Index].end(),
+			[](const PartPtr& Other) { return Other->Type.bShields && Other->Works(); });
+	}
+
 	Motion Next;
 	// The speeds of the last wheel stay when it is lost.
 	Next.TopSpeed = Now.TopSpeed;

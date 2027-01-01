@@ -3,7 +3,9 @@
 // Prints a line for each check; exit code 0 only when all pass.
 #include "Driving.h"
 #include "GameData.h"
+#include "Gun.h"
 #include "LooseBody.h"
+#include "Salvage.h"
 
 #include <algorithm>
 #include <cmath>
@@ -347,6 +349,164 @@ void TestAgainstGodot(const Scenario& Play, const std::string& Folder)
 }
 }
 
+/** What all the pieces give together. */
+Yield Everything(const Lost& Out)
+{
+	Yield All;
+	for (const Loose& Piece : Out.Groups)
+	{
+		const Yield One = Settle(Piece);
+		All.Scrap += One.Scrap;
+		All.Parts.insert(All.Parts.end(), One.Parts.begin(), One.Parts.end());
+	}
+	std::sort(All.Parts.begin(), All.Parts.end());
+	return All;
+}
+
+// The figures are those of the game's own test, test_salvage_rule.gd.
+void TestWhatATankGives()
+{
+	const std::vector<std::string> TurretAndCannon = { "heavy_cannon", "turret" };
+	{
+		Robot Tank(Data::Tank);
+		Lost Out;
+		Tank.Destroy(Find(Tank, "core"), Out);
+		const Yield All = Everything(Out);
+		Expect(All.Parts.empty() && All.Scrap == 84, "a whole tank killed at its core leaves no part and 84 scrap, here " + std::to_string(All.Scrap));
+	}
+	{
+		Robot Tank(Data::Tank);
+		Lost Out;
+		Tank.Destroy(Find(Tank, "turret_ring"), Out);
+		Expect(!Out.Groups.empty() && Out.Groups.back().Parts.size() == 2 && !Out.Groups.back().bScrap, "without its ring, turret and cannon fall in one piece");
+		Expect(Everything(Out).Parts == TurretAndCannon && Tank.IsAlive(), "both work, so both are recovered");
+		Tank.Destroy(Find(Tank, "core"), Out);
+		const Yield All = Everything(Out);
+		Expect(All.Parts == TurretAndCannon && (All.Scrap == 62 || All.Scrap == 63), "then the core: 62 or 63 scrap in all, here " + std::to_string(All.Scrap));
+	}
+	{
+		Robot Tank(Data::Tank);
+		const PartPtr Cannon = Find(Tank, "heavy_cannon");
+		Lost Out;
+		Leave(Tank, Cannon, Cannon->Footprint.size() / 2, Out);
+		Expect(Out.Groups.empty() && Cannon->State() == PartState::Stopped, "a cannon with half its cubes has stopped and stays on");
+		Tank.Destroy(Find(Tank, "turret_ring"), Out);
+		Expect(Everything(Out).Parts == std::vector<std::string>{ "turret" }, "it falls with the turret, and only the turret is recovered");
+	}
+	{
+		Robot Tank(Data::Tank);
+		const PartPtr Cannon = Find(Tank, "heavy_cannon");
+		Lost Out;
+		Leave(Tank, Cannon, 2, Out);
+		const Yield All = Everything(Out);
+		Expect(All.Parts.empty() && All.Scrap == 1, "a destroyed cannon with two cubes left gives one scrap and no part");
+	}
+	const PartType& Ring = FindType("turret_ring");
+	Expect(WorthOf(FindType("turret")) == 33 && FieldScrap(Ring, 2) == 1 && FieldScrap(Ring, 1) == 0 && FieldScrap(FindType("track"), 44) == 12 && FieldScrap(FindType("core"), 8) == 0,
+		"half a scrap for each cube, at most half the worth of the part, and nothing for a core");
+}
+
+void TestTheSlots()
+{
+	const std::vector<Slot>& Slots = VehicleSlots();
+	for (const Slot& Place : Slots)
+	{
+		Expect(InSlot(Data::Vehicle, Place) != nullptr, "the vehicle starts with a part in the slot " + Place.Name);
+		for (const Placement& Fit : Place.Takes)
+		{
+			Expect(CanStand(WithPart(Data::Vehicle, Place, Fit.Type)), Fit.Type + " stands in it");
+		}
+	}
+	const auto MassWith = [&](std::size_t Index, const std::string& Type) { return Robot(WithPart(Data::Vehicle, Slots[Index], Type)).GetMotion().Mass; };
+	Near(MassWith(0, "heavy_cannon"), 432.5, 1e-9, "with the cannon in the gun's slot it weighs");
+	Near(MassWith(1, "turret_ring"), 314.0, 1e-9, "with the ring in the turret's");
+	Near(MassWith(2, "glacis"), 327.0, 1e-9, "with the plate in front");
+	Expect(!CanStand({ Data::Vehicle.begin(), Data::Vehicle.begin() + 4 }), "four loose wheels do not stand");
+	std::vector<Placement> Twice = Data::Vehicle;
+	Twice.push_back(Twice.back());
+	Expect(!CanStand(Twice), "two parts cannot share a place");
+
+	Stock Held;
+	std::vector<Placement> Design = Data::Vehicle;
+	Expect(!Held.Mount(Design, Slots[0], "heavy_cannon"), "what was not collected cannot be mounted");
+	Held.Collect({ { "turret", "heavy_cannon" }, 5 });
+	Expect(Held.Scrap == 38 && Held.CountOf("heavy_cannon") == 1 && Held.CountOf("turret") == 0, "the cannon is kept, and the turret, which has no slot, is 33 scrap");
+	Expect(!Held.Mount(Design, Slots[2], "heavy_cannon"), "a cannon does not go in front");
+	Expect(Held.Mount(Design, Slots[0], "heavy_cannon") && Held.CountOf("heavy_cannon") == 0 && Held.CountOf("vehicle_gun") == 1, "mounted, it gives back the gun that was there");
+	Expect(InSlot(Design, Slots[0])->Type == "heavy_cannon" && Design.size() == Data::Vehicle.size(), "and the gun's slot holds the cannon");
+	Expect(Held.Mount(Design, Slots[0], "vehicle_gun") && Held.CountOf("heavy_cannon") == 1, "and the other way round");
+
+	Robot Worn(Data::Vehicle);
+	Lost Out;
+	Worn.LoseSide(-1, Out);
+	Expect(DesignOf(Worn).size() == 8 && CanStand(DesignOf(Worn)), "the design of a vehicle without two wheels has not got them");
+}
+
+void TestTheGun()
+{
+	const Robot Light(VehicleDesign(false));
+	const Robot Heavy(VehicleDesign(true));
+	const PartPtr Turret = Find(Light, "vehicle_turret");
+	const PartPtr Gun = Find(Light, "vehicle_gun");
+	const PartPtr Cannon = Find(Heavy, "heavy_cannon");
+	const Vec Left = { -50.0, 3.0, Turret->Middle().Z };
+	double Angle = 0.0;
+	int Steps = 0;
+	for (; std::abs(Angle - 90.0 * Degree) > 1e-9 && Steps < 600; ++Steps)
+	{
+		Angle = TurnTo(*Turret, Angle, Left, Tick);
+	}
+	Near(Steps * Tick, 1.0, 0.02, "seconds to turn a quarter to the left");
+	Near(TurnTo(*Turret, 170.0 * Degree, { 0.17, 3.0, 50.0 }, 1.0), -179.8 * Degree, 0.2 * Degree, "behind it, it goes the short way round");
+	const Vec Muzzle = MuzzleOf(*Gun, 0.0);
+	const Vec Aside = MuzzleOf(*Gun, 90.0 * Degree);
+	Expect(std::abs(Muzzle.X) < 1e-9 && Muzzle.Z < -2.5 && Aside.X < -1.5, "its shots leave ahead of the barrel, and to the left when it is turned left");
+	const auto Ray = [](double Yaw, double Pitch) { return Vec{ -std::sin(Yaw * Degree) * std::cos(Pitch * Degree), std::sin(Pitch * Degree), -std::cos(Yaw * Degree) * std::cos(Pitch * Degree) }; };
+	Expect(CanFire(*Gun, 0.0, Ray(59.0, 0.0)) && !CanFire(*Gun, 0.0, Ray(61.0, 0.0)), "the light gun fires 60 degrees to a side");
+	Expect(CanFire(*Cannon, 0.0, Ray(-7.9, 0.0)) && !CanFire(*Cannon, 0.0, Ray(-8.1, 0.0)), "the cannon only 8");
+	Expect(CanFire(*Cannon, 90.0 * Degree, Ray(95.0, 0.0)) && !CanFire(*Cannon, 90.0 * Degree, Ray(0.0, 0.0)), "measured from where the turret points");
+	Expect(CanFire(*Cannon, 0.0, Ray(0.0, 19.0)) && !CanFire(*Cannon, 0.0, Ray(0.0, 21.0)) && !CanFire(*Cannon, 0.0, Ray(0.0, -11.0)), "and it cannot point high or low");
+}
+
+/** The same shots as the Godot game, one by one: the same cubes must be left. */
+void TestShotsAgainstGodot(const Volley& Play, const std::string& Folder)
+{
+	std::ifstream File(Folder + "/shots-" + Play.Name + ".txt");
+	if (!File)
+	{
+		Expect(false, "shots " + Play.Name + ": no reference");
+		return;
+	}
+	Robot Machine(Play.bTank ? Data::Tank : Data::Vehicle);
+	const std::size_t Whole = Machine.GetParts().size();
+	Lost Out;
+	int Shots = 0;
+	int Different = 0;
+	std::string First;
+	for (int Time = 0; Time < Play.Times; ++Time)
+	{
+		for (const Vec& At : Play.At)
+		{
+			Machine.Hit(At, Play.Direction, Play.Damage, Out);
+			std::string Left;
+			for (const PartPtr& One : Machine.GetParts())
+			{
+				Left += (Left.empty() ? "" : " ") + One->Type.Id + ":" + std::to_string(One->Cubes.size());
+			}
+			std::string Godot;
+			std::getline(File, Godot);
+			++Shots;
+			if (Left != Godot && Different++ == 0)
+			{
+				First = ", at shot " + std::to_string(Shots) + " here [" + Left + "], Godot [" + Godot + "]";
+			}
+		}
+	}
+	std::string More;
+	Expect(Different == 0 && !std::getline(File, More), "shots " + Play.Name + ": " + std::to_string(Shots) + " leave what they leave in Godot, "
+		+ std::to_string(Whole - Machine.GetParts().size()) + " parts off" + First);
+}
+
 int main(int Count, char** Arguments)
 {
 	TestTheWholeVehicle();
@@ -360,6 +520,13 @@ int main(int Count, char** Arguments)
 	TestItGoesOnFromWhatItMet();
 	TestTheForcesDriveAsTheGame();
 	TestTheForcesWithoutWheels();
+	TestWhatATankGives();
+	TestTheSlots();
+	TestTheGun();
+	for (const Volley& Play : Data::Volleys)
+	{
+		TestShotsAgainstGodot(Play, Count > 1 ? Arguments[1] : "");
+	}
 	for (const Scenario& Play : Data::Scenarios)
 	{
 		if (!Play.bWall)

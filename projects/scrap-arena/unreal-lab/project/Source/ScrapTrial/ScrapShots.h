@@ -1,0 +1,47 @@
+#pragma once
+
+#include "CoreMinimal.h"
+#include "GameFramework/Actor.h"
+#include "Rules/Types.h"
+#include "ScrapShots.generated.h"
+
+class UInstancedStaticMeshComponent;
+
+/**
+ * Every shot in flight, as projectile_system.gd: straight lines that the whole path
+ * of each frame is searched along, so that none passes through anything. The blast
+ * of a shell strikes the tank it lands on and nothing else, which is less than the
+ * game does.
+ */
+UCLASS()
+class AScrapShots : public AActor
+{
+	GENERATED_BODY()
+
+public:
+	AScrapShots();
+	virtual void Tick(float DeltaSeconds) override;
+
+	void Fire(const FVector& From, const FVector& Direction, const Scrap::PartType& Gun, const AActor* Shooter);
+	void Clear();
+	int32 GetFired() const { return Fired; }
+	int32 GetStruck() const { return Struck; }
+
+private:
+	struct FShot
+	{
+		FVector At = FVector::ZeroVector;
+		FVector Velocity = FVector::ZeroVector;
+		double Blow = 0.0;
+		double Blast = 0.0;
+		double Age = 0.0;
+		TWeakObjectPtr<const AActor> Shooter;
+	};
+	bool Fly(FShot& Shot, double Seconds);
+
+	UPROPERTY()
+	TObjectPtr<UInstancedStaticMeshComponent> Balls;
+	TArray<FShot> Shots;
+	int32 Fired = 0;
+	int32 Struck = 0;
+};
