@@ -77,12 +77,12 @@ estimates.
 garage (4), enemies that fight back (5), sounds and screen (6), the look (7). A stage that breaks the
 round is not finished.
 
-**Where the garage goes is the owner's choice.** The owner's priority of 2027-01-01 at 13:20, as vera
-relays it, puts the garage right after the existing machines and parts. The first draft of this
-plan had it after the enemies.
+**Where the garage goes is the owner's choice.** The owner's priority of 2027-01-01 at 13:20, as
+it reached the producer's chat, in a pasted block: "focalizziamoci sul Certification Lab #373, prima
+sui veicoli e moduli di gioco già esistenti". It does not say where the garage goes in this plan.
 
 - **A (advised by vera, and the order of the table):** buildings, machines, garage, then enemies and waves.
-  It follows the priority, but for the buildings, which stay first because they can stop the move.
+  The buildings stay first because they can stop the move.
 - **B:** buildings, machines, enemies and waves, then garage. A whole fight comes sooner, and the garage waits.
 
 The windows are the same. dante agrees with A: the garage needs the machines and not the
