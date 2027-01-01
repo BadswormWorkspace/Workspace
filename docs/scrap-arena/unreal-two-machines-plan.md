@@ -17,34 +17,49 @@ owner's yes. Unreal is opened only after quinn's review and the producer's go. A
 
 ## The four criteria
 
-Written before any code. In the opening the code may be corrected, these may not. All four have to
-hold for both machines; each is also reported by itself.
+Written before any code, and made exact after quinn's review. In the opening the code may be
+corrected, these may not. Each is reported by itself as **holds**, **does not hold** or **not
+concluded**. The try succeeds only if all four hold, for both machines.
+
+**Words used below.** A *piece* is the real shape of one cube. Its *box* is the plain box the trial
+draws for the same cube today; it stays there, unseen. The *middle* of a piece is the point its file is
+drawn round, and the middle of a box is its centre. A piece is *on its box* when the two middles are
+within 0.05 cm in the world, and the piece is turned as the box is, within 0.05 degrees, once the turn
+measured at the import and the part's facing are taken off.
 
 | | What | It holds when |
 |---|---|---|
-| 1 | **Every piece is in its place** | each piece of each part is within 0.05 cm of the place worked out from its name and its part's place and facing; it is not mirrored; its materials have the names they have in the source |
-| 2 | **A hit takes the same cubes** | the same shells, at the same cubes and in the same order, leave the same cubes standing in every part of the machine as with plain boxes. Looked at after each shell |
-| 3 | **The wheels turn and steer with their real shape** | while the vehicle drives and steers, at each moment noted every piece of every wheel is within 0.05 cm and 0.05 degrees of where its own plain box is, unseen. Between the first moment and the last all four have rolled, and the front two have steered |
-| 4 | **What comes off keeps its shape** | the turret that is cut off is drawn with the real pieces of the cubes it still has, each within 0.05 cm of its own plain box, as it comes off, as it falls and at rest. The same for a single cube that breaks off |
+| 1 | **Every piece is in its place** | while the machines stand, the middle of each piece is within 0.05 cm of the place worked out from its name and its part's place and facing, without reading the boxes. Every point of it is where the source has it, so it is not mirrored. Its materials have the source's **names**; how they look is measured by no criterion |
+| 2 | **A hit takes the same cubes** | every target named below loses at least one cube, in every run and at the same shell of its own; and after each shell the same cubes stand, in every part of both machines, with real shapes and with plain boxes. The pieces drawn are those of the cubes that stand |
+| 3 | **The wheels turn and steer with their real shape** | at every moment noted, each piece of each wheel is on its box. The boxes of a wheel turn together about its axle, and that is the roll: since the moment before, each wheel has rolled by the metres the rules say divided by its radius of 0.75 m, within 1 degree and leaving out whole turns; by the same metres, at least 90 degrees in all. The front two are turned at least 5 degrees to one side at one moment and to the other at another, and the back two never more than 0.05 |
+| 4 | **What comes off keeps its shape** | the piece of the tank that holds the turret is drawn with the real shapes of all the cubes it has, and no others: each is on its box, and the boxes are those that move with the loose body. Noted in the frame it comes off, every half second after, and at rest. Between the first and the last it has moved at least 1 m. Single cubes that break off: the same, in the frame after |
 
 **One exception, known now:** the core has no model, and stays plain boxes. It sits inside both
 machines. Any other part seen as boxes means that criterion 1 does not hold.
 
-**Not compared between the two runs:** where the vehicle drives to and how the turret falls. Loose
-bodies do not repeat exactly from one run to the next
+**When criterion 2 is not concluded.** The scene is played with boxes, with real shapes, and with boxes
+again. If the two runs with boxes do not agree with each other, the difference is not the shapes': not
+concluded, with the first shell where they part. The same if in any run a shell meets something else
+than the machine it is fired at, such as a loose piece.
+
+**When the other three are not concluded:** the moment to be noted never came, because the scene did
+not get that far or the wheels did not roll or steer as much as asked.
+
+**Not compared between the runs:** where the vehicle drives to and how the turret falls. Loose
+bodies need not repeat from one run to the next: a falling building did not
 ([#490](https://github.com/BadswormWorkspace/Workspace/pull/490)). Shells are aimed at a cube and not
-at a place, so criterion 2 does not depend on it.
+at a place, so that criterion 2 does not depend on it.
 
 ## What is played
 
-The same scene twice: once with the real shapes, once with plain boxes.
+The same scene three times: with plain boxes, with the real shapes, with plain boxes again.
 
 | | What happens | Noted |
 |---|---|---|
 | 1 | Both machines stand, 3 s | every piece drawn, and where; pictures |
-| 2 | The vehicle sets off and steers to one side, then to the other | the wheels' pieces, at four moments; a picture while it steers |
-| 3 | It stops. Shells at the vehicle: a wheel, the cabin, the chassis | the cubes left, after each shell; a picture |
-| 4 | Shells at the tank: the glacis, a track, then the ring under the turret until it comes off | the same; pictures before, close to the ring once a cube of it is gone, while the turret falls, and at rest |
+| 2 | The vehicle sets off and steers to one side, then to the other | the wheels' pieces, every half second; a picture while it steers |
+| 3 | It stops. Shells at the vehicle, until each target has lost a cube: a wheel, the cabin, the chassis | the cubes left, after each shell; a picture |
+| 4 | Shells at the tank: the glacis and a track, until each has lost a cube, then the ring until the turret comes off | the same; pictures before, close to the ring once a cube of it is gone, while the turret falls, and at rest |
 
 The scene fires the shells from places of its own, not from the vehicle's gun. That gun points down 10
 degrees at most, so closer than about 12 m it cannot aim at the ring
@@ -55,7 +70,7 @@ A target that needs more than 30 shells ends the scene, which then has not been 
 
 **Frame times are noted, with no limit to pass.** Every cube becomes a piece drawn by itself:
 608 for the two machines, from the exported rules. Nobody has tried that many. The time of every
-frame of rows 1 and 2 is noted in both runs, with the same camera, at 1600 x 900 and without waiting
+frame of rows 1 and 2 is noted in every run, with the same camera, at 1600 x 900 and without waiting
 for the screen. It is a first reading, in the editor's program and on a PC where others may be at
 work: it says whether joining the pieces has to come next, and nothing about the finished scene.
 
