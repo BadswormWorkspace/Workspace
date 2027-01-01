@@ -27,8 +27,10 @@ const WAYS := {
 	},
 	"square": {
 		"headon": {"steps": [["drive", Vector3(9, 0, 25)], ["drive", Vector3(6, 0, 18)], ["drive", Vector3(0, 0, 16)]], "stations": [Vector3(0, 0, 15), Vector3(0, 0, 8)]},
-		"window": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-14, 0, -9)]],
-			"stations": [Vector3(-14, 0, -12), Vector3(-14, 0, -8)]},
+		# No stations: once at the window it stays. Between the two middles there is
+		# the sill, so the test below would always call it blind and drive it off.
+		"window": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-14, 0, -12)]],
+			"stations": []},
 		"hole": {"steps": [["drive", Vector3(-14, 0, 24)], ["drive", Vector3(-14, 0, 2)], ["drive", Vector3(-17, 0, -8)],
 			["open", "WestHouse", "WallRight1", Vector3(-9.5, 0, -8), Vector3(-9.5, 0, -8), 1.0]],
 			"stations": [Vector3(-14, 0, -8), Vector3(-14, 0, -12)]},
@@ -212,6 +214,8 @@ func _shoot_core(player: PlayerRobot, target: EnemyRobot, keys: Dictionary, delt
 	var seen := player.get_world_3d().direct_space_state.intersect_ray(query).is_empty()
 	blind = 0.0 if seen else blind + delta
 	var stations: Array = way["stations"]
+	if stations.is_empty():
+		return
 	if blind > 2.0:
 		if _drive(player, stations[station % stations.size()], keys):
 			station += 1

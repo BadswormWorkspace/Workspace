@@ -6,10 +6,9 @@ Level and encounter designer (rex), 2026-12-31. Design:
 ## Result
 
 The three yards run. **With the centred camera of #326 the scripted player wins
-by fewer of the designed ways: in the depot none wins two seeds, and the
-square's window wins none. Head-on is the fastest way in the overpass and the
-depot.** In the square it wins one seed of three, and that run is the quickest
-win there.
+by fewer of the designed ways: in the depot none wins two seeds. Head-on is the
+fastest way in the overpass and the depot.** In the square it wins one seed of
+three, and that run is the quickest win there.
 These ask for the owner's decision; no approved way was removed or redrawn to
 fit the numbers.
 
@@ -19,7 +18,7 @@ fit the numbers.
 | Overpass | flank | yes |
 | Overpass | duel: shoot off the cannon | yes |
 | Square | the alley, standing at its mouth | **no** |
-| Square | the window | **no** |
+| Square | the window | yes |
 | Square | the window's wall, opened | yes |
 | Square | the breach, shooting through it or driving through | yes (driving through: measured, not played by the script) |
 | Depot | bring the tower down | **no** |
@@ -28,12 +27,12 @@ fit the numbers.
 
 ## How it was measured
 
-- Every run below was taken on the tree that merges `concept/scrap-arena` with
-  #266 and the centred camera of #326 (pull request #341) into this branch. The
-  tree also has the tank's explosive shell (#243), which is the heavy cannon's:
-  the siege tanks fire it, and the player's tank (key 2); the vehicle's gun does
-  not explode. Scripts as of "Let the scripted player use the vehicle's whole
-  turret (#218)"; Godot 4.8, headless, fixed 60 fps. Run from
+- Every run below was taken on the tree that merges `concept/scrap-arena` up to
+  pull request #345 (brick and sheet metal under explosive shells) into this
+  branch; it has the centred camera of #326 and the tank's explosive shell
+  (#243), which is the heavy cannon's: the siege tanks fire it, and the player's
+  tank (key 2); the vehicle's gun does not explode. `runs.gd` as it is in this
+  branch; Godot 4.8, headless, fixed 60 fps. Run from
   `projects/scrap-arena/game/`.
 - `open.gd` and `blow.gd` were run on the first merge of the parent, the one with
   the fixes of #282, #283, #284 and #285, and not again.
@@ -58,15 +57,15 @@ order of the times.
 |---|---|---|---|---|
 | Overpass | `headon` | 3 | 9.8, 9.8, 10.3 | 80, 80, 80 |
 | Overpass | `drop` | 3 | 16.0, 24.9, 25.6 | 77, 43, 40 |
-| Overpass | `flank` | 3 | 52.8, 69.1, 72.4 | 80, 37, 30 |
+| Overpass | `flank` | 2 | 53.7, 69.3 | 35, 15 |
 | Overpass | `duel` | 3 | 23.0, 23.9, 23.9 | 70, 80, 80 |
 | Square | `headon` (the alley) | 1 | 38.3 | 40 |
-| Square | `window` | 0 | — | — |
+| Square | `window` | 2 | 62.5, 62.6 | 80, 80 |
 | Square | `hole` | 2 | 73.6, 75.0 | 40, 40 |
-| Square | `breach` | 3 | 39.2, 41.6, 44.9 | 60, 70, 60 |
+| Square | `breach` | 3 | 39.2, 41.6, 45.3 | 60, 70, 60 |
 | Depot | `headon` | 3 | 18.8, 20.4, 21.8 | 70, 70, 60 |
 | Depot | `tower` | 0 | — | — |
-| Depot | `cover` | 1 | 67.4 | 30 |
+| Depot | `cover` | 1 | 48.9 | 40 |
 | Depot | `disarm` | 0 | — | — |
 
 ### How far to trust a row
@@ -79,10 +78,14 @@ order of the times.
   vehicle towards an enemy behind it, although the turret turns all the way
   round; the branch's review changed only that and `window` won two seeds
   instead of one, `disarm` none instead of one.
-- Rows moved with each merge of the parent, without any change to the yards or
-  the script. With the centred camera `window` went from one win to none,
-  `cover` from two to one, `hole` from three to two and the alley from none to
-  one. Only `window` was probed (below).
+- Rows moved with each merge of the parent, without any change to the yards:
+  with the centred camera `cover` went from two wins to one, `hole` from three
+  to two and the alley from none to one, and later `flank` from three to two.
+  None of these was traced.
+- An earlier version of this record said the window never wins with the centred
+  camera. That was the script: it judged the tank unseen by a line from middle to
+  middle, which runs under the window's sill, and so drove away from the window.
+  It now stays there.
 
 ### Head-on
 
@@ -115,15 +118,9 @@ usually small (below).
 **Disarm** (`disarm`). The cannon takes too long to shoot off with the second
 tank firing, for a player that does not dodge.
 
-**The window** is a tight line. The vehicle's gun sits about 3.3 m up,
-above the opening, and the line from it to the tank's core meets the house's
-wall at about 2.2 m. The house is also too short for the vehicle to stand far
-enough back to pitch down to its own brick panel.
-
-With the centred camera, from the two places the script uses the crosshair never
-rests on the core (none of about 440 moments sampled in each seed, `window.gd`),
-so all three seeds are lost. Other places were not tried. Before #326 the first
-seed won, and before #282 all three did.
+**The window** is glass, 2 m wide from 2 to 3.5 m up, and one hit breaks a cube of
+it. With the script standing there it wins two seeds of three, after about a
+minute.
 
 **From cover** (`cover`). Two seeds of three die before both tanks do. Not
 traced.
