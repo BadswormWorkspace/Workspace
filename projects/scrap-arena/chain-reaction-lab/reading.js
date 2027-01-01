@@ -33,11 +33,11 @@ globalThis.ChainLabReading = (() => {
   /** The next tick, played on a copy: the nodes it changes, and how. Null when the run is over. */
   function next(run, puzzle) {
     if (run.phase !== 'running') return null
-    const changes = step(copy(run)).filter((e) => e.event.startsWith('node_'))
+    const events = step(copy(run))
     return {
       tick: run.next,
-      nodes: [...new Set(changes.map((e) => e.id))].sort(),
-      said: changes.map((e) => (e.event === 'node_primed' ? `${e.id} primed` : words(e, puzzle))),
+      nodes: [...new Set(events.filter((e) => e.event.startsWith('node_')).map((e) => e.id))].sort(),
+      said: events.map((e) => (e.event === 'node_primed' ? `${e.id} primed` : words(e, puzzle))).filter(Boolean),
     }
   }
 
@@ -58,7 +58,7 @@ globalThis.ChainLabReading = (() => {
     return { node: node.id, said: `Stalled at tick ${tick}: ${node.id} ${why}` }
   }
 
-  /** What no state keeps: the last charge that faded at a node, and the gates that held a pulse back. */
+  /** What no state keeps: the last charge that faded at a node, and the closed gates a node fired into. */
   function traces(events) {
     const faded = {}
     const blocked = []

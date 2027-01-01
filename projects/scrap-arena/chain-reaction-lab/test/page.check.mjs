@@ -8,7 +8,7 @@ import { launchBrowser } from '../../../../desktop/service/test/browser.mjs'
 const pictures = process.argv[2]
 const url = new URL('../index.html', import.meta.url).href
 const browser = await launchBrowser()
-const page = await browser.newPage({ viewport: { width: 1360, height: 900 } })
+const page = await browser.newPage({ viewport: { width: 1600, height: 900 } })
 page.setDefaultTimeout(5000)
 const trouble = []
 page.on('pageerror', (e) => trouble.push(String(e)))

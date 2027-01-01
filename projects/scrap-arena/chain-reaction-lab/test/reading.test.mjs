@@ -23,17 +23,26 @@ test('the next tick is told exactly, and looking does not play it', () => {
   const run = start(puzzle('fork'), FORK)
   for (let tick = 0; tick <= 7; tick++) step(run)
   const before = text(run.events)
-  assert.deepEqual(next(run), { tick: 8, nodes: ['G', 'H'], said: ['G 1 of 2', 'H primed'] })
+  assert.deepEqual(next(run, puzzle('fork')), { tick: 8, nodes: ['G', 'H'], said: ['G 1 of 2', 'H primed'] })
   assert.equal(text(run.events), before)
   step(run)
-  assert.deepEqual(next(run).nodes, ['H'])
+  assert.deepEqual(next(run, puzzle('fork')).nodes, ['H'])
+})
+
+test('the next tick tells what happens to the gate too', () => {
+  const p = puzzle('door')
+  const run = start(p, { starts: { S2: 3 }, tokens: { 'P-M': 2 } })
+  while (run.next < 6) step(run)
+  assert.deepEqual(next(run, p).said, ['K primed', 'Q primed', 'B fires', 'P fires', 'P sent nothing to M: closed'])
+  step(run)
+  assert.deepEqual(next(run, p), { tick: 7, nodes: ['K', 'Q'], said: ['K fires', 'Q fires', 'P to M opens'] })
 })
 
 test('at every tick of every puzzle, what was told is what happens', () => {
   for (const [id, choices] of [['fork', FORK], ['fork', STRAIGHT], ['single-file', {}], ['door', { starts: { S2: 3 } }]]) {
     const run = start(puzzle(id), choices)
     while (run.phase === 'running') {
-      const told = next(run)
+      const told = next(run, puzzle(id))
       const nodes = [...new Set(step(run).filter((e) => e.event.startsWith('node_')).map((e) => e.id))].sort()
       assert.deepEqual(told.nodes, nodes, `${id}, tick ${told.tick}`)
     }

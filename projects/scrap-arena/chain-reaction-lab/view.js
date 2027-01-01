@@ -103,8 +103,17 @@
       a[1] += ((b[1] - a[1]) * by) / far
     }
     shorten(points[0], points[1], R + 4)
-    shorten(points.at(-1), points.at(-2), R + (nodeOf(link.to).goal ? 20 : 12))
+    shorten(points.at(-1), points.at(-2), edge(nodeOf(link.to), points.at(-1), points.at(-2)) + 12)
     return points
+  }
+
+  /** How far a node's outline reaches from its middle, on the side a link comes from. */
+  function edge({ kind, goal }, [x, y], from) {
+    const far = Math.hypot(from[0] - x, from[1] - y)
+    const [dx, dy] = [Math.abs(from[0] - x) / far, Math.abs(from[1] - y) / far]
+    const r = R + (goal ? 9 : 0)
+    if (kind === 'meet') return (r + 5) / (dx + dy)
+    return kind === 'collector' || kind === 'narrow' ? r / Math.max(dx, dy) : r
   }
 
   function placeOn(points, share) {
@@ -118,6 +127,16 @@
       }
       left -= part
     }
+  }
+
+  /** Where the marks of a link's length go: evenly, but never on a bend. */
+  function marksOn(points, ticks) {
+    const clear = (at) => points.slice(1, -1).every(([x, y]) => Math.hypot(at.x - x, at.y - y) > 16)
+    return Array.from({ length: ticks }, (_, k) => {
+      let at = placeOn(points, (k + 0.5) / ticks)
+      for (let by = 0.01; !clear(at); by += 0.01) at = placeOn(points, (k + 0.5) / ticks - by)
+      return at
+    })
   }
 
   /** A short stroke across the line at a place of it. */
@@ -142,12 +161,16 @@
     const off = 20 + (token ? 20 * Math.abs(label.dir[1]) : 0)
     const side = [label.dir[1] * turn * off, -label.dir[0] * turn * off]
     let out = `<polyline class="under" points="${path}"/><polyline class="wire" points="${path}"/><polygon class="head" points="${head}"/>`
-    for (let k = 0; k < ticks; k++) out += across(placeOn(points, (k + 0.5) / ticks), 7, 'tick')
+    // On one side only, away from the figure: a stroke right across looked like the cross of `spent` (lena).
+    for (const at of marksOn(points, ticks)) {
+      const to = at.dir[0] < -0.01 ? 11 : -11
+      out += `<line class="tick" x1="${at.x}" y1="${at.y}" x2="${at.x + at.dir[1] * to}" y2="${at.y - at.dir[0] * to}"/>`
+    }
     if (link.closed) {
       const gate = placeOn(points, 0.5)
       if (open) out += `<g transform="translate(${-gate.dir[1] * -22} ${gate.dir[0] * -22})">${across(gate, 9, 'gate', -5)}${across(gate, 9, 'gate', 5)}</g>`
       else out += across(gate, 16, 'gate', -5) + across(gate, 16, 'gate', 5)
-      out += `<text class="mark" x="${gate.x}" y="${gate.y + 34}">${open ? 'open' : 'closed'}${trace.blocked.includes(link.id) ? ', held a pulse' : ''}</text>`
+      out += `<text class="mark" x="${gate.x}" y="${gate.y + 34}">${open ? 'open' : 'closed'}${trace.blocked.includes(link.id) ? `, ${link.from} sent nothing` : ''}</text>`
     }
     out += `<text class="length" x="${label.x + side[0] - (token ? 16 : 0)}" y="${label.y + side[1]}">${link.length}</text>`
     if (token) out += `<rect class="token" x="${label.x + side[0] - 6}" y="${label.y + side[1] - 12}" width="32" height="24" rx="12"/><text class="token-text" x="${label.x + side[0] + 10}" y="${label.y + side[1]}">+${token}</text>`
@@ -190,6 +213,7 @@
         out += `<line class="gate" x1="${dx * 15}" y1="${dy * 15}" x2="${dx * (R + 6)}" y2="${dy * (R + 6)}"/>`
       } else out += `<text class="mark letter" x="${R + 10}" y="${-R + 2}">?</text>`
     }
+    out += `<rect class="ring" x="${-R - 14}" y="${-R - 14}" width="${2 * R + 28}" height="${2 * R + 28}" rx="8"/>`
     if (trace.faded[node.id]) out += `<circle class="trace" r="${R + 20}"/>`
     if (mark === 'spent') out += `<path class="stroke" d="M${R - 4},${-R - 8} l12,12 m0,-12 l-12,12"/>`
     if (mark === 'jammed') out += `<path class="stroke" d="M-20,-8 L-8,-20 M8,20 L20,8 M-20,-18 L-18,-20 M18,20 L20,18"/><line class="gate" x1="${-R - 9}" y1="0" x2="-13" y2="0"/><line class="gate" x1="13" y1="0" x2="${R + 9}" y2="0"/>`
