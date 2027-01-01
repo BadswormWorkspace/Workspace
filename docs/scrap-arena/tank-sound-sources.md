@@ -19,10 +19,11 @@ owner: from Freesound only CC0, and the final choice made in Unreal. vera also
 advises building each shot from three layers: a crack, a low thump and a tail in
 the open.
 
-Accepted in the audio review on 2027-01-01, and the reference the new shots are
-heard against: the three takes of shot A, second version (the real Leopard 2 of
-`projects/scrap-arena/audio/README.md`, on the branch of #353). Take 3 of shot B,
-second version, was accepted too. The codes of the takes are in
+Accepted in the audio review on 2027-01-01, as the decisions reached
+teo-audio-vfx's chat from Discord: the three takes of shot A, second version
+(the real Leopard 2 of `projects/scrap-arena/audio/README.md`, on the branch of
+#353), which the new shots are heard against, and take 3 of shot B, second
+version. The codes of the takes are in
 [the comment on #347](https://github.com/BadswormWorkspace/Workspace/issues/347#issuecomment-8288853549).
 That the outcome may be written here, as text, is the owner's answer «A» in
 vera-partner's chat, relayed by vera-partner and the producer.
