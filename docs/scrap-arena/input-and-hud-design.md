@@ -28,7 +28,7 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 | `W` `A` `S` `D` | drive | built |
 | Mouse, left button | aim; fire every weapon that reaches | built |
 | Right button, held | close-up view: nearer the crosshair, nothing else changes | the button: answered, 1; the view itself proposed; not built |
-| Free view, held | only the camera moves round; the aim and the vehicle's heading stay; release brings the view back | built on the right button, which it leaves (answered, 1); new key open, 3 |
+| Middle button, held | free view: only the camera moves round; the aim and the vehicle's heading stay; release brings the view back | the button: answered, 3; built on the right button, not yet moved |
 | `T` | next ammunition type; the wheel does the same, either way | the keys: answered, 2; not built |
 | `1` `2` `3` `4` | the ability of the module with that number | proposed |
 | `Space` | mobility ability of a mounted module | proposed; no such module yet |
@@ -42,13 +42,17 @@ numbers keep choosing a card on the unlock panel. None of this needs a decision.
 
 A reserved key does nothing and is not written on the screen.
 
+**The middle button is the wheel.** Proposed: while it is held, turning the wheel
+does not change the ammunition, so that looking round cannot change it by
+accident. A mouse or a touchpad without a middle button needs the key remapped.
+
 ## Conflicts with what is approved or built
 
 | Input | In the list | Approved or built | Here |
 |---|---|---|---|
 | Right button | close-up view | looks round, approved (#325) and built | the owner chose the close-up (question 1) |
-| `Alt` | free view | the same thing is on the right button | question 3 |
-| `Alt` with `Tab` | free view and analysis | `Alt`+`Tab` is Windows' own: it leaves the game | question 3 |
+| `Alt` | free view | the same thing is on the right button | the owner chose the middle mouse button (question 3) |
+| `Alt` with `Tab` | free view and analysis | `Alt`+`Tab` is Windows' own: it leaves the game | gone: `Alt` is not used |
 | `Q` | cycle isometric, third person, cockpit | `V` goes round: behind, gunner's seat, cabin (#327, approved; the seat in review, #362). The isometric camera is the overworld's | question 4 |
 | `T` | ammunition | planned on `C` and the wheel, not built: neither is bound in a fight, and only the workshop reads the wheel (`ammunition-plan.md`, D3) | the owner chose `T` (question 2); the wheel is kept |
 | Loading in the garage | choose among the types pre-loaded | no loading: a stock for each type, special ones from crates | left to nora |
@@ -116,9 +120,11 @@ One at a time.
    wheel as planned. B) `C`, as planned. **A recommended:** it is the newer list.
    **Answered** by the owner on the department's Discord, 2027-01-01: «A ok»
    (issue #468, comment 8289985018).
-3. **Free view key**, now that the right button is the close-up. A) `Alt`, as in the list. B) `C`, held.
-   **B recommended:** with `Alt` held, `Tab` switches window; `C` is free, now that
-   the ammunition is on `T`.
+3. **Free view key**, now that the right button is the close-up. A) `Alt`, as
+   in the list. B) `C`, held. **B was recommended:** with `Alt` held, `Tab`
+   switches window. **Answered** by the owner on the department's Discord,
+   2027-01-01, with neither: «usiamo tasto centrale del mouse» (issue #468,
+   comment 8290011343).
 4. **Views in a fight.** A) `Q` takes the place of `V`, with the approved views:
    behind, gunner's seat, cabin. B) an isometric view is added to them.
    **A recommended:** an isometric fight needs its own rules for aiming.
