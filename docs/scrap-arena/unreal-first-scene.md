@@ -36,8 +36,8 @@ trial's rules, and nothing was played:
   about 12 m it cannot aim at the ring under the turret. rex proposes to fire from 14 to 22 m. The
   out-of-reach crosshair is what tells the player.
 - **The minute may be much shorter.** The drive may take less than 10 s. The turret comes off when
-  10 of the ring's 12 cubes are gone, which takes three shells at the very least, 1.5 s apart. How
-  many it takes a person is not known. Proposed: judge the length when it is played.
+  10 of the ring's 12 cubes are gone. Three shells, 1.5 s apart, are the least that can do it, and only
+  if none of their damage is wasted: a floor, not a forecast. How many it takes a person is not known. Proposed: judge the length when it is played.
 
 **Why the vehicle starts with the cannon.** The sounds the owner chose are the tank's: shot B, blast
 E, engine B, tracks B. The vehicle's own gun has no sound yet (#417). With the heavy cannon mounted,
