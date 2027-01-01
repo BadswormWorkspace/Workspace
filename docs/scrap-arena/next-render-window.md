@@ -1,0 +1,158 @@
+# Scrap Arena: what to render in the next window
+
+Issues #273 and #386, astra, 2027-01-01. A list on paper: **no window is open, and this
+page opens none**. It says which pictures are ready to be made, which are not, how each
+is framed, what it is compared with and when it is accepted. Everything here is
+**[Proposed]**, except where the owner's answer is cited. A fictional game: appearance
+only, nothing on how a real device works.
+
+How to make and judge a render is in [the render guide](art-bible-renders.md). The
+pictures, the models and the references are private and never go to GitHub.
+
+## In short
+
+| # | Picture | State | Needs |
+| --- | --- | --- | --- |
+| A | Trailer keyframes 4, 3, 1, 2 in the realistic finish | **ready to try** | a window |
+| B | Modules, boards 1, 2, 3 in the accepted look | **ready to try** | a window, after A |
+| C | Trailer keyframes 5 and 6 | not ready | models, then A accepted |
+| D | How a stopped part and a warning look | not ready | an agreed design |
+| E | The garage, two machines in four moments | not ready | models, and the owner's wish to see it |
+
+"Ready to try" means that the code is written and compiles. **It has not been run in
+Blender**, so the first minutes of the window go to what does not work.
+
+**If there is time for one thing only, it is A.** Few pictures, finished: a picture that
+fails its conditions is made again or left out, never shown "for now".
+
+## A. Trailer keyframes (#273)
+
+The owner accepted keyframes 1 to 4; keyframes 1, 2 and 3 in the earlier drawn finish,
+4 in the realistic one. What is made now is the finish of 1, 2 and 3 and two small
+corrections to 4. **Models, action and camera do not change.** The text of each shot is in
+[the trailer's direction](trailer-direction.md#the-shots).
+
+| Order | Framing | What changes | Compared with |
+| --- | --- | --- | --- |
+| 4, the chain | beside the bastion, the fall goes to the left | the rung in front of the break goes; the dark steps along the edge of the falling block go | its accepted version |
+| 3, the outpost | wide, base and ring above, column from the right | realistic finish; the bastion and the concrete are those of 4; the slim tower appears at the left edge | its accepted version, and the new 4 |
+| 1, the buggy arrives | low, buggy at the left third, walker small on the hill | realistic finish: mud, wet road, plants, no outline | its accepted version |
+| 2, the cut | low, buggy at the left, the severed leg apart | the same, with the light of 1 | its accepted version, and the new 1 |
+
+4 and 3 go first and together, because they share place, concrete and light; then 1 and 2,
+for the same reason.
+
+**Accepted when**, besides the list of the render guide:
+
+- [ ] laid over the accepted version, machines, action and camera are the same; only the
+      changes of the table are seen;
+- [ ] the check for crossing and floating parts passes, and it still finds the faults
+      planted to try it;
+- [ ] 3 and 4 look like one place at one time, and so do 1 and 2;
+- [ ] the buggy and the walker are the same machine in 1 and 2;
+- [ ] at 320 pixels of width the main action is understood;
+- [ ] in 2, the severed leg is read as apart from the machine and from the buggy;
+- [ ] in 3, bastion and tower are recognised again in 4;
+- [ ] the violet lamps do not hide their own shape, and no lamp turns pink;
+- [ ] the grey copy and the comparison with the owner's reference are made, also on 4,
+      where they are still missing.
+
+**Known beforehand.** In 3, a rock may cross a pier of the walkway outside the picture: the
+check will say so. In 4, the walker in the background is not read at 320 pixels; the owner
+was told and accepted it. In 2, the air between the leg and the front wheel is small.
+
+**No video starts from any of these** until the owner has accepted that keyframe in the
+new finish.
+
+## B. The boards of the modules (#386)
+
+The owner accepted the look of the three light modules, so the three boards are made
+again in it: same room, same light, same lens; the module turns, not the camera.
+
+| Board | Framing | What it must answer |
+| --- | --- | --- |
+| 1. One module, three factions | each light module at rest: front, side, three quarters; beside them the black outline from the side, and its size at 25 m | Is it the same object in every view? Is the faction told from the shape? |
+| 2. One effect, four moments | module and stone target at the two ends of the picture, the line between them: rest, before, act, after, for the three factions; the "act" also at the size it has at 54 m. One more "act" with the line in the player's colour | Who shot, whose it is, where it hit |
+| 3. Four ideas, three factions | each idea from the side that shows it best, in its materials, with the black outline beside it | Is the idea understood without its title? |
+
+References: the accepted picture of the three modules for the finish; the first version of
+each board for shapes and order; the [supplement](art-bible-modules-and-effects.md) for the
+rules. The owner's private reference sets the finish to aim for; its shapes are not copied.
+
+**One cell before the whole board.** The first picture is the Scavenger module, three
+quarters. Only if it stands beside the accepted one without looking like another work does
+the rest of board 1 start. Then 3, then 2, which has the most to go wrong.
+
+**Accepted when**, besides the list of the render guide:
+
+- [ ] every view of board 1 shows the same parts, in the same number;
+- [ ] lamps that are off look off: dark glass, no glow;
+- [ ] in board 2 the enemy's line stays **red**, not pink, and the player's **yellow**,
+      at both sizes; at 54 m the line is still seen;
+- [ ] source, line and mark are told apart without colour;
+- [ ] two faults the black hid on the first boards are gone: pipe ends through the
+      Scavenger plate, Martian shells entering the foot when open;
+- [ ] board 3: two people who do not know the work name each idea without its title. The
+      weakest so far are the Martian sprinkler and the Martian jammer, seen alone;
+- [ ] nothing suggests a working inside, a size or a power.
+
+**What the owner decides on them.** The four ideas, on board 3. Two questions were asked with
+the first boards and not answered one by one: whether the line says who shoots and the source
+says the faction, and the colour of each faction's light. They are not asked again here.
+
+Afterwards a new pull request brings the words of the supplement in line with the boards.
+
+## C. Keyframes 5 and 6
+
+They need two machines that do not exist as models: the blue and cream walker of the
+garrison and the Scavenger tractor, and a street. Framings are in the trailer's direction.
+One at a time, 5 first. To model them a window without rendering is enough; the shapes are
+approved in plain grey before any light.
+
+## D. A stopped part, and a warning
+
+Without outlines these are the two hardest things to read, and they are wanted before the
+first fight in Unreal (the plan of the move, #430). In the Godot game a stopped part only gets
+darker, which in realistic light looks like shade.
+
+- **On paper first**, with lena, nora-game-designer, ilan-gameplay-programmer and
+  teo-audio-vfx: a lowered pose touches the game.
+- **Then one picture:** the same tank whole, with a stopped gun, with a broken gun; in full sun
+  and in shade; at 10, 25 and 54 m.
+- **Accepted when** two people who do not know the answer tell the three apart, also without
+  colour.
+
+Better made in Unreal, in dante's test scene, if it comes first: it answers for the game, and a
+Blender render does not.
+
+## E. The garage
+
+The [storyboard](garage-storyboard.md) fixes the framing and the checks. Missing: the side
+outrigger for the buggy, and the whole fortress carrier with its raised frame. Which
+extensions exist is still nora-game-designer's to propose (#378), so modelling them now could be
+wasted. It waits.
+
+## Time and order of a window
+
+Estimates. Measured so far: 1 min 41 s for keyframe 4 at full quality, and 33 s for the picture
+of the three modules.
+
+| Block | What | About |
+| --- | --- | --- |
+| A | checks, one small trial for each keyframe, corrections, four final pictures | 40 min |
+| B | one cell, then boards 1, 3, 2 | 40 to 60 min |
+
+- One render at a time. At "gioco" everything stops; a picture left halfway is made again.
+- A and B can be two windows. Each keyframe and each board is complete by itself, so a window
+  can end after any of them.
+- Every picture gets its receipt in the same window: files, settings, checks, and what was not
+  made.
+
+## Who looks, in which order
+
+1. astra against the lists above, with the mark on the place of each defect.
+2. silas-3d on weight, contact and materials; quinn-qa on the same object in every view and on
+   the receipt. Their verdicts on private pictures stay private.
+3. mira-artist on the art direction, since astra is the maker.
+4. The owner: **one question for each block**, with the picture before and after, and what is
+   still behind said in the question.
