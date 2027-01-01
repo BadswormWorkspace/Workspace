@@ -20,7 +20,7 @@ BLAST = {"brick": 2.0}
 PASS = {"brick": 0.9}
 # share of the damage in the blast, width (radius), depth, what a cube lets through
 FOOTPRINTS = {
-    "round, today's rule": (0.5, 2.0, 2.0, 0.5),
+    "round, a cube lets half through": (0.5, 2.0, 2.0, 0.5),
     "wide, a cube lets half through": (0.8, 3.0, 0.9, 0.5),
     "wide": (0.8, 3.0, 0.9, 0.9),
     "deep, a cube lets half through": (0.8, 0.8, 4.0, 0.5),

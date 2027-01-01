@@ -28,6 +28,10 @@ producer's summary ("si a tutto"):
   a jammer stop them;
 - drones and their defences are a step of their own, after the ammunition.
 
+The first point and the quote on the drones are only in that chat.
+`projects/scrap-arena/direction.md` records energy, the place of the drones, the
+shapes below and the owner's approval of this whole design.
+
 In nora-game-designer's chat, on explosive damage:
 
 - **each explosive shot has a footprint in 3D**: "il danno esplosivo fa danno con
@@ -145,16 +149,18 @@ weapon can then fire two shapes:
 
 What each digs with the same 45 damage of the cannon, in a thick wall. The
 numbers come from a simplified model, not from the game
-([evidence](../../projects/scrap-arena/evidence/footprints-258.md)):
+([evidence](../../projects/scrap-arena/evidence/footprints-258.md)). The brick and
+sheet metal columns use the values of #337, which is not built yet; in today's
+game a round shell opens 1.2 m in a brick wall and one cube of a container:
 
-| Footprint | Brick, once #337 is built | Sheet metal, the same | Concrete |
+| Footprint | Brick, with #337 | Sheet metal, with #337 | Concrete, as today |
 |---|---|---|---|
 | Round | 31 cubes, 2.5 m across, 1.5 m deep | 6 cubes, 1.5 m across, 1.0 m deep | 1 cube |
 | Wide | 37 cubes, 3.5 m across, 0.5 m deep | 13 cubes, 2.5 m across, 0.5 m deep | 1 cube |
 | Deep | 17 cubes, 1.5 m across, 2.5 m deep | 3 cubes, 0.5 m across, 1.5 m deep | 2 cubes, 1.0 m deep |
 
 **Why the pass changes too.** Brick lets the blast through by itself. In sheet
-metal, with today's 0.5, the first cubes absorb it: the wide and the deep shot
+metal, with a pass of 0.5, the first cubes absorb it: the wide and the deep shot
 would dig one cube each, and the shape would be in the data and not on the wall.
 
 **What the player sees.** The effect has the shape of the damage: a flat ring

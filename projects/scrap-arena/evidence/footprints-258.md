@@ -19,12 +19,20 @@ sheet metal is a material of its own. For comparison, the game's own shells, wit
 that rule in a script, opened 2.5 m in a brick wall one cube thick
 (`brick-and-sheet-336.md`); here the round one opens 2.5 m too.
 
+**Which rows are the game of today.** None for brick and sheet metal: all their
+rows use the values of #337, not built yet. In today's game a round shell opens
+1.2 m in a brick wall, 4.2 cubes on average, and one cube of a container
+(`brick-and-sheet-336.md`). The concrete and steel rows use today's values, and
+the round shape is today's; wide and deep are in no weapon yet. "A cube lets half
+through" and, in the other rows, 0.9 are the footprint's own pass. Brick lets 0.9
+through in every row.
+
 | Footprint | Material | Cubes gone | Across, m | Deep, m |
 |---|---|---|---|---|
-| round, today's rule | brick | 31 | 2.5 | 1.5 |
-| round, today's rule | sheet metal | 6 | 1.5 | 1.0 |
-| round, today's rule | concrete | 1 | 0.5 | 0.5 |
-| round, today's rule | steel | 1 | 0.5 | 0.5 |
+| round, a cube lets half through | brick | 31 | 2.5 | 1.5 |
+| round, a cube lets half through | sheet metal | 6 | 1.5 | 1.0 |
+| round, a cube lets half through | concrete | 1 | 0.5 | 0.5 |
+| round, a cube lets half through | steel | 1 | 0.5 | 0.5 |
 | wide, a cube lets half through | brick | 37 | 3.5 | 0.5 |
 | wide, a cube lets half through | sheet metal | 1 | 0.5 | 0.5 |
 | wide, a cube lets half through | concrete | 1 | 0.5 | 0.5 |
