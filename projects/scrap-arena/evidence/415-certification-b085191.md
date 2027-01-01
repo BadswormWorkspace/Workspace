@@ -2,7 +2,7 @@
 
 What the passports in `docs/scrap-arena/certification/` cite by id. The lines of
 the first table are copied from the log of a suite run that already existed;
-those of the second, C1 to C19, come from a test written for the passports.
+those of the second, C1 to C20, come from a test written for the passports.
 
 - **Build:** `concept/scrap-arena` at `b085191`. The run was made on a branch
   that adds only documents to it (#410), so the game folder is the same.
@@ -14,10 +14,10 @@ those of the second, C1 to C19, come from a test written for the passports.
   it.
 - **A second run on the same build:** `quinn-qa`'s, recorded in a
   [comment on #399](https://github.com/BadswormWorkspace/Workspace/issues/399#issuecomment-8279901317):
-  every file passed. The comment gives the outcome, not the lines, so the
-  numbers below come from the first run only.
-- **Repetitions:** two runs, not the three that the review asks for checks whose
-  outcome can vary. Every test cited here passed in both.
+  every file passed. The comment gives the outcome, not the lines.
+- **A third run, of the files cited here only:** `ilan-gameplay-programmer`,
+  2027-01-01, with the same command and the files named, one at a time. All
+  passed, with the same lines as the first run, numbers included.
 
 "Every line is PASS" stands for a whole file, where the criterion is about the
 whole game.
@@ -80,19 +80,19 @@ whole game.
 
 ## The checks written for the passports
 
-`tests/test_certification.gd`, at `20e0403d` on the branch
+`tests/test_certification.gd`, at `c9c3739c` on the branch
 `415-certification-checks` (#419), which adds only that test to `b085191`: the
 game is the same. Run by `ilan-gameplay-programmer` on 2027-01-01, headless, at a
-fixed 60 frames a second, six times, three of them through `run_tests.mjs`. The
-lines were the same every time, numbers included. The whole suite was not run
+fixed 60 frames a second, three times through `run_tests.mjs`. The lines were
+the same every time, numbers included. The whole suite was not run
 with it.
 
 ```
 godot --headless --fixed-fps 60 --path . -s res://tests/test_certification.gd
 ```
 
-Every line is PASS but C15, a KNOWN FAIL: the game breaks that rule (#418). In
-C18 and C19 the test puts the player on top of the salvage and calls the shot.
+Every line is PASS but C16, a KNOWN FAIL: the game breaks that rule (#418). In
+C19 and C20 the test puts the player on top of the salvage and calls the shot.
 
 | Id | Line |
 |---|---|
@@ -110,8 +110,9 @@ C18 and C19 the test puts the player on top of the salvage and calls the shot.
 | C12 | `the glacis with 10 of 16 cubes shields [&"hull", &"track"]: a hit of 10 takes [7.5, 7.5]` |
 | C13 | `with 9 it stays on and shields nothing: a hit of 10 takes [10.0, 10.0]` |
 | C14 | `a working ram takes 3.0 of a blow of 20 it gives` |
-| C15 | `KNOWN FAIL (#418)  a stopped ram takes the share of any other block, 10.0 (took 3.0)` |
-| C16 | `the vehicle's own gun, stopped, comes off with its turret, can be collected and unlocks nothing ([&"vehicle_gun"], [])` |
-| C17 | `picked up, it is in the inventory: 1 vehicle_gun \| scrap 1` |
-| C18 | `the vehicle picks up a siege tank's heavy cannon (1), mounts it in the workshop and fires it in wave 2: the leader loses 45.0` |
-| C19 | `the tank picks up a siege tank's heavy cannon (1), mounts it in the workshop and fires it in wave 2: the leader loses 45.0` |
+| C15 | `with 7 of 12 cubes it has stopped and stays on` |
+| C16 | `KNOWN FAIL (#418)  a stopped ram takes the share of any other block, 10.0 (took 3.0)` |
+| C17 | `the vehicle's own gun, stopped, comes off with its turret, can be collected and unlocks nothing ([&"vehicle_gun"], [])` |
+| C18 | `picked up, it is in the inventory: 1 vehicle_gun \| scrap 1` |
+| C19 | `the vehicle picks up a siege tank's heavy cannon (1), mounts it in the workshop and fires it in wave 2: the leader loses 45.0` |
+| C20 | `the tank picks up a siege tank's heavy cannon (1), mounts it in the workshop and fires it in wave 2: the leader loses 45.0` |

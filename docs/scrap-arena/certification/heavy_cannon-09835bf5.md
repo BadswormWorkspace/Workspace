@@ -28,7 +28,7 @@ proves the rule on another one, the row says so and stays not verified.
 | Q02.1 | It goes only where it touches, overlaps nothing and links to the core | on the tank it is refused wherever it overlaps, where it touches only with a closed face and where it touches nothing, and goes back on the turret's front. It is not a base part, and comes off with the base locked | pass | C1 to C5, C7, M6, M8 |
 | Q02.2 | Below 60 per cent of its cubes it stops | mounted on the tank, whose gun it is in those lines: with 8 of 12 cubes it fires as often as whole; with 7 it does not fire and stays on | pass | T3, T4 |
 | Q02.3 | Salvage follows the salvage rule | come off working it is collected and unlocked; stopped, only unlocked; left on a wreck it is worth 3 scrap | pass | R1, R3 to R5 |
-| Q02.4 | Collected and mounted in the workshop, it works in the next wave | picked up from a siege tank, mounted on the vehicle and on the tank, it is fired in wave 2 and the leader loses 45 | pass | C18, C19 |
+| Q02.4 | Collected and mounted in the workshop, it works in the next wave | picked up from a siege tank, mounted on the vehicle and on the tank, it is fired in wave 2 and the leader loses 45 | pass | C19, C20 |
 | Q03.1 | Every shot hits and then explodes where it lands, by the blast rule | 45 is a hit of 22.5 and a blast of 22.5 over 2 m; the cube it hits loses both, those in reach their share; the same whoever fires it | pass | B1, B3 to B7 |
 | Q03.2, shown | The shot is shown on the call that fires it | one blast at its muzzle, along the barrel; an enemy's too | pass | F1, F4 |
 | Q03.2, sounded | The shot is sounded on the call that fires it | one sound, with the sound files present (1 of 1). Without them the test passes with 0 of 0, which would not count | pass | F2 |
@@ -52,10 +52,11 @@ Recorded, not part of the first gate.
 
 ## Result
 
-**Gate of section 5:** **every mandatory check that applies passes, in the code.** The gate is passed once `quinn-qa` approves this version. The older checks rest on two runs, not three, as the evidence says: whether that is enough is for QA. How the cannon looks and sounds is not part of it.
+**Gate of section 5:** **every mandatory check that applies passes, in the code.** Each rests on three runs. The owner decides the approval. How the cannon looks and sounds is not part of it.
 
 | Field | Value |
 |---|---|
 | Defects | #347, the owner does not find the shot's sound right |
-| QA verdict | pending (`quinn-qa`): the approval on #416 was for the version before the checks C1 to C19 |
+| Open blockers | none. #347 is about how the shot sounds, which the mandatory list leaves out |
+| QA verdict | pending (`quinn-qa`) |
 | Owner's decision | |

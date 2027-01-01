@@ -38,9 +38,9 @@ proves the rule on another one, the row says so and stays not verified.
 | Q01.1 | The wheels steer, and it cannot turn on the spot | front wheels turn, rear ones do not, and it turns left; standing still, a second of full steer turns it 0.00 degrees | pass | S1, S2, S3 |
 | Q01.2 | Wheels break by sections; with no front wheel there is no steering; it leans where wheels are missing | each wheel goes with any one of its cubes; without front wheels it goes straight, with one it still steers; it leans to the lost corner for every set of wheels lost but all four | pass | P1 to P8 |
 | Q02.1 | A module goes only where it touches, overlaps nothing and links to the core; a base part stays on where the base is locked | its gun comes off and goes back; a second gun is refused over another module and in thin air (the test asserts that nothing changes, its line shows the reasons); every base part is refused with the lock on | pass | M2 to M5, M7 |
-| Q02.2 | Below 60 per cent of its cubes a module stops | the gun stops firing and the roof turret stops turning; a wheel comes off before it can stop. The ram stops shielding the chassis, but with 7 of 12 cubes the vehicle still takes the reduced share of a blow it gives with it: 3 of 20, not 10 (#418) | fail | T1, T2, T8, C8 to C11, C14, C15 |
-| Q02.3 | Salvage follows the salvage rule | a lost wheel gives its 1 scrap; its own gun, stopped, is collected again and unlocks nothing. The vehicle is never an enemy, so the rest of the rule does not meet it | pass | R9, C16, C17 |
-| Q02.4 | A collected module, mounted in the workshop, works in the next wave | it picks up a siege tank's heavy cannon, mounts it in place of its gun and fires it in wave 2: the leader loses 45 | pass | C18 |
+| Q02.2 | Below 60 per cent of its cubes a module stops | the gun stops firing and the roof turret stops turning; a wheel comes off before it can stop. The ram stops shielding the chassis, but with 7 of 12 cubes the vehicle still takes the reduced share of a blow it gives with it: 3 of 20, not 10 (#418) | fail | T1, T2, T8, C8 to C11, C14 to C16 |
+| Q02.3 | Salvage follows the salvage rule | a lost wheel gives its 1 scrap; its own gun, stopped, is collected again and unlocks nothing. The vehicle is never an enemy, so the rest of the rule does not meet it | pass | R9, C17, C18 |
+| Q02.4 | A collected module, mounted in the workshop, works in the next wave | it picks up a siege tank's heavy cannon, mounts it in place of its gun and fires it in wave 2: the leader loses 45 | pass | C19 |
 | Q03.1 | Every heavy cannon shot hits and then explodes | it carries no heavy cannon; its own gun has no blast, as designed | not applicable | B2 |
 | Q03.2 | A shot is shown and sounded on the call that fires it | its gun makes no muzzle blast (tested) and plays no sound (read in `ImpactEffects.on_fired`, which answers only heavy guns). #103 left the other weapons out on purpose | fail | F3 |
 
@@ -69,5 +69,6 @@ Recorded, not part of the first gate.
 | Field | Value |
 |---|---|
 | Defects | #365, losing a side's wheels barely matters (fixed on the unmerged #377); #417, its gun fires without sound or muzzle effect: the owner answered «tutte A» on Discord on 2027-01-01, so Q03.2 is for every weapon; #418, a stopped ram still works as a ram |
-| QA verdict | pending (`quinn-qa`): the approval on #416 was for the version before the checks C1 to C19 |
+| Open blockers | #417 (Q03.2) and #418 (Q02.2): each fails a mandatory check. #365 is behind Q01.6, which the mandatory list leaves out |
+| QA verdict | pending (`quinn-qa`) |
 | Owner's decision | |
