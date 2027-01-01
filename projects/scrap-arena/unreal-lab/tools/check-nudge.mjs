@@ -42,6 +42,8 @@ export function checkNudges(runs) {
     const name = `${run.nudge_mm_s} mm/s`;
     if (run.scenario !== 'demolition' || run.finished !== true) failures.push(`${name}: not a demolition played to its end: ${run.failed || run.scenario}`);
     if (run.nudge_mm_s && !(run.nudged > 0)) failures.push(`${name}: no piece was pushed`);
+    // The plan: all that the first fall sets loose, the floor too.
+    else if (run.nudge_mm_s && run.nudged !== run.falls?.[0]?.fell?.length) failures.push(`${name}: ${run.nudged} pieces were pushed, ${run.falls?.[0]?.fell?.length} fell with the floor`);
     if (!Array.isArray(place(run))) failures.push(`${name}: it does not say where the floor was soon after`);
     else if (run.nudge_mm_s && plain.includes(JSON.stringify(place(run)))) failures.push(`${name}: the floor was where it is without a push, so the push did not reach it`);
     if (!run.nudge_mm_s && run.nudged !== 0) failures.push(`${name}: ${run.nudged} pieces were pushed`);

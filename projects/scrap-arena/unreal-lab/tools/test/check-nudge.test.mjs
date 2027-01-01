@@ -3,11 +3,13 @@ import { test } from 'node:test';
 import { SUPPORTS } from '../check-demolition.mjs';
 import { NUDGES, USUAL_SHELLS, checkNudges } from '../check-nudge.mjs';
 
+/** The floor and what falls with it, the floor among them. */
+const FELL = ['Bay0Floor', ...Array.from({ length: 13 }, (_, i) => `Bay0Piece${i}`)];
 const run = (nudge, change = () => {}) => {
   const made = {
     scenario: 'demolition', finished: true, failed: '', nudge_mm_s: nudge, nudged: nudge ? 14 : 0,
     cuts: SUPPORTS.map((support, i) => ({ support, shots: USUAL_SHELLS[i], down: true })),
-    falls: [{ floor: 'Bay0Floor', at_s: 12.3, soon_at_m: [-40 + nudge * 0.0005, 3.2, -35] }, { floor: 'Bay1Floor', at_s: 67.35 }],
+    falls: [{ floor: 'Bay0Floor', at_s: 12.3, fell: FELL, soon_at_m: [-40 + nudge * 0.0005, 3.2, -35] }, { floor: 'Bay1Floor', at_s: 67.35 }],
     drops: [{ floor: 'Bay0Floor', floor_drop_m: 3.64 }, { floor: 'Bay1Floor', floor_drop_m: 3.78 }],
   };
   change(made);
@@ -64,6 +66,17 @@ test('what was not played as planned is not concluded', () => {
   // Until the push all is the same: if not, something else changed.
   assert.match(broken((runs) => { runs[at].falls[0].at_s = 11.3; }).failures.join(), /before the push/);
   assert.match(broken((runs) => { runs[at].cuts[0].shots = 5; }).failures.join(), /before the push/);
+});
+
+test('every piece that falls with the floor gets the push, not only some', () => {
+  // The same too few in every run: comparing the runs alone would not show it.
+  const runs = all();
+  for (const each of runs) if (each.nudge_mm_s) each.nudged = 5;
+  const answer = checkNudges(runs);
+  assert.equal(answer.outcome, 'not concluded');
+  assert.match(answer.failures.join(), /0.01 mm\/s: 5 pieces were pushed, 14 fell with the floor/);
+  delete runs[1].falls[0].fell;
+  assert.match(checkNudges(runs).failures.join(), /undefined fell with the floor/);
 });
 
 test('a push that moved nothing is not taken for a fall that does not change', () => {
