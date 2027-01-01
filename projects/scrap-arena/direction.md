@@ -59,8 +59,16 @@ followed, both on 2027-01-01:
   said 60 minutes; the stricter limit was used.
 
 In the second try the building came down, but criterion 7 did not pass in full: the figures
-are in pull request #451. Whether that is enough has not been decided by the owner. **B is
-still a question:** nora-game-designer prepares it on paper, and no rule has changed.
+are in pull request #451.
+
+**The result is enough to go on with Unreal.** In the partner's chat, the same evening, after
+saying that the trial had not passed in full, that one run had been slow for an unknown
+reason and that nobody had played it by hand, the partner asked: "Ti basta questo risultato
+per andare avanti con Unreal? A) Sì (consigliato): il pezzo che si muove resta un difetto da
+correggere nella tappa dei palazzi. B) No: Dante lo corregge prima di passare ad altro." The
+owner answered: "A". It does not start window 5, which needs its own go.
+
+**B is still a question:** nora-game-designer prepares it on paper, and no rule has changed.
 
 **What it does not cover**, as the same direction says: starting Unreal or any window by
 itself, deletions that cannot be undone, and merging the laboratory's branches without the
