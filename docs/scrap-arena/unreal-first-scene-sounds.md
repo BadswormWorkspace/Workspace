@@ -31,17 +31,18 @@ the vehicle's speed and stop with it. R1 and R2 are named «drifting noises» an
 
 ## Where they come from and under what licence
 
-The terms below are the makers' published ones, as read on 2026-12-31 in
-[the audio notes](../../projects/scrap-arena/audio/README.md#licences-of-the-library-sounds); that
-the owner's copies were sold under them is not established. In no case may the files be published.
+Where a row quotes terms, they are the maker's published ones as
+[the audio notes](../../projects/scrap-arena/audio/README.md#licences-of-the-library-sounds) record
+them, read on 2026-12-31; that the owner's copies were sold under them is not established. In no
+case may the files be published.
 
 | Pack | Maker | Use in a game |
 | --- | --- | --- |
-| `podcastcreatorsfx`, `questsandopenworlds`, `household` | Audio Hero (the folder the archive is in) | listed in the EULA, which asks for a valid subscription or bundle. These three archives are not in the audio notes' table |
-| `naturaldisasters` | Audio Hero | the same |
+| `naturaldisasters` | Audio Hero | computer games are listed in the EULA, which asks for a valid subscription or bundle |
+| `podcastcreatorsfx`, `questsandopenworlds`, `household` | Audio Hero, by the name of the folder the archive is in | terms not read for these archives, which the audio notes do not list |
 | `sportssoundeffectsbundle` | Fusehive | yes, «unlimited projects, worldwide, and forever» |
 | `industrialsoundeffectsbundle` | Stormwave Audio | no published terms found |
-| Cinematic Elements SFX Bundle | OverlayFX, by the folder's name | no licence text found in the folder; terms not searched |
+| Cinematic Elements SFX Bundle | OverlayFX, by the folder's name | no licence found; terms not searched |
 
 The owner's words of 2026-12-31 about the library sounds, «non posso pubblicarli ma posso usarli»,
 name no pack. That they cover these files too is teo-audio-vfx's reading, to be confirmed with the
