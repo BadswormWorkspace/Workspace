@@ -9,8 +9,9 @@ go: from 20:24 to 20:28, and from 20:52 to 21:01.
 ## Result: in the second try it comes down
 
 **The building comes down by the game's own rules, shot by shot. Criterion 7 does not
-pass in full:** in every run one piece still moved after 10 s. The limits were written
-before the try and were not changed, and neither was any rule.
+pass in full:** in every run the game's time limit had to stop one piece. No rule of the
+game was changed, and no limit after the try. One reading was changed before it: where the
+10 s start, see below.
 
 | What | Wanted | Control: ground storey gone at once | Shot down, three unseen runs |
 |---|---|---|---|
@@ -19,12 +20,20 @@ before the try and were not changed, and neither was any rule.
 | Ground storey still standing | 50 % at most | 0 % | 1.4 to 2.1 % |
 | The left bay falls while the right one stands | every run | | every run |
 | Nothing through the ground | every run | yes | every run |
-| At rest within 10 s, nothing stopped by the time limit | every run | yes | **no**: one piece of the left bay, in every run |
+| At rest within 10 s of the last shell of the bay | every run | 2.9 s | 2.5 s, the first moment the run looks |
+| No piece stopped by the game's time limit | every run | none | **no**: one piece of the left bay, in every run |
 | The same shells on the same supports | every run | | **no**: 66, 64 and 64 |
 
-- **The piece that does not rest.** It still creeps after 10 s and the game's own time limit
-  stops it. Godot has the same limit, and there too it stops pieces of a collapse
-  (`evidence/163-break-on-landing.md`). The criterion says everything at rest, so it fails.
+- **Where the 10 s start was changed, and this page did not say so.** The proposal says "at
+  rest within 10 s" and no more. The first try counted from the moment the floor let go, and
+  nothing was shot after that. In the second the shooting goes on for about 30 s after the
+  floor has let go, so the count starts at the last shell of the bay. dante wrote it so at
+  20:48, before the second try, and did not point it out. **Counted as in the first try, both
+  bays would be over 10 s**, because they are still being shot at.
+- **The piece that does not rest.** The game counts another 10 s, for each piece, from when it
+  comes loose: one that still creeps then is stopped. This happens while the bay is still
+  being shot, so the bay is at rest in time and the check fails all the same. Godot has the
+  same limit, and there too it stops pieces of a collapse (`evidence/163-break-on-landing.md`).
 - **The shells.** Two of the three runs are the same. The other needs two more on the last
   pillar, and the run with pictures differs a little too. Why is not known. That the number
   of shells must agree is dante's addition: the proposal asks for the same supports and the
@@ -32,10 +41,18 @@ before the try and were not changed, and neither was any rule.
 - **Frame times, an indication only, on a machine that was not kept idle**: 99.95 % within 16.7 ms, half of them within 6.2 ms,
   the slowest 31.7 ms; while pieces fall, 99.98 %. At 1600 x 900, in the editor's program and
   not in a packaged build, so criterion 8 stays open.
-- **One run was slow**: the one with pictures, half of its frames over 20 ms and one of 20 s.
-  The third unseen run took five times as long as the others. Other sessions were working on
-  the machine from 20:53 to 20:59, during both. Whether that explains the 20 s is not known.
-  The timed run began at 20:59, after the others were asked to stop.
+- **Two runs were slow**, while other sessions were working on the machine, 20:53 to 20:59.
+  What the logs say:
+  - The third unseen run was slow only in starting: 62 s against 9 to 14, and 30 of them went
+    in reading the list of the project's files, against 1 to 4. The shooting itself took as
+    long as in the others, about 3 s.
+  - The run with pictures was slow in both: 60 s to start, and frames of 20 ms instead of 6.
+    Its frame of 20.6 s is most likely the one that saves the first picture. That frame is the
+    slowest in the other runs with pictures too, at about 0.5 s.
+  - The same build and the same shooting gave 6 ms a frame a minute later, without pictures.
+    So the slowness came and went with the machine. **Which program caused it is not known:**
+    nobody recorded the load, and Windows logged nothing that explains it.
+  - The timed run also started slowly, 35 s, so the machine was not quiet yet.
 
 Not tried: playing it by hand, a packaged build, and the scenarios of windows 1 to 3 in this
 build.
@@ -88,8 +105,9 @@ not manage it.
 
 ### The choice after it
 
-The owner chose A, with a second try of at most 30 minutes, and keeps B as a question for
-afterwards. The choice was:
+The owner chose A, with a second try of at most 30 minutes: a yes to that question in dante's
+own chat, 2027-01-01. That B stays a question for afterwards is relayed: the owner told
+vera-partner, and the producer passed it on to dante the same day. The choice was:
 
 - **A. Keep the rules, and shoot every support of a bay away down to the ground**, the back
   ones too. Cutting the front alone only tips the floor. Nothing in the game changes. First
@@ -158,7 +176,7 @@ It writes what it saw in `demolition.json`. `tools/check-demolition.mjs` judges 
 
 | Criterion | Passes when |
 |---|---|
-| 7, three times out of three | the same supports take the same shells; the same pieces fall with each floor; each floor leans the same way; all is at rest within 10 s of the last shell of its bay, and none was stopped by the time limit; no cube's middle is lower than 0.2 m; the limits above for how far it came down |
+| 7, three times out of three | the same supports take the same shells; the same pieces fall with each floor; each floor leans the same way; all is at rest within 10 s of the last shell of its bay (in the first try: of the moment its floor let go), and none was stopped by the time limit; no cube's middle is lower than 0.2 m; the limits above for how far it came down |
 | 8, frame times | 95 frames in 100 within 16.7 ms, from the first shell to the last piece at rest. The slowest frame and the frames of the falls alone are reported beside it |
 
 Criterion 8 asks for a packaged build, which is window 5's. The timed run here uses the
