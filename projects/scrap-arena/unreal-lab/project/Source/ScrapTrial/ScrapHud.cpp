@@ -26,7 +26,7 @@ void AScrapHud::DrawHUD()
 	Super::DrawHUD();
 	const AScrapVehicle* Vehicle = Cast<AScrapVehicle>(GetOwningPawn());
 	const AScrapGameMode* Mode = GetWorld()->GetAuthGameMode<AScrapGameMode>();
-	if (!Vehicle || !Vehicle->GetDriving() || !Mode || Mode->IsDemolition())
+	if (!Vehicle || !Vehicle->GetDriving() || !Mode || Mode->IsOnlyWatched())
 	{
 		return;
 	}

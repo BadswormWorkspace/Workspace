@@ -6,6 +6,7 @@
 #include "Materials/MaterialInstanceDynamic.h"
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Rules/GameData.h"
+#include "ScrapModels.h"
 
 FVector ScrapShapes::ToUnreal(const Scrap::Vec& Metres)
 {
@@ -128,6 +129,7 @@ void FScrapDrawing::Update(AActor* Owner, USceneComponent* Body, const Scrap::Ro
 				Places.Add(ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At)) - Middle);
 			}
 			ScrapShapes::SetCubes(Cubes, Places);
+			ScrapModels::Show(Owner, Cubes, *One);
 		}
 		Kept.Add(One.get(), Cubes);
 	}
@@ -139,6 +141,7 @@ void FScrapDrawing::Clear()
 {
 	for (const TPair<const Scrap::Part*, UInstancedStaticMeshComponent*>& Each : Drawn)
 	{
+		ScrapModels::Clear(Each.Value);
 		Each.Value->DestroyComponent();
 	}
 	Drawn.Empty();

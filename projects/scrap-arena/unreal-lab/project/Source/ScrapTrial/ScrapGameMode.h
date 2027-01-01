@@ -11,6 +11,7 @@ class AScrapTank;
 class AScrapVehicle;
 class FScrapCrowd;
 class FScrapDemolition;
+class FScrapModelScene;
 class FScrapRound;
 
 /**
@@ -26,6 +27,10 @@ class FScrapRound;
  * -TrialScenario=demolition brings the building down by itself (ScrapDemolition.h)
  * and leaves demolition.json for check-demolition.mjs. -TrialScenario=ground-gone is its
  * control: the whole ground storey goes at once.
+ *
+ * -TrialScenario=model looks at the tank's cannon before and after a hit (ScrapModelScene.h)
+ * and leaves model.json for check-model.mjs. -TrialModels=<degrees>, in any scene, draws the
+ * imported shapes where there are some, turned by that much (ScrapModels.h).
  *
  * -TrialScenario=crowd -TrialCrowd=8 plays that many vehicles at once (ScrapCrowd.h)
  * and leaves crowd.json for check-crowd.mjs.
@@ -70,8 +75,8 @@ public:
 	AScrapBuilding* GetBuilding() const { return Building; }
 	/** Nothing, but in the scene with many vehicles. */
 	FScrapCrowd* GetCrowd() const { return Crowd.Get(); }
-	/** The building falls by itself, and nobody drives. */
-	bool IsDemolition() const { return Demolition.IsValid(); }
+	/** It plays by itself under its own camera, and nobody drives. */
+	bool IsOnlyWatched() const { return Demolition.IsValid() || ModelScene.IsValid(); }
 	/** The building's far left corner, in the game's metres. */
 	static Scrap::Vec BuildingCorner();
 	/** The middle of the workshop's ground. */
@@ -110,6 +115,7 @@ private:
 	double MessageLeft = 0.0;
 	TUniquePtr<FScrapRound> Round;
 	TUniquePtr<FScrapDemolition> Demolition;
+	TUniquePtr<FScrapModelScene> ModelScene;
 	TUniquePtr<FScrapCrowd> Crowd;
 	double StartUp = 0.0;
 	bool bCannon = false;

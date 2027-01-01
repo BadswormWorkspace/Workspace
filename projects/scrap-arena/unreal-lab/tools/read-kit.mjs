@@ -25,7 +25,7 @@ export function parseGlb(file) {
   return { json, numbers: file.subarray(20 + length + 8) };
 }
 
-function readAccessor({ json, numbers }, index, width) {
+export function readAccessor({ json, numbers }, index, width) {
   const accessor = json.accessors[index];
   const view = json.bufferViews[accessor.bufferView];
   const size = BYTES[accessor.componentType];
