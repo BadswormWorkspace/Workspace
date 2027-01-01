@@ -55,8 +55,9 @@ spells out the choice on each point:
    The choice: A.
 
 **What it does not cover**, as the same direction says: any merge, building, heavy tests,
-a move to another engine, and whether the machine can be changed during a fight, which is
-asked apart and not answered. Godot stays frozen (issue #399), and the third window of the
+a move to another engine, and whether the machine can be changed during a fight, which was
+asked apart (answered later the same day: see "fixed places on the machine" below). Godot
+stays frozen (issue #399), and the third window of the
 Unreal trial (#398) waits for a new go-ahead. The Lab is about a video game only, never
 about real weapons.
 
@@ -80,8 +81,9 @@ department's Discord, and the owner answered, 2027-01-01, as the producer relaye
 ## 2027-01-01: fixed places on the machine, and what is paid in the workshop
 
 Issue #217; the plan is pull request #395 (`docs/scrap-arena/slots-plan.md`). The owner
-answered ilan-gameplay-programmer on 2027-01-01, as ilan wrote on the issue. All the
-questions but the turret's were asked on the department's Discord.
+answered ilan-gameplay-programmer on 2027-01-01, as ilan wrote on the issue, and the
+partner on the last point. Ilan's questions, but the turret's, were asked on the
+department's Discord.
 
 - **Every part has a fixed place, and the base also has places for extra weapons.** The
   question (`e5ac54c1`): "Ilan: officina a posti fissi, la base che hai scelto. Oggi puoi
@@ -112,6 +114,10 @@ questions but the turret's were asked on the department's Discord.
   gli altri posti stanno attaccati li'); B) si ricompra con i rottami, come gli altri
   pezzi, e se non ne hai abbastanza continui con il mezzo rotto." The owner answered: "A
   per la parte del mezzo base".
+- **The machine is changed only between fights.** In the partner's chat, 2027-01-01, the
+  partner asked: "Garage: il veicolo si modifica A) solo tra un combattimento e l'altro
+  (consigliato) o B) anche durante?" The owner answered: "A". It is how the workshop
+  works today, and it goes for the garage of the Lab's first stage (issue #373).
 
 Nothing is built while Godot's features are frozen (issue #399).
 
