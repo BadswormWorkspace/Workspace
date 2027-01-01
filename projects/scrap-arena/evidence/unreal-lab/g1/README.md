@@ -21,7 +21,11 @@ before the first run and did not move.
    limit on thrown bodies too, mostly
    [because of how we measured](#the-wheels-that-leave).
 
-The plan's row that applies: *passed for the ground, failed for the plugin*.
+**No counted run passes; the plugin fails `drive` and `remove`.** What holds of the
+gate is only that both packages are made, which the plan asks beside the runs: see
+[the time each took](#time-taken). `drive-450`, `drive-450-async` and
+`remove-450-async` pass, at a mass that is not the game's, and do not count. So the
+second row of the plan's table applies, both packages made and the plugin failed.
 Physical driving will use our own forces, and the module built on the plugin is
 dropped, as the design says.
 
