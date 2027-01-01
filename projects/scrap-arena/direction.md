@@ -10,11 +10,14 @@ Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
 esiste ancora nulla, e il laboratorio aspetta la tua approvazione (#370). T2 in
 Godot può andare avanti senza." The owner answered: "dai l'approvazione".
 
-- **The partner reads it as the yes to dante's proposal**
-  (`docs/scrap-arena/unreal-lab-design.md`, commit `4cd2765a` on branch
-  `370-unreal-lab`, not merged yet): its approach C, its slice and its gates, which
-  is its gate G0. The owner had the partner's short summary of it in the chat, not
-  the document's details.
+- **It is the yes to dante's proposal** (pull request #376,
+  `docs/scrap-arena/unreal-lab-design.md`): its approach C, its slice and its gates.
+  The partner had read it so, and the owner confirmed it in the producer's chat the
+  same day, as the producer relayed it. Asked: "Vera riferisce che nella sua chat hai
+  approvato il laboratorio Unreal di Dante. Mi confermi (sì o no) che intendevi la
+  sua proposta: approccio C, una prima versione giocabile e i controlli a tappe?",
+  then, once the draft pull request was ready, "approvi, sì o no?", the owner
+  answered: "si".
 - **What it does not cover**, as the partner reads it: moving the game to Unreal,
   installing Godot's export templates (the proposal's second decision), and the
   milestones under discussion. The limits of #370 stand: the Godot game is not
