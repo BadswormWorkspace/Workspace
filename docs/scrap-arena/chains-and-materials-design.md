@@ -385,6 +385,15 @@ numbers".
 
 ### How a machine dies
 
+> **Replaced on 2026-12-31** by
+> [`salvage-rule-design.md`](salvage-rule-design.md) (issue #255): the block's
+> state decides what it gives, whatever tore it off, and after a core kill the
+> blocks still attached leave scrap. A block that no longer works gives its unlock
+> and no metal. What stays of this section: blocks that come off together are read
+> one by one, only a recovered module adds to the bounty, and the multiplier does
+> not raise a module's metal. The builder no longer needs to know what tore a
+> module off.
+
 The owner approved this in the partner's chat on 2026-12-29, with the chain
 bounty: "3 e 2 possono coesistere e mi piacciono entrambe". The partner's
 text, option 2 (issue #84, issuecomment-8217541415): a blow that takes a

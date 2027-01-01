@@ -1,8 +1,8 @@
 # Goals
 
 - Make a game: Scrap Arena (working title), a 3D game about block-built robots,
-  played in runs, with an overworld to travel and third-person arenas where
-  buildings and robots break apart. Specification:
+  played in runs, with an overworld to travel and arenas, seen from behind the
+  robot or in first person, where buildings and robots break apart. Specification:
   [projects/scrap-arena/README.md](../projects/scrap-arena/README.md).
 - Engine: Godot 4.8 (standard build, GDScript), chosen and installed on
   2026-12-25. The reasons are in the specification.

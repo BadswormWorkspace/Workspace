@@ -92,6 +92,10 @@ func _check_that_it_covers_nothing() -> void:
 	var wave := arena.combat_hud.wave.get_global_rect()
 	_expect(keys.end.y <= wave.position.y and wave.end.y < AimedEnemy.LINE_TOP,
 		"keys, then wave, above the enemy's line: %s, %s" % [keys, wave])
+	# Looking round, a held aim out of view towards the bottom left would put its
+	# arrow where the panel is.
+	var arrow: Vector2 = arena._crosshair._at_the_edge(Vector2(-1.0, 1.0).normalized())
+	_expect(not panel.has_point(arrow), "the arrow to a held aim keeps off the panel: %s" % arrow)
 	arena.free()
 
 

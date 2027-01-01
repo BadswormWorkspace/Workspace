@@ -53,6 +53,15 @@ Given on 2026-12-31, on the heavy cannon:
   shell ("Tutti e due", in nora-game-designer's chat).
 - **Enemies fire it too** ("si se sono carri o usano un cannone di quel tipo",
   in nora-game-designer's chat).
+- **Each explosive shot has its own footprint in 3D,** and the cannon's is the
+  round one ("Tonda", in nora-game-designer's chat).
+- **Energy is a fourth kind,** strong against drones and electronics and weak
+  against heavy armour, and **drones are a step of their own** after the
+  ammunition (in the producer's chat).
+
+The last two are designed in [`weapon-system-design.md`](weapon-system-design.md),
+which the owner approved on 2026-12-31. Where this document says three kinds,
+energy is the fourth, with the resistances given there.
 
 ## Intent
 
@@ -117,6 +126,7 @@ the cube health is the source's.
 | brick | 15 (part 1) | 15 N | 30 R | 7.5 W | Brick crumbles under blows and blasts, and blunts a blade |
 | concrete | 25 (part 1) | 25 N | 50 R | 25 N | "Concrete resists almost everything" (`m2-machines-design.md`): its health, and blades |
 | steel | 40 (part 1) | 40 N | 80 R | 40 N | A blade does little to a steel member. Shots and impacts stay normal, so plan 1b's bands hold (section 5) |
+| sheet metal | 16 (`brick-and-sheet-metal-design.md`, first value) | 16 N | 16 N | 16 N | "Light and holed easily" (`m2-machines-design.md`): its low health already says so |
 | rubber | 12 (chains plan, Task 6, first value) | 12 N | 6 W | 24 R | "Tyres soak up rams" (`m2-machines-design.md`); a blade cuts them |
 | asphalt | 20 (part 3, agent's call there) | 40 R | 40 R | 20 N | "Shots dig it slowly, blasts take it by radius" (part 3) |
 | dirt | 15 (part 3, agent's call there) | 30 R | 30 R | 15 N | The same |
@@ -133,13 +143,13 @@ the kinds make no difference yet, so a fight between robots plays as today.
 
 **Skin, for later.** The skin project takes its materials from this table, so
 a material resists the same kinds on a building and on a machine. Planks are
-wood, tyres are rubber, concrete is concrete. Its two metals are new, and are
-proposed here so the table is complete when that project starts
-*(agent's call; their cube health is left to that project)*:
+wood, tyres are rubber, concrete is concrete, and sheet metal is the sheet metal
+of the table above, normal to every kind. Steel plate is new, and is proposed
+here so the table is complete when that project starts
+*(agent's call; its cube health is left to that project)*:
 
 | Skin material | Shots | Blades | Impacts | `m2-machines-design.md` |
 |---|---|---|---|---|
-| sheet metal | W | N | N | "light and holed easily" |
 | steel plate | R | R | N | "heavy and stops bullets" |
 
 ## 3. Ammunition
@@ -410,8 +420,13 @@ decision** ("si" to both, 2026-12-29, "The owner's answers").
    bands and this table. W09 fires today's scrap until materials and pickup
    exist.
 
-**Changed on 2026-12-31:** the cannon's explosive shell, with the chains' blast
-alone, is built next, before the damage kinds ("The owner's later answers").
+**Changed on 2026-12-31** ("The owner's later answers"):
+
+- the cannon's explosive shell, with the chains' blast alone, is built next,
+  before the damage kinds;
+- energy joins the damage kinds step;
+- **drones and their defences** are a new step, right after the ammunition and
+  before speeds.
 
 The order given on 2026-12-29 is cube structures (plan 1b), the damage kinds,
 chains on cubes, the ammunition, speeds, the proving city, then materials and

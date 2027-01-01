@@ -325,6 +325,52 @@ func wake() -> void:
 	_sent_up = 0.0
 
 
+## Knocks a settled piece over whole, as a vehicle ramming it does (see
+## RamRule.gives_way): it wakes and falls again, moving at push, and what
+## rested on it wakes too.
+func knock_over(push: Vector3) -> void:
+	if not is_settled:
+		return
+	wake()
+	linear_velocity = push
+	sent_up(push.y)
+	wake_what_rests_on(get_tree(), [get_instance_id()] as Array[int])
+
+
+## How high it stands and its thinner side across, in metres, by the box of its
+## standing cubes along its own axes, the one nearest upright as its height;
+## zero without cubes.
+func stance() -> Vector2:
+	if cubes == null:
+		return Vector2.ZERO
+	var size := cubes.cell_bounds().size
+	var up := (global_basis.inverse() * Vector3.UP).abs().max_axis_index()
+	return Vector2(size[up], minf(size[(up + 1) % 3], size[(up + 2) % 3]))
+
+
+## Whether something that stands, or a robot, is in its way within reach of it
+## along a level direction, so it cannot go over that way: the floor it stands
+## on and what it touches beside it are not. except is left out.
+func is_held_from(direction: Vector3, reach: float, except: RID) -> bool:
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.exclude = [get_rid(), except]
+	query.collision_mask = Layers.WORLD | Layers.PLAYER | Layers.ENEMIES
+	var space := get_world_3d().direct_space_state
+	for child in get_children():
+		var collider := child as CollisionShape3D
+		if collider == null or collider.disabled or not collider.shape is BoxShape3D:
+			continue
+		var box := BoxShape3D.new()
+		box.size = (collider.shape as BoxShape3D).size - Vector3.ONE * 2.0 * REST_PROBE
+		query.shape = box
+		for share: float in [0.5, 1.0]:
+			query.transform = collider.global_transform.translated(direction * reach * share)
+			for hit: Dictionary in space.intersect_shape(query):
+				if hit["collider"] is RobotBody or _is_static(hit["collider"]):
+					return true
+	return false
+
+
 ## Wakes every settled piece that rests on one of the bodies with these
 ## instance ids, standing pieces or fallen ones, as it found them under it
 ## when it settled (_under), and every settled piece resting on those in turn:

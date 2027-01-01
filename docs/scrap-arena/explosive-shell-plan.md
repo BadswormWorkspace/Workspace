@@ -1,6 +1,6 @@
 # Scrap Arena explosive shell Implementation Plan
 
-> **Status: written, not started** (issue #235; the code is #243). It is the
+> **Status: under way** (written in #235; the code is #243). It is the
 > next thing to build (owner, 2026-12-31, `projects/scrap-arena/direction.md`,
 > "The shell is the next thing to build"). It needs nothing that is not in the
 > code: neither the damage kinds nor the chains.
@@ -68,12 +68,14 @@ The game designer's calls, which the owner can overturn at the trial (Task 3).
 - **D6. It hurts whoever stands there,** its own side and the one who fired
   included: a shell fired into a wall within 2 m hurts the player. A shell that
   misses a machine by 1 m deals it about 11, where today's deals none (worked
-  out). A wall between the two shields it.
+  out; 6.5 as built, see the evidence). A wall between the two shields it.
 - **D7. No limit, no key and no counter** until the ammunition plan. Nothing in
   the HUD changes.
 - **D8. Before the damage kinds, brick takes the blast once.** A shell opens 4
   or 5 cubes of a brick wall, 1 to 1.5 m across. After the damage kinds it will
   open 7, 1.5 m across. Concrete, steel and machines do not change (measured).
+  **Replaced after the trial** (owner, 2027-01-01): about 2.5 m in brick and 1 m
+  in sheet metal, before the damage kinds. See `brick-and-sheet-metal-design.md`.
 
 What one shell does, from the evidence: a one-cube steel column is cut; a
 concrete wall loses one cube; 3 shells cut the concrete pillar and 4 the water
@@ -145,7 +147,7 @@ Three details those steps leave open:
 - A `FallingPiece` the blast pushes up is told so: `sent_up(push.y)`, or the
   rebound limit takes that speed away (`landing-damage-design.md`, D9c).
 
-- [ ] **Step 1: Write the failing test** `tests/test_blast.gd`, in a bare world
+- [x] **Step 1: Write the failing test** `tests/test_blast.gd`, in a bare world
   with a floor, a `Building` and a `Reactor` that watches it:
 
   ```gdscript
@@ -182,14 +184,15 @@ Three details those steps leave open:
   func _check_a_piece_without_cubes() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.** Expected: a parse error on
+- [x] **Step 2: Run it to verify it fails.** Expected: a parse error on
   `Explosion`.
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the test** (`blast: PASS`), then the whole suite.
-- [ ] **Step 5: Evidence and commit.** Section "The blast"; Result line; commit
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the test** (`blast: PASS`), then the whole suite.
+- [x] **Step 5: Evidence and commit.** Section "The blast"; Result line; commit
   `Add Scrap Arena's blast on cubes and robots (explosive shell, task 1)`.
 
-**Result:**
+**Result:** done on 2026-12-31. `test_blast.gd` and the whole suite pass
+(`projects/scrap-arena/evidence/explosive-shell.md`, "The blast").
 
 ---
 
@@ -236,7 +239,7 @@ Three details those steps leave open:
   drawn for 3.8 s and the player's cannon fires every 1.5 s (data), so it alone
   keeps three, and the enemies add theirs.
 
-- [ ] **Step 1: Write the failing test** `tests/test_explosive_shell.gd`:
+- [x] **Step 1: Write the failing test** `tests/test_explosive_shell.gd`:
 
   ```gdscript
   # heavy_cannon: 22.5 and a blast of 22.5, 2 m, 4 m/s. vehicle_gun: its whole
@@ -277,30 +280,31 @@ Three details those steps leave open:
   func _check_a_restart_leaves_nothing() -> void
   ```
 
-- [ ] **Step 2: Run it to verify it fails.**
-- [ ] **Step 3: Implement.**
-- [ ] **Step 4: Run the tests** (`explosive shell: PASS`, `cubes split: PASS`),
+- [x] **Step 2: Run it to verify it fails.**
+- [x] **Step 3: Implement.**
+- [x] **Step 4: Run the tests** (`explosive shell: PASS`, `cubes split: PASS`),
   then the whole suite. Name in the evidence each check rewritten under the
   Global Constraints, with what it checked before and now.
-- [ ] **Step 5: Compare** the holes and the cut times with
+- [x] **Step 5: Compare** the holes and the cut times with
   `evidence/explosive-shell-235.md`. If the steel column is not cut, or a
   column takes more than 4 shells, stop and ask the game designer in the issue.
-- [ ] **Step 6: Evidence and commit.** Section "The cannon"; Result line;
+- [x] **Step 6: Evidence and commit.** Section "The cannon"; Result line;
   commit `Make Scrap Arena's cannon shells explode (explosive shell, task 2)`.
 
-**Result:**
+**Result:** done on 2026-12-31. The holes and the shells to cut a column are those
+of #235 (`projects/scrap-arena/evidence/explosive-shell.md`, "The cannon").
 
 ---
 
 ### Task 3: The gate and the owner's trial
 
-- [ ] **Step 1: Captures** in the district with the `gameplay-visual-review`
+- [x] **Step 1: Captures** in the district with the `gameplay-visual-review`
   skill, to `workspace/2026-12-25_scrap-arena/captures/explosive-shell-*.png`:
   a shell on a brick wall 0.15 s after it lands and the hole 3 s after, and the
   player under fire from two tanks. The explosion does not hide an enemy's
   warning line for longer than the dust of a hit does today, and it reads
   smaller than the storage tank's will.
-- [ ] **Step 2: The waves.** Run `ammo_bot.gd`
+- [x] **Step 2: The waves.** Run `ammo_bot.gd`
   (`evidence/ammunition-plan-198/`) for the vehicle and the tank with
   `aim=core`, both policies, and `aim=sweep` with its three seeds, on the
   commit before this plan and on this one. Record waves won and lost side by
@@ -308,7 +312,7 @@ Three details those steps leave open:
   gate, but if a design that won its run now loses it, tell the game designer
   before the trial. If the enemies' shells make it too hard, the first number to
   lower is their blast's damage (the partner's suggestion, `direction.md`).
-- [ ] **Step 3: Frame time.** p95 under 16.7 ms at 1600 x 900 in the M2
+- [x] **Step 3: Frame time.** p95 under 16.7 ms at 1600 x 900 in the M2
   benches, and with the player's tank firing without pause at the district's
   buildings while two siege tanks fire back. Record the time of one `blast_at`
   too.
@@ -324,4 +328,6 @@ Three details those steps leave open:
 - [ ] **Step 6:** Commit
   `Record the owner's trial of Scrap Arena's explosive shell (explosive shell, task 3)`.
 
-**Result:**
+**Result:** steps 1 to 3 done on 2026-12-31: every p95 is under 16.7 ms, and the
+bot's waves show no large change (`projects/scrap-arena/evidence/explosive-shell.md`,
+"The gate"). The owner's trial is still to come.

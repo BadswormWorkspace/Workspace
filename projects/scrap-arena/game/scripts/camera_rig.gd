@@ -4,17 +4,26 @@ extends Node3D
 ## Third-person camera behind the robot. The rig follows its target, turns with
 ## the mouse and keeps the camera out of walls through a SpringArm3D.
 ##
-## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D (shoulder offset) -> mount
-## -> Camera3D. The spring arm casts along its local +Z axis, which points
-## behind the robot, and puts the mount at its end.
+## Hierarchy: rig (yaw) -> pitch pivot -> SpringArm3D -> mount -> Camera3D. The
+## spring arm casts along its local +Z axis, which points behind the robot, and
+## puts the mount at its end.
 ##
-## By a wall the camera keeps off both the wall and the robot. The shoulder
-## draws in when a wall is beside the robot, as a cast that starts in a wall
-## does not see it. When a wall behind shortens the arm to within RISE_WITHIN of
-## the robot, the camera rises over it, by up to RISE, looking the same way; a
-## ceiling stops it. The higher the view looks above level, the less it rises,
-## and not at all from max_pitch_degrees up: the robot is then out of the way,
-## and from higher the crosshair would leave the reach of its guns.
+## The camera is in the middle, so the pivot stands over the robot, which would
+## cover the crosshair otherwise. Under a ceiling the pivot comes down, to the
+## robot's top at the lowest, so that the arm behind it still has room to go up.
+##
+## Holding LOOK_ROUND turns the view without moving the aim: yaw and pitch,
+## which the robot drives and aims by, stay as they are, and the aim stays on the
+## place in the world it was on. Released, the view goes back behind the aim
+## within LOOK_BACK_SECONDS, from where the robot is by then
+## (docs/scrap-arena/camera-view-design.md).
+##
+## By a wall the camera keeps off both the wall and the robot. When a wall behind
+## shortens the arm to within RISE_WITHIN of the robot, the camera rises over it,
+## by up to RISE, looking the same way; a ceiling stops it. The higher the view
+## looks above level, the less it rises, and not at all from max_pitch_degrees
+## up: the robot is then out of the way, and from higher the crosshair would
+## leave the reach of its guns.
 ##
 ## A heavy blow shakes the view (add_shake): the camera's view is offset
 ## sideways and up and down, the camera node itself staying where it is, and
@@ -65,28 +74,36 @@ const RISE_WITHIN := 2.0
 ## How far it rises when the arm ends at the box or in it, in metres. It rises
 ## no further than the arm is short.
 const RISE := 3.0
-## How fast it gets to that height, a second.
+## How fast it gets to that height, a second, and the pivot to its own.
 const RISE_FOLLOW := 12.0
+## The pivot over the robot's top, and the least it is over the ground whatever
+## the robot, in metres.
+const OVER_TOP := 1.4
+const LEAST_PIVOT := 3.0
+## How long the view takes to go back behind the aim after looking round.
+const LOOK_BACK_SECONDS := 0.15
+
+## Whether the view is the aim's, is turned by itself, or is on its way back.
+enum Look { AHEAD, ROUND, BACK }
 
 @export var mouse_sensitivity := 0.0025
 @export var min_pitch_degrees := -55.0
 @export var max_pitch_degrees := 25.0
 ## The upward limit while a structure is overhead (see the class notes).
-@export var max_pitch_under_cover_degrees := 65.0
+@export var max_pitch_under_cover_degrees := 60.0
 ## How far above the pivot a structure still counts as overhead, in metres.
 @export var cover_height := 20.0
 @export var spring_length := 7.0
-## Pivot above the robot's top, so the crosshair line clears the robot.
+## The pivot above the target, with no ceiling in the way; see follow.
 @export var pivot_height := 3.0
-## Sideways offset that keeps the robot left of the crosshair.
-@export var shoulder_offset := 1.8
 @export var aim_distance := 300.0
 
 ## The node to follow.
 var target: Node3D
-## Horizontal angle in radians; 0 looks towards -Z.
+## Horizontal angle of the aim in radians; 0 looks towards -Z. The view has the
+## same, but while the player looks round.
 var yaw := 0.0
-## Vertical angle in radians; negative looks down.
+## Vertical angle of the aim in radians; negative looks down.
 var pitch := deg_to_rad(-15.0)
 ## Capture the mouse when the arena starts (off in tests and evidence runs).
 var capture_mouse_on_start := true
@@ -110,6 +127,21 @@ var _lens := SphereShape3D.new()
 ## How far the camera may rise now and how far it has, in metres.
 var _rise_limit := 0.0
 var _rise := 0.0
+## The robot's top above the target, which the pivot never goes under, and how
+## far a ceiling is to bring the pivot down and has, in metres.
+var _top := 0.0
+var _lower_to := 0.0
+var _lowered := 0.0
+var _look := Look.AHEAD
+## The view's own angles while it is not the aim's, as (yaw, pitch).
+var _view := Vector2.ZERO
+## The place in the world the aim stays on meanwhile.
+var _held_point := Vector3.ZERO
+## On the way back: the seconds left, where it started, and what the mouse has
+## turned the aim by since.
+var _back_left := 0.0
+var _back_from := Vector2.ZERO
+var _turned_since := Vector2.ZERO
 ## Seconds of shaking, which the wandering of its direction follows.
 var _shake_time := 0.0
 var _shake_noise := FastNoiseLite.new()
@@ -130,7 +162,6 @@ func _ready() -> void:
 
 	spring_arm = SpringArm3D.new()
 	spring_arm.name = "SpringArm"
-	spring_arm.position = Vector3(shoulder_offset, 0.0, 0.0)
 	spring_arm.spring_length = spring_length
 	spring_arm.collision_mask = Layers.WORLD
 	spring_arm.margin = 0.2
@@ -154,6 +185,14 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if _look == Look.ROUND and not Input.is_action_pressed(InputActions.LOOK_ROUND):
+		_back_from = _view
+		_back_left = LOOK_BACK_SECONDS
+		_turned_since = Vector2.ZERO
+		_look = Look.BACK
+	elif _look == Look.BACK:
+		_turn_back(delta)
+	_lowered = _near(_lowered, _lower_to, delta)
 	_follow_target()
 	_rise_over_robot(delta)
 	_lower_after_cover(delta)
@@ -162,12 +201,16 @@ func _process(delta: float) -> void:
 
 func _physics_process(_delta: float) -> void:
 	_under_cover = _structure_overhead()
+	_keep_under_ceiling()
 	_keep_off_walls()
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(InputActions.RELEASE_MOUSE):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
+	if event.is_action_pressed(InputActions.LOOK_ROUND) and is_aim_active():
+		_look_round()
 		return
 	var mouse_button := event as InputEventMouseButton
 	if mouse_button and mouse_button.pressed and Input.mouse_mode != Input.MOUSE_MODE_CAPTURED:
@@ -179,17 +222,86 @@ func _unhandled_input(event: InputEvent) -> void:
 		turn_by(motion.relative)
 
 
-## Turns the view as a mouse move of relative pixels does, within the limits.
-## Out of cover a view still above max_pitch_degrees may come down but not go
-## higher, while _lower_after_cover brings it down.
+## Follows a robot, its view ahead along heading. The pivot stands OVER_TOP
+## above the robot's top, so a taller robot has a higher camera and none covers
+## the crosshair.
+func follow(robot: RobotBody, heading: float) -> void:
+	_top = robot.get_bounds().end.y
+	pivot_height = maxf(LEAST_PIVOT, _top + OVER_TOP)
+	target = robot
+	look_ahead(heading)
+
+
+## Turns the aim, and the view with it, to a heading, whether or not the player
+## was looking round.
+func look_ahead(heading: float) -> void:
+	_look = Look.AHEAD
+	yaw = heading
+
+
+## Turns the view as a mouse move of relative pixels does, within the limits:
+## the aim with it, unless the player looks round. Out of cover a view still
+## above max_pitch_degrees may come down but not go higher, while
+## _lower_after_cover brings it down.
 func turn_by(relative: Vector2) -> void:
-	yaw = wrapf(yaw - relative.x * mouse_sensitivity, -PI, PI)
+	var turn := -relative * mouse_sensitivity
+	if _look == Look.BACK:
+		_turned_since += turn
+		return
+	var now := view_angles()
 	var upper := upper_pitch_limit()
 	if not _under_cover:
-		upper = maxf(upper, minf(pitch, deg_to_rad(max_pitch_under_cover_degrees)))
-	pitch = clampf(pitch - relative.y * mouse_sensitivity, deg_to_rad(min_pitch_degrees), upper)
-	if _under_cover and pitch > deg_to_rad(max_pitch_degrees):
+		upper = maxf(upper, minf(now.y, deg_to_rad(max_pitch_under_cover_degrees)))
+	_set_view(Vector2(wrapf(now.x + turn.x, -PI, PI), clampf(now.y + turn.y, deg_to_rad(min_pitch_degrees), upper)))
+	if _under_cover and view_angles().y > deg_to_rad(max_pitch_degrees):
 		_raised_under_cover = true
+
+
+## Where the view looks, as (yaw, pitch) in radians.
+func view_angles() -> Vector2:
+	return Vector2(yaw, pitch) if _look == Look.AHEAD else _view
+
+
+## Whether the aim stays on a place in the world, the view being turned away
+## from it or on its way back.
+func is_aim_held() -> bool:
+	return _look != Look.AHEAD
+
+
+func _set_view(angles: Vector2) -> void:
+	if _look == Look.AHEAD:
+		yaw = angles.x
+		pitch = angles.y
+	else:
+		_view = angles
+
+
+func _look_round() -> void:
+	if _look == Look.AHEAD:
+		var robot := target as RobotBody
+		var exclude: Array[RID] = []
+		if robot:
+			exclude.append(robot.get_rid())
+		_held_point = get_aim_point(exclude)
+		_view = Vector2(yaw, pitch)
+	_look = Look.ROUND
+
+
+## Turns the aim's own angles to the place it is held on, seen from here, and
+## the view a step towards them.
+func _turn_back(delta: float) -> void:
+	# The line the camera looks along when it is behind the aim: through the
+	# pivot, or as far over it as the camera has risen.
+	var to_point := _held_point - global_position - Vector3.UP * _rise
+	yaw = wrapf(atan2(-to_point.x, -to_point.z) + _turned_since.x, -PI, PI)
+	pitch = clampf(atan2(to_point.y, Vector2(to_point.x, to_point.z).length()) + _turned_since.y,
+		deg_to_rad(min_pitch_degrees), upper_pitch_limit())
+	_back_left -= delta
+	if _back_left <= 0.0:
+		_look = Look.AHEAD
+		return
+	var share := smoothstep(0.0, 1.0, 1.0 - _back_left / LOOK_BACK_SECONDS)
+	_view = Vector2(lerp_angle(_back_from.x, yaw, share), lerpf(_back_from.y, pitch, share))
 
 
 ## The highest the view may look now, in radians: higher under cover.
@@ -229,21 +341,25 @@ func kicked() -> float:
 	return kick * pow(1.0 - (_kick_age - KICK_IN_SECONDS) / (KICK_SECONDS - KICK_IN_SECONDS), 2.0)
 
 
-## Flat forward direction of the camera (towards -Z at yaw 0).
+## Flat forward direction of the aim (towards -Z at yaw 0).
 func get_flat_forward() -> Vector3:
 	return Basis(Vector3.UP, yaw) * Vector3.FORWARD
 
 
 ## The world point under the crosshair, or a far point along the view ray,
-## as without shake: the ray starts where the view would be unshaken.
+## as without shake: the ray starts where the view would be unshaken. While the
+## player looks round it stays the point it was.
 ## Call from physics processing.
 func get_aim_point(exclude: Array[RID]) -> Vector3:
 	return get_aim_hit(exclude)["position"]
 
 
 ## What the crosshair's ray meets first, as intersect_ray gives it; only the
-## far point, as position, when it meets nothing.
+## far point, as position, when it meets nothing, and only the point the aim is
+## held on while the player looks round.
 func get_aim_hit(exclude: Array[RID]) -> Dictionary:
+	if is_aim_held():
+		return {"position": _held_point}
 	var center := get_viewport().get_visible_rect().size * 0.5
 	var view := camera.global_transform.orthonormalized().basis
 	var origin := camera.project_ray_origin(center) - view.x * camera.h_offset - view.y * camera.v_offset
@@ -260,7 +376,7 @@ func _structure_overhead() -> bool:
 	if not is_inside_tree():
 		return false
 	var space := get_world_3d().direct_space_state
-	var raised := Basis(Vector3.UP, yaw) * Basis(Vector3.RIGHT, deg_to_rad(max_pitch_under_cover_degrees)) * Vector3.FORWARD
+	var raised := Basis(Vector3.UP, view_angles().x) * Basis(Vector3.RIGHT, deg_to_rad(max_pitch_under_cover_degrees)) * Vector3.FORWARD
 	for direction: Vector3 in [Vector3.UP, raised]:
 		var query := PhysicsRayQueryParameters3D.create(global_position, global_position + direction * cover_height,
 			Layers.WORLD)
@@ -275,8 +391,10 @@ func _lower_after_cover(delta: float) -> void:
 	if not _raised_under_cover or _under_cover:
 		return
 	var limit := deg_to_rad(max_pitch_degrees)
-	pitch = move_toward(pitch, minf(pitch, limit), deg_to_rad(COVER_RELEASE_DEGREES_PER_SECOND) * delta)
-	if pitch <= limit:
+	var now := view_angles()
+	now.y = move_toward(now.y, minf(now.y, limit), deg_to_rad(COVER_RELEASE_DEGREES_PER_SECOND) * delta)
+	_set_view(now)
+	if now.y <= limit:
 		_raised_under_cover = false
 
 
@@ -284,23 +402,35 @@ func _follow_target() -> void:
 	if target == null:
 		return
 	var origin := target.get_global_transform_interpolated().origin
-	global_position = origin + Vector3.UP * pivot_height
-	rotation = Vector3(0.0, yaw, 0.0)
+	global_position = origin + Vector3.UP * (pivot_height - _lowered)
+	var angles := view_angles()
+	rotation = Vector3(0.0, angles.x, 0.0)
 	if _pitch_pivot:
-		_pitch_pivot.rotation = Vector3(pitch, 0.0, 0.0)
+		_pitch_pivot.rotation = Vector3(angles.y, 0.0, 0.0)
 
 
-## Draws the shoulder in from a wall beside the robot, and finds how far the
-## camera may rise from the end of the arm. The arm is cast anew here, for the
-## view as it is now: the arm's own end is a step old, and once the view has
-## turned it can lie in a wall or a ceiling, which a cast from there does not
-## see. A camera already higher than that comes down with _rise_over_robot, or
-## at once from what would touch it on the way.
+## Finds how far a ceiling over the robot brings the pivot down: as far as the
+## arm, looking down, is to go up. What would touch the lens brings it down at
+## once.
+func _keep_under_ceiling() -> void:
+	if target == null:
+		return
+	var span := maxf(pivot_height - _top, 0.0)
+	var from := target.global_position + Vector3.UP * (pivot_height - span)
+	var up := span + maxf(-sin(view_angles().y), 0.0) * spring_arm.spring_length
+	_lower_to = clampf(up - _free_way(from, Vector3.UP, up), 0.0, span) if span > 0.0 else 0.0
+	if _lowered < _lower_to:
+		_lowered = clampf(span - _free_way(from, Vector3.UP, span, _lens), _lowered, _lower_to)
+
+
+## Finds how far the camera may rise from the end of the arm. The arm is cast
+## anew here, for the view as it is now: the arm's own end is a step old, and
+## once the view has turned it can lie in a wall or a ceiling, which a cast from
+## there does not see. A camera already higher than that comes down with
+## _rise_over_robot, or at once from what would touch it on the way.
 func _keep_off_walls() -> void:
 	if spring_arm == null:
 		return
-	spring_arm.position.x = signf(shoulder_offset) * _free_way(global_position,
-		global_basis.x * signf(shoulder_offset), absf(shoulder_offset))
 	var wanted := 0.0
 	var from := spring_arm.global_position
 	var back := spring_arm.global_basis.z
@@ -313,7 +443,7 @@ func _keep_off_walls() -> void:
 		var end := robot.to_local(arm_end)
 		var away := end.distance_to(end.clamp(bounds.position, bounds.end))
 		wanted = minf(RISE * clampf(1.0 - away / RISE_WITHIN, 0.0, 1.0), short)
-		wanted *= clampf(1.0 - pitch / deg_to_rad(max_pitch_degrees), 0.0, 1.0)
+		wanted *= clampf(1.0 - view_angles().y / deg_to_rad(max_pitch_degrees), 0.0, 1.0)
 	_rise_limit = _free_way(arm_end, Vector3.UP, wanted) if wanted > 0.0 else 0.0
 	if _rise > _rise_limit:
 		_rise = maxf(_free_way(arm_end, Vector3.UP, _rise, _lens), _rise_limit)
@@ -335,10 +465,14 @@ func _free_way(from: Vector3, direction: Vector3, length: float, ball := _probe)
 func _rise_over_robot(delta: float) -> void:
 	if camera == null:
 		return
-	_rise = lerpf(_rise, _rise_limit, 1.0 - exp(-RISE_FOLLOW * delta))
-	if absf(_rise - _rise_limit) < 0.001:
-		_rise = _rise_limit
-	camera.position = Basis(Vector3.RIGHT, -pitch) * Vector3(0.0, _rise, 0.0)
+	_rise = _near(_rise, _rise_limit, delta)
+	camera.position = Basis(Vector3.RIGHT, -view_angles().y) * Vector3(0.0, _rise, 0.0)
+
+
+## A height a step nearer the one it is to get to.
+static func _near(height: float, wanted: float, delta: float) -> float:
+	var next := lerpf(height, wanted, 1.0 - exp(-RISE_FOLLOW * delta))
+	return wanted if absf(next - wanted) < 0.001 else next
 
 
 ## Offsets the view by the shake and the kick, which die away meanwhile; the
