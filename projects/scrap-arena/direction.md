@@ -78,6 +78,45 @@ no purchases, and that each window needs its own go.
 **While the licence waited, everyone in the studio was to keep working on light tasks.** It
 is in the same direction; the producer hands them out.
 
+## 2027-01-01: a first scene to see and hear in Unreal comes earlier
+
+Issue #485; the page is pull request #487. The owner answered three questions in the producer's
+chat, late in the evening, and the producer relayed the questions and the answers word for word.
+The questions came with this line: "nessuna risposta avvia qualcosa, si approva solo su carta".
+
+1. **The scene comes before its turn.** "Nel piano approvato, suono, effetti e aspetto arrivano
+   dopo edifici, garage e nemici. Anticipiamo questa scena? A (consigliata): sì. La vedi e la
+   senti prima, e proviamo subito se i modelli veri entrano bene nel motore. B: no, seguiamo
+   l'ordine del piano; in questo caso le altre due domande non servono adesso." The owner
+   answered: "A".
+2. **The player drives the vehicle with the cannon mounted.** "In questa scena che cosa guidi? A
+   (consigliata): il veicolo con il cannone già montato. Si può già guidare, e con il cannone usa
+   i suoni che hai scelto. B: il carro, ma prima vanno fatti i cingoli in Unreal." The owner
+   answered: "A".
+3. **The vehicle has the truck's engine.** "Che motore deve avere il veicolo? A (consigliata da
+   Teo): il motore da camion già pronto. B: il motore del carro che hai già accettato." The owner
+   answered: "A". A listening page came with the question; the producer had written there that
+   its version C is answer A, the truck, and its version B is answer B, the tank.
+
+As the partner reads the first answer, the stages of the approved plan of the move stay as they
+are, and this scene takes a small part of two of them earlier. The rest of the page, its
+details included, is still a proposal. Nothing starts from these answers: no engine, no render, no
+production.
+
+## 2027-01-01: crash reports stay on the PC
+
+Issue #398. During the try of 22:55 a crash report went from the PC to Epic by itself, and nobody
+had allowed it: the facts are on the results page of window 5, in pull request #471. The partner
+told the owner, and that evening asked in its own chat how to stop it: A) two lines in the trial
+project only; B) "Anche il firewall di Windows", which blocks the program that sends, before the
+next start; C) "Lascia tutto com'è". The partner's last advice was B. The owner answered: "B".
+
+In the producer's chat, as the producer relayed it, the owner also answered "entrambe" to two
+points: "1. #484: unisco le ricette dei suoni. 2. Firewall: blocco del solo programma di Epic che
+invia i rapporti di crash."
+
+The owner applied the block, and the partner saw it in force at 23:22.
+
 ## 2027-01-01: window 5 has its go
 
 Issue #398; the plan is pull request #471. The questions were put on its head 9e8b24fe; the
