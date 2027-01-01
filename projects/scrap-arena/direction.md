@@ -188,8 +188,8 @@ them from the designer's chat, 2026-12-31:
   Scegli: A) prima li provi tu, poi decidiamo cosa ridisegnare (consigliato); B) li
   ridisegno subito, senza aspettare la tua prova." The owner answered: "B", as rex
   relayed it.
-- **Shooting head-on must not be the fastest way, and the yards are redrawn around a
-  rule on the siege tank's front.** On 2027-01-01, on the department's Discord, the
+- **Shooting head-on may stay the fastest way; only the ways to win that do not work
+  are fixed, with no new rule.** On 2027-01-01, on the department's Discord, the
   owner first chose a tougher front armour for the siege tank (question `25a7703c`).
   Rex tried it in simulation, it did not work, and rex asked again (`4bb40b9f`):
   "Seguito alla tua A: l'ho simulata e non risolve. Con la corazza più spessa il
@@ -198,9 +198,10 @@ them from the designer's chat, 2026-12-31:
   nel deposito niente. Scegli: A) accetti che di fronte sia il modo più rapido e
   sistemo solo le soluzioni che non funzionano, senza regole nuove (consigliato); B)
   resta l'obiettivo: ridisegno i piazzali attorno a una regola sul frontale, lavoro
-  lungo e non garantito." The owner answered: "meglio B", as rex relayed it. This
-  governs over the first answer, and over the approved design where it says "No new
-  game rule". Which rule it is, is not decided.
+  lungo e non garantito." The owner answered: "meglio B", as rex relayed it. Shortly
+  after, in the partner's chat, where the partner had written that it agreed with
+  rex's A and why, the owner wrote: "digli A". The last answer governs, over "meglio
+  B" and over the tougher armour, so the approved design's "No new game rule" stands.
 
 **The saw, and losing a limb** (issue #201, pull request #342), as
 nora-game-designer relayed it from the designer's chat, 2026-12-31. Nora had
