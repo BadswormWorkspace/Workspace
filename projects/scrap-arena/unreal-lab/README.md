@@ -5,8 +5,8 @@ is for, its limits and its windows are in the
 [proposal](../../../docs/scrap-arena/unreal-trial-proposal.md). It does not choose
 the game's engine: the game is the Godot one, and nothing here changes it.
 
-**State: the code of [window 1](../../../docs/scrap-arena/unreal-trial-window-1-plan.md)
-is written and not compiled yet.** The reference from Godot has been played.
+**State: the vehicle of [window 1](../../../docs/scrap-arena/unreal-trial-window-1-plan.md)
+drives in Unreal as in Godot, by script.** Nobody has driven it by hand yet.
 
 ## What is here
 

@@ -25,7 +25,8 @@
 
 namespace
 {
-	constexpr int32 ShotFrame = 150;
+	// A second into the last thing it does.
+	constexpr int32 ShotAfter = 60;
 
 	FString Words(const std::string& From)
 	{
@@ -125,6 +126,11 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 	}
 	if (bOpen)
 	{
+		if (FParse::Param(FCommandLine::Get(), TEXT("TrialWall")))
+		{
+			// check.mjs knows where it stands.
+			Block(FVector(20.0, 0.0, 2.0), FVector(1.0, 80.0, 4.0), Concrete, 30.0);
+		}
 		return;
 	}
 	for (const double Side : { -1.0, 1.0 })
@@ -167,7 +173,7 @@ void AScrapGameMode::Play()
 	const FTransform Pose = Vehicle->MeasuredPose();
 	const Scrap::Vec Place = ScrapShapes::ToGame(Pose.GetLocation());
 	Lines.Add(FString::Printf(TEXT("%d,%s,%.6f,%.6f,%.7f"), Frame, *Words(Now.Name), Place.X, Place.Z, -FMath::DegreesToRadians(Pose.Rotator().Yaw)));
-	if (!ShotPath.IsEmpty() && Frame == ShotFrame)
+	if (!ShotPath.IsEmpty() && PhaseIndex + 1 == static_cast<int32>(Scenario->Phases.size()) && PhaseFrame == ShotAfter)
 	{
 		FScreenshotRequest::RequestScreenshot(ShotPath, true, false);
 	}
@@ -187,9 +193,11 @@ void AScrapGameMode::Play()
 void AScrapGameMode::Finish()
 {
 	const Scrap::Motion& Now = Vehicle->GetDriving()->Machine.GetMotion();
+	const Scrap::Box Hull = Vehicle->GetDriving()->Machine.Bounds(true);
 	const FString Result = FString::Printf(
-		TEXT("{\"scenario\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"finished\":true}\n"),
-		*Words(Scenario->Name), *Words(Scrap::Data::GameCommit), Frame, Now.Mass, Now.TopSpeed * Now.Mobility, Vehicle->GetLooseCount());
+		TEXT("{\"scenario\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"finished\":true}\n"),
+		*Words(Scenario->Name), *Words(Scrap::Data::GameCommit), Frame, Now.Mass, Now.TopSpeed * Now.Mobility, Vehicle->GetLooseCount(),
+		Hull.Low.X, Hull.Low.Z, Hull.High.X, Hull.High.Z);
 	Scenario = nullptr;
 	Lines.Insert(TEXT("frame,phase,x_m,z_m,yaw_rad"), 0);
 	const auto Save = [this](const TCHAR* Name, const FString& All)

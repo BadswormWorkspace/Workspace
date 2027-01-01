@@ -63,7 +63,9 @@ Vec Driving::Step(double Throttle, double Steer, double Delta)
 	{
 		Car.SteerAngle = 0.0;
 	}
-	Yaw += Car.Step(Throttle, Now.bSteers ? Steer : 0.0, Now.TopSpeed * Now.Mobility, Now.Acceleration, Now.Wheelbase, Delta, Now.Curvature);
+	// The two inputs are one vector, never longer than 1: both keys at once give less of each.
+	const double Length = std::max(1.0, std::hypot(Throttle, Steer));
+	Yaw += Car.Step(Throttle / Length, Now.bSteers ? Steer / Length : 0.0, Now.TopSpeed * Now.Mobility, Now.Acceleration, Now.Wheelbase, Delta, Now.Curvature);
 	const double Cos = std::cos(Yaw);
 	const double Sin = std::sin(Yaw);
 	return { Car.LateralSpeed * Cos - Car.ForwardSpeed * Sin, 0.0, -Car.LateralSpeed * Sin - Car.ForwardSpeed * Cos };

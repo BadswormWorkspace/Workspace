@@ -124,7 +124,7 @@ try {
       $archive = Join-Path $work 'game.tar'
       git -C $repo archive -o $archive "${commit}:projects/scrap-arena/game" scripts data scenes shaders project.godot
       if ($LASTEXITCODE -ne 0) { throw "no game at $commit" }
-      tar -x -f $archive -C $game
+      & "$env:SystemRoot/System32/tar.exe" -x -f $archive -C $game
       if ($LASTEXITCODE -ne 0) { throw 'the copy of the game failed' }
       Remove-Item -LiteralPath $archive
       foreach ($file in Get-ChildItem (Join-Path $game 'data/modules/*.tres')) {
@@ -152,7 +152,7 @@ try {
         "call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul || exit /b 1"
         "cd /d `"$build`" || exit /b 1"
         "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\Robot.cpp`" `"$rules\Driving.cpp`" /Fe:rules-test.exe || exit /b 1"
-        "rules-test.exe `"$($reference -replace '\\', '/')`""
+        "`"$build\rules-test.exe`" `"$($reference -replace '\\', '/')`""
       )
     }
     $log = Join-Path $results 'rules.txt'
@@ -193,6 +193,18 @@ try {
       if ($code -ne 0) { $why = @("exit code $code") + $why }
       $rows += '| {0} | {1} | {2} | {3} |' -f $name, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($check.figures | ConvertTo-Json -Compress -Depth 5)
       Write-Host "[$name] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+    }
+    if (-not $Only) {
+      # Nothing in Godot to compare with: it must stop at the wall and slide along it.
+      $folder = Join-Path $results 'wall'
+      if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+      $code = Invoke-Step 'wall' $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', '-TrialScenario=whole', '-TrialWall', "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
+      if (-not $ShowOnly) {
+        $check = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder --wall whole | Out-String | ConvertFrom-Json
+        $good = $code -eq 0 -and $check.passed -eq $true
+        $rows += '| wall | {0} | {1} | {2} |' -f ($good ? 'passed' : 'FAILED'), ($check.failures -join '; '), ($check.figures | ConvertTo-Json -Compress)
+        Write-Host "[wall] $($good ? 'passed' : "FAILED: exit code $code; $($check.failures -join '; ')")"
+      }
     }
     Write-Summary $rows
   } elseif ($Stage -eq 'seen') {

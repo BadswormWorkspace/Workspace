@@ -56,7 +56,7 @@ All under `projects/scrap-arena/unreal-lab/`:
 
 ## Tasks
 
-A ticked step has been run. Tasks 3 and 4 are written and wait for the window.
+A ticked step has been run; the keys have not been tried by a person yet.
 
 ### Task 1: the numbers
 
@@ -77,11 +77,11 @@ A ticked step has been run. Tasks 3 and 4 are written and wait for the window.
 
 ### Task 3: the rules
 
-- [ ] `Robot(const std::vector<Placement>&)`, `Damage(part, cell, amount)`,
+- [x] `Robot(const std::vector<Placement>&)`, `Damage(part, cell, amount)`,
   `Destroy(part)`, `LoseSide(side)`, `Motion()`: as `robot_module.gd`,
   `robot_graph.gd`, `robot_body.gd`, `side_pull.gd` and `wheel_motion.gd`.
-- [ ] `CarHandling::Step` as `car_handling.gd`; `Driving` joins the two.
-- [ ] Tests: 320 kg and 14 m/s whole; a wheel breaks at its first cube and the
+- [x] `CarHandling::Step` as `car_handling.gd`; `Driving` joins the two.
+- [x] Tests: 320 kg and 14 m/s whole; a wheel breaks at its first cube and the
   rest falls; nothing pulls with a wheel left on each side; the pull is equal and
   opposite on the two sides; 11.65 m/s with the heavy cannon; a part under 60%
   stops, under 25% goes, and takes down what stood on it; then every scenario
@@ -89,12 +89,12 @@ A ticked step has been run. Tasks 3 and 4 are written and wait for the window.
 
 ### Task 4: the Unreal side
 
-- [ ] The vehicle steps at 60 Hz whatever the frame rate, and is drawn between two
+- [x] The vehicle steps at 60 Hz whatever the frame rate, and is drawn between two
   steps. It sweeps its box and slides along walls.
-- [ ] What comes off becomes a Chaos body with the speed the game gives it.
-- [ ] Keys: W A S D and the mouse as in the game; 1 and 2 lose the wheels of the
+- [x] What comes off becomes a Chaos body with the speed the game gives it.
+- [x] Keys: W A S D and the mouse as in the game; 1 and 2 lose the wheels of the
   left and right side; 3 puts the heavy cannon on or off; R starts again.
-- [ ] `-TrialScenario= -TrialOut=` plays one scenario, writes `frames.csv` and
+- [x] `-TrialScenario= -TrialOut=` plays one scenario, writes `frames.csv` and
   `result.json` and quits with code 0; code 2 for a wrong option.
 
 ### Task 5: the runner
@@ -117,3 +117,29 @@ errors are reported.
 **Not in this window:** our own wheel forces and the suspension (window 2); aiming,
 shooting, the siege tank, collecting, slots (window 3). Loose parts do not stop
 the vehicle yet, and the yard is flat.
+
+## Result, 2027-01-01
+
+**The scripted part has passed; a person has not driven it yet.** The owner gave
+the go for the window directly.
+
+- It compiled at the first attempt, rules and Unreal module, without a warning.
+- The rules alone follow Godot's own runs within 0.2 mm and 0.001 degrees in
+  every scenario.
+- Every scenario passes the checker in Unreal. Nothing in the limits was changed.
+- A scenario without a Godot twin was added: driven into a wall at a slant, the
+  vehicle stops at its face and slides along it.
+
+Two things the tests found:
+
+- The game limits throttle and steering together, as one vector: full throttle
+  and full lock at once are 0.71 of each. The rules did it only for the keys.
+  It is now in `Driving::Step`.
+- After a slide, rounding in Godot can leave the vehicle a forward speed of about
+  1e-39 m/s. Going backwards from there, its first step brakes at 22 m/s² instead
+  of speeding up at 7. Nobody can see it; the game was not changed, and the
+  test of the rules gives the vehicle the same rest.
+
+Not measured: frame times, and a machine slower than 60 frames a second. Starting
+Unreal took from 10 seconds to three minutes, nearly all of it reading the
+engine's files from the disk.

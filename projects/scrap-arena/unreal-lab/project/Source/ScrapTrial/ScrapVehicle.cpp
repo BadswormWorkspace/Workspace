@@ -56,6 +56,9 @@ AScrapVehicle::AScrapVehicle()
 	Camera->SetupAttachment(Arm);
 	// Godot counts the angle from top to bottom, Unreal from side to side at 16:9.
 	const double HalfTan = FMath::Tan(FMath::DegreesToRadians(UprightView / 2.0)) * 16.0 / 9.0;
+	// Most of what it sees is pale ground, which the automatic exposure overdoes.
+	Camera->PostProcessSettings.bOverride_AutoExposureBias = true;
+	Camera->PostProcessSettings.AutoExposureBias = -0.3f;
 	Camera->SetFieldOfView(static_cast<float>(FMath::RadiansToDegrees(2.0 * FMath::Atan(HalfTan))));
 }
 
@@ -249,10 +252,6 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 	const auto Pressed = [Player](const FKey& Key) { return Player->WasInputKeyJustPressed(Key); };
 	Throttle = FMath::Max(Held(EKeys::W), Held(EKeys::Up)) - FMath::Max(Held(EKeys::S), Held(EKeys::Down));
 	Steer = FMath::Max(Held(EKeys::A), Held(EKeys::Left)) - FMath::Max(Held(EKeys::D), Held(EKeys::Right));
-	// The game reads the keys as one vector, never longer than 1.
-	const double Length = FMath::Max(1.0, FMath::Sqrt(Throttle * Throttle + Steer * Steer));
-	Throttle /= Length;
-	Steer /= Length;
 
 	if (Pressed(EKeys::Escape))
 	{

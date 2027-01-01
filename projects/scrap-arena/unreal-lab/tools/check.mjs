@@ -1,5 +1,7 @@
 // Measures one scripted run and compares it with the same run in the Godot game.
 //   node tools/check.mjs <run folder> <reference folder> <scenario>
+// or, against the wall that -TrialWall puts in its way:
+//   node tools/check.mjs <run folder> --wall <scenario>
 // Each folder holds frames.csv as both games write it, in the game's axes: x to
 // the right, z backwards, metres; yaw in radians, positive to the left.
 import { readFileSync } from 'node:fs';
@@ -12,6 +14,9 @@ const SHARE = 0.1;
 const LEAST = { mps: 0.1, s: 0.05, m: 0.1, deg: 1 };
 const STILL_MPS = 0.05;
 const STILL_FRAMES = 600;
+/** As in ScrapGameMode.cpp: a wall 1 m thick, its middle ahead of the start, turned to the right. */
+export const WALL = { ahead_m: 20, turn_deg: 30 };
+const WALL_MARGIN = { through: 0.02, short: 0.1, slide: 1 };
 const COLUMNS = 'frame,phase,x_m,z_m,yaw_rad';
 
 export function parseFrames(text) {
@@ -78,6 +83,26 @@ export function compare(run, reference, scenario) {
   return { passed: failures.length === 0, failures, figures: ours, reference: game };
 }
 
+/** Whether it stops at the wall and slides along it. The hull is its box, [x, z] in metres. */
+export function againstWall(frames, hull) {
+  const angle = WALL.turn_deg * Math.PI / 180;
+  const face = WALL.ahead_m * Math.cos(angle) - 0.5;
+  const corners = [hull.low, hull.high].flatMap(([x]) => [hull.low, hull.high].map(([, z]) => [x, z]));
+  // How far its nearest corner has come, straight towards the wall.
+  const reach = frames.map(({ x, z, yaw }) => Math.max(...corners.map(([cx, cz]) => {
+    const ex = x + cx * Math.cos(yaw) + cz * Math.sin(yaw), ez = z - cx * Math.sin(yaw) + cz * Math.cos(yaw);
+    return ex * Math.sin(angle) - ez * Math.cos(angle);
+  })));
+  const nearest = Math.max(...reach);
+  const at = frames.filter((_, i) => reach[i] > face - WALL_MARGIN.short);
+  const slid = at.length ? Math.hypot(at.at(-1).x - at[0].x, at.at(-1).z - at[0].z) : 0;
+  const failures = [];
+  if (!(nearest <= face + WALL_MARGIN.through)) failures.push(`it goes ${round(nearest - face)} m through the wall`);
+  if (!at.length) failures.push('it does not reach the wall');
+  else if (slid < WALL_MARGIN.slide) failures.push(`it does not slide along the wall: ${round(slid)} m`);
+  return { passed: failures.length === 0, failures, figures: { short_of_wall_m: round(face - nearest), slid_m: round(slid) } };
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const [runFolder, referenceFolder, name] = process.argv.slice(2);
   let answer;
@@ -86,8 +111,12 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const scenario = all.scenarios.find((s) => s.name === name);
     if (!scenario) throw new Error(`no scenario ${name}`);
     const load = (folder) => parseFrames(readFileSync(join(folder, 'frames.csv'), 'utf8'));
-    answer = compare(load(runFolder), load(referenceFolder), scenario);
     const result = JSON.parse(readFileSync(join(runFolder, 'result.json'), 'utf8'));
+    const run = load(runFolder);
+    if (referenceFolder === '--wall') {
+      const missing = gaps(run, scenario);
+      answer = missing.length ? { passed: false, failures: missing } : againstWall(run, result.hull_m);
+    } else answer = compare(run, load(referenceFolder), scenario);
     if (result.finished !== true || result.scenario !== name) answer = { ...answer, passed: false, failures: [...answer.failures, 'result.json does not say that it finished'] };
   } catch (error) {
     answer = { passed: false, failures: [error.message] };
