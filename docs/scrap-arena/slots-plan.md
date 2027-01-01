@@ -19,7 +19,7 @@ vehicle's**, and gives scrap there.
 | The base is fixed, and the machine's modules can be changed: "la torretta di un carro. l'arto di un mecH" | the owner, 2026-12-31, lena's chat |
 | Wheels, tracks and legs take only their own kind | the owner, the same day ("si.") |
 | One press mounts, and Undo reverses it | the owner, 2027-01-01, lena's chat ("A", #384) |
-| The machine is changed only between one fight and the next, never during one: "si A" | the owner, 2027-01-01, vera-partner's chat, relayed by otto-producer |
+| The machine is changed only between one fight and the next, never during one: "A" | the owner, 2027-01-01, vera-partner's chat (#414) |
 | Two parts that are not mounted can be compared | the owner, 2027-01-01, Discord ("la B", #384) |
 | Every place is fixed, and the base has slots for extra weapons: "A ma ci sono dei slot sulla base per armi extra" | the owner, 2027-01-01, Discord (question `e5ac54c1`; below) |
 | The tank's turret, taken by who drives the vehicle, gives scrap and stays unlocked for the tank: "A" | the owner, 2027-01-01, ilan-gameplay-programmer's chat (choice 1 below) |
