@@ -117,6 +117,17 @@ invia i rapporti di crash."
 
 The owner applied the block, and the partner saw it in force at 23:22.
 
+**Then a short try, the same evening.** The partner asked in its own chat: "Dante può riaprire
+Unreal per 15 minuti al massimo?", for two things: a short start, to check that nothing tries to
+leave for Epic any more, and the building's fall in the packaged game, to narrow down the cause. "A)
+Sì, domani (consigliato)", "B) Sì, ora", "C) No, per ora". The owner answered: "B".
+
+It was done from 23:26 to 23:33. As dante reported it to the partner: no try to send anything in the
+editor's start, which says that the line on usage data works; the line on crash reports is not
+tried, since nothing crashed. The building falls wrongly in all seven runs of the packaged game,
+with and without a picture, so the cause is in the packaged program, and is not known. Another
+trial needs a new go.
+
 ## 2027-01-01: window 5 has its go
 
 Issue #398; the plan is pull request #471. The questions were put on its head 9e8b24fe; the
