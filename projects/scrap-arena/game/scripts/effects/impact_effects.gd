@@ -45,7 +45,14 @@ const SCENES := {
 ## MAX_BLASTS play; past that the oldest starts over. They are made with the
 ## effects too.
 const BLAST := preload("res://scenes/effects/blast.tscn")
-const MAX_BLASTS := 4
+## The player's cannon alone keeps three of them playing, and the enemies add
+## theirs.
+const MAX_BLASTS := 8
+## The reach of a blast drawn at its scene's own size, in metres.
+const BLAST_REACH := 5.0
+## The most seconds a shell's blast stays in the air: as the dust of a hit, so
+## that its smoke hides an enemy's warning line no longer.
+const SHELL_SECONDS := 1.2
 ## The guns whose shots have weight (on_fired), and what one looks like at the
 ## muzzle, a scene as BLAST is: at most MAX_MUZZLE_BLASTS play.
 const HEAVY_GUNS: Array[StringName] = [&"heavy_cannon"]
@@ -327,15 +334,21 @@ func on_struck(at: Vector3, damage: float, surface := &"") -> void:
 
 ## Something exploded at a point: a flash, fire, smoke and a ring of dust, the
 ## sound of it, with the tearing of its steel if it was a barrel or a tank, and
-## a shake of the camera, full near it and none from SHAKE_FAR. It does no
-## damage. Nothing in the game explodes yet: this is for the reactor of
-## docs/scrap-arena/chains-plan.md, and for scenes/blast_bench.tscn.
-func blast(at: Vector3, of_steel := true) -> void:
-	_next_blast(_blasts).start(at)
-	sounds.play(&"blast", at)
+## a shake of the camera, full near it and none from SHAKE_FAR. All of it is as
+## big, as loud and as strong as size says, 1 for a barrel's, and gone in longest
+## seconds if it would last more. It does no damage: that is the Reactor's.
+func blast(at: Vector3, of_steel := true, size := 1.0, longest := INF) -> void:
+	_next_blast(_blasts).start(at, Basis.IDENTITY, NAN, size, longest)
+	sounds.play(&"blast", at, size)
 	if of_steel:
-		sounds.play(&"blast_metal", at)
-	_shake_at(at, 1.0)
+		sounds.play(&"blast_metal", at, size)
+	_shake_at(at, size)
+
+
+## A shell exploded at a point: a blast as big as its reach. For
+## ProjectileSystem.blasted.
+func on_blasted(at: Vector3, reaction: Reaction) -> void:
+	blast(at, false, reaction.blast_radius / BLAST_REACH, SHELL_SECONDS)
 
 
 ## A robot's weapon fired from a muzzle, in a direction of length 1. A heavy

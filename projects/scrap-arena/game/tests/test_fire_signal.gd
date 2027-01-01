@@ -19,10 +19,11 @@ const SHOT_SPEED := 70.0
 class RecordingProjectiles extends ProjectileSystem:
 	var made: Array[Dictionary] = []
 
-	func spawn(from: Vector3, velocity: Vector3, collision_mask: int, damage := 0.0) -> bool:
-		if not super.spawn(from, velocity, collision_mask, damage):
+	func spawn(from: Vector3, velocity: Vector3, collision_mask: int, damage := 0.0, blast: Reaction = null) -> bool:
+		if not super.spawn(from, velocity, collision_mask, damage, blast):
 			return false
-		made.append({"from": from, "velocity": velocity, "damage": damage})
+		# D2 of explosive-shell-plan.md: a shell's damage is its hit and its blast.
+		made.append({"from": from, "velocity": velocity, "damage": damage + (blast.blast_damage if blast else 0.0)})
 		return true
 
 
