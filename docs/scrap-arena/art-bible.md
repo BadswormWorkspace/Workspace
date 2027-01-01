@@ -300,16 +300,21 @@ violet on the machine, and its shot keeps the colour of every enemy shot.
 ## Surfaces
 
 **[Proposed]** What each material looks like. The values are those of the models the
-owner accepted for the trailer (#273) and are a starting point, not a limit; the
-fortress cities have no accepted model yet.
+owner accepted for the trailer (#273), except the rows with a star, added with
+mira-artist and not used yet. They are a starting point, not a limit; the fortress
+cities have no accepted model yet.
 
 | Material | Metal | Roughness, 0 mirror to 1 chalk | What makes it believable |
 | --- | --- | --- | --- |
 | Painted plate | no | .52 to .58 | Chips to primer or iron at edges and handles; rubbed smoother where hands and boots pass |
 | Structural iron | half | .46 | Dark, oily near joints, dusty on top |
+| Bare rusty iron * | half where rubbed, no under rust | .75 | Plates that were never painted: brown in the hollows, dark iron where they are touched |
+| Painted signs, pale paint, the bone of a skull * | no | .60 | Dull ivory, lightly worn, never shiny |
 | Tracks | half | .50 | Bright only where they meet the ground and the wheels |
 | Rubber | no | .82 | Dusty, paler on the worn edge |
+| Hoses, canvas * | no | .60 | Dull and soft, dusty on top; never the gloss of glass |
 | Glass | no | .08 | Dark, with the sky in it |
+| Lens of a lamp * | no | .10 | Clear glass over a cup that shines by itself; off, it is the darkest spot around |
 | The rod of a ram | full | .16 | The only mirror on a machine |
 | Martian ivory | no | .62 | Ceramic: an even sheen, sharp chips, hairline cracks, no scratches of bare metal |
 | Martian structure | a third | .48 | Black with a hint of brown, no dust inside the joints |
@@ -322,7 +327,9 @@ fortress cities have no accepted model yet.
   plastic.
 - **The condition follows the finish**, [below](#finish-l1-l2-l3), not the faction.
 - **Size gives the scale.** Bolts, scratches, weld beads and grain keep their real
-  size on a small and on a large machine.
+  size on a small and on a large machine, so the texture has the same density
+  everywhere. In the game only marks of a few centimetres read at 10 m; finer ones
+  are for renders and close views, and in the game they would flicker (silas).
 
 ## Finish: L1, L2, L3
 
@@ -416,13 +423,16 @@ not: it adds highlights, shade, dirt and haze. **[Proposed]** What must do the w
   structure: keep the dark parts dark.
 - **Calm surfaces.** At least half of each side is plain. Small parts stay together,
   around the tool and the joints.
-- **Edges catch the light.** Every plate has a chamfer that shows at 10 m, and a dark
-  gap of some centimetres from the next one. It is the outline, made by the shape.
+- **Edges catch the light.** Every plate has a pale edge at least 3 cm wide, two
+  pixels at 10 m, and a dark gap of some centimetres from the next one. It is the
+  outline, made by the shape. In a render it is a real chamfer; in the game it can be
+  in the texture (normal map), which costs fewer triangles. This is for the next
+  models: the approved ones have thinner edges, and change only if the owner says so.
 - **Large faces are never glossy.** Under about .45 of roughness the sky covers the
   colour. Bare metal has no colour of its own: it never identifies anyone.
 - **Wear, dust and rust cover at most a quarter of the main colour**, and never the
-  roof or the front at once. The figure comes from the estimate above, by day; with a
-  low sun much less is enough, so there shape has to do the work.
+  roof or the front at once. It is a little under the 30% at which the estimate above
+  fails by day; with a low sun much less is enough, so there shape has to do the work.
 - **A machine keeps off its ground:** the ground is darker and duller, and the shadow
   where it stands is always there.
 - **Signals do not share the light of the scene.** Warning, shot and salvage shine by
@@ -568,22 +578,28 @@ still to be measured. Until then this document gives no figure, only an order of
 preference, **[Proposed]**:
 
 1. Identity comes from shape and main colour, which add no cost of their own.
-2. One master material for all factions: the difference is parameters, not a new
-   shader.
+2. One main material for the opaque surfaces of all factions: the difference is
+   parameters, not a new shader. Glass and lamps are variants of their own.
 3. Few textures, shared: one set of scratches, grain and dirt for all machines, and
    one small sheet for liveries and emblems.
 4. Light on a machine is a bright colour with the glow of the game, not a new light
    with shadows.
-5. No full-screen pass and no stacked transparent layers for a faction.
+5. No faction gets its own full-screen pass or stacked transparent layers. The passes
+   common to the whole game are decided by the measures of #219.
 6. A Martian shell stays inside the same triangle budget as every base
    (`TRIANGLE_BUDGET` in `projects/scrap-arena/art/shared/verify_base.py`, a trial
    figure). Wheels and tracks are the first place to save.
 7. Every new vehicle is designed with a plain version for distance in mind.
 
 What the realistic look costs on that laptop is **not measured**. The preset describes
-renders made offline: bounced light, reflections and soft shadows are the first things
-a game gives up. If some have to go, **[Proposed]** the last to go are the shadow under
-a machine, the difference of gloss between materials, and the light edges.
+renders made offline, and a game gives up part of it. **[Proposed]** order, reviewed by
+silas on paper:
+
+- **First to go:** reflections of the scene, bounced light worked out live, soft
+  shadows.
+- **Last to go:** the shadow under a machine, the light edges, the difference of gloss
+  between materials, and with it the reflection of the sky and the light that fills the
+  shade. Without something to reflect, metal turns black and gloss cannot be seen.
 
 ## Originality
 
