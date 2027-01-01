@@ -13,7 +13,6 @@ class AScrapVehicle;
  * for check.mjs, and quits:
  *
  *   -TrialScenario=<name>  -TrialOut=<absolute folder>   optional: -TrialShot=<png>
- *   -TrialWall puts a slanting wall in its way.
  *
  * Exit code 0 when it reached the end, 2 on a wrong option, 3 when it could not write.
  */

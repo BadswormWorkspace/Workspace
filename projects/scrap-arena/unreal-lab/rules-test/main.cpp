@@ -200,7 +200,7 @@ void TestItGoesOnFromWhatItMet()
 	Expect(Vehicle.Car.ForwardSpeed == 0.0 && Vehicle.Car.LateralSpeed == 0.0, "a wall stops it");
 }
 
-/** Plays a scenario and keeps to Godot's own run, frame by frame. */
+/** Plays a scenario on open ground and keeps to Godot's own run, frame by frame. */
 void TestAgainstGodot(const Scenario& Play, const std::string& Folder)
 {
 	std::ifstream File(Folder + "/" + Play.Name + "/frames.csv");
@@ -275,7 +275,10 @@ int main(int Count, char** Arguments)
 	TestItGoesOnFromWhatItMet();
 	for (const Scenario& Play : Data::Scenarios)
 	{
-		TestAgainstGodot(Play, Count > 1 ? Arguments[1] : "");
+		if (!Play.bWall)
+		{
+			TestAgainstGodot(Play, Count > 1 ? Arguments[1] : "");
+		}
 	}
 	std::cout << (Failures ? "rules: FAIL\n" : "rules: PASS\n");
 	return Failures ? 1 : 0;

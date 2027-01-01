@@ -45,7 +45,7 @@ const game = {
   'data/modules/gun.tres': '[resource]\nid = &"gun"\ndisplay_name = "Gun"\nkind = 3\ncubes = Array[Vector3i]([Vector3i(0, 0, 0)])\ncube_health = 60.0\ncube_mass = 0.625\ncolor = Color(0.85, 0.3, 0.25, 1)\nblocked_faces = Array[Vector3i]([Vector3i(0, 0, -1)])',
   'data/modules/heavy_cannon.tres': '[resource]\nid = &"heavy_cannon"\ndisplay_name = "Heavy cannon"\nkind = 3\ncubes = Array[Vector3i]([Vector3i(0, 0, 0)])\ncube_health = 60.0\ncube_mass = 10.0\ncolor = Color(0.7, 0.2, 0.2, 1)',
 };
-const scenarios = { hz: 60, scenarios: [{ name: 'one', cannon: true, lose: 'left', lose_at: 30, phases: [{ name: 'go', frames: 90, throttle: 0.5, steer: -1 }] }] };
+const scenarios = { hz: 60, scenarios: [{ name: 'one', cannon: true, lose: 'left', lose_at: 30, wall: true, phases: [{ name: 'go', frames: 90, throttle: 0.5, steer: -1 }] }] };
 const read = (path) => { if (!(path in game)) throw new Error(`no ${path}`); return game[path]; };
 
 test('writes the parts, the vehicle, the constants and the scenarios', () => {
@@ -56,7 +56,7 @@ test('writes the parts, the vehicle, the constants and the scenarios', () => {
   assert.match(text, /\.WorkingFrom = 0\.6, \.StoppedFrom = 0\.25/);
   assert.match(text, /\.Type = "gun", \.At = \{ -1, 6, -5 \}, \.Facing = \{ 0, 0, -1 \}, \.bMounted = true, \.Mount = \{ 0, 5, 0 \}/);
   assert.match(text, /constexpr double Brake = 5\.0;/);
-  assert.match(text, /\.Name = "one", \.bCannon = true, \.Lose = "left", \.LoseAt = 30/);
+  assert.match(text, /\.Name = "one", \.bCannon = true, \.Lose = "left", \.LoseAt = 30, \.bWall = true/);
   assert.match(text, /\{ "go", 90, 0\.5, -1\.0 \}/);
 });
 

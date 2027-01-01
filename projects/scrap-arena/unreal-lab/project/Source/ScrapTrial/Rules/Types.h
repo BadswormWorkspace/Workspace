@@ -84,6 +84,8 @@ struct Scenario
 	/** "left", "right", "all" or nothing, at the start of frame LoseAt. */
 	std::string Lose;
 	int LoseAt = 0;
+	/** A slanting wall stands in its way. */
+	bool bWall = false;
 	std::vector<Phase> Phases;
 };
 }

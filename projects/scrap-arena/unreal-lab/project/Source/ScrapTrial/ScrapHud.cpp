@@ -21,7 +21,7 @@ void AScrapHud::DrawHUD()
 	}
 	Rows.Add(TEXT("W A S D drive, the mouse looks"));
 	Rows.Add(TEXT("1 lose the left wheels, 2 the right ones"));
-	Rows.Add(Vehicle->HasCannon() ? TEXT("3 back to the light gun") : TEXT("3 mount the heavy cannon"));
+	Rows.Add(Vehicle->HasCannon() ? TEXT("3 whole again, with the light gun") : TEXT("3 whole again, with the heavy cannon"));
 	Rows.Add(TEXT("R start again, Esc quit"));
 	float Y = 24.0f;
 	for (const FString& Row : Rows)

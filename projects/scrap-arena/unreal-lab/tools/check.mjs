@@ -1,7 +1,6 @@
 // Measures one scripted run and compares it with the same run in the Godot game.
 //   node tools/check.mjs <run folder> <reference folder> <scenario>
-// or, against the wall that -TrialWall puts in its way:
-//   node tools/check.mjs <run folder> --wall <scenario>
+// A scenario with a wall has no twin in Godot: it must stop at it and slide along.
 // Each folder holds frames.csv as both games write it, in the game's axes: x to
 // the right, z backwards, metres; yaw in radians, positive to the left.
 import { readFileSync } from 'node:fs';
@@ -16,7 +15,7 @@ const STILL_MPS = 0.05;
 const STILL_FRAMES = 600;
 /** As in ScrapGameMode.cpp: a wall 1 m thick, its middle ahead of the start, turned to the right. */
 export const WALL = { ahead_m: 20, turn_deg: 30 };
-const WALL_MARGIN = { through: 0.02, short: 0.1, slide: 1 };
+const WALL_MARGIN = { through: 0.02, near: 0.1, off: 0.25, slide: 1 };
 const COLUMNS = 'frame,phase,x_m,z_m,yaw_rad';
 
 export function parseFrames(text) {
@@ -94,13 +93,22 @@ export function againstWall(frames, hull) {
     return ex * Math.sin(angle) - ez * Math.cos(angle);
   })));
   const nearest = Math.max(...reach);
-  const at = frames.filter((_, i) => reach[i] > face - WALL_MARGIN.short);
+  const at = frames.filter((_, i) => reach[i] > face - WALL_MARGIN.near);
   const slid = at.length ? Math.hypot(at.at(-1).x - at[0].x, at.at(-1).z - at[0].z) : 0;
+  const first = reach.findIndex((r) => r > face - WALL_MARGIN.near);
+  // It drives at the wall to the end, so once there it stays there.
+  const off = first < 0 ? 0 : face - Math.min(...reach.slice(first));
   const failures = [];
+  if (off > WALL_MARGIN.off) failures.push(`it is thrown ${round(off)} m off the wall`);
   if (!(nearest <= face + WALL_MARGIN.through)) failures.push(`it goes ${round(nearest - face)} m through the wall`);
   if (!at.length) failures.push('it does not reach the wall');
   else if (slid < WALL_MARGIN.slide) failures.push(`it does not slide along the wall: ${round(slid)} m`);
-  return { passed: failures.length === 0, failures, figures: { short_of_wall_m: round(face - nearest), slid_m: round(slid) } };
+  return { passed: failures.length === 0, failures, figures: { short_of_wall_m: round(face - nearest), slid_m: round(slid), off_m: round(off) } };
+}
+
+/** What is wrong with the height it ends at: its lowest cube stands on the ground. */
+export function standing(result) {
+  return Math.abs(result.off_ground_m) <= 0.01 ? [] : [`it ends ${result.off_ground_m} m off the ground`];
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -113,11 +121,13 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const load = (folder) => parseFrames(readFileSync(join(folder, 'frames.csv'), 'utf8'));
     const result = JSON.parse(readFileSync(join(runFolder, 'result.json'), 'utf8'));
     const run = load(runFolder);
-    if (referenceFolder === '--wall') {
+    if (scenario.wall) {
       const missing = gaps(run, scenario);
       answer = missing.length ? { passed: false, failures: missing } : againstWall(run, result.hull_m);
     } else answer = compare(run, load(referenceFolder), scenario);
-    if (result.finished !== true || result.scenario !== name) answer = { ...answer, passed: false, failures: [...answer.failures, 'result.json does not say that it finished'] };
+    if (result.finished !== true || result.scenario !== name) answer.failures.push('result.json does not say that it finished');
+    answer.failures.push(...standing(result));
+    answer.passed = answer.failures.length === 0;
   } catch (error) {
     answer = { passed: false, failures: [error.message] };
   }

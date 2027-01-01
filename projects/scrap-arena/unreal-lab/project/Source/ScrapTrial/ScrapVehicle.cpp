@@ -4,6 +4,7 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -212,13 +213,15 @@ void AScrapVehicle::Advance(double InThrottle, double InSteer)
 	Move(Target, ScrapShapes::Heading(Driving->Yaw));
 }
 
-/** Sweeps the box there. What it meets stops it, and it slides along it. */
+/** Turns the box, then sweeps it there. What it meets stops it, and it slides along it. */
 void AScrapVehicle::Move(const FVector& Target, const FQuat& Turned)
 {
 	const FVector From = Pose.GetLocation();
-	FVector Left = Target + Turned.RotateVector(HullOffset) - Hull->GetComponentLocation();
+	Hull->SetWorldLocationAndRotation(From + Turned.RotateVector(HullOffset), Turned);
+	FVector Left = Target - From;
+	FVector Pushed = FVector::ZeroVector;
 	bool bMet = false;
-	for (int32 Try = 0; Try < 4; ++Try)
+	for (int32 Try = 0; Try < 5; ++Try)
 	{
 		FHitResult Hit;
 		Hull->MoveComponent(Left, Turned, true, &Hit);
@@ -231,18 +234,25 @@ void AScrapVehicle::Move(const FVector& Target, const FQuat& Turned)
 		if (Hit.bStartPenetrating)
 		{
 			// It turned into something: out of it first, then on.
-			Hull->SetWorldLocation(Hull->GetComponentLocation() + Away * (Hit.PenetrationDepth + 0.5));
+			const FVector Out = Away * (Hit.PenetrationDepth + 0.1);
+			Hull->SetWorldLocation(Hull->GetComponentLocation() + Out);
+			Pushed += Out;
 		}
 		else
 		{
 			Left *= 1.0 - Hit.Time;
 		}
-		Left = FVector::VectorPlaneProject(Left, Away);
+		// Only what goes into it is lost: it may always drive away.
+		if ((Left | Away) < 0.0)
+		{
+			Left = FVector::VectorPlaneProject(Left, Away);
+		}
 	}
 	Pose = bMet ? MeasuredPose() : FTransform(Turned, Target);
 	if (bMet)
 	{
-		Driving->Moved(ScrapShapes::ToGame((Pose.GetLocation() - From) / StepSeconds));
+		// Being put out of a wall is not speed, or the wall would throw it off.
+		Driving->Moved(ScrapShapes::ToGame((Pose.GetLocation() - From - Pushed) / StepSeconds));
 	}
 }
 
@@ -259,6 +269,10 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 	}
 	if (Pressed(EKeys::R))
 	{
+		for (TActorIterator<AScrapDebris> Each(GetWorld()); Each; ++Each)
+		{
+			Each->Destroy();
+		}
 		Build(bCannon, Start);
 	}
 	if (Pressed(EKeys::Three))
@@ -267,8 +281,12 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 		FVector Here = Pose.GetLocation();
 		Here.Z = Start.GetLocation().Z;
 		const FTransform First = Start;
+		const double Yaw = ViewYaw;
+		const double Pitch = ViewPitch;
 		Build(!bCannon, FTransform(Pose.GetRotation(), Here));
 		Start = First;
+		ViewYaw = Yaw;
+		ViewPitch = Pitch;
 	}
 	if (Pressed(EKeys::One))
 	{

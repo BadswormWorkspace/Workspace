@@ -85,11 +85,27 @@ function Invoke-Step([string]$Name, [string]$File, [string[]]$Arguments, [string
 
 function Write-Summary([string[]]$Rows) {
   if ($ShowOnly) { return }
-  $lines = @("# Unreal trial, stage $Stage", '', "- engine: $found, changelist $($version.Changelist)", "- commit: $(git -C $repo rev-parse --short HEAD)",
+  $lines = @("# Unreal trial, stage $Stage", '', "- engine: $found, changelist $($version.Changelist)", "- commit: $(git -C $repo rev-parse --short HEAD)$((git -C $repo status --porcelain -- $PSScriptRoot) ? ', with changes not committed' : '')",
     '', '| step | seconds | exit code |', '|---|---|---|') + $times
   if ($Rows) { $lines += @('', '| scenario | result | why not | figures |', '|---|---|---|---|') + $Rows }
   Set-Content -LiteralPath (Join-Path $results 'summary.md') -Value $lines -Encoding utf8
   Write-Host "summary: $(Join-Path $results 'summary.md')"
+}
+
+# One line for what these files hold, to tell whether a build or a reference is theirs.
+function Get-Print([string[]]$Paths) {
+  $lines = Get-ChildItem -LiteralPath $Paths -Recurse -File | Sort-Object FullName | ForEach-Object { "$($_.Name) $((Get-FileHash -LiteralPath $_.FullName).Hash)" }
+  $bytes = [Text.Encoding]::UTF8.GetBytes($lines -join "`n")
+  return [Convert]::ToHexString([Security.Cryptography.SHA256]::HashData($bytes))
+}
+$sources = 'project/Source', 'project/Config', 'project/ScrapTrial.uproject' | ForEach-Object { Join-Path $PSScriptRoot $_ }
+$inputs = 'scenarios.json', 'tools/reference.gd', 'tools/export-rules.mjs' | ForEach-Object { Join-Path $PSScriptRoot $_ }
+$builtFrom = Join-Path $work 'built-from.txt'
+$playedFrom = Join-Path $work 'played-from.txt'
+
+function Assert-Current([string]$Stamp, [string[]]$Paths, [string]$Again) {
+  if ($ShowOnly) { return }
+  if (-not (Test-Path -LiteralPath $Stamp) -or (Get-Content -Raw -LiteralPath $Stamp).Trim() -ne (Get-Print $Paths)) { throw "out of date: run -Stage $Again first" }
 }
 
 function Stop-Here([string]$Why) { Write-Summary; throw $Why }
@@ -116,6 +132,7 @@ try {
   [Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', (Join-Path $work 'ddc'))
 
   if (& $wants 'reference') {
+    if (-not $ShowOnly) { Remove-Item -LiteralPath $playedFrom -ErrorAction Ignore }
     $commit = [regex]::Match((Get-Content -Raw (Join-Path $PSScriptRoot 'tools/export-rules.mjs')), "GAME_COMMIT = '(\w+)'").Groups[1].Value
     if (-not $ShowOnly) {
       # The rules, the data and the scenes, without the models, which are not in Git.
@@ -137,9 +154,11 @@ try {
     $null = Invoke-Step 'godot-import' $Godot @('--headless', '--path', $game, '--import') (Join-Path $results 'godot-import.txt') 5
     $code = Invoke-Step 'reference' $Godot @('--headless', '--fixed-fps', '60', '--path', $game, '-s', 'res://reference.gd', '--', $scenarioFile, $reference) (Join-Path $results 'reference.txt') 5
     if ($code -ne 0) { Stop-Here "Godot gave no reference: $(Join-Path $results 'reference.txt')" }
+    if (-not $ShowOnly) { Set-Content -LiteralPath $playedFrom -Value (Get-Print $inputs) }
   }
 
   if (& $wants 'rules') {
+    Assert-Current $playedFrom $inputs 'reference'
     $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
     $studio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
     if (-not $studio) { throw 'no Visual C++ found' }
@@ -163,6 +182,8 @@ try {
 
   if (& $wants 'build') {
     if (-not $ShowOnly) {
+      Remove-Item -LiteralPath $builtFrom -ErrorAction Ignore
+      $print = Get-Print $sources
       Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'project/ScrapTrial.uproject') -Destination $uproject
       foreach ($part in 'Config', 'Source') {
         robocopy (Join-Path $PSScriptRoot "project/$part") (Join-Path $project $part) /MIR /NJH /NJS /NDL /NFL | Out-Null
@@ -175,9 +196,12 @@ try {
       if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log | Where-Object { $_ -match 'error' } | Select-Object -First 20 | ForEach-Object { Write-Host $_ } }
       Stop-Here "the build failed: $log"
     }
+    if (-not $ShowOnly) { Set-Content -LiteralPath $builtFrom -Value $print }
   }
 
+  if ($Stage -in 'seen', 'play' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
+    Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
     foreach ($name in $scenarios) {
       $folder = Join-Path $results $name
@@ -194,29 +218,20 @@ try {
       $rows += '| {0} | {1} | {2} | {3} |' -f $name, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($check.figures | ConvertTo-Json -Compress -Depth 5)
       Write-Host "[$name] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
     }
-    if (-not $Only) {
-      # Nothing in Godot to compare with: it must stop at the wall and slide along it.
-      $folder = Join-Path $results 'wall'
-      if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-      $code = Invoke-Step 'wall' $editor @($uproject, '-game', '-nullrhi', '-nosound', '-unattended', '-TrialScenario=whole', '-TrialWall', "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 5
-      if (-not $ShowOnly) {
-        $check = node (Join-Path $PSScriptRoot 'tools/check.mjs') $folder --wall whole | Out-String | ConvertFrom-Json
-        $good = $code -eq 0 -and $check.passed -eq $true
-        $rows += '| wall | {0} | {1} | {2} |' -f ($good ? 'passed' : 'FAILED'), ($check.failures -join '; '), ($check.figures | ConvertTo-Json -Compress)
-        Write-Host "[wall] $($good ? 'passed' : "FAILED: exit code $code; $($check.failures -join '; ')")"
-      }
-    }
     Write-Summary $rows
+    if (-not $ShowOnly -and @($rows -match 'FAILED')) { throw 'not every scenario passed' }
   } elseif ($Stage -eq 'seen') {
     $name = $Only ? $Only[0] : 'lost-moving'
     $folder = Join-Path $results $name
     if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
-    $null = Invoke-Step "seen-$name" $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialScenario=$name", "-TrialOut=$folder",
+    $code = Invoke-Step "seen-$name" $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', '-nosound', '-unattended', "-TrialScenario=$name", "-TrialOut=$folder",
       "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')") (Join-Path $folder 'output.txt') 15
     Write-Summary
+    if ($code -ne 0) { throw "it ended with $code" }
   } elseif ($Stage -eq 'play') {
-    $null = Invoke-Step 'play' $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-abslog=$(Join-Path $results 'game.log')") (Join-Path $results 'output.txt') $CapMinutes
+    $code = Invoke-Step 'play' $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-abslog=$(Join-Path $results 'game.log')") (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
+    if ($code -ne 0) { throw "it ended with $code" }
   } else { Write-Summary }
 } finally {
   [Environment]::SetEnvironmentVariable('UE-LocalDataCachePath', $cacheBefore)

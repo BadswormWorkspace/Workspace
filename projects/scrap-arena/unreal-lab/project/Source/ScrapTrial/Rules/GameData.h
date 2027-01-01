@@ -96,21 +96,25 @@ inline const std::vector<Placement> Vehicle = {
 };
 
 inline const std::vector<Scenario> Scenarios = {
-	{ .Name = "whole", .bCannon = false, .Lose = "", .LoseAt = 0,
+	{ .Name = "whole", .bCannon = false, .Lose = "", .LoseAt = 0, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 180, 1.0, 0.0 }, { "brake", 60, -1.0, 0.0 }, { "rest", 720, 0.0, 0.0 } } },
-	{ .Name = "turn", .bCannon = false, .Lose = "", .LoseAt = 0,
+	{ .Name = "turn", .bCannon = false, .Lose = "", .LoseAt = 0, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 180, 1.0, 0.0 }, { "left", 120, 1.0, 1.0 }, { "right", 120, 1.0, -1.0 } } },
-	{ .Name = "lost-left", .bCannon = false, .Lose = "left", .LoseAt = 30,
+	{ .Name = "lost-left", .bCannon = false, .Lose = "left", .LoseAt = 30, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 120, 1.0, 0.0 }, { "rest", 840, 0.0, 0.0 }, { "back", 120, -1.0, 0.0 } } },
-	{ .Name = "lost-right", .bCannon = false, .Lose = "right", .LoseAt = 30,
+	{ .Name = "lost-right", .bCannon = false, .Lose = "right", .LoseAt = 30, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 120, 1.0, 0.0 }, { "rest", 840, 0.0, 0.0 }, { "back", 120, -1.0, 0.0 } } },
-	{ .Name = "lost-held", .bCannon = false, .Lose = "left", .LoseAt = 30,
+	{ .Name = "lost-held", .bCannon = false, .Lose = "left", .LoseAt = 30, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 120, 0.5, -1.0 } } },
-	{ .Name = "lost-moving", .bCannon = false, .Lose = "left", .LoseAt = 240,
+	{ .Name = "lost-moving", .bCannon = false, .Lose = "left", .LoseAt = 240, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 180, 1.0, 0.0 }, { "after", 120, 1.0, 0.0 } } },
-	{ .Name = "lost-all", .bCannon = false, .Lose = "all", .LoseAt = 30,
+	{ .Name = "lost-all", .bCannon = false, .Lose = "all", .LoseAt = 30, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 120, 1.0, 1.0 }, { "rest", 600, 0.0, 0.0 } } },
-	{ .Name = "cannon", .bCannon = true, .Lose = "", .LoseAt = 0,
+	{ .Name = "cannon", .bCannon = true, .Lose = "", .LoseAt = 0, .bWall = false,
 	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 240, 1.0, 0.0 }, { "brake", 60, -1.0, 0.0 } } },
+	{ .Name = "wall", .bCannon = false, .Lose = "", .LoseAt = 0, .bWall = true,
+	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 180, 1.0, 0.0 } } },
+	{ .Name = "wall-turn", .bCannon = false, .Lose = "", .LoseAt = 0, .bWall = true,
+	  .Phases = { { "settle", 60, 0.0, 0.0 }, { "go", 120, 1.0, 0.0 }, { "into", 180, 1.0, -1.0 } } },
 };
 }

@@ -128,7 +128,7 @@ export function exportHeader(read, scenarios, commit) {
     if (facing[1] !== 0) throw new Error(`${m.type}: a part facing up or down is not in the trial, facing ${facing}`);
     return `\t{ .Type = ${quote(m.type)}, .At = ${cell(m.cell)}, .Facing = ${cell(facing)}, .bMounted = ${Boolean(m.mount)}, .Mount = ${cell(m.mount ?? [0, 0, 0])} },`;
   });
-  const plays = scenarios.scenarios.map((s) => `\t{ .Name = ${quote(s.name)}, .bCannon = ${s.cannon}, .Lose = ${quote(s.lose)}, .LoseAt = ${s.lose_at},\n`
+  const plays = scenarios.scenarios.map((s) => `\t{ .Name = ${quote(s.name)}, .bCannon = ${s.cannon}, .Lose = ${quote(s.lose)}, .LoseAt = ${s.lose_at}, .bWall = ${Boolean(s.wall)},\n`
     + `\t  .Phases = { ${s.phases.map((p) => `{ ${quote(p.name)}, ${p.frames}, ${real(p.throttle)}, ${real(p.steer)} }`).join(', ')} } },`);
 
   const car = parseConstants(read('scripts/robots/car_handling.gd'),

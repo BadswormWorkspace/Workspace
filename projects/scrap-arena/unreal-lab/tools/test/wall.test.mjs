@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { againstWall, WALL } from '../check.mjs';
+import { againstWall, standing, WALL } from '../check.mjs';
 
 // A box 2 m wide and 4 m long, driven straight ahead from the start.
 const hull = { low: [-1, -2], high: [1, 2] };
@@ -22,6 +22,15 @@ test('a corner through the wall fails', () => {
 });
 test('stopping against it without sliding fails', () => {
   assert.match(againstWall(path(0, 0), hull).failures.join(), /slide/);
+});
+test('being thrown off it fails', () => {
+  const thrown = path(0, 0.3).map((f, i, all) => (i > 200 ? { ...f, z: f.z + 0.6 } : f));
+  assert.match(againstWall(thrown, hull).failures.join(), /off the wall/);
+});
+test('it must stand on its lowest cube at the end', () => {
+  assert.deepEqual(standing({ off_ground_m: 0.001 }), []);
+  assert.equal(standing({ off_ground_m: 0.5 }).length, 1);
+  assert.equal(standing({}).length, 1);
 });
 test('never reaching it fails', () => {
   assert.match(againstWall(path(-1, 0.3).map((f) => ({ ...f, x: 0, z: f.z / 2 })), hull).failures.join(), /reach/);

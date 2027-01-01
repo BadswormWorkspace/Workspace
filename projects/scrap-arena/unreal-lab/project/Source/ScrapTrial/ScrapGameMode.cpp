@@ -126,7 +126,7 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 	}
 	if (bOpen)
 	{
-		if (FParse::Param(FCommandLine::Get(), TEXT("TrialWall")))
+		if (Scenario->bWall)
 		{
 			// check.mjs knows where it stands.
 			Block(FVector(20.0, 0.0, 2.0), FVector(1.0, 80.0, 4.0), Concrete, 30.0);
@@ -195,9 +195,10 @@ void AScrapGameMode::Finish()
 	const Scrap::Motion& Now = Vehicle->GetDriving()->Machine.GetMotion();
 	const Scrap::Box Hull = Vehicle->GetDriving()->Machine.Bounds(true);
 	const FString Result = FString::Printf(
-		TEXT("{\"scenario\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"finished\":true}\n"),
+		TEXT("{\"scenario\":\"%s\",\"game\":\"%s\",\"frames\":%d,\"mass_kg\":%.3f,\"top_mps\":%.3f,\"loose\":%d,\"hull_m\":{\"low\":[%.3f,%.3f],\"high\":[%.3f,%.3f]},\"off_ground_m\":%.4f,\"finished\":true}\n"),
 		*Words(Scenario->Name), *Words(Scrap::Data::GameCommit), Frame, Now.Mass, Now.TopSpeed * Now.Mobility, Vehicle->GetLooseCount(),
-		Hull.Low.X, Hull.Low.Z, Hull.High.X, Hull.High.Z);
+		Hull.Low.X, Hull.Low.Z, Hull.High.X, Hull.High.Z,
+		Vehicle->MeasuredPose().GetLocation().Z / 100.0 + Vehicle->GetDriving()->Machine.Bounds(false).Low.Y);
 	Scenario = nullptr;
 	Lines.Insert(TEXT("frame,phase,x_m,z_m,yaw_rad"), 0);
 	const auto Save = [this](const TCHAR* Name, const FString& All)
