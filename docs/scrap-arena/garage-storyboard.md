@@ -19,7 +19,7 @@ Marks: **[Decided]** by the owner, **[Proposed]** by this document.
 - **[Decided]** One press mounts a part, and Undo reverses it. Two parts that are not
   mounted can be compared (#384).
 - **[Decided]** Undo covers everything done in the visit, until the player leaves
-  (#373).
+  (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A).
 - **[Decided]** The player spends material to add reinforcing structures, chosen for now
   among designed ones, and can add plates to them (#378).
 - **[Decided]** The player's machine is grey, in several shades, without an emblem; a
@@ -64,7 +64,12 @@ shape, and the faction of a module by its shape and colour.**
 game. Neither shows a weapon at the start, so that the eye goes to what is added.
 
 In the sketches one character is 0.25 m wide and one line is 0.5 m high. They show
-masses, not details.
+masses, not details, and they are **schematic views**, from the front or from the side,
+chosen to show where each machine grows. They are not what the one camera above sees.
+
+**How many is only for the drawing.** One free slot on each extension, two plates on the
+buggy and four on the carrier are what these sketches need, not values of the game. How
+many slots an extension opens, and how many plates it takes, is for nora-game-designer.
 
 | Sign | Meaning | Sign | Meaning |
 | --- | --- | --- | --- |
