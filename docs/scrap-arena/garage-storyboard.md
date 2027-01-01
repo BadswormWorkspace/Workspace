@@ -413,12 +413,16 @@ grey wheel in its place, the price, **U** to buy, and level 1 on return.
   `Undo: buy back wheel`. The tag, not the clear look, tells a lost part from a
   preview.
 - Without enough scrap: `A wheel needs 12 scrap, you have [S]`.
-- **[Decided]** When the machine cannot move or has no gun, and the player cannot
-  pay, the garage gives the least that does both, a wheel or a track and the
-  starting gun, for what scrap there is; until then scrap pays for nothing else
-  (#445, nora's rule in the review of #430). **[Proposed]** the button then reads
-  `Buy back with your [S]`, and the other actions that cost look off and say
-  `First: move and fire`.
+- **[Decided]** Who cannot pay still gets what it takes to move and fire, paying
+  only for what is missing (#445, as relayed from the producer's chat).
+- **[Proposed]** by nora, in the review of #430, first values. The test for
+  "cannot pay": no locomotion, or no gun that fires, is mounted or held, and the
+  scrap held plus the value of the parts held is under the price. The garage then
+  takes the scrap there is and gives one wheel or one track, and the starting gun;
+  the gun goes in its own place if that can still hold it, otherwise in the extra
+  one. While the machine cannot move or has no gun, scrap pays only for that.
+- **[Proposed]** On the screen, the button then reads `Buy back with your [S]`,
+  and the other actions that cost look off and say `First: move and fire`.
 - The other starting parts get the same row and see-through shape.
 
 ### One button
