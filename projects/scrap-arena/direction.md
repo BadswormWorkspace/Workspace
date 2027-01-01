@@ -40,6 +40,34 @@ Partita completa (consigliata)".
   to G6 of #370, which wait for another choice by the owner. Trials by hand already
   booked and the owner's use of the machine come first.
 
+## 2027-01-01: the quality of the renders
+
+The owner's direction of 12:54, pasted into mira-artist's chat and sent on by mira word
+for word. It is for whoever makes renders and for the night production.
+
+- **The preset:** "Photorealistic industrial hard-surface 3D render, physically based
+  materials, realistic HDRI environment lighting, global illumination, soft bounced
+  light, subtle ambient occlusion and contact shadows, accurate metallic reflections,
+  varied surface roughness, fine micro-scratches, restrained edge wear, realistic
+  exposure, filmic tone mapping, natural color grading, believable scale. No plastic toy
+  look, no excessive glow, no uniform rust."
+- **The workflow:** start from coherent 3D geometry, "approvata dall'art director", with
+  distinct materials, localised scratches and wear, scale and coherence between several
+  views, and independent visual checks. Surfaces are agreed with astra, "senza cambiare
+  forme".
+- **The two reference pictures are private** and are not published. They are "direzione
+  estetica": the generated geometry is not copied, and one of them is an AI picture, not
+  a 3D model.
+- **It starts nothing:** no render, download, engine or benchmark by day. Dante's
+  windows come first, and the night production keeps 02:00 to 07:00.
+
+**Not decided:** whether the game changes too. The game's look is the wasteland cel
+shading ("How the machines should look", 2026-12-29, below). Mira asked on the
+department's Discord (`f15240a8`): "Nuovo preset fotorealistico per i render: A) vale per
+i render di concept e modelli, il gioco resta cel shading; B) vuoi cambiare anche lo
+stile del gioco. Rispondi A o B." Until the owner answers, the preset is for renders
+only, as the partner reads it.
+
 ## 2027-01-01: the Unreal laboratory is approved
 
 Issue #370. In the partner's chat, 2027-01-01, the partner wrote: "In Unreal non
