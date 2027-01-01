@@ -195,6 +195,24 @@ parliamo delle vicinanze / 2. A / 3. B.. ma in futuro".
 The partner had said that these answers do not start the window: it needs its own go, asked
 when the code is written and quinn-qa has reviewed it.
 
+## 2027-01-01: the building's fall is played again in the editor
+
+Issue #398. Window 5 was held that evening; its results are dante's, in pull request #471. As
+that page reports them, the frame times are within the limits, and neither the scene with 16
+vehicles nor the building's fall is right.
+
+After telling the owner so in the partner's chat, the partner asked: "Dante può riaprire Unreal
+per 15 minuti al massimo e rifare lo stesso crollo nell'editor? Serve solo a trovare la causa,
+non corregge niente. A) Sì, domani (consigliato): non blocca altri lavori e Dante può
+prepararsi leggendo i registri. B) Sì, stasera. C) No, per ora." The owner answered: "si ora".
+
+It was done from 22:55 to 23:03. As dante reported it, the building falls in the editor as it did
+in window 4, with the code of that evening, so the fault shows only in the packaged game; its
+cause is not known. Another trial with the engine needs a new go.
+
+**The partner's advice, not a decision of the owner:** the fall is put right before the buildings
+are moved into the game, and the garage can go on meanwhile.
+
 ## 2027-01-01: new features in Godot are frozen
 
 Issue #399. The owner's direction of 2027-01-01, 12:06, pasted into the producer's
@@ -678,6 +696,18 @@ owner answered: "si".
 **Not judged yet:** hurting yourself at close range, and whether enemy shells can be
 dodged and leave enough cover. The owner did not name them.
 
+**Calibres, a rule of the fictional game** (issue #460). The source is a text pasted into the
+producer's chat at 22:31, as the producer relayed it. The owner's own words are not available,
+so nothing is quoted.
+
+- The category of calibre depends on the equipment mounted on the vehicle.
+- The kind of ammunition is a separate thing, and has to be compatible.
+- A higher class carries fewer shots and each shot is stronger, to be balanced in the playtest.
+- The effects on materials stay distinct, and abstract.
+
+No number comes with it, and it starts no work. As the partner reads it, it goes with the medium
+calibre above, and "no other calibre is added for now" still holds.
+
 ## 2027-01-01: the tank's sounds are made again
 
 All in the partner's chat, 2027-01-01, after the owner had played with the sound
@@ -752,6 +782,14 @@ its sounds. The owner answered teo, as teo relayed it through the producer: "e' 
 training della IA, noi non la usiamo cosi". So its sounds may be cut and mixed for the
 game. As the partner reads it, they are not given to tools that generate sounds or learn
 from them.
+
+**More sources for the sounds.** The source is a text pasted into the producer's chat between
+22:19 and 22:20, as the producer relayed it; nothing is quoted. The owner wants three effects by
+qubodup on Freesound (168707, 187542 and 211617, given as CC0) and allows the download of
+Sonniss's GDC 2026 bundle. With the bundle's licence, version 2 as relayed: used in the game,
+never given to others as raw files, never used to train or improve a model, never given as input
+to a generative one. Nothing had been downloaded at that point, and the partner has not checked
+the licences. As the partner reads it, the sounds chosen for the tank, above, do not change.
 
 ## 2027-01-01: decisions given in the other chats
 
