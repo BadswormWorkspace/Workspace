@@ -15,7 +15,9 @@ rendered to write it; it starts nothing and changes no game file. A video game o
 ## The materials
 
 Colours are sRGB, as in the [Art Bible](art-bible.md#colour). Metal and roughness come from its
-[Surfaces](art-bible.md#surfaces), which are proposed values too.
+[Surfaces](art-bible.md#surfaces), which are proposed values too. `cut` has no row there: its colour, metal
+and roughness are the file's. Where the table takes a colour from the file, the file stores it as linear
+values and the hex here is its sRGB form.
 
 | Name in the file | Player's vehicle | Enemy's tank | Metal | Roughness |
 |---|---|---|---|---|
@@ -52,9 +54,19 @@ torn shapes come from the pieces that fly off.
 Rust, frame and primer by faction, which the Art Bible's [Damage](art-bible.md#damage) proposes, are left
 for later.
 
-By the clean colours alone, before any light, `cut` against the paint around it has a contrast of about
-6.8 to 1 on the light grey, 6.0 to 1 on the ochre and 2.6 to 1 on the red. **The red turret is where a hole
-is hardest to see**, and it is what the player shoots under.
+By the clean colours alone, before any light, the contrast of `cut` against what is round the hole:
+
+| Round the hole | Player's greys | Enemy's colours |
+|---|---|---|
+| `paint` | 6.8 to 1 | 6.0 to 1 |
+| `panel` | 3.7 to 1 | 2.6 to 1 |
+| `steel` | 1.9 to 1 | 2.0 to 1 |
+
+Against `track` and `rubber` it is about 1.1 to 1: **a hole in a wheel or a track does not read by colour.**
+
+**The turret ring is where it matters and reads worst:** by surface, its pieces in the file are almost all
+`steel`, and it is what the player shoots at. Judge the ring first. If the hole does not read there, the
+pale fractures of step 2 go in from the start.
 
 ## Without texture coordinates
 
@@ -87,7 +99,7 @@ not from its value.
 
 - From the player's camera the vehicle, the tank and a recovered part are told apart, as the page of the
   scene asks.
-- A person can point at where the tank lost a cube, the turret included.
+- A person can point at where the tank lost a cube, the turret and its ring included.
 
 ## Not known
 
