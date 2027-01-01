@@ -62,6 +62,10 @@ void AScrapHud::DrawHUD()
 		DrawWorkshop(*Mode, *Vehicle, Y + 20.0f);
 		return;
 	}
+	if (!Vehicle->CanFire())
+	{
+		Write(TEXT("The gun does not reach there"), MiddleX + 24.0f, MiddleY + 10.0f, FLinearColor(1.0f, 0.55f, 0.2f));
+	}
 	// Orange where the gun cannot fire.
 	const FLinearColor Cross = Vehicle->CanFire() ? FLinearColor::White : FLinearColor(1.0f, 0.35f, 0.05f);
 	for (const float Side : { -1.0f, 1.0f })
