@@ -37,6 +37,9 @@ renders, not for this.
   `projects/scrap-arena/art/bible/check_effects.py`: its nearest are the green
   of a salvaged module (11.4) and the red of an enemy shot (11.8), over the
   floor of 8.
+- **The node's letter sits on a slate disc** at the centre of the glass, the
+  same in every state: near white on filled teal would be 1.7 : 1. A mark that
+  falls on lit glass is drawn slate (8.6 : 1).
 - Teal and grey are close in brightness. A bead is told from its line by being a
   thick round dot, not by colour.
 
@@ -49,9 +52,9 @@ The shape of the node and its mark are lena's; this adds the light.
 | `idle` | empty glass, outline only | none |
 | `charging` | one slice fills for each pulse held | the node's note, short and quiet |
 | `primed` | full and still, with the ticks left; no blinking | the same note, a little louder |
-| `firing` | full, with short rays, for that tick only; the number is gone | the node's note, rung in full |
+| `firing` | full, with short rays from its edge onto the background, for that tick only; the number is gone | the node's note, rung in full |
 | `spent` | empty and ash, with the cross | none |
-| `jammed` | cracked lines over broken light, hatching and bar; not red | the node's note, choked: no ring |
+| `jammed` | half the glass dark, with lena's hatching and bar; not red | the node's note, choked: no ring |
 
 `primed` and `firing` are told apart by the rays and the number, not by
 brightness, which a picture without colour would lose.
@@ -78,8 +81,10 @@ The player is told what comes next by what is seen, never by sound alone.
 
 - **The bead shows the way and the wait:** it sits on its line, one notch a
   tick, so the tick of arrival can be counted.
-- **A node that changes on the next tick** has lena's word `next`, and a thin
-  ring that closes around it during the tick.
+- **A node that changes on the next tick** has lena's word `next`, which says it
+  all on a still picture. A ring may close around it during the tick, thinner
+  than an outline and apart from the node, so that it is not taken for the
+  second outline of a goal or of a source.
 - **A soft tick** marks each tick while it runs, so a step is heard as a step.
 
 ## Movement
