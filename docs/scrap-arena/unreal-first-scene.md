@@ -104,7 +104,8 @@ files untouched.** The restyled variants are not waited for: the owner has not c
 | `rubber`, `track`, `glass` | as they are | as they are |
 
 - **The cannon on the vehicle has the enemy's colours, not grey.** It counts as recovered, and the
-  owner decided that a recovered part keeps the colours of who made it. Its sleeves are `panel`, so
+  owner decided that "a recovered module keeps the colours of its faction"
+  ([Art Bible](art-bible.md#the-players-greys)). Its sleeves are `panel`, so
   they are red on the vehicle too.
 - **No amber and no orange** on the tank: orange is the warning of a shot. Its stripes, lights and
   latches share `accent` and change together.
@@ -115,8 +116,11 @@ files untouched.** The restyled variants are not waited for: the owner has not c
 
 ## How a model has to come in
 
-From silas's answer, read in the files and never tried. **The heavy cannon goes first:** it is small,
-12 cubes in 12 pieces, and the scene needs it. Then a wheel, because it is placed more than once and
+From silas's answer, never tried in Unreal. dante read the same in the two models named here, by
+their contents: 12 pieces in `tank/heavy_cannon.glb` and 5 in `vehicle/wheel.glb`, each with its
+`cell_x_y_z` name and no place of its own, positions and normals only. The rule of the names is
+written at the top of `build_tank.py` and `build_vehicle.py`. **The heavy cannon goes first:** it is
+small and the scene needs it. Then a wheel, because it is placed more than once and
 has the materials the cannon lacks.
 
 - **Where a piece goes is written only in its name.** Each piece is called `cell_x_y_z` and is drawn
@@ -150,8 +154,10 @@ side.
 
 ## When it is right
 
-Written before any run. The limit for the frames is the trial's own, confirmed by silas for this
-scene. It is not a graphics budget: that does not exist yet, and will cover the laptop too.
+Written before any run. The limit for the frames is criterion 8 of the trial
+([#401](https://github.com/BadswormWorkspace/Workspace/pull/401)), and silas agrees that it holds for
+this scene. It is not a graphics budget: that
+[does not exist yet](quality-and-budgets.md#graphics-budgets), and will cover the laptop too.
 
 - A person who has not seen it plays it to the end without help, in about a minute.
 - That person can say, without being told, which machine is theirs and when the turret came off.
@@ -181,7 +187,7 @@ scene. It is not a graphics budget: that does not exist yet, and will cover the 
 
 ## To decide
 
-For the owner, after the parts below are confirmed.
+For the owner, after the answers below and quinn's review.
 
 1. **It comes before its turn.** The approved plan of the move (#430) has real shapes in stage 0, but
    sound and effects in stage 6 and the look in stage 7, after buildings, garage and enemies. This
@@ -195,12 +201,16 @@ For the owner, after the parts below are confirmed.
    choose it for the tank, and has not been asked about the vehicle. Until then, engine B, and said
    to be provisional.
 
-## Who confirms what
+## Who answered what
 
-| Who | What is asked | Answer |
+Each answer is its author's proposal: it says what that part needs, and approves nothing. lena's is on
+#487. The others came to dante as messages, which are not on GitHub, so what this page says of them is
+dante's summary.
+
+| Who | What is asked | State |
 |---|---|---|
-| lena | the HUD for this minute only, and what stays out | **confirmed**, 2027-01-01, on #487 |
-| teo | sounds and effects by event; what is still missing | **confirmed**, 2027-01-01, in a message to dante |
-| mira | which version of the two machines, and the materials by name | **confirmed**, 2027-01-01, in two messages to dante |
-| silas | the way in for the models, the place, and which limit holds | **confirmed**, 2027-01-01, in a message to dante |
+| lena | the HUD for this minute only, and what stays out | answered, 2027-01-01, on #487 |
+| teo | sounds and effects by event; what is still missing | answered, 2027-01-01, in a message |
+| mira | which version of the two machines, and the materials by name | answered, 2027-01-01, in two messages |
+| silas | the way in for the models, the place, and which limit holds | answered, 2027-01-01, in a message |
 | quinn | the checks above, and how they are measured | waiting |
