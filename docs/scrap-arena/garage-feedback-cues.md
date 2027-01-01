@@ -23,6 +23,7 @@ screen and their place are a proposal to agree with `lena`'s storyboard.
 | One press mounts, and Undo reverses it | the owner, #384 |
 | A part can be pinned to compare two that are not mounted | the owner, #384 |
 | Undo covers every action of the visit, until leaving it | the owner, `direction.md` |
+| One press undoes one action; there is no `Undo all` button | the owner, #384 |
 | The machine is changed only between fights | the owner, `direction.md` |
 | Reinforcements are designed ones for now, and bring plates | the owner, #378 |
 | A run left halfway is saved and resumed, built after the engine choice | the owner, `direction.md` |
@@ -93,8 +94,8 @@ Paying has no sound of its own: the figure changes, and one press gives one cue.
 
 - The button names the action as a verb: `Undo: mount …`, `Undo: build …`,
   `take off`, `upgrade`, `scrap`, `buy back`.
-- One press, one step, back to the start of the visit. "Every action of the
-  visit" is read so; a single press that clears the whole visit was not asked.
+- One press, one action, back to how the visit began. There is no `Undo all`
+  button: the owner's choice.
 - With nothing to undo the button looks off but still takes the press, which
   gets **Refused**, as for an action that costs too much.
 - Leaving the workshop ends what Undo can reach. Starting the next fight stays a
