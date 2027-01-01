@@ -221,5 +221,6 @@ no merge, implementation, heavy test or migration is approved with them.
 | 4 | A run left halfway | **B**: saved and resumed, built after the engine choice |
 | 5 | Passports before the engine choice | **A**: now the two machines and one module as a sample, the others after the choice |
 
-Whether the machine is changed only between fights or also during one is a
-roadmap question, asked by `vera-partner`. It is not among these decisions.
+A later answer, to a roadmap question of `vera-partner` and not one of the five:
+the machine is changed **only between fights**, not during one (the owner,
+2027-01-01, as `vera-partner` reports it from its chat; recorded in #414).
