@@ -1,5 +1,5 @@
 {
-  "about": "Proposed faction colours, one per material slot of art/shared/base_pipeline.py. sRGB. check_palette.py draws them through the game's own light. Explained in docs/scrap-arena/art-bible.md.",
+  "about": "Proposed faction colours, one per material slot of art/shared/base_pipeline.py. sRGB. check_palette.py draws them through the Godot game's cel light, check_places.py estimates them in realistic light. Explained in docs/scrap-arena/art-bible.md.",
   "slots": ["paint", "panel", "steel", "accent", "marking", "lamp"],
   "dominant": ["paint", "panel"],
   "factions": {
