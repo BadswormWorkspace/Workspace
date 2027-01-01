@@ -522,8 +522,8 @@ Found while writing. Each has a proposal above or a decision below.
   writing. Drones are equipment, and are designed in #258.
 - **The pictures picked in #209** on the same day differ: a white and yellow
   fortress, a smooth black and white Martian.
-- **The only Martian model is the manta**, on wheels, which came after this was
-  written. The other vehicles queued as issues come from sketches made before this
+- **One model is labelled Martian in the [art audit](art-audit.md), the manta**, on
+  wheels, which came after this was written. The other vehicles queued as issues come from sketches made before this
   direction.
 
 ## Decisions for the owner

@@ -58,12 +58,16 @@ the faction and point to the working end.
 
 | | Before | The act | After |
 | --- | --- | --- | --- |
-| Scavengers | Trembles, a flap opens late, a part lags | One jerk, everything rattles | Swings past, settles in two or three shakes, drips or smokes |
+| Scavengers | Trembles, a flap opens late, a part lags | One jerk, everything rattles | Swings past, settles in two or three shakes, drips, one short puff |
 | Fortress cities | One axis turns, stops; the hood lifts | Short and straight, the body does not move | Returns along the same path, the hood closes |
 | Martians | Goes still; segments part in order, from the back to the front | Smooth, no jerk | Segments close in the reverse order, the light goes last |
 
-How long each takes is set by the game. If there is no time for a "before", it is
-dropped: the movement never delays a shot.
+How long each takes is set by the game's designs, not here. Where they leave no
+time for a "before", the drawing does without it.
+
+**Smoke that lasts means one thing:** a module that has stopped
+([salvage](salvage-rule-design.md)). So a Scavenger module about to act shakes, with
+a few sparks at most, and does not smoke (teo).
 
 ## Light effects
 
@@ -134,8 +138,16 @@ two colours are too close; that floor is a proposal.
 - **The fortress gets a cold white for its effects.** Its amber is the same colour,
   to the eye, as the player's shots.
 - **Scavenger heat is the risk.** An orange glow at a muzzle would say "about to
-  fire" when it means "just fired". Before a shot the Scavenger module shakes and
-  smokes, and does not glow.
+  fire" when it means "just fired". Before a shot the Scavenger module shakes
+  and does not glow.
+- **The limit of the orange rule:** it covers any light *before* a shot, and the
+  effects of light modules. The fire of an ordinary shot or blast, at the moment it
+  happens, is outside it and stays as it is in the game (teo).
+- **Drones are outside this check.** Their lights are set by the
+  [weapon system](weapon-system-design.md#what-the-player-sees): white for the
+  player's, red for the enemy's, with the shape of the body saying the programme.
+  The fortress cold white is close to the first, so it is never a small free light
+  in the air.
 - The check knows flat colour only. Glow, size and the sky behind are to be judged
   in a capture.
 
@@ -167,16 +179,16 @@ and red is worse ([7], [8]). Large flashing areas are the danger.
 - No effect flickers more than three times a second over a large part of the
   screen. A flickering arc changes **path**, not brightness.
 - A full-screen white or red frame is never used.
-- **Noticed in the game:** the locked warning at a muzzle turns on and off every
-  0.08 s (`FLASH_SECONDS` in `telegraph_view.gd`), about six flashes a second. The
-  area is small, and the whole-body pulse in the same file already respects the
-  limit. Nothing is changed here; it is worth a look by quinn-qa.
+- **Noticed in the game:** the glow at a muzzle, once the aim is locked, blinks about
+  six times a second (`FLASH_SECONDS` in `telegraph_view.gd`), twice the limit that
+  the same file keeps for the whole body. No enemy uses it today. quinn-qa follows
+  it in #389; nothing is changed here, and no new effect copies it.
 
 ### Never by colour alone
 
 The Game Accessibility Guidelines ask that colour never be the only carrier of
-what matters ([9]). Here: whose it is, by shape; who shoots, by the line's origin
-and the sound; what happened, by the three shapes of the hit.
+what matters ([9]). Here: whose it is, by shape; who shoots, by where the
+line starts; what happened, by the three shapes of the hit.
 
 ## What the graphics card allows
 
@@ -208,8 +220,9 @@ so that each is told apart at 25 m in black. Their rules are in
 | Defence gun | A garden sprinkler: small, high, restless | A bucket on a shaking tripod | A small round head on a post | A bead that rolls in a socket |
 | Jammer | An open umbrella: wide and flat on top | A patched dish with bent ribs | A flat disc with even slots | A flower of ivory petals |
 
-The small defence head must look **small**: it does nothing to a machine on the
-ground, and the player should see that at once.
+The defence head must look **small and turned to the sky**, out of scale for a
+machine on the ground: its rule is in the weapon system, section 5, and the drawing
+should not promise more.
 
 ## The boards
 
