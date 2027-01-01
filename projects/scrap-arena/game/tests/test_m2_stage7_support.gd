@@ -323,11 +323,11 @@ func _check_a_falling_piece_riding_a_tank_does_not_crush_it() -> void:
 ## is destroyed, so the turret and its cannon come off and lie on the hull; with
 ## a load, a LOAD_SIZE box weighing LOAD_MASS then falls on them. The tank is not
 ## pressed into the floor; and as it drives at the player for DRIVE_SECONDS it
-## leaves the turret, and the load, behind. The load may also come down on the
-## floor and stay within 5 m of the tank, moved along with it: that is off the
-## tank too (#413). Once off the tank for Debris.LEFT_SECONDS, the turret is a loose prop
-## again, which robots meet; under the load it may take longer than the drive to
-## slide off. A turret that left just as the drive ended is given that time.
+## leaves the turret, and the load, behind. The load may also end on the floor
+## within 5 m of the tank: that is off the tank too (#413). Once off the tank
+## for Debris.LEFT_SECONDS, the turret is a loose prop again, which robots meet;
+## under the load it may take longer than the drive to slide off. A turret that
+## left just as the drive ended is given that time.
 func _check_a_load_on_its_own_turret_does_not_hold_a_tank(loaded: bool) -> void:
 	var staged := await _staged_tank()
 	if staged.is_empty():
