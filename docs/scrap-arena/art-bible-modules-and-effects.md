@@ -30,7 +30,7 @@ believable, and they say where we cheat on purpose.
 | --- | --- |
 | A beam is seen from the side only when dust, mist or smoke sends some light to the eye; in clean air one sees just the spot ([1]) | A faint line in clear air, thick and uneven through dust and smoke. The mark is always brighter than the line. **We cheat:** a faint line stays, or the player could not tell where the shot came from |
 | Iron that heats goes from red to orange, yellow and white ([2]) | Heat is a sequence, never a flat orange: pale at the middle, red at the rim. Cooling runs it backwards, and that tells "just used" |
-| A shiny surface shows a small bright spot that gives away its shape; a matt one spreads the light ([3]) | Martian shell: one hard-edged pale band that follows the curve. Fortress paint: flat bands only. Scavenger metal: small bright edges where it is worn |
+| A shiny surface shows a small bright spot that gives away its shape; a matt one spreads the light ([3]) | Martian shell: a narrow highlight that runs along the curve. Fortress paint: a dull, even sheen. Scavenger metal: small bright edges where it is worn |
 | In dim light blues look brighter than reds; in strong light the reverse ([4]) | Violet carries at dusk and in shade, and weakly in full sun. So the black around it does the work: a violet light always sits in a dark recess |
 | After a flash the eye keeps the image for a moment ([5]) | A short effect may leave a thin, fading trace of its shape. One trace, not a cloud |
 | A body prepares before it acts, and its loose parts settle after ([6]) | Every module has a before, an act and an after, and each faction spends them differently |
@@ -148,7 +148,8 @@ two colours are too close; that floor is a proposal.
   player's, red for the enemy's, with the shape of the body saying the programme.
   The fortress cold white is close to the first, so it is never a small free light
   in the air.
-- The check knows flat colour only. Glow, size and the sky behind are to be judged
+- The check uses the haze of the Godot game and knows flat colour only. For the
+  realistic look (#404) it is to be done again in a capture, in full sun first. Glow, size and the sky behind are to be judged
   in a capture.
 
 ## Scale and reading
@@ -200,7 +201,7 @@ order of preference:
 2. Flat bright shapes that use the glow the game already has: opaque first, cut out
    only when the outline needs it.
 3. A few sparks as small solid pieces, drawn together and not one by one.
-4. Smoke, last: few large puffs in flat bands. Stacked transparent layers are what
+4. Smoke, last: few large puffs. Stacked transparent layers are what
    costs most.
 
 No new light source and no new full-screen pass. The game's explosion and muzzle
@@ -236,7 +237,8 @@ learnt on the recovery vehicle (#291). Few and finished:
 1. **One module, three factions.** The same imaginary light module in the three
    languages: front, side, three quarters, and in black at 25 m.
 2. **One effect, four moments.** Rest, before, act, after, for the three factions,
-   in the game's flat light and seen at 10 and 54 m.
+   in the flat light of the Godot game and seen at 10 and 54 m. The first boards were
+   made before the cel shading went; what they ask does not depend on it.
 3. **The four silhouettes** of the modules without a look, in black only.
 
 Before the owner sees them: silas on geometry and movement, quinn-qa on the
