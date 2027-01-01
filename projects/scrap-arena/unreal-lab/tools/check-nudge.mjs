@@ -35,15 +35,20 @@ export function checkNudges(runs) {
   const sorted = (values) => JSON.stringify([...values].sort((a, b) => a - b));
   const given = runs.map((run) => run.nudge_mm_s);
   if (sorted(given) !== sorted(NUDGES)) failures.push(`pushes of ${given.join(', ')} mm/s, planned ${NUDGES.join(', ')}`);
+  // Half a second after it let go. A push that never reached the physics leaves it where it was.
+  const place = (run) => run.falls?.[0]?.soon_at_m;
+  const plain = runs.filter((run) => run.nudge_mm_s === 0).map((run) => JSON.stringify(place(run)));
   for (const run of runs) {
     const name = `${run.nudge_mm_s} mm/s`;
     if (run.scenario !== 'demolition' || run.finished !== true) failures.push(`${name}: not a demolition played to its end: ${run.failed || run.scenario}`);
     if (run.nudge_mm_s && !(run.nudged > 0)) failures.push(`${name}: no piece was pushed`);
+    if (!Array.isArray(place(run))) failures.push(`${name}: it does not say where the floor was soon after`);
+    else if (run.nudge_mm_s && plain.includes(JSON.stringify(place(run)))) failures.push(`${name}: the floor was where it is without a push, so the push did not reach it`);
     if (!run.nudge_mm_s && run.nudged !== 0) failures.push(`${name}: ${run.nudged} pieces were pushed`);
   }
   if (new Set(runs.filter((run) => run.nudge_mm_s).map((run) => run.nudged)).size > 1) failures.push('not the same number of pieces was pushed in every run');
   if (new Set(runs.map((run) => `${run.cuts?.[0]?.shots} ${run.falls?.[0]?.at_s}`)).size > 1) failures.push('the runs were not the same before the push');
-  const figures = runs.map((run) => ({ nudge_mm_s: run.nudge_mm_s, nudged: run.nudged, shells: run.cuts?.map((cut) => cut.shots).join(' '), drops_m: run.drops?.map((drop) => drop.floor_drop_m), wrong: whyWrong(run) }));
+  const figures = runs.map((run) => ({ nudge_mm_s: run.nudge_mm_s, nudged: run.nudged, soon_at_m: place(run), shells: run.cuts?.map((cut) => cut.shots).join(' '), drops_m: run.drops?.map((drop) => drop.floor_drop_m), wrong: whyWrong(run) }));
   if (figures.some((each) => each.nudge_mm_s === 0 && each.wrong.length)) failures.push('a run without a push is not as in window 4');
   if (failures.length) return { passed: false, outcome: 'not concluded', failures, figures };
   const did = figures.filter((each) => each.wrong.length).map((each) => Math.abs(each.nudge_mm_s));

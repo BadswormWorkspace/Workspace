@@ -7,7 +7,7 @@ const run = (nudge, change = () => {}) => {
   const made = {
     scenario: 'demolition', finished: true, failed: '', nudge_mm_s: nudge, nudged: nudge ? 14 : 0,
     cuts: SUPPORTS.map((support, i) => ({ support, shots: USUAL_SHELLS[i], down: true })),
-    falls: [{ floor: 'Bay0Floor', at_s: 12.3 }, { floor: 'Bay1Floor', at_s: 67.35 }],
+    falls: [{ floor: 'Bay0Floor', at_s: 12.3, soon_at_m: [-40 + nudge * 0.0005, 3.2, -35] }, { floor: 'Bay1Floor', at_s: 67.35 }],
     drops: [{ floor: 'Bay0Floor', floor_drop_m: 3.64 }, { floor: 'Bay1Floor', floor_drop_m: 3.78 }],
   };
   change(made);
@@ -64,6 +64,16 @@ test('what was not played as planned is not concluded', () => {
   // Until the push all is the same: if not, something else changed.
   assert.match(broken((runs) => { runs[at].falls[0].at_s = 11.3; }).failures.join(), /before the push/);
   assert.match(broken((runs) => { runs[at].cuts[0].shots = 5; }).failures.join(), /before the push/);
+});
+
+test('a push that moved nothing is not taken for a fall that does not change', () => {
+  const runs = all();
+  runs[NUDGES.indexOf(0.01)].falls[0].soon_at_m = [...runs[0].falls[0].soon_at_m];
+  const answer = checkNudges(runs);
+  assert.equal(answer.outcome, 'not concluded');
+  assert.match(answer.failures.join(), /0.01 mm\/s: the floor was where it is without a push/);
+  delete runs[NUDGES.indexOf(0.01)].falls[0].soon_at_m;
+  assert.match(checkNudges(runs).failures.join(), /0.01 mm\/s: it does not say where the floor was/);
 });
 
 test('a support that was not cut is not right', () => {

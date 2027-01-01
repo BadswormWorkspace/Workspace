@@ -206,6 +206,8 @@ void FScrapDemolition::WatchFloors(const AScrapBuilding& Building)
 			continue;
 		}
 		const FString Name = ScrapShapes::Words(Each.Floor);
+		// To nine places: check-nudge.mjs looks for a shift of a few thousandths of a millimetre.
+		const Scrap::Vec Soon = Floor ? Floor->Place.Origin : Scrap::Vec{};
 		const Scrap::Vec Up = Floor ? Floor->Place.AxisY : Scrap::Vec{ 0.0, 1.0, 0.0 };
 		const double Lean = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Y, -1.0, 1.0)));
 		const TCHAR* Side = Lean < LeastLean ? TEXT("flat")
@@ -225,7 +227,8 @@ void FScrapDemolition::WatchFloors(const AScrapBuilding& Building)
 				Together += (Together.IsEmpty() ? TEXT("\"") : TEXT(",\"")) + Fell.Name + TEXT("\"");
 			}
 		}
-		Each.Note = FString::Printf(TEXT("\"floor\":\"%s\",\"at_s\":%.2f,\"fell\":[%s],\"leans\":\"%s\",\"lean_deg\":%.1f"), *Name, Each.At, *Together, Side, Lean);
+		Each.Note = FString::Printf(TEXT("\"floor\":\"%s\",\"at_s\":%.2f,\"fell\":[%s],\"leans\":\"%s\",\"lean_deg\":%.1f,\"soon_at_m\":[%.9f,%.9f,%.9f]"),
+			*Name, Each.At, *Together, Side, Lean, Soon.X, Soon.Y, Soon.Z);
 		Picture(Name + TEXT("-falls"));
 	}
 }
