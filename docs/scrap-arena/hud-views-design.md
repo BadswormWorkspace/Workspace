@@ -1,0 +1,248 @@
+# Scrap Arena: the HUD in three views
+
+By lena, 2027-01-01. **A proposal: as a whole not approved, and not built.** The owner answered the
+four questions at the end. The
+owner asked for it the same day, in lena's chat, with priority, and chose the
+second of the HUD concept pictures as its direction. The picture is a concept,
+not a capture of the game, and is not in this repository.
+
+It builds on the fight HUD ([`combat-hud-handoff.md`](combat-hud-handoff.md)),
+the camera ([`camera-view-design.md`](camera-view-design.md)), first person
+([`first-person-design.md`](first-person-design.md)) and the
+[rules wiki](wiki/README.md). Mounting and comparing modules is the workshop's
+and stays in its own reviews (#373, #384): in a fight the HUD only shows state.
+It changes no number and no rule of the game.
+
+## Where it departs from the concept
+
+The concept shows things the game does not have, or has decided otherwise.
+
+| In the concept | In the game | Proposed here |
+|---|---|---|
+| Drones "explore / recover / follow" | The approved drone design has **Attack, Suicide and Repair**, chosen in the workshop and not changed in a fight; not built | The drone panel shows what the mounted bay does. The owner wants explore, follow and recover too; which ones a bay has may depend on the module (question 1, answered) |
+| Four numbered slots, one "ready", one "6s" | No module is activated by a number, none has a cooldown; `1` and `2` already choose vehicle and tank | Both, as the owner asked, not overlapping: a strip of the weapons with their state and numbered slots with keys (question 2, answered) |
+| Labels in Italian | The game's text is English | English only, for now: labels and text, as the owner chose (question 3, answered) |
+| A minimap | Not designed | In the overworld; in the arena only if wanted later |
+| "Chain x3 +120" | A chain multiplier and a score are approved; neither is built, the score not designed | A passing notice, when they exist |
+| A bar on the enemy's core | Built: a mark and a line on the enemy aimed at (#182) | Keep what is built |
+
+## Common to every view
+
+Each thing has one place in all views. What does not apply is not drawn: no
+empty slot, no "reserved".
+
+```
+ +----------------------------------------------------------------+
+ | CONTEXT                    (view name, 2 s)         [sound] M |
+ |                                                      [map]    |
+ | chain notice                                                  |
+ |                                                               |
+ |                     CENTRE: crosshair only                    |
+ |                                                               |
+ |                        short notice                           |
+ | +-- MACHINE ---+   [weapons]  [1][2][3]        +-- DRONES --+ |
+ +----------------------------------------------------------------+
+```
+
+- **Core and armour are told apart.** The core is the one bar with a number: at
+  zero the run ends. Armour has no bar, being modules: it shows on the
+  silhouette, as a plate that is whole, damaged or gone.
+- **Silhouette:** the player's own machine from above, drawn from its modules.
+  Whole: plain. Damaged: hatched. Stopped: a cross. Lost: a dashed outline. The
+  worst state is also written ("Gun stopped"), so no colour is needed.
+- **Recovered and unlocked are different words** and never one count: recovered
+  goes on this run's inventory, unlocked stays for the next runs.
+- **Crosshair:** game feedback on the screen. Normal, and out of reach (#351).
+  The ammunition counter, approved and not built, goes beside it.
+- **Weapons and keys are two blocks** at the bottom, side by side. A module
+  shows in one only: a weapon that fires with the mouse in the strip, with its
+  state; something used with its own key in a numbered slot. This is lena's
+  reading of the owner's "not overlapping". What goes in the slots and on which
+  keys needs nora's rules: `1` and `2` choose vehicle and tank today.
+- **Notices:** one line, 3 s, one at a time. Nothing lies in the middle 40% of
+  the screen.
+- **Reading:** at 900 lines nothing under 16 px, on a 60% black backing, scaling
+  with the window. No more than three changes of brightness a second, checked
+  too on the core bar under fast fire.
+- **Sound:** muted by default (built). Nothing is told by sound alone.
+- **World warnings:** the HUD's rule does not cover what blinks in the world;
+  one such warning is already reported (#389).
+
+### The numbered slots and the drone panel
+
+```
+ WEAPONS (mouse)     KEYS                          DRONES
+ [TURRET GUN ]       [K SAW    ] [K AMMO   ]       Attack · 2 in flight · 7 left
+ [ready      ]       [ready    ] [HE 12    ]       Order: Follow
+```
+
+- `K` stands for the key, not chosen yet. The slots hold what is used with its
+  own key. In the approved designs that is the saw (#342), the ammunition
+  switch, the jammer and the drone mark (#299); none is built. The numbers need
+  nora: `1` and `2` choose vehicle and tank today, and the ammunition plan puts
+  the switch on `C`.
+- The drone panel names the bay's programme, the drones in flight and those
+  left, and the order in force among explore, follow and recover. Only what the
+  mounted bay has is listed. How an order is given, and whether in a fight, is
+  not designed.
+
+## 1. Overworld, isometric
+
+**State: new.** Nothing of it is built or designed.
+
+The overworld is not built. That it keeps an isometric camera, and how it is
+fought, are open: this only reserves places.
+
+```
+ +----------------------------------------------------------------+
+ | Wastes · day 2                                       [sound]  |
+ |                                                  +-- MAP ---+ |
+ |                                                  | you  ▲   | |
+ |           ◇ recovery                             | goal ◆   | |
+ |                    [ your machine ]              +----------+ |
+ |                          . . . route . . >   ◆ Town           |
+ |                                                               |
+ | +-------------------------+          +----------------------+ |
+ | | [sil] CORE ████░ 64/80  |          | OBJECTIVE            | |
+ | |       Mobility 78%      |          | Reach the town       | |
+ | |  Parts 3 · Scrap 18     |          | Unlocked this run: 2 | |
+ | +-------------------------+          +----------------------+ |
+ +----------------------------------------------------------------+
+```
+
+No equipment strip while travelling. The objective and the run's progress wait
+for a design of the run.
+
+## 2. Third person, centred (the main view)
+
+**State:** the camera and the panel are built; the framing by machine, the
+silhouette and the strip are proposed.
+
+Built: the camera in the middle, its height following the top of the machine;
+its distance is 7 m for every machine.
+
+```
+ +----------------------------------------------------------------+
+ | Test ground · wave 2                                [sound]  |
+ | CHAIN x3  (2 s)                                               |
+ |                           ▲ threat arrow                      |
+ |                               +                               |
+ |                                                               |
+ |                        [ your machine ]                       |
+ |                    ◆ Component recovered                      |
+ | +-------------------------+ [TURRET GUN] [K SAW   ] +-------+ |
+ | | [sil] CORE ████░ 64/80  | [ready     ] [stopped ] |DRONES | |
+ | |       Mobility 78% Car  |                         |Attack | |
+ | |  ▲ Track stopped        |                         | 2 · 7 | |
+ | |  Parts 3 · Scrap 18     |                         +-------+ |
+ | +-------------------------+                                   |
+ +----------------------------------------------------------------+
+```
+
+- **Framing by machine:** the distance also follows the machine's size, so that
+  a larger one is not cut and a smaller one is not lost. First value: at the
+  starting pitch the machine takes at most a third of the screen's height, and
+  the crosshair stays 24 px clear of it, as the camera design asks. The aim does
+  not change.
+- The wave line is there only while waves are.
+- The saw and the drones appear only when the game has them and the machine
+  carries them.
+
+## 3. From the seat
+
+**State:** the gunner's seat is in review; the cabin is designed and not built;
+this HUD for them is proposed.
+
+Two seats, already designed. The **gunner's seat** is approved and in review
+(#362). The **pilot's seat** asked now is the **driver's cabin** of the same
+design. The owner had chosen to decide on it after trying the gunner's seat, and
+on 2027-01-01 chose to have it built (question 4), once Godot features resume.
+The wireframe is the cabin's.
+
+```
+ +----------------------------------------------------------------+
+ |╲ roof edge                                          [sound] ╱ |
+ | ╲                          ▲ threat arrow                  ╱  |
+ | |                             +                            |  |
+ | |                                                          |  |
+ | |                       short notice                       |  |
+ | |====================== bonnet ============================|  |
+ | | +-------------------------+ [TURRET GUN]    +----------+ |  |
+ | | | [SIL, larger] CORE 64/80| [ready     ]    | DRONES   | |  |
+ | | |  ▲ Track stopped        |                 | 2 · 7    | |  |
+ | +-+-------------------------+-----------------+----------+-+  |
+ +----------------------------------------------------------------+
+```
+
+- The machine is out of sight, so the **silhouette is larger** (first value: a
+  half more) and shows where the last hit came from.
+- The HUD stays flat on the screen. Instruments drawn inside the cabin would be
+  too small to read.
+- The cabin's posts stay in the outer 15% of the width and cross nothing of the
+  HUD. **Gunner's seat:** the same HUD; the gun is seen at the right, so the
+  equipment strip sits left of the middle.
+
+## What exists, what is planned, what to decide
+
+| Feature | State | Source |
+|---|---|---|
+| Core bar and number, red on a hit | Built | #331 |
+| Mobility and steering, parts and scrap | Built | #331 |
+| Sound button, muted by default | Built | #266 |
+| Wave line | Built; waves are a test | #331 |
+| Arrows to enemies out of view | Built | `threat_indicator.gd` |
+| Mark and line on the enemy's core | Built | #182 |
+| Crosshair out of reach, gun that tilts | Built, not merged: waiting for the owner's trial | #351, #364 |
+| Marker over what can be collected; pickup message | Built | `salvage_marker.gd`, `arena.gd` |
+| Centred camera, look round | Built | #341 |
+| Stopped or lost part, in words | Approved, not built | #356 |
+| "Wave cleared" panel: parts, unlocked, scrap | Built | #390 (#304) |
+| Gunner's seat | In review | #338, #362 |
+| Driver's cabin | Designed; the owner wants it built; waits for features to resume | #327, question 4 |
+| Ammunition counter | Approved, not built | [`ammunition-plan.md`](ammunition-plan.md) |
+| Chain multiplier | Approved, not built | wiki |
+| Saw on its own key | Approved, not built | #342 |
+| Drones: attack, suicide, repair | Approved, not built, after ammunition | #299 |
+| Score | Approved, not designed | wiki |
+| Silhouette with module states | Proposed here | |
+| Strip of weapons and their state | Wanted by the owner; not built | question 2 |
+| Numbered slots with keys | Wanted by the owner; no rule yet | question 2 |
+| Framing by the machine's size | Proposed here | |
+| Overworld HUD | Places only; the overworld is not built | |
+| Minimap, objective, run progress | Not designed | |
+| Drone orders explore, follow, recover | Wanted by the owner, not designed; may depend on the module | question 1 |
+
+## Order of building
+
+Each step is small, has its captures and is tried by the owner before the next.
+
+1. The stopped or lost line (#356). S.
+2. The concept's look on the panel that exists: shapes, icons, type. S.
+3. The silhouette with module states. M.
+4. The strip of weapons and their state. S. The numbered slots come with the
+   rules of what they use.
+5. Framing by the machine's size (camera). S.
+6. The same HUD checked from the gunner's seat, once #362 is in. S.
+7. With their systems, not before: ammunition, chains, saw, drones, cabin,
+   overworld, map.
+
+## Review with the owner
+
+On Discord and in lena's chat, one question at a time, A or B.
+
+1. Drones: **A)** the approved attack, suicide and repair; **B)** also orders
+   explore, follow and recover, which nora would design (A proposed).
+   **Answered** by the owner on the department's Discord, 2027-01-01: «b ma
+   potrebbe dipendere dal modulo». Open for the design of the orders: which bay
+   has which, and whether they are given during a fight, which the approved
+   rule (one programme a bay, not changed in a fight) does not allow today.
+2. Bottom of the screen: **A)** the mounted weapons and their state, with no new
+   keys; **B)** numbered slots with keys, as in the concept, which needs new
+   game rules (A proposed). **Answered** by the owner on the department's
+   Discord, 2027-01-01: «A e B, non sovrapposti».
+3. Text on screen: **A)** English, as today; **B)** Italian, as in the concept.
+   **Answered** by the owner on the department's Discord, 2027-01-01:
+   «inglese», and then, in lena's chat: «Solo inglese per ora».
+4. Driver's cabin: **A)** still decided after trying the gunner's seat; **B)**
+   build it, as soon as features resume (A proposed). **Answered** by the owner
+   in lena's chat, 2027-01-01: «B».
