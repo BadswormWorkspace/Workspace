@@ -190,6 +190,8 @@ reviewers' estimates, not measurements.
 - Garage rules (`nora-game-designer`) and the balance measure (`iris`) are
   missing: Q05 and Q06.3 are the weakest parts.
 - No untold tester, no laptop baseline, no graphics budget.
+- One test fails now and then, `test_m2_stage7_support` (#413). No criterion
+  rests on it.
 - CI does not run Godot: "the tests pass" means somebody ran them and said so.
 - The tank, the siege tank and its leader are one shape in three tints: a known
   defect for any faction or role check.
