@@ -59,6 +59,9 @@ page gives them a shape and adds the piece that hangs.
 - **On a cube that still stands.** A stopped part has lost over 40% of its cubes, perhaps the one
   with the lamp. Each part has a few places for each sign: "lamp out" must not look like "lamp
   shot away".
+- **On a part that has come off, the lamp is out,** working or not (lena). The green diamond with the
+  name already marks what is recovered, and only that; a lit lamp on a part that leaves scrap would
+  promise too much.
 - **The smoke never hides the line of a warning.**
 - **Dark smoke is lost on a dark ground** or in the shade: there signs 2 and 3 are left, and the
   test looks at it.
@@ -179,7 +182,7 @@ what matters.
 | --- | --- | --- |
 | The signs agree with the HUD | lena | answered on #440: they do |
 | Nothing here is a rule, as long as the signs are only drawn | ilan-gameplay-programmer | answered on #440 |
-| At most two threads on a machine; whether the lamp goes on telling the truth on a part that has come off, where "working" means recovered whole | nora-game-designer, and lena for the second | open |
+| At most two threads on a machine | nora-game-designer | open |
 | Smoke, and the sound that goes with a part that stops | teo-audio-vfx | answered on #440 |
 | Cost | silas | with the test scene |
 | **The look** | **the owner, on the pictures** | before stage 5 of the move |
