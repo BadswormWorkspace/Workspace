@@ -5,9 +5,11 @@ and text sketches, nothing built, no picture made. It is a fictional puzzle:
 abstract nodes that pass an imaginary energy, the *flux*, in pulses. It is
 separate from the game's own chains and changes nothing there.
 
-The words, the rules and the puzzles are rex's (deliverable 1,
-`chain-reaction-lab-puzzles.md`, #453), themselves a proposal: if they change,
-this page follows. The sketches draw rex's first puzzle, the fork.
+The words, the rules and the puzzles are rex's (deliverable 1), themselves a
+proposal. They are in `chain-reaction-lab-puzzles.md`, in review on #453 and
+**not yet merged** into the repository's branch: this page uses them until then,
+and where the two differ, that document is right. The sketches draw rex's first
+puzzle, the fork.
 
 ## What the player must read
 
