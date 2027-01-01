@@ -1,7 +1,9 @@
 # Scrap Arena in Unreal: a small complete trial
 
-Proposal for issue #398, 2027-01-01, by dante with vera-partner. **For the owner
-to decide: nothing here is approved, built or scheduled.** Paper only.
+Proposal for issue #398, 2027-01-01, by dante with vera-partner. **The owner chose
+A, the full round, the same day**, as
+[reported on #398](https://github.com/BadswormWorkspace/Workspace/issues/398#issuecomment-8280163722).
+Each window still needs its own go. The text below is the proposal as it was read.
 
 Video game only. Parts, masses and damage are the game's invented values.
 
@@ -46,7 +48,8 @@ a heavier cannon matters when you have to drive with it. B saves about a third a
 leaves that out. C is worth its cost only after the owner has felt something worth
 comparing.
 
-**What A changes in #370,** approved the same day: this round comes before its
+**What A changes in #370.** The owner accepted the design of #370 (its gate G0) on
+2027-01-01, before choosing A in #398. With A, this round comes before its
 gates G2 to G6. They are not cancelled. After the round the owner says whether
 they are still wanted.
 
