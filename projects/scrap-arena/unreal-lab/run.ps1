@@ -224,7 +224,7 @@ try {
       Write-Host "[$way $name] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
     } }
     Write-Summary $rows
-    if (-not $ShowOnly -and @($rows -match 'FAILED')) { throw 'not every scenario passed' }
+    if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'not every scenario passed' }
   } elseif ($Stage -eq 'seen') {
     $name = $Only ? $Only[0] : 'lost-moving'
     $way = $Drive -eq 'formula' ? 'formula' : 'forces'
