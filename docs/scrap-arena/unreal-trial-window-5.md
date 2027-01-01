@@ -124,10 +124,15 @@ machine, with folder names and the identifiers of the PC and of the Epic account
 checked what that option does. It cannot be taken back. Nothing is started again until it is switched
 off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages only:
 
-- **No other report was found.** Windows 1 to 4 left no crash folder. The first laboratory (G1) left
-  reports of faults, but all from a packaged game that did not contain the program that sends them,
-  and Epic writes that it has received none from packaged games since 5.4. The sending program's own
-  logs go back only to 19:05 of that day, so for the hours before the folders are the only trace.
+- **No other report was found.** Unreal keeps each one in a folder `Saved/Crashes` of the project. Of
+  the projects under `.superpowers/`, `trial/p` (windows 1 to 3) and `trial-4/packaged` (window 5)
+  have none, and `trial-4/p` (windows 4 and 5) has only this one. The first laboratory has reports
+  of faults in `g1/a`, all from a packaged game. No file of the program that sends them,
+  `CrashReportClient`, is in any of the packaged games, and
+  [Epic's page](https://dev.epicgames.com/documentation/unreal-engine/crash-reporting-in-unreal-engine),
+  read on 2027-01-01 in its version 5.9, says: "As of UE 5.4, Epic Games does not receive reports
+  from packaged builds." That program's own logs go back only to 19:05 of that day, so for the hours
+  before the folders are the only trace.
 - **Each start of the editor also opens a session with Epic's usage statistics**, from that same
   program: every one of its logs that is left has it. What it sends is not in the logs. Whether the
   editor itself sends more is not known.
@@ -140,7 +145,9 @@ off, or the owner accepts it. Looked up afterwards, in files and in Epic's pages
   after every step, with `tools/check-sending.mjs`, and starts nothing more if a session was opened
   or a report sent, or if that program started and left no log to read. It can only tell after the
   step, so the next start has to be a short one. On the logs of this evening the check fails, as it
-  should.
+  should. **Its limit:** while packaging, Epic's tools start the editor themselves, and the step's log
+  does not say that the sending program started. There a missing log is not noticed, and only what is
+  found in the folder counts.
 
 ## The vehicles that go too far
 

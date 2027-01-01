@@ -36,7 +36,8 @@ building and with 16 vehicles, though neither scene is right yet.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
 - **Nothing is sent to Epic**: `project/Config/DefaultEditorSettings.ini` switches off crash reports
   and usage statistics, and `tools/check-sending.mjs` stops `run.ps1` if something was sent all the
-  same. Not tried in Unreal yet.
+  same, or if the sending program started and left no log. While packaging this second part cannot be
+  told: Epic's tools start the editor, and the step's log does not say it. Not tried in Unreal yet.
 
 No model, sound, picture or Unreal content is in Git. Everything is built in
 `.superpowers/trial-4/`, which Git ignores.
