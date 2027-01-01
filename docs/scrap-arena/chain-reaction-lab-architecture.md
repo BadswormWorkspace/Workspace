@@ -49,7 +49,8 @@ Kinds: `source`, `relay`, `collector`, `meet`, `narrow`, `selector`. `goal` is a
 differently.
 
 **An id has only plain letters, figures and hyphens,** and two ids may not differ only by capitals:
-Unreal's names do not tell `a` from `A` (dante). The prototype holds the first rule and not yet the second.
+Unreal's names do not tell `a` from `A` (dante). The prototype holds the first
+rule in #458 and the second in #480.
 
 **A puzzle is checked before it starts** and refused with the reason: two things with the same id, a
 link to a node that is not there, a length or hold under 1, a number that is not whole, a field
