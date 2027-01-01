@@ -115,18 +115,28 @@ In the producer's chat, as the producer relayed it, the owner also answered "ent
 points: "1. #484: unisco le ricette dei suoni. 2. Firewall: blocco del solo programma di Epic che
 invia i rapporti di crash."
 
-The owner applied the block, and the partner saw it in force at 23:22.
+The owner wrote "fatto" in the partner's chat after applying the block. At 23:22 the partner read
+Windows' firewall rules on the PC, and by that reading both copies of the program in Unreal 5.8 were
+blocked from sending. This is the partner's own reading; no file in the repository shows it.
 
 **Then a short try, the same evening.** The partner asked in its own chat: "Dante può riaprire
 Unreal per 15 minuti al massimo?", for two things: a short start, to check that nothing tries to
 leave for Epic any more, and the building's fall in the packaged game, to narrow down the cause. "A)
 Sì, domani (consigliato)", "B) Sì, ora", "C) No, per ora". The owner answered: "B".
 
-It was done from 23:26 to 23:33. As dante reported it to the partner: no try to send anything in the
-editor's start, which says that the line on usage data works; the line on crash reports is not
-tried, since nothing crashed. The building falls wrongly in all seven runs of the packaged game,
-with and without a picture, so the cause is in the packaged program, and is not known. Another
-trial needs a new go.
+It was done from 23:26 to 23:33. What came out, as dante reported it to the partner:
+
+- **Sending:** no session with Epic's usage statistics appeared in the log of the editor's one short
+  start, not even a blocked try. That log is the sending program's own. It stays on the PC and is
+  not in the trial's results, because it holds identifiers. The partner read it too: it ends at
+  23:27:35 and has no line that opens a session, while every earlier log of that program left on the
+  PC has one. Dante concludes that the line on usage data works; it is one start only. The line on
+  crash reports is not tried, since nothing crashed.
+- **The fall:** wrong in all seven runs of the packaged game. Three ran without drawing anything and
+  four with the game's window open; no screenshot was taken in any of them. Dante concludes that the
+  cause is in the packaged program, and what it is is not known.
+
+Another trial needs a new go.
 
 ## 2027-01-01: window 5 has its go
 
