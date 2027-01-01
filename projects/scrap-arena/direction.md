@@ -426,14 +426,15 @@ owner answered: "si".
   tracks following the speed, for the enemy tanks too.
 - **The owner chooses in the game:** two or three versions, heard while driving
   and firing, not as files on their own.
-- **New versions come from Freesound and Sonniss.** Later the same day, in the partner's
-  chat, the partner asked: "Faccio preparare a Teo nuove versioni di sparo, esplosione e
+- **New versions come from Freesound and Sonniss.** Later the same day, given to the
+  partner directly and quoted by it from its own chat, which is not on GitHub. The partner
+  asked: "Faccio preparare a Teo nuove versioni di sparo, esplosione e
   cingoli, con Freesound e Sonniss?" The owner answered: "Usare Freesound e Sonniss
   insieme. Non abbiamo problema di spazio, se non viene duplicato l'asset nel worktree del
-  dipendente". So the downloads are kept once, outside everyone's worktree. From Freesound
-  only sounds under CC0, as the partner had proposed; Sonniss under its own licence. They
-  are heard as files first. The partner proposed making the final choice in Unreal, and the
-  owner has not answered on that.
+  dipendente". The answer says nothing else. As the partner reads it, the downloads are
+  kept once, outside everyone's worktree. **The partner's proposals, not the owner's
+  words:** from Freesound only sounds under CC0; the new versions heard as files first; the
+  final choice made in Unreal.
 
 The shot and the explosion come first, the engine and the tracks straight after.
 No spending: free recordings, sounds made by the studio and the libraries the
