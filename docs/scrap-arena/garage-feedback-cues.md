@@ -73,7 +73,7 @@ screen and their place are a proposal to agree with `lena`'s storyboard.
 
 | Seen | Heard |
 |---|---|
-| The part is on the machine; the one taken off is back in the list; the button reads `Undo: mounted Heavy cannon` | **Seat:** the part lands, then a latch. Two weights: light for a gun, a wheel or a front part; heavy for a turret or a ring, with a lower thud and a two-tooth ratchet |
+| The part is on the machine; the one taken off is back in the list; the button reads `Undo: mount Heavy cannon` | **Seat:** the part lands, then a latch. Two weights: light for a gun, a wheel or a front part; heavy for a turret or a ring, with a lower thud and a two-tooth ratchet |
 
 The weight tells a big part from a small one without a sound for each module.
 
@@ -81,7 +81,7 @@ The weight tells a big part from a small one without a sound for each module.
 
 | Seen | Heard |
 |---|---|
-| The structure turns solid; new slots read `NEW`; the scrap figure goes from `30` to `6`; the button reads `Undo: added <name>` | **Plate:** a flat heavy thud, then two bolts driven home |
+| The structure turns solid; new slots read `NEW`; the scrap figure goes from `30` to `6`; the button reads `Undo: build <name>` | **Plate:** a flat heavy thud, then two bolts driven home |
 
 Paying has no sound of its own: the figure changes, and one press gives one cue.
 
@@ -91,8 +91,11 @@ Paying has no sound of its own: the figure changes, and one press gives one cue.
 |---|---|
 | The last action is reversed: machine, list and scrap go back together. What came back is outlined once. The button names the action before it, or `Undo: nothing yet` | **Back:** a ratchet let go, then a soft seat |
 
-- One press, one step, back to the start of the visit. "Every action of the
-  visit" is read so; a single press that clears the whole visit was not asked.
+- The button names the action as a verb: `Undo: mount …`, `Undo: build …`,
+  `take off`, `upgrade`, `scrap`, `buy back`.
+- Whether Undo only goes one step for each press, or the screen also offers
+  `Undo all`, is the owner's choice, asked in `lena`'s storyboard of #384 and
+  not repeated here. Either way one press gives one **Back**.
 - With nothing to undo the button is off, and a press gets **Refused**.
 - Leaving the workshop ends what Undo can reach. Starting the next fight stays a
   control apart from the ones above.
