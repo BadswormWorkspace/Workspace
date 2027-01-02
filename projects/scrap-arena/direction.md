@@ -4,6 +4,38 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the tank and its turret need more detail and cleaner geometry
+
+Issue #495. The partner showed the owner, in the partner's own chat, four pictures of the two
+machines in Unreal: both together, the player's vehicle, the tank, and the loose turret at rest on
+the tank's hull. The owner answered there at 06:33:53 UTC+1 (05:33:53Z), and the answer is not
+relayed: "mi sembra solo che torretta e carro armato hanno bisogno di dettaggli e di sistemare un
+po' la geometria".
+
+As the partner reads it:
+
+- **It is about the shapes** of the tank and its turret, not about the rules or the four criteria
+  of pull request #496. The owner said nothing against the player's vehicle.
+- **The target is already set:** `docs/scrap-arena/detail-target.md` asks that no base is a box and
+  that armour is never one flat slab per face.
+- **It gives no go** for opening Unreal and no yes to merging #496.
+
+## 2027-01-02: "il resto si", and the pictures first (relayed answer)
+
+By the text that carried the answer, at 06:29:54 UTC+1 (05:29:54Z), after a list that held pull
+request #508, a written sheet for issue #77, issue #386 and dante's screenshots, the owner wrote:
+"mostrami gli screenshot. il resto si, dillo a otto". Whoever coordinates wrote it in the
+producer's chat, and the producer relayed it to the partner. Neither has seen the chat where it was
+given, and the words of the list are not available.
+
+- **#508 is merged,** at 05:33:37Z by GitHub: the laboratory's words on the screen.
+- **#77:** the yes covers a sheet in text only, as the producer relayed it.
+- **The pictures come before any other decision on the two machines.** The section above has what
+  the owner said of them; #496 is not merged.
+- **#386 is not recorded as a yes.** On Discord, the same morning, the owner had answered "Si no B"
+  (the issue has the question), and the "no" was to the Martian shapes drawn again. The two answers
+  disagree, and the producer is having it asked.
+
 ## 2027-01-02: the Chain Reaction Lab prototype goes in (relayed answer)
 
 Issue #450; pull requests #458, #480 and #504. The owner answered in ChatGPT, at 05:31:48 UTC+1
@@ -46,6 +78,9 @@ momento e Dante chiude appena finito." and B) "No, prima chiedimelo di nuovo." T
 - **The condition:** the code for the two machines is ready and quinn-qa has reviewed it. It was not
   met when the answer was given: no pull request held that code yet.
 - Until it is met, this yes opens nothing. Any other opening needs a new yes.
+- **That opening is used:** from 06:07:09 to 06:10:44 UTC+1, after quinn-qa's approval of the code
+  at f1cdfa8b. As dante wrote it in #496, criteria 1 to 3 hold and the fourth does not: the loose
+  turret moved 85.93 cm where the plan asked for at least 1 m, and came to rest on the tank's hull.
 
 ## 2027-01-02: the locomotive vehicle's silhouette is approved (relayed answer)
 
