@@ -15,7 +15,6 @@ The answer was given at 14:05:57 UTC+1, outside the partner's chat, and reached 
 as the base rule:
 
 - **Small fragments are collected while driving.** One sees them pass and land in the load bed.
-- **The load bed has a limit.**
 - **Whole parts and modules are taken with the machine still,** with the arm.
 
 It changes "rubble stays, and is collected by standing still" (2026-12-29) for the small pieces only. The
@@ -29,8 +28,12 @@ reached it in a pasted text: «Sì, separa i due spazi». That text calls this a
 
 - **A bay for small scrap,** collected while driving.
 - **A place, or places, kept for whole modules,** taken with the machine still, with the arm.
-- **How much each holds changes with the machine and its fitting out.** No number is final.
+- **Each space has a limit,** which changes with the machine and its fitting out. No number is final.
 - **Being full is told clearly.**
+
+The same text, in the coordinator's words and not in the owner's quoted answer, also says: "Conserva uso
+limitato sul posto, regole già approvate, feedback chiaro di pieno". So using material on the spot stays as
+the section below gives it: liked, in a small version, not approved for building.
 
 Not decided: the numbers, what a full bay does with the pieces one drives over, and the spikes on a
 collector. As the partner reads it, any machine can still collect, and a chain's bounty should take no room. The owner
