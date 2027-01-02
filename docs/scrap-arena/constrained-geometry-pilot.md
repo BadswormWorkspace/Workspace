@@ -1,9 +1,9 @@
 # Scrap Arena: a pilot with the geometry held fixed
 
-Issue #380, astra, 2027-01-02, led by silas-3d. **A plan, and a gate not yet used on a
-picture.** mira-artist has made first pictures for A, which nobody has judged; B and C have
-not run. This page opens no window. Everything is **[Proposed]** unless it says otherwise. A
-fictional machine, without its gun; appearance only.
+Issue #380, astra, 2027-01-02, led by silas-3d. **A plan, and a gate tried only on A.**
+mira-artist's pictures for A are fixed as the base of the comparison; B and C have not run.
+This page opens no window. Everything is **[Proposed]** unless it says otherwise. A fictional
+machine, without its gun; appearance only.
 
 **The question.** When an image model is given our 3D model, does the picture gain enough
 over the plain Blender render to be worth it, with every shape and part left as it was?
@@ -16,7 +16,7 @@ Blender values are a draft, and the values in the guide are starting points.
 
 | | How | Needs | State |
 | --- | --- | --- | --- |
-| **A** | Blender Cycles renders the model directly | nothing new | first pictures made, not judged |
+| **A** | Blender Cycles renders the model directly | nothing new | pictures fixed as the base, not accepted by the owner |
 | **B** | SDXL base starts **from A's picture** (image to image), with a ControlNet (union) holding A's depth and edges | 9.45 GB of files: 6.94 + 2.51 | not run |
 | **C** | FLUX.2 Klein 4B edits A's picture; from the second view on, the first view that passed is a second reference | 12.45 GB of files: 4.07 + 8.04 + 0.34 | not run |
 
@@ -89,34 +89,35 @@ In this order; the first "no" stops the picture. **A goes through it too.** quin
 decides 1 to 5, astra 6 and 7. silas-3d runs the tries and mira-artist makes the scene, so
 neither of them judges. silas also runs the scripts that measure and keeps their record:
 script and its SHA-256, pictures and their SHA-256, numbers, limits. quinn-qa reads that
-record and looks at the pictures, and runs no model.
+record and looks at the pictures, and runs no model. **Where a number is called a signal, it
+only says where to look first: a person decides.**
 
 1, 2 and 4 look at the picture **as the model made it**; the others at the **finished** one,
 where everything outside the machine's mask has been put back from A.
 
 | # | Check | Kind | Passes when |
 | --- | --- | --- | --- |
-| 1 | **Outline** | measured | in each tile, the largest distance between the outline cut from the picture and the model's mask is within that tile's limit |
+| 1 | **Outline** | by eye, with a measured signal | the machine's edge stays on the line of the model's mask, in every tile: nowhere more than 5 pixels off it for more than 20 pixels of its length |
 | 2 | **Parts** | by eye, with a count | every part on the list is seen inside its own outline, and nowhere else; the count is written for each part and view |
 | 3 | **The join** | by eye, after a script | along the machine's edge there is no halo, cut, doubled line or jump in light |
 | 4 | **Nothing invented** | by eye | no tile has lettering, a signature, a mark, a person or an object that A does not have |
-| 5 | **Same machine** | measured, then by eye | colour: each part's shift agrees between views, within 5, once the overall brightness is made equal; marks: see below |
+| 5 | **Same machine** | brightness measured; colour and marks by eye, with a measured signal | the views agree in brightness; each part has the same colour in two views; marks: see below |
 | 6 | **Contact** | by eye | every support meets the ground, and its underside and dark side agree with the shadow it stands on |
 | 7 | **Materials** | by eye | the list of the [render guide](art-bible-renders.md#approval), reflections included |
 
-- **1, the distance.** Both outlines are taken at half cover, holes included. For every
-  pixel of each one, the distance to the nearest pixel of the other; the largest of all, in
-  both directions, is the number.
-- **1, the limit.** The picture is cut in 4 by 4 tiles. The same cut-out is made on A, where
-  the true mask is known: in each tile its largest error plus 2 pixels is the limit. One bad
-  place then loosens its own tile and not the whole view.
-- **1, what is left out.** A gap between parts, or a thin part such as a cable, that the
-  cut-out closes or loses on A is left out of 1, by name, and looked at in 2.
-- **1, when a tile counts.** In the spoiled picture with a support shortened by 5%, the
-  distance is measured in the tiles the support crosses. A tile is usable only if its limit
-  is **smaller than that distance**. For a tile without a support, the limit must be smaller
-  than the smallest of those distances in the same view. Otherwise the tile is written as
-  "not measured" before the first try, and its outline is followed by eye.
+- **1, how to look.** The outline of the model's mask is drawn as a thin line over the
+  picture, and followed at full size in the tiles of a 4 by 4 grid, in all three views.
+  Where the edge leaves the line, the distance is measured on the picture. Gaps between
+  parts count as edges.
+- **1, the signal.** In the side and the three-quarter view only. A script cuts the machine
+  out of the picture and out of A. In each tile, the largest distance between the two
+  outlines, both ways and at half cover, is compared with A's own error there plus 2 pixels.
+  Where it is larger, quinn-qa looks at the place again and writes what is there. A quiet
+  signal proves nothing: many tiles cannot be measured.
+- **1, which tiles have a signal.** Those whose limit is smaller than the shift a 5% shorter
+  support makes there, measured the same way. A tile without a support takes the smallest
+  shift of its view, counted only where a perfect cut-out would move. The others are written
+  as "by eye only" before the first try.
 - **2, the list.** Written from the model before any try, with its SHA-256 in the sheet. A
   part counts in a view when its index covers at least 100 pixels there. The outline of each
   part, from its index, is drawn over the picture: the sheet says for each part and view
@@ -128,14 +129,15 @@ where everything outside the machine's mask has been put back from A.
   at full size, tile by tile as in 4.
 - **4, how to look.** The same tiles, each seen at full size beside the same tile of A. The
   sheet has one answer for each tile, and the place of every "yes".
-- **5, colour.** First the whole machine is brought to A's brightness with one factor for
-  the view, in linear values, from the middle (median) brightness of the machine: the pixels
-  that A's part index gives to any part, in that view, the same for A and for the try, less
-  the lamps and their glass. Then, for each part seen in two views: its middle colour in
-  CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5 at
-  most. Taking A away alone was not enough: in silas's trial on drawings, an even darkening
-  already went beyond 5. The factors of two views may differ by a tenth at most, or one view
-  is simply darker than the other.
+- **5, brightness, measured.** One factor for each view brings the machine to A's
+  brightness, in linear values, from the median of the pixels that A's part index gives to
+  any part, less the lamps and their glass. The factors of two views may differ by a tenth
+  at most. A smaller change of a whole view passes, on purpose: it is not hidden, because the
+  factors are written in the sheet.
+- **5, colour, by eye.** For each part, a patch from each view is put beside the same two
+  patches of A, after that factor. The sheet says "same" or "different". The signal: each
+  part's middle colour in CIELAB, minus the same in A; where two views differ by more than 5
+  (ΔE76), the part is looked at first.
 - **5, marks.** By eye, on the tiles of 4. A model makes its own marks at every try, so what
   is fixed beforehand is **where to look**: up to three places for each part, each in sight
   in two views, written and hashed with the list of parts. A place is a point on the surface
@@ -151,17 +153,29 @@ where everything outside the machine's mask has been put back from A.
 
 **The gate is tried before it is used.** Pictures spoiled on purpose must fail:
 
-- 1: a support shortened by 5%;
+- 1: a support shortened by 5%, and, in another picture, a part of the body moved sideways by
+  as much. mira-artist makes both in the scene: a retouched picture has faults of its own;
 - 2: a lamp removed;
 - 3: on the finished picture, the 1 to 2 pixels around the mask made paler, which putting the
   background back does not reach; and, for the script, one patch changed farther out;
 - 4: a signature added;
 - 5: a part recoloured in one view, and a mark wiped from one of the places in another.
 
-Each is first looked at in full size: if the fault cannot be seen, it is made stronger, and
-the sheet says how strong. If a spoiled picture passes, that check is mended first. The 2,
-5, 100 and the tenth are starting values. Limits, parts and places are then written in the
-sheet **before the first try of B or C**; if one changes later, every try is judged again.
+**They are mixed with clean copies of A, and quinn-qa is not told which is which** or how many
+are spoiled; silas-3d keeps the key. An eye that knows where the fault is proves nothing. A
+spoiled picture that passes, or a clean one that fails, sends that check back. Each fault must
+first be visible at full size to silas; if not, it is made stronger, and the sheet says how
+strong. The 5 and 20 pixels of check 1 and the 2, 5, 100 and the tenth are starting values.
+Limits, parts and places are then written in the sheet **before the first try of B or C**; if
+one changes later, every try is judged again.
+
+**What silas's trial on A showed**, 2027-01-02, and why two numbers became signals:
+
+- **1.** Tiles that could not be measured, among those with an outline: front 7 of 8, side 4
+  of 13, three quarters 3 of 12. In the front view the cut-out is not good enough at all.
+- **5.** The same change in all views raised no alarm, except a strong warm tint: 19 false
+  ones. One view a fifth or a tenth darker was caught by the factor. **One part alone** was
+  often missed: a fifth darker in one view, 4 parts caught of 52.
 
 **How far a model moved the background** is measured on its own picture, before anything is
 put back: the middle and the 99th percentile of the difference from A outside the mask, for
@@ -199,8 +213,9 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 
 ## Before it can start
 
-- [ ] A is made again with the lens, size and light above; parts and places are listed and
-      hashed, the places by mira-artist.
+- [x] A is made again with the lens, size and light above, and its parts are listed.
+- [ ] The places of the marks are checked by silas-3d; parts and places are hashed.
+- [ ] mira-artist makes the two spoiled pictures of check 1.
 - [ ] otto-producer opens a window. The cut-outs run on the graphics card too (`birefnet`,
       already installed), so trying the gate needs one as well.
 - [ ] The gate has failed all the spoiled pictures, which are made from A.
