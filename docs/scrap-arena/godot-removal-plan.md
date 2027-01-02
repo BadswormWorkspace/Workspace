@@ -5,7 +5,7 @@ Issue #399, by vera-partner, 2027-01-02. What it answers is in
 **in the end no file of Scrap Arena on the active branch mentions the old engine, by name or otherwise.
 The mentions stay in Git's history only, and the decisions about the game stay in neutral words.**
 
-**This page is a proposal. Nothing was deleted, moved, closed or merged to write it,** and no engine was opened.
+**This page is a proposal, but for step 0, which is done. Nothing was deleted, moved, closed or merged,** and no engine was opened.
 Read on `concept/scrap-arena` at `cd94a42d` and on the top of the Unreal trial, #552 at `76e065d1`. With lists by
 dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issues and pull requests).
 
@@ -13,7 +13,7 @@ dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issue
 
 - **The demo that is ready does not need Godot to build or to play.**
 - **The folder `game/` cannot go yet.** The Unreal trial still takes models and sounds from it, and its rules
-  were generated from an old commit of it that only the branch of #377 holds.
+  were generated from an old commit of it, now kept by the tag `scrap-arena/rules-source`.
 - **All the Unreal code is on branches that are not merged.** If `game/` went first, `concept/scrap-arena`
   would hold no game at all.
 - So: make it safe, bring Unreal in, move what is shared, and only then remove.
@@ -109,7 +109,7 @@ put to the owner.
 | #364 | close | `gun-reach-design.md`, which exists only there |
 | #369 | **do not close as it is: recover** | the raiders' vehicle has a look the owner approved and is not code of the old engine. A new pull request without `game/`: its script, layout and evidence, the change to `motion_checks.py`, its manifest lines at the new paths |
 | #371 | close | the approved text of the three encounters, `proving-city-encounters-design.md`, and its measures |
-| #377 | close | the tag on `285d703`; how hard a dead side pulls, how enemies cope, the tracks that move |
+| #377 | close | the tag on `285d703` (done); how hard a dead side pulls, how enemies cope, the tracks that move |
 | #396 | close | nothing |
 | #376, #401, #411, #429, #451, #471, #490, #492, #496, #543, #546, #548, #551, #552 | keep: the Unreal trial, each built on the one before | |
 | #519, #549 | keep: corrections to the pages of the first scene | |
@@ -151,13 +151,14 @@ Closed issues stay as they are: they are history. No new issue repeats one of th
 Each step waits for its own yes, as [above](#what-needs-the-owners-yes). Each line from 1 to 9 is a pull request,
 or a few small ones, that can be reverted, with quinn-qa's review.
 
-**A green CI proves nothing here.** ilan-gameplay-programmer played the steps on a copy outside the repository: with
-`game/` gone, the fast checks of the CI still pass. No workflow starts Unreal, the gallery's tests or the trial's.
+**A green CI proves nothing here.** ilan-gameplay-programmer reports having tried the steps on a copy outside the
+repository: with `game/` gone, the fast checks of the CI still pass. The [report][ilan] says what was run and what was
+only read; nobody has repeated it. No workflow starts Unreal, the gallery's tests or the trial's.
 So each line has a check made by hand, and its result is written in the pull request.
 
 | | Step | Check by hand |
 |---|---|---|
-| 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference` and `played-from.txt`. The store is checked for the models and the free sounds; the library's contents wait for the licences | `git fetch --tags` in each checkout, then both exporters with `--check` |
+| 0 | **Make it safe. Done on 2027-01-02, with the owner's yes to this step only,** but for the contents of the library sounds, which wait for the licences. Tags: `scrap-arena/rules-source` on `285d703`, and `scrap-arena/before-cleanup-2027-01-02` on `8f761fe6`. `.superpowers/trial/reference` and `played-from.txt` are copied to the external disk, equal by hash. If `game/` changes before line 8, one more tag is needed | `git fetch --tags` in each checkout, then both exporters with `--check` |
 | 1 | **Bring Unreal in:** the chain of the trial, each number with its yes. By ordinary merges, or all at once from the top: squashing them one by one can give false conflicts | the stages `first-scene-rules`, `building-rules`, `machines-rules`, and one build of Unreal |
 | 2 | **The core's numbers** get a home outside `game/`, and `base_pipeline.py` reads them there | its own test, in Blender |
 | 3 | **The sounds** Unreal uses and the other free ones: manifest, recipes' instructions, `audit.tsv`, gallery, `ScrapShow.cpp`. The library follows after the licences | `test:assets`, the gallery's tests, a play with sound |
@@ -196,3 +197,5 @@ The pull requests to keep were not read again. The top of the Unreal chain (#552
 branch without text conflicts, and the trial's own tests pass on the result; Unreal was not built on it. Godot,
 Blender, the full `npm test` and the checks of the app's interface were not run without `game/`. Which of the
 Python evidence still matters was not asked to its authors.
+
+[ilan]: https://github.com/BadswormWorkspace/Workspace/pull/554#issuecomment-8302869792
