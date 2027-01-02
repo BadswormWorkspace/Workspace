@@ -228,14 +228,15 @@ void AScrapGameMode::SpawnLight()
 	UWorld* World = GetWorld();
 	World->SpawnActor<ASkyAtmosphere>();
 	ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(-42.0, 58.0, 0.0));
+	UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(Sun->GetLightComponent());
+	Light->SetMobility(EComponentMobility::Movable);
 	if (First)
 	{
 		// What is given as it is made adds to the turn it is born with, and the sun of the older scenes
 		// stands almost overhead. Here it is behind the player's left shoulder, as astra and rex ask.
+		// Only once it is movable: before, it is refused with no more than a line in the log.
 		Sun->SetActorRotation(FRotator(-42.0, 35.0, 0.0));
 	}
-	UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(Sun->GetLightComponent());
-	Light->SetMobility(EComponentMobility::Movable);
 	Light->SetIntensity(10.0f);
 	Light->SetAtmosphereSunLight(true);
 	USkyLightComponent* Sky = World->SpawnActor<ASkyLight>()->GetLightComponent();
