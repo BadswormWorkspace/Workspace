@@ -22,7 +22,7 @@ dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issue
 "Close" and "merge" in the tables below are proposals, but for the numbers named here.
 
 - **Line 1 is done:** the chain of the trial, #376 to #552, is merged on the owner's yes of 2027-01-02.
-- **The first closings have the owner's yes** of the same day, by number: the pull requests #264, #353, #361, #362,
+- **The first closings are done,** on the owner's yes of the same day, by number: the pull requests #264, #353, #361, #362,
   #364, #369, #371, #377, #396 and the issues #206, #268, #337, #392, #418. What had to be saved first was read by
   quinn-qa on the parent branch at `d00d81fa`. Two limits: the measures of #371 were not compared line by line, and
   the numbers of #361 come from `a3006844`, on its own branch, which is not deleted.
@@ -204,7 +204,8 @@ the library's sounds included.
 ## Not checked
 
 The pull requests to keep were not read again. On the parent branch, with the chain merged, the trial's own tests
-pass; the build of Unreal there is under way. Godot,
+pass; Unreal builds there, and the demo was played to its end by hand, at `d00d81fa`
+([report](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8304304032)). Godot,
 Blender, the full `npm test` and the checks of the app's interface were not run without `game/`. Which of the
 Python evidence still matters was not asked to its authors.
 

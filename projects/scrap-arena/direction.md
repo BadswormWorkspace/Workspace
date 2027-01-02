@@ -14,7 +14,8 @@ salvare, altre vanno riscritte per Unreal." The owner answered at 10:59:05 UTC+1
 aggiorniamo e salviamo e chiudiuamo quelle".
 
 - **Closed now, each with its reason:** the pull requests #264, #353, #361, #362, #364, #369, #371,
-  #377 and #396; the issues #206, #268, #337, #392 and #418. No branch is deleted.
+  #377 and #396; the issues #206, #268, #337, #392 and #418. No branch is deleted. The producer closed
+  them the same day, and reports that the owner also answered "si" in the producer's chat.
 - **Then the other issues are updated, what they hold is saved, and they are closed.**
 
 As the partner reads the second part, and as the owner was told:
