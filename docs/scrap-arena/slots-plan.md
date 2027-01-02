@@ -34,7 +34,12 @@ wheels and tracks, with weapons and armour placed anywhere, as today. The owner
 took A and added the slots for extra weapons. That they are there from the start,
 not opened by a reinforcement, is how ilan-gameplay-programmer reads it.
 
-Proposed by the design and **not confirmed**: a part fits by its kind, whichever
+**Since then** the owner has chosen the number of extra places, what fits where and
+the prices, as values to start the playtest from (#445): they are in
+[`garage-rules-design.md`](garage-rules-design.md), which replaces what is open
+below on those points.
+
+Proposed by the design and, when this was written, **not confirmed**: a part fits by its kind, whichever
 machine it comes from; and a part with no slot on the current machine becomes
 scrap, which the owner has answered for the tank's turret only. This plan assumes
 both, with the exceptions below.
@@ -203,5 +208,8 @@ together: apart, the player would lose parts that could still be mounted.
 
 Fits, mass, speed and height were worked out on 2027-01-01 by a throwaway script
 with `DesignRules.check_place` and `DesignStats.of` on `data/robots/vehicle.tres`
-and `data/robots/tank.tres`. They are not play tests: nobody has driven these
+and `data/robots/tank.tres`. That script needs the engine and is not in the repository. On
+2027-01-02 `projects/scrap-arena/evidence/445/garage_numbers.py` worked them out
+again from the same data, with those rules rewritten in Python, and every figure
+agreed (`results.txt` beside it). They are not play tests: nobody has driven these
 machines, and nothing was looked at on screen.
