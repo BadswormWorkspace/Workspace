@@ -247,7 +247,7 @@ soon as features resume", which now means after the plan of the move.
 | Wave line | Built; waves are a test | #331 |
 | Arrows to enemies out of view | Built | `threat_indicator.gd` |
 | Mark and line on the enemy's core | Built | #182 |
-| Crosshair out of reach, gun that tilts | Built, not merged: waiting for the owner's trial | #351, #364 |
+| Crosshair out of reach, gun that tilts | Built, not merged: waiting for the owner's trial | #351, #364, [`gun-reach-design.md`](gun-reach-design.md) |
 | Marker over what can be collected; pickup message | Built | `salvage_marker.gd`, `arena.gd` |
 | Centred camera, look round | Built on the right button; the middle one chosen, not built | #341, #468 |
 | Stopped or lost part, in words | Approved, not built | #356 |
