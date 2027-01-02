@@ -16,7 +16,8 @@ rendered to write it; it starts nothing and changes no game file. A video game o
 
 Colours are sRGB, as in the [Art Bible](art-bible.md#colour). Metal and roughness come from its
 [Surfaces](art-bible.md#surfaces), which are proposed values too. `cut` has no row there: its colour, metal
-and roughness are the file's. Where the table takes a colour from the file, the file stores it as linear
+and roughness are the file's, read in the material `cut` of the model files (for example
+`tank/turret_ring.glb`, in the asset store). Where the table takes a colour from the file, the file stores it as linear
 values and the hex here is its sRGB form.
 
 | Name in the file | Player's vehicle | Enemy's tank | Metal | Roughness |
@@ -35,8 +36,8 @@ values and the hex here is its sRGB form.
 - **The heavy cannon keeps the enemy's colours on the player's vehicle,** ochre with red sleeves: "a
   recovered module keeps the colours of its faction" ([Art Bible](art-bible.md#the-players-greys),
   approved).
-- **The tank has no `marking` and no `lamp`.** The page of the scene gives a chalk and a warm white for
-  them; nothing on the tank takes either.
+- **The tank has no `marking` and no `lamp`.** Nothing on it takes a chalk or a warm white, and the page
+  of the scene says the same.
 - **The enemy's colours are mira's proposal,** the Art Bible's Scavengers, not an approved choice.
 - **The lamp shines weakly.** The owner's render preset has no strong glow.
 
@@ -81,7 +82,9 @@ The files have positions and normals only.
 ## The restyle the owner chose
 
 After the page of the scene, on 2027-01-01 in mira's chat, the owner chose variant A of the
-[restyle review](certified-machines-restyle.md), kept in order, for both machines. **This scene does not show
+[restyle review](certified-machines-restyle.md), kept in order, for both machines. The owner's words, relayed by mira-artist (the chat is not in the repository): on 2027-01-01 at 23:19
+(UTC+1), asked three things, the first of them «#461: per veicolo e carro scegli A o B?», they answered
+«1.A 2.si 3.A». **This scene does not show
 it.** On the vehicle A gives darker greys to parts such as the hood and the rear box, and in the files those
 share `paint` with the rest and are cut by cube. The tank here wears the enemy's colours. Applying A means
 building the models again, which ends their passports.
@@ -90,10 +93,15 @@ building the models again, which ends their passports.
 
 The heavy cannon and a wheel came into Unreal on 2027-01-02 with their materials' names
 ([#492](https://github.com/BadswormWorkspace/Workspace/pull/492), not merged), so colours can be given by
-name. Only the cannon was seen in the game: where a cube came off, the dark `cut` face shows inside the
-barrel. The result posted on #492 also says the scene is very bright and the lighter paints look almost
-white. Light and materials were not part of that step, but **the player's light grey is to be judged in the
+name. In that step only the cannon was seen in the game: where a cube came off, the dark `cut` face shows
+inside the barrel. The result posted on #492 also says the scene is very bright and the lighter paints
+look almost white. Light and materials were not part of that step, but **the player's light grey is to be judged in the
 scene's light,** not from its value.
+
+Later on 2027-01-02 both machines were seen whole in the game, in dante's try of
+[#496](https://github.com/BadswormWorkspace/Workspace/pull/496) (not merged; the captures are not in the
+repository):
+where cubes are gone, the inside reads dark and empty, the turret ring included.
 
 ## When it is right
 
