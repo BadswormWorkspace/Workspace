@@ -24,8 +24,10 @@ building and with 16 vehicles, though neither scene is right yet.
   `Source/ScrapTrial/Rules/` are plain C++ and know nothing of Unreal;
   `GameData.h` and `PieceData.h` are exported from the game's files, never edited.
 - `rules-test/`: the tests of those rules, small programs of their own: `main.cpp`
-  compares with the Godot game, `building.cpp`, `crowd-scene.cpp` and `two-machines.cpp` need
-  nothing else.
+  compares with the Godot game, `building.cpp`, `crowd-scene.cpp`, `two-machines.cpp` and
+  `first-scene.cpp` need nothing else.
+- `Rules/FirstScene.h`: what the first playable scene waits for, and what it tells the HUD, the sounds
+  and the effects (issue #485). Nothing in the project uses it yet.
 - `kit-cubes.json`: which cubes the pieces of a building have. Written by
   `tools/read-kit.mjs` from the game's models, which are not in Git.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
@@ -58,6 +60,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -Stage model                    # the real heavy cannon in place of its boxes
     pwsh run.ps1 -Stage machines                 # both whole machines with their real shapes
     pwsh run.ps1 -Stage machines-rules           # only the tests of that scene, without Unreal
+    pwsh run.ps1 -Stage first-scene-rules        # only the tests of the first scene's state
     pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
