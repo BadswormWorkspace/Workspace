@@ -40,6 +40,9 @@ of two questions was «Il carro rifatto va bene così?», with the before and af
 «1 si 2 si» (the second question was another matter). The message that had asked it just before said «Il sì vale
 per l'aspetto. Il passaggio a Unreal e la certificazione del modello nuovo restano da decidere, con otto.»
 
+Then, on Discord, to the same question sent by mira-artist (`bb6d5293`, «Il carro rifatto va bene così? (sì/no)
+Il cannone è lo stesso anche sul tuo veicolo.»), the owner answered «si va bene».
+
 The yes is for the look. The certification of the tank is of the original model only.
 
 ## Not done
