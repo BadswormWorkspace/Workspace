@@ -1,8 +1,9 @@
 # Scrap Arena: a pilot with the geometry held fixed
 
-Issue #380, astra, 2027-01-02, led by silas-3d. **A plan on paper: nothing here has been
-rendered, downloaded or run, and this page opens no window.** Everything is
-**[Proposed]** unless it says otherwise. A fictional, unarmed machine; appearance only.
+Issue #380, astra, 2027-01-02, led by silas-3d. **A plan, and a gate not yet used on a
+picture.** mira-artist has made first pictures for A, which nobody has judged; B and C have
+not run. This page opens no window. Everything is **[Proposed]** unless it says otherwise. A
+fictional machine, without its gun; appearance only.
 
 **The question.** When an image model is given our 3D model, does the picture gain enough
 over the plain Blender render to be worth it, with every shape and part left as it was?
@@ -15,11 +16,12 @@ Blender values are a draft, and the values in the guide are starting points.
 
 | | How | Needs | State |
 | --- | --- | --- | --- |
-| **A** | Blender Cycles renders the model directly | nothing new | can run in a window |
-| **B** | SDXL base with a ControlNet (union) guided by A's depth and edges | 9.45 GB to download: 6.94 + 2.51 | proposal |
-| **C** | FLUX.2 Klein 4B, edits A's picture from several references | 12.45 GB to download: 4.07 + 8.04 + 0.34 | proposal |
+| **A** | Blender Cycles renders the model directly | nothing new | first pictures made, not judged |
+| **B** | SDXL base starts **from A's picture** (image to image), with a ControlNet (union) holding A's depth and edges | 9.45 GB of files: 6.94 + 2.51 | not run |
+| **C** | FLUX.2 Klein 4B edits A's picture; from the second view on, the first view that passed is a second reference | 12.45 GB of files: 4.07 + 8.04 + 0.34 | not run |
 
-Sizes, licences and memory were read by silas on the makers' pages, not tried:
+Depth and edges alone carry no light: without A's picture as the start, B would invent its
+own. Sizes, licences and memory were read by silas on the makers' pages, not tried:
 
 - **B** is under [CreativeML Open RAIL++-M][sdxl] (it has use restrictions) and
   [Apache 2.0][union]. Its memory use is not stated for the pair.
@@ -30,15 +32,18 @@ Sizes, licences and memory were read by silas on the makers' pages, not tried:
 
 **Order: A, then B, then C.** A alone may be enough. B comes before C because it is the one
 with an explicit hold on the shape; that is silas's judgement from the documents, not a
-test. Each download is the owner's decision, asked one at a time.
+test. The files of B and C are being fetched on a yes of the owner that the producer
+[relays in #380][state]. That yes is for the files: it accepts no result and no use in
+production.
 
 ## What stays the same
 
 | Fixed | How |
 | --- | --- |
-| Model | the recovery vehicle of #291, wheeled version; one file, its SHA-256 in the receipt |
-| Camera | front, side, three quarters: saved in the scene, same lens, same picture size for A, B and C |
-| Light | one scene for all views: surroundings, one main light, exposure. B and C do not compute light; they receive it in A's picture and must not move it |
+| Model | the locomotive of #77 with its gun taken off; one file, its SHA-256 in the receipt. **Chosen by otto-producer for this trial, not by the owner** |
+| Views | front, side, three quarters. Camera and light stay; **the machine turns on the spot**, so every view is lit from the same side. The render guide moves the camera instead: the two are not mixed |
+| Camera | one lens, 50 to 70 mm as the guide asks; one size for A, B and C, both sides a multiple of 16 (1280 by 800 proposed; the multiple is expected, not verified) |
+| Light | one room, one main light, one exposure. The main light reaches the ground **under the wheels**, or there is no contact shadow to judge. B and C receive the light in A's picture and must not move it |
 | Words | the text below, the same for B and C; A uses none |
 | Tries | the same four seeds for B and for C, chosen before. All are kept and counted; no picking the lucky one |
 
@@ -52,9 +57,12 @@ mira-artist prepares, from that one scene and for each view, files that match pi
 - **masks** of the whole machine and of each material, from Cryptomatte, whose soft edges
   follow the picture's. Check 1 takes the edge at half cover.
 
-The index is set on the source scene, where parts are separate objects. In an exported model
-built from cubes the part is lost, and the count below would mean nothing. One object may
-hold several pieces, such as a row of drums: the list says how many.
+The index is set on the source scene, where parts are separate objects; in an exported model
+built from cubes the part is lost. **A part is what a person would name**: a wheel is one,
+with its tyre, spokes and bolts. The list groups the objects that way and says how many
+pieces a part has. It holds no pixel counts, which change at every render and would change
+its hash. silas-3d makes B's depth and edge pictures from the EXR files and writes down the
+near and far distance and the edge settings.
 
 **Small first.** A makes all three views, which the gate needs to be tried. B and C start
 from the three-quarter view only; the other two follow if it passes.
@@ -88,42 +96,53 @@ where everything outside the machine's mask has been put back from A.
 
 | # | Check | Kind | Passes when |
 | --- | --- | --- | --- |
-| 1 | **Outline** | measured | the largest distance between the outline cut from the picture and the model's mask is within the limit below |
+| 1 | **Outline** | measured | in each tile, the largest distance between the outline cut from the picture and the model's mask is within that tile's limit |
 | 2 | **Parts** | by eye, with a count | every part on the list is seen inside its own outline, and nowhere else; the count is written for each part and view |
 | 3 | **The join** | by eye, after a script | along the machine's edge there is no halo, cut, doubled line or jump in light |
 | 4 | **Nothing invented** | by eye | no tile has lettering, a signature, a mark, a person or an object that A does not have |
-| 5 | **Same machine** | measured, then by eye | colour: each part's shift agrees between views, within 5; marks: see below |
-| 6 | **Contact** | by eye | every support touches the ground with its own shadow, on the side the light asks for |
+| 5 | **Same machine** | measured, then by eye | colour: each part's shift agrees between views, within 5, once the overall brightness is made equal; marks: see below |
+| 6 | **Contact** | by eye | every support meets the ground, and its underside and dark side agree with the shadow it stands on |
 | 7 | **Materials** | by eye | the list of the [render guide](art-bible-renders.md#approval), reflections included |
 
-- **1, the distance.** Both outlines are taken at half cover, holes included. For every pixel
-  of each one, the distance to the nearest pixel of the other; the largest of all, in both
-  directions, is the number.
-- **1, the limit.** The same cut-out is made on A, where the true mask is known. Its largest
-  error plus 2 pixels is the limit, one for each view. A thin part that the cut-out loses on
-  A, such as a cable, is left out of 1 and named in the sheet, or the limit would grow too
-  wide; it is looked at in 2.
+- **1, the distance.** Both outlines are taken at half cover, holes included. For every
+  pixel of each one, the distance to the nearest pixel of the other; the largest of all, in
+  both directions, is the number.
+- **1, the limit.** The picture is cut in 4 by 4 tiles. The same cut-out is made on A, where
+  the true mask is known: in each tile its largest error plus 2 pixels is the limit. One bad
+  place then loosens its own tile and not the whole view.
+- **1, what is left out.** A gap between parts, or a thin part such as a cable, that the
+  cut-out closes or loses on A is left out of 1, by name, and looked at in 2. A tile whose
+  limit is still wider than the fault it must catch (5% of a support) is written as "not
+  measured", and its outline is followed by eye.
 - **2, the list.** Written from the model before any try, with its SHA-256 in the sheet. A
   part counts in a view when its index covers at least 100 pixels there. The outline of each
   part, from its index, is drawn over the picture: the sheet says for each part and view
-  "inside", "moved" or "missing", and only "inside" passes.
+  "inside", "moved" or "missing", and only "inside" passes. A part that no view shows is
+  "not made", by name.
 - **3, how to look.** First a script confirms that the finished picture is equal to A beyond
   2 pixels from the mask. That only proves that our script put the background back: it says
   nothing about the model, and a difference is mended, not judged. Then the edge is followed
   at full size, tile by tile as in 4.
-- **4, how to look.** The picture is cut in 4 by 4 tiles, each seen at full size beside the
-  same tile of A. The sheet has one answer for each tile, and the place of every "yes".
-- **5, colour.** For each part seen in two views: the middle (median) colour over its index,
-  in CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5
-  at most. Taking A away removes the light, which changes from view to view.
+- **4, how to look.** The same tiles, each seen at full size beside the same tile of A. The
+  sheet has one answer for each tile, and the place of every "yes".
+- **5, colour.** First the whole machine is brought to A's brightness with one factor for
+  the view, in linear values, from the middle (median) of the machine. Then, for each part
+  seen in two views: its middle colour in CIELAB, minus the same in A. The distance between
+  the shifts of two views (ΔE76) is 5 at most. Taking A away alone was not enough: in
+  silas's trial on drawings, an even darkening already went beyond 5. The factors of two
+  views may differ by a tenth at most, or one view is simply darker than the other.
 - **5, marks.** By eye, on the tiles of 4. A model makes its own marks at every try, so what
-  is fixed beforehand is **where to look**: up to three places for each part, each in sight in
-  two views, written and hashed with the list of parts. A place is a point on the surface of
-  the model, in the scene's coordinates; the saved camera of each view turns it into a pixel,
-  so it is the same point everywhere. For each place the sheet says what is seen in one view
-  and "same", "different" or "out of sight" for the other. One "different" is a "no".
+  is fixed beforehand is **where to look**: up to three places for each part, each in sight
+  in two views, written and hashed with the list of parts. A place is a point on the surface
+  of the model, in the **machine's own** coordinates; the turn and place of the machine in
+  each view, with the camera, make it a pixel, so it is the same point everywhere. For each
+  place the sheet says what is seen in one view and "same", "different" or "out of sight"
+  for the other. One "different" is a "no".
 - **5, what cannot be compared.** A part with no place in sight in two views is written as
   "not made", by name. With one view only, the whole of 5 is "not made".
+- **6, whose shadow it is.** In the finished picture the ground, and the shadow on it, are
+  A's. So 6 judges whether the machine sits on that shadow, and gives B and C no credit for
+  it. The shadow a model draws by itself is looked at on its own picture and written down.
 
 **The gate is tried before it is used.** Pictures spoiled on purpose must fail:
 
@@ -135,9 +154,9 @@ where everything outside the machine's mask has been put back from A.
 - 5: a part recoloured in one view, and a mark wiped from one of the places in another.
 
 Each is first looked at in full size: if the fault cannot be seen, it is made stronger, and
-the sheet says how strong. If a spoiled picture passes, that check is mended first. The 2, 5
-and 100 are starting values. Limits, parts and places are then written in the sheet **before
-the first try of B or C**; if one changes later, every try is judged again.
+the sheet says how strong. If a spoiled picture passes, that check is mended first. The 2,
+5, 100 and the tenth are starting values. Limits, parts and places are then written in the
+sheet **before the first try of B or C**; if one changes later, every try is judged again.
 
 **How far a model moved the background** is measured on its own picture, before anything is
 put back: the middle and the 99th percentile of the difference from A outside the mask, for
@@ -146,7 +165,8 @@ and C, which has no mask, would fail before its machine is looked at. Time and p
 are recorded too.
 
 **Result.** A way is usable if at least three of its four tries pass on all three views.
-Then astra compares it with A without being told which is which; quinn-qa keeps the key.
+Then astra compares it with A without being told which is which; quinn-qa keeps the key and
+takes the text that programs write inside the files out of the copies.
 **If it is not clearly better than A, A wins**, and nothing is installed for production.
 The owner sees one comparison, privately, with the number of failed tries beside it.
 **Accepting the result is the owner's decision**: passing the gate only allows the question.
@@ -174,16 +194,18 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 
 ## Before it can start
 
-- [ ] mira-artist has the scene and its passes; the list of parts is written and hashed.
-- [ ] otto-producer opens a window for A. The cut-outs run on the graphics card too
-      (`birefnet`, already installed), so trying the gate needs a window as well.
+- [ ] A is made again with the lens, size and light above; parts and places are listed and
+      hashed, the places by mira-artist.
+- [ ] otto-producer opens a window. The cut-outs run on the graphics card too (`birefnet`,
+      already installed), so trying the gate needs one as well.
 - [ ] The gate has failed all the spoiled pictures, which are made from A.
-- [ ] After A, and only if it is wanted: the owner's yes to the download for B.
+- [ ] The files of B and C match the makers' hashes; each has a workflow in writing.
 
 Apart from these, and not a reason to wait: the owner says which renders were deformed.
 
 No picture, model, weight or local path goes to GitHub. Receipts follow the render guide.
 
+[state]: https://github.com/BadswormWorkspace/Workspace/issues/380#issuecomment-8299718431
 [sdxl]: https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0
 [union]: https://huggingface.co/xinsir/controlnet-union-sdxl-1.0
 [klein]: https://huggingface.co/black-forest-labs/FLUX.2-klein-4B
