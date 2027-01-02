@@ -4,6 +4,24 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: yes to removing Godot
+
+Issue #399. At 10:03:23 UTC+1 (09:03:23Z), in the partner's chat, the owner wrote: "si a rimuovere
+godot". It was not the answer to a question. The partner had just written that the plan (#554) was
+merged, that no file had been removed, and that each next step waited for the owner's yes.
+
+- **Godot is removed from Scrap Arena,** in the order of `docs/scrap-arena/godot-removal-plan.md`.
+
+As the partner reads it, and as the owner was told:
+
+- It is the yes to lines 2 to 9 of the plan, the removal of `game/` included, each in its order and
+  only after its check by hand.
+- The owner's conditions of the same day still hold: the Unreal code goes in and the assets are moved
+  **before** the removal. So nothing is removed yet.
+- It names no pull request and no issue. Merging the Unreal chain, and closing issues and pull
+  requests, still need a yes to lists that name every number. Each opening of Unreal or Blender keeps
+  its own yes.
+
 ## 2027-01-02: Unreal is final, and Godot leaves the active branch (relayed answer)
 
 Issues #399 and #215. Asked in the coordinator's chat, and passed on to the partner word for word:

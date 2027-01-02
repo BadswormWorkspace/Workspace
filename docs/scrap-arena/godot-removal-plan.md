@@ -24,8 +24,10 @@ dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issue
 
 - **No issue is closed, and no pull request is closed or merged,** without the owner's yes to that exact
   number. A list can be approved in one answer only if it names every number.
-- **No tag is pushed, and nothing is moved or removed,** without the owner's yes to that exact step.
-- A yes to this plan is a yes to its order. It covers none of the above, unless the question said so.
+- **Lines 2 to 9 have the owner's yes,** given on 2027-01-02 ("si a rimuovere godot"): each in its order, after what
+  it needs, and only when its check by hand has passed. Line 1 and line 10 wait for their lists of numbers.
+- **The Unreal code goes in and the assets are moved before anything is removed.** It is the owner's condition.
+- Each opening of Unreal or Blender has its own yes.
 
 ## What Unreal still takes from it
 
@@ -148,7 +150,7 @@ Closed issues stay as they are: they are history. No new issue repeats one of th
 
 ## The order
 
-Each step waits for its own yes, as [above](#what-needs-the-owners-yes). Each line from 1 to 9 is a pull request,
+What has a yes, and what still waits for one, is [above](#what-needs-the-owners-yes). Each line from 1 to 9 is a pull request,
 or a few small ones, that can be reverted, with quinn-qa's review.
 
 **A green CI proves nothing here.** ilan-gameplay-programmer reports having tried the steps on a copy outside the
