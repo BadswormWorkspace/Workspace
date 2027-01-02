@@ -65,6 +65,8 @@ means that the rule is built on the open pull request named, and is not in
 | Blocks for the starting configuration stay between runs; no stat bonuses | APPROVED; they are kept, choosing them is not built | 2026-12-31, demolition | #320, #368 |
 | A block still working is recovered and unlocked; stopped, only unlocked; destroyed, scrap | IMPLEMENTED | 2026-12-31, demolition | #367 |
 | After a core kill, the player picks one of the blocks left on the wreck to unlock | IMPLEMENTED | 2026-12-31, demolition | #367 |
+| The reward shows every module that can be recovered, and on which vehicles each mounts | APPROVED as a trial | 2027-01-02, three trial rules | #383 |
+| A run starts with one unlocked module in one compatible place | APPROVED as a trial | 2027-01-02, three trial rules | #383, #368 |
 | A lost run keeps its unlocks | IMPLEMENTED | 2026-12-31, demolition | #367 |
 | The first prey is the cannon with its turret, marked on the neck | IMPLEMENTED | 2026-12-31, demolition | #390 |
 | A lost wheel is bought back with scrap | IMPLEMENTED | 2026-12-31, collapses | #188 |

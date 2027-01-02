@@ -4,6 +4,22 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: three trial rules for the reward and the start of a run (relayed answer)
+
+Issue #383. In another chat, at 06:57:00 UTC+1 (05:57:00Z) by the text that carried the answer, the
+owner wrote: "Sì, proviamo tutte e tre". Whoever coordinates passed it to the producer, who relayed
+it to the partner. Neither has seen that chat, and the question's own words are not available. The
+three points are as the producer wrote them on the issue, from kai's three choices there:
+
+1. **The playtest of #305 also asks** whether the player understood what the mounted module costs.
+2. **The reward shows every module that can be recovered,** and says on which vehicles each one
+   mounts.
+3. **A run starts with one unlocked module in one compatible place** (issue #368).
+
+They are rules to try, not final ones, and they change nothing in how the weapons work. As the
+partner reads it, the yes starts no build: Godot is frozen, and in Unreal the garage follows the
+approved plan.
+
 ## 2027-01-02: the tank and its turret need more detail and cleaner geometry
 
 Issues #517 and #495. The partner showed the owner, in the partner's own chat, four pictures of
@@ -45,9 +61,10 @@ given, and the words of the list are not available.
 - **#77:** the yes covers a sheet in text only, as the producer relayed it.
 - **The pictures come before any other decision on the two machines.** The section above has what
   the owner said of them; #496 is not merged.
-- **#386 is not recorded as a yes.** On Discord, the same morning, the owner had answered "Si no B"
-  (the issue has the question), and the "no" was to the Martian shapes drawn again. The two answers
-  disagree, and the producer is having it asked.
+- **#386 keeps its own answer.** On Discord, the same morning, the owner had answered "Si no B" (the
+  issue has the question), and the "no" was to the Martian shapes drawn again. Whoever coordinates
+  made clear, through the producer, that "Si no B" stands: the yes of 06:29 was to a short list, not
+  to the single variants.
 
 ## 2027-01-02: the Chain Reaction Lab prototype goes in (relayed answer)
 
