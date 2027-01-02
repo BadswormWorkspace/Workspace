@@ -4,6 +4,21 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the finished locomotive vehicle is approved
+
+Issue #77, pull request #520. In the partner's own chat the partner showed three renders, two of
+the painted finish and one of the scrap finish, and asked: "La locomotiva finita va bene così?",
+with A) "Sì (consigliato). Il modello è approvato e Otto unisce la #520, quando le verifiche
+automatiche sono passate." and B) "No. Dimmi cosa cambiare." It had said that the cannon's turning
+was not checked, that no driver is seen in the cab, and that nothing goes into Unreal with this yes.
+
+The question stayed open, and was named again at the end of the partner's next question there, on
+the automatic checks (#531), also A or B. At 07:33:21 UTC+1 (06:33:21Z) the owner typed, to the
+partner: "AA". The partner reads it as an A to each of the two, and told the owner so.
+
+- **The model is approved, and #520 may be merged.**
+- The yes starts nothing in Unreal and nothing in Godot, which is frozen.
+
 ## 2027-01-02: the trailer is stopped (relayed answer)
 
 Issues #271 to #275 and pull request #276. In another chat, at 07:18:03 UTC+1 (06:18:03Z) by the
@@ -174,7 +189,7 @@ Whoever coordinates passed it to the producer, who relayed it to the partner as 
 the vehicle as a visual asset of the game. The question's own words are not available.
 
 As the partner reads it, the yes is to the silhouette: the finished model and its look still go
-to the owner, as the issue says.
+to the owner, as the issue says. They were approved later the same morning: see above.
 
 ## 2027-01-02: work goes on during the night
 
