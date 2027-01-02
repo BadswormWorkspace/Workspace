@@ -6,11 +6,12 @@ what the studio works on next and who does it.
 
 ## 2027-01-02: the tank and its turret need more detail and cleaner geometry
 
-Issue #495. The partner showed the owner, in the partner's own chat, four pictures of the two
-machines in Unreal: both together, the player's vehicle, the tank, and the loose turret at rest on
-the tank's hull. The owner answered there at 06:33:53 UTC+1 (05:33:53Z), and the answer is not
-relayed: "mi sembra solo che torretta e carro armato hanno bisogno di dettaggli e di sistemare un
-po' la geometria".
+Issues #517 and #495. The partner showed the owner, in the partner's own chat, four pictures of
+the two machines in Unreal: both together, the player's vehicle, the tank, and the loose turret at
+rest on the tank's hull. At 06:33:53 UTC+1 (05:33:53Z) the owner typed the answer there, to the
+partner. These are the owner's own words as the partner received them, with nobody in between: "mi
+sembra solo che torretta e carro armato hanno bisogno di dettaggli e di sistemare un po' la
+geometria".
 
 A minute earlier the owner had seen four pictures of the same opening in another chat, and had
 written there, at 06:32:36 UTC+1 (05:32:36Z) by the text that carried the answer: "si vanno bene".
@@ -26,6 +27,11 @@ As the partner reads it:
 - **The target is already set:** `docs/scrap-arena/detail-target.md` asks that no base is a box and
   that armour is never one flat slab per face.
 - **It gives no go** for opening Unreal and no yes to merging #496.
+
+**The cannon is redone for both machines.** The partner then wrote, in the same chat, that the
+cannon is the same piece on both, and asked: "A) Sistemiamo il cannone per tutte e due
+(consigliato). B) Solo il carro, il tuo veicolo resta com'è." At 06:36:43 UTC+1 (05:36:43Z) the
+owner typed, to the partner: "A".
 
 ## 2027-01-02: "il resto si", and the pictures first (relayed answer)
 
@@ -88,6 +94,11 @@ momento e Dante chiude appena finito." and B) "No, prima chiedimelo di nuovo." T
 - **That opening is used:** from 06:07:09 to 06:10:44 UTC+1, after quinn-qa's approval of the code
   at f1cdfa8b. As dante wrote it in #496, criteria 1 to 3 hold and the fourth does not: the loose
   turret moved 85.93 cm where the plan asked for at least 1 m, and came to rest on the tank's hull.
+- **Crash reports, for that opening.** Before it, as dante reported through the producer, automatic
+  sending was off in the trial project's settings, the same in the copy that was played. The
+  producer saw the two outbound firewall rules active at 06:06:56 UTC+1, before the go. The run's
+  script read the logs after each step, and dante found nothing sent. The limit, as dante states
+  it: none of this was ever tried with a real crash, and the barrier is the firewall.
 
 ## 2027-01-02: the locomotive vehicle's silhouette is approved (relayed answer)
 
