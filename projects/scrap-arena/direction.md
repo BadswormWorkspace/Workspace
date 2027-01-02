@@ -6,26 +6,31 @@ what the studio works on next and who does it.
 
 ## 2027-01-02: the first scene's wind, wheels and catch, and the sounds with a clause on AI
 
-Issue #485. In the partner's own chat the partner asked which sounds may be used in the game, given
-that all three makers put a limit on AI: "A) Fusehive e Sonniss sì, Audio Hero no (consigliato).
-[...] B) Tutte e tre. Accetti il dubbio su Audio Hero. C) Nessuna delle tre." It also asked for the
-wheels and the catch by letter. At 07:01:10 UTC+1 (06:01:10Z) the owner typed there, to the partner:
-"Secondo me li possiamo usare, non si possono addestrare IA. Cerca in Sonniss. Vento A. Ruote A.
-Raccolta A."
+Issue #485. At 06:56:51 UTC+1 (05:56:51Z), in the partner's own chat, the partner wrote that the
+three winds found so far are Audio Hero's, and that its terms forbid use in an AI system, app or
+program "for any purpose". It asked: "Per questa scena usiamo i suoni di Audio Hero? A) No
+(consigliato). Teo cerca un vento in Sonniss, oppure lo crea con una nostra ricetta. La scena può
+andare avanti senza vento. B) Sì. Accetti il dubbio. Teo consiglia il vento A." It also asked for
+the wheels and the catch by letter, both Fusehive's. At 07:01:10 (06:01:10Z) the owner typed there,
+to the partner: "Secondo me li possiamo usare, non si possono addestrare IA. Cerca in Sonniss. Vento
+A. Ruote A. Raccolta A."
 
 As the partner reads it:
 
-- **Sounds from all three makers may be used in the game,** and none is used to train AI. The
-  partner had said that Audio Hero's clause is wider: it forbids use in an AI system, app or
-  program "for any purpose". The owner decides knowing that; it is not a legal check, and whether
-  the owner's copies were bought under those terms is not established.
-- **The choices, by the letters of teo-audio-vfx's page:** wind A is the steady wind in dry grass
-  (W5, Audio Hero); wheels A is driving on dirt, 1 (R1, Fusehive); catch A is the heavy metal knock
-  with a chain (S5, Fusehive).
-- **"Cerca in Sonniss"** asks to look for a wind there too, in the files already on the PC. Wind A
-  stays unless a better one is found and the owner chooses it.
+- **Audio Hero's sounds may be used in the scene,** and no sound is used to train AI. The owner
+  decided after being told how wide the clause is. It is not a legal check, and whether the owner's
+  copies were bought under those terms is not established.
+- **Wheels A** is driving on dirt, 1 (R1), and **catch A** is the heavy metal knock with a chain
+  (S5), by the letters of teo-audio-vfx's page.
+- **Wind A is to be confirmed.** The page changed at 06:55, and the letter with it: the steady wind
+  in dry grass (W5) now, the stronger wind (W3) before. The partner had said that the letters had
+  changed, but which version the owner heard is not known.
+- **"Cerca in Sonniss"** asks to look for a wind there too, in the files already on the PC.
 
-No sound has been tried in Unreal, and nothing here starts a build. The files are not published.
+A wider question, on Fusehive's and Sonniss's clauses too, was sent a few seconds after this answer,
+so the answer is not a reply to it.
+
+No sound has been tried in Unreal, and nothing here starts a cut or a build. The files are not published.
 
 ## 2027-01-02: three trial rules for the reward and the start of a run (relayed answer)
 
