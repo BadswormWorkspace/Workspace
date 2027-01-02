@@ -61,17 +61,20 @@ the tank instead needs tracks, which are not made in Unreal.
 
 ### When it goes wrong
 
-Proposed by dante; the words are for lena to confirm, the outcomes for nora. The scene asks for one
+Proposed by dante, with lena's words; the outcomes are for nora to confirm. The scene asks for one
 thing, a turret that still works. When that can no longer be had it says so at once, in one line that
-stays until `Enter`, and starts again. The objective's line goes away meanwhile.
+stays until `Enter`, and starts again. The objective's line and the diamond on the turret go away
+meanwhile.
 
 | What happens | What the scene does | Words |
 |---|---|---|
 | The turret comes off and still works, with at least 40 of its 66 cubes | goes on: it is there to collect | `Collect the turret` |
 | The same, and the core goes later | goes on: what came off first stays good | the same |
-| The core goes while the turret is still on | starts again with `Enter` | `The core went first · Enter to try again` |
+| The core goes while the turret is still on | starts again with `Enter` | `The tank's core went first · Enter to try again` |
 | The turret comes off and no longer works, or is destroyed while still on | starts again with `Enter` | `The turret broke · Enter to try again` |
 
+- **The tank's core,** because the only `CORE` on the screen is the player's own.
+- **If both happen at once,** one line only: `The turret broke`.
 - **So the scene never ends with scrap,** and `Scrap +N` leaves the screen. By the trial's rules a turret
   broken too far gives a little scrap or nothing at all, and neither is what the scene asks for.
 - **Once off and working, it cannot be spoiled:** in the trial a shell only pushes a loose piece.
