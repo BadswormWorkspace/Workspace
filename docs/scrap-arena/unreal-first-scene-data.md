@@ -3,7 +3,7 @@
 Issue #485, by ilan, 2027-01-02. **A proposal, on paper: nothing is built or run.** It lists what the
 [first scene](unreal-first-scene.md) has to tell the HUD, the sounds and the ending, so that each can
 be built without waiting for the others. It adds no rule of the game, no number and nothing on screen.
-A video game only.
+The fields for the HUD are agreed with lena, whose mock reads the same ones. A video game only.
 
 ## In short
 
@@ -39,7 +39,8 @@ outcomes are for nora to confirm).
 - **A core that goes after the turret changes nothing:** what came off before the core is recovered [D]
   ([salvage](salvage-rule-design.md#what-the-owner-decided)).
 - **"Still works"** is 60% of its cubes or more [D]: 40 of the turret's 66.
-- From `done` and `failed` only starting again leads out.
+- From `done` and `failed` only `Enter` leads out, and it does nothing in the other two. In `done` the scene
+  takes it at once, even while the HUD still shows `Turret recovered` [P].
 
 In the trial: no phase. Its code knows each of these facts at the moment of the hit.
 
@@ -47,11 +48,12 @@ In the trial: no phase. Its code knows each of these facts at the moment of the 
 
 | Value | What it is | Read by | | In the trial |
 |---|---|---|---|---|
-| `core_health`, `core_max` | the player's core: the health of its standing cubes, and of all of them when whole, 80 | HUD, bar and number | [D] the game's data | its cubes, not the sum |
+| `core_health`, `core_max` | the player's core: the health of its standing cubes, and of all of them when whole, 80 | HUD: the bar, and `80 / 80` | [D] the game's data | its cubes, not the sum |
 | `gun_name` | `Heavy cannon` | HUD | [D] | yes |
 | `gun_wait`, `gun_interval` | seconds until it can fire again, and between two shots, 1.5 | HUD: the bar is full, and reads `ready`, when `gun_wait` is 0 | [D] the game's data | yes, but private to the vehicle |
-| `gun_reach` | whether the gun can be brought to bear on the point aimed at: `yes`, `too_low`, `too_high`, `too_far_round` | HUD, crosshair | [P] #364, not merged | [not the same thing](#two-things-to-watch) |
-| `turret_place` | where the loose turret is, while `phase` is `collect` | HUD, diamond | [P] scene's page | yes |
+| `gun_reaches` | whether the gun can be brought to bear on the point aimed at | HUD: the crosshair, normal or struck | [P] #364, not merged | [not the same thing](#two-things-to-watch) |
+| `gun_reach_why` | when it does not: `low`, `high` or `side`; otherwise nothing | HUD: the words under the struck crosshair. Without a reason it shows the sign alone | [P] lena, from #364's three texts | no |
+| `turret_to_collect`, `turret_place` | whether there is a turret to collect, true only while `phase` is `collect`, and where it is | HUD: the diamond | [P] scene's page | the place |
 | `speed`, `throttle` | the vehicle's metres a second over the ground, and how far the player pushes, -1 to 1 | sounds: engine and wheels; effects: dust | [P] scene's page | `speed` yes; `throttle` private |
 | `tank_core_stands` | whether the tank still has its core | sounds: whether its engine idles, [Open] | | yes |
 | `sound_on` | off when the game starts; `M` turns it [D] | HUD, and every sound | [D] `direction.md` | no |
@@ -77,7 +79,8 @@ Each carries the place where it happens.
 - **Order within one hit:** `shell_landed`, `cubes_broken`, `turret_off`, `tank_core_gone`, and the phase
   last. So the phase is decided once, with all of the hit known.
 - **The keys line** fades after the first `shot_fired`, as lena proposes. The HUD counts that, and the
-  3 s of `Turret recovered`, by itself: the scene has no value for either.
+  3 s of `Turret recovered`, by itself, and begins again at `restarted`: the scene has no value for
+  either.
 - **The wind** needs nothing from the scene.
 - **With the sound off** the events happen all the same. Nothing is told by sound alone.
 
@@ -102,7 +105,7 @@ left it [Open].
 
 Read in the code, not seen in play.
 
-1. **The trial's "can fire" is not `gun_reach`.** It is also false while the turret is still turning
+1. **The trial's "can fire" is not `gun_reaches`.** It is also false while the turret is still turning
    towards the aim. The cannon's arc is 16 degrees, so a quick move of the mouse would show the struck
    circle for a moment. In #364 a turret that has still to turn gives no warning.
 2. **The turret does not come alone.** The trial collects any loose piece that is worth something, and
