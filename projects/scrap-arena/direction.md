@@ -4,6 +4,33 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the Chain Reaction Lab prototype goes in
+
+Issue #450; pull requests #458, #480 and #504. The owner answered in ChatGPT, at 05:31 by the
+text that carried the answer: "Sì, unisci tutte e tre". Whoever coordinates pasted that text into
+the producer's chat, and the producer relayed it to the partner. It says that the question named
+the three pull requests; the question's own words are not available, and neither the producer nor
+the partner has seen that chat. The three were merged after it.
+
+- **It covers the abstract laboratory only,** not the game. As the producer relayed it, pull
+  request #508, opened later on the same laboratory, is outside this yes.
+- **An earlier go was not used.** At 00:30 whoever coordinates had authorised the merge by
+  delegation. The partner asked the producer to hold it, because this file kept that merge for the
+  owner, and none of the three was merged until the answer above.
+
+## 2027-01-02: work goes on during the night
+
+In a text pasted into the producer's chat at 00:02, to last until 07:00. The words given there as
+the owner's are: "vado a dormire, cerca di far andare avanti i lavori. Conferma, prosegui, prendi
+le decisioni al posto mio. Controlla ogni dieci minuti".
+
+The rest of the text is not signed. It leaves ordinary decisions to whoever coordinates, and keeps
+for the owner important changes, new costs, licences and permissions, choices that cannot be
+undone and new creative directions. It adds no new features in Godot.
+
+As the partner reads it, it gives no go for opening Unreal, which it does not name, and a decision
+taken under it is not recorded here as the owner's.
+
 ## 2027-01-01: the plan of the move to Unreal is approved
 
 Issues #399 and #398; the plan is pull request #430
@@ -1191,6 +1218,7 @@ the questions are not available, so none are quoted.
   reactions between abstract nodes of an imaginary energy. It does not change the game or
   its own chains. As the issue has it, the work already assigned comes first, no engine
   window is opened for it, and merging the prototype is the owner's decision.
+  The owner gave it on 2027-01-02: see the top of this file.
 
 ## 2026-12-31: demolition, progression between runs, and the explosive shell
 
