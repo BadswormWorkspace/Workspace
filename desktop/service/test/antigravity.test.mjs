@@ -12,6 +12,16 @@ import { ConversationTranscripts } from '../mobile-transcript.mjs';
 import { completedTurn, nativeActivity } from '../native-events.mjs';
 import { chatCommands } from '../chat-commands.mjs';
 
+// Diagnostic for #402: if this file is still running a minute after it starts, print
+// how many of each kind of handle keep the process alive. Kinds only: no arguments,
+// environment variables or paths. Unref'd, so it never keeps a finished file running.
+const handleDiagnostic = setTimeout(() => {
+  const kinds = {};
+  for (const kind of process.getActiveResourcesInfo()) kinds[kind] = (kinds[kind] || 0) + 1;
+  console.log(`# antigravity.test.mjs handles after 60 s: ${JSON.stringify(kinds)}`);
+}, 60000);
+handleDiagnostic.unref();
+
 const idA = '11111111-1111-4111-8111-111111111111';
 const idB = '22222222-2222-4222-8222-222222222222';
 const line = (id, verb = 'Created') => `I1013 23:48:17.916254     258 conversation.go:224] ${verb} conversation ${id}\n`;
