@@ -266,6 +266,7 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 		Mesh->SetMaterial(0, Material);
 		Mesh->SetCollisionProfileName(bSolid ? TEXT("BlockAll") : TEXT("NoCollision"));
 		Actor->SetActorScale3D(Size);
+		return Mesh;
 	};
 
 	Block(FVector(0.0, 0.0, -0.5), FVector(400.0, 400.0, 1.0), Ground);
@@ -306,8 +307,9 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 	{
 		Block(FVector(-30.0 + Post * 13.0, -20.0, 1.25), FVector(0.8, 0.8, 2.5), Rust);
 	}
-	// The workshop's ground.
-	Block(GaragePlace() / 100.0 + FVector(0.0, 0.0, 0.02), FVector(GarageReach / 50.0, GarageReach / 50.0, 0.04), Steel, 0.0, false);
+	// The workshop's ground: round, as its reach is. CanOpenGarage measures from the vehicle's middle.
+	Block(GaragePlace() / 100.0 + FVector(0.0, 0.0, 0.02), FVector(GarageReach / 50.0, GarageReach / 50.0, 0.04), Steel, 0.0, false)
+		->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cylinder.Cylinder")));
 	// A gate to aim at, and blocks the size of containers.
 	Block(FVector(20.0, 17.0, 2.0), FVector(1.0, 1.0, 4.0), Concrete);
 	Block(FVector(20.0, 23.0, 2.0), FVector(1.0, 1.0, 4.0), Concrete);
