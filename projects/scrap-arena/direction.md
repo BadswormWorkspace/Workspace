@@ -16,7 +16,8 @@ The question stayed open, and was named again at the end of the partner's next q
 the automatic checks (#531), also A or B. At 07:33:21 UTC+1 (06:33:21Z) the owner typed, to the
 partner: "AA". The partner reads it as an A to each of the two, and told the owner so.
 
-- **The model is approved, and #520 may be merged.**
+- **The model is approved.** The same A says that otto-producer merges #520 "quando le verifiche
+  automatiche sono passate". The merge is otto's step, not this page's.
 - The yes starts nothing in Unreal and nothing in Godot, which is frozen.
 
 ## 2027-01-02: the remade tank's look is approved (relayed answer)
