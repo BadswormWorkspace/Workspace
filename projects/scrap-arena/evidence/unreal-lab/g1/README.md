@@ -12,7 +12,9 @@ The limits a run must keep, and why, are in the
 before the first run and did not move.
 
 > Passages about the engine's own code and files were taken out of this page on 2027-01-01, by the
-> owner's decision (pull request #434). What was found by running our project is unchanged.
+> owner's decision ([direction](../../../direction.md), "2027-01-01: the plan of the move to Unreal
+> is approved", point 2). What was found by running our project is unchanged. The cause given below
+> is now only what the runs show: the explanation that stood there came from the plugin's code.
 
 ## Result, 2027-01-01
 
