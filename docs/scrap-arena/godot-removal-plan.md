@@ -3,9 +3,11 @@
 Issue #399, by vera-partner, 2027-01-02. What it answers is in
 [`direction.md`](../../projects/scrap-arena/direction.md), "Unreal is final, and Godot leaves the active branch":
 **in the end no file of Scrap Arena on the active branch mentions the old engine, by name or otherwise.
-The mentions stay in Git's history only, and the decisions about the game stay in neutral words.** **This page is a proposal. Nothing was deleted, moved, closed or merged to write it,** and no engine was
-opened. Read on `concept/scrap-arena` at `cd94a42d`; what the Unreal trial uses was listed by dante from its
-code at `76e065d1` (#552).
+The mentions stay in Git's history only, and the decisions about the game stay in neutral words.**
+
+**This page is a proposal. Nothing was deleted, moved, closed or merged to write it,** and no engine was opened.
+Read on `concept/scrap-arena` at `cd94a42d` and on the top of the Unreal trial, #552 at `76e065d1`. With lists by
+dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issues and pull requests).
 
 ## In short
 
@@ -31,14 +33,14 @@ code at `76e065d1` (#552).
 |---|---|---|
 | The models of the vehicle and the tank | `game/data/models/vehicle`, `.../tank`, in the main checkout and the asset store | the trial cannot bring them in again, on this PC from zero or on another |
 | The hits on steel and concrete | `game/data/audio/impact/impact_steel_*`, `impact_concrete_*`, in the asset store | those hits are silent |
-| The source of the rules' data | commit `285d703`, read by `export-rules.mjs` and `export-pieces.mjs` | `GameData.h` and `PieceData.h` are in Git and still build, but cannot be generated again |
+| The source of the rules' data | commit `285d703`, read by `export-rules.mjs` and `export-pieces.mjs` | **every working stage of `run.ps1` stops,** the build and the play included: each one first checks `GameData.h` and `PieceData.h` against that commit |
 | The runs of Godot used to compare driving and shots | `.superpowers/trial/reference`, and `.superpowers/trial/played-from.txt`, without which they are not accepted; on one PC only, not in Git | the comparison cannot be made again |
 | The building's cube models | `game/data/models/kit/*_cubes.glb` | needed only if those models change |
 
 Nothing here needs Godot to run, but for the stage `reference` of `run.ps1`, which is not used any more, and
 `all`, which includes it. Today only the stage `try` takes the old runs by itself. It stops accepting them if
 `scenarios.json`, `reference.gd` or `export-rules.mjs` change, so a last comparison, if one is wanted, comes
-before steps 3 and 4.
+before step 5.
 
 ## The inventory
 
@@ -90,7 +92,7 @@ producer reports.
   `check_cubes.py`, `scripts/asset-store/rules.mjs` (its extra folder), the headers of the sound recipes, the
   README of the sounds; in Unreal `run.ps1`, `check-machines.mjs` and `ScrapShow.cpp`.
 - **The art recipes read `game/data/modules/core.tres`** through `base_pipeline.py`. Its numbers need a neutral home
-  in step 3, or no machine can be built again.
+  in step 2, or no machine can be built again.
 - **After the merge, each checkout that builds runs `npm run assets -- restore`,** the main one first.
 
 ## The pull requests
@@ -112,7 +114,7 @@ put to the owner.
 | #376, #401, #411, #429, #451, #471, #490, #492, #496, #543, #546, #548, #551, #552 | keep: the Unreal trial, each built on the one before | |
 | #519, #549 | keep: corrections to the pages of the first scene | |
 | #430 | update: the approved plan, without the comparison | its section on Epic's licence |
-| #444 | update, and merge **before step 5**: it is the list of rules and numbers to copy | the defaults written in the scripts, and gravity and damping, which are in no data file |
+| #444 | update, and merge **in step 5, before `game/` goes**: it is the list of rules and numbers to copy | the defaults written in the scripts, and gravity and damping, which are in no data file |
 
 **The [census](unmerged-godot-census.md) is emptied before it goes:** on the parent branch it is the only copy of
 several numbers of #364 and #377.
@@ -146,30 +148,51 @@ Closed issues stay as they are: they are history. No new issue repeats one of th
 
 ## The order
 
-Each step waits for its own yes, as [above](#what-needs-the-owners-yes). A step that changes files is a pull
-request of its own that can be reverted, with quinn-qa's review.
+Each step waits for its own yes, as [above](#what-needs-the-owners-yes). Each line from 1 to 9 is a pull request,
+or a few small ones, that can be reverted, with quinn-qa's review.
 
-| | Step | It is done when |
+**A green CI proves nothing here.** ilan-gameplay-programmer played the steps on a copy outside the repository: with
+`game/` gone, the fast checks of the CI still pass. No workflow starts Unreal, the gallery's tests or the trial's.
+So each line has a check made by hand, and its result is written in the pull request.
+
+| | Step | Check by hand |
 |---|---|---|
-| 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference` and `played-from.txt`; the asset store checked against the manifest and its backup | both tags are on GitHub, and every file is found. Done for the models and the free sounds; the library's contents are still to be compared |
-| 1 | **Bring Unreal in.** The chain of the trial's pull requests goes into `concept/scrap-arena`, each number with its yes. By ordinary merges, or all at once from the top: squashing them one by one can give false conflicts | the game that is played is on the parent branch |
-| 2 | **Move the shared models and sounds** out of `game/`, with the manifest, the recipes and the trial's paths in the same pull request | the trial builds, and its checks of the files pass |
-| 3 | **Save the rules,** in small pull requests: #444 with what is in no data file; the design pages of #362, #364 and #371; the numbers of #361 and #377; the raiders' vehicle from #369; the core's numbers. The data of the rules gets its home in Unreal | each "save first" above is on the parent branch, and nobody needs `game/` to know a rule or to build a model |
-| 4 | **Take out the comparison:** the stage `reference` and its script, keeping the tests that do not depend on it | the remaining tests pass |
-| 5 | **Remove `game/`** and the pages only about it, then the name from the pages that stay, `direction.md` and this page last | `git grep -i godot -- projects/scrap-arena docs/scrap-arena workspace/2026-12-25_scrap-arena` finds nothing |
-| 6 | **Issues and pull requests,** closed or rewritten as above | each has its reason written |
-| 7 | **The PC:** old worktrees and local copies, one by one, each with its owner's word that nothing is unsaved. None that holds untracked files is deleted | |
+| 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference` and `played-from.txt`. The store is checked for the models and the free sounds; the library's contents wait for the licences | `git fetch --tags` in each checkout, then both exporters with `--check` |
+| 1 | **Bring Unreal in:** the chain of the trial, each number with its yes. By ordinary merges, or all at once from the top: squashing them one by one can give false conflicts | the stages `first-scene-rules`, `building-rules`, `machines-rules`, and one build of Unreal |
+| 2 | **The core's numbers** get a home outside `game/`, and `base_pipeline.py` reads them there | its own test, in Blender |
+| 3 | **The sounds** Unreal uses and the other free ones: manifest, recipes' instructions, `audit.tsv`, gallery, `ScrapShow.cpp`. The library follows after the licences | `test:assets`, the gallery's tests, a play with sound |
+| 4 | **The models:** manifest, recipes, layouts, gallery, `run.ps1`, `check-machines.mjs` | the gallery's tests, the stage `machines` |
+| 5 | **Save the rules:** #444, with the constants written in the scripts; the design pages of #362, #364 and #371; the numbers of #361 and #377; the raiders' vehicle from #369 | read against the tag: each "save first" above is on the parent branch |
+| 6 | **Split the tests of the rules:** in `rules-test/main.cpp` the plain tests of driving, shots and salvage stand together with the comparison, and the stage `rules` stops before them without the old runs | the plain tests pass with no old runs there |
+| 7 | **Take out the comparison:** `reference.gd`, its stage and its option. `GameData.h` and `PieceData.h` become ordinary sources, and the exporters go | the trial's own tests, and the stages of line 1 |
+| 8 | **Remove `game/`** and the pages and probes only about it | the gallery's and the trial's tests, one build of Unreal, a play |
+| 9 | **The name leaves the pages that stay,** then `direction.md`, then this page | `git grep -i godot -- projects/scrap-arena docs/scrap-arena workspace/2026-12-25_scrap-arena` finds nothing |
+| 10 | **Issues and pull requests,** closed or rewritten as above, as soon as what each must save is safe | each has its reason written |
+| 11 | **The PC:** old worktrees and local copies, one by one, each with its owner's word that nothing is unsaved. None that holds untracked files is deleted | |
 
-- **Nothing is removed until two things are safe:** what Unreal takes from `game/` (step 2) and the Unreal pull
-  requests (step 1).
-- **The demo comes first** (#545). Steps 1 to 5 wait for a moment when nobody is building or trying it.
-- **Nothing is taken out of Git's history,** so every step can be undone.
-- **The Godot program on the PC stays:** Tenmark uses it.
+Lines 2, 3 and 4 do not depend on one another, and 5 and 6 can go beside them. 7 needs 5 and 6. 8 needs all of them,
+the library's sounds included.
+
+- **Nothing is removed until two things are safe:** the Unreal pull requests (1), and what Unreal takes from
+  `game/` (2 to 7).
+- **The demo comes first** (#545). Lines 1 to 9 wait for a moment when nobody is building or trying it, and each
+  opening of Unreal or Blender has its own yes.
+- **The gallery must never list the library.** What it leaves out is one fixed path in `build.mjs`. If the library
+  moves and that line does not, every bought sound is listed while its tests pass. They change together, with a
+  test on the manifest's real paths. Two sounds in `audio/library` are already missed today: that is mended first.
+- **The data files are not enough.** The exporters also read constants inside the scripts, and the workshop, the
+  unlocks, the waves, the enemies' choices, the reactor's chain and the gun's arc have no twin in Unreal yet.
+- **Nothing is taken out of Git's history,** so every step can be undone, and the tags keep the old numbers.
+- **The Godot program on the PC stays:** Tenmark uses it. So does the Workspace app's adapter: taking it out breaks
+  `npm test`.
+- **Two texts outside the project name the engine too:** `context/goals.md`, where only Scrap Arena's lines change,
+  and `studio/roles/gameplay-programmer.md`, which the producer changes.
 - **Files outside Git are the real risk.** Models and sounds are not in Git, so a folder deleted by hand does
-  not come back with a revert. They are moved by the asset store's own tool and never deleted by hand.
+  not come back with a revert. Their paths change through the asset store, and nothing is deleted by hand.
 
 ## Not checked
 
-The issues and pull requests to keep were not read again. What breaks at each step in the code, the tests and the CI
-is still to come from ilan-gameplay-programmer. The top of the Unreal chain (#552, `76e065d1`) merges into the parent branch without text conflicts, tried
-without changing any branch; the result was not built.
+The pull requests to keep were not read again. The top of the Unreal chain (#552, `76e065d1`) merges into the parent
+branch without text conflicts, and the trial's own tests pass on the result; Unreal was not built on it. Godot,
+Blender, the full `npm test` and the checks of the app's interface were not run without `game/`. Which of the
+Python evidence still matters was not asked to its authors.
