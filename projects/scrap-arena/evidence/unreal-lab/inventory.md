@@ -6,7 +6,10 @@ not how it behaves. The rows marked **run** were
 corrected afterwards, the same day, by the runs of [gate G1](g1/README.md).
 
 > Passages about the engine's own code and files were taken out of this page on 2027-01-01, by the
-> owner's decision (pull request #434). What was found by running our project is unchanged.
+> owner's decision ([direction](../../direction.md), "2027-01-01: the plan of the move to Unreal is
+> approved", point 2). What was found by running our project is unchanged. The mark "code" went with
+> the rows that rested on the code alone. A row that was "code, run" is now "run", and says only what
+> the runs of G1 show: on 2027-01-02 those rows were checked against the gate's page.
 
 Each finding is marked:
 
@@ -83,7 +86,7 @@ tracks and legs would be ours anyway. Physical driving uses our own forces.
 
 | Finding | Mark |
 |---|---|
-| It has its own rules for what breaks. Ours are a health for each cube, damage left over that digs on, and support from the centre of mass inside the area of the contacts. So our rules decide, and it must never break anything by itself | design |
+| Our rules for what breaks are a health for each cube, damage left over that digs on, and support from the centre of mass inside the area of the contacts. So they decide, and Chaos must never break anything by itself | design |
 | A geometry collection inside a cluster union became harder to break for one user: [forum](https://forums.unrealengine.com/t/cluster-union-makes-fracturing-geometry-collections-more-difficult/2703806), through a search engine's summary | unverified |
 
 Nothing of it was run.
