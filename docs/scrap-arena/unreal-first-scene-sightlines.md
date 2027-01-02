@@ -138,8 +138,11 @@ What is behind what, from the camera:
 4. **A light edge along the top of the turret,** in the tank's own accent
    `#7d8a86`: 11.4 against the asphalt, 5.3 against `#6a675f`. It is the Art
    Bible session's proposal, for mira, who decides the scene's materials; not
-   tried. No new colour, but the model would have to carry the edge, which this
-   scene's rule of files untouched does not allow today.
+   tried. No new colour and no change to the model's files: by that session,
+   Unreal's material would colour the top 10 cm of the turret's sides. It needs
+   the material to know where its cube sits in the module, which is dante's and
+   silas's and was never tried. mira is to write it on
+   [the materials page](unreal-first-scene-materials.md).
 5. **In the first capture,** look from the game's camera at 50, 25 and 15 m,
    also in grey: does the turret still stand off the ground?
 
