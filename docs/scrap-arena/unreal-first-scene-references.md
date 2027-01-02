@@ -12,14 +12,17 @@ nobody, with asphalt, rust and dust. Whatever the light, **the ground stays
 darker and duller than the machines** (Art Bible) and **far from red**, because
 the red turret is seen against it (yard plan).
 
-## The light: two, and the choice is open
+## The light: the choice is open
 
-| | Grey morning | Low sun |
-|---|---|---|
-| Who wrote it | [trailer direction](trailer-direction.md): "grey morning, mist, wet green" | Art Bible, ruins and motorways; astra's first look in the plan of the move (#430) |
-| What is seen | even sky, soft shadows, ground a little wet | long shadows, warm side on things, cool shade |
-| Real light, as a starting point | overcast day about 1,000 lux, about 6,500 K | clear sunrise or sunset about 400 lux; higher sun much brighter; near the horizon about 5,000 K |
-| Skies to try | [Kloofendal Misty Morning][sky-misty], [Overcast Soil][sky-soil], [Kloofendal Overcast][sky-overcast] | [Industrial Sunset][sky-industrial], [Kloppenheim 06][sky-klop], [Wasteland Clouds][sky-waste] |
+[The scene](unreal-first-scene.md#not-known-yet) leaves open a grey morning or
+full sun. The Art Bible writes a third for these places, a low sun.
+
+| | Grey morning | Full sun | Low sun |
+|---|---|---|---|
+| Who wrote it | [trailer direction](trailer-direction.md): "Grey morning, mist, wet green" | astra's first look in the [plan of the move](https://github.com/BadswormWorkspace/Workspace/pull/430): "in full sun and in shade", and further on "Low sun and haze come later" | [Art Bible](art-bible.md#environments), ruins and motorways: "A low sun" |
+| What is seen | even sky, soft shadows, ground a little wet | hard, short shadows, strong light and shade | long shadows, warm side on things, cool shade |
+| Real light, as a starting point | overcast day about 1,000 lux, about 6,500 K | direct sunlight 32,000 to 100,000 lux; daylight from above about 5,500 to 6,000 K | sunrise or sunset: about 400 lux on a clear day, about 1,850 K; a little later it is brighter and less red |
+| Skies to try | [Kloofendal Misty Morning][sky-misty], [Overcast Soil][sky-soil], [Kloofendal Overcast][sky-overcast] | [Autumn Field][sky-autumn], [Qwantani][sky-qwantani], [Syferfontein 18d Clear][sky-syfer] | [Industrial Sunset][sky-industrial], [Kloppenheim 06][sky-klop], [Wasteland Clouds][sky-waste] |
 
 The light figures come from Wikipedia ([lux][lux], [colour temperature][cct]).
 They are figures of the real world: what the player sees depends on the camera's
@@ -91,6 +94,9 @@ never to GitHub, with its source recorded in
 [sky-misty]: https://polyhaven.com/a/kloofendal_misty_morning_puresky
 [sky-soil]: https://polyhaven.com/a/overcast_soil_puresky
 [sky-overcast]: https://polyhaven.com/a/kloofendal_overcast_puresky
+[sky-autumn]: https://polyhaven.com/a/autumn_field_puresky
+[sky-qwantani]: https://polyhaven.com/a/qwantani_puresky
+[sky-syfer]: https://polyhaven.com/a/syferfontein_18d_clear_puresky
 [sky-industrial]: https://polyhaven.com/a/industrial_sunset_puresky
 [sky-klop]: https://polyhaven.com/a/kloppenheim_06_puresky
 [sky-waste]: https://polyhaven.com/a/wasteland_clouds_puresky
