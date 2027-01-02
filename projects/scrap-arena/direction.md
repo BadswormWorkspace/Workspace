@@ -36,10 +36,16 @@ quinn-qa reviews it. The partner had put a similar question in its own chat, whe
 covered one opening of 30 minutes at most. Nothing shows that the question answered here said
 so, and the partner asked for that opening apart.
 
-**One opening of Unreal has its go.** In the partner's chat, the same morning: "Quando il codice è
-pronto e rivisto, possiamo aprire Unreal una volta sola, per 30 minuti al massimo, per vedere le
-due macchine?", with A) "Sì (consigliato). Otto sceglie il momento e Dante chiude appena finito."
-and B) "No, prima chiedimelo di nuovo." The owner answered: "A". Any other opening needs a new yes.
+**One opening of Unreal has its go, on a condition.** This answer is not relayed: the owner typed
+it in the partner's own chat, to the partner, at 05:43:41 UTC+1 (04:43:41Z). The question, word
+for word: "Quando il codice è pronto e rivisto, possiamo aprire Unreal una volta sola, per 30
+minuti al massimo, per vedere le due macchine?", with A) "Sì (consigliato). Otto sceglie il
+momento e Dante chiude appena finito." and B) "No, prima chiedimelo di nuovo." The owner answered:
+"A".
+
+- **The condition:** the code for the two machines is ready and quinn-qa has reviewed it. It was not
+  met when the answer was given: no pull request held that code yet.
+- Until it is met, this yes opens nothing. Any other opening needs a new yes.
 
 ## 2027-01-02: the locomotive vehicle's silhouette is approved (relayed answer)
 
