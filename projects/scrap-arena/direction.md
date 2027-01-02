@@ -4,6 +4,32 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: what is left on the ground, and how the view comes back
+
+Two questions in the partner's chat, one at a time. The times are UTC+1.
+
+- **What is left on the ground is gone at the next trip** (issue #383). "Torni in garage e poi riparti:
+  quello che avevi lasciato a terra c'è ancora?": A) "No, è perso. L'hanno preso i Recuperatori", advised;
+  B) it stays for the whole run; C) only whole parts stay. At 19:13:47: "a" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8313429725)).
+  It goes for whole parts and small pieces. The partner's reason, given with the question: there is one
+  place for a whole part, so which one to take counts. How the Recuperatori's taking is shown is not
+  decided, nor whether what one brought down stays down.
+- **The view comes back behind the machine only with a key** (issue #485). "Mentre guidi giri la visuale
+  con il mouse: come torna dietro al mezzo?": A) "Solo quando premi un tasto", advised; B) by itself after
+  a second and a half; C) by itself when only driving, with the key in a fight. At 18:59:38: "A" ([the
+  question in full](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8313142878)). The mouse also aims, and a view that turns by itself could move
+  the crosshair. If it annoys that the view does not follow the machine, C is tried next. Which key is
+  not decided.
+
+**As the partner reads two earlier answers** ("A starting part destroyed in a fight is bought back with
+scrap", and point 4 of "what a trip risks", both below), every mounted part that is destroyed can be bought back with
+scrap, a found one too, and also when one comes home without a defeat; otherwise losing would pay more.
+The owner was told this reading in the partner's chat, which is not public, and has not been asked it as a
+question.
+
+**To be updated to this:** `docs/scrap-arena/drivable-world-concept.md`, "Camera and HUD", which proposes
+that the view comes back after 1.5 s. Pull request #595 corrects that line. Nothing is built.
+
 ## 2027-01-02: a full bay, and the places a paper trial starts from (relayed answers)
 
 Issue #383. Asked by lena in its own chat, and relayed to the partner by lena the same day. The times are
@@ -13,7 +39,8 @@ UTC+1.
   piccoli pieno, e passi su altri pezzi: che cosa succede?": A) "Restano a terra e il vano non cambia",
   advised; B) "Il metallo prende il posto del cemento". At 18:40:27: "A" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8312769818)).
   Nothing is swapped or thrown out. The limit was told with the question: with a full bay, driving over
-  pieces gives nothing more, and what is left on the ground is lost when the garage opens.
+  pieces gives nothing more, and what is left on the ground is lost when the garage opens. That second
+  part was a limit told and not a choice; it was asked later, and is the entry above.
 - **The paper trial starts from one place for a whole part and 8 for small pieces.** "Seconda domanda:
   quanti posti per cominciare, da provare solo su carta?": A) "Un posto per il pezzo intero e 8 per i
   rottami piccoli", advised, as rex proposed; B) two and 14. At 18:41:08: "A" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8312784926)).
