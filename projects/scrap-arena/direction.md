@@ -11,8 +11,9 @@ Two questions in the partner's chat, one at a time. The times are UTC+1.
 - **What is left on the ground is gone at the next trip** (issue #383). "Torni in garage e poi riparti:
   quello che avevi lasciato a terra c'è ancora?": A) "No, è perso. L'hanno preso i Recuperatori", advised;
   B) it stays for the whole run; C) only whole parts stay. At 19:13:47: "a" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8313429725)).
-  It goes for whole parts and small pieces, so that which one to take is a real choice. How the
-  Recuperatori's taking is shown is not decided, nor whether what one brought down stays down.
+  It goes for whole parts and small pieces. The partner's reason, given with the question: there is one
+  place for a whole part, so which one to take counts. How the Recuperatori's taking is shown is not
+  decided, nor whether what one brought down stays down.
 - **The view comes back behind the machine only with a key** (issue #485). "Mentre guidi giri la visuale
   con il mouse: come torna dietro al mezzo?": A) "Solo quando premi un tasto", advised; B) by itself after
   a second and a half; C) by itself when only driving, with the key in a fight. At 18:59:38: "A" ([the
@@ -23,10 +24,11 @@ Two questions in the partner's chat, one at a time. The times are UTC+1.
 **As the partner reads two earlier answers** ("A starting part destroyed in a fight is bought back with
 scrap", and point 4 of "what a trip risks", both below), every mounted part that is destroyed can be bought back with
 scrap, a found one too, and also when one comes home without a defeat; otherwise losing would pay more.
-The owner was told this reading at about 18:58, and has not been asked it as a question.
+The owner was told this reading in the partner's chat, which is not public, and has not been asked it as a
+question.
 
 **To be updated to this:** `docs/scrap-arena/drivable-world-concept.md`, "Camera and HUD", which proposes
-that the view comes back after 1.5 s. Nothing is built.
+that the view comes back after 1.5 s. Pull request #595 corrects that line. Nothing is built.
 
 ## 2027-01-02: a full bay, and the places a paper trial starts from (relayed answers)
 
