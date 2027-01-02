@@ -19,9 +19,14 @@ at 12:32:54 UTC+1 (11:32:54Z): "a".
 - **Beside it, with cards: "Poco spazio",** half of what one finds can be carried, and one chooses what
   to leave.
 
+- **The owner also likes using material on the spot,** the sixth idea (relayed: said at a meeting at 12:32
+  UTC+1, in a text pasted into the partner's chat; the exact words are not available). To be prepared in
+  a small version: a patch, getting past an obstacle, something for show; the cost is what does not come
+  home. Not free building, and not approved for building.
+
 As the owner was told with the question: only the rules are written, on paper; building needs another
-yes. As the partner reads it, the other seven are not refused, and what is decided stays: any machine
-collects rubble and banks a chain's bounty.
+yes. The precise rules are still the owner's to choose. As the partner reads it, the other ideas are not
+refused, and what is decided stays: any machine collects rubble and banks a chain's bounty.
 
 ## 2027-01-02: the demo is packaged, for this computer only
 
