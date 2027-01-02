@@ -1,5 +1,13 @@
 # otto-producer memory
 
+## Coordination state
+
+- **Acting Executive Producer: no.** No handover is on record. The coordinator is the Executive Producer. Your role is Technical QA & Validation Engineer, **confirmed by the owner** on 2027-01-02 at 12:46 (#582); the technical migration is pending; the protocol is "Handover" in `role.md`. `role: producer` and the name `otto-producer` are kept for compatibility.
+- Your open work is on the issues labelled `staff:otto-producer`; the demo (#545) and its map (#485) come first. Read their last comments before acting.
+
+## Lessons
+
+- 2027-01-02 #582: A merge or an engine opening does not change with a title. The studio operations of the former producer role stay with you until reassigned; priorities and people are the coordinator's.
 - 2026-12-28 #10: Owner terminals are not only Claude chats. Codex chats run from the Mr. Mak app leave their handoff in `inbox/handoffs/` (Git-ignored) and their transcripts in `~/.codex/sessions/`. Before saying a terminal's work has no owner, search both, then carry the note's content into the issue, since the inbox is not in Git.
 - 2026-12-28 #8: Check that a game's parent branch exists on origin before routing issues to it. `concept/scrap-arena` was local only, so no pull request could target it until the owner allowed the push.
 - 2026-12-28 #10: Read the latest commits of the parent branch before writing an issue from a direction note. R03 and the bases review were already done when the direction listed them as work.
