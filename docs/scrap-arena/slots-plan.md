@@ -208,5 +208,8 @@ together: apart, the player would lose parts that could still be mounted.
 
 Fits, mass, speed and height were worked out on 2027-01-01 by a throwaway script
 with `DesignRules.check_place` and `DesignStats.of` on `data/robots/vehicle.tres`
-and `data/robots/tank.tres`. They are not play tests: nobody has driven these
+and `data/robots/tank.tres`. That script needs the engine and is not in the repository. On
+2027-01-02 `projects/scrap-arena/evidence/445/garage_numbers.py` worked them out
+again from the same data, with those rules rewritten in Python, and every figure
+agreed (`results.txt` beside it). They are not play tests: nobody has driven these
 machines, and nothing was looked at on screen.

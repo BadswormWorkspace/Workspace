@@ -10,7 +10,8 @@ part, weight and price is invented.
 
 Marks: **[Owner]** chosen by the owner; **[Proposed]** by this document, to be
 changed by the playtest; *worked out* is arithmetic on the game's data at
-`2c25bd7`.
+`2c25bd7`. A script redoes it without the engine:
+`projects/scrap-arena/evidence/445/garage_numbers.py`, its output beside it.
 
 ## What the owner chose
 
@@ -83,18 +84,22 @@ mounted can be compared.
 
 ## 2. Prices
 
-| Part | Scrapped *(data)* | Bought back **[Owner]** |
+| Part | Scrapped whole in the workshop *(data)* | Bought back **[Owner]** |
 |---|---|---|
 | wheel | 3 | 12 |
 | turret gun, heavy cannon, ram, tank's ring | 6 | 12 |
-| vehicle's turret, glacis plate | 8 | 12 |
+| vehicle's turret, tank's glacis plate | 8 | 12 |
 | track, each | 24 | 36 |
 | tank's turret | 33 | 36 |
 
 Every price is above what the part pays when scrapped, so buying to scrap always
-loses. One siege tank killed at its core leaves 84 scrap at most
-(`salvage-rule-design.md`): it pays for everything a vehicle can lose (84), not
-for everything a tank can (144).
+loses. A part left on a wreck gives at most half of that: 4 for the glacis plate,
+not 8.
+
+One siege tank killed at its core leaves 84 scrap at most
+(`salvage-rule-design.md`). Buying back everything but the frame costs 84 on the
+vehicle and 144 on the tank (`garage-balance-sheet.md`, section 3): that scrap
+pays for all a vehicle can lose, not for all a tank can.
 
 **[Proposed],** as for the wheels:
 

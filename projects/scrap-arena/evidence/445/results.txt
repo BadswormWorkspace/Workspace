@@ -1,0 +1,79 @@
+garage-rules-design.md
+
+Section 1, a heavy cannon in the extra place
+                                                                   worked out                      written
+  vehicle as it starts, kg                                            320.000                          320  same
+  vehicle as it starts, m/s                                            14.000                           14  same
+  vehicle as it starts, m high                                          1.590                         1.59  same
+  vehicle as it starts, damage a second                                50.000                           50  same
+  vehicle, cannon on the bonnet: does it fit                             fits                         fits  same
+  vehicle, cannon on the bonnet, kg                                   440.000                          440  same
+  vehicle, cannon on the bonnet, m/s                                   11.455                        11.45  same
+  vehicle, cannon on the bonnet, m high                                 1.770                         1.77  same
+  vehicle, cannon on the bonnet, damage a second                       80.000                           80  same
+  tank as it starts, kg                                               494.500                        494.5  same
+  tank as it starts, m/s                                                7.000                            7  same
+  tank as it starts, m high                                             1.545                         1.54  same
+  tank as it starts, damage a second                                   30.000                           30  same
+  tank, cannon beside the ring: does it fit                              fits                         fits  same
+  tank, cannon beside the ring, kg                                    614.500                        614.5  same
+  tank, cannon beside the ring, m/s                                     6.835                         6.83  same
+  tank, cannon beside the ring, m high                                  1.585                         1.58  same
+  tank, cannon beside the ring, damage a second                        60.000                           60  same
+  tank, speed lost, m/s                                                 0.165                         0.17  same
+  cannon past the ram, m                                                0.500                          0.5  same
+  turret gun, arc in degrees                                          120.000                          120  same
+  heavy cannon, arc in degrees                                         16.000                           16  same
+
+Section 2, what the workshop pays for a whole part
+                                                                   worked out                      written
+  wheel                                                                 3.000                            3  same
+  vehicle_gun                                                           6.000                            6  same
+  heavy_cannon                                                          6.000                            6  same
+  vehicle_ram                                                           6.000                            6  same
+  turret_ring                                                           6.000                            6  same
+  vehicle_turret                                                        8.000                            8  same
+  glacis                                                                8.000                            8  same
+  track                                                                24.000                           24  same
+  turret                                                               33.000                           33  same
+
+Sections 2 and 3, sums of scrap and prices
+                                                                   worked out                      written
+  a siege tank killed at its core leaves                               84.000                           84  same
+  everything a vehicle can lose, bought back                           84.000                           84  same
+  everything a tank can lose, bought back                             144.000                          144  same
+  the least, vehicle: a wheel and its gun                              24.000                           24  same
+  the least, tank: a track and its cannon                              48.000                           48  same
+
+
+slots-plan.md
+
+Parts in the other machine's slot
+                                                                   worked out                      written
+  cannon in the vehicle's gun slot: does it fit                          fits                         fits  same
+  cannon in the vehicle's gun slot, kg                                432.500                          433  same
+  cannon in the vehicle's gun slot, m/s                                11.653                         11.7  same
+  cannon in the vehicle's gun slot, m high                              2.022                         2.02  same
+  cannon in the vehicle's gun slot, damage a second                       30.000                           30  same
+  turret gun in the tank's gun slot: does it fit                         fits                         fits  same
+  turret gun in the tank's gun slot, kg                               382.000                          382  same
+  turret gun in the tank's gun slot, m/s                                7.000                            7  same
+  glacis on the vehicle's front: does it fit                             fits                         fits  same
+  glacis on the vehicle's front, kg                                   327.000                          327  same
+  glacis on the vehicle's front, m/s                                   14.000                           14  same
+  ram on the tank's front: does it fit                                   fits                         fits  same
+  ram on the tank's front, kg                                         487.500                          488  same
+  ram on the tank's front, m/s                                          7.000                            7  same
+  the same, with both tracks lost: does it fit   it does not link to the core it does not link to the core  same
+  ring in place of the vehicle's turret: does it fit                         fits                         fits  same
+  ring in place of the vehicle's turret, all, kg                      314.000                          314  same
+  vehicle's turret in place of the ring: does it fit                         fits                         fits  same
+  vehicle's turret in place of the ring, all, kg                      500.500                          501  same
+  tank's turret for the vehicle's: the gun on it      no joint to mount it on      no joint to mount it on  same
+  tank's turret on top, gun where it was           it overlaps another module   it overlaps another module  same
+  the same, gun four cubes forward: does it fit                          fits                         fits  same
+  the same, gun four cubes forward, kg                                402.500                          403  same
+  the same, gun four cubes forward, m/s                                12.522                         12.5  same
+  the same, gun four cubes forward, m high                              1.980                         1.98  same
+
+0 figures differ from the documents.
