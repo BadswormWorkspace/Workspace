@@ -1,7 +1,8 @@
 # Scrap Arena: a pilot with the geometry held fixed
 
-Issue #380, astra, 2027-01-02, led by silas-3d. **A plan, and a gate tried only on A.**
-mira-artist's pictures for A are fixed as the base of the comparison; B and C have not run.
+Issue #380, astra, 2027-01-02, led by silas-3d. **Stopped on 2027-01-02:** the gate did
+not hold, so B and C never ran. See [the result](#the-result). The rest of the page is the
+plan as it was tried, kept as a record.
 This page opens no window. Everything is **[Proposed]** unless it says otherwise. A fictional
 machine, without its gun; appearance only.
 
@@ -12,13 +13,51 @@ over the plain Blender render to be worth it, with every shape and part left as 
 [the render guide](art-bible-renders.md). The render settings are **not approved**: silas's
 Blender values are a draft, and the values in the guide are starting points.
 
+## The result
+
+The gate was tried on A before B and C, as [planned](#the-gate). Two batches of mixed
+pictures, some spoiled on purpose, were judged blind. **Check 1, the outline by eye, held in
+no view in either batch.** It had to hold in two, so the pilot stops.
+
+| View | First batch: spoiled pictures found | Second batch: spoiled pictures found | Holds |
+| --- | --- | --- | --- |
+| Front | 0 of 2 | 1 of 2 | no |
+| Side | 2 of 5 | 2 of 5 | no |
+| Three quarters | 2 of 5 | 1 of 5 | no |
+
+No clean picture was refused, and the equal pairs got equal answers.
+
+- **Between the batches** the sheet changed, not the limit nor the least numbers. The limit
+  was 3 pixels, set from 5 before the first batch:
+  the outline was straightened into strips instead of cut into tiles, the shadows were lifted
+  in both strips alike, and the wording was widened to cases without a clear step.
+- **Five of the faults missed in the second batch are plain to see** on the pages that were
+  judged, for silas, who knew where they were. The second batch was read in about seven
+  minutes, mostly without enlarging. Whether that is the cause is not known.
+- **From the front a wheel 5% shorter does not show in the outline at all.** No check of the
+  outline can find it there.
+- The other checks were not judged to the end.
+
+**What it says, and what it does not.** With this check we cannot promise that a picture made
+by an image model kept the shape of our 3D model. It says nothing about whether B or C are
+better or worse than A, nor about how often they would change the shape.
+
+**What follows**, proposed by astra:
+
+- Pictures that must show a given machine are rendered directly from its 3D model. The
+  renderer does not redraw the shape, so this check is not needed for it.
+- A is not accepted by this. The machine sits well on the ground, but its materials are too
+  even and reflect too little. That is the next work, in Blender, in a window of its own.
+- Trying B or C again needs another way of checking the shape, as a new trial. Not with these
+  limits loosened.
+
 ## Three ways, one scene
 
 | | How | Needs | State |
 | --- | --- | --- | --- |
 | **A** | Blender Cycles renders the model directly | nothing new | pictures fixed as the base, not accepted by the owner |
-| **B** | SDXL base starts **from A's picture** (image to image), with a ControlNet (union) holding A's depth and edges | 9.45 GB of files: 6.94 + 2.51 | not run |
-| **C** | FLUX.2 Klein 4B edits A's picture; from the second view on, the first view that passed is a second reference | 12.45 GB of files: 4.07 + 8.04 + 0.34 | not run |
+| **B** | SDXL base starts **from A's picture** (image to image), with a ControlNet (union) holding A's depth and edges | 9.45 GB of files: 6.94 + 2.51 | never run |
+| **C** | FLUX.2 Klein 4B edits A's picture; from the second view on, the first view that passed is a second reference | 12.45 GB of files: 4.07 + 8.04 + 0.34 | never run |
 
 Depth and edges alone carry no light: without A's picture as the start, B would invent its
 own. Sizes, licences and memory were read by silas on the makers' pages, not tried:
@@ -249,7 +288,9 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 - silas's explanation, not tested: no job found gives the model a depth or edge guide, and
   many start from words alone, so nothing holds the shape.
 
-## Before it can start
+## Before it could start
+
+As it stood when the pilot stopped. What is not ticked was not finished or not confirmed here.
 
 - [x] A is made again with the lens, size and light above, and its parts are listed.
 - [ ] The places of the marks are checked by silas-3d; parts and places are hashed.
