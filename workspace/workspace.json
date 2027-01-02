@@ -7,7 +7,7 @@
       "type": "group",
       "category": "project",
       "created": "2026-12-25",
-      "updated": "2027-01-02",
+      "updated": "2026-12-28",
       "folder": "2026-12-25_scrap-arena",
       "steps": [
         {
@@ -34,10 +34,6 @@
         {
           "name": "Suspension bench",
           "path": "suspension-bench/index.html"
-        },
-        {
-          "name": "Graphics & VFX Bible (proposal)",
-          "path": "graphics-vfx-bible.md"
         }
       ],
       "status": "active",

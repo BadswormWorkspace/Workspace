@@ -34,9 +34,30 @@ value, no design or test of a real weapon.
 
 Proposed path of a rule: *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
-**Engine: Unreal only** (Owner, 2027-01-01, [direction](../../projects/scrap-arena/direction.md); confirmed on
-2027-01-02, as vera and otto relayed it). Some rules of the older pages rest on checks made for the earlier
+**Engine: Unreal 5.8, and no other** (Owner, 2027-01-02, in astra's chat: «Scrap Arena SOLO Unreal»). Some rules of the older pages rest on checks made for the earlier
 engine: they are listed under [to be done again in Unreal](#to-be-done-again-in-unreal).
+
+## The project today
+
+Read from the code of the first scene, at `76e065d1` (#552, which holds #548 and #551). Nothing was opened or run.
+**Written in the code does not mean seen:** #551 and #552 are compiled and were never played.
+
+| | What is there | What this Bible asks that is not there |
+| --- | --- | --- |
+| Engine | Unreal 5.8, DirectX 12, Shader Model 6 | |
+| Bounced light and reflections | Lumen for both, by the project's settings | a version without it, for the laptop |
+| Shadows | virtual shadow maps, one sun | a cheaper kind to compare; cost never read |
+| Light | one sun, a computed sky, a sky light that follows it; the sun is now behind the player's left shoulder | |
+| Exposure | **automatic**, lowered a little | fixed, set on the player's grey |
+| Haze | none; the ground goes on to the horizon | a little, far away only |
+| Materials | the engine's plain material with a colour for each slot name | metal and roughness by name |
+| Real shapes | vehicle, tank and cannon with `-Shapes`, **one object drawn for each cube**, no plain version for distance | fewer objects, or a plain version: the first suspect for the cost |
+| Effects | flash with a short light; dust on the ground, at the landing and at the break; sparks and bits of steel. Plain solid shapes | sparks that shine; soft dust on High; a mark on the machine that is hit |
+| Presets and options | none | four presets; the player's options |
+| Switches | `-Shapes` only | one for each change |
+
+**What follows from it:** the shapes, the sun and the first effects are written. The nearest gaps, all small on
+paper, are fixed exposure, metal and roughness by name, and switches.
 
 ## The map
 
@@ -113,7 +134,8 @@ Two steps (mira). The second starts only if the first is not enough.
 ### Light
 
 1. **One sun, behind the player's shoulder in the first scene,** so that what the player looks at is lit.
-2. **Fixed exposure, set on the player's vehicle:** its light grey stays grey, never white.
+2. **Fixed exposure, set on the player's vehicle:** its light grey stays grey, never white. Unreal does it with the
+   manual mode, or with the same lowest and highest brightness ([page][exposure]).
 3. **The shade is dark and still readable.** No large area is pure black or pure white.
 4. **The shadow under a machine is always there,** on every preset.
 5. **Lamps are bright colours, not new lights with shadows.**
@@ -123,7 +145,7 @@ Two steps (mira). The second starts only if the first is not enough.
 Point 6 comes from a fact. Epic's page on [Lumen][lumen] asks for a GTX 1070 or better for its lighter path
 and an RTX 2000 or better for the full one. The GTX 1650 Ti is under both. At the Low level Lumen is off and
 only a sky light without shadows is left ([performance guide][lumen-perf]).
-Both pages describe Unreal 5.9; the trial uses 5.8.
+Both were read in their 5.8 version.
 
 ## Atmosphere
 
@@ -202,6 +224,25 @@ computed mask. Relative cost (silas, not measured): colours small, added parts m
 **Check:** from behind, at the distance of the game's camera, beside an ochre machine, base and variant side by
 side. It passes if the faction and the finish are still named right.
 
+### How the base vehicle shows wear and blows
+
+Asked by the owner in vera's chat on 2027-01-02. **Four looks with no rule behind them,** on a neutral, invented,
+civil vehicle without modules. They are not variants, not quality levels and not the game's damage.
+
+| Look | What is seen | Where |
+| --- | --- | --- |
+| **Intact** | clean panels, even gloss, thin dark gaps between them | everywhere |
+| **Marked** | paint rubbed or chipped to primer, dust, shallow scratches | every panel |
+| **Bent** | the same panel with a soft fold and one lifted edge, drawn for its look | a few large panels only |
+| **Missing** | the panel is gone; under it a simple dark inner shape that keeps the outline | every panel |
+
+- The outline stays the same in all four: the vehicle is always recognised.
+- **The grid of cubes is never seen.** Loose bits are decoration, gone in about a second.
+- No real breakage is studied or copied, and no look says where a vehicle is weak.
+- "Marked and missing on every panel, bent on a few" is vera's advice, not approved.
+- First as still pictures of the same vehicle from the same camera, in G3, with a yes of their own. No picture
+  before the owner agrees.
+
 ## Effects
 
 ### The contract (teo)
@@ -253,6 +294,8 @@ Times are first values, not tried. In order of protection: the last rows go firs
   reach.
 - **Never off:** the warning, the mark of a hit, the signs of a stopped part, the shadow under a machine, the
   reflection of the sky.
+- Unreal keeps separate levels for shadows, effects, textures and the rest ([list][scal]), so a preset is a choice
+  for each of them and not one switch.
 - The names follow the studio's, not Unreal's. Unreal calls its top level Epic and aims it at 30 frames a second
   on consoles ([guide][lumen-perf]): **Ultra promises no speed.** Unreal's own levels turn Lumen on earlier than
   this table; ours are to be set by hand.
@@ -343,8 +386,8 @@ Proposed, and **nothing was opened**. Each stage ends with something to look at,
 | --- | --- | --- | --- |
 | **G0. The order** | the owner has answered the decisions below | #215 | none |
 | **G1. The turret comes off** | a person who was told nothing says what happened | #545, drafts #551 and #552 | none |
-| **G2. Light and materials of the first scene** | the three distances pass, in grey too | #485, #495, #517 | *Switches and repeatable pictures for the first scene* (M; dante, pip). *Roughness and metal by slot name* (S; mira, dante) |
-| **G3. Bodywork of the vehicle** | the owner says yes to still pictures of base and variants | none: #461 is closed | *Vehicle A and two body variants, as copies, still pictures* (M; mira, astra) |
+| **G2. Light and materials of the first scene** | the three distances pass, in grey too | #485, #495, #517 | *Switches and repeatable pictures for the first scene* (M; dante, pip). *Fixed exposure, metal and roughness by slot name* (S; mira, dante) |
+| **G3. Bodywork of the vehicle** | the owner says yes to still pictures of base and variants | none: #461 is closed | *Vehicle A and two body variants, as copies, still pictures* (M; mira, astra). *The four looks of the base vehicle, still pictures* (M; mira, silas) |
 | **G4. Both machines measured** | the same scene has readings on PC and laptop | #219 | *First reading of the scene on the laptop* (M; silas), then *The four presets in Unreal* (M; silas, dante) |
 | **G5. First approved edition** | every rule the owner saw is marked approved here; the older pages agree | #215, #281 | *Bring the Art Bible's pages into line* (S; astra) |
 
@@ -355,21 +398,24 @@ Proposed, and **nothing was opened**. Each stage ends with something to look at,
 - G3 needs a machine window for Blender, **not** Unreal: it can run beside G2 and holds nobody.
 - G4 needs the owner's yes to use the laptop, and a packaged build.
 - G5 needs G2 and G4.
+- **The removal of the old engine must not break G1.** The Unreal demo still takes the models, some sounds and the
+  game's numbers from that engine's folder. They need a new home first; otto keeps that plan.
 
 **Critical path: G0, G1, G2, G4, G5.** The laptop is its weakest point: nobody has measured it, and every preset
 is a guess until then.
 
-**One difference with vera's order,** for the owner to choose once: vera puts the bodywork before light and
-materials. Here light comes first, because a body judged in the wrong light is judged twice. Since the bodywork
-is made of still pictures, it can also go in parallel.
+**Light before bodywork:** a body judged in the wrong light is judged twice. vera had the reverse order and
+agreed to this one. The still pictures of G3 can go beside G2.
 
 ### What waits
 
 Damage that differs by faction, laser and energy effects, dense smoke, weather, large collapses, cinematic
-scenes, Mars, emblems, step 2 of the materials, running tracks and walking legs. The wear of the base vehicle comes
-with G3, in still pictures, with a yes of its own.
+scenes, Mars, emblems, step 2 of the materials, running tracks and walking legs. The four looks
+of the base vehicle come with G3.
 
 ## Decisions for the owner
+
+vera takes them to the owner, one at a time; 1 and 2 come first.
 
 | # | Question | Advice |
 | --- | --- | --- |
@@ -389,6 +435,9 @@ with G3, in still pictures, with a yes of its own.
 - Whether Unreal on the laptop refuses Lumen or runs it badly. The page gives a minimum and not what happens
   under it.
 - How much two equal runs of the scene differ.
+- What virtual shadow maps cost with so many separate objects. Epic's page on them could not be read.
 
-[lumen]: https://dev.epicgames.com/documentation/unreal-engine/lumen-technical-details-in-unreal-engine
-[lumen-perf]: https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine
+[lumen]: https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-technical-details-in-unreal-engine?application_version=5.8
+[lumen-perf]: https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine?application_version=5.8
+[scal]: https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine?application_version=5.8
+[exposure]: https://dev.epicgames.com/documentation/en-us/unreal-engine/auto-exposure-in-unreal-engine?application_version=5.8
