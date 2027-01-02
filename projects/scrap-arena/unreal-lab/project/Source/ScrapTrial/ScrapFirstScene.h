@@ -22,7 +22,7 @@ public:
 	void Step(AScrapGameMode& Mode, double Seconds);
 	/** The loose turret that is still to be collected, or nothing. */
 	const AScrapDebris* GetTurret() const { return Turret.Get(); }
-	/** Whether the player has fired at all: who has needs the keys no longer. */
+	/** Whether the player has fired since the scene began: who has needs the keys no longer. */
 	bool HasFired() const { return bFired; }
 	/** How far it was from the vehicle when it was collected, in metres. */
 	double GetCollectedFrom() const { return CollectedFrom; }
@@ -42,6 +42,8 @@ private:
 
 	TWeakObjectPtr<AScrapDebris> Turret;
 	double CollectedFrom = -1.0;
+	/** How near the vehicle has come to a loose turret in any play, in metres: a play by hand may end without it. */
+	double Closest = -1.0;
 	bool bFired = false;
 
 	double Total = 0.0;

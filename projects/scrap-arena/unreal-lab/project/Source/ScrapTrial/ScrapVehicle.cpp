@@ -33,6 +33,8 @@ namespace
 	constexpr double MinPitch = -55.0;
 	constexpr double MaxPitch = 25.0;
 	constexpr double FirstPitch = -15.0;
+	// Lower, and the first scene would begin by saying that the gun cannot reach.
+	constexpr double FirstScenePitch = -10.0;
 	constexpr double ArmLength = 700.0;
 	constexpr double LeastPivot = 300.0;
 	constexpr double OverTop = 140.0;
@@ -139,7 +141,7 @@ void AScrapVehicle::Build(const std::vector<Scrap::Placement>& InDesign, bool bI
 	LastSteer = 0.0;
 	LooseCount = 0;
 	ViewYaw = Heading;
-	ViewPitch = FirstPitch;
+	ViewPitch = GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetFirstScene() ? FirstScenePitch : FirstPitch;
 	FitHull();
 	Drawing.Update(this, Body, Driving->Machine, false);
 	const double Top = Driving->Machine.Bounds(false).High.Y * 100.0;

@@ -182,7 +182,8 @@ void AScrapHud::DrawFirstScene(const AScrapGameMode& Mode, const AScrapVehicle& 
 	// Not while the turret is only on its way there: then the gun will reach.
 	const Scrap::Reach Reach = Vehicle.GetReach();
 	DrawCross(MiddleX, MiddleY, Reach != Scrap::Reach::Ok);
-	if (Reach != Scrap::Reach::Ok)
+	// The words only while there is something to cut: close to the turret they would say it all the time.
+	if (Reach != Scrap::Reach::Ok && Phase == EPhase::Cut)
 	{
 		WriteBacked(Reach == Scrap::Reach::Low ? TEXT("Too low for your gun") : Reach == Scrap::Reach::High ? TEXT("Too high for your gun") : TEXT("Your gun cannot turn that far"),
 			MiddleX, MiddleY + 40.0f * Unit, 0.5f, White);

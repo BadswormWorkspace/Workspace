@@ -74,7 +74,7 @@ void FScrapFirstScene::Step(AScrapGameMode& Mode, double Seconds)
 	Recover(Mode);
 	for (const Scrap::FirstScene::Event& One : Rules.Take())
 	{
-		bFired |= One.Is == Scrap::FirstScene::Happened::ShotFired;
+		bFired = One.Is != Scrap::FirstScene::Happened::Restarted && (bFired || One.Is == Scrap::FirstScene::Happened::ShotFired);
 		LastEvent = NameOf(One.Is);
 		Events += FString::Printf(TEXT("%s[\"%s\",%.2f]"), Events.IsEmpty() ? TEXT("") : TEXT(","), *LastEvent, Total);
 		UE_LOG(LogTemp, Display, TEXT("First scene: %.2f s, %s, now %s, %s"), Total, *LastEvent, NameOf(Rules.GetStep()), NameOf(Rules.WhyFailed()));
@@ -97,6 +97,11 @@ void FScrapFirstScene::Recover(AScrapGameMode& Mode)
 	}
 	const int Found = Scrap::TurretRecovery::Find(Lie, Rules.GetStep());
 	Turret = Found >= 0 ? Pieces[Found] : nullptr;
+	if (Found >= 0)
+	{
+		const double Away = FVector::Dist2D(Middle, ScrapShapes::ToUnreal(Lie[Found].Nearest)) / 100.0;
+		Closest = Closest < 0.0 ? Away : FMath::Min(Closest, Away);
+	}
 	if (Found < 0 || !Scrap::TurretRecovery::InReach(ScrapShapes::ToGame(Middle), Lie[Found].Nearest))
 	{
 		return;
@@ -113,7 +118,8 @@ void FScrapFirstScene::NoteTime()
 	FirstWall = FirstWall > 0.0 ? FirstWall : Wall;
 	if (LastWall > 0.0 && Wall - FirstWall > TimedAfter)
 	{
-		const double Took = Wall - LastWall;
+		// In ms, as DescribeFrames wants them.
+		const double Took = (Wall - LastWall) * 1000.0;
 		Frames.Add(Took);
 		ByStep.FindOrAdd(Rules.GetStep()).Add(Took);
 		if (Took > Worst)
@@ -128,7 +134,7 @@ void FScrapFirstScene::NoteTime()
 
 FString FScrapFirstScene::DescribeTimes() const
 {
-	FString All = FString::Printf(TEXT("\"frames\":%s,\"worst\":{\"ms\":%.2f,\"at_s\":%.2f,\"after\":\"%s\"}"), *DescribeFrames(Frames), Worst * 1000.0, WorstAt, *WorstAfter);
+	FString All = FString::Printf(TEXT("\"closest_m\":%.3f,\"frames\":%s,\"worst\":{\"ms\":%.2f,\"at_s\":%.2f,\"after\":\"%s\"}"), Closest, *DescribeFrames(Frames), Worst, WorstAt, *WorstAfter);
 	for (const TPair<Scrap::FirstScene::Step, TArray<double>>& Each : ByStep)
 	{
 		All += FString::Printf(TEXT(",\"frames_%s\":%s"), NameOf(Each.Key), *DescribeFrames(Each.Value));
