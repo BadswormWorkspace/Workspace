@@ -208,9 +208,10 @@ Made, in pull request #458, in `projects/scrap-arena/chain-reaction-lab/`:
 - the checks above, run with `node --test`. The repository's CI does not run them today, so the
   pull request carries their output.
 
-Merged on 2027-01-02 with #480 and #504, on the owner's yes, «Sì, unisci tutte e tre» (ChatGPT, 05:31:48,
-relayed on #458). It is an experiment apart from the game, and the yes accepts neither its play nor its
-clarity for new players.
+Merged on 2027-01-02 with #480 and #504, on a relayed yes of the owner: «Sì, unisci tutte e tre», given in
+ChatGPT that day at 05:31:48 (UTC+1) to a choice that named the three, and passed on in the producer's
+chat. The producer did not see the chat it was given in (merge comment on #458). The prototype is an
+experiment apart from the game, and the merge accepts neither its play nor its clarity for new players.
 
 ## Settled with rex
 
