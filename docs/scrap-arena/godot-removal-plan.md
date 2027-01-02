@@ -62,6 +62,34 @@ Numbers change, so here are the commands that give them, from the root of the re
 **Not touched:** the Tenmark project and the card of the hand-tracking game, which use Godot; the Workspace
 app's own Godot adapter and its tests; third-party skills; the history of Git.
 
+## Where the models and the sounds go
+
+From the lists of mira-artist (models) and teo-audio-vfx (sounds), 2027-01-02, read only. Paths are under
+`projects/scrap-arena/`. **Every model and sound that `assets.manifest` names is in the store and in its external
+backup.** The models, and the sounds that are the studio's own or in the public domain, were compared by SHA-256
+and are equal. The library sounds were compared by name and size only, because of the hold on them.
+
+| Group | Today | Proposed |
+|---|---|---|
+| Vehicle, tank, building kit, the other machines | `game/data/models/<name>` | `models/<name>`, the same folder names |
+| Locomotive, tank detail, sources, studies | `art/` | stay |
+| The raiders' vehicle | only on the branch of #369, with no line in the parent's manifest | `models/raider`, once its recipe is saved |
+| Hits on steel and concrete, cannon | `game/data/audio/impact`, `.../cannon` | `audio/impact`, `audio/cannon` |
+| Fuses made by the studio, `fuse_1` to `fuse_3` | `game/data/audio/library` | `audio/fuse`, apart from the library |
+| The tank's chosen sounds, the vehicle's engine | `audio/tank`, `audio/library` | stay |
+| The rest of the library | `game/data/audio/library` | `audio/library`, **held**: see below |
+
+- **The library sounds wait.** Moving them copies files whose licences the owner has still to confirm. Until then
+  no AI session moves them: a person does it, or it is done after the answer. Unreal uses none of them.
+- **A move adds the new path and leaves the old one in the store** until the trial reads the new one. The store's
+  tool has no "move" or "remove": the old lines leave `assets.manifest` by hand, in the same pull request.
+- **What changes with the paths:** the build scripts and the `*_layout.json` files under `art/`, the gallery,
+  `check_cubes.py`, `scripts/asset-store/rules.mjs` (its extra folder), the headers of the sound recipes, the
+  README of the sounds; in Unreal `run.ps1`, `check-machines.mjs` and `ScrapShow.cpp`.
+- **The art recipes read `game/data/modules/core.tres`** through `base_pipeline.py`. Its numbers need a neutral home
+  in step 3, or no machine can be built again.
+- **After the merge, each checkout that builds runs `npm run assets -- restore`,** the main one first.
+
 ## The pull requests
 
 | Which | What they are | Proposed |
@@ -72,8 +100,9 @@ app's own Godot adapter and its tests; third-party skills; the history of Git.
 | #430, #444 | the plan of the move, and the rules it copies | bring up to date: no more comparing |
 
 What closing would lose is in the [census](unmerged-godot-census.md): the approved design of the three yards
-(#264, #371), the design of the gun's reach (#364), and the recipes of the raiders' vehicle (#369) and of the
-tank's sounds (#353, #361). #377 also holds the commit `285d703`.
+(#264, #371), the design of the gun's reach (#364), and the recipe of the raiders' vehicle (#369).
+The recipes of the tank's sounds are no longer only there: the parent branch has them whole. What #353 and #361
+still hold alone is how the sound follows the driving: volumes, pitch and distances, to be written on paper. #377 also holds the commit `285d703`.
 
 ## The issues
 
@@ -97,7 +126,7 @@ request of its own that can be reverted, with quinn-qa's review.
 
 | | Step | It is done when |
 |---|---|---|
-| 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference` and `played-from.txt`; the asset store checked against the manifest and its backup | both tags are on GitHub, and every file is found |
+| 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference` and `played-from.txt`; the asset store checked against the manifest and its backup | both tags are on GitHub, and every file is found. Done for the models and the free sounds; the library's contents are still to be compared |
 | 1 | **Bring Unreal in.** The chain of the trial's pull requests goes into `concept/scrap-arena`, each number with its yes. By ordinary merges, or all at once from the top: squashing them one by one can give false conflicts | the game that is played is on the parent branch |
 | 2 | **Move the shared models and sounds** out of `game/`, with the manifest, the recipes and the trial's paths in the same pull request | the trial builds, and its checks of the files pass |
 | 3 | **Save the rules.** What only the Godot pull requests hold goes on paper; the data of the rules gets its home in Unreal | nobody needs `game/` to know a rule |
