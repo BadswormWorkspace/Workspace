@@ -191,8 +191,8 @@ no page of this repository:
     bars it; no new checksum of these three is to be computed.
 - The same pass also read Audio Hero files. They are not a Fab pack and are
   outside this page: their bar on AI is recorded in
-  `projects/scrap-arena/direction.md` and
-  [the first scene's sounds](unreal-first-scene-sounds.md).
+  `projects/scrap-arena/direction.md`, under «the first scene's wind, wheels and
+  catch, and the sounds with a clause on AI».
 - The two names appear in no file of `concept/scrap-arena`, of the 5.8 demo
   branch or of the 5.9 branch (`git grep`, before this section).
 - Proof that the two were claimed, and the search for a backup by content, are
