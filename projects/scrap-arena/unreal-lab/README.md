@@ -103,3 +103,20 @@ Where it cannot be reached there is no way on but `Esc`.
 - Parts are plain cubes in the game's colors. `-Stage model` tried a real shape on the tank's
   cannon. `-Stage machines` is written to draw both machines and what comes off them with theirs,
   and has not been played yet. The core has no shape and stays cubes.
+
+## Substrate materials
+
+The owner adopted Substrate, Unreal's newer material system, for Scrap Arena on 5.9, without an A/B comparison
+(issue #598). `project/Config/DefaultEngine.ini` turns it on with `r.Substrate=1`. Nothing has been built, opened
+or run with it.
+
+- **Not to be merged** before the demo package is closed, and then only with the owner's yes.
+- **Requirements:** nothing else changes in the project. It already targets Shader Model 6, which
+  [Epic's overview](https://dev.epicgames.com/documentation/unreal-engine/overview-of-substrate-materials-in-unreal-engine?application_version=5.9)
+  lists for the Adaptive G-buffer format on Windows.
+- **G-buffer format:** not chosen here. The overview gives Blendable as the default of new projects and does not say
+  which one an existing project gets. Adaptive is the heavier of the two and forces DBuffer decals: see which is in
+  use at the first run, before measuring against the frame-time target.
+- **Turning it off again is not free:** by the same page, Substrate materials render black in a project that has it off.
+- **Still to do, in a window with the owner's yes:** a restart of the editor for the setting to take effect (shaders compile again), a look at neutral
+  materials and scenes, and the frame time against the target.
