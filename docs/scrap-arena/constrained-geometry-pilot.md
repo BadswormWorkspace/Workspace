@@ -118,9 +118,12 @@ where everything outside the machine's mask has been put back from A.
   at most. Taking A away removes the light, which changes from view to view.
 - **5, marks.** By eye, on the tiles of 4. A model makes its own marks at every try, so what
   is fixed beforehand is **where to look**: up to three places for each part, each in sight in
-  two views, written and hashed with the list of parts. For each place the sheet says what is
-  seen in one view and "same", "different" or "out of sight" for the other. One "different"
-  is a "no". With one view only, 5 is written as "not made".
+  two views, written and hashed with the list of parts. A place is a point on the surface of
+  the model, in the scene's coordinates; the saved camera of each view turns it into a pixel,
+  so it is the same point everywhere. For each place the sheet says what is seen in one view
+  and "same", "different" or "out of sight" for the other. One "different" is a "no".
+- **5, what cannot be compared.** A part with no place in sight in two views is written as
+  "not made", by name. With one view only, the whole of 5 is "not made".
 
 **The gate is tried before it is used.** Pictures spoiled on purpose must fail:
 
@@ -131,9 +134,10 @@ where everything outside the machine's mask has been put back from A.
 - 4: a signature added;
 - 5: a part recoloured in one view, and a mark wiped from one of the places in another.
 
-If one passes, that check is mended first. The 2, 5 and 100 are starting values. Limits,
-parts and places are then written in the sheet **before the first try of B or C**; if one
-changes later, every try is judged again.
+Each is first looked at in full size: if the fault cannot be seen, it is made stronger, and
+the sheet says how strong. If a spoiled picture passes, that check is mended first. The 2, 5
+and 100 are starting values. Limits, parts and places are then written in the sheet **before
+the first try of B or C**; if one changes later, every try is judged again.
 
 **How far a model moved the background** is measured on its own picture, before anything is
 put back: the middle and the 99th percentile of the difference from A outside the mask, for
