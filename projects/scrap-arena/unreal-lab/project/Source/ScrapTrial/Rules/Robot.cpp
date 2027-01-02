@@ -71,6 +71,28 @@ std::vector<Placement> DesignOf(const Robot& Machine)
 	return Design;
 }
 
+double CoreHealth(const Robot& Machine)
+{
+	double Sum = 0.0;
+	for (const PartPtr& One : Machine.GetParts())
+	{
+		if (One->Type.Is == Kind::Core)
+		{
+			for (const Cube& Each : One->Cubes)
+			{
+				Sum += Each.Health;
+			}
+		}
+	}
+	return Sum;
+}
+
+double CoreHealthWhenWhole()
+{
+	const PartType& Core = FindType("core");
+	return Core.CubeHealth * static_cast<double>(Core.Cubes.size());
+}
+
 Part::Part(const PartType& InType, const Placement& Place)
 	: Type(InType)
 	, Facing(Place.Facing)

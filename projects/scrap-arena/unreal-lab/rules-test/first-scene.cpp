@@ -3,9 +3,11 @@
 //   run.ps1 -Stage first-scene-rules compiles and runs it. Exit code 0 only when all pass.
 #include "FirstScene.h"
 #include "GameData.h"
+#include "Gun.h"
 
 #include <algorithm>
 #include <iostream>
+#include <numbers>
 
 using namespace Scrap;
 using namespace Scrap::FirstScene;
@@ -248,6 +250,106 @@ void TestTheOtherEvents()
 	const std::vector<Event> Landed = Off.Take();
 	Expect(Kinds(Landed) == std::vector{ Happened::TurretLanded } && Landed[0].On == Surface::Tank, "the turret lands once, where it touches first");
 }
+
+void TestTheCoresBar()
+{
+	Robot Car(VehicleDesign(true));
+	Expect(CoreHealthWhenWhole() == 80.0 && CoreHealth(Car) == 80.0, "a whole core is 80 of 80");
+	Lost Gone;
+	const PartPtr Core = Find(Car, "core");
+	Car.Damage(Core, Core->Cubes.front().At, 4.0, Gone);
+	Expect(CoreHealth(Car) == 76.0, "a cube that is hurt counts for what it has left");
+	Wear(Car, "core", 6, Gone);
+	Expect(CoreHealth(Car) == 60.0, "a cube that is gone counts for nothing");
+	Wear(Car, "core", 0, Gone);
+	Expect(CoreHealth(Car) == 0.0 && CoreHealthWhenWhole() == 80.0, "without its core it is 0 of 80");
+}
+
+void TestTheCrosshair()
+{
+	const Robot Tank(Data::Tank);
+	const Robot Car(VehicleDesign(true));
+	struct Look
+	{
+		const Robot& Machine;
+		Vec At;
+		Reach Wanted;
+		std::string Name;
+	};
+	// The first five are the tank's in test_gun_reach.gd (#364). The others are the scene's page:
+	// the ring, up to 2 m high, 1 m ahead of the middle of a tank this far away, face to face.
+	for (const Look& One : std::vector<Look>{
+		{ Tank, { 0.0, 0.0, -60.0 }, Reach::Ok, "the tank, far and level" },
+		{ Tank, { 0.0, 0.0, -8.0 }, Reach::Low, "the tank, the ground 8 m ahead" },
+		{ Tank, { 0.0, 14.0, -20.0 }, Reach::High, "the tank, high up close by" },
+		{ Tank, { 0.0, 0.0, 60.0 }, Reach::Ok, "the tank, behind: the turret is on its way" },
+		{ Tank, { 60.0, 1.0, 0.0 }, Reach::Ok, "the tank, to the side: the same" },
+		{ Car, { 0.0, 2.0, -(10.9 - 1.0) }, Reach::Low, "the vehicle, the ring's top from 10.9 m" },
+		{ Car, { 0.0, 2.0, -(11.1 - 1.0) }, Reach::Ok, "the vehicle, the ring's top from 11.1 m" },
+		{ Car, { 0.0, 1.5, -(13.8 - 1.0) }, Reach::Low, "the vehicle, the ring's foot from 13.8 m" },
+		{ Car, { 0.0, 1.5, -(14.0 - 1.0) }, Reach::Ok, "the vehicle, the ring's foot from 14.0 m" } })
+	{
+		Expect(ReachOf(*Find(One.Machine, "heavy_cannon"), 0.0, One.At) == One.Wanted, One.Name);
+	}
+}
+
+void TestAStoppedTurret()
+{
+	Robot Tank(Data::Tank);
+	Lost Gone;
+	Wear(Tank, "turret_ring", 7, Gone);
+	const Part& Gun = *Find(Tank, "heavy_cannon");
+	Expect(!Gun.Mount->Works() && ReachOf(Gun, 0.0, { 0.0, 1.0, 60.0 }) == Reach::Side, "behind a turret that turns no more");
+	Expect(ReachOf(Gun, 0.0, { 0.0, 1.0, -60.0 }) == Reach::Ok, "ahead of it the gun still reaches");
+	Expect(ReachOf(Gun, std::numbers::pi, { 0.0, 1.0, 60.0 }) == Reach::Ok, "it reaches where the turret stopped");
+}
+
+void TestAStoppedGun()
+{
+	Robot Tank(Data::Tank);
+	Lost Gone;
+	const PartPtr Gun = Find(Tank, "heavy_cannon");
+	Wear(Tank, "heavy_cannon", Gun->Footprint.size() / 2, Gone);
+	Expect(!Gun->Works() && ReachOf(*Gun, 0.0, { 0.0, 0.0, -8.0 }) == Reach::Ok, "of a gun that does not work nothing is said");
+}
+
+/** The sign and the gun cannot disagree: once the turret has turned, it fires where the sign is not. */
+void TestTheSignIsTheGuns()
+{
+	const Robot Car(VehicleDesign(true));
+	const Part& Gun = *Find(Car, "heavy_cannon");
+	int Apart = 0;
+	int Fires = 0;
+	int Signs = 0;
+	int OnItsWay = 0;
+	for (int Turn = 0; Turn < 360; Turn += 15)
+	{
+		for (double Far = 4.0; Far < 40.0; Far += 1.5)
+		{
+			for (double High = 0.0; High < 20.0; High += 1.0)
+			{
+				const double Yaw = Turn * std::numbers::pi / 180.0;
+				const Vec Target{ -Far * std::sin(Yaw), High, -Far * std::cos(Yaw) };
+				double Angle = 0.0;
+				const auto MayFire = [&] {
+					const Vec Muzzle = MuzzleOf(Gun, Angle);
+					return CanFire(Gun, Angle, { Target.X - Muzzle.X, Target.Y - Muzzle.Y, Target.Z - Muzzle.Z });
+				};
+				const bool bReaches = ReachOf(Gun, Angle, Target) == Reach::Ok;
+				OnItsWay += bReaches && !MayFire() ? 1 : 0;
+				for (int Frame = 0; Frame < 60 * 5; ++Frame)
+				{
+					Angle = TurnTo(*Gun.Mount, Angle, Target, 1.0 / Data::Hertz);
+				}
+				Apart += bReaches != MayFire() ? 1 : 0;
+				(bReaches ? Fires : Signs) += 1;
+			}
+		}
+	}
+	std::cout << "crosshair: " << Fires << " points reached, " << Signs << " not, " << OnItsWay << " reached only once turned\n";
+	Expect(Apart == 0 && Fires > 100 && Signs > 100, "the sign says what the gun does, once it has turned");
+	Expect(OnItsWay > 100, "and not that it is still turning, as its may-fire would");
+}
 }
 
 int main()
@@ -261,6 +363,11 @@ int main()
 	TestTheNotice();
 	TestStartingAgain();
 	TestTheOtherEvents();
+	TestTheCoresBar();
+	TestTheCrosshair();
+	TestAStoppedTurret();
+	TestAStoppedGun();
+	TestTheSignIsTheGuns();
 	std::cout << "first-scene: " << (Failures ? std::to_string(Failures) + " failed" : std::string("all passed")) << "\n";
 	return Failures ? 1 : 0;
 }

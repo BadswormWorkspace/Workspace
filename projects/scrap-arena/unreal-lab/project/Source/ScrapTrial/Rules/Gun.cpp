@@ -21,6 +21,33 @@ double ShortWay(double Angle)
 {
 	return std::atan2(std::sin(Angle), std::cos(Angle));
 }
+
+/** The angle at which a joint faces a point; where it is now for one that turns no more. */
+double Towards(const Part& Joint, double Angle, const Vec& Target)
+{
+	const Vec Middle = Joint.Middle();
+	const double X = Target.X - Middle.X;
+	const double Z = Target.Z - Middle.Z;
+	// What is right above it says nothing of where to turn.
+	return Joint.Works() && X * X + Z * Z >= 0.01 ? std::atan2(-X, -Z) : Angle;
+}
+
+/** Whether a direction is in a gun's arc, and if not on which side of it. */
+Reach InArc(const Part& Gun, double Angle, const Vec& Direction)
+{
+	const Vec Own = TurnedLevel(Direction, Gun.Mount ? -Angle : 0.0);
+	const double Flat = std::hypot(Own.X, Own.Z);
+	const double Pitch = std::atan2(Own.Y, Flat) * InDegrees;
+	if (Pitch < Gun.Type.LowestPitch)
+	{
+		return Reach::Low;
+	}
+	if (Pitch > Gun.Type.HighestPitch)
+	{
+		return Reach::High;
+	}
+	return Flat >= 1e-6 && std::abs(std::atan2(-Own.X, -Own.Z)) * InDegrees <= Gun.Type.Arc * 0.5 ? Reach::Ok : Reach::Side;
+}
 }
 
 Vec TurnedBy(const Part& Joint, double Angle, const Vec& Point)
@@ -32,16 +59,8 @@ Vec TurnedBy(const Part& Joint, double Angle, const Vec& Point)
 
 double TurnTo(const Part& Joint, double Angle, const Vec& Target, double Delta)
 {
-	const Vec Middle = Joint.Middle();
-	const double X = Target.X - Middle.X;
-	const double Z = Target.Z - Middle.Z;
-	// What is right above it says nothing of where to turn.
-	if (!Joint.Works() || X * X + Z * Z < 0.01)
-	{
-		return Angle;
-	}
 	const double Most = Joint.Type.TurnRate / InDegrees * Delta;
-	return ShortWay(Angle + std::clamp(ShortWay(std::atan2(-X, -Z) - Angle), -Most, Most));
+	return ShortWay(Angle + std::clamp(ShortWay(Towards(Joint, Angle, Target) - Angle), -Most, Most));
 }
 
 Vec MuzzleOf(const Part& Gun, double Angle)
@@ -63,14 +82,17 @@ Vec MuzzleOf(const Part& Gun, double Angle)
 
 bool CanFire(const Part& Gun, double Angle, const Vec& Direction)
 {
-	const Vec Own = TurnedLevel(Direction, Gun.Mount ? -Angle : 0.0);
-	const double Flat = std::hypot(Own.X, Own.Z);
-	if (!Gun.Works() || Flat < 1e-6)
+	return Gun.Works() && InArc(Gun, Angle, Direction) == Reach::Ok;
+}
+
+Reach ReachOf(const Part& Gun, double Angle, const Vec& Target)
+{
+	if (!Gun.Works())
 	{
-		return false;
+		return Reach::Ok;
 	}
-	const double Pitch = std::atan2(Own.Y, Flat) * InDegrees;
-	const double Aside = std::abs(std::atan2(-Own.X, -Own.Z)) * InDegrees;
-	return Pitch >= Gun.Type.LowestPitch && Pitch <= Gun.Type.HighestPitch && Aside <= Gun.Type.Arc * 0.5;
+	const double Turned = Gun.Mount ? Towards(*Gun.Mount, Angle, Target) : 0.0;
+	const Vec Muzzle = MuzzleOf(Gun, Turned);
+	return InArc(Gun, Turned, { Target.X - Muzzle.X, Target.Y - Muzzle.Y, Target.Z - Muzzle.Z });
 }
 }

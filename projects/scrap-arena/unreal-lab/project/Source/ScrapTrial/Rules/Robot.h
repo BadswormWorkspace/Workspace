@@ -144,6 +144,9 @@ const PartType& FindType(const std::string& Id);
 Vec CellCentre(const Cell& At);
 /** The game's vehicle, with the heavy cannon in the place of its gun when asked. */
 std::vector<Placement> VehicleDesign(bool bCannon);
+/** What is left of the health of a machine's core, and how much a whole one has. */
+double CoreHealth(const Robot& Machine);
+double CoreHealthWhenWhole();
 /** The parts a machine still has, whole again. */
 std::vector<Placement> DesignOf(const Robot& Machine);
 }
