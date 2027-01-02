@@ -1,0 +1,55 @@
+{
+  "hz": 60,
+  "scenarios": [
+    { "name": "whole", "cannon": false, "lose": "", "lose_at": 0, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 180, "throttle": 1, "steer": 0 },
+      { "name": "brake", "frames": 60, "throttle": -1, "steer": 0 },
+      { "name": "rest", "frames": 720, "throttle": 0, "steer": 0 } ] },
+    { "name": "turn", "cannon": false, "lose": "", "lose_at": 0, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 180, "throttle": 1, "steer": 0 },
+      { "name": "left", "frames": 120, "throttle": 1, "steer": 1 },
+      { "name": "right", "frames": 120, "throttle": 1, "steer": -1 } ] },
+    { "name": "lost-left", "cannon": false, "lose": "left", "lose_at": 30, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 120, "throttle": 1, "steer": 0 },
+      { "name": "rest", "frames": 840, "throttle": 0, "steer": 0 },
+      { "name": "back", "frames": 120, "throttle": -1, "steer": 0 } ] },
+    { "name": "lost-right", "cannon": false, "lose": "right", "lose_at": 30, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 120, "throttle": 1, "steer": 0 },
+      { "name": "rest", "frames": 840, "throttle": 0, "steer": 0 },
+      { "name": "back", "frames": 120, "throttle": -1, "steer": 0 } ] },
+    { "name": "lost-held", "cannon": false, "lose": "left", "lose_at": 30, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 120, "throttle": 0.5, "steer": -1 } ] },
+    { "name": "lost-moving", "cannon": false, "lose": "left", "lose_at": 240, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 180, "throttle": 1, "steer": 0 },
+      { "name": "after", "frames": 120, "throttle": 1, "steer": 0 } ] },
+    { "name": "lost-all", "cannon": false, "lose": "all", "lose_at": 30, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 120, "throttle": 1, "steer": 1 },
+      { "name": "rest", "frames": 600, "throttle": 0, "steer": 0 } ] },
+    { "name": "cannon", "cannon": true, "lose": "", "lose_at": 0, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 240, "throttle": 1, "steer": 0 },
+      { "name": "brake", "frames": 60, "throttle": -1, "steer": 0 } ] },
+    { "name": "wall", "cannon": false, "lose": "", "lose_at": 0, "wall": true, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 180, "throttle": 1, "steer": 0 } ] },
+    { "name": "wall-turn", "cannon": false, "lose": "", "lose_at": 0, "wall": true, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 120, "throttle": 1, "steer": 0 },
+      { "name": "into", "frames": 180, "throttle": 1, "steer": -1 } ] },
+    { "name": "wall-flat", "cannon": false, "lose": "", "lose_at": 0, "wall": true, "slides": false, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 75, "throttle": 1, "steer": 0 },
+      { "name": "into", "frames": 200, "throttle": 1, "steer": -1 } ] },
+    { "name": "wall-away", "cannon": false, "lose": "", "lose_at": 0, "wall": true, "leaves": true, "phases": [
+      { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
+      { "name": "go", "frames": 75, "throttle": 1, "steer": 0 },
+      { "name": "into", "frames": 200, "throttle": 1, "steer": 1 } ] }
+  ]
+}
