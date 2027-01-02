@@ -196,6 +196,17 @@
     return `<circle class="${css}" r="${r}"/>`
   }
 
+  /** Whether the place over a node is taken: by a link from above, or by the words under a node close above it. */
+  function takenAbove({ id }) {
+    const { nodes } = entry().board
+    const [x, y] = nodes[id]
+    const near = Object.values(nodes).some(([a, b]) => Math.abs(a - x) < 2 * R && b < y && y - b < 5 * R)
+    return near || entry().puzzle.links.some((l) => {
+      const end = l.to === id ? lineOf(l).at(-1) : l.from === id ? lineOf(l)[0] : null
+      return end && Math.abs(end[0] - x) < R / 2 && end[1] < y
+    })
+  }
+
   function drawNode(node, seen, choices, trace, told, looked, ended) {
     const [x, y] = entry().board.nodes[node.id]
     const at = seen?.nodes[node.id] ?? { state: 'idle', got: 0, left: 0 }
@@ -237,8 +248,8 @@
     if (faded) words.push(`faded, ${faded.replace('/', ' of ')}`)
     if (dial && !seen) words.push(`start ${own(choices.starts, node.id) ?? 0}`)
     if (words.length) out += `<text class="mark" y="${need > 1 ? R + 36 : R + 22}">${words.join(' · ')}</text>`
-    if (told?.nodes.includes(node.id)) out += `<text class="mark next" y="${-R - 23}">next</text>`
-    if (looked && Object.hasOwn(looked.marks, node.id)) out += `<text class="mark next" y="${-R - 23}">${looked.marks[node.id]}</text>`
+    const ahead = told?.nodes.includes(node.id) ? 'next' : looked && own(looked.marks, node.id)
+    if (ahead) out += takenAbove(node) ? `<text class="mark next beside" x="${-R + 7}" y="${-R - 6}">${ahead}</text>` : `<text class="mark next" y="${-R - 23}">${ahead}</text>`
     const way = node.kind === 'selector' ? entry().puzzle.links.find((l) => l.id === own(choices.ways, node.id)) : null
     const says = [`${node.id}, ${node.kind}${node.goal ? ', goal' : ''}`, mark, ...words,
       ...(node.kind === 'selector' ? [way ? `sends to ${way.to}` : 'no way chosen'] : []), ...(told?.nodes.includes(node.id) ? ['changes next'] : [])].join(', ')
@@ -298,7 +309,7 @@
       const { ticks } = tray(chosen())[ui.held]
       return `Now press a link: it gets ${ticks} tick${ticks === 1 ? '' : 's'} longer`
     }
-    if (looked) return 'Nothing has happened yet'
+    if (looked) return `If you start: ${looked.ending.said}`
     const open = entry().puzzle.nodes.filter((n) => n.kind === 'selector' && !own(chosen().ways, n.id)).map((n) => n.id)
     if (open.length) return `Press ${and(open)} to choose ${open.length === 1 ? 'its way' : 'their ways'}`
     if (missing.length) return missing.join('; ')
