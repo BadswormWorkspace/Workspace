@@ -34,8 +34,9 @@ value, no design or test of a real weapon.
 
 Proposed path of a rule: *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
-**Engine: Unreal 5.8, and no other** (Owner, 2027-01-02, in astra's chat: «Scrap Arena SOLO Unreal»). Some rules of the older pages rest on checks made for the earlier
-engine: they are listed under [to be done again in Unreal](#to-be-done-again-in-unreal).
+**Engine: Unreal 5.8, and no other** (Owner, 2027-01-02, in astra's chat: «Scrap Arena SOLO Unreal»). Some rules
+of the older pages rest on checks made for the earlier engine: they are listed under
+[to be done again in Unreal](#to-be-done-again-in-unreal).
 
 ## The project today
 
