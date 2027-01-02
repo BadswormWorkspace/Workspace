@@ -6,14 +6,22 @@ asked to see and hear a first playable scene in Unreal. Nothing was run, rendere
 this, and nothing starts from it: every start of Unreal needs its own yes from the owner and the
 producer's go. A video game only.
 
+**What changed after the approval** is a proposal until the owner or the colleague named says yes: the
+words of the [two ways it goes wrong](#when-it-goes-wrong), and [the turret that stays on the
+hull](#a-turret-that-stays-on-the-hull).
+
 ## In short
 
 - **About 60 seconds in the Badlands:** the player drives the grey vehicle with a recovered cannon on
   it, hears it fire, and cuts the turret off a tank that stands still.
 - **The play exists already as plain boxes.** What is missing is all that one sees and hears: the real
   shapes, the materials, the place, the sound, the effects and the HUD.
-- **The first real part is in Unreal, brought in by a script:** the heavy cannon, on 2027-01-02. Most of
-  the rest waited for it. Next are the two whole machines.
+- **Both machines have been drawn in Unreal with their real shapes,** on 2027-01-02, brought in by a
+  script ([#496](https://github.com/BadswormWorkspace/Workspace/pull/496)). Three of the four criteria
+  hold. The fourth does not: the turret that was cut off moved 85.93 cm, not 1 m, and stayed on the
+  tank's hull.
+- **The tank's shapes will change.** The owner asked for more detail and a tidier geometry on the tank and
+  its turret ([#517](https://github.com/BadswormWorkspace/Workspace/issues/517)).
 - **No building falls in it, and no enemy drives.** Neither is right in the packaged game yet
   ([#471](https://github.com/BadswormWorkspace/Workspace/pull/471)).
 
@@ -51,8 +59,65 @@ E, engine B, tracks B. The vehicle's own gun has no sound yet (#417). With the h
 the vehicle fires the gun those sounds were made for. The trial can already start that way. Driving
 the tank instead needs tracks, which are not made in Unreal.
 
-**If the tank's core goes first,** the turret can no longer be cut off: the scene says so and starts
-again with `Enter`. To avoid pulling the player there, the core is not marked.
+### When it goes wrong
+
+Proposed by dante; the words are for lena to confirm, the outcomes for nora. The scene asks for one
+thing, a turret that still works. When that can no longer be had it says so at once, in one line that
+stays until `Enter`, and starts again. The objective's line goes away meanwhile.
+
+| What happens | What the scene does | Words |
+|---|---|---|
+| The turret comes off and still works, with at least 40 of its 66 cubes | goes on: it is there to collect | `Collect the turret` |
+| The same, and the core goes later | goes on: what came off first stays good | the same |
+| The core goes while the turret is still on | starts again with `Enter` | `The core went first · Enter to try again` |
+| The turret comes off and no longer works, or is destroyed while still on | starts again with `Enter` | `The turret broke · Enter to try again` |
+
+- **So the scene never ends with scrap,** and `Scrap +N` leaves the screen. By the trial's rules a turret
+  broken too far gives a little scrap or nothing at all, and neither is what the scene asks for.
+- **Once off and working, it cannot be spoiled:** in the trial a shell only pushes a loose piece.
+- The core is not marked, so as not to pull the player there.
+- **For the scene to change:** the vehicle has no place for the tank's turret, so today the trial says
+  of a whole one `no place for it: scrap`. Here it has to say `Turret recovered`.
+
+The 40 cubes are the rule that a part works from 60% of its cubes up, read in the trial's data.
+
+### A turret that stays on the hull
+
+Seen on 2027-01-02 (#496): with its ring gone the turret rose by at least 70 cm, came down and came to rest
+on the tank's own hull, level, 51 cm lower than it was and turned to one side by 25 degrees, the same in
+all three runs.
+Nothing says that it does so every time. **It is a good end, as good as the ground,** if both of these
+hold.
+
+**1. It is drawn right and has really come down.** For the next plan that has a loose turret, in place of
+"at least 1 m":
+
+- it has come to rest, and its middle is at least 25 cm lower than when it came off. That is half the height
+  of the ring that held it: less means that something still holds it up;
+- each of its pieces is on its box, and the boxes move with the loose body, in the frame it comes off,
+  every half second after, and at rest. This does not change.
+
+The metre was there so that a turret that never moved could not pass. It was written without working out
+that the hull is just below. **The 25 cm are written after seeing that run, so they do not judge it again:**
+in #496 the criterion stays as approved and does not hold.
+
+**2. The player can collect it where it lies.** A person who drives straight up to the tank from where they
+fired gets it, without being told how and without a second try. **Today that may fail.** A part is
+collected within 2.5 m, flat, of the vehicle's middle, and the vehicle's nose is 3.25 m ahead of that.
+dante worked it out on paper from where the turret lay in #496, every 15 degrees round the tank:
+
+| The vehicle stops against the tank | It reaches the turret or its cannon from |
+|---|---|
+| nose first | 2 directions of 24, both a little to one side of the tank's front |
+| side on | 8 of 24 |
+
+From straight ahead, nose first, it misses by a few centimetres. It is one resting place out of many, and nobody has
+driven it. Three ways out, for nora and rex; none is chosen:
+
+- measure the 2.5 m from the vehicle's nearest side. It changes a rule taken from the Godot game, so it is
+  the owner's to decide;
+- let the player push the turret off with another shell. Whether one is enough is not known;
+- leave it so, and see in the first played scene whether people get there by themselves.
 
 **Left out:** the falling building, several vehicles, the garage, enemies that move or shoot, tracks,
 the laptop.
@@ -62,12 +127,13 @@ the laptop.
 | | There is | Missing | Who |
 |---|---|---|---|
 | Play | driving, firing, cutting off and collecting, in the trial (#411, #429) | a start and an end for this scene | dante |
-| Shapes | both machines, cut into one piece for each cube, in the asset store | bringing them into Unreal; drawing and removing their cubes one by one | dante, with silas and mira |
-| Materials | the colours by name, below, from the [review](certified-machines-restyle.md) | the materials in Unreal; what an uncovered cube looks like | mira, silas |
-| Place and light | a flat yard, a sun and a sky | the ground and the Badlands' light; a few objects of ours, from the kit of the buildings. No Fab pack: none is known to be taken | silas, mira |
-| Sound | the tank's four, chosen as files; impacts, debris and steel from the Godot game | playing them in Unreal; the files of the vehicle's engine on the game's branch (only in #361 today); wheels, wind, collecting | teo |
+| Shapes | both machines in Unreal, each cube with its own piece, which is removed and comes off with it ([#496](https://github.com/BadswormWorkspace/Workspace/pull/496), not merged) | a shape for the core, which is plain boxes; the tank and its turret made again ([#517](https://github.com/BadswormWorkspace/Workspace/issues/517)) and brought in again | dante, mira |
+| Materials | the colours by name, below, from the [review](certified-machines-restyle.md) | the materials in Unreal; what an uncovered cube looks like: in #496 the inside reads as dark and empty | mira, silas |
+| Place and light | a flat yard, a sun and a sky | the ground and the Badlands' light; a few objects of ours, from the kit of the buildings. On paper there are [the yard](unreal-first-scene-yard.md) and [what to look at](unreal-first-scene-references.md). No Fab pack: none is known to be taken | silas, mira, rex |
+| Sound | the tank's four, chosen as files; impacts, debris and steel from the Godot game | playing them in Unreal; the files of the vehicle's engine on the game's branch (only in #361 today); wheels, wind and collecting, which have [candidates](unreal-first-scene-sounds.md) to listen to | teo |
 | Effects | Godot's, as a model of what they must do | all of them, made again | teo |
-| HUD | rows of text for testing | the few things this minute needs | lena |
+| HUD | rows of text for testing; [a sketch](unreal-first-scene-hud.md) of this minute's | the few things this minute needs, built | lena |
+| Keys | driving, aiming, firing; `R` starts again | `M` for the sound and `Enter` to play again: the trial has neither | dante |
 | Budget | readings of the Godot game on the PC | any limit for Unreal | silas |
 
 ## What is heard and seen, by event
@@ -87,22 +153,25 @@ their level and distance are judged in Unreal. The files are in the asset store,
 | The turret is collected | **missing**: a short mechanical catch | the HUD's line |
 | The place | **missing**: wind | none |
 
-Tracks B are not used: nothing on tracks moves. Nobody has looked for the missing ones yet.
+Tracks B are not used: nothing on tracks moves. For the three missing ones teo has listed
+[candidates](unreal-first-scene-sounds.md) by their file names. Nobody has listened to them yet, and the
+owner chooses.
 
 ## What is on the screen
 
-From lena's answer on [#487](https://github.com/BadswormWorkspace/Workspace/pull/487), proposed.
+From lena's answer on [#487](https://github.com/BadswormWorkspace/Workspace/pull/487), proposed, and
+drawn in [lena's sketch](unreal-first-scene-hud.md).
 
 | In | What it shows |
 |---|---|
-| Keys, one line | `WASD drive · Mouse aim · Left fire · Middle look round · M sound` |
+| Keys, one line | `WASD drive · Mouse aim · Left fire · M sound`. No `Middle look round`: that button is chosen and not built, and the line names only what works |
 | Sound, top right | `M  Sound: off / on`: the game starts muted |
 | Objective, one line | `Cut off the tank's turret`, then `Collect the turret`. New, for this scene only |
 | Crosshair | the normal one, and the out-of-reach shape where the gun cannot reach the tank |
 | Machine | the core's bar and its number |
 | Weapon | `HEAVY CANNON`, with a bar that fills between shots, then `ready` |
-| The part taken | a diamond with its name on the turret, then `Turret recovered` for 3 s; `Scrap +N` if it broke |
-| End | `Done · Enter to play again` |
+| The part taken | a diamond with its name on the turret, then `Turret recovered` for 3 s |
+| End | `Done · Enter to play again`, or one of the two lines of [when it goes wrong](#when-it-goes-wrong) |
 
 Out: everything else of the HUD, the mark on the enemy's core included.
 
@@ -111,6 +180,11 @@ Out: everything else of the HUD, the mark on the enemy's core included.
 From mira's answer, proposed, as corrected by mira on 2027-01-02: the tank's files have no `marking` and
 no `lamp`. dante read the same in them. **Today's models are used, with the materials given in Unreal and the
 files untouched.** The restyled variants are not waited for: the owner has not chosen one yet.
+
+**After that, on 2027-01-02, the owner asked for the tank and its turret to be made better** (#517, mira): the look
+only, with the cubes where they are. Proposed: the work that does not need the new shapes goes on, and the
+tank is not shown as finished before them. When they arrive the same command brings them in, and the
+checks of #496 for the place of each piece and for the cubes that come off are made again.
 
 | Material in the file | The player's vehicle | The enemy's tank |
 |---|---|---|
@@ -163,7 +237,7 @@ Each step ends with something to look at, and the work can stop after any of the
 | | Step | It needs | It is done when |
 |---|---|---|---|
 | 1 | **Nothing is sent to Epic.** One short start, by itself | #471 | **done in one start**, 2027-01-01: no session of the usage statistics was opened. The line for crash reports is not shown to work, since nothing crashed; the firewall blocks them (#471) |
-| 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | **done for the cannon**, 2027-01-02 (#492); the wheel was only brought in; both machines are [planned](https://github.com/BadswormWorkspace/Workspace/pull/496) and wait for the owner. Done when one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
+| 2 | **The heavy cannon, a wheel, then both machines.** Stop point | 1 | **the cannon**, 2027-01-02 (#492), **and both machines**, the same day ([#496](https://github.com/BadswormWorkspace/Workspace/pull/496)): all that is asked here held. The fourth criterion of #496's own plan, on what comes off, does not hold. The owner saw four of the pictures, «si vanno bene», and then asked for #517; neither is a final yes to the look. Done when one command brings them in, with no file on GitHub; each piece is in its place and not mirrored; the materials' names are still there; a hit removes the same cubes as with plain boxes |
 | 3 | **Materials, place and light** | 2 | from the player's camera the vehicle, the tank and a recovered part can be told apart |
 | 4 | **Sound and effects** | 1 for the sound; 2 for where the effects go | each event of the minute is seen and heard when it happens |
 | 5 | **HUD** | 1 | the texts are read at 1600 x 900 and hide nothing |
@@ -190,15 +264,15 @@ this scene. It is not a graphics budget: that
 
 ## Not known yet
 
-- **What the real shapes cost once they can lose cubes.** The cannon came in well; whole machines were
-  not tried. If each cube's piece has to be drawn by itself it may be too
-  slow: nobody has tried.
+- **What the real shapes cost once they can lose cubes.** Two whole machines were drawn and hit in #496,
+  each cube with a piece of its own. The frame times noted there are of the editor, with no
+  limit to hold to: the cost in the package is still to be measured.
+- **Springs and suspension with the real shapes.** In #496 the vehicle drove by the game's formula. The player
+  drives by forces, and that has not been looked at.
 - **What realistic light and materials cost.** The trial's figures are of plain boxes, with no dust,
   sound or finished materials.
 - **Why a building falls differently in the packaged game.** It does so unseen too (#471). This scene has loose pieces too: the
   turret that comes off has to be looked at in the package, not only in the editor.
-- **How the cannon sits on the vehicle** with its real shape: it is a part of the tank. The trial
-  mounts it as boxes.
 - **Whether the Badlands are a grey morning or full sun.** The trailer's direction says the first; the
   first look astra advised for the plan (#430) says the second.
 - **How long it takes.** Nothing of this kind was measured. What was: a package is made in about two
