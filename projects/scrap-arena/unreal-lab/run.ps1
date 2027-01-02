@@ -25,6 +25,8 @@ with the producer: the build loads the processor and the disk fully.
                           with boxes, with the shapes and with boxes again, and the four criteria.
                           Leaves pictures. 30 minutes at most, and no new run after the 25th
                machines-rules  only the tests of that scene's rules, without Unreal
+               first-scene-rules  only the tests of the first scene's state, what it waits for
+                          and what it tells the HUD and the sounds (issue 485), without Unreal
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
@@ -62,7 +64,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'first-scene-rules', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Models = '',
@@ -311,7 +313,7 @@ function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
   }
   $log = Join-Path $results "$Name.txt"
   $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines|first-scene):|error|warning' } | ForEach-Object { Write-Host $_ } }
   if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
@@ -357,6 +359,8 @@ try {
   }
 
   if (& $wants 'machines-rules') { Test-Rules 'machines-rules' 'two-machines.cpp' '' }
+
+  if (& $wants 'first-scene-rules') { Test-Rules 'first-scene-rules' 'first-scene.cpp' '' }
 
   if (& $wants 'build') {
     # Without it the first run would make every shader again.
