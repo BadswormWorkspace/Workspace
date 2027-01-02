@@ -82,12 +82,17 @@ The files have positions and normals only.
 ## The restyle the owner chose
 
 After the page of the scene, on 2027-01-01 in mira's chat, the owner chose variant A of the
-[restyle review](certified-machines-restyle.md), kept in order, for both machines. The owner's words, relayed by mira-artist (the chat is not in the repository): on 2027-01-01 at 23:19
-(UTC+1), asked three things, the first of them «#461: per veicolo e carro scegli A o B?», they answered
-«1.A 2.si 3.A». **This scene does not show
+[restyle review](certified-machines-restyle.md), for both machines. **This scene does not show
 it.** On the vehicle A gives darker greys to parts such as the hood and the rear box, and in the files those
 share `paint` with the rest and are cut by cube. The tank here wears the enemy's colours. Applying A means
 building the models again, which ends their passports.
+
+The owner's words, relayed by mira-artist (the chat is not in the repository). On 2027-01-01 at 23:19
+(UTC+1) they answered «1.A 2.si 3.A» to these three questions, asked at 23:17:
+
+1. «#461: per veicolo e carro scegli A o B? Astra e io consigliamo A.»
+2. «#77: la sagoma ti va bene, così la taglio in cubi? Sì o no.»
+3. «#77, colori: A (ocra e rosso degli Scavenger) o B (giallo e blu, come nella issue)? Io andrei su A.»
 
 ## Seen since, in dante's try
 
