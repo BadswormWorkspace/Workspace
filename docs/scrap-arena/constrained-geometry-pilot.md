@@ -135,10 +135,13 @@ where everything outside the machine's mask has been put back from A.
   any part, less the lamps and their glass. The factors of two views may differ by a tenth
   at most. A smaller change of a whole view passes, on purpose: it is not hidden, because the
   factors are written in the sheet.
-- **5, colour, by eye.** For each part, a patch from each view is put beside the same two
-  patches of A, after that factor. The sheet says "same" or "different". The signal: each
-  part's middle colour in CIELAB, minus the same in A; where two views differ by more than 5
-  (ΔE76), the part is looked at first.
+- **5, colour, by eye.** For each part seen in two views, its two patches are put above the
+  same two patches of A, after that factor. The question is one: **between the two views,
+  does this part change as it does in A?** "Same": any change of hue, or from light to
+  shade, is also there in A, in the same direction. "Different": one patch has another hue,
+  or is clearly lighter or darker, and A has no such change. One "different" is a "no". The
+  signal: each part's middle colour in CIELAB, minus the same in A; where two views differ
+  by more than 5 (ΔE76), the part is looked at first.
 - **5, marks.** By eye, on the tiles of 4. A model makes its own marks at every try, so what
   is fixed beforehand is **where to look**: up to three places for each part, each in sight
   in two views, written and hashed with the list of parts. A place is a point on the surface
@@ -156,31 +159,43 @@ where everything outside the machine's mask has been put back from A.
 
 - 1: a support shortened by 5%, and, in another picture, a part of the body moved sideways by
   as much;
-- 2: a lamp removed;
+- 2: a lamp removed, and, in another picture, a part of the body;
 - 3: on the finished picture, the 1 to 2 pixels around the mask made paler, which putting the
   background back does not reach; and, for the script, one patch changed farther out;
-- 4: a signature added;
-- 5: a part recoloured in one view, and a mark wiped from one of the places in another.
+- 4: a signature added, and, in another picture, an object that A does not have;
+- 5: a part recoloured in one view, twice, on two parts; and a mark wiped from one of the
+  places.
 
 mira-artist makes those of 1 and 2 in the scene: a retouched picture has faults of its own.
 Each fault must first be visible at full size to silas-3d; if not, it is made stronger, and the
 sheet says how strong.
 
-**The trial is blind.** silas mixes them, once, with clean copies of A, and keeps the key.
-quinn-qa is not told which are spoiled or how many, and answers for each picture by its
-number. For each view, two of the clean copies are the same file: two different answers to
-them mean that the eye does not hold.
+**The trial is blind.** silas mixes the pictures, once, with clean copies of A, and keeps
+the key. One picture may hold the faults of several checks, and counts as clean for the
+others. quinn-qa is not told which are spoiled or how many, only the least numbers below,
+and answers every check for each picture by its number.
 
-**When a check may be used**, for each view, fixed before the trial:
+**The least numbers, for each view and each check**, with the real ones written by silas in the
+key before mixing:
 
-- every spoiled picture whose fault can be seen in that view is found;
-- of the clean ones, at most one in four is refused;
-- the two equal copies get the same answer.
+- two pictures with its fault, in sight in that view;
+- four without it, and two of these are the same file, as an equal pair.
+
+For the colour of 5, the unit is a pair of views and not a picture: two pairs with a recoloured
+part, four without, and two of these equal. A pair is refused when one of its parts is
+"different".
+
+**When a check may be used**, for each view (for 5, each pair of views), fixed before the
+trial:
+
+- every picture with its fault is found;
+- of those without it, at most one in four is refused: with four, one;
+- the equal pair gets the same answer.
 
 A check that misses this is mended and tried again with a new mix. If it still misses, it is
 not used in that view and the sheet says so; check 1 must hold in at least two views, or the
-pilot stops here. quinn-qa writes the time each try takes: if it is too long, fewer tries are
-made, never a shorter look.
+pilot stops here. A result says beside it which checks were not used, and where. quinn-qa
+writes the time each try takes: if it is too long, fewer tries are made, never a shorter look.
 
 The 5 and 20 pixels of check 1 and the 2, 5, 100, the tenth and the one in four are starting
 values; the first two are set again on the real pictures of the shortened support. Limits,
@@ -194,9 +209,11 @@ later, every try is judged again.
 - **5.** The same change in all views should raise no alarm, and a darker, a lighter or a
   slightly warmer picture did not. A strong warm tint did, on 19 parts of 52. Those alarms
   are false, because the views did agree: the same tint moves a part in full light farther,
-  in CIELAB, than the same part in shade. One view a fifth or a tenth darker was caught by
-  the factor. **One part alone** was often missed: a fifth darker in one view, 4 parts
-  caught of 52.
+  in CIELAB, than the same part in shade. Worked out, not measured, for the ochre of the
+  palette (linear .624, .296, .032) with the red times 1.3 and the blue times .6: ΔE76 is
+  11.5 at .6 of full light, 7.3 at .15 and 3.9 at .03, with white D65 and no change of
+  brightness taken away. One view a fifth or a tenth darker was caught by the factor. **One
+  part alone** was often missed: a fifth darker in one view, 4 parts caught of 52.
 
 **How far a model moved the background** is measured on its own picture, before anything is
 put back: the middle and the 99th percentile of the difference from A outside the mask, for
@@ -236,7 +253,7 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 
 - [x] A is made again with the lens, size and light above, and its parts are listed.
 - [ ] The places of the marks are checked by silas-3d; parts and places are hashed.
-- [ ] mira-artist makes the two spoiled pictures of check 1.
+- [ ] mira-artist makes the spoiled pictures of checks 1 and 2; silas-3d makes the others.
 - [ ] otto-producer opens a window. The cut-outs run on the graphics card too (`birefnet`,
       already installed), so trying the gate needs one as well.
 - [ ] The gate has failed all the spoiled pictures, which are made from A.
