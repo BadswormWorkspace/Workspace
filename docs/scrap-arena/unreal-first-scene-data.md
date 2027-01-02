@@ -39,8 +39,9 @@ outcomes are for nora to confirm).
 - **A core that goes after the turret changes nothing:** what came off before the core is recovered [D]
   ([salvage](salvage-rule-design.md#what-the-owner-decided)).
 - **"Still works"** is 60% of its cubes or more [D]: 40 of the turret's 66.
-- From `done` and `failed` only `Enter` leads out, and it does nothing in the other two. In `done` the scene
-  takes it at once, even while the HUD still shows `Turret recovered` [P].
+- **`Enter` works only while `can_restart` is true:** from the start of `failed`, and in `done` from 3 s after
+  `turret_collected`, when the HUD puts `Done · Enter to play again` in the place of `Turret recovered`. So
+  who presses it by instinct does not miss the good news [P] lena.
 
 In the trial: no phase. Its code knows each of these facts at the moment of the hit.
 
@@ -54,6 +55,7 @@ In the trial: no phase. Its code knows each of these facts at the moment of the 
 | `gun_reaches` | whether the gun can be brought to bear on the point aimed at | HUD: the crosshair, normal or struck | [P] #364, not merged | [not the same thing](#two-things-to-watch) |
 | `gun_reach_why` | when it does not: `low`, `high` or `side`; otherwise nothing | HUD: the words under the struck crosshair. Without a reason it shows the sign alone | [P] lena, from #364's three texts | no |
 | `turret_to_collect`, `turret_place` | whether there is a turret to collect, true only while `phase` is `collect`, and where it is | HUD: the diamond | [P] scene's page | the place |
+| `can_restart` | whether `Enter` starts the scene again | HUD: `Done · Enter to play again` shows when it is true | [P] lena | no |
 | `speed`, `throttle` | the vehicle's metres a second over the ground, and how far the player pushes, -1 to 1 | sounds: engine and wheels; effects: dust | [P] scene's page | `speed` yes; `throttle` private |
 | `tank_core_stands` | whether the tank still has its core | sounds: whether its engine idles, [Open] | | yes |
 | `sound_on` | off when the game starts; `M` turns it [D] | HUD, and every sound | [D] `direction.md` | no |
@@ -74,13 +76,14 @@ Each carries the place where it happens.
 | `turret_landed` | the loose turret first touches the ground, or the tank's hull | on which of the two | `steel_crash_*`, dust | no |
 | `turret_collected` | the player gets near enough to a turret that works | | the catch, which is missing; `Turret recovered` | as a line of text |
 | `tank_core_gone` | the tank's core is destroyed: under a quarter of its cubes left, so 1 of 8 | | none is listed | known at the hit, not told |
-| `restarted` | `Enter`, in `done` or `failed` | | every sound of the last try stops | `R`, at any time |
+| `restarted` | `Enter`, while `can_restart` is true | | every sound of the last try stops | `R`, at any time |
 
 - **Order within one hit:** `shell_landed`, `cubes_broken`, `turret_off`, `tank_core_gone`, and the phase
   last. So the phase is decided once, with all of the hit known.
-- **The keys line** fades after the first `shot_fired`, as lena proposes. The HUD counts that, and the
-  3 s of `Turret recovered`, by itself, and begins again at `restarted`: the scene has no value for
-  either.
+- **The keys line** fades after the first `shot_fired`, as lena proposes. The HUD sees to it by itself, and
+  brings the line back at `restarted`.
+- **The 3 s of `Turret recovered`** are counted in one place only, the scene: the HUD follows `can_restart`,
+  so the line and the key change together.
 - **The wind** needs nothing from the scene.
 - **With the sound off** the events happen all the same. Nothing is told by sound alone.
 
@@ -119,13 +122,13 @@ Nothing here chooses. The last column is who it is for.
 | | Question | For |
 |---|---|---|
 | 1 | **`Turret recovered`, or scrap?** By the rule decided for the garage the vehicle turns the turret into 33 scrap, and on the HUD "recovered" means that it goes to the run's inventory. #518 asks for `Turret recovered` in this scene | nora and dante, then the owner if the rule is to change |
-| 2 | Does the cannon that comes with the turret get a word? | nora, lena |
+| 2 | Does the cannon that comes with the turret get a word? lena proposes none in this scene: one notice at a time, and the turret is what it asks for. It hangs on question 1, since by the garage's rules the part really recovered is the cannon | nora, with question 1 |
 | 3 | The two ways to fail, and their outcomes | nora, on #518 |
 | 4 | From how near a part is collected. Today within 2.5 m of the vehicle's middle; rex proposes also within 1 m of its body | the owner, on #518 |
 | 5 | Whether other loose parts of the tank can be collected in this scene, and with what sign | dante, nora |
 | 6 | Whether the tank's engine stops when its core goes | teo |
 | 7 | What a shell sounds like on `other`: a pillar, a brick wall, the building, a loose piece | teo |
-| 8 | Whether `sound_on` survives `Enter` | lena, teo |
+| 8 | Whether `sound_on` survives `Enter`. lena proposes yes: `Enter` starts the scene again, not the player's preferences | teo |
 
 ## How this was made, and what was not checked
 
