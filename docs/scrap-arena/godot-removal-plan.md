@@ -2,7 +2,8 @@
 
 Issue #399, by vera-partner, 2027-01-02. What it answers is in
 [`direction.md`](../../projects/scrap-arena/direction.md), "Unreal is final, and Godot leaves the active branch":
-**in the end no file of Scrap Arena on the active branch names Godot.** **This page is a proposal. Nothing was deleted, moved, closed or merged to write it,** and no engine was
+**in the end no file of Scrap Arena on the active branch mentions the old engine, by name or otherwise.
+The mentions stay in Git's history only, and the decisions about the game stay in neutral words.** **This page is a proposal. Nothing was deleted, moved, closed or merged to write it,** and no engine was
 opened. Read on `concept/scrap-arena` at `cd94a42d`; what the Unreal trial uses was listed by dante from its
 code at `76e065d1` (#552).
 
@@ -50,13 +51,13 @@ Numbers change, so here are the commands that give them, from the root of the re
 | Models and sounds | `grep scrap-arena/game/data assets.manifest` | **move, never delete** |
 | Recipes that write into `game/` | `git grep -l game/data -- projects/scrap-arena/art projects/scrap-arena/audio` | keep, with the new path. `art/shared/cel_preview.py` stays too: in spite of its name, `base_pipeline.py` uses it |
 | Checks of the old light and haze: `check_palette.py`, `check_places.py`, `check_effects.py` | `git ls-files 'projects/scrap-arena/art/bible/check_*.py'` | remove after the first pictures from Unreal have answered the same questions |
-| Evidence of the Godot game | `git grep -l -i godot -- projects/scrap-arena/evidence` | remove what only proves Godot; keep what supports an approval of the look or of a sound, and all of `evidence/unreal-lab`, which proves the choice of Unreal. In what is kept, "the earlier engine" takes the name's place |
-| Design pages | `git grep -l -i godot -- docs/scrap-arena` | keep the rules, take out the engine; the pages `unreal-lab-*` and `unreal-trial-*` keep their results and lose the name |
+| Evidence of the Godot game | `git grep -l -i godot -- projects/scrap-arena/evidence` | remove what only proves Godot; keep what supports an approval of the look or of a sound, and all of `evidence/unreal-lab`, which proves the choice of Unreal. What is kept is reworded so that it stands without the old engine |
+| Design pages | `git grep -l -i godot -- docs/scrap-arena` | keep the rules, take out the engine; the pages `unreal-lab-*` and `unreal-trial-*` keep the results of Unreal; the comparisons go |
 | Names and comments in the Unreal code | `git grep -n -i -E 'godot\|\.gd\b' -- projects/scrap-arena/unreal-lab`, once it is on the branch | rename, with the same numbers |
 | Pages that are only about Godot | `baseline-manual.md`, `unmerged-godot-census.md`, the old code plans | remove, once their rules are written elsewhere |
 | `baseline-rules.md` | | keep until Unreal has its own page of rules and numbers |
 | Old cards | `git grep -l -i godot -- workspace/2026-12-25_scrap-arena` | archive |
-| `direction.md` | `git grep -n -i godot -- projects/scrap-arena/direction.md` | last of all: keep every rule still in force, take out the sections only about Godot. The quotes as they were stay in Git's history |
+| `direction.md` | `git grep -n -i godot -- projects/scrap-arena/direction.md` | last of all: keep every decision about the game, in neutral words; take out the sections only about Godot, and the quotes that name it. Before the pull request, a list of the decisions shows that none was lost |
 
 **Not touched:** the Tenmark project and the card of the hand-tracking game, which use Godot; the Workspace
 app's own Godot adapter and its tests; third-party skills; the history of Git.
@@ -105,6 +106,8 @@ request of its own that can be reverted, with quinn-qa's review.
 | 6 | **Issues and pull requests,** closed or rewritten as above | each has its reason written |
 | 7 | **The PC:** old worktrees and local copies, one by one, each with its owner's word that nothing is unsaved. None that holds untracked files is deleted | |
 
+- **Nothing is removed until two things are safe:** what Unreal takes from `game/` (step 2) and the Unreal pull
+  requests (step 1).
 - **The demo comes first** (#545). Steps 1 to 5 wait for a moment when nobody is building or trying it.
 - **Nothing is taken out of Git's history,** so every step can be undone.
 - **The Godot program on the PC stays:** Tenmark uses it.

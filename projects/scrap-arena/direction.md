@@ -17,6 +17,10 @@ available. With it came these conditions, in the producer's words:
 - no local folder that holds untracked files is deleted;
 - an issue closes only with its reason, and after what can be used again is saved.
 
+The same choice then reached the partner's own chat, with this: "preserva cronologia Git e decisioni
+di gioco neutrali; tutte le menzioni del vecchio motore restano soltanto nella cronologia. Non
+intervenire sui progetti estranei e non rimuovere finché dipendenze e PR UE non sono al sicuro."
+
 Two texts had come just before, both speaking of the owner in the third person, here with a name left
 out. In the partner's chat, at 09:20:43 UTC+1 (08:20:43Z): "Unreal definitivo Scrap Arena, vuole
 rimuovere tutti i file e riferimenti Godot, include issue", and "Revoca audit Godot, Graphics & VFX
@@ -30,7 +34,7 @@ As the partner reads it:
 - **Unreal is the engine of Scrap Arena, for good,** and the Graphics and VFX Bible is for Unreal only.
 - **When the clean-up ends, nothing of Scrap Arena on the active branch names Godot,** this file
   included. What was there stays in Git's history.
-- **The rules approved so far stay.** They belong to the game and not to the engine.
+- **The rules approved so far stay,** in words that name no old engine. They belong to the game.
 - **It is about Scrap Arena only.** Other projects of the repository that use Godot are not touched.
 - **This entry removes, closes and merges nothing by itself.** The inventory and the order are in
   `docs/scrap-arena/godot-removal-plan.md`, a proposal. Each step, and each issue or pull request by
