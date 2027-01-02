@@ -28,6 +28,11 @@ and fails if the list or a copy is out of date.
 
 Until it is built, the page says so and gives the two commands.
 
+The sounds whose files may not be published or given to others are never listed
+nor copied: `audio/library/`, wherever it is, and `audio/tank/e/`. `PRIVATE` in
+`build.mjs` names them, and a test fails when the manifest gets a sound from a
+folder that is neither private nor known to be free.
+
 What it says about each asset comes from [gallery.json](gallery.json):
 
 - `rules`: the first one that matches a file gives its subject, its status, a

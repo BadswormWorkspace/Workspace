@@ -28,9 +28,10 @@ export const CARD = 'workspace/2026-12-25_scrap-arena/';
 const GALLERY = CARD + 'gallery/';
 const COPIES = GALLERY + 'files/';
 const LOCAL = GALLERY + 'local/';
-// Sounds cut from the owner's commercial libraries: the repository is public, so never listed
-// nor copied, whatever Git tracks and gallery.json says.
-const PRIVATE = PROJECT + 'game/data/audio/library/';
+// Sounds whose files may not be published or given to others (audio/README.md, "Files, sources
+// and licences"): never listed nor copied, whatever Git tracks and gallery.json says. By the end
+// of the folder's path, so that they stay out when the folder moves.
+const PRIVATE = [/(^|\/)audio\/library\//, /(^|\/)audio\/tank\/e\//];
 const TYPES = {
   image: ['.png', '.jpg', '.jpeg', '.webp', '.gif'],
   video: ['.mp4', '.webm'],
@@ -40,6 +41,7 @@ const TYPES = {
 export const STATUSES = ['approved', 'waiting', 'old'];
 const FACETS = ['before', 'after'];
 
+export const isPrivate = file => PRIVATE.some(pattern => pattern.test(file));
 export const typeOf = file => Object.keys(TYPES).find(type => TYPES[type].includes(path.posix.extname(file).toLowerCase()));
 /** How a rule names a file: card:captures/x.png or project:evidence/x.jpg. */
 export const shortPath = file => file.startsWith(CARD) ? 'card:' + file.slice(CARD.length) : 'project:' + file.slice(PROJECT.length);
@@ -74,7 +76,7 @@ export function listAssets(files, rules, soundFrom = {}) {
   const seen = new Map(), same = new Map(), unmatched = [], unheard = [];
   for (const entry of [...files].sort((a, b) => Number(b.file.startsWith(CARD)) - Number(a.file.startsWith(CARD)) || (a.file < b.file ? -1 : 1))) {
     const type = typeOf(entry.file);
-    if (!type || entry.file.startsWith(GALLERY) || entry.file.startsWith(PRIVATE)) continue;
+    if (!type || entry.file.startsWith(GALLERY) || isPrivate(entry.file)) continue;
     const short = shortPath(entry.file);
     const rule = rules.find(candidate => new RegExp(candidate.match).test(short));
     if (rule?.skip) continue;
@@ -170,7 +172,7 @@ export async function projectFiles(repo) {
   };
   const tracked = git(repo, 'ls-files', '--', PROJECT, CARD).split('\n');
   const named = (await readManifest(repo)).map(entry => entry.path).filter(file => file.startsWith(PROJECT) || file.startsWith(CARD));
-  const files = [...new Set([...tracked, ...named])].filter(file => typeOf(file) && !file.startsWith(GALLERY) && !file.startsWith(PRIVATE));
+  const files = [...new Set([...tracked, ...named])].filter(file => typeOf(file) && !file.startsWith(GALLERY) && !isPrivate(file));
   const lost = files.filter(file => !existsSync(path.join(repo, file)));
   if (lost.length) throw new Error(`Not on this computer; run "npm run assets -- restore" first:\n  ${lost.join('\n  ')}`);
   return files.map(file => {
