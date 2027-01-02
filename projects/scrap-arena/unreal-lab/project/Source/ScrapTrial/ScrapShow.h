@@ -65,6 +65,7 @@ private:
 	Scrap::Show::Wave Engine;
 	TWeakObjectPtr<UAudioComponent> EngineVoice;
 	TArray<FPlaying> Playing;
+	bool bWasOn = false;
 	int32 Shots = 0;
 
 	TWeakObjectPtr<const AScrapDebris> Watched;

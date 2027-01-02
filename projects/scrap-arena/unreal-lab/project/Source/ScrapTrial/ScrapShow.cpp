@@ -145,10 +145,12 @@ void AScrapShow::Play(const Scrap::FirstScene::Event& One, bool bSound)
 
 bool AScrapShow::Follow(const AScrapTank& Tank, const AScrapDebris* Turret, bool bSound)
 {
-	if (!bSound)
+	// Only as it is turned off: what fades from then on is left to end.
+	if (bWasOn && !bSound)
 	{
 		Hush();
 	}
+	bWasOn = bSound;
 	const bool bRuns = bSound && !Engine.Samples.empty() && Tank.GetMachine() && Scrap::CoreHealth(*Tank.GetMachine()) > 0.0;
 	UAudioComponent* Voice = EngineVoice.Get();
 	if (bRuns && !Voice)

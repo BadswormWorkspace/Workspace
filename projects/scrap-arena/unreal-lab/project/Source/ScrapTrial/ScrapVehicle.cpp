@@ -14,6 +14,7 @@
 #include "Rules/GameData.h"
 #include "Rules/Gun.h"
 #include "ScrapDebris.h"
+#include "ScrapFirstScene.h"
 #include "ScrapGameMode.h"
 #include "ScrapShapes.h"
 #include "ScrapShots.h"
