@@ -94,7 +94,7 @@ that is 190 m, far more than anything built here. So **the land says from afar w
 | Zone | Far: the rock, high x wide | Near: what is built |
 | --- | --- | --- |
 | Città Fortezza | a table with a **level** top, 125 m x 1.5 km: about 20 x 240 pixels from the base | the 18 m wall, known from about 390 m, 17 s before; the 31.5 m tower from 670 m; the wall closes a notch in the rock's face |
-| Recuperatori | a **broken** ridge with a gap, 90 m x 600 m: about 25 x 145 pixels from the base, some 60 wide from the city | the 15 m leaning boom, from about 320 m, 14 s before |
+| Recuperatori | a **broken** ridge with a gap, 90 m x 600 m: about 25 x 145 pixels from the base, some 60 pixels wide from the city | the 15 m leaning boom, from about 320 m, 14 s before |
 | The Foundry | **one rock standing alone**, 90 m, some 300 m behind the base: about 25 pixels from the camp, 14 from the city | the 19 m water tower, from about 400 m |
 
 The table and the ridge are lower than the rule asks and count on their width: **the blockout has to say whether that is
@@ -110,7 +110,8 @@ wall or boom, and only within 100 m the doors and lamps, where detail is spent.
   rest stays open. One long empty stretch, before the city.
 - **Poles along the roads every 50 m,** without wires: two `concrete_pillar` on top of each other, 9 m tall and 1 m
   thick, seen out to about 300 m. They give the speed. The kit's `light_pole` is only 0.22 m thick above its footing:
-  it stays inside the zones.
+  it stays inside the zones. Both sizes are read in [the kit's script](../../projects/scrap-arena/art/kit/build_kit.py),
+  not measured on a model.
 - **Stones and tracks beside the wheels,** low and without shadows. Dry thorns are few and the first to go.
 - **Nothing low and solid on or near the road:** at 80 km/h it is seen too late. Solid things there are at least
   2 m high; barrels stand in groups, off the road.
