@@ -669,7 +669,8 @@ Found while writing. Each has a proposal above or a decision below.
 - **Other documents still ask for cel shading.** `machine-variants.md`,
   `detail-target.md`, `projects/scrap-arena/README.md` and the wiki belong to others
   or describe the Godot game. The trailer's prompts (#272) say "ink outlines and flat
-  shading": the owner was asked on 2027-01-01 whether the trailer changes too.
+  shading": the owner was asked on 2027-01-01 whether the trailer changes too, and
+  said yes (#273). **The trailer is suspended since 2027-01-02** (#271, as relayed).
 
 ## Decisions for the owner
 

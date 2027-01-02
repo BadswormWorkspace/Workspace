@@ -6,6 +6,12 @@ is framed, what it is compared with and when it is accepted. Everything here is
 **[Proposed]**, except where the owner's answer is cited. A fictional game: appearance
 only, nothing on how a real device works.
 
+**The trailer is suspended since 2027-01-02: sections A and C are off the list** and take no
+window and no GPU time. The owner's words, as relayed by the coordinating session and
+recorded in #271: «Io mettere in pausa se non anzi proprio cancellerei l'idea del trailer».
+It starts again only on a new request from the owner. The text of A and C stays as a record,
+and nothing already made is deleted.
+
 How to make and judge a render is in [the render guide](art-bible-renders.md). The
 pictures, the models and the references are private and never go to GitHub.
 
@@ -13,19 +19,24 @@ pictures, the models and the references are private and never go to GitHub.
 
 | # | Picture | State | Needs |
 | --- | --- | --- | --- |
-| A | Trailer keyframes 4, 3, 1, 2 in the realistic finish | **ready to try** | a window |
-| B | Modules, boards 1, 2, 3 in the accepted look | **ready to try** | a window, after A |
-| C | Trailer keyframes 5 and 6 | not ready | models, then A accepted |
+| A | Trailer keyframes 4, 3, 1, 2 in the realistic finish | **suspended** 2027-01-02; was: ready to try | a window |
+| B | Modules, boards 1, 2, 3 in the accepted look | **made and accepted** 2027-01-01 (#386); was: ready to try | nothing more |
+| C | Trailer keyframes 5 and 6 | **suspended** 2027-01-02; was: not ready | models, then A accepted |
 | D | How a stopped part and a warning look | not ready | an agreed design |
 | E | The garage, two machines in four moments | not ready | models, and the owner's wish to see it |
 
 "Ready to try" means that the code is written and compiles. **It has not been run in
 Blender**, so the first minutes of the window go to what does not work.
 
-**If there is time for one thing only, it is A.** Few pictures, finished: a picture that
+**If there is time for one thing only, it is A** (as first written; see below). Few pictures, finished: a picture that
 fails its conditions is made again or left out, never shown "for now".
 
+**Since the suspension A has no priority**, and B is done: the owner accepted its boards
+on 2027-01-01 (#386). What goes into the next window is the producer's decision.
+
 ## A. Trailer keyframes (#273)
+
+**Suspended since 2027-01-02. Do not start.**
 
 The owner accepted keyframes 1 to 4; keyframes 1, 2 and 3 in the earlier drawn finish,
 4 in the realistic one. What is made now is the finish of 1, 2 and 3 and two small
@@ -108,6 +119,8 @@ They are not asked again here.
 Afterwards a new pull request brings the words of the supplement in line with the boards.
 
 ## C. Keyframes 5 and 6
+
+**Suspended since 2027-01-02. Do not start**, models included.
 
 They need two machines that do not exist as models: the blue and cream walker of the
 garrison and the Scavenger tractor, and a street. Framings are in the trailer's direction.

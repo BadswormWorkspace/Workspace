@@ -155,7 +155,8 @@ one picture to the next, and does not know a size. So:
   (these words are not tested).
 - `trellis2` reads only a picture. Give it one whole object in soft, neutral light: strong
   light is expected to end up painted into the colour (not tested).
-- No trailer clip starts from a keyframe the owner has not accepted.
+- No trailer clip starts from a keyframe the owner has not accepted. Since 2027-01-02 none
+  starts at all: the trailer is suspended (#271, as relayed).
 
 ## Approval
 
