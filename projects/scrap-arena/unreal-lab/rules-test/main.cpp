@@ -1,5 +1,5 @@
-// The tests of the rules, without Unreal. run.ps1 -Stage rules compiles and runs it:
-//   rules-test.exe <folder of the Godot reference>
+// The tests of driving, shots and salvage, without Unreal. run.ps1 -Stage rules compiles and
+// runs it. It needs nothing else: what compares with the first game's own runs is comparison.cpp.
 // Prints a line for each check; exit code 0 only when all pass.
 #include "Driving.h"
 #include "GameData.h"
@@ -9,7 +9,6 @@
 
 #include <algorithm>
 #include <cmath>
-#include <fstream>
 #include <iostream>
 #include <sstream>
 
@@ -287,66 +286,6 @@ void TestTheForcesWithoutWheels()
 	Expect(Bare.Speed() < 0.05 && Bare.Body.Up.Y > 0.9, "without wheels it slides on its hull and stops");
 }
 
-/** Plays a scenario on open ground and keeps to Godot's own run, frame by frame. */
-void TestAgainstGodot(const Scenario& Play, const std::string& Folder)
-{
-	std::ifstream File(Folder + "/" + Play.Name + "/frames.csv");
-	std::string Row;
-	if (!std::getline(File, Row))
-	{
-		Expect(false, Play.Name + ": no reference, run the stage reference first");
-		return;
-	}
-	Driving Vehicle(VehicleDesign(Play.bCannon));
-	double X = 0.0;
-	double Z = 0.0;
-	double Off = 0.0;
-	double Bent = 0.0;
-	double StartX = 0.0;
-	double StartZ = 0.0;
-	int Frame = 0;
-	bool bWhole = true;
-	for (const Phase& Each : Play.Phases)
-	{
-		for (int Count = 0; Count < Each.Frames; ++Count, ++Frame)
-		{
-			if (!Play.Lose.empty() && Frame == Play.LoseAt)
-			{
-				Lost Out;
-				Vehicle.Machine.LoseSide(Play.Lose == "left" ? -1 : Play.Lose == "right" ? 1 : 0, Out);
-			}
-			// After a slide Godot's rounding can leave it a forward speed of about 1e-39
-			// m/s, and then the first step backwards brakes instead of speeding up: 4 mm
-			// a frame from there on. The trial has no such rest, so it is given one here.
-			if (Each.Name == "back" && Count == 0 && std::abs(Vehicle.Car.ForwardSpeed) < 1e-9)
-			{
-				Vehicle.Car.ForwardSpeed = 1e-39;
-			}
-			const Vec Velocity = Vehicle.Step(Each.Throttle, Each.Steer, Tick);
-			X += Velocity.X * Tick;
-			Z += Velocity.Z * Tick;
-			double Wanted[4] = {};
-			std::string Name;
-			char Comma = 0;
-			bWhole = bWhole && std::getline(File, Row);
-			std::istringstream Fields(Row);
-			Fields >> Wanted[0] >> Comma;
-			std::getline(Fields, Name, ',');
-			Fields >> Wanted[1] >> Comma >> Wanted[2] >> Comma >> Wanted[3];
-			bWhole = bWhole && !Fields.fail() && static_cast<int>(Wanted[0]) == Frame && Name == Each.Name;
-			if (Frame == 0)
-			{
-				StartX = Wanted[1];
-				StartZ = Wanted[2];
-			}
-			Off = std::max(Off, std::hypot(X - Wanted[1] + StartX, Z - Wanted[2] + StartZ));
-			Bent = std::max(Bent, std::abs(std::remainder(Vehicle.Yaw - Wanted[3], 360.0 * Degree)) / Degree);
-		}
-	}
-	std::ostringstream Line;
-	Line << Play.Name << ": at most " << Off << " m and " << Bent << " degrees from Godot's run, in " << Frame << " frames";
-	Expect(bWhole && Off <= 0.05 && Bent <= 0.5, Line.str());
-}
 }
 
 /** What all the pieces give together. */
@@ -468,46 +407,172 @@ void TestTheGun()
 	Expect(CanFire(*Cannon, 0.0, Ray(0.0, 19.0)) && !CanFire(*Cannon, 0.0, Ray(0.0, 21.0)) && !CanFire(*Cannon, 0.0, Ray(0.0, -11.0)), "and it cannot point high or low");
 }
 
-/** The same shots as the Godot game, one by one: the same cubes must be left. */
-void TestShotsAgainstGodot(const Volley& Play, const std::string& Folder)
+/** What a machine has left after so many shots of a volley: each part with its cubes, and nothing once it is destroyed. */
+struct LeftAfter
 {
-	std::ifstream File(Folder + "/shots-" + Play.Name + ".txt");
-	if (!File)
-	{
-		Expect(false, "shots " + Play.Name + ": no reference");
-		return;
-	}
-	Robot Machine(Play.bTank ? Data::Tank : Data::Vehicle);
-	const std::size_t Whole = Machine.GetParts().size();
-	Lost Out;
+	std::string Volley;
 	int Shots = 0;
-	int Different = 0;
-	std::string First;
-	for (int Time = 0; Time < Play.Times; ++Time)
+	std::string Parts;
+};
+
+/** Where a vehicle is at the end of a phase of a scripted drive: metres, and degrees, left positive. */
+struct PlaceAfter
+{
+	std::string Drive;
+	std::string Phase;
+	double X = 0.0;
+	double Z = 0.0;
+	double Yaw = 0.0;
+};
+
+// Both tables are taken from the first game's own runs. Change a figure only when the rule behind it is changed on purpose.
+const std::vector<LeftAfter> ShotsLeave = {
+	{ "ring", 24, "track:48 track:48 hull:106 glacis:16 engine_deck:24 core:7" },
+	{ "ring", 48, "track:48 track:48 hull:87 glacis:16 engine_deck:20 core:2" },
+	{ "front", 12, "track:47 track:46 hull:105 glacis:6 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "front", 24, "track:45 track:43 hull:91 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "track", 8, "track:48 track:44 hull:112 glacis:16 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "track", 16, "track:48 hull:96 glacis:16 engine_deck:26 core:6 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "through", 6, "track:48 track:43 hull:106 glacis:16 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "through", 13, "track:48 hull:92 glacis:16 engine_deck:25 core:2 turret_ring:10 turret:66 heavy_cannon:12" },
+	{ "through", 14, "" },
+	{ "vehicle-side", 24, "wheel:5 wheel:5 wheel:5 vehicle_chassis:152 vehicle_ram:12 vehicle_cabin:37 core:8 vehicle_turret:12 vehicle_gun:12" },
+	{ "vehicle-side", 48, "wheel:5 wheel:5 wheel:5 vehicle_chassis:135 vehicle_ram:12 vehicle_cabin:32 core:6 vehicle_turret:10 vehicle_gun:12" },
+};
+
+const std::vector<PlaceAfter> DrivesEnd = {
+	{ "whole", "go", 0.0, -28.1167, 0.0 },
+	{ "whole", "brake", 0.0, -31.8958, 0.0 },
+	{ "whole", "rest", 0.0, -30.4063, 0.0 },
+	{ "turn", "go", 0.0, -28.1167, 0.0 },
+	{ "turn", "left", -8.4565, -46.1287, 63.9385 },
+	{ "turn", "right", -20.7041, -60.6122, 3.5294 },
+	{ "lost-left", "go", -4.3514, -10.3574, 54.0353 },
+	{ "lost-left", "rest", -15.411, -12.8427, 109.3648 },
+	{ "lost-left", "back", -9.6458, -13.6141, 81.9383 },
+	{ "lost-right", "go", 4.3514, -10.3574, -54.0353 },
+	{ "lost-right", "rest", 15.411, -12.8427, -109.3648 },
+	{ "lost-right", "back", 9.6458, -13.6141, -81.9383 },
+	{ "lost-held", "go", 0.4762, -6.3114, -9.541 },
+	{ "lost-moving", "go", 0.0, -28.1167, 0.0 },
+	{ "lost-moving", "after", -9.9178, -41.5487, 85.4401 },
+	{ "lost-all", "go", 0.0, 0.0, 0.0 },
+	{ "lost-all", "rest", 0.0, 0.0, 0.0 },
+	{ "cannon", "go", 0.0, -37.01, 0.0 },
+	{ "cannon", "brake", 0.0, -39.1716, 0.0 },
+};
+
+// The hole of a hit: which cubes go, and where what is left of the damage goes next.
+void TestWhatTheShotsLeave()
+{
+	std::size_t Seen = 0;
+	for (const Volley& Play : Data::Volleys)
 	{
-		for (const Vec& At : Play.At)
+		Robot Machine(Play.bTank ? Data::Tank : Data::Vehicle);
+		Lost Out;
+		const std::size_t Before = Seen;
+		for (int Shots = 1; Shots <= Play.Times * static_cast<int>(Play.At.size()); ++Shots)
 		{
-			Machine.Hit(At, Play.Direction, Play.Damage, Out);
-			std::string Left;
-			for (const PartPtr& One : Machine.GetParts())
+			Machine.Hit(Play.At[(Shots - 1) % Play.At.size()], Play.Direction, Play.Damage, Out);
+			for (const LeftAfter& Wanted : ShotsLeave)
 			{
-				Left += (Left.empty() ? "" : " ") + One->Type.Id + ":" + std::to_string(One->Cubes.size());
-			}
-			std::string Godot;
-			std::getline(File, Godot);
-			++Shots;
-			if (Left != Godot && Different++ == 0)
-			{
-				First = ", at shot " + std::to_string(Shots) + " here [" + Left + "], Godot [" + Godot + "]";
+				if (Wanted.Volley != Play.Name || Wanted.Shots != Shots)
+				{
+					continue;
+				}
+				std::string Left;
+				for (const PartPtr& One : Machine.GetParts())
+				{
+					Left += (Left.empty() ? "" : " ") + One->Type.Id + ":" + std::to_string(One->Cubes.size());
+				}
+				++Seen;
+				Expect(Left == Wanted.Parts, Play.Name + ", after " + std::to_string(Shots) + " shots: [" + Left + "]" + (Left == Wanted.Parts ? "" : ", wanted [" + Wanted.Parts + "]"));
 			}
 		}
+		Expect(Seen > Before, Play.Name + ": its shots are looked at");
 	}
-	std::string More;
-	Expect(Different == 0 && !std::getline(File, More), "shots " + Play.Name + ": " + std::to_string(Shots) + " leave what they leave in Godot, "
-		+ std::to_string(Whole - Machine.GetParts().size()) + " parts off" + First);
+	Expect(Seen == ShotsLeave.size(), "every line of the shots was looked at");
 }
 
-int main(int Count, char** Arguments)
+// The scripted shots run out of damage before they get that far, so this one has plenty. It goes in
+// from the front at x 0.3, in the middle of a row of cubes half a metre apart: by hand, the one at
+// x 1.75 is 1.45 m aside and the one at x -1.25 is 1.55 m. The hole reaches 1.5 m.
+void TestHowFarAHitReaches()
+{
+	Robot Tank(Data::Tank);
+	const Cell Within = { 3, 2, -6 };
+	const Cell Beyond = { -3, 2, -6 };
+	const auto Stands = [&](const Cell& At)
+	{
+		for (const PartPtr& One : Tank.GetParts())
+		{
+			if (std::any_of(One->Cubes.begin(), One->Cubes.end(), [&](const Cube& Each) { return Each.At == At; }))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	Expect(Stands(Within) && Stands(Beyond), "the tank has a cube on both sides of the shot");
+	Lost Out;
+	Tank.Hit({ 0.3, 1.25, -3.0 }, { 0.0, 0.0, 1.0 }, 10000.0, Out);
+	Expect(!Stands(Within), "a hit with damage to spare takes the cube 1.45 m aside");
+	Expect(Tank.IsAlive() && Stands(Beyond), "and leaves the one 1.55 m aside");
+}
+
+// Steering, the grip across, the pull of a dead side. The limits are those of the comparison.
+void TestWhereTheDrivesEnd()
+{
+	std::size_t Seen = 0;
+	for (const Scenario& Play : Data::Scenarios)
+	{
+		if (Play.bWall)
+		{
+			continue;
+		}
+		Driving Vehicle(VehicleDesign(Play.bCannon));
+		double X = 0.0;
+		double Z = 0.0;
+		int Frame = 0;
+		const std::size_t Before = Seen;
+		for (const Phase& Each : Play.Phases)
+		{
+			for (int Count = 0; Count < Each.Frames; ++Count, ++Frame)
+			{
+				if (!Play.Lose.empty() && Frame == Play.LoseAt)
+				{
+					Lost Out;
+					Vehicle.Machine.LoseSide(Play.Lose == "left" ? -1 : Play.Lose == "right" ? 1 : 0, Out);
+				}
+				// The run these figures come from was not quite at rest here: see comparison.cpp.
+				if (Each.Name == "back" && Count == 0 && std::abs(Vehicle.Car.ForwardSpeed) < 1e-9)
+				{
+					Vehicle.Car.ForwardSpeed = 1e-39;
+				}
+				const Vec Velocity = Vehicle.Step(Each.Throttle, Each.Steer, Tick);
+				X += Velocity.X * Tick;
+				Z += Velocity.Z * Tick;
+			}
+			for (const PlaceAfter& Wanted : DrivesEnd)
+			{
+				if (Wanted.Drive != Play.Name || Wanted.Phase != Each.Name)
+				{
+					continue;
+				}
+				++Seen;
+				const double Off = std::hypot(X - Wanted.X, Z - Wanted.Z);
+				const double Bent = std::abs(std::remainder(Vehicle.Yaw / Degree - Wanted.Yaw, 360.0));
+				std::ostringstream Line;
+				Line << Play.Name << ", at the end of " << Each.Name << ": " << Off << " m and " << Bent << " degrees off";
+				Expect(Off <= 0.05 && Bent <= 0.5, Line.str());
+			}
+		}
+		Expect(Seen > Before, Play.Name + ": its drive is looked at");
+	}
+	Expect(Seen == DrivesEnd.size(), "every line of the drives was looked at");
+}
+
+int main()
 {
 	TestTheWholeVehicle();
 	TestTheCannonWeighs();
@@ -523,17 +588,9 @@ int main(int Count, char** Arguments)
 	TestWhatATankGives();
 	TestTheSlots();
 	TestTheGun();
-	for (const Volley& Play : Data::Volleys)
-	{
-		TestShotsAgainstGodot(Play, Count > 1 ? Arguments[1] : "");
-	}
-	for (const Scenario& Play : Data::Scenarios)
-	{
-		if (!Play.bWall)
-		{
-			TestAgainstGodot(Play, Count > 1 ? Arguments[1] : "");
-		}
-	}
+	TestWhatTheShotsLeave();
+	TestHowFarAHitReaches();
+	TestWhereTheDrivesEnd();
 	std::cout << (Failures ? "rules: FAIL\n" : "rules: PASS\n");
 	return Failures ? 1 : 0;
 }

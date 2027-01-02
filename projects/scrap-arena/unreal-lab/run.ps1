@@ -41,13 +41,15 @@ with the producer: the build loads the processor and the disk fully.
                           is at work. Starts nothing of Unreal; about half a minute
                building-rules  compiles and runs the tests of the rules of the building and of
                           the many vehicles, without Unreal and without the Godot game
-               rules      compiles and runs the tests of the other rules; needs the reference
+               rules      compiles and runs the tests of driving, shots and salvage, without Unreal
+                          and without the Godot game
+               comparison  compares those rules with the Godot game's own runs; needs the reference
                reference  plays the scenarios in a copy of the Godot game, unseen
                build      builds the project for the editor
                try        plays every scenario in Unreal, unseen, and checks it
                seen       one scenario in a window, with screenshots
                play       opens the yard for a player; ends when they quit
-               all        reference, rules, build, try
+               all        reference, rules, comparison, build, try
   -Drive       formula (the game's own), forces (our wheels on a loose body) or both
   -Only        names of the scenarios to try, 'round' for the round that plays
                itself; without it, every one
@@ -71,7 +73,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'first-scene-rules', 'first-scene', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'first-scene-rules', 'first-scene', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'comparison', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Models = '',
@@ -103,7 +105,7 @@ $deadline = (Get-Date).AddMinutes($CapMinutes)
 $lastStart = (Get-Date).AddMinutes(25)
 $times = [Collections.Generic.List[string]]::new()
 
-$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') -or ($Stage -eq 'package' -and $name -eq 'build') -or ($Stage -eq 'machines' -and $name -in 'machines-rules', 'build') }
+$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'comparison', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') -or ($Stage -eq 'package' -and $name -eq 'build') -or ($Stage -eq 'machines' -and $name -in 'machines-rules', 'build') }
 
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
@@ -332,7 +334,7 @@ function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
   }
   $log = Join-Path $results "$Name.txt"
   $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines|first-scene|turret-recovery|show):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|comparison|building|crowd|machines|first-scene|turret-recovery|show):|error|warning' } | ForEach-Object { Write-Host $_ } }
   if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
@@ -367,9 +369,11 @@ try {
     if (-not $ShowOnly) { Set-Content -LiteralPath $playedFrom -Value (Get-Print $inputs) }
   }
 
-  if (& $wants 'rules') {
+  if (& $wants 'rules') { Test-Rules 'rules' 'main.cpp' '' }
+
+  if (& $wants 'comparison') {
     Assert-Current $playedFrom $inputs 'reference'
-    Test-Rules 'rules' 'main.cpp' "`"$($reference -replace '\\', '/')`""
+    Test-Rules 'comparison' 'comparison.cpp' "`"$($reference -replace '\\', '/')`""
   }
 
   if (& $wants 'building-rules') {
