@@ -69,6 +69,8 @@ From the lists of mira-artist (models) and teo-audio-vfx (sounds), 2027-01-02, r
 `projects/scrap-arena/`. **Every model and sound that `assets.manifest` names is in the store and in its external
 backup.** The models, and the sounds that are the studio's own or in the public domain, were compared by SHA-256
 and are equal. The library sounds were compared by name and size only, because of the hold on them.
+The shared sources of the sounds were added to the external backup the same day and compared by hash, as the
+producer reports.
 
 | Group | Today | Proposed |
 |---|---|---|
