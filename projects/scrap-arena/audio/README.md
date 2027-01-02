@@ -328,11 +328,11 @@ there.
 «niente AI che riceve o elabora campioni con clausole sull'IA, niente raw su
 Discord o librerie se non esplicitamente lecito; se la licenza vieta qualunque
 uso IA (Audio Hero) o il diritto sulla nostra copia non è accertato, il file resta
-sospeso». teo-audio-vfx's reading, 2027-01-02: the hold is no narrower than
-before. Both makers' licences have a clause on AI, and the right to the owner's
-copies is not established, so no AI session processes an Audio Hero or a Fusehive
-file, `cut_library.py`, `build_tank.py` and `build_engine.py` stay not run, and
-no file has been cut for the scene. By the rule's first words the Sonniss files
+sospeso». teo-audio-vfx's reading, 2027-01-02: the hold stays in its general form.
+Both makers' licences have a clause on AI, and the right to the owner's copies is
+not established. No Audio Hero file and no Fusehive file is processed,
+`cut_library.py`, `build_tank.py` and `build_engine.py` are not run, and no file
+has been cut for the scene. By the rule's first words the Sonniss files
 are reached too. For the wheels and the catch it is known which files were chosen
 (Fusehive); which wind «A» named is not known, as the listening page changed
 between two messages (Audio Hero, from `cozyandsafe` or from `naturaldisasters`).
