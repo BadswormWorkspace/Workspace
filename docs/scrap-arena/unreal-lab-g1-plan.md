@@ -6,7 +6,8 @@
 > One line below proved wrong: the engine's own build tools do write some files
 > in the engine's folder. The text below is the plan as it was approved, but for the
 > names and descriptions of the engine's own code, taken out on 2027-01-01 by the
-> owner's decision (pull request #434).
+> owner's decision ([direction](../../projects/scrap-arena/direction.md), "2027-01-01: the
+> plan of the move to Unreal is approved", point 2).
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -186,8 +187,8 @@ It writes `finished: true` last, after `frames.csv` is closed.
 
 - [ ] **Step 1:** write the files. There is no local test before the window; the
   checker of Task 1 is this task's test, and it runs in Task 4.
-- [ ] **Step 2:** check that every name of the plugin used in the project exists.
-  Expected: every name is found.
+- [ ] **Step 2:** check every plugin name used in the project, by searching the
+  plugin's headers for each one. Expected: every name is found.
 - [ ] **Step 3:** `git status --short` shows only text files. Commit,
   `Add the throwaway project of the Unreal laboratory's first gate (#370)`.
 
