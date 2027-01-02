@@ -4,6 +4,59 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the Unreal work goes into the active branch
+
+Issues #545 and #399, in the partner's chat. The partner listed the pull requests of the Unreal trial
+and of the first demo, said what had not been compiled or had not passed, and asked at 10:46:41 UTC+1
+(09:46:41Z): "Uniamo queste PR?", with A) "Sì, tutte e quattordici", advised, "Otto le unisce in
+ordine, quando nessuno sta usando la demo", and B) "Non ancora". The owner answered at 10:47:02 UTC+1
+(09:47:02Z): "si".
+
+- **These pull requests are merged, in this order:** #376, #401, #411, #429, #451, #471, #490, #492,
+  #496, #543, #546, #548, #551, #552.
+
+As the partner reads it:
+
+- "si" is the yes to A, the only answer of the two that begins with it.
+- The producer merges on the owner's word in the producer's own chat, which the owner was asked to
+  write there too.
+- It does not cover #565, the finer dust, which the owner has not seen; nor the build and the short
+  play in Unreal after the merge, which need a yes of their own.
+
+## 2027-01-02: the demo with effects and sounds, played by the owner
+
+Issue #545. The owner played it at about 10:01 UTC+1, at commit `1d65bc0c`. Three questions in the
+partner's chat, answered at 10:05 UTC+1 (09:05Z) with "si,si, no":
+
+1. "Si capisce quando colpisci il carro?": yes.
+2. "Si vede e si sente bene la torretta che si stacca e cade?": yes.
+3. "C'è qualcosa che ti ha dato fastidio o che non funzionava?": no.
+
+On collecting the turret the owner wrote to dante, as the producer relayed it: "non e' facile ma va
+bene cosi'".
+
+- **Collecting the turret stays as hard as it is, for now.**
+
+As the partner reads it: the turret has no sound of its own yet, so the second yes does not approve
+one. It is not a trial with a new player, and no rule about the look is approved by it.
+
+## 2027-01-02: the module concepts are sorted, and W03 is approved as a concept (relayed answers)
+
+Issue #460. The owner reviewed the look of the module concepts W01 to W45, as the coordinator relayed
+it to the producer. The owner's own words are not available. The list, with the concepts promoted, to
+be redesigned, moved to another group and archived, is in
+[the producer's comment](https://github.com/BadswormWorkspace/Workspace/issues/460#issuecomment-8303421503).
+Nothing archived is deleted.
+
+The art direction of **W03** is approved as a concept, with three variants, as
+[relayed](https://github.com/BadswormWorkspace/Workspace/issues/460#issuecomment-8303579561). W05 is
+still discussed.
+
+- **It sorts concepts.** It certifies no asset and opens no work, which waits for the first demo.
+
+As the partner reads it: the picture of W03 and the faction rules already chosen (#386) do not agree
+on colours, lights and outline. The owner will be asked which leads; until then the faction rules hold.
+
 ## 2027-01-02: yes to removing Godot
 
 Issue #399. At 10:03:23 UTC+1 (09:03:23Z), in the partner's chat, the owner wrote: "si a rimuovere
