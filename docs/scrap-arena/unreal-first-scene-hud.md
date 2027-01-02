@@ -10,7 +10,7 @@ put at the top left here. Words on screen are in English.
 
 ```
  +------------------------------------------------------------------------+
- | WASD drive · Mouse aim · Left fire · Middle look round · M sound       |
+ | WASD drive · Mouse aim · Left fire · M sound                           |
  | Cut off the tank's turret                              M  Sound: off   |
  |                                                                        |
  |                                                                        |
@@ -28,7 +28,8 @@ put at the top left here. Words on screen are in English.
 
 ## 2. Firing (25 to 45 s)
 
-The keys line has faded after the first shot.
+Here the keys line has faded after the first shot. That is a proposal, from lena's answer on #487; the
+scene's page does not say it.
 
 ```
  +------------------------------------------------------------------------+
@@ -89,11 +90,13 @@ its words, as designed and built in #364, which is not merged and which the owne
 
 - No panel or line lies in the middle 40% of the screen; the crosshair and the marks of the world do.
 - At 1600 × 900 no text under 16 px, on a 60% black backing.
-- The keys line names only what works in the packaged scene. Looking round is not among what the
-  scene's page says the trial does: until it works, its words come out.
+- The keys line names only what works in the packaged scene.
 
 ## Not drawn, and open for the scene
 
+- `Middle look round`, which the scene's page lists in its keys line. The middle button is chosen and
+  [not built](hud-views-design.md), so the words are left out here; they go back when it works. The
+  page's line wants the same correction.
 - The scene's page says that if the tank's core goes first the scene says so and starts again with
   `Enter`. Its words are not written.
 - `Scrap +N` takes the place of `Turret recovered` if the part breaks. The page does not say whether
