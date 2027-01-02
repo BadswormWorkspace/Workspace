@@ -47,6 +47,9 @@ are for nora to confirm.
 - **`Enter` works only while `can_restart` is true:** from the start of `failed`, and in `done` from 3 s after
   `turret_collected`, when the HUD puts `Done · Enter to play again` in the place of `Turret recovered`. So
   who presses it by instinct does not miss the good news [P] lena.
+- **In `done` and `failed` the player still drives and fires,** and nothing that happens there changes the
+  outcome: only `Enter` waits ([P] [dante](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)).
+  So the crosshair stays [P] lena.
 
 In the trial: no phase. Its code knows each of these facts at the moment of the hit.
 
@@ -128,16 +131,15 @@ Read in the code, not seen in play.
 
 Nothing here chooses. The last column is who it is for. 6, 7 and 8 were for teo, who
 [answered them](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301228785) on 2027-01-02, with what is seen when the
-turret lands on the hull: proposals, now in the tables above.
+turret lands on the hull: proposals, now in the tables above. 9 was for dante and is now under the phases.
 
 | | Question | For |
 |---|---|---|
 | 1 | **`Turret recovered`, or scrap?** By the rule decided for the garage the vehicle turns the turret into 33 scrap, and on the HUD "recovered" means that it goes to the run's inventory. The scene's page asks for `Turret recovered` in this scene | nora and dante, then the owner if the rule is to change |
 | 2 | Does the cannon that comes with the turret get a word? lena proposes none in this scene: one notice at a time, and the turret is what it asks for. It hangs on question 1, since by the garage's rules the part really recovered is the cannon | nora, with question 1 |
-| 3 | The two ways to fail, and their outcomes. Also: a turret still on the tank with fewer than 40 cubes, but not destroyed, can no longer be recovered. The scene's page says both that the scene tells it at once and that it tells it when the turret comes off | nora and dante |
+| 3 | The two ways to fail, and their outcomes. Also: a turret still on the tank with fewer than 40 cubes, but not destroyed, can no longer be recovered. dante [proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192) that the scene says so at once; until nora answers the table above holds, and it says so when the turret comes off | nora |
 | 4 | From how near a part is collected. Today within 2.5 m of the vehicle's middle; rex proposes also within 1 m of its body | the owner, from [the scene's page](unreal-first-scene.md#a-turret-that-stays-on-the-hull) |
 | 5 | Whether other loose parts of the tank can be collected in this scene, and with what sign | dante, nora |
-| 9 | Whether the player still drives and fires in `done` and `failed`. No page says. lena's sketch keeps the crosshair in both, and takes it from both if not | dante |
 
 ## How this was made, and what was not checked
 
