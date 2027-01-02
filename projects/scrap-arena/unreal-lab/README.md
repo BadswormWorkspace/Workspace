@@ -83,7 +83,8 @@ do nothing there. The turret is collected from 2.5 m, as in the game. On 2027-01
 to spare, the turret still on the tank. No person has tried it yet.
 Where it cannot be reached there is no way on but `Esc`.
 
-- **Effects:** a flash at the muzzle, and dust where a shell meets the ground and where the turret lands. Made
+- **Effects:** a flash at the muzzle, dust where a shell meets the ground and where the turret lands,
+  and dust, sparks and bits of steel as it comes off. Made
   of plain shapes, with teo's first values (`Rules/Show.h`). Nothing follows a real explosion.
 - **Sounds:** off until `M`. They are read as the game starts from the asset store, beside the main checkout
   or in `BADSWORM_ASSETS`, and never come into the project. Without them the scene is silent and has no `M` line.

@@ -15,6 +15,9 @@ namespace
 // Slower than this a piece settles, it does not fall. In metres a second.
 constexpr double FallingSpeed = 1.0;
 
+constexpr int Sparks = 10;
+constexpr int Steel = 6;
+
 struct Colour
 {
 	const char* Material;
@@ -71,6 +74,10 @@ Puff PuffOf(const FirstScene::Event& One)
 	{
 		return { .Seconds = 0.6, .Wide = 0.9, .High = 1.4, .Grain = 0.35, .Grains = 12 };
 	}
+	if (One.Is == Happened::TurretOff)
+	{
+		return { .Seconds = 0.8, .Wide = 1.6, .High = 0.8, .Grain = 0.3, .Grains = 16 };
+	}
 	if (One.Is == Happened::TurretLanded)
 	{
 		return One.On == Surface::Ground ? Puff{ .Seconds = 1.0, .Wide = 3.0, .High = 0.7, .Grain = 0.5, .Grains = 24 } : Puff{ .Seconds = 1.0, .Wide = 1.8, .High = 0.3, .Grain = 0.2, .Grains = 18 };
@@ -92,6 +99,32 @@ Speck GrainAt(const Puff& Cloud, int Index, double Seconds)
 	const double Turn = 2.0 * std::numbers::pi * Index / Cloud.Grains;
 	const double Out = Cloud.Wide * (0.5 + 0.5 * Own) * Opened;
 	return { { Out * std::cos(Turn), Cloud.High * std::fmod(Own * 7.0, 1.0) * Opened, Out * std::sin(Turn) }, Cloud.Grain * (0.6 + 0.4 * Own) * std::sin(std::numbers::pi * std::sqrt(Share)) };
+}
+
+std::vector<Chip> ChipsAt(double Seconds)
+{
+	std::vector<Chip> All;
+	// Each goes its own way, and the same every time.
+	const auto Own = [](int Index, double Step) { return std::fmod((Index + 1) * Step, 1.0); };
+	for (int Index = 0; Index < Sparks && Seconds < SparkSeconds; ++Index)
+	{
+		const double Turn = 2.0 * std::numbers::pi * (Index + 0.5 * Own(Index, 0.618034)) / Sparks;
+		const Vec Along{ std::cos(Turn), 0.0, std::sin(Turn) };
+		const double Out = (1.5 + Own(Index, 0.754878)) * Seconds / SparkSeconds;
+		All.push_back({ .bSpark = true, .At = { Along.X * Out, 0.0, Along.Z * Out }, .Along = Along, .Size = { 0.25, 0.04, 0.04 } });
+	}
+	for (int Index = 0; Index < Steel && Seconds < SteelSeconds; ++Index)
+	{
+		const double Share = Seconds / SteelSeconds;
+		const double Turn = 2.0 * std::numbers::pi * (Index + 0.6 * Own(Index, 0.754878)) / Steel;
+		const double Out = (0.6 + 0.4 * Own(Index, 0.618034)) * Share;
+		const double Up = (0.7 + 0.3 * Own(Index, 0.569840)) * 4.0 * Share * (1.0 - Share);
+		const double Size = (0.8 + 0.4 * Own(Index, 0.618034)) * (1.0 - Share * Share);
+		// It tumbles as it goes.
+		const double Spin = 2.0 * std::numbers::pi * (Own(Index, 0.569840) + Share);
+		All.push_back({ .At = { std::cos(Turn) * Out, Up, std::sin(Turn) * Out }, .Along = { std::cos(Spin), std::sin(Spin) * 0.5, std::sin(Spin) }, .Roll = Spin, .Size = { 0.15 * Size, 0.1 * Size, 0.05 * Size } });
+	}
+	return All;
 }
 
 bool Landing::Step(double Upwards)

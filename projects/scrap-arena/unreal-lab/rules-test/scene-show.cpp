@@ -4,6 +4,7 @@
 #include "GameData.h"
 #include "Show.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
@@ -46,8 +47,10 @@ void TestTheDust()
 	Expect(Shell.Grains > 0 && Shell.Seconds == 0.6, "a shell raises dust from the ground for 0.6 s");
 	Expect(Fall.Grains > 0 && Fall.Seconds == 1.0 && Fall.Wide > Fall.High, "the turret raises a low ring for 1 s");
 	Expect(OnHull.Grains > 0 && OnHull.Grain < Fall.Grain && OnHull.High < Fall.High, "on the hull it is thinner");
+	const Puff Off = PuffOf({ .Is = Happened::TurretOff });
+	Expect(Off.Grains == 16 && Off.Seconds == 0.8 && Off.Wide == 1.6 && Off.High == 0.8 && Off.Grain == 0.3, "the turret coming off raises teo's dust");
 	Expect(PuffOf(Met(Happened::ShellLanded, Surface::Tank)).Grains == 0 && PuffOf({ .Is = Happened::ShotFired }).Grains == 0, "nothing else raises dust");
-	for (const Puff& Cloud : { Shell, Fall, OnHull })
+	for (const Puff& Cloud : { Shell, Fall, OnHull, Off })
 	{
 		bool bInside = Cloud.Grains > 0;
 		bool bSeen = Cloud.Grains > 0;
@@ -64,6 +67,48 @@ void TestTheDust()
 		}
 		Expect(bInside && bSeen && bGone, "a cloud of " + std::to_string(Cloud.Grains) + " grains opens within its size and goes");
 	}
+}
+
+void TestTheChips()
+{
+	const auto Count = [](double Seconds, bool bSpark) { const std::vector<Chip> All = ChipsAt(Seconds); return std::count_if(All.begin(), All.end(), [&](const Chip& One) { return One.bSpark == bSpark; }); };
+	Expect(Count(0.1, true) == 10 && Count(0.1, false) == 6, "ten sparks and six bits of steel fly off the ring");
+	Expect(Count(0.3, true) == 0 && Count(0.69, false) == 6 && ChipsAt(0.7).empty(), "the sparks are gone after 0.3 s and the steel after 0.7");
+	const auto Far = [](const Vec& At) { return std::hypot(At.X, At.Z); };
+	bool bSparks = true;
+	bool bSteel = true;
+	double Top = 0.0;
+	for (double Now = 0.0; Now < SteelSeconds; Now += 0.01)
+	{
+		const std::vector<Chip> All = ChipsAt(Now);
+		for (const Chip& One : All)
+		{
+			if (One.bSpark)
+			{
+				bSparks &= Far(One.At) <= 2.5 && One.Size.X == 0.25 && (Now == 0.0 || std::abs(One.At.X * One.Along.Z - One.At.Z * One.Along.X) < 1e-9);
+				bSparks &= Now < 0.285 || Far(One.At) >= 1.4;
+			}
+			else
+			{
+				bSteel &= Far(One.At) <= 1.0 && One.At.Y >= 0.0 && One.At.Y <= 1.0 && One.Size.X <= 0.18 && One.Size.X > 0.0;
+				Top = std::max(Top, One.At.Y);
+			}
+		}
+	}
+	Expect(bSparks, "a spark flies straight where it points, 1.5 to 2.5 m");
+	Expect(bSteel && Top > 0.7, "the steel goes up and out within a metre, far smaller than a cube");
+	const std::vector<Chip> Early = ChipsAt(0.1);
+	const std::vector<Chip> Late = ChipsAt(0.65);
+	Expect(!Early.empty() && !Late.empty() && Late.back().Size.X < Early.back().Size.X / 2.0 && Late.back().At.Y < Top / 2.0, "it falls back and shrinks away in the air");
+	bool bAlike = false;
+	for (std::size_t One = 10; One < Early.size(); ++One)
+	{
+		for (std::size_t Two = One + 1; Two < Early.size(); ++Two)
+		{
+			bAlike |= Early[One].Size.X == Early[Two].Size.X || Early[One].Roll == Early[Two].Roll;
+		}
+	}
+	Expect(Early.size() == 16 && !bAlike, "and no two bits are alike");
 }
 
 /** How often it lands, falling freely from this height after being thrown up at 2 m/s, then bouncing once. */
@@ -177,6 +222,7 @@ int main()
 {
 	TestTheSounds();
 	TestTheDust();
+	TestTheChips();
 	TestTheLanding();
 	TestTheColours();
 	TestTheFiles();

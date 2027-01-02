@@ -40,6 +40,23 @@ struct Speck
 /** Where one grain is, from the middle of its cloud, this long after it rose. Its size is 0 once the cloud is gone. */
 Speck GrainAt(const Puff& Cloud, int Index, double Seconds);
 
+/** What flies from the ring as the turret comes off, besides its dust: a spark or a bit of steel. Only to be seen. */
+struct Chip
+{
+	bool bSpark = false;
+	/** From where the turret came off, in metres. */
+	Vec At;
+	/** Where its long side points, and how far it is rolled about it, in radians. */
+	Vec Along;
+	double Roll = 0.0;
+	/** Along, across and through, in metres. */
+	Vec Size;
+};
+constexpr double SparkSeconds = 0.3;
+constexpr double SteelSeconds = 0.7;
+/** All that is still to be seen this long after, the same every time. */
+std::vector<Chip> ChipsAt(double Seconds);
+
 /**
  * Notices when a loose piece that fell is stopped. It rests on its machine as it comes off, and is
  * thrown a little up: that first touch is not a landing.

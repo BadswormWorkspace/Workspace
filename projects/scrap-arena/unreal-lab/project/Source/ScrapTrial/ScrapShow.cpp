@@ -29,14 +29,18 @@ AScrapShow::AScrapShow()
 	PrimaryActorTick.bCanEverTick = true;
 	Dust = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Dust"));
 	SetRootComponent(Dust);
+	Sparks = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Sparks"));
+	Steel = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("Steel"));
 	Flash = CreateDefaultSubobject<UStaticMeshComponent>(TEXT("Flash"));
 	Light = CreateDefaultSubobject<UPointLightComponent>(TEXT("Light"));
-	for (UStaticMeshComponent* Mesh : { static_cast<UStaticMeshComponent*>(Dust), Flash.Get() })
+	for (UStaticMeshComponent* Mesh : { static_cast<UStaticMeshComponent*>(Dust), static_cast<UStaticMeshComponent*>(Sparks), static_cast<UStaticMeshComponent*>(Steel), Flash.Get() })
 	{
 		Mesh->SetMobility(EComponentMobility::Movable);
 		Mesh->SetCollisionProfileName(TEXT("NoCollision"));
 		Mesh->SetCastShadow(false);
 	}
+	Sparks->SetupAttachment(Dust);
+	Steel->SetupAttachment(Dust);
 	Flash->SetupAttachment(Dust);
 	Flash->SetVisibility(false);
 	Light->SetupAttachment(Dust);
@@ -118,11 +122,17 @@ void AScrapShow::Play(const Scrap::FirstScene::Event& One, bool bSound)
 		Hush();
 		Clouds.Empty();
 		FlashLeft = 0.0;
+		SinceOff = Scrap::Show::SteelSeconds;
 		return;
 	}
 	if (const Scrap::Show::Puff Looks = Scrap::Show::PuffOf(One); Looks.Grains > 0)
 	{
 		Clouds.Add(FCloud{ Looks, At });
+	}
+	if (One.Is == Happened::TurretOff)
+	{
+		CameOff = At;
+		SinceOff = 0.0;
 	}
 	if (One.Is == Happened::ShotFired)
 	{
@@ -192,10 +202,17 @@ void AScrapShow::Tick(float DeltaSeconds)
 		Flash->SetMaterial(0, ScrapShapes::Paint(Flash, Scrap::Rgb{ 1.0, 0.72, 0.35 }));
 		Dust->SetStaticMesh(Ball);
 		Dust->SetMaterial(0, ScrapShapes::Paint(Dust, Scrap::Rgb{ 0.45, 0.43, 0.39 }));
+		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
+		Sparks->SetStaticMesh(Cube);
+		Sparks->SetMaterial(0, ScrapShapes::Paint(Sparks, Scrap::Rgb{ 1.0, 0.72, 0.2 }));
+		Steel->SetStaticMesh(Cube);
+		// The tank's own steel, 554f4b.
+		Steel->SetMaterial(0, ScrapShapes::Paint(Steel, Scrap::Rgb{ 0.333, 0.31, 0.294 }));
 	}
 	Flash->SetVisibility(FlashLeft > 0.0);
 	Light->SetIntensity(FlashLight * static_cast<float>(FlashLeft / Scrap::Show::FlashSeconds));
 	DrawDust(DeltaSeconds);
+	DrawChips(DeltaSeconds);
 	for (FPlaying& One : Playing)
 	{
 		One.Left -= DeltaSeconds;
@@ -205,6 +222,26 @@ void AScrapShow::Tick(float DeltaSeconds)
 		}
 	}
 	Playing.RemoveAll([](const FPlaying& One) { return One.Left <= 0.0; });
+}
+
+void AScrapShow::DrawChips(double Seconds)
+{
+	const std::vector<Scrap::Show::Chip> All = Scrap::Show::ChipsAt(SinceOff);
+	SinceOff += Seconds;
+	if (All.empty() && Sparks->GetInstanceCount() == 0 && Steel->GetInstanceCount() == 0)
+	{
+		return;
+	}
+	TArray<FTransform> Places[2];
+	for (const Scrap::Show::Chip& One : All)
+	{
+		const FQuat Turned = FRotationMatrix::MakeFromX(ScrapShapes::ToUnreal(One.Along)).ToQuat() * FQuat(FVector::ForwardVector, One.Roll);
+		Places[One.bSpark ? 0 : 1].Add(FTransform(Turned, CameOff + ScrapShapes::ToUnreal(One.At), FVector(One.Size.X, One.Size.Y, One.Size.Z)));
+	}
+	Sparks->ClearInstances();
+	Sparks->AddInstances(Places[0], false, true);
+	Steel->ClearInstances();
+	Steel->AddInstances(Places[1], false, true);
 }
 
 void AScrapShow::DrawDust(double Seconds)
