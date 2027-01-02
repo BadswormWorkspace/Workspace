@@ -4,7 +4,8 @@ Issue #380, astra, 2027-01-02. **Nothing on this page has been rendered as a pre
 nothing is approved.** The owner chose only the look, quoted in the
 [render guide](art-bible-renders.md), whose sections on light and camera this page extends.
 Everything is **[Proposed]**. "New" marks a starting value, not tried. "Used" marks a value
-from a script rendered for another picture: not approved either.
+from a script rendered for another picture, listed in
+[where the used values come from](#where-the-used-values-come-from): not approved either.
 
 The pilot of #380 (its page is in #512) starts in the room built for #386. These two presets
 do not change it: they are the next thing to try.
@@ -19,15 +20,15 @@ light, surroundings and ground change.
 
 | | Neutral studio | Outdoor | From |
 | --- | --- | --- | --- |
-| For | judging shape and material | seeing the machine in a place | |
-| Main light | one square area lamp, white | one sun, colour 1, .84, .64 | new; colour used (#291) |
-| Direction | 60° to the left, 45° high | 60° to the left, 30° high | new; 30° high used (#291) |
-| Size | side 1 L, at 4 L from the centre (14° wide) | 0.5° | new; .69° used (#291, #386) |
+| For | judging shape and material | judging the same material under sun and sky | |
+| Main light | one square area lamp, white | one sun, colour 1, .84, .64 | new; colour used (hero) |
+| Direction | 60° to the left, 45° high | 60° to the left, 30° high | new; 30° high used (hero) |
+| Size | side 1 L, at 4 L from the centre (14° wide) | 0.5° | new; .69° used (hero, boards) |
 | Fill | two pale panels, 2 L by 1 L, equally bright, at 2 L: one above, one on the right | computed sky (Sky Texture) | new |
 | Grey card with the main light off | a third of the full reading | a fifth | new |
 | Ground | matte grey, reflects .18 | worn asphalt, .08 to .10 | new |
 | Behind | floor curving up, reads .12 | low pale ruins far off, sky | new |
-| Haze | none | none at first; .0014 and .0027 | used (#386, #291) |
+| Haze | none | none at first; then .0014 | .0014 used (boards); .0027 used (hero) |
 
 - **Studio, avoid:** an empty grey world (metal looks like plastic), a second lamp with its
   own shadow, a white floor, a lamp from below.
@@ -44,21 +45,22 @@ light, surroundings and ground change.
 
 | | Value | From |
 | --- | --- | --- |
-| Lens, distance | 50 mm on a 36 mm sensor, 2.5 L from the machine's centre | new; 60 mm at 2.6 L used (#291) |
-| Height | 1.6 m, held level; the picture is moved with vertical shift | new; 1.45 m (#386) and 1.75 m (#291) used |
-| Views | front, three quarters (40°), side (90°) | new; 41° used (#291) |
-| Blur | none: soft edges spoil a comparison of outlines | new; f/4 and f/8 used |
+| Lens, distance | 50 mm on a 36 mm sensor, 2.5 L from the machine's centre | new; 60 mm at 2.6 L used (sheet) |
+| Height | 1.6 m, held level; the picture is moved with vertical shift | new; 1.45 m (boards) and 1.75 m (hero) used |
+| Views | front, three quarters (40°), side (90°) | new; 41° used (sheet) |
+| Blur | none: soft edges spoil a comparison of outlines | new; f/4 (boards) and f/8 (hero) used |
 
-- **Here the machine turns on the spot; camera and light stay**, as in the pilot. Every view
-  is lit from the same side of the picture, so material can be compared between views. The
-  light moves over the machine: a part may be in the sun in one view and in shade in another.
-  That is right, and is not a fault of the part.
-- **The other way, the camera moves** and light and shadow stay fixed to the machine: the
-  render guide's rule, and the right one for a machine standing in a place. Then no lamp
-  serves three views equally, and one of them looks flat. Say on the picture which way it
-  was made, and never put the two in one set.
+- **In both presets, and in the comparison, the machine turns on the spot; camera and light
+  stay**, as in the pilot. Every view is lit from the same side of the picture, so material can
+  be compared between views. In the picture the shadow always falls the same way; on the
+  machine it moves: a part may be in the sun in one view and in shade in another. That is not
+  a fault of the part. So Outdoor is a sun and sky to judge under, not a scene that is told.
+- **The other way is for a scene**, such as a keyframe of the trailer: the machine stands still
+  in its place, the light belongs to the place, and the camera moves. That is the render
+  guide's rule. Neither preset uses it. Say on the picture which way it was made, and never put
+  the two in one set.
 - **Sizes agree only at the centre.** At 2.5 L, a face half a length nearer is drawn a quarter
-  larger. Measures are compared in plain orthographic views, as in #291.
+  larger. Measures are compared in plain orthographic views.
 
 ## Contact shadows
 
@@ -98,16 +100,23 @@ prove contact. Switch it off when contact is judged.
 2. **Light.** In a scene-linear EXR, set main light and fill until the grey card reads .18 and
    the share in the first table holds. Write down the powers.
 3. **Exposure.** AgX with `AgX - Medium High Contrast`, exposure 0. From here only the exposure
-   moves, one value for the whole set. Earlier scenes used .05 (#386) and .75 (#273, #291)
+   moves, one value for the whole set. Earlier scenes used .05 (boards) and .75 (hero, shot 4)
    under other lights: those are not to be copied.
 4. **Clipping.** In the 8-bit picture, inside the machine, count the pixels with all channels
    at 255 and those at 0, and name the places. A lamp may clip; a plate may not.
 
-**AgX moves colours.** In full light the ochre `#cf9432` should come out near `#c58d2a`, and at
-double light near `#e0b273`. So a palette colour is checked in the material, never in the
-final picture. The grey card should come out near 117 of 255, the white near 199, the dark
-near 42. These figures were worked out from Blender 5.3's colour tables, **not rendered**: if
-the cards disagree, the cards are right.
+**AgX moves colours.** In full light the ochre `#cf9432` comes out as `#c58d2c`, and at double
+light as `#e0b273`. So a palette colour is checked in the material, never in the final picture.
+The grey card comes out at 118 of 255, the white at 199, the dark at 42. These figures are
+**computed, not rendered**: if the cards disagree, the cards are right. To repeat them, without
+starting Blender:
+
+- OpenColorIO 2.5.0 (`PyOpenColorIO`, in Blender 5.3's own Python), with the `config.ocio` in
+  Blender's `datafiles/colormanagement`; its AgX view reads the table `AgX_Base_sRGB.cube`;
+- a `DisplayViewTransform` from `Linear Rec.709` to display `sRGB`, view `AgX`, with the look
+  `AgX - Medium High Contrast` and no exposure;
+- the input is the card's value on all three channels, or the colour's sRGB code turned into
+  linear values, times 1 or 2.
 
 ## Comparing
 
@@ -140,6 +149,18 @@ The pilot's gate decides outline, parts and colour (#512). Light and camera prep
 - **Small, in black.** At 320 pixels wide, put the machine's mask, filled with black, beside
   the render. A part lost only in the render is the fault of light or background; a part lost
   in both, of shape or view.
+
+## Where the used values come from
+
+The scripts and their receipts are astra's private job files, not in this repository. quinn-qa
+can read them on the studio's machine.
+
+| Name here | Picture | Script | Values |
+| --- | --- | --- | --- |
+| hero | main render of the recovery vehicle, #291 | `hero.py` | sun 1, .84, .64, 30° high, .012 rad (.69°); haze .0027; camera 1.75 m high; f/8; exposure .75 |
+| sheet | the vehicle's three locomotions, #291 | `look.py` | 60 mm; three-quarter view at 41°, 2.6 L |
+| boards | boards of the light modules, #386 | `real.py` | sun .012 rad; haze .0014; camera 1.45 m high; f/4; exposure .05; bounces and clamp |
+| shot 4 | keyframe 4 of the trailer, #273 | `scene.py` | exposure .75 |
 
 ## Not proven, and needed first
 
