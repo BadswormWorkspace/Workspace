@@ -17,16 +17,20 @@ A. Ruote A. Raccolta A."
 
 As the partner reads it:
 
-- **Audio Hero's sounds may be used in the scene,** and no sound is used to train AI. The owner
-  decided after being told how wide the clause is. It is not a legal check, and whether the owner's
-  copies were bought under those terms is not established.
+- **Audio Hero's sounds may be used in the scene,** and no sound is used to train AI. The words are
+  "Secondo me li possiamo usare", an opinion on the clause. The partner takes them as the choice B
+  of its question, which had told the owner how wide the clause is. It is not a legal check, and
+  whether the owner's copies were bought under those terms is not established.
 - **Wheels A** is driving on dirt, 1 (R1), and **catch A** is the heavy metal knock with a chain
   (S5), by the letters of teo-audio-vfx's page.
 - **Wind A is to be confirmed.** The letters are those of `confronto.html`, a listening page kept
   outside the repository. It changed at 06:55, and A with it: now
-  `Winds-GrassWindSteady-Ext-W_B04-09689.wav` (pack `cozyandsafe`, code W5, which is not on the
-  repository's page of candidates); before, `Wind 6070_41.wav` (W3 there). The partner had said
-  that the letters had changed, but which version the owner heard is not known.
+  `Winds-GrassWindSteady-Ext-W_B04-09689.wav` (pack `cozyandsafe`, code W5); before,
+  `Wind 6070_41.wav` (pack `naturaldisasters`, code W3). The partner had said that the letters had
+  changed, but which version the owner heard is not known. W5 and its pack are not on the
+  repository's page of candidates: that the pack is Audio Hero's is teo-audio-vfx's note on the
+  listening page, which says that the file carries Audio Hero's download link. The partner has not
+  checked it.
 - **"Cerca in Sonniss"** asks to look for a wind there too, in the files already on the PC.
 
 A wider question, on Fusehive's and Sonniss's clauses too, was sent a few seconds after this answer,
