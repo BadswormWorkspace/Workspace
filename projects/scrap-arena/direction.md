@@ -41,7 +41,7 @@ What the roadmap puts in them, in its own stages; astra brings it into the Graph
 
 | Stage | Priority | What |
 | --- | --- | --- |
-| M0 | P0 | the controlled clean-up of the old engine (#554), with the assets safe |
+| M0 | P0 | the controlled clean-up of the old engine, with the assets safe. Its plan (#554) is a proposal: each step still waits for the owner's yes |
 | M1 | P0 | the demo under way (#545, #548, #551, #552) |
 | M2 | P0 | the first readings and budgets in Unreal (#219) |
 | M3 | P0 and P1 | one pilot machine: light, materials and the base body; the three factions told apart |
