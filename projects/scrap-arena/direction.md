@@ -6,11 +6,16 @@ what the studio works on next and who does it.
 
 ## 2027-01-02: Unreal is final, and Godot leaves the active branch (relayed answer)
 
-Issues #399 and #215. At 09:25:39 UTC+1 (08:25:39Z) the owner answered: "B — Nessun riferimento nel
-ramo attivo". The coordinator relayed it through the producer. **The question and its options
-are not available:** the producer received the answer only. What B means is therefore taken from its
-own words, "no reference on the active branch", and from the text that followed in the partner's
-chat, quoted below. With it came these conditions, in the producer's words:
+Issues #399 and #215. Asked in the coordinator's chat, and passed on to the partner word for word:
+
+> Vera ha aperto la PR #554 con il piano di rimozione. Per il documento delle decisioni storiche, vuoi
+> eliminare anche tutte le vecchie menzioni del motore dal ramo attivo, conservandole solo nella
+> cronologia Git? Consiglio B, coerente con la tua richiesta. Il codice Unreal va integrato e gli asset
+> trasferiti prima della rimozione.
+
+The options, in the order they were given: "B — Nessun riferimento nel ramo attivo" and "A — Mantieni
+solo il registro storico". The owner chose **B** at 09:25:39 UTC+1 (08:25:39Z). With it came these
+conditions, in the producer's words:
 
 - the history of Git is kept and not rewritten;
 - the other applications are left as they are;
