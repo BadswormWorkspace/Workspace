@@ -9,7 +9,7 @@ sides are mirrored or designed here.
   ... -- --look=<folder>
       renders the uncut model into <folder> in the cel style and stops.
 
-Coordinates are Godot's: x right, y up, -z forward, in metres. Module types:
+Coordinates are the game's: x right, y up, -z forward, in metres. Module types:
   - raider_wheel: one wheel, drawn four times, the right ones turned half round;
   - raider_hull: chassis, lower cab, fenders, hood, ram, winch and back (body);
   - raider_cab: the upper cab, whose roof seats the turret (body);
@@ -30,7 +30,7 @@ sys.path.insert(0, str(PROJECT / "art" / "shared"))
 import cel_preview  # noqa: E402
 from base_pipeline import (BACKWARD, FORWARD, BaseBuild, bm_points, box_corners, find_cubes,  # noqa: E402
                            part_objects, run_main)
-from modelling import (b, godot, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box,  # noqa: E402
+from modelling import (b, to_game, bm_box, bm_box_between, bm_cylinder, bm_lathe, bm_oriented_box,  # noqa: E402
                        bm_pipe, bm_prism, bm_sweep, bm_tube, bolt_heads, box)
 
 MODELS = PROJECT / "models" / "raider"
@@ -507,7 +507,7 @@ def set_cannon():
         for obj in bpy.data.collections[type_id].objects:
             if obj.name.split(".")[1] in CANNON:
                 obj.data.transform(turn @ slim)
-    return tuple(godot(turn @ slim @ b(*HINGE)))
+    return tuple(to_game(turn @ slim @ b(*HINGE)))
 
 
 def build(s):
@@ -589,7 +589,7 @@ def declare_volumes(s):
         groups = {}
         for obj in part_objects(type_id):
             for piece in islands(obj.data):
-                points = [godot(obj.matrix_world @ co) for co in piece]
+                points = [to_game(obj.matrix_world @ co) for co in piece]
                 groups.setdefault(region(type_id, obj.name.split(".")[1], points), []).extend(map(tuple, points))
         for group, points in groups.items():
             s.occupancy(type_id, occupancy_shape(points), group)

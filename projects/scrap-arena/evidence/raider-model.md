@@ -61,7 +61,9 @@ it were left out, since they touch by design.
 - Nothing loads this base: it has not been brought into Unreal.
 - Not built again since its files moved to `models/raider` (2027-01-02): the script's output folder and the five
   `model` paths of the layout were edited by hand, and the model files are the same, by hash. The recipe still reads
-  the core's numbers from `game/data/modules/core.tres`, through `art/shared/base_pipeline.py`.
+  the core's numbers from `game/data/modules/core.tres`, through `art/shared/base_pipeline.py`: **it waits for step 2
+  of the removal plan**, which gives those numbers a place outside `game/`. Removing `game/` before that step would
+  break this recipe, as it would the other machines'.
 - Where the model is simpler than the picture: the skull is faceted, the red
   patches are geometric, the hoses take the glass colour, there is less
   machinery behind the cab and the hood is shorter.
