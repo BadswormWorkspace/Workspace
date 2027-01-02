@@ -19,6 +19,20 @@ partner: "AA". The partner reads it as an A to each of the two, and told the own
 - **The model is approved, and #520 may be merged.**
 - The yes starts nothing in Unreal and nothing in Godot, which is frozen.
 
+## 2027-01-02: the remade tank's look is approved (relayed answer)
+
+Issue #517. In mira-artist's chat, shortly before 07:34 UTC+1 (06:34Z), after a picture of the tank
+before and after, as mira relayed it to the partner. The question: "Il carro rifatto va bene così?",
+the first of two numbered ones. mira had written with it that the cannon is the same on the
+player's vehicle, where it has a new support under it, that "Cubi, danni e regole non cambiano",
+and: "Il sì vale per l'aspetto. Il passaggio a Unreal e la certificazione del modello nuovo restano
+da decidere, con otto." The owner answered: "1 si 2 si". The second answer is on publishing the
+correction of issue #433.
+
+- **The look of the remade tank, its turret and the cannon is approved.**
+- The remade tank is a file of its own, for Unreal. The picture said that the certification holds
+  for the original only. Taking it into Unreal needs another yes.
+
 ## 2027-01-02: the trailer is stopped (relayed answer)
 
 Issues #271 to #275 and pull request #276. In another chat, at 07:18:03 UTC+1 (06:18:03Z) by the
