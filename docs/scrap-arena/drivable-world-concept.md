@@ -97,6 +97,9 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
   on the ground, the loudest sound of the drive, the engine lowered; 2 to 3 s of settling, then near quiet.
 - The dust stays low and wide, off the road and the HUD. The shake, if any, follows the one setting, and 0 is
   still.
+- **To be tried** (teo), because it may start 135 m away, where a pixel is about 22 cm: today's grains of dust,
+  0.2 to 0.3 m, would all but vanish, so the dust needs low volumes some ten metres wide; and the warning needs to be
+  a loud, low groan, since a true-to-life crack would not be heard.
 
 ## Look (astra, mira)
 
