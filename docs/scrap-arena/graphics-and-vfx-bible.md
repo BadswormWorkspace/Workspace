@@ -1,6 +1,6 @@
 # Scrap Arena: the Graphics & VFX Bible
 
-Issue #215, astra, 2027-01-02, asked by the owner in astra's chat the same day: a review on paper, joined
+Issue #215, astra, 2027-01-02, asked for in astra's chat the same day, in the owner's name: a review on paper, joined
 to the [Art Bible](art-bible.md). **A proposal, not approved.** It starts nothing: no render, no editor, no
 measure, no change to a model, and it does not hold the demo (#545).
 
@@ -34,8 +34,10 @@ value, no design or test of a real weapon.
 
 Proposed path of a rule: *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
-**Engine: Unreal 5.8, and no other** (Owner, 2027-01-02, in astra's chat: «Scrap Arena SOLO Unreal»). Some rules
-of the older pages rest on checks made for the earlier engine: they are listed under
+**Engine: Unreal 5.8, and no other.** That the game moves to Unreal is the owner's decision of 2027-01-01
+([direction](../../projects/scrap-arena/direction.md)). «Scrap Arena SOLO Unreal, no Godot» was written in astra's
+chat on 2027-01-02 under the heading "CORREZIONE Aaron", not in the first person: vera has asked the owner to
+confirm it (#554). This page follows it meanwhile, and removes nothing. Some rules of the older pages rest on checks made for the earlier engine: they are listed under
 [to be done again in Unreal](#to-be-done-again-in-unreal).
 
 ## The project today
