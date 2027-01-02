@@ -38,7 +38,7 @@ async function stepThrough(last = Infinity, by = 'start') {
 try {
   await page.goto(url)
   await shot('1-fork')
-  assert.equal(await read('line'), 'Choose a way for A and H')
+  assert.equal(await read('line'), 'Press A and H to choose their ways')
   await key('start').click({ force: true })
   assert.match(await read('title'), /Setup/, 'it does not start with a way missing')
   done('opens from disk; does not start before the ways are chosen, and says which')
@@ -70,7 +70,10 @@ try {
   assert.deepEqual(again.slice(0, right.length), right)
   assert.equal(await read('line'), 'Solved at tick 11')
   await shot('4-fork-solved')
-  assert.deepEqual(await stepThrough(Infinity, 'replay'), again)
+  const replayed = await stepThrough(Infinity, 'replay')
+  assert.ok(replayed.every((said) => said.includes(', a replay of the last run with its choices') && said.includes('\nReplay: ')), 'it says on every tick that it is a replay')
+  const plain = (said) => said.replace(', a replay of the last run with its choices', '').replace('\nReplay: ', '\n')
+  assert.deepEqual(replayed.map(plain), again)
   done('a run left at tick 7 leaves nothing behind; Replay shows the same run')
 
   await key('reset').click()
@@ -90,13 +93,13 @@ try {
     await page.locator('#tokens button').first().click()
     await link(id).locator('.hit').click({ force: true })
   }
-  assert.match(await read('side'), /\+1 on S to A\n\+1 on A to B/)
+  assert.match(await read('side'), /Delay \+1 on S to A\nDelay \+1 on A to B/)
   await shot('6-single-file-tokens')
   await stepThrough()
   assert.equal(await read('line'), 'Solved at tick 9')
   await key('reset').click()
   await link('S-A').locator('.hit').click({ force: true })
-  assert.match(await read('side'), /\+1 on A to B\n\+1 not placed/)
+  assert.match(await read('side'), /Delay \+1 on A to B\nDelay \+1 not placed/)
   done('the second puzzle: tokens by mouse, placed and taken back')
 
   await key('puzzle2').click()

@@ -1,6 +1,6 @@
 // The page's controls, one by one, in a browser nobody sees: keys, Reset,
-// preview, one colour only, and ids that look alike. Time is driven by the
-// test, so nothing waits. Needs the repository's `npm ci`.
+// preview, what the screen says, one colour only, and ids that look alike. Time
+// is driven by the test, so nothing waits. Needs the repository's `npm ci`.
 //   node --test projects/scrap-arena/chain-reaction-lab/test/ui.check.mjs
 import assert from 'node:assert/strict'
 import { after, before, test } from 'node:test'
@@ -152,7 +152,7 @@ test('reset: after a replay it gives back the choices made since, not those of t
   await choose(p, 'C', 'X')
   await p.key('replay').click()
   await p.seconds(20)
-  assert.equal(await p.line(), 'Stalled at tick 6: G needs 2 pulses, has 1')
+  assert.equal(await p.line(), 'Replay: Stalled at tick 6: G needs 2 pulses, has 1')
   await p.key('reset').click()
   await p.page.mouse.move(2, 2)
   assert.match(await p.side(), /A sends to C\nH sends to X/)
@@ -172,7 +172,7 @@ test('reset: another puzzle stops the run, and each puzzle keeps its own choices
   await p.key('puzzle0').click()
   assert.match(await p.side(), /A sends to C\nH sends to G/)
   await p.key('puzzle1').click()
-  assert.match(await p.side(), /\+1 on S to A\n\+1 not placed/)
+  assert.match(await p.side(), /Delay \+1 on S to A\nDelay \+1 not placed/)
 })
 
 test('time: a second is a tick, however often it is paused', async (t) => {
@@ -228,6 +228,125 @@ test('preview: by keyboard too; not with a way missing; only in the first puzzle
     await p.key('start').hover()
     assert.match(await p.side(), /Your choices/, other)
   }
+})
+
+// --- What the screen says to somebody who sees it for the first time.
+
+test('words: before the start it says what to press, for all that can be pressed', async (t) => {
+  const p = await open(t)
+  assert.equal(await p.line(), 'Press A and H to choose their ways')
+  assert.match(await p.side(), /Press A or H: each press turns it to its next way/)
+  await p.node('A').click()
+  assert.equal(await p.line(), 'Press H to choose its way')
+  await p.key('puzzle1').click()
+  assert.match(await p.side(), /A delay makes a link longer: press it, then the link/)
+  await p.key('puzzle2').click()
+  assert.match(await p.side(), /Press S2: it starts one tick later, and after 9 at 0 again/)
+  assert.match(await p.side(), /A delay makes a link longer/)
+  await p.key('start').click()
+  assert.doesNotMatch(await p.side(), /Press|press/, 'nothing of that can be pressed while it runs')
+})
+
+test('words: a token says that it is a delay, before and after it is pressed', async (t) => {
+  const p = await open(t)
+  for (const [puzzle, ticks, longer] of [['puzzle1', 1, '1 tick'], ['puzzle2', 2, '2 ticks']]) {
+    await p.key(puzzle).click()
+    assert.equal(await p.key('token0').innerText(), `Delay +${ticks}`)
+    await p.key('token0').click()
+    assert.equal(await p.line(), `Now press a link: it gets ${longer} longer`)
+  }
+})
+
+test('words: a jam is told with its own tick, also when the run ends later', async (t) => {
+  const p = await open(t)
+  await p.key('puzzle1').click()
+  await p.key('start').click()
+  await p.seconds(20)
+  assert.match(await p.side(), /\n6\n(.{3,}\n)*N jams/)
+  assert.equal(await p.line(), 'Stalled at tick 8: N jammed at tick 6, two or more pulses in one tick')
+})
+
+test('words: a replay says so from its first tick to its end, and only a replay does', async (t) => {
+  const p = await open(t)
+  await p.key('puzzle2').click()
+  for (let i = 0; i < 3; i++) await p.node('S2').click()
+  await p.link('S2-P').press('Enter')
+  const told = async () => [/, a replay of the last run with its choices/.test(await p.title()), (await p.line()).startsWith('Replay: ')]
+  await p.key('start').click()
+  assert.deepEqual(await told(), [false, false])
+  await p.seconds(20)
+  assert.equal(await p.line(), 'Solved at tick 12')
+  await p.key('reset').click()
+  await p.node('S2').click()
+  await p.key('replay').click()
+  assert.deepEqual(await told(), [true, true], 'running')
+  await p.key('pause').click()
+  assert.deepEqual(await told(), [true, true], 'paused')
+  await p.key('pause').click()
+  await p.seconds(20)
+  assert.deepEqual(await told(), [true, true], 'ended')
+  assert.equal(await p.line(), 'Replay: Solved at tick 12')
+  await p.key('reset').click()
+  assert.deepEqual(await told(), [false, false], 'after Reset')
+  assert.match(await p.side(), /S2 starts in tick 4/)
+  await p.key('start').click()
+  assert.deepEqual(await told(), [false, false], 'the next run is not a replay')
+  await p.key('reset').click()
+  await p.key('replay').click()
+  await p.key('puzzle0').click()
+  assert.deepEqual(await told(), [false, false], 'nor is another puzzle')
+})
+
+// Each sign of the board, by its class or its word, and what "How to read it" calls it.
+const SIGNS = {
+  '.goal': 'A second outline', '.segment': 'Segments', '.ray': 'Rays', '.spent .stroke': 'A cross', '.jammed .stroke': 'Hatching',
+  '.trace': 'A dashed ring', '.ended': 'A thick outline', '.pulse': 'A dot', '.tick': 'Short marks', '.unchosen': 'A dotted link',
+  '.gate': 'Two bars', '.control': 'A dashed line', '.token': '+1',
+}
+const WORDS = [[/^\?$/, '?'], [/^next$/, 'next'], [/^\d+$/, 'A number over a node'], [/\d\/\d/, '1/2'], [/^in \d|· in \d/, 'in 1'], [/^start \d/, 'start 0'],
+  [/^jammed$/, 'jammed'], [/^faded/, 'faded'], [/^closed/, 'closed'], [/^open/, 'open']]
+
+test('words: "How to read it" has every sign that the three puzzles show', async (t) => {
+  const p = await open(t)
+  const [signs, words] = [new Set(), new Set()]
+  const look = async () => {
+    const now = await p.page.evaluate((all) => [all.filter((s) => document.querySelector(`#board ${s}`)), [...document.querySelectorAll('#board text.mark')].map((e) => e.textContent)], Object.keys(SIGNS))
+    now[0].forEach((s) => signs.add(s))
+    now[1].forEach((w) => words.add(w))
+  }
+  const run = async () => {
+    await look()
+    await p.key('start').hover()
+    await look()
+    await p.key('start').click()
+    for (let i = 0; i < 16; i++) {
+      await look()
+      await p.seconds(1)
+    }
+    await look()
+    await p.key('reset').click()
+  }
+  await look()
+  await choose(p, 'B', 'G')
+  await run()
+  await p.key('puzzle1').click()
+  await p.key('start').hover()
+  await run()
+  await p.link('S-A').press('Enter')
+  await run()
+  await p.key('puzzle2').click()
+  await run()
+
+  assert.deepEqual(Object.keys(SIGNS).filter((s) => !signs.has(s)), [], 'the play shows every sign of the list')
+  await p.page.locator('summary').click()
+  const named = await p.page.locator('details b').allInnerTexts()
+  for (const sign of Object.values(SIGNS)) assert.ok(named.includes(sign), `${sign} is not explained`)
+  assert.ok(named.includes('primed'), 'a word of the column Next')
+  for (const word of words) {
+    const [, as] = WORDS.find(([like]) => like.test(word)) ?? []
+    assert.ok(as && named.includes(as), `"${word}" is on the board and is not explained`)
+  }
+  for (const [like, as] of WORDS) assert.ok([...words].some((w) => like.test(w)), `the play never shows ${as}`)
 })
 
 // --- One colour only. The same node in each state, and each kind, as pictures.

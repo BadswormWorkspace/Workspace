@@ -14,6 +14,7 @@
     last: PUZZLES.map(() => null), // the choices of the last run, for Replay
     run: null,
     shown: null, // the choices the run was started with
+    again: false, // the run is a replay
     fresh: [], // the events of the tick just played
     timer: null,
     held: null, // the token in the player's hand, by its place in the tray
@@ -22,7 +23,7 @@
   const $ = (id) => document.getElementById(id)
   const entry = () => PUZZLES[ui.index]
   const chosen = () => ui.choices[ui.index]
-  const and = (list) => list.join(', ').replace(/, ([^,]*)$/, ' and $1')
+  const and = (list, last = 'and') => list.join(', ').replace(/, ([^,]*)$/, ` ${last} $1`)
   const nodeOf = (id) => entry().puzzle.nodes.find((n) => n.id === id)
   const name = (link) => `${link.from} to ${link.to}`
 
@@ -39,8 +40,9 @@
     render()
   }
 
-  function begin(choices) {
+  function begin(choices, again = false) {
     pause()
+    ui.again = again
     ui.shown = structuredClone(choices)
     ui.last[ui.index] = ui.shown
     ui.run = start(entry().puzzle, ui.shown)
@@ -52,7 +54,7 @@
 
   function reset() {
     pause()
-    Object.assign(ui, { run: null, shown: null, fresh: [], looking: false })
+    Object.assign(ui, { run: null, shown: null, again: false, fresh: [], looking: false })
     render()
   }
 
@@ -256,6 +258,16 @@
 
   const list = (rows) => `<ol>${rows.map(({ tick: t, said, now }) => `<li class="${now ? 'now' : ''}"><span>${t}</span><span>${said.join('<br>')}</span></li>`).join('')}</ol>`
 
+  /** How each kind of choice is made, for the kinds this puzzle has. */
+  function presses({ nodes, tokens = [], dials = {} }) {
+    const selectors = nodes.filter((n) => n.kind === 'selector').map((n) => n.id)
+    return [
+      ...(selectors.length ? [`Press ${and(selectors, 'or')}: each press turns it to its next way`] : []),
+      ...(tokens.length ? ['A delay makes a link longer: press it, then the link. Press that link again to take it back'] : []),
+      ...Object.entries(dials).map(([id, most]) => `Press ${id}: it starts one tick later, and after ${most} at 0 again`),
+    ]
+  }
+
   function side(seen, told, looked) {
     const { puzzle } = entry()
     if (looked) return `<h2>If you start</h2>${list(looked.journal)}<p>${looked.ending.said}</p>`
@@ -270,10 +282,10 @@
         const way = ways.find((l) => l.id === own(choices.ways, n.id))
         return way ? `${n.id} sends to ${way.to}` : `${n.id} has no way yet: ${ways.map((l) => l.to).join(' or ')}`
       }),
-      ...tray(choices).map((t) => `+${t.ticks} ${t.link ? `on ${name(puzzle.links.find((l) => l.id === t.link))}` : 'not placed'}`),
+      ...tray(choices).map((t) => `Delay +${t.ticks} ${t.link ? `on ${name(puzzle.links.find((l) => l.id === t.link))}` : 'not placed'}`),
       ...Object.keys(puzzle.dials ?? {}).map((id) => `${id} starts in tick ${own(choices.starts, id) ?? 0}`),
     ]
-    return `<h2>Goal</h2><p>Fire ${and(puzzle.nodes.filter((n) => n.goal).map((n) => n.id))}</p><h2>Your choices</h2><ul>${rows.map((r) => `<li>${r}</li>`).join('')}</ul>`
+    return `<h2>Goal</h2><p>Fire ${and(puzzle.nodes.filter((n) => n.goal).map((n) => n.id))}</p><h2>Your choices</h2><ul>${rows.map((r) => `<li>${r}</li>`).join('')}</ul><h2>To change them</h2>${presses(puzzle).map((r) => `<p>${r}</p>`).join('')}`
   }
 
   function line(seen, looked, ended, missing) {
@@ -282,10 +294,13 @@
       const fired = ui.fresh.filter((e) => e.event === 'node_fired').map((e) => e.id)
       return fired.length ? `Now ${and(fired)}` : 'Nothing fires in this tick'
     }
-    if (ui.held !== null) return 'Now press a link'
+    if (ui.held !== null) {
+      const { ticks } = tray(chosen())[ui.held]
+      return `Now press a link: it gets ${ticks} tick${ticks === 1 ? '' : 's'} longer`
+    }
     if (looked) return 'Nothing has happened yet'
     const open = entry().puzzle.nodes.filter((n) => n.kind === 'selector' && !own(chosen().ways, n.id)).map((n) => n.id)
-    if (open.length) return `Choose a way for ${and(open)}`
+    if (open.length) return `Press ${and(open)} to choose ${open.length === 1 ? 'its way' : 'their ways'}`
     if (missing.length) return missing.join('; ')
     return 'Ready to start'
   }
@@ -313,14 +328,14 @@
     const phase = !ui.run ? (looked ? 'Setup, preview' : 'Setup') : ui.run.phase !== 'running' ? ui.run.phase : ui.timer ? 'running' : 'paused'
 
     put('puzzles', PUZZLES.map((p, i) => `<button data-key="puzzle${i}" aria-current="${i === ui.index}">${i + 1}. ${p.title}</button>`).join(''))
-    put('title', `<span>${title}: ${idea.toLowerCase()} <b>${phase[0].toUpperCase()}${phase.slice(1)}</b></span><span>Tick ${seen?.tick ?? 0}</span>`)
+    put('title', `<span>${title}: ${idea.toLowerCase()} <b>${phase[0].toUpperCase()}${phase.slice(1)}${ui.again ? ', a replay of the last run with its choices' : ''}</b></span><span>Tick ${seen?.tick ?? 0}</span>`)
     put('board', `<svg viewBox="0 0 900 580" role="group">${puzzle.links.map((l) => drawLink(l, seen, choices, trace)).join('')}${(puzzle.controls ?? []).map(drawControl).join('')}${puzzle.nodes.map((n) => drawNode(n, seen, choices, trace, told, looked, ended)).join('')}</svg>`)
     put('side', side(seen, told, looked))
-    const said = line(seen, looked, ended, missing)
+    const said = (ui.again ? 'Replay: ' : '') + line(seen, looked, ended, missing)
     if ($('line').textContent !== said) $('line').textContent = said
 
     const button = (key, text, on) => `<button data-key="${key}" aria-disabled="${!on}">${text}</button>`
-    put('tokens', ui.run ? '' : tray(chosen()).map((t, i) => (t.link ? '' : `<button data-key="token${i}" aria-pressed="${ui.held === i}" aria-label="Delay token of ${t.ticks}">+${t.ticks}</button>`)).join(''))
+    put('tokens', ui.run ? '' : tray(chosen()).map((t, i) => (t.link ? '' : `<button data-key="token${i}" aria-pressed="${ui.held === i}">Delay +${t.ticks}</button>`)).join(''))
     put('buttons', !ui.run
       ? button('start', 'Start', !missing.length) + button('reset', 'Reset', false) + button('replay', 'Replay', ui.last[ui.index])
       : ended ? button('reset', 'Reset', true) + button('replay', 'Replay', true)
@@ -356,7 +371,7 @@
       ui.held = ui.held === i ? null : i
       render()
     } else if (key === 'start') begin(chosen())
-    else if (key === 'replay') begin(ui.last[ui.index])
+    else if (key === 'replay') begin(ui.last[ui.index], true)
     else if (key === 'reset') reset()
     else if (key === 'step') {
       pause()
