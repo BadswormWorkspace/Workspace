@@ -33,8 +33,11 @@ delays.
 
 - **Both can be seen from the safe zone,** with their danger and prize shown before the choice.
 - **Any order, or only one.** Going home is always possible, and the way back is free to drive.
+- **Fights are met while roaming.** The owner wants instanced areas too, such as an arena or a city
+  (`direction.md`, "fights happen in two ways"). Proposed: they come after this try.
 - **One faction only,** so that the try is about the choice and not about the world.
-- **Left out:** contracts between factions, rebuilding, a map that remembers, more sectors.
+- **Left out:** contracts between factions, rebuilding, a map that remembers, more sectors,
+  instanced areas.
 
 ## What it has to tell us
 
@@ -62,7 +65,7 @@ The owner's, in the order in which they are needed. The advice is the partner's.
 
 | | Question | A | B | Advice |
 |---|---|---|---|---|
-| 1 | Where are the fights? | in the same world you roam | in separate arenas, as the project's `README.md` says today | A |
+| 1 | Which of the two ways does the small sector try? | only fights met while roaming | also one instanced area to enter | A: the smaller try |
 | 2 | How is the world made? | one map | sectors joined together | B: one can be tried first |
 | 3 | After cashing in | the run goes on, and you leave again | the run ends | A |
 | 4 | Repairs away from the garage | none: you go home | some, paid in scrap | A: it makes going home a choice |

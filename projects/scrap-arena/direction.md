@@ -4,6 +4,22 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: fights happen in two ways, roaming or in an instanced area
+
+Issues #383 and #463. In the partner's own chat, at 08:09:44 UTC+1 (07:09:44Z), the partner asked:
+"Dove avvengono gli scontri? A) Nello stesso mondo che esplori (consigliato). B) In arene
+separate." At 08:14:51 (07:14:51Z) the owner typed there, to the partner: "diciamo che possono
+avvenire in due modi, in roaming o nell'area istanziata, come ad esempio un'arena , una citta o
+altri scenari".
+
+- **Both ways are in the game:** in the world the player roams, and in an instanced area.
+- **An instanced area can be an arena, a city or another scenario.** They are the owner's
+  examples, not a closed list.
+
+As the partner reads it, this keeps the instanced arenas of the project's `README.md` and adds the
+fights met while roaming. Not decided: which fights are of which kind, how the player goes in and
+out of an area, and with which camera.
+
 ## 2027-01-02: fun in single player first, bots become players later (relayed answer)
 
 Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
@@ -59,7 +75,7 @@ nothing is built before concrete rules and the owner's approval of them.
 As the partner reads it:
 
 - In the project's `README.md` a run already travels an overworld, but fights open in closed
-  arenas, seen with another camera. Whether roaming replaces those arenas is for the owner to say.
+  arenas, seen with another camera. Both ways stay: see "fights happen in two ways" above.
   The genre stays open.
 - Waves stay what they were, today's test. This loop does not need them.
 - The order of the move to Unreal stands: the garage before the enemies.
