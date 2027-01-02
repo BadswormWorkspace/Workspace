@@ -275,7 +275,8 @@ constants: `cannon_shot`, `m2_stage5`, `impact_sounds`, `combat_hud`, `wrecks_lo
 - **In the scripts, as the default a file does not change.** Among them the gun's 10 damage and
   -30°, the joints' 90° a second, the tracks' 60°, the 60% and 25% of a part, and the density of
   8 of barrier, walls, pillar, slab and catwalk deck. A script that reads only the data would
-  leave them out or write 0.
+  leave them out or write 0. **They are in [the values that stood only in the scripts](script-values.md)**,
+  with their names and with which ones Unreal's data files hold.
 - **In no file of ours: the engine's own defaults.** They decide how long a fall lasts, and so how hard
   it lands. Godot's documentation for 4.8 gives, for loose bodies,
   [gravity 9.8 and damping 0.1, in a line and turning](https://docs.godotengine.org/en/4.8/classes/class_projectsettings.html), and
@@ -287,7 +288,8 @@ constants: `cannon_shot`, `m2_stage5`, `impact_sounds`, `combat_hud`, `wrecks_lo
   while a stopped part should do nothing. `certification` marks it as a known failure. In the new
   tests the expected result should be the rule, 0.5 **written by hand**, as a difference from
   Godot: today's check reads both shares from the code. The defect shows only with 4 to 7 of the
-  ram's 12 cubes left, so the test has to stop there.
+  ram's 12 cubes left, so the test has to stop there. The case with its numbers, and the check to
+  write, are in [the ram that has stopped](script-values.md#the-ram-that-has-stopped-418).
 - **Tests of what is left behind:** the debug hangar's screens and controls, `mount_bench`, `scale_bench`,
   `switch_pair`, `stand_ins`, the cel look in `m2_stage3`, and `ground_grid`, which only the
   scale bench uses. `debug_hangar_stats` stays: it pins the machines' figures.
