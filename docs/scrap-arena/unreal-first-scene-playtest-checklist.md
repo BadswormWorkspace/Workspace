@@ -85,9 +85,10 @@ to reach the row.
 
 ### E. Nothing was sent to Epic
 
-- [ ] After the round, once the sending program has ended, no log written since the round began in
-  `%LOCALAPPDATA%\CrashReportClient\Saved\Logs` opens a session with the usage statistics (`StartSession`)
-  or shows a crash report sent or about to be (`pending files to upload`, `All uploads done`). This is what
+- [ ] After the round, once the sending program has ended, its logs are read: folder
+  `CrashReportClient\Saved\Logs`, in the local application data of the Windows user who ran the game. No log
+  written since the round began opens a session with the usage statistics (`StartSession`) or shows a crash
+  report sent or about to be (`pending files to upload`, `All uploads done`). This is what
   `tools/check-sending.mjs` of `unreal-lab` reads (#471, not merged).
 - [ ] If the run's own log says `Started CrashReportClient`, a log of that program is there to be read:
   without one nothing was looked at, and the box stays open.
