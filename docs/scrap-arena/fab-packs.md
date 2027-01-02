@@ -176,16 +176,23 @@ no page of this repository:
   their origin are kept.
 - Nothing from them goes into the repository, a game package or a sound
   selection. Only listing data and counts of files are recorded.
-- **One thing done before the flag was known:** an agent took the read-me picture
-  out of the SFX pack and looked at it, to find the licence, then deleted the
-  extracted copy. No sound was opened.
-- **Also before this section,** as rook reports, the checksum pass of the asset
-  catalogue had read the bytes of all three with a script. Names, sizes and
-  counts reached the agent's session, no content. No file was copied; the
-  catalogue rows with names, sizes and checksums are kept beside the asset store
-  and its backup. Forest Strip was already marked No for AI then. The same pass
-  read Audio Hero files, whose licence also bars use with AI. No new checksum of
-  these three is to be computed.
+- **What agents had already done, on 2027-01-02, before this section:**
+  - **mira**, not yet knowing the SFX pack's AI flag, took the read-me picture
+    out of its asset and looked at it, to find the licence, then deleted the
+    extracted copy. No sound was opened.
+  - **rook**, about 13:00, ran the checksum script of the asset catalogue over
+    the whole staging folder. As rook reports, the script read the bytes of all
+    three packs; only names, sizes and counts reached rook's session, no
+    content, and no file was copied. The catalogue rows with names, sizes and
+    checksums are kept beside the asset store and its backup. For the two staging
+    packs the flag was not known to rook then.
+  - **Forest Strip had been marked No for AI the day before**, so that reading
+    went against the caution [above](#packs-marked-no-for-ai). The rule here
+    bars it; no new checksum of these three is to be computed.
+- The same pass also read Audio Hero files. They are not a Fab pack and are
+  outside this page: their bar on AI is recorded in
+  `projects/scrap-arena/direction.md` and
+  [the first scene's sounds](unreal-first-scene-sounds.md).
 - The two names appear in no file of `concept/scrap-arena`, of the 5.8 demo
   branch or of the 5.9 branch (`git grep`, before this section).
 - Proof that the two were claimed, and the search for a backup by content, are
