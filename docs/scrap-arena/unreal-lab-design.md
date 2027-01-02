@@ -7,7 +7,10 @@ playable version and the gates, "si". What is installed:
 Added after the approval, at quinn's review of PR #376: the inputs of S1, S2 and
 S4, and how G2, G3 and G4 are checked. They put numbers on what was approved.
 On 2027-01-01 the descriptions of the engine's own code were taken out of this page, by
-the owner's decision (pull request #434); what is decided here did not change.
+the owner's decision ([direction](../../projects/scrap-arena/direction.md), "2027-01-01:
+the plan of the move to Unreal is approved", point 2); what is decided here did not change.
+One risk was written again and not only cut: "Physics at a fixed step is experimental in
+Unreal" rested on a remark in the engine's code, so the row now says what G1 measured.
 
 **G1 ran on 2027-01-01.** The project builds and packages. The plugin for the
 wheels fails, so physical driving uses our own forces and the module built on the
