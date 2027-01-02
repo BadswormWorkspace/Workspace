@@ -5,9 +5,12 @@ ranked: false
 
 # Technical QA & Validation Engineer
 
-Role changed on 2027-01-02 for this desk (#582), on the owner's authorization
-relayed by the coordinator into this employee's chat at 12:15. The technical
-value `role: producer`, here and in `studio/roster.md`, and the name
+**Proposed, on a relayed authorization.** On 2027-01-02 at 12:15 the coordinator
+relayed into this employee's chat that the owner authorizes this change of desk
+(the words are on #582). The owner has not yet confirmed it there in their own
+words. Until they do, this is the working description of this desk and nothing
+outside it changes; if they decide to stay as before, it is taken back. The
+technical value `role: producer`, here and in `studio/roster.md`, and the name
 `otto-producer` stay **for compatibility**: a role template, the roster, tests and
 tools would have to change with them. That is a separate migration, not done and
 not approved.
