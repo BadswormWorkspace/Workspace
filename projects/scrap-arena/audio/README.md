@@ -286,6 +286,14 @@ What it touches:
 The tank's chosen shot, blast, engine and tracks, and the vehicle's engine, are
 not cut from Audio Hero files.
 
+Fusehive has its own, narrower. Its
+[Basic EULA](http://fusehive.com/documents/Fusehive_Basic_License_EULA.pdf),
+read on 2027-01-02 over plain HTTP (the HTTPS address failed its certificate
+check), does not allow to «Use the audio in any machine learning, AI training,
+or generative audio models», nor to «redistribute, or share the Licensed Products
+as stand-alone files», and is «valid for a single user». The vehicle's engine is
+cut from Fusehive files.
+
 ## Choices
 
 The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
