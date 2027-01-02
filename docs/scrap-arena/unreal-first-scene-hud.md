@@ -74,13 +74,16 @@ its words, as designed and built in #364, which is not merged and which the owne
  |                                                        M  Sound: off   |
  |                                                                        |
  |                            [ your vehicle ]                            |
- |                           Turret recovered          (3 s)              |
- |                        Done · Enter to play again                      |
+ |                            Turret recovered                            |
+ |                                                                        |
  | +-- MACHINE ------+  +-- HEAVY CANNON --+                              |
  | | CORE ████████ n |  | ready            |                              |
  | +-----------------+  +------------------+                              |
  +------------------------------------------------------------------------+
 ```
+
+`Turret recovered` stays 3 s. Then the same line reads
+`Done · Enter to play again`: one notice at a time, as in the HUD design.
 
 ## To hold to
 
