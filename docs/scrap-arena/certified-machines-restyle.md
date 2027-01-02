@@ -168,9 +168,13 @@ mira-artist makes the variants.
 ## Result
 
 Both variants of both machines were made on copies on 2027-01-01, in astra's
-render preset, and reviewed by astra and Quinn. **The owner chose A, kept in
+render preset, and reviewed privately by astra. **The owner chose A, kept in
 order, for the vehicle and for the tank.** It is a choice of look: no model, game
 file or passport has changed, and nothing is built yet.
+
+The owner's words, relayed by mira-artist (the chat is not in the repository): on 2027-01-01 at 23:19
+(UTC+1), asked three things, the first of them «#461: per veicolo e carro scegli A o B?», they answered
+«1.A 2.si 3.A».
 
 What was made differs from the table above in places:
 
