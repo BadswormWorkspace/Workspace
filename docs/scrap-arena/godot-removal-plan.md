@@ -24,9 +24,11 @@ dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issue
 
 - **No issue is closed, and no pull request is closed or merged,** without the owner's yes to that exact
   number. A list can be approved in one answer only if it names every number.
-- **Lines 2 to 9 have the owner's yes,** given on 2027-01-02 ("si a rimuovere godot"): each in its order, after what
-  it needs, and only when its check by hand has passed. Line 1 and line 10 wait for their lists of numbers.
-- **The Unreal code goes in and the assets are moved before anything is removed.** It is the owner's condition.
+- **As the partner reads it, lines 2 to 9 have the owner's yes.** The words, on 2027-01-02, were "si a rimuovere
+  godot": they name no line. Each goes in its order, after what it needs, and only when its check by hand has passed.
+  Line 1 and line 10 wait for their lists of numbers.
+- **The Unreal code goes in and the assets are moved before anything is removed.** So said the question to which the
+  owner chose B, as the coordinator put it, and the conditions in the producer's words.
 - Each opening of Unreal or Blender has its own yes.
 
 ## What Unreal still takes from it

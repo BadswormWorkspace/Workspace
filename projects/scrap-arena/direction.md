@@ -16,8 +16,9 @@ As the partner reads it, and as the owner was told:
 
 - It is the yes to lines 2 to 9 of the plan, the removal of `game/` included, each in its order and
   only after its check by hand.
-- The owner's conditions of the same day still hold: the Unreal code goes in and the assets are moved
-  **before** the removal. So nothing is removed yet.
+- The order set with choice B, in the next section, still holds: the Unreal code goes in and the
+  assets are moved **before** the removal. It was in the question as the coordinator put it, and among
+  the conditions in the producer's words; it is not a phrase of the owner. So nothing is removed yet.
 - It names no pull request and no issue. Merging the Unreal chain, and closing issues and pull
   requests, still need a yes to lists that name every number. Each opening of Unreal or Blender keeps
   its own yes.
