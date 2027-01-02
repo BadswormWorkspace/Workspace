@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chain Reaction Lab</title>
+<link rel="stylesheet" href="view.css">
+</head>
+<body>
+<header>
+  <h1>Chain Reaction Lab</h1>
+  <nav id="puzzles" aria-label="Puzzles"></nav>
+</header>
+<main>
+  <p id="title" class="title"></p>
+  <section id="board" class="board" aria-label="Board"></section>
+  <aside id="side" class="side" aria-label="Goal, choices and order of events"></aside>
+  <div class="foot">
+    <p id="line" role="status"></p>
+    <div id="tokens" class="tokens"></div>
+    <div id="buttons" class="buttons"></div>
+  </div>
+</main>
+<footer>
+  <p>A prototype for issue #450. The flux is an imaginary energy and the nodes stand for nothing real.</p>
+  <details>
+    <summary>How to read it</summary>
+    <ul>
+      <li><b>Double ring</b>: a source, starts by itself. <b>Circle</b>: a relay, needs one pulse. <b>Circle with an arm</b>: a selector, sends one way only.</li>
+      <li><b>Square</b>: a collector, keeps what it gets. <b>Diamond</b>: a meet, needs them all in one tick. <b>Narrow waist</b>: jams on two in one tick.</li>
+      <li><b>A second outline</b> marks a goal. All the goals have to fire.</li>
+      <li>The short marks along a link are its length in ticks. A node fires one tick after it has all it needs.</li>
+      <li>By keyboard: a node's letter points at it, Enter presses it.</li>
+    </ul>
+  </details>
+</footer>
+<script src="core.js"></script>
+<script src="reading.js"></script>
+<script src="puzzles.js"></script>
+<script src="view.js"></script>
+</body>
+</html>

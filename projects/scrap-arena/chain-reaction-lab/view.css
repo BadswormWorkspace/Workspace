@@ -1,0 +1,67 @@
+/* One colour carries the flux. Every state is told by shape or words as well. */
+:root { --ground: #14171c; --panel: #1c2027; --line: #3a414c; --dim: #a3abb6; --ink: #ecebe6; --flux: #86dcc6; }
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 1360px; padding: 20px; background: var(--ground); color: var(--ink); font: 17px/1.45 "Segoe UI", system-ui, sans-serif; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+h1 { margin: 0; font-size: 22px; font-weight: 600; }
+nav, .buttons, .tokens { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--dim); border-radius: 4px; background: var(--panel); color: var(--ink); font: inherit; cursor: pointer; }
+button:hover { border-color: var(--ink); }
+button[aria-pressed="true"], button[aria-current="true"] { background: var(--ink); border-color: var(--ink); color: var(--ground); }
+button[aria-disabled="true"] { border-style: dashed; border-color: var(--line); color: var(--dim); cursor: default; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 0 16px; margin-top: 16px; }
+.title { grid-column: 1 / -1; display: flex; justify-content: space-between; gap: 16px; margin: 0 0 8px; }
+.board { overflow-x: auto; border: 1px solid var(--line); background: var(--panel); }
+.board svg { display: block; width: 100%; min-width: 900px; max-height: max(480px, calc(100vh - 300px)); }
+.side { padding: 14px 16px; border: 1px solid var(--line); background: var(--panel); }
+.side h2 { margin: 0 0 4px; font-size: 16px; font-weight: 600; color: var(--dim); }
+.side h2:not(:first-child) { margin-top: 16px; }
+.side p { margin: 0 0 4px; }
+.side ol, .side ul { margin: 0; padding: 0; list-style: none; }
+.side li { display: grid; grid-template-columns: 30px 1fr; }
+.side li.now { font-weight: 600; }
+.side ul li { display: block; }
+.foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 24px; margin-top: 12px; }
+#line { flex: 1 1 320px; margin: 0; min-height: 26px; font-size: 19px; }
+footer { margin-top: 20px; color: var(--dim); font-size: 16px; }
+summary { cursor: pointer; }
+
+svg text { fill: var(--ink); font: 18px "Segoe UI", system-ui, sans-serif; text-anchor: middle; dominant-baseline: central; }
+svg .letter { font-weight: 600; font-size: 19px; }
+svg .mark, svg .length, svg .letter { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
+svg .length { fill: var(--dim); font-size: 17px; }
+svg .next { font-style: italic; fill: var(--flux); }
+.outline { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
+.goal { fill: none; stroke: var(--ink); stroke-width: 2; }
+.spent .outline, .spent .goal { stroke: var(--dim); }
+.ended .outline { stroke-width: 6; }
+.stroke { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; }
+.trace { fill: none; stroke: var(--dim); stroke-width: 2; stroke-dasharray: 5 7; }
+.segment { fill: none; stroke: var(--line); stroke-width: 6; }
+.segment.full, .ray { fill: none; stroke: var(--flux); stroke-width: 6; }
+.ray { stroke-width: 3.5; stroke-linecap: round; }
+.under { fill: none; stroke: var(--panel); stroke-width: 11; }
+.wire { fill: none; stroke: var(--dim); stroke-width: 2; }
+.unchosen .wire { stroke-dasharray: 2 8; stroke-linecap: round; }
+.tick { stroke: var(--dim); stroke-width: 2; }
+.head { fill: var(--dim); }
+.near .wire { stroke: var(--ink); stroke-width: 4.5; }
+.near .head { fill: var(--ink); }
+.gate { stroke: var(--ink); stroke-width: 5; stroke-linecap: round; }
+.control { fill: none; stroke: var(--dim); stroke-width: 1.3; stroke-dasharray: 7 4; }
+.pulse { fill: var(--flux); stroke: var(--panel); stroke-width: 2; }
+.token { fill: var(--ink); }
+svg .token-text { fill: var(--ground); font-weight: 600; font-size: 16px; }
+.hit { fill: none; stroke: transparent; stroke-width: 34; }
+.press { cursor: pointer; }
+.press:hover .outline, .press:hover .wire { stroke: var(--flux); }
+svg g:focus { outline: none; }
+.ring { display: none; fill: none; stroke: var(--flux); stroke-width: 2.5; }
+svg g:focus-visible .ring { display: inline; }
+svg g:focus-visible .wire { stroke: var(--flux); stroke-width: 5; }
+
+@media (max-width: 900px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .side { margin-top: 12px; }
+}

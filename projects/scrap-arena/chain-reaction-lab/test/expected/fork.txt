@@ -1,0 +1,31 @@
+0 source_started S
+0 node_primed S
+1 node_fired S
+1 pulse_sent S-A
+2 pulse_arrived S-A
+2 node_primed A
+3 node_fired A
+3 pulse_sent A-C
+4 pulse_arrived A-C
+4 node_primed C
+5 node_fired C
+5 pulse_sent C-D
+5 pulse_sent C-E
+6 pulse_arrived C-D
+6 pulse_arrived C-E
+6 node_primed D
+6 node_primed E
+7 node_fired D
+7 pulse_sent D-G
+7 node_fired E
+7 pulse_sent E-H
+8 pulse_arrived D-G
+8 pulse_arrived E-H
+8 node_charged G 1/2
+8 node_primed H
+9 node_fired H
+9 pulse_sent H-G
+10 pulse_arrived H-G
+10 node_primed G
+11 node_fired G
+11 puzzle_solved
