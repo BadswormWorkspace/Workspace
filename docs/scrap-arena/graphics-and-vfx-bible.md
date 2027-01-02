@@ -40,10 +40,11 @@ value, no design or test of a real weapon.
 
 Path of a rule (Owner, #558): *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
-**Engine: Unreal 5.8, and no other.** The demo is tied to 5.8.4: its script, `projects/scrap-arena/unreal-lab/run.ps1`
-at `76e065d1`, stops with any other version. The owner's words, and how they arrived, are in the
-[direction](../../projects/scrap-arena/direction.md) and in #554. What has to be measured in Unreal before a rule of the
-older pages counts is under [to be measured in Unreal](#to-be-measured-in-unreal).
+**Engine: Unreal 5.8, and no other.** The version in use is 5.8.4. Two files at `76e065d1` say so: the laboratory's
+inventory, `projects/scrap-arena/evidence/unreal-lab/inventory.md`, and the demo's script,
+`projects/scrap-arena/unreal-lab/run.ps1`, which stops with any other version. The owner's words, and how they
+arrived, are in the [direction](../../projects/scrap-arena/direction.md) and in #554. What has to be measured in Unreal
+before a rule of the older pages counts is under [to be measured in Unreal](#to-be-measured-in-unreal).
 
 ## The project today
 
@@ -462,7 +463,7 @@ still needs its own yes, and the demo in progress comes first.
   after the demo and holds nobody.
 - M0 runs beside them and **must not break M1**: the demo takes its models, some sounds and the game's numbers from
   folders that the clean-up will touch.
-- Inside M3, proposed: light and the least materials first, then the shell (decision 2). A body judged in the wrong
+- Inside M3 (decision 2, answered): light and the least materials first, then the shell (decision 2). A body judged in the wrong
   light is judged twice.
 - The stills of the shell need a window for Blender, not for Unreal. What is painted in Blender does not travel:
   in Unreal it is made again from values.
@@ -494,7 +495,7 @@ vera takes them to the owner, one at a time, when they are needed.
 | # | Question | Where it stands |
 | --- | --- | --- |
 | 1 | Is a rule approved only after you see it in Unreal? | Answered: yes (#558). It approves no rule by itself; the page stays a proposal, rule by rule |
-| 2 | Light and materials before bodywork? | **Open,** not asked apart. Advice: yes. The prepared roadmap puts light and the least materials first, and vera agrees; #555 does not speak of it. vera asks before M3 |
+| 2 | Light and materials before bodywork? | Answered on 2027-01-02, as relayed in astra's chat: «Sì, luce/materiali prima». First a reference for light and materials, then the variants of the neutral base |
 | 3 | May a body variant add parts, or only change colours and materials? | **Open.** Advice: only colours and materials at first |
 | 4 | Do the player's variants stay grey and unmarked? | As decided on 2026-12-31 |
 | 5 | Is "Badlands" the new name of the Scavengers, or only the place? | Not asked yet; only the place, until then |
