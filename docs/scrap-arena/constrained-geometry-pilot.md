@@ -15,9 +15,18 @@ Blender values are a draft, and the values in the guide are starting points.
 
 ## The result
 
-The gate was tried on A before B and C, as [planned](#the-gate). Two batches of mixed
-pictures, some spoiled on purpose, were judged blind. **Check 1, the outline by eye, held in
-no view in either batch.** It had to hold in two, so the pilot stops.
+**A** is the plain Blender render of our 3D model. **B** and **C** are two ways of giving that
+picture to an image model. Before them, the checks that would judge them were tried on A, as
+[planned](#the-gate): two batches of mixed pictures, some spoiled on purpose, judged blind.
+
+Check 1 asks whether the machine's edge stays on the line of the model: nowhere more than
+3 pixels off it for more than 20 pixels of its length. (The plan below keeps the starting
+value, 5; it was set to 3 before the first batch.) **Judged by eye, it held in no view in
+either batch.** It had to hold in two, so the pilot stops.
+
+**The eye worked alone.** The plan gives check 1 a measured signal that says where to look
+first. In both batches that column was left empty, by astra's decision, to try the eye by
+itself. So this does not say how the eye would do with the signal.
 
 | View | First batch: spoiled pictures found | Second batch: spoiled pictures found | Holds |
 | --- | --- | --- | --- |
@@ -29,29 +38,33 @@ No clean picture was refused, and the equal pairs got equal answers.
 
 - **Between the batches** the sheet changed: the outline was straightened into strips instead
   of cut into tiles, the shadows were lifted in both strips alike, and the wording was widened
-  to cases without a clear step. The limit, set from 5 to 3 pixels before the first batch, and
-  the least numbers did not change.
+  to cases without a clear step. The limit and the least numbers did not change.
 - **Five of the faults missed in the second batch are plain to see** on the pages that were
   judged, for silas, who knew where they were. The second batch was read in about seven
   minutes, mostly without enlarging. Whether that is the cause is not known.
-- **From the front a wheel 5% shorter is not seen by eye.** In the model's mask the outline
+- **From the front a wheel 5% shorter is not seen by eye.** This is silas's own look, not the
+  blind trial. In the model's mask the outline
   does move past the limit, but the wheel sits behind the rails at the front, dark on dark,
   and the picture shows next to nothing. No picture with that fault was put among the front
   views. Whether a check that measures would find it in a made picture was not tried.
-- The other checks were not judged to the end.
+- The other checks were not judged.
+- The judge's answers are two files kept outside the repository, SHA-256 beginning
+  `e20ee922941cc470` and `59a6260f767969eb`.
 
-**What it says, and what it does not.** With this check we cannot promise that a picture made
+**What it says, and what it does not.** With the eye alone we cannot promise that a picture made
 by an image model kept the shape of our 3D model. It says nothing about whether B or C are
 better or worse than A, nor about how often they would change the shape.
 
-**What follows**, proposed by astra:
+**What should follow.** A proposal by astra, not decided:
 
-- Pictures that must show a given machine are rendered directly from its 3D model. The
-  renderer does not redraw the shape, so this check is not needed for it.
-- A is not accepted by this. The machine sits well on the ground, but its materials are too
-  even and reflect too little. That is the next work, in Blender, in a window of its own.
-- Trying B or C again needs another way of checking the shape, as a new trial. Not with these
-  limits loosened.
+- Pictures that must show a given machine should be rendered directly from its 3D model. The
+  renderer does not redraw the shape, so this check would not be needed for it.
+- Work on A's materials should come next, in Blender, in a window of its own. This comes from
+  astra's own look at A, not from the trial, which judged neither contact nor materials: the
+  machine sits well on the ground, its materials are too even and reflect too little. The
+  trial does not accept A.
+- B or C should be tried again only with another way of checking the shape, as a new trial,
+  and not with these limits loosened.
 
 ## Three ways, one scene
 
@@ -73,7 +86,7 @@ own. Sizes, licences and memory were read by silas on the makers' pages, not tri
 
 **Order: A, then B, then C.** A alone may be enough. B comes before C because it is the one
 with an explicit hold on the shape; that is silas's judgement from the documents, not a
-test. The files of B and C are being fetched on a yes of the owner that the producer
+test. The files of B and C were fetched on a yes of the owner that the producer
 [relays in #380][state]. That yes is for the files: it accepts no result and no use in
 production.
 
@@ -300,7 +313,8 @@ As it stood when the pilot stopped. What is not ticked was not finished or not c
 - [ ] otto-producer opens a window. The cut-outs run on the graphics card too (`birefnet`,
       already installed), so trying the gate needs one as well.
 - [ ] The gate has failed all the spoiled pictures, which are made from A.
-- [ ] The files of B and C match the makers' hashes; each has a workflow in writing.
+- [x] The files of B and C match the makers' hashes; each has a workflow in writing (silas,
+      2027-01-02; no picture was made).
 
 Apart from these, and not a reason to wait: the owner says which renders were deformed.
 
