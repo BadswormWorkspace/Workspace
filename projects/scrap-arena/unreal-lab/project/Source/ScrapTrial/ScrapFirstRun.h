@@ -35,6 +35,8 @@ private:
 
 	FString PicturePath;
 	bool bFlashSeen = false;
+	/** Since the shell for the ground was fired. */
+	double SinceGround = 0.0;
 	EStep Now = EStep::Start;
 	double InStep = 0.0;
 	double Total = 0.0;

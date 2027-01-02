@@ -177,7 +177,25 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		break;
 	}
 	case EStep::Cut:
-		bFire = Tank.FindCube("turret_ring", Middle, Aim);
+		if (Shots == 0 && InStep < 5.0)
+		{
+			// The first shell goes into the ground beside the tank and beyond it, for its dust to be
+			// seen: the gun does not point low enough for any ground nearer than about 21 m.
+			const FVector Ahead = (Tank.GetActorLocation() - Middle).GetSafeNormal2D();
+			Aim = Tank.GetActorLocation() + Ahead * 500.0 + FVector(-Ahead.Y, Ahead.X, 0.0) * 600.0;
+			Aim.Z = 0.0;
+			bFire = true;
+		}
+		else
+		{
+			bFire = Tank.FindCube("turret_ring", Middle, Aim);
+			// As its dust is largest: it has flown for about 0.3 s.
+			if (SinceGround < 0.5 && SinceGround + Seconds >= 0.5)
+			{
+				Picture(TEXT("ground"));
+			}
+			SinceGround += Seconds;
+		}
 		if (At(1.0))
 		{
 			Picture(TEXT("firing"));
