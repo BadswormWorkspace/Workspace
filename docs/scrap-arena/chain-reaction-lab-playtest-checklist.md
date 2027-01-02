@@ -73,7 +73,7 @@ Each puzzle has one solution.
 | Puzzle | Solution | A likely wrong try, and what the page then says |
 |---|---|---|
 | 1 | A to C, H to G (solved at tick 11) | A to B: "Stalled at tick 6: G needs 2 pulses, has 1" |
-| 2 | +1 on S to A, and +1 on A to B (tick 9) | No token: "Stalled at tick 8: N is jammed, two or more pulses in one tick" |
+| 2 | +1 on S to A, and +1 on A to B (tick 9) | No token: "Stalled at tick 8: N jammed at tick 6, two or more pulses in one tick" (since #504; at `53ea25fa` the page still says "N is jammed") |
 | 3 | S2 starts at 3, the +2 on S2 to P (tick 12) | The +2 on P to M, S2 at 3: "Stalled at tick 11: M needs 3 pulses in one tick, got 2 at most" |
 
 </details>

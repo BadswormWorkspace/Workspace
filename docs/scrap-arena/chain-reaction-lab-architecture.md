@@ -1,7 +1,7 @@
 # Chain Reaction Lab: the event graph, and where Unreal begins
 
 > **Proposal, on paper** (issue #450, deliverable 3), by ilan-gameplay-programmer, 2027-01-01.
-> The core and a browser page exist as a prototype in pull request #458, not merged as this is written.
+> The core and a browser page exist as a prototype, merged on 2027-01-02 (pull requests #458, #480, #504).
 > Nothing of it exists in Unreal. dante reviewed that part on 2027-01-01, after trial window 4 (#454).
 > The names, the rules of a tick and the puzzles are rex's, in `chain-reaction-lab-puzzles.md`
 > (pull request #453, read at `87d58d2e`), a proposal too. Where the two differ, that page wins.
@@ -208,7 +208,10 @@ Made, in pull request #458, in `projects/scrap-arena/chain-reaction-lab/`:
 - the checks above, run with `node --test`. The repository's CI does not run them today, so the
   pull request carries their output.
 
-Whether it is merged is the owner's decision (#450).
+Merged on 2027-01-02 with #480 and #504, on a relayed yes of the owner: «Sì, unisci tutte e tre», given in
+ChatGPT that day at 05:31:48 (UTC+1) to a choice that named the three, and passed on in the producer's
+chat. The producer did not see the chat it was given in (merge comment on #458). The prototype is an
+experiment apart from the game, and the merge accepts neither its play nor its clarity for new players.
 
 ## Settled with rex
 
