@@ -46,8 +46,13 @@ in the minimal demo.
 The [rubble look sheet](../../projects/scrap-arena/evidence/rubble-look-sheet.md)
 ([#86](https://github.com/BadswormWorkspace/Workspace/issues/86), script
 `projects/scrap-arena/art/rubble/build_rubble_sheet.py`) shows one rubble cube each
-of metal, concrete, wood and rubber, whole and cut. The owner approved its look on
-2026-12-30.
+of metal, concrete, wood and rubber, whole and cut.
+
+**What is recorded of the owner's answer,** 2026-12-30: the sheet's page quotes it on
+the wood and rubber colours only, "si vanno bene" (they are fine), and no answer on
+the metal and concrete ones. The
+[closing note of #86](https://github.com/BadswormWorkspace/Workspace/issues/86) says
+the owner approved the look and the merge in the producer's chat, without the words.
 
 - **It is not a heap, and it has no brick.** It is a look study of single cubes.
 - **It is drawn in cel shading, which was dropped since**
