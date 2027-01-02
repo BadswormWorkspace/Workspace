@@ -4,6 +4,20 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the trailer is stopped (relayed answer)
+
+Issues #271 to #275 and pull request #276. In another chat, at 07:18:03 UTC+1 (06:18:03Z) by the
+text that carried the answer, the owner wrote: "Io mettere in pausa se non anzi proprio cancellerei
+l'idea del trailer". Whoever coordinates wrote it in the producer's chat, and the producer relayed
+it to the partner. Neither has seen the chat where it was given.
+
+- **The 30-second concept trailer stops.** The producer applied the words as a suspension: the
+  issues are closed as not planned, #276 is closed without a merge, and the branch and the files
+  are kept.
+- As the partner reads it, the words lean towards dropping the idea, so the trailer does not come
+  back unless the owner asks for it. They do not name the cinematic concept THE CONVOY (#448),
+  which stays as it was.
+
 ## 2027-01-02: the first scene's wind, wheels and catch, and the sounds with a clause on AI
 
 Issue #485. At 06:56:51 UTC+1 (05:56:51Z), in the partner's own chat, the partner wrote that the
@@ -866,6 +880,8 @@ Nothing is changed in the licence files by this record. The other two points of 
 answer are tasks the producer follows, not directions for the game.
 
 ## 2027-01-01: the trailer takes the photorealistic finish
+
+**Stopped on 2027-01-02:** see "the trailer is stopped" above.
 
 Issue #273. Astra asked on the department's Discord (`748d43a2`): "Trailer. Il preset
 delle 12:54 chiede render fotorealistici; i fotogrammi 1, 2 e 3 che hai accettato hanno
