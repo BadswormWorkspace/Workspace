@@ -60,7 +60,7 @@ void TestTheDust()
 			for (double Now = 0.0; Now <= Cloud.Seconds; Now += Cloud.Seconds / 20.0)
 			{
 				const Speck One = GrainAt(Cloud, Index, Now);
-				bInside &= std::hypot(One.At.X, One.At.Z) <= Cloud.Wide + 1e-9 && One.At.Y >= 0.0 && One.At.Y <= Cloud.High + 1e-9 && One.Size >= 0.0 && One.Size <= Cloud.Grain + 1e-9;
+				bInside &= std::hypot(One.At.X, One.At.Z) <= Cloud.From + Cloud.Wide + 1e-9 && std::hypot(One.At.X, One.At.Z) >= Cloud.From - 1e-9 && One.At.Y >= 0.0 && One.At.Y <= Cloud.High + 1e-9 && One.Size >= 0.0 && One.Size <= Cloud.Grain + 1e-9;
 			}
 			bSeen &= GrainAt(Cloud, Index, Cloud.Seconds / 2.0).Size > 0.0;
 			bGone &= GrainAt(Cloud, Index, Cloud.Seconds).Size < 1e-9 && GrainAt(Cloud, Index, Cloud.Seconds * 2.0).Size == 0.0;
@@ -69,12 +69,53 @@ void TestTheDust()
 	}
 }
 
+/** What starts under the turret is hidden by it: the first pictures of the scene showed none of it. */
+void TestTheTurretHidesNothing()
+{
+	const Robot Tank(Data::Tank);
+	double Edge = 0.0;
+	double Top = -1e9;
+	Vec Middle;
+	int Cubes = 0;
+	for (const PartPtr& One : Tank.GetParts())
+	{
+		for (const Cube& Each : One->Cubes)
+		{
+			const Vec At = CellCentre(Each.At);
+			if (One->Type.Id == "turret")
+			{
+				Edge = std::max(Edge, std::abs(At.X) + Data::CellSize / 2.0);
+			}
+			if (One->Type.Id == "turret_ring")
+			{
+				Top = std::max(Top, At.Y + Data::CellSize / 2.0);
+				Middle = { Middle.X + At.X, 0.0, Middle.Z + At.Z };
+				++Cubes;
+			}
+		}
+	}
+	const Vec Ring = RingTop();
+	Expect(Cubes > 0 && std::abs(Ring.X - Middle.X / Cubes) < 1e-9 && std::abs(Ring.Z - Middle.Z / Cubes) < 1e-9 && std::abs(Ring.Y - Top) < 1e-9, "it comes off at the top of the tank's ring");
+	for (const Event& One : { Event{ .Is = Happened::TurretOff }, Met(Happened::TurretLanded, Surface::Ground), Met(Happened::TurretLanded, Surface::Tank) })
+	{
+		const Puff Cloud = PuffOf(One);
+		Expect(Edge > 1.0 && Cloud.From >= Edge, "its dust rises round the turret and not under it");
+	}
+	bool bOutside = true;
+	for (const Chip& One : ChipsAt(0.05))
+	{
+		bOutside &= std::hypot(One.At.X, One.At.Z) >= Edge;
+	}
+	Expect(bOutside, "and so do the sparks and the steel");
+}
+
 void TestTheChips()
 {
 	const auto Count = [](double Seconds, bool bSpark) { const std::vector<Chip> All = ChipsAt(Seconds); return std::count_if(All.begin(), All.end(), [&](const Chip& One) { return One.bSpark == bSpark; }); };
 	Expect(Count(0.1, true) == 10 && Count(0.1, false) == 6, "ten sparks and six bits of steel fly off the ring");
 	Expect(Count(0.3, true) == 0 && Count(0.69, false) == 6 && ChipsAt(0.7).empty(), "the sparks are gone after 0.3 s and the steel after 0.7");
-	const auto Far = [](const Vec& At) { return std::hypot(At.X, At.Z); };
+	// From the turret's edge.
+	const auto Far = [](const Vec& At) { return std::hypot(At.X, At.Z) - TurretEdge; };
 	bool bSparks = true;
 	bool bSteel = true;
 	double Top = 0.0;
@@ -222,6 +263,7 @@ int main()
 {
 	TestTheSounds();
 	TestTheDust();
+	TestTheTurretHidesNothing();
 	TestTheChips();
 	TestTheLanding();
 	TestTheColours();

@@ -1,5 +1,7 @@
 #include "Show.h"
 
+#include "GameData.h"
+
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -68,6 +70,29 @@ Sound SoundOf(const FirstScene::Event& One)
 	return One.On == Surface::Tank || One.On == Surface::Loose ? Sound::Steel : Sound::Concrete;
 }
 
+Vec RingTop()
+{
+	const Robot Tank(Data::Tank);
+	Vec Sum;
+	double Top = -1e9;
+	int Cubes = 0;
+	for (const PartPtr& One : Tank.GetParts())
+	{
+		if (One->Type.Id != "turret_ring")
+		{
+			continue;
+		}
+		for (const Cube& Each : One->Cubes)
+		{
+			const Vec At = CellCentre(Each.At);
+			Sum = { Sum.X + At.X, 0.0, Sum.Z + At.Z };
+			Top = std::max(Top, At.Y + Data::CellSize / 2.0);
+			++Cubes;
+		}
+	}
+	return { Sum.X / Cubes, Top, Sum.Z / Cubes };
+}
+
 Puff PuffOf(const FirstScene::Event& One)
 {
 	if (One.Is == Happened::ShellLanded && One.On == Surface::Ground)
@@ -76,11 +101,11 @@ Puff PuffOf(const FirstScene::Event& One)
 	}
 	if (One.Is == Happened::TurretOff)
 	{
-		return { .Seconds = 0.8, .Wide = 1.6, .High = 0.8, .Grain = 0.3, .Grains = 16 };
+		return { .Seconds = 0.8, .From = TurretEdge, .Wide = 1.6, .High = 0.8, .Grain = 0.3, .Grains = 16 };
 	}
 	if (One.Is == Happened::TurretLanded)
 	{
-		return One.On == Surface::Ground ? Puff{ .Seconds = 1.0, .Wide = 3.0, .High = 0.7, .Grain = 0.5, .Grains = 24 } : Puff{ .Seconds = 1.0, .Wide = 1.8, .High = 0.3, .Grain = 0.2, .Grains = 18 };
+		return One.On == Surface::Ground ? Puff{ .Seconds = 1.0, .From = TurretEdge, .Wide = 3.0, .High = 0.7, .Grain = 0.5, .Grains = 24 } : Puff{ .Seconds = 1.0, .From = TurretEdge, .Wide = 1.8, .High = 0.3, .Grain = 0.2, .Grains = 18 };
 	}
 	return {};
 }
@@ -97,7 +122,7 @@ Speck GrainAt(const Puff& Cloud, int Index, double Seconds)
 	// Each a little different, and the same every time.
 	const double Own = std::fmod(Index * 0.618034, 1.0);
 	const double Turn = 2.0 * std::numbers::pi * Index / Cloud.Grains;
-	const double Out = Cloud.Wide * (0.5 + 0.5 * Own) * Opened;
+	const double Out = Cloud.From + Cloud.Wide * (0.5 + 0.5 * Own) * Opened;
 	return { { Out * std::cos(Turn), Cloud.High * std::fmod(Own * 7.0, 1.0) * Opened, Out * std::sin(Turn) }, Cloud.Grain * (0.6 + 0.4 * Own) * std::sin(std::numbers::pi * std::sqrt(Share)) };
 }
 
@@ -110,14 +135,14 @@ std::vector<Chip> ChipsAt(double Seconds)
 	{
 		const double Turn = 2.0 * std::numbers::pi * (Index + 0.5 * Own(Index, 0.618034)) / Sparks;
 		const Vec Along{ std::cos(Turn), 0.0, std::sin(Turn) };
-		const double Out = (1.5 + Own(Index, 0.754878)) * Seconds / SparkSeconds;
+		const double Out = TurretEdge + (1.5 + Own(Index, 0.754878)) * Seconds / SparkSeconds;
 		All.push_back({ .bSpark = true, .At = { Along.X * Out, 0.0, Along.Z * Out }, .Along = Along, .Size = { 0.25, 0.04, 0.04 } });
 	}
 	for (int Index = 0; Index < Steel && Seconds < SteelSeconds; ++Index)
 	{
 		const double Share = Seconds / SteelSeconds;
 		const double Turn = 2.0 * std::numbers::pi * (Index + 0.6 * Own(Index, 0.754878)) / Steel;
-		const double Out = (0.6 + 0.4 * Own(Index, 0.618034)) * Share;
+		const double Out = TurretEdge + (0.6 + 0.4 * Own(Index, 0.618034)) * Share;
 		const double Up = (0.7 + 0.3 * Own(Index, 0.569840)) * 4.0 * Share * (1.0 - Share);
 		const double Size = (0.8 + 0.4 * Own(Index, 0.618034)) * (1.0 - Share * Share);
 		// It tumbles as it goes.
