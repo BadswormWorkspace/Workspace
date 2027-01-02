@@ -318,8 +318,18 @@ The maker's [terms page](https://www.fusehive.com/terms/), over HTTPS, also
 prohibits sharing the audio «as standalone files» and offers AI and machine
 learning use under a separate licence. Sonniss, where the tank's blast E comes
 from, forbids training AI. Whether the producer's rule on AI restrictions reaches
-these two is not established. **Until the owner answers, no Fusehive file is processed either**
-(the producer's instruction, 2027-01-02).
+these two is not established. **The owner's answer**, 2027-01-02 at 07:01:10, typed in the partner's chat, as
+the partner and the producer report it and #530 records it: «Secondo me li
+possiamo usare, non si possono addestrare IA. Cerca in Sonniss. Vento A. Ruote A.
+Raccolta A.»
+
+**The producer's rule after it**, again not the owner's, in the producer's words:
+«niente AI che riceve o elabora campioni con clausole sull'IA, niente raw su
+Discord o librerie se non esplicitamente lecito; se la licenza vieta qualunque
+uso IA (Audio Hero) o il diritto sulla nostra copia non è accertato, il file resta
+sospeso». teo-audio-vfx's note: the right to the owner's copies of these packs is
+not established, so the chosen wind (Audio Hero), wheels and catch (Fusehive) are
+suspended for an AI session and none has been cut for the scene.
 
 ## Choices
 
