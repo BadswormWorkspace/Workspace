@@ -14,7 +14,9 @@ driven it and accepted it with one side's wheels lost. Window by window:
 [2](../../../docs/scrap-arena/unreal-trial-window-2.md),
 [3](../../../docs/scrap-arena/unreal-trial-window-3.md),
 [4](../../../docs/scrap-arena/unreal-trial-window-4.md): a building that comes
-down when its supports are shot away.
+down when its supports are shot away,
+[5](../../../docs/scrap-arena/unreal-trial-window-5.md): the packaged game, smooth with that
+building and with 16 vehicles, though neither scene is right yet.
 
 ## What is here
 
@@ -26,10 +28,17 @@ down when its supports are shot away.
 - `kit-cubes.json`: which cubes the pieces of a building have. Written by
   `tools/read-kit.mjs` from the game's models, which are not in Git.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
-  the round and the building that falls, which are only here and are written in
-  `ScrapRound.cpp` and `ScrapDemolition.cpp`.
-- `tools/`: the exporter, the checker and what plays the scenarios in Godot.
+  the round, the building that falls and the many vehicles, which are only here and are
+  written in `ScrapRound.cpp`, `ScrapDemolition.cpp` and `ScrapCrowd.cpp`.
+- `tools/`: the exporter, the checker, what plays the scenarios in Godot, what records
+  the load of the machine and says which timed runs count, and what makes the cubes' material
+  for the packaged game.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
+- **Nothing is sent to Epic**: `project/Config/DefaultEditorSettings.ini` switches off crash reports
+  and usage statistics, and `tools/check-sending.mjs` stops `run.ps1` if something was sent all the
+  same, or if the sending program started and left no log. While packaging this second part cannot be
+  told: Epic's tools start the editor, and the step's log does not say it. Seen to work
+  for the statistics; not for crash reports, since nothing crashed.
 
 No model, sound, picture or Unreal content is in Git. Everything is built in
 `.superpowers/trial-4/`, which Git ignores.
@@ -41,6 +50,9 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -ShowOnly                       # what it would do
     node tools/export-pieces.mjs                 # after changing kit-cubes.json
     pwsh run.ps1                                 # the building; only in an agreed window
+    pwsh run.ps1 -Stage quiet                    # is the machine quiet enough to measure?
+    pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
+    pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
     pwsh run.ps1 -Stage all -Drive forces        # only one way of driving
     pwsh run.ps1 -Stage seen -Only round         # the round in a window, with pictures

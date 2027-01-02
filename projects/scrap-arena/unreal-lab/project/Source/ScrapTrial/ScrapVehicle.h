@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "GameFramework/Pawn.h"
+#include "Rules/Crowd.h"
 #include "Rules/Driving.h"
 #include "Rules/WheelForces.h"
 #include "ScrapShapes.h"
@@ -60,6 +61,14 @@ public:
 	/** Whether the gun may fire where it is aimed. */
 	bool CanFire() const { return bCanFire; }
 
+	/** Whether a way through the world meets a cube of it, and where. */
+	bool Meets(const FVector& From, const FVector& To, Scrap::Entry& Out) const;
+	/**
+	 * A shot that lands there: its blow, then its blast, as on the tank. False when that
+	 * took its core: then nothing of it is left, and it waits to be built again.
+	 */
+	bool Strike(const Scrap::Entry& Where, const FVector& Direction, double Blow, double Blast);
+
 	/** What to do from now on, in place of the keys. */
 	void Order(double InThrottle, double InSteer, const FVector& InAim, bool bInFire);
 
@@ -83,6 +92,8 @@ private:
 	void ReadKeys(const APlayerController* Player);
 	void ReadMouse(const APlayerController* Player);
 	void Came(const Scrap::Lost& Off);
+	void SendOff(const Scrap::Lost& Off, const FVector& Push);
+	void Refit();
 	void FitHull();
 	void Move(const FVector& Target, const FQuat& Turned);
 	/** Gives the loose body the mass, and the wheels, it has now. */

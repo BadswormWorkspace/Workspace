@@ -11,7 +11,8 @@ class UInstancedStaticMeshComponent;
  * Every shot in flight, as projectile_system.gd: straight lines that the whole path
  * of each frame is searched along, so that none passes through anything. The blast
  * of a shell strikes the tank it lands on, and every cube of the building in its
- * reach; not the vehicle, nor a tank beside it, which is less than the game does.
+ * reach; not a tank beside it, which is less than the game does. A vehicle is struck
+ * only in the scene with many of them (ScrapCrowd.h), and only where the shell lands.
  */
 UCLASS()
 class AScrapShots : public AActor
@@ -25,7 +26,7 @@ public:
 	void Fire(const FVector& From, const FVector& Direction, const Scrap::PartType& Gun, const AActor* Shooter);
 	void Clear();
 	int32 GetFired() const { return Fired; }
-	/** How many landed on the tank, and on loose pieces. */
+	/** How many landed on the tank or on a vehicle, and on loose pieces. */
 	int32 GetStruck() const { return Struck; }
 	int32 GetStopped() const { return Stopped; }
 
