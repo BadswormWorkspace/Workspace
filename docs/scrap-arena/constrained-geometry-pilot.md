@@ -90,7 +90,8 @@ decides 1 to 5, astra 6 and 7. silas-3d runs the tries and mira-artist makes the
 neither of them judges. silas also runs the scripts that measure and keeps their record:
 script and its SHA-256, pictures and their SHA-256, numbers, limits. quinn-qa reads that
 record and looks at the pictures, and runs no model. **Where a number is called a signal, it
-only says where to look first: a person decides.**
+only says where to look first: a person decides.** Quiet signal and the eye says no: it is a
+no. Loud signal and the eye says yes: it passes, and the sheet says what was seen there.
 
 1, 2 and 4 look at the picture **as the model made it**; the others at the **finished** one,
 where everything outside the machine's mask has been put back from A.
@@ -154,27 +155,46 @@ where everything outside the machine's mask has been put back from A.
 **The gate is tried before it is used.** Pictures spoiled on purpose must fail:
 
 - 1: a support shortened by 5%, and, in another picture, a part of the body moved sideways by
-  as much. mira-artist makes both in the scene: a retouched picture has faults of its own;
+  as much;
 - 2: a lamp removed;
 - 3: on the finished picture, the 1 to 2 pixels around the mask made paler, which putting the
   background back does not reach; and, for the script, one patch changed farther out;
 - 4: a signature added;
 - 5: a part recoloured in one view, and a mark wiped from one of the places in another.
 
-**They are mixed with clean copies of A, and quinn-qa is not told which is which** or how many
-are spoiled; silas-3d keeps the key. An eye that knows where the fault is proves nothing. A
-spoiled picture that passes, or a clean one that fails, sends that check back. Each fault must
-first be visible at full size to silas; if not, it is made stronger, and the sheet says how
-strong. The 5 and 20 pixels of check 1 and the 2, 5, 100 and the tenth are starting values.
-Limits, parts and places are then written in the sheet **before the first try of B or C**; if
-one changes later, every try is judged again.
+mira-artist makes those of 1 and 2 in the scene: a retouched picture has faults of its own.
+Each fault must first be visible at full size to silas-3d; if not, it is made stronger, and the
+sheet says how strong.
+
+**The trial is blind.** silas mixes them, once, with clean copies of A, and keeps the key.
+quinn-qa is not told which are spoiled or how many, and answers for each picture by its
+number. For each view, two of the clean copies are the same file: two different answers to
+them mean that the eye does not hold.
+
+**When a check may be used**, for each view, fixed before the trial:
+
+- every spoiled picture whose fault can be seen in that view is found;
+- of the clean ones, at most one in four is refused;
+- the two equal copies get the same answer.
+
+A check that misses this is mended and tried again with a new mix. If it still misses, it is
+not used in that view and the sheet says so; check 1 must hold in at least two views, or the
+pilot stops here. quinn-qa writes the time each try takes: if it is too long, fewer tries are
+made, never a shorter look.
+
+The 5 and 20 pixels of check 1 and the 2, 5, 100, the tenth and the one in four are starting
+values; the first two are set again on the real pictures of the shortened support. Limits,
+parts and places are written in the sheet **before the first try of B or C**; if one changes
+later, every try is judged again.
 
 **What silas's trial on A showed**, 2027-01-02, and why two numbers became signals:
 
 - **1.** Tiles that could not be measured, among those with an outline: front 7 of 8, side 4
   of 13, three quarters 3 of 12. In the front view the cut-out is not good enough at all.
-- **5.** The same change in all views raised no alarm, except a strong warm tint: 19 false
-  ones. One view a fifth or a tenth darker was caught by the factor. **One part alone** was
+- **5.** The same change in all views should raise no alarm, and a darker, a lighter or a
+  slightly warmer picture did not. A strong warm tint did, on 19 parts of 52. Those alarms are
+  false, because the views did agree: the same tint moves a part in full light farther, in
+  CIELAB, than the same part in shade. One view a fifth or a tenth darker was caught by the factor. **One part alone** was
   often missed: a fifth darker in one view, 4 parts caught of 52.
 
 **How far a model moved the background** is measured on its own picture, before anything is
