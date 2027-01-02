@@ -10,10 +10,14 @@ Issue #485, level and encounter designer (rex), 2027-01-02.
 - **From where the player goes, nothing hides the tank.** On the straight way and
   on the whole firing arc the ring under the turret is in sight and a shell at
   it is not stopped.
-- **The weakest spot is the red turret against the building's brick,** seen from
-  the right half of the yard.
-- **No single grey for the ground reads against everything.** A dark one is the
-  better bargain: it is the player's grey and the tank's ochre that it keeps.
+- **The weakness met most is the red turret against a dark ground,** which is
+  behind it nearly all along. With normal sight it mostly holds; with a
+  red-green deficiency it mostly does not, least of all in shade.
+- **The lowest pair is the red turret against the building's brick,** seen from
+  part of the right half of the yard.
+- **No single grey for the ground reads against everything.** A dark one is
+  still the better bargain: it keeps the player's grey and the tank's ochre,
+  and it costs on the turret.
 - **There is no way out,** and the scene asks for none.
 
 ## The map
@@ -107,8 +111,10 @@ sun and low sun, mostly lower, and 54 m, where all are lower.
 
 What is behind what, from the camera:
 
-- **Behind both machines it is mostly the ground.** The camera looks down
-  from 6.7 m. The outer walls are never behind the turret.
+- **Behind both machines it is mostly the ground,** on the straight way and the
+  whole firing arc too. The camera looks down from 6.7 m. There, on an overcast day, the turret's
+  red reads from 6 to 13 with normal sight on the two dark grounds, and much
+  lower with a red-green deficiency, worst in shade. The outer walls are never behind the turret.
 - **The building is behind the turret** from the places marked `b`, never from
   the straight way or the firing arc. Its walls are brick, whole or with a
   window: **red on brick nearly disappears.**
@@ -121,21 +127,28 @@ What is behind what, from the camera:
 
 ## Proposed
 
-1. **Ground: dark, from `#6a675f` down to old asphalt `#3c3b39`,** never pale
-   under the vehicle. By these figures the asphalt does better.
+1. **Ground: dark, old asphalt `#3c3b39` or close to it,** never pale under the
+   vehicle. By these figures it does better than dark concrete `#6a675f`.
 2. **Pillars in the kit's concrete,** lighter than the ground, so that their foot
    reads.
-3. **The building's brick dull and brownish,** or the building left out, which
-   the yard plan allows. A dull brick was not checked; it is mira's to judge.
-4. **In the first capture,** look from the game's camera at 50, 25 and 15 m,
-   also in grey.
+3. **No brick behind the turret.** A duller brick does not do it: a brown
+   `#6b5a4c` gives 1.8 against the red and a greyish `#7d7264` 3.2. Either the
+   walls seen from the player's half in the kit's concrete, which still gives
+   only 7.4, or the building left out, which the yard plan allows.
+4. **A light edge along the top of the turret,** in the tank's own accent
+   `#7d8a86`: 11.4 against the asphalt, 5.3 against `#6a675f`. It is the Art
+   Bible session's proposal, for mira, who decides the scene's materials; not
+   tried. No new colour, but the model would have to carry the edge, which this
+   scene's rule of files untouched does not allow today.
+5. **In the first capture,** look from the game's camera at 50, 25 and 15 m,
+   also in grey: does the turret still stand off the ground?
 
-The session that looks after the Art Bible (#215), asked by the producer, gave
-its own proposal on 2027-01-02: dark concrete about `#6a675f` where one drives
-and shoots, asphalt along the way, no near-black patches or puddles round the
-tank, cracks and rubble kept thin near it, pale dust only in wakes and at the
-walls. It preferred not to have asphalt round the tank for the ring's sake; by
-the sight lines above the ground does not enter into the ring.
+The session that looks after the Art Bible (#215), asked by the producer, read
+this page on 2027-01-02. It withdrew its reservation about asphalt round the
+tank, which was for the ring's sake, and proposes the asphalt there too, with
+the edge of point 4. It also advises: no near-black patches or puddles round
+the tank, cracks and rubble kept thin near it, pale dust only in wakes and at
+the walls.
 
 ## How this was worked out, and not checked
 

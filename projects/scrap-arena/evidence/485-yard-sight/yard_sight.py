@@ -18,7 +18,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "art" / "bible"))
 from check_palette import VISION, apart, linear  # noqa: E402
-from check_places import lowest  # noqa: E402
+from check_places import lowest, seen  # noqa: E402
 
 
 def pillar(ahead, right):
@@ -161,7 +161,23 @@ def colours():
             print(f"  {grey:22}", "  ".join(f"{n} {lowest(linear(c), linear(g), place, 10):.1f}/{lowest(linear(c), linear(g), place, 54):.1f}" for n, c in things.items()))
 
 
+def others():
+    red, trim = linear("#a8402b"), linear("#7d8a86")
+    print("overcast, 10 m: turret red against a duller brick")
+    for name, g in {"brown #6b5a4c": "#6b5a4c", "greyish #7d7264": "#7d7264"}.items():
+        print(f"  {name:22} {lowest(red, linear(g), 'overcast', 10):.1f}")
+    print("overcast, 10 m: the tank's accent #7d8a86 against the dark grounds")
+    for g in ("#6a675f", "#3c3b39"):
+        print(f"  {g:22} {lowest(trim, linear(g), 'overcast', 10):.1f}")
+    print("overcast, 10 m: turret red against the dark grounds, by light and sight")
+    for g in ("#6a675f", "#3c3b39"):
+        for sun in (True, False):
+            values = {v: apart(seen(red, "overcast", sun, 10), seen(linear(g), "overcast", sun, 10), v) for v in VISION}
+            print(f"  {g:10} {'sun' if sun else 'shade':6}", "  ".join(f"{v} {x:.1f}" for v, x in values.items()))
+
+
 if __name__ == "__main__":
     sight()
     plan()
     colours()
+    others()
