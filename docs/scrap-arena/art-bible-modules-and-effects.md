@@ -1,6 +1,6 @@
 # Art Bible supplement: the look of imaginary modules and their effects
 
-Issue #386, 2027-01-01, by astra. It extends the [Art Bible](art-bible.md)
+Issue #386, by astra, written on 2027-01-01 and brought up to date on 2027-01-02. It extends the [Art Bible](art-bible.md)
 (#215) and uses its labels. **Everything here is [Proposed]** unless it says
 otherwise. What the owner has accepted of the look is in
 [its own table](#what-the-owner-has-accepted).
@@ -229,12 +229,13 @@ board 3 shows, as the owner accepted it:
 - **Perches of the fortress drone bay** are under the holes. On board 3 they stood on a
   side without holes. The moving study moved them, and the owner saw it but was not asked
   about them by name: **[Proposed]**.
-- **The Martian net, closed, is not decided.** Half folded, its ribs read as the hand of
-  a skeleton, and the owner asked for it to be drawn again. Open, it stays as it is.
-- **The weakest shapes alone** are the Martian sprinkler and the Martian jammer: in a
-  reading without titles they were taken for a thorny plant and a palm. Two other shapes were offered and
-  the owner kept these. In the game, then, they need help from movement and from the place
-  where they stand: to be looked at in the first capture.
+- **The Martian net, closed, is not decided.** In the moving study it starts half folded,
+  opens into the net of board 3 and folds again. Folded, its ribs read as the hand of a
+  skeleton, and the owner asked for that shape to be drawn again. Open, it stays as it is.
+- **The weakest shapes alone** are the Martian sprinkler and the Martian jammer. In astra's
+  own test on the first drawn version, a reader without titles took them for a thorny plant
+  and a palm. Two new shapes were offered, and the owner kept those of board 3. In the game
+  they will need help from movement and from the place where they stand.
 
 The defence head must look **small and turned to the sky**, out of scale for a
 machine on the ground: its rule is in the weapon system, section 5, and the drawing
@@ -268,9 +269,12 @@ consistency of the views. The sheets are studies, not models for the game.
 | The closed Martian net | to be drawn again | 2027-01-02 |
 
 The answers are on #386. They concern the look only: no rule, no model for the game, no
-quality check. The moving study showed each idea in one faction: the drone bay and the
-jammer of the fortress, the sprinkler of the Scavengers, the net of the Martians. The
-other versions have been seen only still.
+quality check.
+
+The moving study showed each idea in one faction: the drone bay and the jammer of the
+fortress, the sprinkler of the Scavengers, the net of the Martians. **The Martian sprinkler
+and the Martian jammer of board 3 have not been seen moving**, and neither have the other
+versions of the four ideas.
 
 ## Not in this supplement
 
@@ -284,11 +288,11 @@ other versions have been seen only still.
 | --- | --- | --- |
 | 1 | Does the line of a shot say who shoots, and source and mark the faction? | Yes: it keeps the game readable |
 | 2 | Cold white for the effects of the fortress cities, amber for lamps only? | Yes: amber is taken by the player's shots |
-| 3 | The four ideas: dovecote, landing net, sprinkler, umbrella? | Accepted on board 3; only the closed Martian net is open |
+| 3 | The four ideas: dovecote, landing net, sprinkler, umbrella? | The owner first answered "yes, though I should see them in action", then accepted board 3, and the movement on 2027-01-02. Open: the closed Martian net |
 
 ## Sources
 
-Read on 2027-01-01, for appearance only.
+The pages were read on 2027-01-01, for appearance only.
 
 1. Edmund Optics, [Can a laser beam be seen from the side?][1]
 2. WebExhibits, Causes of Color, [Incandescence][2]
