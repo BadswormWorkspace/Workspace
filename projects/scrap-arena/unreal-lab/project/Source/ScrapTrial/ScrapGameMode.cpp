@@ -5,12 +5,15 @@
 #include "Components/SkyLightComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Engine/DirectionalLight.h"
+#include "Engine/Engine.h"
+#include "Engine/GameViewportClient.h"
 #include "Engine/SkyLight.h"
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
+#include "HAL/PlatformMemory.h"
 #include "HAL/PlatformMisc.h"
 #include "HAL/PlatformTime.h"
 #include "Materials/MaterialInterface.h"
@@ -34,7 +37,9 @@
 #include "ScrapShots.h"
 #include "ScrapShow.h"
 #include "ScrapTank.h"
+#include "ScrapTimes.h"
 #include "ScrapVehicle.h"
+#include "UnrealClient.h"
 #include "UnrealClient.h"
 #include "CoreGlobals.h"
 
@@ -172,6 +177,8 @@ void AScrapGameMode::StartPlay()
 		{
 			Show->ReadSounds(Sounds);
 		}
+		Times = MakeShared<FScrapTimes>(FScrapFirstScene::TimedAfter);
+		GEngine->AddPerformanceDataConsumer(Times);
 	}
 	if (Crowd)
 	{
@@ -388,7 +395,17 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 
 FString AScrapGameMode::DescribeMachine() const
 {
-	return FString::Printf(TEXT("\"start_up_s\":%.2f"), StartUp);
+	constexpr double Megabyte = 1024.0 * 1024.0;
+	const FPlatformMemoryStats Memory = FPlatformMemory::GetStats();
+	FString All = FString::Printf(TEXT("\"start_up_s\":%.2f,\"memory_mb\":%.0f,\"peak_memory_mb\":%.0f"), StartUp, Memory.UsedPhysical / Megabyte, Memory.PeakUsedPhysical / Megabyte);
+	if (Times)
+	{
+		// What it was really drawn at, and not what it was told.
+		const FViewport* Screen = GEngine->GameViewport ? GEngine->GameViewport->Viewport : nullptr;
+		const FIntPoint Size = Screen ? Screen->GetSizeXY() : FIntPoint::ZeroValue;
+		All += FString::Printf(TEXT(",\"resolution\":[%d,%d],\"threads\":%s"), Size.X, Size.Y, *Times->Describe());
+	}
+	return All;
 }
 
 void AScrapGameMode::Leave(const FString& Result, const TCHAR* File)
@@ -438,6 +455,11 @@ void AScrapGameMode::EndPlay(const EEndPlayReason::Type Reason)
 	{
 		// However it ends, so that a play by hand leaves its figures too.
 		UE_LOG(LogTemp, Display, TEXT("First scene: {%s,%s}"), *First->DescribeTimes(), *DescribeMachine());
+	}
+	if (Times)
+	{
+		GEngine->RemovePerformanceDataConsumer(Times);
+		Times.Reset();
 	}
 	Super::EndPlay(Reason);
 }

@@ -68,7 +68,10 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -Stage first-scene              # that scene plays itself, lost and then won
     pwsh run.ps1 -Stage play -First -Shapes      # the same by hand, with the real shapes
     pwsh run.ps1 -Stage play -First              # the same by hand
-    pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
+    pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/packaged-demo/
+    pwsh run.ps1 -Stage package -Shapes          # the same, and beside it what opens the first scene
+    pwsh run.ps1 -Stage first-scene -Shapes -Packaged         # that game plays the first scene, with pictures
+    pwsh run.ps1 -Stage first-scene -Shapes -Packaged -Timed  # and is measured, at 1920 x 1080, without them
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
     pwsh run.ps1 -Stage all -Drive forces        # only one way of driving

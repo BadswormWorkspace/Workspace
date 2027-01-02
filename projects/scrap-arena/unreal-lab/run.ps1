@@ -30,9 +30,13 @@ with the producer: the build loads the processor and the disk fully.
                           the turret (issue 545), without Unreal
                first-scene  the first scene that can be played (issue 545), by itself, in a window:
                           it is lost, played again, won and played again. Checks what it noted and
-                          leaves pictures; needs the build
+                          leaves pictures; needs the build. With -Timed no pictures: filling the
+                          screen at 1920 x 1080, on a quiet machine, over and over until three
+                          runs count, with the memory and the times of processor and card
                package    build, then the packaged game, as a player would get it, but with
-                          its log. First it allows the plain material on our cubes
+                          its log. First it allows the plain material on our cubes. With -Shapes
+                          it must have the real shapes, and play-first-scene.cmd is left beside
+                          it, which opens the first scene on this computer
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
                           are too many. -Only 32, 3 or 8 plays that many once, without a limit
                change     how long from changing one line to playing again, three times over.
@@ -52,10 +56,11 @@ with the producer: the build loads the processor and the disk fully.
   -Only        names of the scenarios to try, 'round' for the round that plays
                itself; without it, every one
   -Packaged    plays the packaged game in place of the editor's program: for falls,
-               crowd, try and seen
+               crowd, try, seen, first-scene and play
+  -Timed       for first-scene: measures it, see there
   -Cannon      for play: the vehicle has the heavy cannon from the start
   -First       for play: the first scene, with its beginning and its end
-  -Shapes      for first-scene and play -First: both machines with their real shapes, in mira's
+  -Shapes      for first-scene, package and play -First: both machines with their real shapes, in mira's
                colours. They come from an earlier -Stage machines, which brings them in
   -Models      the folder with the game's .glb files, which are not in Git and are only read;
                without it, the one of the main checkout
@@ -82,6 +87,7 @@ param(
   [switch]$First,
   [switch]$Shapes,
   [switch]$Packaged,
+  [switch]$Timed,
   [switch]$ShowOnly
 )
 $ErrorActionPreference = 'Stop'
@@ -123,9 +129,11 @@ $found = '{0}.{1}.{2}' -f $version.MajorVersion, $version.MinorVersion, $version
 if ($found -ne '5.8.4') { throw "the engine is $found, and the trial is for 5.8.4" }
 $editor = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 $window = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor.exe'
-$archive = Join-Path $work 'packaged'
+# Beside the package of window 5, in packaged/, which stays as it was played.
+$archive = Join-Path $work 'packaged-demo'
 $packagedGame = Join-Path $archive 'Windows/ScrapTrial/Binaries/Win64/ScrapTrial.exe'
-if ($Packaged -and $Stage -notin 'falls', 'crowd', 'try', 'seen') { throw "-Packaged is not for the stage $Stage" }
+if ($Packaged -and $Stage -notin 'falls', 'crowd', 'try', 'seen', 'first-scene', 'play') { throw "-Packaged is not for the stage $Stage" }
+if ($Timed -and $Stage -ne 'first-scene') { throw "-Timed is not for the stage $Stage" }
 # The editor's programs are told which project to play; the packaged game is the project.
 $start = $Packaged ? @() : @($uproject, '-game')
 if ($Packaged) { $editor = $window = $packagedGame }
@@ -236,6 +244,9 @@ function Get-Shapes {
 # Where the sounds are, outside Git. Only the files that ScrapShow.cpp names are read.
 function Get-Store { return ($env:BADSWORM_ASSETS ? $env:BADSWORM_ASSETS : (Join-Path (Split-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir))) 'badsworm-assets')) -replace '\\', '/' }
 
+# What a person's first scene is opened with, without the shapes.
+function Get-FirstScene { return '-TrialFirstScene', '-novsync', "-TrialSounds=$(Get-Store)/files/projects/scrap-arena" }
+
 function Get-Models { return ($Models ? $Models : (Join-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir)) 'projects/scrap-arena/game/data/models')) -replace '\\', '/' }
 
 # Brings parts into the project's copy, in one start: for each its name, its .glb and where to say what came in.
@@ -274,7 +285,7 @@ function Get-Print([string[]]$Paths) {
 $sources = 'project/Source', 'project/Config', 'project/ScrapTrial.uproject' | ForEach-Object { Join-Path $PSScriptRoot $_ }
 $inputs = 'scenarios.json', 'tools/reference.gd', 'tools/export-rules.mjs' | ForEach-Object { Join-Path $PSScriptRoot $_ }
 $builtFrom = Join-Path $work 'built-from.txt'
-$packagedFrom = Join-Path $work 'packaged-from.txt'
+$packagedFrom = Join-Path $work 'packaged-demo-from.txt'
 $playedFrom = Join-Path $work 'played-from.txt'
 # The Godot game is frozen and is not played again. What window 3 took from it still holds: since
 # then only how far a blast reaches was added to the exporter, and no scripted drive has one.
@@ -410,6 +421,7 @@ try {
   }
 
   if ($Stage -eq 'package') {
+    $drawn = @(Get-Shapes)
     if (-not $ShowOnly) { Remove-Item -LiteralPath $packagedFrom -ErrorAction Ignore }
     $log = Join-Path $results 'material.txt'
     $code = Invoke-Step 'material' $editor @($uproject, '-run=pythonscript', "-script=$((Join-Path $PSScriptRoot 'tools/cube-material.py') -replace '\\', '/')", '-unattended', '-nosound', '-stdout', '-FullStdOutLogOutput') $log 10
@@ -421,6 +433,13 @@ try {
       if ($code -ne 0 -or -not (Test-Path -LiteralPath $packagedGame)) { Stop-Here "the game was not packaged: $log" }
       Set-Content -LiteralPath $packagedFrom -Value (Get-Print $sources)
       Write-Host "packaged: $packagedGame"
+      if ($Shapes) {
+        # Opened by itself the game shows the trial's yard: what makes it the first scene is on its command line.
+        $open = Join-Path $archive 'Windows/play-first-scene.cmd'
+        $options = (@('-windowed', '-ResX=1600', '-ResY=900') + @(Get-FirstScene) + $drawn | ForEach-Object { $_ -match '\s' ? ('"{0}"' -f $_) : $_ }) -join ' '
+        Set-Content -LiteralPath $open -Encoding ascii -Value ('@start "" "%~dp0ScrapTrial\Binaries\Win64\ScrapTrial.exe" {0}' -f $options)
+        Write-Host "to play: $open"
+      }
     }
   }
 
@@ -642,6 +661,12 @@ try {
   } elseif ($Stage -eq 'first-scene') {
     # In a window, for its pictures; a person then plays the same with -Stage play -First.
     $way = $Drive -eq 'formula' ? 'formula' : 'forces'
+    if ($Timed) {
+      $answer = Measure-Runs 'first-scene' $window (@('-fullscreen', '-ResX=1920', '-ResY=1080', '-novsync', "-TrialDrive=$way", '-TrialScenario=first-scene') + @(Get-Shapes))
+      Write-Summary @($answer.row)
+      if (-not $ShowOnly -and $answer.row -cmatch '\| FAILED \|') { throw 'the first scene did not pass its measure' }
+      return
+    }
     $folder = Join-Path $results 'first-scene'
     if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
     $code = Invoke-Step 'first-scene' $window ($start + @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-nosound', '-unattended', "-TrialDrive=$way", '-TrialScenario=first-scene', "-TrialOut=$folder",
@@ -656,8 +681,8 @@ try {
     Write-Host "pictures: $folder"
     if ($why) { throw 'the first scene did not pass' }
   } elseif ($Stage -eq 'play') {
-    $gun = @($Cannon ? '-TrialCannon' : @()) + @($First ? @('-TrialFirstScene', '-novsync', "-TrialSounds=$(Get-Store)/files/projects/scrap-arena") + @(Get-Shapes) : @())
-    $code = Invoke-Step 'play' $window (@($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
+    $gun = @($Cannon ? '-TrialCannon' : @()) + @($First ? @(Get-FirstScene) + @(Get-Shapes) : @())
+    $code = Invoke-Step 'play' $window ($start + @('-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
   } else { Write-Summary }

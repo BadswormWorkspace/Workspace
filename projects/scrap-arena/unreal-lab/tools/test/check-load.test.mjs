@@ -151,3 +151,54 @@ test('a run without a limit still says whether the machine was quiet', () => {
   assert.match(busy.failures.join('; '), /blender/);
   assert.equal(busy.figures.frames.within_percent, 50);
 });
+
+// A play of the first scene that check-first-scene.mjs accepts is long: here only what is timed.
+const first = (more = {}) => ({ scenario: 'first-scene', drive: 'forces', finished: true, start_up_s: 10, resolution: [1920, 1080], memory_mb: 3500, peak_memory_mb: 3700, frames: { count: 2900, within_percent: 99, worst_ms: 25 }, frames_after_turret_off: { count: 110, median_ms: 9, p95_ms: 14, worst_ms: 25 }, frames_after_turret_landed: { count: 110, median_ms: 9, p95_ms: 13, worst_ms: 20 }, threads: { game: { median_ms: 4 }, render: { median_ms: 5 }, gpu: { median_ms: 7 } }, ...more });
+const firsts = () => four().map((each) => ({ ...each, load: load(undefined, { gpu_mb: 4000 }), scene: first() }));
+const fine = () => [];
+
+test('the first scene is timed like the others, and has no building to fall', () => {
+  const answer = judgeRuns(firsts(), fine);
+  assert.equal(answer.passed, true, answer.failures.join('; '));
+  assert.deepEqual(answer.building, []);
+  const slow = firsts();
+  slow[1].scene.frames = { count: 2900, within_percent: 80, worst_ms: 60 };
+  assert.match(judgeRuns(slow, fine).failures.join('; '), /timed-2: 80%/);
+});
+
+test('the first scene must also have been played as it should', () => {
+  assert.match(judgeRuns(firsts(), () => ['the turret was not collected']).failures.join('; '), /timed-2: the turret was not collected/);
+  assert.equal(judgeRuns(firsts()).passed, false);
+});
+
+test('at another size the first scene does not count', () => {
+  const runs = firsts();
+  runs[2].scene.resolution = [1600, 900];
+  const answer = judgeRuns(runs, fine);
+  assert.deepEqual(answer.kept, ['timed-2', 'timed-4']);
+  assert.match(answer.discarded[1].why.join(), /drawn at 1600 x 900, not at 1920 x 1080/);
+  delete runs[2].scene.resolution;
+  assert.match(judgeRuns(runs, fine).discarded[1].why.join(), /does not say at what size/);
+});
+
+test('each run tells its memory, the card, the separate times and the worst moments', () => {
+  const runs = firsts();
+  runs[1].load[0].gpu_mb = 1500;
+  runs[1].load[9].gpu_mb = 5200;
+  const [figures] = judgeRuns(runs, fine).figures;
+  assert.deepEqual(figures.card_mb, { before: 1500, most: 5200 });
+  assert.equal(figures.peak_memory_mb, 3700);
+  assert.equal(figures.threads.gpu.median_ms, 7);
+  assert.equal(figures.frames_after_turret_off.worst_ms, 25);
+  runs[1].load = load();
+  assert.equal(judgeRuns(runs, fine).figures[0].card_mb, null);
+});
+
+test('reads the folder of a first scene', () => {
+  const folder = mkdtempSync(join(tmpdir(), 'load-'));
+  try {
+    writeFileSync(join(folder, 'load.jsonl'), `${JSON.stringify(sample(0))}\n`);
+    writeFileSync(join(folder, 'first-scene.json'), JSON.stringify(first()));
+    assert.equal(readRun(folder).scene.scenario, 'first-scene');
+  } finally { rmSync(folder, { recursive: true }); }
+});

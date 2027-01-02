@@ -17,6 +17,7 @@ class FScrapFirstScene;
 class FScrapMachineScene;
 class FScrapModelScene;
 class FScrapRound;
+class FScrapTimes;
 
 /**
  * Without options it opens the yard for a player. With these it plays one of the
@@ -113,7 +114,7 @@ private:
 	void SpawnLight();
 	void SpawnYard(bool bOpen);
 	FTransform PlayerStart() const;
-	/** How long it took to start, as a JSON field for the scenes that are timed. */
+	/** As JSON fields for the scenes that are timed: how long it took to start, its memory and, in the first scene, its size and its times apart. */
 	FString DescribeMachine() const;
 	void Play();
 	/** By forces the vehicle plays it, and this waits for the end. */
@@ -147,6 +148,7 @@ private:
 	TUniquePtr<FScrapCrowd> Crowd;
 	TUniquePtr<FScrapFirstScene> First;
 	TUniquePtr<FScrapFirstRun> FirstRun;
+	TSharedPtr<FScrapTimes> Times;
 	double StartUp = 0.0;
 	bool bCannon = false;
 

@@ -11,6 +11,7 @@ import { basename, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { checkCrowd } from './check-crowd.mjs';
 import { checkDemolition, checkTimes } from './check-demolition.mjs';
+import { checkFirstScene } from './check-first-scene.mjs';
 
 // Processor time in percent of one core, as Windows counts it.
 const LIMITS = {
@@ -28,6 +29,8 @@ const LIMITS = {
 const GOOD_RUNS = 3;
 const MOST_RUNS = 6;
 const SLOW_START = 1.5; // times the fastest start
+// The owner's for the first demo (graphics-and-vfx-bible.md): what the run says of itself, not what it was told.
+const FIRST_SCENE_SIZE = [1920, 1080];
 
 const mean = (values) => values.reduce((sum, value) => sum + value, 0) / values.length;
 const cores = (percent) => (percent / 100).toFixed(1);
@@ -79,12 +82,42 @@ export function checkQuiet(load) {
 }
 
 const isCrowd = (scene) => scene.scenario === 'crowd';
-/** Whether the frames were fast enough. Many vehicles have no moment when they fall. */
-const tooSlow = (scene) => checkTimes(isCrowd(scene) ? { ...scene, falling_frames: scene.frames } : scene);
-const figuresOf = ({ name, start_up, scene }) => ({ name, start_up, frames: scene?.frames ?? null, falling_frames: scene?.falling_frames, most_loose: scene?.most_loose });
+const isFirst = (scene) => scene?.scenario === 'first-scene';
+/** Whether the frames were fast enough. Only the building has a moment when it falls. */
+const tooSlow = (scene) => checkTimes(isCrowd(scene) || isFirst(scene) ? { ...scene, falling_frames: scene.frames } : scene);
+
+/** The memory of the whole graphics card in MB, other programs' too: as the run begins, and the most seen. */
+function cardMemory(load) {
+  const seen = load.map((one) => one.gpu_mb).filter((mb) => typeof mb === 'number');
+  return seen.length ? { before: seen[0], most: Math.max(...seen) } : null;
+}
+
+const figuresOf = ({ name, start_up, load, scene }) => ({
+  name,
+  start_up,
+  frames: scene?.frames ?? null,
+  falling_frames: scene?.falling_frames,
+  most_loose: scene?.most_loose,
+  ...(isFirst(scene) ? {
+    frames_after_turret_off: scene.frames_after_turret_off,
+    frames_after_turret_landed: scene.frames_after_turret_landed,
+    worst: scene.worst,
+    threads: scene.threads,
+    resolution: scene.resolution,
+    memory_mb: scene.memory_mb,
+    peak_memory_mb: scene.peak_memory_mb,
+    card_mb: cardMemory(load),
+  } : {}),
+});
+
+/** Why a first scene was not drawn at the size it is judged at. */
+function wrongSize(scene) {
+  if (!Array.isArray(scene.resolution)) return ['it does not say at what size it was drawn'];
+  return scene.resolution.join() === FIRST_SCENE_SIZE.join() ? [] : [`it was drawn at ${scene.resolution.join(' x ')}, not at ${FIRST_SCENE_SIZE.join(' x ')}`];
+}
 
 /** Which runs count, whether another is needed, and whether those that count are fast enough. */
-export function judgeRuns(runs) {
+export function judgeRuns(runs, checkFirst = checkFirstScene) {
   const starts = runs.map((run) => run.start_up).filter((seconds) => seconds > 0);
   const fastest = Math.min(...starts);
   const kept = [];
@@ -96,13 +129,14 @@ export function judgeRuns(runs) {
     else if (run.start_up > fastest * SLOW_START) why.push(`it started in ${run.start_up} s, the fastest in ${fastest}`);
     if (run.pictures.length) why.push(`it saved pictures: ${run.pictures.join(', ')}`);
     if (run.scene?.finished !== true) why.push('it did not play to its end');
+    if (isFirst(run.scene)) why.push(...wrongSize(run.scene));
     if (why.length) discarded.push({ ...figuresOf(run), why });
     else kept.push(run);
   });
   const all = (check) => kept.flatMap((run) => check(run.scene).map((why) => `${run.name}: ${why}`));
   const slow = all(tooSlow);
   // Criterion 7, how the building falls, is not about time: it is told, and changes nothing here.
-  const failures = [...slow, ...all((scene) => (isCrowd(scene) ? checkCrowd(scene) : []))];
+  const failures = [...slow, ...all((scene) => (isCrowd(scene) ? checkCrowd(scene) : isFirst(scene) ? checkFirst(scene, scene.drive) : []))];
   if (kept.length < GOOD_RUNS) failures.unshift(`${kept.length} good runs of ${GOOD_RUNS}`);
   return {
     passed: failures.length === 0,
@@ -112,7 +146,7 @@ export function judgeRuns(runs) {
     kept: kept.map((run) => run.name),
     figures: kept.map(figuresOf),
     discarded,
-    building: all((scene) => (isCrowd(scene) ? [] : checkDemolition(scene))),
+    building: all((scene) => (isCrowd(scene) || isFirst(scene) ? [] : checkDemolition(scene))),
   };
 }
 
@@ -137,7 +171,7 @@ export function readLoad(text) {
 
 export function readRun(folder) {
   const read = (name) => (existsSync(join(folder, name)) ? readFileSync(join(folder, name), 'utf8') : '');
-  const text = read('demolition.json') || read('crowd.json');
+  const text = read('demolition.json') || read('crowd.json') || read('first-scene.json');
   const scene = text ? JSON.parse(text) : null;
   return {
     name: basename(folder),

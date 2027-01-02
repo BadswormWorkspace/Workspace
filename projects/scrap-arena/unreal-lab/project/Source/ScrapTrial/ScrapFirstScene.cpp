@@ -13,8 +13,8 @@
 
 namespace
 {
-	// Starting up is not playing: the frames count from here, in seconds.
-	constexpr double TimedAfter = 3.0;
+	// How long after an event its frames are also kept apart, in seconds.
+	constexpr double WatchedFor = 1.0;
 }
 
 const TCHAR* FScrapFirstScene::NameOf(Scrap::FirstScene::Step One)
@@ -87,6 +87,14 @@ void FScrapFirstScene::Step(AScrapGameMode& Mode, double Seconds)
 		bFired = One.Is != Scrap::FirstScene::Happened::Restarted && (bFired || One.Is == Scrap::FirstScene::Happened::ShotFired);
 		Show.Play(One, Rules.IsSoundOn());
 		LastEvent = NameOf(One.Is);
+		if (One.Is == Scrap::FirstScene::Happened::TurretOff)
+		{
+			OffUntil = FPlatformTime::Seconds() + WatchedFor;
+		}
+		if (One.Is == Scrap::FirstScene::Happened::TurretLanded)
+		{
+			LandedUntil = FPlatformTime::Seconds() + WatchedFor;
+		}
 		Events += FString::Printf(TEXT("%s[\"%s\",%.2f]"), Events.IsEmpty() ? TEXT("") : TEXT(","), *LastEvent, Total);
 		UE_LOG(LogTemp, Display, TEXT("First scene: %.2f s, %s, now %s, %s"), Total, *LastEvent, NameOf(Rules.GetStep()), NameOf(Rules.WhyFailed()));
 	}
@@ -133,6 +141,15 @@ void FScrapFirstScene::NoteTime()
 		const double Took = (Wall - LastWall) * 1000.0;
 		Frames.Add(Took);
 		ByStep.FindOrAdd(Rules.GetStep()).Add(Took);
+		// By when the frame began: a slow one that runs past the second is the one looked for.
+		if (LastWall < OffUntil)
+		{
+			AfterOff.Add(Took);
+		}
+		if (LastWall < LandedUntil)
+		{
+			AfterLanded.Add(Took);
+		}
 		if (Took > Worst)
 		{
 			Worst = Took;
@@ -150,5 +167,6 @@ FString FScrapFirstScene::DescribeTimes() const
 	{
 		All += FString::Printf(TEXT(",\"frames_%s\":%s"), NameOf(Each.Key), *DescribeFrames(Each.Value));
 	}
+	All += FString::Printf(TEXT(",\"frames_after_turret_off\":%s,\"frames_after_turret_landed\":%s"), *DescribeFrames(AfterOff), *DescribeFrames(AfterLanded));
 	return All;
 }
