@@ -40,8 +40,8 @@ export function checkFirstScene(run, way) {
   const first = names.slice(0, names.indexOf('restarted'));
   const second = names.slice(first.length + 1);
   const inOrder = (all, wanted) => wanted.every((name, at) => all.includes(name) && (at === 0 || all.indexOf(wanted[at - 1]) < all.indexOf(name)));
-  expect(inOrder(first, ['shot_fired', 'shell_landed', 'cubes_broken', 'turret_off', 'turret_collected']) && !first.includes('tank_core_gone'), `the events until it was collected: ${first}`);
-  expect(inOrder(second, ['shot_fired', 'shell_landed', 'cubes_broken', 'tank_core_gone', 'turret_off', 'restarted']) && !second.includes('turret_collected'), `the events until the core went: ${second}`);
+  expect(inOrder(first, ['shot_fired', 'shell_landed', 'cubes_broken', 'tank_core_gone', 'turret_off']) && !first.includes('turret_collected'), `the events until the core went: ${first}`);
+  expect(inOrder(second, ['shot_fired', 'shell_landed', 'cubes_broken', 'turret_off', 'turret_collected', 'restarted']) && !second.includes('tank_core_gone'), `the events until it was collected: ${second}`);
   return failures;
 }
 

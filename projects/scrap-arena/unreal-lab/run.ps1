@@ -29,7 +29,7 @@ with the producer: the build loads the processor and the disk fully.
                           and what it tells the HUD and the sounds (issue 485), and of taking
                           the turret (issue 545), without Unreal
                first-scene  the first scene that can be played (issue 545), by itself, in a window:
-                          it is won, played again, lost and played again. Checks what it noted and
+                          it is lost, played again, won and played again. Checks what it noted and
                           leaves pictures; needs the build
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
@@ -642,7 +642,7 @@ try {
     Write-Host "pictures: $folder"
     if ($why) { throw 'the first scene did not pass' }
   } elseif ($Stage -eq 'play') {
-    $gun = @(($Cannon ? '-TrialCannon' : $null), ($First ? '-TrialFirstScene' : $null) | Where-Object { $_ })
+    $gun = @(($Cannon ? '-TrialCannon' : $null), ($First ? '-TrialFirstScene', '-novsync' : $null) | Where-Object { $_ })
     $code = Invoke-Step 'play' $window (@($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }

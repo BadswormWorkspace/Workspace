@@ -252,6 +252,18 @@ void TestTheOtherEvents()
 	Expect(Kinds(Landed) == std::vector{ Happened::TurretLanded } && Landed[0].On == Surface::Tank, "the turret lands once, where it touches first");
 }
 
+/** So no turret can stay on a tank without its core, and come off with a later shell. */
+void TestNothingStaysWithoutTheCore()
+{
+	Robot Tank(Data::Tank);
+	Lost Gone;
+	Wear(Tank, "core", 0, Gone);
+	const bool bTurretFell = std::any_of(Gone.Groups.begin(), Gone.Groups.end(), [](const Loose& Group) {
+		return Group.bCoreGone && std::any_of(Group.Parts.begin(), Group.Parts.end(), [](const PartPtr& One) { return One->Type.Id == "turret"; });
+	});
+	Expect(!Tank.IsAlive() && Tank.GetParts().empty() && bTurretFell, "the shell that takes the core takes everything, the turret too");
+}
+
 void TestTheCoresBar()
 {
 	Robot Car(VehicleDesign(true));
@@ -426,6 +438,7 @@ int main()
 	TestTheNotice();
 	TestStartingAgain();
 	TestTheOtherEvents();
+	TestNothingStaysWithoutTheCore();
 	TestTheCoresBar();
 	TestTheCrosshair();
 	TestAStoppedTurret();

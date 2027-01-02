@@ -13,14 +13,24 @@
 
 namespace
 {
-	const TCHAR* const StepNames[] = { TEXT("start"), TEXT("too_near"), TEXT("approach"), TEXT("cut"), TEXT("collect"), TEXT("done"), TEXT("again"), TEXT("core"), TEXT("failed"), TEXT("over") };
+	const TCHAR* const StepNames[] = { TEXT("start"), TEXT("too_near"), TEXT("approach"), TEXT("core"), TEXT("failed"), TEXT("again"), TEXT("cut"), TEXT("collect"), TEXT("done"), TEXT("over") };
 	// Seconds: no step should need as much.
-	constexpr double LongestStep = 60.0;
+	constexpr double LongestStep = 75.0;
 	// From the middle of the tank, in cm: rules-test/first-scene.cpp fires from here as well.
 	constexpr double FireFrom = 1800.0;
 	constexpr double NearEnough = 100.0;
 	// Until the vehicle stands still on its wheels.
 	constexpr int32 SettleFrames = 60;
+
+	// The ways to a turret that cannot be taken head on, in the tank's own metres: ahead of it, and
+	// to the side where the turret lies. The first is backwards. Beside the tank there is a hand's width.
+	struct FWay
+	{
+		double Ahead;
+		double Aside;
+		double Longest;
+	};
+	constexpr FWay Ways[] = { { 0.0, 0.0, 12.0 }, { 0.0, 0.0, 3.0 }, { 5.0, 3.8, 10.0 }, { -4.0, 3.8, 10.0 }, { -10.0, 0.0, 10.0 }, { -4.0, -3.8, 10.0 }, { 5.0, -3.8, 10.0 } };
 }
 
 FScrapFirstRun::FScrapFirstRun(const FString& InPicture)
@@ -59,6 +69,36 @@ void FScrapFirstRun::NoteStart(const AScrapGameMode& Mode, const TCHAR* Name)
 	Notes += FString::Printf(TEXT(",\"%s\":{\"step\":\"%s\",\"why\":\"%s\",\"tank_cubes\":%d,\"loose\":%d,\"from_start_m\":%.3f}"), Name,
 		FScrapFirstScene::NameOf(Rules.GetStep()), FScrapFirstScene::NameOf(Rules.WhyFailed()), static_cast<int32>(Cubes), Loose,
 		FVector::Dist2D(Mode.GetVehicle()->MeasuredPose().GetLocation(), Start) / 100.0);
+}
+
+void FScrapFirstRun::DriveToTurret(const AScrapGameMode& Mode, const AScrapDebris& Turret, double Seconds, double& Throttle, double& Steer)
+{
+	const AScrapVehicle& Vehicle = *Mode.GetVehicle();
+	const FTransform Tank = Mode.GetTank()->GetActorTransform();
+	const FVector Middle = Vehicle.GetMiddle();
+	const FVector Lies = Turret.Nearest(Middle);
+	if (FVector::Dist2D(Lies, Middle) / 100.0 < Nearest)
+	{
+		Nearest = FVector::Dist2D(Lies, Middle) / 100.0;
+		NearestUp = (Lies.Z - Middle.Z) / 100.0;
+	}
+	OnWay += Seconds;
+	const auto Place = [&] { return Tank.TransformPosition(FVector(Ways[WayNow].Ahead, Ways[WayNow].Aside * Side, 0.0) * 100.0); };
+	if (WayNow + 1 < static_cast<int32>(UE_ARRAY_COUNT(Ways)) && (OnWay > Ways[WayNow].Longest || (WayNow > 1 && FVector::Dist2D(Middle, Place()) < 150.0)))
+	{
+		Side = WayNow == 0 && Tank.InverseTransformPosition(Turret.GetComponentsBoundingBox().GetCenter()).Y < 0.0 ? -1.0 : Side;
+		++WayNow;
+		OnWay = 0.0;
+	}
+	if (WayNow == 1)
+	{
+		Throttle = -1.0;
+		return;
+	}
+	const double Speed = Vehicle.GetSpeed();
+	FScrapRound::DriveTo(Vehicle.MeasuredPose(), Speed, WayNow == 0 ? Lies : Place(), 4.0, Throttle, Steer);
+	// It would crawl over the last metre.
+	Throttle = Speed < 1.0 ? 0.6 : Throttle;
 }
 
 bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
@@ -128,7 +168,7 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 			if (Speed < 0.5)
 			{
 				ShotsBefore = Mode.GetShots()->GetFired();
-				Next(Again == 0 ? EStep::Cut : EStep::Core);
+				Next(Again == 0 ? EStep::Core : EStep::Cut);
 			}
 		}
 		break;
@@ -155,13 +195,12 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 			// It falls first.
 			if (InStep > 2.0)
 			{
-				FScrapRound::DriveTo(Pose, Speed, Turret->Nearest(Middle), 4.0, Throttle, Steer);
-				Throttle = Speed < 1.0 ? 0.6 : Throttle;
+				DriveToTurret(Mode, *Turret, Seconds, Throttle, Steer);
 			}
 		}
 		if (Scene.Rules.GetStep() == EPhase::Done)
 		{
-			Notes += FString::Printf(TEXT(",\"collected\":{\"step\":\"done\",\"away_m\":%.3f,\"took_s\":%.2f,\"enter_at_once\":%s}"), Scene.GetCollectedFrom(), InStep, Mode.PlayAgain() ? TEXT("true") : TEXT("false"));
+			Notes += FString::Printf(TEXT(",\"collected\":{\"step\":\"done\",\"away_m\":%.3f,\"took_s\":%.2f,\"way\":%d,\"enter_at_once\":%s}"), Scene.GetCollectedFrom(), InStep, WayNow, Mode.PlayAgain() ? TEXT("true") : TEXT("false"));
 			Next(EStep::Done);
 		}
 		break;
@@ -221,7 +260,7 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 	{
 		Stopped = StepNames[static_cast<int32>(Now)];
 		Picture(TEXT("stopped"));
-		Notes += FString::Printf(TEXT(",\"stands\":[%.2f,%.2f,%.1f]"), Pose.GetLocation().X / 100.0, Pose.GetLocation().Y / 100.0, Pose.Rotator().Yaw);
+		Notes += FString::Printf(TEXT(",\"stands\":[%.2f,%.2f,%.1f],\"turret_nearest_m\":%.2f,\"turret_up_m\":%.2f"), Pose.GetLocation().X / 100.0, Pose.GetLocation().Y / 100.0, Pose.Rotator().Yaw, Nearest, NearestUp);
 		Next(EStep::Over);
 	}
 	Vehicle.Order(Throttle, Steer, Aim, bFire);

@@ -16,7 +16,7 @@ const right = () => ({
   core: { step: 'failed', why: 'core_first', shells: 9 },
   failed_enter: true,
   again_2: { ...whole },
-  events: [...won, ...lost].map((name, at) => [name, at]),
+  events: [...lost, ...won].map((name, at) => [name, at]),
 });
 const wrong = (change) => { const run = right(); change(run); return checkFirstScene(run, 'forces'); };
 
@@ -44,7 +44,7 @@ test('each thing that is not so is said', () => {
     [(run) => { run.core.why = 'turret_broke'; }, /core/],
     [(run) => { run.failed_enter = false; }, /Enter/],
     [(run) => { run.events = run.events.filter(([name]) => name !== 'turret_collected'); }, /events/],
-    [(run) => { [run.events[9], run.events[10]] = [run.events[10], run.events[9]]; }, /events/],
+    [(run) => { [run.events[3], run.events[4]] = [run.events[4], run.events[3]]; }, /events/],
     [(run) => { delete run.cut; }, /ring/],
     [(run) => { delete run.again_2; }, /again_2/],
   ]) {
