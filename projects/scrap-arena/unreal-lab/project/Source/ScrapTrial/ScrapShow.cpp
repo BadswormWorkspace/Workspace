@@ -146,8 +146,10 @@ void AScrapShow::Play(const Scrap::FirstScene::Event& One, bool bSound)
 
 bool AScrapShow::Follow(const AScrapTank& Tank, const AScrapDebris* Turret, bool bSound)
 {
-	// Where the last shell hit is too deep in the machine to be seen.
-	Ring = Tank.GetActorTransform().TransformPosition(ScrapShapes::ToUnreal(Scrap::Show::RingTop()));
+	// Where the last shell hit is too deep in the machine to be seen. The ring's place on the tank never
+	// changes: it is worked out once, and not in every frame.
+	static const FVector RingOnTank = ScrapShapes::ToUnreal(Scrap::Show::RingTop());
+	Ring = Tank.GetActorTransform().TransformPosition(RingOnTank);
 	// Only as it is turned off: what fades from then on is left to end.
 	if (bWasOn && !bSound)
 	{
@@ -194,7 +196,7 @@ void AScrapShow::Tick(float DeltaSeconds)
 		Flash->SetStaticMesh(Ball);
 		Flash->SetMaterial(0, ScrapShapes::Paint(Flash, Scrap::Rgb{ 1.0, 0.72, 0.35 }));
 		Dust.Shape = Ball;
-		Dust.Look = ScrapShapes::Paint(this, Scrap::Rgb{ 0.45, 0.43, 0.39 });
+		Dust.Look = ScrapShapes::Paint(this, Scrap::Rgb{ 0.7, 0.64, 0.54 });
 		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 		Sparks.Shape = Cube;
 		Sparks.Look = ScrapShapes::Paint(this, Scrap::Rgb{ 1.0, 0.72, 0.2 });
