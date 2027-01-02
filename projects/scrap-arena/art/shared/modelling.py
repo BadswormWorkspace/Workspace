@@ -25,9 +25,12 @@ def b(x, y, z):
     return Vector((x, -z, y))
 
 
-def godot(v):
-    """A Blender point as a Godot point, the inverse of b()."""
+def to_game(v):
+    """A Blender point in the game's axes (x right, y up, -z forward), the inverse of b()."""
     return Vector((v[0], v[2], -v[1]))
+
+
+godot = to_game  # the older name, until the other recipes drop it
 
 
 # --- Materials ---------------------------------------------------------------
