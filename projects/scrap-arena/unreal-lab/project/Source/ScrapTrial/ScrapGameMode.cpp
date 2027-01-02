@@ -24,6 +24,8 @@
 #include "ScrapCrowd.h"
 #include "ScrapDebris.h"
 #include "ScrapDemolition.h"
+#include "ScrapFirstRun.h"
+#include "ScrapFirstScene.h"
 #include "ScrapMachineScene.h"
 #include "ScrapModelScene.h"
 #include "ScrapHud.h"
@@ -45,11 +47,6 @@ namespace
 	constexpr double GarageSpeed = 1.0;
 
 	using ScrapShapes::Words;
-
-	FTransform PlayerStart()
-	{
-		return FTransform(FVector(-6000.0, 0.0, 0.0));
-	}
 
 	/** Facing the player, a little to one side. */
 	FTransform TankStart()
@@ -76,6 +73,11 @@ Scrap::Vec AScrapGameMode::BuildingCorner()
 	return Scrap::Vec{ -45.0, 0.0, -40.0 };
 }
 
+FTransform AScrapGameMode::PlayerStart() const
+{
+	return FTransform(FVector(First ? -7000.0 : -6000.0, 0.0, 0.0));
+}
+
 AScrapGameMode::AScrapGameMode()
 {
 	PrimaryActorTick.bCanEverTick = true;
@@ -95,6 +97,7 @@ void AScrapGameMode::StartPlay()
 	FParse::Value(Line, TEXT("TrialOut="), OutFolder);
 	FParse::Value(Line, TEXT("TrialShot="), ShotPath);
 	bCannon = FParse::Param(Line, TEXT("TrialCannon"));
+	bool bFirst = FParse::Param(Line, TEXT("TrialFirstScene"));
 	if (FParse::Value(Line, TEXT("TrialScenario="), Name))
 	{
 		for (const Scrap::Scenario& One : Scrap::Data::Scenarios)
@@ -114,8 +117,10 @@ void AScrapGameMode::StartPlay()
 		const double Nudge = FCString::Atod(*NudgeText);
 		int32 Many = 0;
 		FParse::Value(Line, TEXT("TrialCrowd="), Many);
+		const bool bFirstRun = Name == TEXT("first-scene");
+		bFirst = bFirstRun;
 		const bool bCrowd = Name == TEXT("crowd") && Many >= 2 && Many <= Scrap::MostVehicles && bForces;
-		if ((!Scenario && !bRound && !bDemolition && !bModel && !bMachines && !bCrowd) || (Nudge != 0.0 && (!bDemolition || bGroundGone)) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
+		if ((!Scenario && !bRound && !bDemolition && !bModel && !bMachines && !bCrowd && !bFirstRun) || (Nudge != 0.0 && (!bDemolition || bGroundGone)) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
 			UE_LOG(LogTemp, Error, TEXT("Trial: wrong options: %s"), Line);
@@ -144,6 +149,15 @@ void AScrapGameMode::StartPlay()
 		{
 			Crowd = MakeUnique<FScrapCrowd>(Many);
 		}
+		if (bFirstRun)
+		{
+			FirstRun = MakeUnique<FScrapFirstRun>(ShotPath);
+		}
+	}
+	if (bFirst)
+	{
+		First = MakeUnique<FScrapFirstScene>();
+		bCannon = true;
 	}
 
 	SpawnLight();
@@ -160,15 +174,17 @@ void AScrapGameMode::StartPlay()
 	}
 	Vehicle = GetWorld()->SpawnActor<AScrapVehicle>();
 	Vehicle->bScripted = Scenario != nullptr;
-	Vehicle->bOrdered = Round.IsValid() || Demolition.IsValid() || ModelScene.IsValid() || MachineScene.IsValid();
+	Vehicle->bOrdered = Round.IsValid() || Demolition.IsValid() || ModelScene.IsValid() || MachineScene.IsValid() || FirstRun.IsValid();
 	Vehicle->Build(Scrap::VehicleDesign(Scenario ? Scenario->bCannon : bCannon || MachineScene.IsValid()), bForces,
 		Scenario ? FTransform::Identity : MachineScene ? FScrapMachineScene::VehicleStart() : PlayerStart());
 	if (!Scenario)
 	{
 		Tank = GetWorld()->SpawnActor<AScrapTank>();
+		// The HUD marks the one piece that counts there.
+		Tank->bMarksPieces = !First;
 		Tank->Build(MachineScene ? FScrapMachineScene::TankStart() : TankStart());
 	}
-	if (!Scenario && !MachineScene)
+	if (!Scenario && !MachineScene && !First)
 	{
 		Building = GetWorld()->SpawnActor<AScrapBuilding>();
 		Building->Build(Scrap::Workshop(BuildingCorner()));
@@ -217,9 +233,10 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 {
 	using Scrap::Rgb;
 	UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
-	UMaterialInterface* Ground = ScrapShapes::Paint(this, Rgb{ 0.36, 0.35, 0.33 });
-	UMaterialInterface* Mark = ScrapShapes::Paint(this, Rgb{ 0.62, 0.6, 0.55 });
-	UMaterialInterface* Concrete = ScrapShapes::Paint(this, Rgb{ 0.55, 0.54, 0.51 });
+	// The first scene's are mira's, as a picture's: 3c3b39, 57554f and 6e6a62.
+	UMaterialInterface* Ground = ScrapShapes::Paint(this, First ? Rgb{ 0.235, 0.231, 0.224 } : Rgb{ 0.36, 0.35, 0.33 });
+	UMaterialInterface* Mark = ScrapShapes::Paint(this, First ? Rgb{ 0.341, 0.333, 0.31 } : Rgb{ 0.62, 0.6, 0.55 });
+	UMaterialInterface* Concrete = ScrapShapes::Paint(this, First ? Rgb{ 0.431, 0.416, 0.384 } : Rgb{ 0.55, 0.54, 0.51 });
 	UMaterialInterface* Rust = ScrapShapes::Paint(this, Rgb{ 0.58, 0.3, 0.17 });
 	UMaterialInterface* Steel = ScrapShapes::Paint(this, Rgb{ 0.25, 0.38, 0.47 });
 	// Middle and size, in metres.
@@ -254,6 +271,15 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 		Block(FVector(0.0, Side * 50.0, 1.5), FVector(160.0, 1.0, 3.0), Concrete);
 		Block(FVector(Side * 80.0, 0.0, 1.5), FVector(1.0, 101.0, 3.0), Concrete);
 	}
+	if (First)
+	{
+		// rex's places for issue #545: a gateway on the way to the tank, and a row to feel the speed by.
+		for (const FVector2D& Place : { FVector2D(-40.0, -8.0), FVector2D(-40.0, 8.0), FVector2D(-60.0, -18.0), FVector2D(-45.0, -18.0), FVector2D(-30.0, -18.0), FVector2D(-15.0, -18.0) })
+		{
+			Block(FVector(Place.X, Place.Y, 2.25), FVector(1.0, 1.0, 4.5), Concrete);
+		}
+		return;
+	}
 	for (int32 Post = 0; Post < 7; ++Post)
 	{
 		Block(FVector(-30.0 + Post * 13.0, -20.0, 1.25), FVector(0.8, 0.8, 2.5), Rust);
@@ -280,9 +306,19 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 			Message.Empty();
 		}
 		// What comes off stays to be seen.
-		if (!MachineScene)
+		if (First)
+		{
+			First->Step(*this, DeltaSeconds);
+		}
+		else if (!MachineScene)
 		{
 			CollectNear();
+		}
+		if (FirstRun && FirstRun->Step(*this, DeltaSeconds))
+		{
+			const FString Result = FirstRun->Describe(*this, bForces ? TEXT("forces") : TEXT("formula"), DescribeMachine());
+			FirstRun.Reset();
+			Leave(Result, TEXT("first-scene.json"));
 		}
 		if (Round && Round->Step(*this, DeltaSeconds))
 		{
@@ -357,8 +393,31 @@ void AScrapGameMode::Restart()
 	SlotIndex = 0;
 	Message.Empty();
 	Tank->Build(TankStart());
-	Building->Build(Scrap::Workshop(BuildingCorner()));
+	if (Building)
+	{
+		Building->Build(Scrap::Workshop(BuildingCorner()));
+	}
 	Vehicle->Build(Scrap::VehicleDesign(bCannon), Vehicle->IsByForces(), PlayerStart());
+}
+
+bool AScrapGameMode::PlayAgain()
+{
+	if (!First || !First->Rules.Restart())
+	{
+		return false;
+	}
+	Restart();
+	return true;
+}
+
+void AScrapGameMode::EndPlay(const EEndPlayReason::Type Reason)
+{
+	if (First)
+	{
+		// However it ends, so that a play by hand leaves its figures too.
+		UE_LOG(LogTemp, Display, TEXT("First scene: {%s,%s}"), *First->DescribeTimes(), *DescribeMachine());
+	}
+	Super::EndPlay(Reason);
 }
 
 void AScrapGameMode::CollectNear()

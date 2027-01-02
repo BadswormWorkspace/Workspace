@@ -8,6 +8,7 @@
 #include "ScrapBuilding.h"
 #include "ScrapCrowd.h"
 #include "ScrapDebris.h"
+#include "ScrapFirstScene.h"
 #include "ScrapGameMode.h"
 #include "ScrapPiece.h"
 #include "ScrapShapes.h"
@@ -46,6 +47,10 @@ void AScrapShots::Fire(const FVector& From, const FVector& Direction, const Scra
 	Shot.Shooter = Shooter;
 	Shots.Add(Shot);
 	++Fired;
+	if (FScrapFirstScene* First = GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetFirstScene())
+	{
+		First->Rules.Fire(ScrapShapes::ToGame(From), ScrapShapes::ToGame(Direction.GetSafeNormal()));
+	}
 }
 
 void AScrapShots::Clear()
@@ -103,10 +108,22 @@ bool AScrapShots::Fly(FShot& Shot, double Seconds)
 		++Landed;
 		LastMet = Hit.GetActor();
 		AScrapBuilding* Building = Mode.GetBuilding();
+		FScrapFirstScene* First = Mode.GetFirstScene();
+		const Scrap::Vec Where = ScrapShapes::ToGame(Hit.ImpactPoint);
+		if (First && !Cast<AScrapTank>(Hit.GetActor()))
+		{
+			using Scrap::FirstScene::Surface;
+			// Pillars and walls stand on the ground, which is at 0.
+			First->Rules.Land(Cast<AScrapDebris>(Hit.GetActor()) ? Surface::Loose : Where.Y < 0.02 ? Surface::Ground : Surface::Structure, Where);
+		}
 		if (AScrapTank* Tank = Cast<AScrapTank>(Hit.GetActor()))
 		{
 			++Struck;
-			Tank->Strike(Hit.ImpactPoint, Shot.Velocity, Shot.Blow, Shot.Blast.Damage);
+			const Scrap::Lost Off = Tank->Strike(Hit.ImpactPoint, Shot.Velocity, Shot.Blow, Shot.Blast.Damage);
+			if (First)
+			{
+				First->Rules.Strike(*Tank->GetMachine(), Off, Where);
+			}
 		}
 		else if (Cast<AScrapDebris>(Hit.GetActor()))
 		{

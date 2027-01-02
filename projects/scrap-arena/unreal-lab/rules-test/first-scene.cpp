@@ -1,6 +1,7 @@
 // The tests of the first scene's state (issue #485), without Unreal: the game's own tank is hit
 // by the rules, and the scene is told what came off.
 //   run.ps1 -Stage first-scene-rules compiles and runs it. Exit code 0 only when all pass.
+#include "Crowd.h"
 #include "FirstScene.h"
 #include "GameData.h"
 #include "Gun.h"
@@ -350,6 +351,68 @@ void TestTheSignIsTheGuns()
 	Expect(Apart == 0 && Fires > 100 && Signs > 100, "the sign says what the gun does, once it has turned");
 	Expect(OnItsWay > 100, "and not that it is still turning, as its may-fire would");
 }
+
+/**
+ * What the scripted run does in Unreal, by the rules alone: the vehicle stands this far from the
+ * tank, in front of it and 15 degrees to a side, and fires at the nearest cube of a kind of part.
+ * The shells it took, or 0 when something else than the phase it waits for came of them.
+ */
+int FireAt(const std::string& Part, double Away, Step Wanted, Scene& Play)
+{
+	Robot Tank(Data::Tank);
+	const PartType& Gun = FindType("heavy_cannon");
+	// The muzzle is 2.95 m ahead of the vehicle's middle, 3.25 m up.
+	const double Side = 15.0 * std::numbers::pi / 180.0;
+	const Vec Muzzle{ (Away - 2.95) * std::sin(Side), 3.25, -(Away - 2.95) * std::cos(Side) };
+	for (int Shells = 1; Shells <= 60; ++Shells)
+	{
+		const Cube* Near = nullptr;
+		const auto Far = [&](const Cube& One) {
+			const Vec At = CellCentre(One.At);
+			return std::hypot(At.X - Muzzle.X, At.Y - Muzzle.Y, At.Z - Muzzle.Z);
+		};
+		const PartPtr Aimed = Find(Tank, Part);
+		if (!Aimed)
+		{
+			return 0;
+		}
+		for (const Cube& One : Aimed->Cubes)
+		{
+			Near = !Near || Far(One) < Far(*Near) ? &One : Near;
+		}
+		const Vec At = CellCentre(Near->At);
+		const Vec Past{ 2.0 * At.X - Muzzle.X, 2.0 * At.Y - Muzzle.Y, 2.0 * At.Z - Muzzle.Z };
+		Entry Met;
+		if (!FindEntry(Tank, 0.0, Muzzle, Past, Met))
+		{
+			return 0;
+		}
+		Lost Gone;
+		Tank.Hit(Met.At, Met.Along, Gun.Damage * (1.0 - Gun.BlastShare), Gone);
+		Tank.Hit(Met.At, Met.Along, Gun.Damage * Gun.BlastShare, Gone);
+		Play.Strike(Tank, Gone, Met.At);
+		if (Play.GetStep() != Step::Cut)
+		{
+			return Play.GetStep() == Wanted ? Shells : 0;
+		}
+	}
+	return 0;
+}
+
+void TestTheScriptedRun()
+{
+	for (const double Away : { 15.0, 16.0, 18.0, 20.0 })
+	{
+		const std::string From = " from " + std::to_string(static_cast<int>(Away)) + " m";
+		Scene Good;
+		const int Cut = FireAt("turret_ring", Away, Step::Collect, Good);
+		Scene Bad;
+		const int Core = FireAt("core", Away, Step::Failed, Bad);
+		std::cout << "shells" << From << ": " << Cut << " at the ring, " << Core << " at the core, because " << static_cast<int>(Bad.WhyFailed()) << "\n";
+		Expect(Cut > 0, "the ring fired at" + From + " lets the turret off, still working");
+		Expect(Core > 0 && Bad.WhyFailed() == Because::CoreFirst, "the core fired at" + From + " goes first");
+	}
+}
 }
 
 int main()
@@ -368,6 +431,7 @@ int main()
 	TestAStoppedTurret();
 	TestAStoppedGun();
 	TestTheSignIsTheGuns();
+	TestTheScriptedRun();
 	std::cout << "first-scene: " << (Failures ? std::to_string(Failures) + " failed" : std::string("all passed")) << "\n";
 	return Failures ? 1 : 0;
 }

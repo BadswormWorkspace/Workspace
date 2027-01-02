@@ -127,10 +127,10 @@ TArray<AScrapDebris*> AScrapDebris::DropAll(UWorld* World, const FTransform& Pos
 	return Pieces;
 }
 
-void AScrapDebris::Offer(const Scrap::Yield& Gives)
+void AScrapDebris::Offer(const Scrap::Yield& Gives, bool bMark)
 {
 	Offered = Gives;
-	if (!Offered.IsWorthATrip() || Mark)
+	if (!bMark || !Offered.IsWorthATrip() || Mark)
 	{
 		return;
 	}

@@ -28,6 +28,9 @@ with the producer: the build loads the processor and the disk fully.
                first-scene-rules  only the tests of the first scene's state, what it waits for
                           and what it tells the HUD and the sounds (issue 485), and of taking
                           the turret (issue 545), without Unreal
+               first-scene  the first scene that can be played (issue 545), by itself, in a window:
+                          it is won, played again, lost and played again. Checks what it noted and
+                          leaves pictures; needs the build
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
@@ -51,6 +54,7 @@ with the producer: the build loads the processor and the disk fully.
   -Packaged    plays the packaged game in place of the editor's program: for falls,
                crowd, try and seen
   -Cannon      for play: the vehicle has the heavy cannon from the start
+  -First       for play: the first scene, with its beginning and its end
   -Models      the folder with the game's .glb files, which are not in Git and are only read;
                without it, the one of the main checkout
   -Engine      the folder UE_5.8; without it, the one registered for this user
@@ -65,7 +69,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'first-scene-rules', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'first-scene-rules', 'first-scene', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Models = '',
@@ -73,6 +77,7 @@ param(
   [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe",
   [ValidateRange(1, 120)] [int]$CapMinutes = 60,
   [switch]$Cannon,
+  [switch]$First,
   [switch]$Packaged,
   [switch]$ShowOnly
 )
@@ -407,7 +412,7 @@ try {
 
   if ($Stage -eq 'quiet') { Assert-Quiet }
   if ($Packaged) { Assert-Current $packagedFrom $sources 'package' }
-  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'model', 'machines', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'model', 'machines', 'first-scene', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -620,8 +625,24 @@ try {
       "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 15
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
+  } elseif ($Stage -eq 'first-scene') {
+    # In a window, for its pictures; a person then plays the same with -Stage play -First.
+    $way = $Drive -eq 'formula' ? 'formula' : 'forces'
+    $folder = Join-Path $results 'first-scene'
+    if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+    $code = Invoke-Step 'first-scene' $window ($start + @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-nosound', '-unattended', "-TrialDrive=$way", '-TrialScenario=first-scene', "-TrialOut=$folder",
+      "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 8
+    if ($ShowOnly) { Write-Host "[check] node tools/check-first-scene.mjs $folder $way"; return }
+    $text = node (Join-Path $PSScriptRoot 'tools/check-first-scene.mjs') $folder $way | Out-String
+    Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
+    $answer = $text | ConvertFrom-Json
+    $why = @(($code -ne 0 ? "it ended with $code" : $null), ($answer.passed -ne $true -and -not $answer.failures ? 'the checker gave no answer' : $null)) + @($answer.failures) | Where-Object { $_ }
+    Write-Host "[first-scene] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+    Write-Summary @('| {0} | {1} | {2} | {3} |' -f 'first-scene', ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($answer.figures | ConvertTo-Json -Compress -Depth 6))
+    Write-Host "pictures: $folder"
+    if ($why) { throw 'the first scene did not pass' }
   } elseif ($Stage -eq 'play') {
-    $gun = @($Cannon ? '-TrialCannon' : $null | Where-Object { $_ })
+    $gun = @(($Cannon ? '-TrialCannon' : $null), ($First ? '-TrialFirstScene' : $null) | Where-Object { $_ })
     $code = Invoke-Step 'play' $window (@($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }

@@ -4,6 +4,7 @@
 #include "GameFramework/Pawn.h"
 #include "Rules/Crowd.h"
 #include "Rules/Driving.h"
+#include "Rules/Gun.h"
 #include "Rules/WheelForces.h"
 #include "ScrapShapes.h"
 #include "ScrapVehicle.generated.h"
@@ -64,6 +65,10 @@ public:
 	FVector GetMiddle() const;
 	/** Whether the gun may fire where it is aimed. */
 	bool CanFire() const { return bCanFire; }
+	/** Whether it could once its joint has turned there, or why not. */
+	Scrap::Reach GetReach() const { return GunReach; }
+	/** How much of the time between two shots has gone by, 0 to 1: at 1 it is ready. */
+	double GetReadiness() const { return 1.0 - Reload / ReloadWhole; }
 
 	/** Whether a way through the world meets a cube of it, and where. */
 	bool Meets(const FVector& From, const FVector& To, Scrap::Entry& Out) const;
@@ -157,7 +162,10 @@ private:
 	double GunAngle = 0.0;
 	/** Seconds until it may fire again. */
 	double Reload = 0.0;
+	/** How long that was after the last shot. */
+	double ReloadWhole = 1.0;
 	bool bFire = false;
 	bool bCanFire = false;
+	Scrap::Reach GunReach = Scrap::Reach::Ok;
 	bool bForces = false;
 };

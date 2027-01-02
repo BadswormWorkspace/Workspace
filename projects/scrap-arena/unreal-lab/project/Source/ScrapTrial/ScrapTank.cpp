@@ -25,7 +25,7 @@ void AScrapTank::Build(const FTransform& Place)
 	Drawing.Update(this, Body, *Machine, true);
 }
 
-void AScrapTank::Strike(const FVector& Point, const FVector& Direction, double Blow, double Blast)
+Scrap::Lost AScrapTank::Strike(const FVector& Point, const FVector& Direction, double Blow, double Blast)
 {
 	const FTransform Pose = GetActorTransform();
 	const Scrap::Vec At = ScrapShapes::ToGame(Pose.InverseTransformPosition(Point));
@@ -38,7 +38,7 @@ void AScrapTank::Strike(const FVector& Point, const FVector& Direction, double B
 	}
 	if (Off.Broken.empty() && Off.Groups.empty())
 	{
-		return;
+		return Off;
 	}
 	// First out of its way, then loose.
 	Drawing.Update(this, Body, *Machine, true);
@@ -47,7 +47,7 @@ void AScrapTank::Strike(const FVector& Point, const FVector& Direction, double B
 	{
 		if (Pieces[Index])
 		{
-			Pieces[Index]->Offer(Scrap::Settle(Off.Groups[Index]));
+			Pieces[Index]->Offer(Scrap::Settle(Off.Groups[Index]), bMarksPieces);
 		}
 	}
 	if (Machine->IsAlive())
@@ -57,6 +57,7 @@ void AScrapTank::Strike(const FVector& Point, const FVector& Direction, double B
 		Here.Z = GroundZ - Machine->Bounds(false).Low.Y * 100.0;
 		SetActorLocation(Here);
 	}
+	return Off;
 }
 
 bool AScrapTank::FindCube(const std::string& Type, const FVector& From, FVector& Out) const
