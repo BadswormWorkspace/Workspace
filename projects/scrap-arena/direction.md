@@ -34,7 +34,12 @@ in Unreal. It adds, in words that are not the owner's, a go for showing and inte
 As the partner reads it, dante may write the code for both machines with Unreal closed, and
 quinn-qa reviews it. The partner had put a similar question in its own chat, where a yes also
 covered one opening of 30 minutes at most. Nothing shows that the question answered here said
-so: the partner asks the owner for that opening.
+so, and the partner asked for that opening apart.
+
+**One opening of Unreal has its go.** In the partner's chat, the same morning: "Quando il codice è
+pronto e rivisto, possiamo aprire Unreal una volta sola, per 30 minuti al massimo, per vedere le
+due macchine?", with A) "Sì (consigliato). Otto sceglie il momento e Dante chiude appena finito."
+and B) "No, prima chiedimelo di nuovo." The owner answered: "A". Any other opening needs a new yes.
 
 ## 2027-01-02: the locomotive vehicle's silhouette is approved (relayed answer)
 
