@@ -47,6 +47,9 @@ inventory, `projects/scrap-arena/evidence/unreal-lab/inventory.md`, and the demo
 arrived, are in the [direction](../../projects/scrap-arena/direction.md) and in #554. What has to be measured in Unreal
 before a rule of the older pages counts is under [to be measured in Unreal](#to-be-measured-in-unreal).
 
+**Since then** the owner adopted Unreal 5.9 as the engine («Sì, adotta 5.9 come motore», 2027-01-02). The project on this
+branch is still at 5.8.4, and the table below describes it; the move to 5.9 is in #587, a draft.
+
 ## The project today
 
 Read from the code of the first scene, at `76e065d1` (#552, which holds #548 and #551). Nothing was opened or run.
@@ -143,6 +146,18 @@ Two steps (mira). The second starts only if the first is not enough.
   materials are Blender's and do not travel to Unreal.
 - **Metal needs something to reflect.** The sky reflection stays on every preset, or iron turns black.
 - **No light painted into a colour,** and no material left on its default.
+
+**Material system: Substrate** (#598). The owner, 2027-01-02 20:04:52, relayed by the coordinator: «No, adottiamo il
+nuovo senza confronto», about Substrate. It is the standard material system of Scrap Arena on Unreal 5.9, with no A/B
+comparison. The two steps above and the demo's frame-time target stay.
+
+- **Not done yet:** the project setting is not written, and what the engine does today for this project was not
+  verified. Nothing was opened or run.
+- **Later, in a window with the owner's yes:** a simple graphics smoke test on neutral materials and scenes, and the
+  frame time against the demo's target.
+- **[Car Paint Material](https://www.fab.com/listings/9d9a51f1-aad3-4289-8e09-dc87ee56caa1)** (Stone Material, CC-BY 4.0,
+  credit required) is kept apart in the asset store and is not imported before the setting is ready
+  ([receipt on #385](https://github.com/BadswormWorkspace/Workspace/issues/385#issuecomment-8314526171)).
 
 ### Light
 
@@ -469,6 +484,7 @@ still needs its own yes, and the demo in progress comes first.
   the wrong light is judged twice.
 - The stills of the shell need a window for Blender, not for Unreal. What is painted in Blender does not travel:
   in Unreal it is made again from values.
+- **Substrate** (#598): the setting comes before any import of a new material, and its smoke test needs its own window.
 
 **Proposed corrections to the prepared roadmap**
 
@@ -504,6 +520,7 @@ vera takes them to the owner, one at a time, when they are needed.
 | 6 | Is the first scene a grey morning or full sun? | **Open.** To be chosen on two captures, not on paper |
 | 7 | May the laptop be used for a first reading? | Answered: after the demo (#555) |
 | 8 | Is the blind trial of the faction colours (#281) made in Unreal? | **Open.** Advice: yes, with the same questions, in M3 |
+| 9 | Substrate: compare it with the current materials first? | Answered on 2027-01-02, as relayed by the coordinator: «No, adottiamo il nuovo senza confronto» (#598) |
 
 ## Not known
 
