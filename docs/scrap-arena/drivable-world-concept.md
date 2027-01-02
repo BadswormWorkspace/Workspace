@@ -40,14 +40,14 @@ Seen from above, to scale; the lengths are the example to try. **North is at the
 |                                                  |
 |                                                  |
 |                           Q                      |
-|                                    V           ^ |
-|              T                                 ^ |
-|                                                ^ |
-|  ^                                             ^ |
+|                                    V         ^   |
+|              T                               ^   |
+|                                              ^   |
+|  ^                                           ^   |
 |     F=======================================C  ^ |
-|      \                               :::::     ^ |
-|       \                         ::::::         ^ |
-|         \                  ::::::              ^ |
+|      \                               :::::   ^   |
+|       \                         ::::::       ^   |
+|         \                  ::::::            ^   |
 |          \               :::                     |
 |           x             ::      W                |
 |            \           ::                        |
@@ -93,11 +93,14 @@ that is 190 m, far more than anything built here. So **the land says from afar w
 
 | Zone | Far: the rock, high x wide | Near: what is built |
 | --- | --- | --- |
-| Città Fortezza | a table with a **level** top, 125 m x 1.5 km: about 20 x 240 pixels from the base | the 18 m wall, known from about 390 m, 17 s before; the 31.5 m tower from 670 m |
-| Recuperatori | a **broken** ridge with a gap, 90 m x 600 m: about 30 x 190 pixels | the 15 m leaning boom, from about 320 m, 14 s before |
+| Città Fortezza | a table with a **level** top, 125 m x 1.5 km: about 20 x 240 pixels from the base | the 18 m wall, known from about 390 m, 17 s before; the 31.5 m tower from 670 m; the wall closes a notch in the rock's face |
+| Recuperatori | a **broken** ridge with a gap, 90 m x 600 m: about 25 x 145 pixels from the base, some 60 wide from the city | the 15 m leaning boom, from about 320 m, 14 s before |
 | The Foundry | **one rock standing alone**, 90 m, some 300 m behind the base: about 25 pixels from the camp, 14 from the city | the 19 m water tower, from about 400 m |
 
-The table is lower than the rule asks and counts on its width: **the blockout has to say whether that is enough.**
+The table and the ridge are lower than the rule asks and count on their width: **the blockout has to say whether that is
+enough.** The city stands **inside a notch** in the table's face: rock on both sides of the wall, the city rising in
+layers behind it, so that 120 m of wall do not look like a small fort before a mountain. The ridge's long side runs
+along the line from The Foundry to the city, so that the city does not see it end-on.
 From the city, home is not known by its rock: the road leads back, and the rock shows half way. Rock first, then
 wall or boom, and only within 100 m the doors and lamps, where detail is spent.
 
@@ -105,8 +108,9 @@ wall or boom, and only within 100 m the doors and lamps, where detail is spent.
 
 - **A rhythm:** open, one thing, open. About one thing every 550 m, 25 s at 80 km/h: some 17 on the three legs. The
   rest stays open. One long empty stretch, before the city.
-- **Poles along the roads every 50 m,** at least 0.6 m thick and without wires, out to about 200 m: they give the
-  speed. The kit's `light_pole` is 0.5 m thick.
+- **Poles along the roads every 50 m,** without wires: two `concrete_pillar` on top of each other, 9 m tall and 1 m
+  thick, seen out to about 300 m. They give the speed. The kit's `light_pole` is only 0.22 m thick above its footing:
+  it stays inside the zones.
 - **Stones and tracks beside the wheels,** low and without shadows. Dry thorns are few and the first to go.
 - **Nothing low and solid on or near the road:** at 80 km/h it is seen too late. Solid things there are at least
   2 m high; barrels stand in groups, off the road.
@@ -123,8 +127,8 @@ In metres from the middle of The Foundry: **x** towards the city, **y** up the d
 | City gate, middle of the wall | 4000, 0 | wall front 120, open apron 60 x 60 before it |
 | Camp, middle of its entrance | 1000, -1730 | open ground 60 x 60 |
 | The front that falls | 630, -1180 | in a fenced strip |
-| The table behind the city | 4350, 0 | 125 high, 1500 wide |
-| The broken ridge behind the camp | 1150, -2000 | 90 high, 600 wide |
+| The table behind the city | front at x 4000 | 125 high, 1500 wide; the wall closes a notch in it, about 300 deep (to try) |
+| The broken ridge behind the camp | 1150, -2000 | 90 high, 600 wide, long side along x |
 | The lone rock behind The Foundry | -260, 150 | 90 high |
 | Tank field | 900, 500 | fat drums in a group, doing nothing |
 | Quarry | 2200, 850 | floor about 60 x 50, open towards the road |
@@ -142,7 +146,8 @@ Unreal needs the owner's yes and the producer's window.
 A desert with a wasteland tone; nothing is copied from any film or game.
 
 - **No water outside.** The river bed is dry. Water is only **seen inside the city's walls**, a still basin behind
-  the bars of the gate, and none flows out. No green.
+  the bars of the gate, and none flows out. No green. Where the river bed meets the city there is sand and whole wall:
+  no pipe, no opening.
 - **The tower at The Foundry is empty.** It holds no water, so the rule holds: it is a landmark left standing.
 - **Barrels, containers, sealed tanks** that do nothing, disused machines, and salvage vehicles left as scenery.
 - **Taking from the ground, as scenery:** disused wells, pumps and digging machines, and a **quarry** with straight
@@ -245,7 +250,7 @@ The local route asked for at first is kept: about 150 x 110 m and a way round of
 | The Foundry | `steel_column`, `steel_beam`, `corrugated_roof` for the garage; `container`, `barrier`, `light_pole`, `water_tower_*`, `storage_tank` | a garage shutter and tool wall |
 | City wall and gate | a wall of `concrete_wall`, four high (18 m), about 120 m of front; two piers, `concrete_pillar` at the corners, a barred gate of `steel_column`; the tower as a pier of `concrete_wall`, seven floors (31.5 m) and 8 m wide | the water of the basin |
 | Camp | the boom as a bundle of `steel_beam`, three stacked and two end to end, at about 50°, a solid 1.5 m thick; a `container` and a heap at its foot, covering no more than a third of it; loose cubes | the scrap heaps |
-| Open country | `brick_wall`, `window_wall`, `concrete_pillar`, `catwalk_*`, `fence_panel`, `storage_tank`, `light_pole` | the three rocks; ground, road and river bed surfaces; stones and thorn; the fall of the front; barrels; the quarry and the cave; wells and pumps; the edge of the region |
+| Open country | `brick_wall`, `window_wall`, `concrete_pillar`, `catwalk_*`, `fence_panel`, `storage_tank` | the three rocks; ground, road and river bed surfaces; stones and thorn; the fall of the front; barrels; the quarry and the cave; wells and pumps; the edge of the region |
 
 - **Ours:** all rights reserved, files in the asset store, never in Git. None of the kit has been brought into Unreal.
 - The rows of [rook's list](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8305266681) have
