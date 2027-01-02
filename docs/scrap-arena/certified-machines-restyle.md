@@ -168,13 +168,16 @@ mira-artist makes the variants.
 ## Result
 
 Both variants of both machines were made on copies on 2027-01-01, in astra's
-render preset, and reviewed privately by astra. **The owner chose A, kept in
-order, for the vehicle and for the tank.** It is a choice of look: no model, game
+render preset, and reviewed privately by astra. **The owner chose A for the
+vehicle and for the tank.** It is a choice of look: no model, game
 file or passport has changed, and nothing is built yet.
 
-The owner's words, relayed by mira-artist (the chat is not in the repository): on 2027-01-01 at 23:19
-(UTC+1), asked three things, the first of them «#461: per veicolo e carro scegli A o B?», they answered
-«1.A 2.si 3.A».
+The owner's words, relayed by mira-artist (the chat is not in the repository). On 2027-01-01 at 23:19
+(UTC+1) they answered «1.A 2.si 3.A» to these three questions, asked at 23:17:
+
+1. «#461: per veicolo e carro scegli A o B? Astra e io consigliamo A.»
+2. «#77: la sagoma ti va bene, così la taglio in cubi? Sì o no.»
+3. «#77, colori: A (ocra e rosso degli Scavenger) o B (giallo e blu, come nella issue)? Io andrei su A.»
 
 What was made differs from the table above in places:
 
