@@ -58,7 +58,7 @@ struct Chip
 	/** Along, across and through, in metres. */
 	Vec Size;
 };
-constexpr double SparkSeconds = 0.35;
+constexpr double SparkSeconds = 0.3;
 constexpr double SteelSeconds = 0.7;
 /** All that is still to be seen this long after, the same every time. */
 std::vector<Chip> ChipsAt(double Seconds);

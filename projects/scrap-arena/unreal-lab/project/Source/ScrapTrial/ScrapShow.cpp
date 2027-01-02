@@ -196,7 +196,7 @@ void AScrapShow::Tick(float DeltaSeconds)
 		Flash->SetStaticMesh(Ball);
 		Flash->SetMaterial(0, ScrapShapes::Paint(Flash, Scrap::Rgb{ 1.0, 0.72, 0.35 }));
 		Dust.Shape = Ball;
-		Dust.Look = ScrapShapes::Paint(this, Scrap::Rgb{ 0.7, 0.64, 0.54 });
+		Dust.Look = ScrapShapes::Paint(this, Scrap::Rgb{ 0.45, 0.43, 0.39 });
 		UStaticMesh* Cube = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube"));
 		Sparks.Shape = Cube;
 		Sparks.Look = ScrapShapes::Paint(this, Scrap::Rgb{ 1.0, 0.72, 0.2 });
