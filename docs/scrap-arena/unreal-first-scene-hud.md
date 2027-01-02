@@ -2,7 +2,8 @@
 
 Issue #485, by lena, 2027-01-02. **A proposal, on paper: not built, and not approved element by
 element.** It draws what [the scene's page](unreal-first-scene.md#what-is-on-the-screen) lists, taken
-from lena's answer on #487, and adds no element. The places follow the
+from lena's answer on #487, and adds no element. The two ways the scene goes wrong are proposed by dante
+in [#518](https://github.com/BadswormWorkspace/Workspace/pull/518), with lena's words. The places follow the
 [HUD design](hud-views-design.md); the two lines that are new for this scene, keys and objective, are
 put at the top left here. Words on screen are in English.
 
@@ -86,18 +87,40 @@ its words, as designed and built in #364, which is not merged and which the owne
 `Turret recovered` stays 3 s. Then the same line reads
 `Done · Enter to play again`: one notice at a time, as in the HUD design.
 
+## 5. It goes wrong
+
+```
+ +------------------------------------------------------------------------+
+ |                                                        M  Sound: off   |
+ |                                                                        |
+ |                                   +                                    |
+ |                            [ your vehicle ]                            |
+ |              The tank's core went first · Enter to try again           |
+ |                                                                        |
+ | +-- MACHINE ------+  +-- HEAVY CANNON --+                              |
+ | | CORE ████████ n |  | ready            |                              |
+ | +-----------------+  +------------------+                              |
+ +------------------------------------------------------------------------+
+```
+
+| What happened | The line |
+|---|---|
+| The tank's core goes while the turret is still on | `The tank's core went first · Enter to try again` |
+| The turret comes off and no longer works, or is destroyed while still on | `The turret broke · Enter to try again` |
+
+- The line takes the place of the short notice and stays until `Enter`. The objective's line goes away
+  meanwhile, and so does the diamond: there is nothing left to collect.
+- It says **the tank's** core because the only `CORE` on the screen is the player's own.
+- If both happen at once, one line only: `The turret broke`, since the turret is what the scene asks for.
+- `Scrap +N` is not shown: as proposed in #518, the scene never ends with scrap.
+
 ## To hold to
 
 - No panel or line lies in the middle 40% of the screen; the crosshair and the marks of the world do.
 - At 1600 × 900 no text under 16 px, on a 60% black backing.
 - The keys line names only what works in the packaged scene.
 
-## Not drawn, and open for the scene
+## Not drawn
 
-- `Middle look round`, which the scene's page lists in its keys line. The middle button is chosen and
-  [not built](hud-views-design.md), so the words are left out here; they go back when it works. The
-  page's line wants the same correction.
-- The scene's page says that if the tank's core goes first the scene says so and starts again with
-  `Enter`. Its words are not written.
-- `Scrap +N` takes the place of `Turret recovered` if the part breaks. The page does not say whether
-  this scene can end that way, nor what the objective then reads.
+- `Middle look round`: the middle button is chosen and [not built](hud-views-design.md), so the words
+  are left out; they go back when it works.
