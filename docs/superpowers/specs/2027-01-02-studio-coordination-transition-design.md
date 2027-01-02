@@ -3,8 +3,17 @@
 Issue #582. **A proposal, not approved. Nothing in it is in force**: no role,
 roster, code, restart or merge changes with this document.
 
+Written by otto, **whose own future role it describes**: the owner decides, and
+quinn checks it.
+
 Read on 2027-01-02 from the `studio` branch at `88adc759`, from the
-`concept/scrap-arena` branch and from the local tools named below.
+`concept/scrap-arena` branch and from these local tools, none of which is part of
+this repository:
+
+- Discord bridge, local folder `departments-pilot/` (not a git repository):
+  `department-bus.mjs`, `bot-studio.mjs`, `board/matrix.mjs`;
+- team selector checkout, branch `jeff/studio-team-selector`:
+  `desktop/service/studio-team.mjs` (an untracked file there).
 
 ## 1. What was asked
 
@@ -34,18 +43,40 @@ the owner's own confirmation (section 8).
   (#427, on `concept/scrap-arena`): **the producer** may merge documents, research,
   proposals, approved plans and added tests, after quinn approves and CI is green.
 
+Since 2027-01-02 otto's own desk (`role.md`, `memory.md`) carries the new title,
+on an authorization relayed at 12:15 (#584, not merged). It keeps the earlier
+limits and adds two: no QA verdict and no validation of own work. The roster, the
+role template and the name are unchanged.
+
 ## 3. Target boundaries (proposed)
 
 | Who | Decides or does | Does not |
 | --- | --- | --- |
-| **Owner**, in person, never through a role | Vision and game rules, approved look, priority between projects, spending and licences, code merges, Unreal and Blender openings, deletions, publications, permissions and security, hires and role changes | — |
+| **Owner**, never a role in their place | Vision and game rules, approved look, priority between projects, spending and licences, code merges, Unreal and Blender openings, deletions, publications, permissions and security, hires and role changes | — |
 | **Executive Producer** (coordinator) | Priorities inside the approved direction, people and load, deadlines, PC windows, links between departments | Approves nothing for the owner. A relayed answer carries the question, the options, the exact words, the time and the chat |
-| **Partner** (vera) | Gathers choices, brings them to the owner one at a time, keeps the single queue of questions, records them in `direction.md` | Assigns no work, merges nothing |
+| **Partner** (vera) | With the owner, proposes vision, priorities and cuts: **what** and why. Gathers choices, brings them one at a time, keeps the single queue of questions, records them in `direction.md` | Assigns no work, merges nothing. The Executive Producer orders **when** and with whom |
 | **Technical QA & Validation** (otto) | Test and measurement procedures, gates, checks before a merge | Gives no QA verdict on a pull request; validates nothing they wrote or assigned |
 | **QA** (quinn) | The one independent verdict on a pull request, `qa: approved` or `qa: changes requested` | Fixes and merges nothing |
 | **Art director** (astra) | Artistic validation | Neither replaced nor overruled by technical validation |
 | **Playtester** (pip) | Whether it plays well | — |
 | **Acting Executive Producer** (otto) | The Executive Producer's tasks only, for a written period with start and end | No new power of approval. On work they assigned, the verdict stays with quinn |
+
+### What a relayed answer may start
+
+A relayed answer always carries the question, the options, the exact words, the
+time and the chat.
+
+| Matter | Enough |
+| --- | --- |
+| Taste, design, the order of the work | A relayed answer |
+| Code merges, spending and licences, permissions and security, deletions, publications, hires and role changes | The owner writes it in the chat of whoever carries it out, or in the app |
+| Openings of Unreal and Blender | **The owner chooses** one of the two lines above. Today a relayed answer is acted on, and it stays so until the owner says otherwise |
+
+Otto's desk change (#584) started from a relayed authorization for a role change:
+answer A of section 8 confirms it in the owner's own words.
+
+**One queue.** Whoever asks the owner a question directly tells the partner
+first, or passes the exact answer on at once.
 
 ### One operational coordinator at a time
 
@@ -73,10 +104,10 @@ the owner's own confirmation (section 8).
 | D4 | Other templates and desks name the producer | `studio/roles/`: art-director, asset-artist, composition-specialist, engine-physics-lead, game-research-innovation-designer, gameplay-programmer, partner, playtester, producer; `role.md` of astra, dante, ilan, kai, nick, otto, pip, rook, vera |
 | D5 | Tests assert the producer's texts: a change to the documents alone can fail them | `scripts/studio/test/board.test.mjs`: the role list, "the producer proposes hires and dismissals…", "AGENTS.md names the producer…" |
 | D6 | No command changes a role: staffing has `hire` and `fire` only. An employee may not edit their own `role.md` to change their limits | `scripts/studio/staff.mjs`; `studio/README.md`, "Role improvements" |
-| D7 | Merge rules differ: templates and README say the owner merges; the delegation lets the producer merge some things. It is not said whether it follows the role or the person | `studio/roles/producer.md`, `studio/roles/qa.md`, `studio/README.md`, `docs/scrap-arena/merge-delegation.md` |
+| D7 | Merge rules differ: templates and README say the owner merges; the delegation is an exception. **It names otto** («Autorizzi Otto…», «Sì, delega a Otto»), though the page then says "the producer". Proposed: it stays with otto as it is, with quinn's verdict before each merge and its "Not covered" list whole. Moving it to the coordinator would be a new delegation | `studio/roles/producer.md`, `studio/roles/qa.md`, `studio/README.md`, `docs/scrap-arena/merge-delegation.md` |
 | D8 | "Technical QA" overlaps QA: two sessions could each think they give the verdict | `studio/roles/qa.md` |
-| D9 | The matrix order lacks ennio, rook and nick; the department list lacks dante, ennio, rook and nick. A gap that exists before any transition | `board/matrix.mjs`, `department-bus.mjs` of the bridge |
-| D10 | A coordinator row in the roster needs a worktree under `.claude/worktrees/` and a CLI the selector accepts; otherwise the selector drops the row | Team selector, `service/studio-team.mjs` |
+| D9 | The matrix order lacks ennio, rook and nick; the department list lacks dante, ennio, rook and nick. A gap that exists before any transition | `ORDER` in `board/matrix.mjs` and `DEPARTMENTS` in `department-bus.mjs` of the local bridge folder |
+| D10 | A coordinator row in the roster needs a worktree under `.claude/worktrees/` and a CLI the selector accepts; otherwise the selector drops the row | `desktop/service/studio-team.mjs` in the team selector checkout |
 
 ### Dependencies
 
@@ -101,12 +132,12 @@ waiting.
 | Step | What | Responsible | Verifiable when | Risk |
 | --- | --- | --- | --- | --- |
 | **T-P0** now, documents only | Confirm the roles | vera asks, owner answers | The owner's words and the question are on #582 | A relayed role treated as approved |
-| | Decide the merge delegation (D7) | owner | `merge-delegation.md` updated, or the owner's statement on #427 | Merges by a role nobody gave them to |
+| | Confirm where the merge delegation stays (D7) | owner | Part of the one answer on #582 | Merges by a role nobody gave them to |
 | | Say who the coordinator is, how it is reached and who answers when it is not | coordinator, owner | Written on #582, as a role | No handover is possible without it (D1) |
 | | Open the register; until the switch, otto stays producer | otto | The pinned issue exists with its first entry | A second place to keep up to date |
 | **T-P1** after the demo's P0 (#545) | Two role templates and reassigned duties | otto drafts, owner approves | Pull request to `studio` merged | Duties left with nobody (D3) |
 | | Update the asserting tests | ilan | `npm run test:studio` passes | Documents and tests drift apart (D5) |
-| | Roster and `role.md` | owner, through that pull request | The roster row shows the new role | An employee editing their own limits (D6) |
+| | Roster row; otto's `role.md` is in #584 | owner | The roster row shows the new role | An employee editing their own limits (D6) |
 | | First handover, acknowledged | coordinator, otto | Register entry with both times | Two coordinators at once |
 | **T-P2** later | Bridge: departments, matrix, relay target, duties labels | dante or ilan, to be assigned | Each lists every roster name; the bridge tests pass | Bot restart while in use; restart only when agreed |
 | | Coordinator row, only if wanted | otto proposes, owner confirms | The board accepts its post from its own worktree | A worktree and CLI that do not fit (D10) |
@@ -116,17 +147,27 @@ waiting.
 - Quinn's verdict on a pull request is independent of whoever coordinates.
 - Astra's artistic validation is not replaced by technical validation.
 - Whoever assigned or wrote a thing does not give its verdict.
+- As Acting Executive Producer, otto makes no technical validation of work
+  assigned in that period: quinn or another employee does.
 
-## 7. Open points
+## 7. Proposed defaults and open points
 
-- Who the coordinator is in practice (a person or a session), and what access it
-  has.
-- Who gives windows on the PC when neither the coordinator nor otto is there.
-- Whether the acting role has a maximum length.
+- When neither the coordinator nor otto is there, **nobody gives a window on the
+  PC**: work that needs one waits.
+- The acting role lasts until its written end, **two days at most**, and then
+  lapses to "no coordinator", not to a renewal.
+- Open: who the coordinator is in practice (a person or a session) and what access
+  it has.
 
 ## 8. What the owner is asked
 
-One question, brought by vera after review, and no change before the answer:
-confirm the roles of section 1; say whether the document-merge delegation stays
-with otto, moves to the coordinator or ends; and whether the switch waits for the
-demo's P0 (recommended: it waits).
+One question, brought by vera after quinn's check, with no change before the
+answer:
+
+- **A (advised).** The roles of section 1 with the boundaries of section 3; the
+  merge delegation stays with otto; the switch waits for the demo's P0.
+- **B.** Everything stays as today; otto's desk change is taken back.
+- **C.** Something to change.
+
+Open beside it: openings of Unreal and Blender (section 3), and who the
+coordinator is (section 7).
