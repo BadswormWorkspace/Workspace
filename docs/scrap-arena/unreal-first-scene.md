@@ -48,7 +48,7 @@ trial's rules, and nothing was played:
   2 m up, and its front is 1 m ahead of the tank's middle. Going down 1.25 m at 10 degrees takes 7.1 m,
   and 1.75 m takes 9.9 m: 11.0 and 13.9 m in all.
 - **The minute may be much shorter.** The drive is about 50 m in rex's yard, and may take less than
-  10 s: with the cannon the vehicle reaches 11.65 m/s, measured in window 2 of the trial
+  10 s: with the cannon the vehicle reached 11.67 m/s in window 2 of the trial, against 11.65 by the rules
   ([#398](https://github.com/BadswormWorkspace/Workspace/issues/398)). The turret comes off when 10 of
   the ring's 12 cubes are gone. Three shells, 1.5 s apart, are the least that can do it, and only if
   none of their damage is wasted: a floor, not a forecast. How many it takes a person is not known.
@@ -177,7 +177,7 @@ drawn in [lena's sketch](unreal-first-scene-hud.md).
 | Keys, one line | `WASD drive · Mouse aim · Left fire · M sound`. No `Middle look round`: that button is chosen and not built, and the line names only what works |
 | Sound, top right | `M  Sound: off / on`: the game starts muted |
 | Objective, one line | `Cut off the tank's turret`, then `Collect the turret`. New, for this scene only |
-| Crosshair | the normal one, and the out-of-reach shape where the gun cannot reach the tank |
+| Crosshair | the normal one, and the out-of-reach shape where the gun cannot reach the point aimed at |
 | Machine | the core's bar and its number |
 | Weapon | `HEAVY CANNON`, with a bar that fills between shots, then `ready` |
 | The part taken | a diamond with its name on the turret, then `Turret recovered` for 3 s |
