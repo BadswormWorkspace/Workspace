@@ -105,8 +105,8 @@ where everything outside the machine's mask has been put back from A.
 - **4, how to look.** The picture is cut in 4 by 4 tiles, each seen at full size beside the
   same tile of A. The sheet has one answer for each tile, and the place of every "yes".
 - **5, colour.** For each part seen in two views: the middle (median) colour over its index,
-  in CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5 at most. Taking A
-  away removes the light, which changes from view to view.
+  in CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5
+  at most. Taking A away removes the light, which changes from view to view.
 - **5, marks.** The three largest marks of each part in one view are looked for in the
   others. Where the same surface is in sight, a missing mark is a "no". With one view only,
   5 is written as "not made".
@@ -143,7 +143,7 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 - A row means **not approved**: not a reference, not an input for a video or a model. The
   files stay where they are; nothing is deleted.
 - An empty list does not mean that the others are approved. A job the queue calls
-  `downloaded` has finished; nobody has judged it.
+  `downloaded` has finished: that says nothing about the picture.
 - silas's explanation, not tested: no job found gives the model a depth or edge guide, and
   many start from words alone, so nothing holds the shape.
 
