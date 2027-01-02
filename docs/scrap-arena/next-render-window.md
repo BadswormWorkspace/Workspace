@@ -20,7 +20,7 @@ pictures, the models and the references are private and never go to GitHub.
 | # | Picture | State | Needs |
 | --- | --- | --- | --- |
 | A | Trailer keyframes 4, 3, 1, 2 in the realistic finish | **suspended** 2027-01-02; was: ready to try | a window |
-| B | Modules, boards 1, 2, 3 in the accepted look | **made and accepted** 2027-01-01 (#386); was: ready to try | nothing more |
+| B | Modules, boards 1, 2, 3 in the accepted look | **boards accepted** 2027-01-01, work not closed (#386); was: ready to try | [what is open](#b-the-boards-of-the-modules-386) |
 | C | Trailer keyframes 5 and 6 | **suspended** 2027-01-02; was: not ready | models, then A accepted |
 | D | How a stopped part and a warning look | not ready | an agreed design |
 | E | The garage, two machines in four moments | not ready | models, and the owner's wish to see it |
@@ -32,8 +32,8 @@ Blender**, so the first minutes of the window go to what does not work.
 pictures, finished: a picture that fails its conditions is made again or left out, never
 shown "for now".
 
-**Since the suspension A has no priority**, and B is done: the owner accepted its boards
-on 2027-01-01 (#386). What goes into the next window is the producer's decision.
+**Since the suspension A has no priority**, and the boards of B need no render: the owner
+accepted them on 2027-01-01 (#386). What goes into the next window is the producer's decision.
 
 ## A. Trailer keyframes (#273)
 
@@ -79,6 +79,18 @@ miniatura non si distingue», and answered «si» to the keyframe: both are quot
 new finish.
 
 ## B. The boards of the modules (#386)
+
+**State on 2027-01-02.** The owner accepted the three boards on 2027-01-01, then saw the
+modules moving and answered on Discord «Si no B»: the movement convinces; the Martian
+sprinkler and parasol drawn again are refused, so **the shapes of board 3 stay**; the closed
+Martian net is drawn again. The answers are in #386. Still open:
+
+- the closed Martian net: drawn again and rendered, the owner has not answered on it yet;
+- the supplement in line with the accepted boards: PR #515;
+- the reading test of board 3 with two people who do not know the work: not done;
+- questions 1 and 2 of the decision table below. Question 3 is answered, except for that net.
+
+The rest of this section is the plan as written on 2027-01-01, before the boards were made.
 
 The owner accepted the look of the three light modules, so the three boards are made
 again in it: same room, same light, same lens; the module turns, not the camera.
