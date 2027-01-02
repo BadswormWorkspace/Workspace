@@ -6,7 +6,7 @@ what the studio works on next and who does it.
 
 ## 2027-01-02: what is left on the ground, and how the view comes back
 
-Two questions in the partner's chat, one at a time. The times are UTC+1.
+Three questions in the partner's chat, one at a time. The times are UTC+1.
 
 - **What is left on the ground is gone at the next trip** (issue #383). "Torni in garage e poi riparti:
   quello che avevi lasciato a terra c'è ancora?": A) "No, è perso. L'hanno preso i Recuperatori", advised;
@@ -14,6 +14,13 @@ Two questions in the partner's chat, one at a time. The times are UTC+1.
   It goes for whole parts and small pieces. The partner's reason, given with the question: there is one
   place for a whole part, so which one to take counts. How the Recuperatori's taking is shown is not
   decided, nor whether what one brought down stays down.
+- **A part of one's own that came off, not destroyed, is back on the machine for free in the garage,** even
+  if it was not collected (issue #383): the exception to the entry above. "In un combattimento ti si stacca
+  un pezzo tuo, per esempio la torretta, ma non è distrutto. Torni in garage senza averlo raccolto. Che
+  succede?": A) "Lo ritrovi sul mezzo, gratis. Conta come un pezzo ammaccato", advised; B) it is lost, and
+  bought back with scrap. At 19:28:15: "A" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8313710518)).
+  The question said that it is the same with or without a defeat. The limit told with it: there is no
+  reason to stop for a part of one's own.
 - **The view comes back behind the machine only with a key** (issue #485). "Mentre guidi giri la visuale
   con il mouse: come torna dietro al mezzo?": A) "Solo quando premi un tasto", advised; B) by itself after
   a second and a half; C) by itself when only driving, with the key in a fight. At 18:59:38: "A" ([the
