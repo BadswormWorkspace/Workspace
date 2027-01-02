@@ -16,14 +16,14 @@ not repeated here.
 
 The yards are **not on `concept/scrap-arena`**: they are on the branch of pull
 requests #264 and #371, both `qa: approved` and not merged. This sheet reads them
-at commit `c71cfa9a`.
+at commit `c71cfa9a`. Their design and their measures are copied here.
 
 - [Design, with the owner's approval][design]: why each yard is the way it is.
 - [Record of the measures][record]: every run, probe and correction.
 - [Yards' code][yards] and tests (`game/tests/test_yard_*.gd` at the same commit).
 
-[design]: https://github.com/BadswormWorkspace/Workspace/blob/c71cfa9ae70b93b7a3717f5c95d00257321697d6/docs/scrap-arena/proving-city-encounters-design.md
-[record]: https://github.com/BadswormWorkspace/Workspace/blob/c71cfa9ae70b93b7a3717f5c95d00257321697d6/projects/scrap-arena/evidence/encounters-218.md
+[design]: proving-city-encounters-design.md
+[record]: proving-city-encounters-measures.md
 [yards]: https://github.com/BadswormWorkspace/Workspace/tree/c71cfa9ae70b93b7a3717f5c95d00257321697d6/projects/scrap-arena/game/scripts/levels/yards
 
 ## What must survive the move
