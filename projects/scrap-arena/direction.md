@@ -4,6 +4,50 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: what a trip risks, and one machine for the whole run
+
+Issue #383. Three questions that ilan-gameplay-programmer had found while writing down the garage for free
+roaming, asked by the partner in its own chat, one at a time. The times are UTC+1; the questions in full
+are [on the issue](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8311797461).
+
+1. **A defeat costs only what was collected on that trip.** "Cosa perdi se vieni sconfitto durante un
+   giro?": A) "Solo quello che hai raccolto in quel giro", advised; B) the run ends and only the unlocks
+   stay; C) what was collected stays where one fell. At 17:51:05: "A". What is in the garage stays, and
+   the run goes on. Losing scrap, not approved on 2027-01-01, is approved for this and no more.
+2. **A game closed during a trip reopens where one was, with the load and the damage,** or at the start of
+   the fight if one was fighting. "Se chiudi il gioco durante un giro, dove riapri?": B) was the last way
+   out of the garage. At 17:53:13: "a". The damage has to be saved, or closing the game would be a free
+   repair.
+3. **The machine is chosen at the start of a run and does not change,** in the first version. "Puoi cambiare
+   mezzo a partita iniziata?": B) was yes, in the garage. At 17:53:49: "a".
+
+What was decided before stands: the Bounty is lost on defeat, the unlocks stay, and who cannot pay gets
+the free minimum. Not asked: what a defeat does to the parts mounted on the machine. Nothing is built.
+
+**To be updated to this:** `docs/scrap-arena/garage-rules-design.md`, section 5. It still proposes that after
+a defeat the game reopens at a new run, and that damage is not kept. Both go against the answers above;
+nora-game-designer has been told.
+
+## 2027-01-02: the collecting coupé, as a direction
+
+Issue #383, in the partner's chat, on 2D sketches by ennio-environment-vehicle-designer, looked over by
+astra, which stay on the studio's computer. The questions in full are [on the issue](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8311744127).
+The chassis is the wedge coupé that exists (#119), to which the owner had said «Sure» at 12:54:30, as
+[ennio relayed it](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8306276769).
+
+- **The wedge is the mouth.** At 17:48:29, "A" to "Il cuneo come bocca (consigliato), correggendo il muso
+  che ricorda uno spazzaneve", over collecting from the flanks.
+- **It carries whole parts up to the vehicle's turret.** At 17:49:44, "A" to "Fino alla torretta del
+  veicolo", over small parts only, or the tank's parts too. mira-artist then reckoned
+  that the turret fits only on its edge and without its gun, about a metre above the roof
+  ([the figures](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8311744127), as
+  the partner had them from mira). The owner was told, and judges it on the next sketch.
+- **It is the player's.** At 17:50:26, "a" to "Del giocatore": a machine one can drive, grey, with the gear
+  in other colours.
+
+Not decided: the spikes that are left, and the wing and fins drawn lower. Sizes are reckoned and not tried
+on the model. Nothing is modelled or built.
+
 ## 2027-01-02: small scrap is collected on the move (relayed answer)
 
 Issue #383. The owner had objected that after a collapse the machine drives through the rubble and has to
