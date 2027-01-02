@@ -32,6 +32,7 @@ svg .letter { font-weight: 600; font-size: 19px; }
 svg .mark, svg .length, svg .letter { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
 svg .length { fill: var(--dim); font-size: 17px; }
 svg .next { font-style: italic; fill: var(--flux); }
+svg .beside { text-anchor: end; }
 .outline { fill: var(--panel); stroke: var(--ink); stroke-width: 2.5; }
 .goal { fill: none; stroke: var(--ink); stroke-width: 2; }
 .spent .outline, .spent .goal { stroke: var(--dim); }

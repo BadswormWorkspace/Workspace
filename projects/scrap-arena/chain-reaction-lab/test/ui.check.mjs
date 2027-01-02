@@ -349,6 +349,114 @@ test('words: "How to read it" has every sign that the three puzzles show', async
   for (const [like, as] of WORDS) assert.ok([...words].some((w) => like.test(w)), `the play never shows ${as}`)
 })
 
+// --- Words that stay clear of each other, and a preview that is announced (lena's check, #506).
+
+/** Every word of the board that lies on another one, on a delay or on the head of an arrow, now. Runs in the page. */
+function collisions() {
+  const owner = (e) => e.closest('[data-node]')?.dataset.node ?? e.closest('[data-link]')?.dataset.link ?? 'board'
+  const scale = document.querySelector('#board svg').getScreenCTM().a
+  const box = (e, wider, taller) => {
+    const r = e.getBoundingClientRect()
+    return { left: r.left - wider * scale, right: r.right + wider * scale, top: r.top - taller * scale, bottom: r.bottom + taller * scale }
+  }
+  // The box of a text is taller than its letters: 5 units above and below hold nothing.
+  const texts = [...document.querySelectorAll('#board text')].map((e) => ({ of: owner(e), says: `"${e.textContent}" of ${owner(e)}`, ...box(e, 0, -5) }))
+  // A word has a dark edge of 3 units, which would hide the tip of an arrow.
+  const heads = [...document.querySelectorAll('#board .head')].map((e) => ({ says: `the arrow of ${owner(e)}`, ...box(e, 3, 3) }))
+  const tokens = [...document.querySelectorAll('#board rect.token')].map((e) => ({ of: owner(e), says: `the delay of ${owner(e)}`, ...box(e, 0, 0) }))
+  const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom
+  return texts.flatMap((a, i) => [...texts.slice(i + 1), ...heads, ...tokens.filter((b) => b.of !== a.of)].filter((b) => meet(a, b)).map((b) => `${a.says} on ${b.says}`))
+}
+
+test('clear: no word lies on another one, on a delay or on an arrow, in the setup, the preview and every tick', async (t) => {
+  const p = await open(t)
+  await p.page.addScriptTag({ content: `globalThis.collisions = ${collisions}` })
+  const { found, looks } = await p.page.evaluate(() => {
+    const at = (selector) => document.querySelector(selector)
+    const press = (selector) => at(selector).dispatchEvent(new MouseEvent('click', { bubbles: true }))
+    const point = (selector) => at(selector).dispatchEvent(new PointerEvent('pointerover', { bubbles: true }))
+    const found = new Set()
+    let looks = 0
+    const look = (where) => {
+      looks++
+      for (const said of globalThis.collisions()) found.add(`${where}: ${said}`)
+    }
+    /** The setup, the preview if there is one, and the run, tick by tick. */
+    const play = (puzzle) => {
+      look(`${puzzle}, setup`)
+      point('[data-key="start"]')
+      look(`${puzzle}, pointing at Start`)
+      point('h1')
+      press('[data-key="start"]')
+      press('[data-key="pause"]')
+      for (;;) {
+        look(`${puzzle}, ${at('#title').textContent.match(/Tick \d+/)[0]}`)
+        if (!at('[data-key="step"]')) break
+        press('[data-key="step"]')
+      }
+      press('[data-key="reset"]')
+    }
+    const links = () => [...document.querySelectorAll('[data-link]')].map((e) => `[data-link="${e.dataset.link}"]`)
+
+    look('puzzle 1, no way chosen')
+    press('[data-node="A"]')
+    press('[data-node="H"]')
+    for (const node of ['A', 'H', 'A', 'H']) {
+      play('puzzle 1')
+      press(`[data-node="${node}"]`)
+    }
+    // Two equal delays, on every pair of links.
+    press('[data-key="puzzle1"]')
+    play('puzzle 2')
+    for (const [i, a] of links().entries()) {
+      press(a)
+      play('puzzle 2')
+      for (const b of links().slice(i + 1)) {
+        press(b)
+        play('puzzle 2')
+        press(b)
+      }
+      press(a)
+    }
+    // Every start of S2, with the delay on no link and on each.
+    press('[data-key="puzzle2"]')
+    for (let start = 0; start < 10; start++) {
+      play('puzzle 3')
+      for (const a of links()) {
+        press(a)
+        play('puzzle 3')
+        press(a)
+      }
+      press('[data-node="S2"]')
+    }
+    return { found: [...found], looks }
+  })
+  assert.ok(looks > 1000, `${looks} looks`)
+  assert.deepEqual(found, [])
+})
+
+test('announced: pointing at Start says in the line how the run would end', async (t) => {
+  const p = await open(t)
+  await choose(p, 'B', 'G')
+  assert.equal(await p.line(), 'Ready to start')
+  await p.key('reset').focus()
+  await p.press('Shift+Tab')
+  assert.equal(await p.focused(), 'start')
+  assert.equal(await p.line(), 'If you start: Stalled at tick 6: G needs 2 pulses, has 1')
+  // What the browser hands to a screen reader: the line is a live region, and holds the ending.
+  const devtools = await p.page.context().newCDPSession(p.page)
+  const { nodes } = await devtools.send('Accessibility.getFullAXTree')
+  const live = nodes.filter((n) => n.properties?.some((q) => q.name === 'live' && q.value.value === 'polite') && n.role?.value === 'status')
+  assert.equal(live.length, 1)
+  const inside = (id) => { const n = nodes.find((m) => m.nodeId === id); return [n.name?.value ?? '', ...n.childIds.flatMap(inside)] }
+  assert.ok(inside(live[0].nodeId).includes('If you start: Stalled at tick 6: G needs 2 pulses, has 1'))
+  await p.press('Shift+Tab')
+  assert.equal(await p.line(), 'Ready to start')
+  await choose(p, 'C', 'G')
+  await p.key('start').hover()
+  assert.equal(await p.line(), 'If you start: Solved at tick 11')
+})
+
 // --- One colour only. The same node in each state, and each kind, as pictures.
 
 // The board at its own size, so that two nodes alike give the same picture wherever they stand.
