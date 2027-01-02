@@ -179,6 +179,11 @@ no page of this repository:
 - **One thing done before the flag was known:** an agent took the read-me picture
   out of the SFX pack and looked at it, to find the licence, then deleted the
   extracted copy. No sound was opened.
+- **Also before this section,** the checksum pass of the asset catalogue (#567)
+  had read the bytes of all three with a script. Names, sizes and counts reached
+  the agent's session, no content, and no file was copied. Forest Strip was
+  already marked No for AI then. The same pass read files from Audio Hero, held
+  for another reason. No new checksum of these three is computed.
 - The two names appear in no file of `concept/scrap-arena`, of the 5.8 demo
   branch or of the 5.9 branch (`git grep`, before this section).
 - Proof that the two were claimed, and the search for a backup by content, are
