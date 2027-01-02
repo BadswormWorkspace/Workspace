@@ -74,8 +74,8 @@ Open questions first, so that a later question does not answer an earlier one. W
 
 1. «Raccontami cosa è successo.»
 2. «Quale dei due mezzi era il tuo?»
-3. «Hai visto cosa è successo alla torretta? Quando?», then «E per te cosa vuol dire?» It stands in for the
-   checklist's «Quando si è staccata la torretta?», which already says that it came off.
+3. «Hai visto cosa è successo alla torretta? Quando?», then «E per te cosa vuol dire?» The first is the
+   checklist's turret question in B: it does not say that the turret came off.
 4. Only if it did not come at once: «Quando eri lì vicino, cosa ti aspettavi?»
 5. «Com'è stato guidare e sparare con quel mezzo?»
 6. «Qualcosa non ha avuto senso?»

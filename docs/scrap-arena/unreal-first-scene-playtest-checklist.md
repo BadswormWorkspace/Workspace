@@ -42,10 +42,11 @@ A to E are the scene's checks: the round passes if every box there is ticked. F 
 
 ### B. Knows which machine is theirs
 
-Ask after the run, with no picture in front of them and without naming anything.
+Ask after the run, with no picture in front of them and without saying what happened.
 
 - [ ] «Quale dei due mezzi era il tuo?» is answered right.
-- [ ] «Quando si è staccata la torretta?» is answered right: they describe the moment.
+- [ ] «Hai visto cosa è successo alla torretta? Quando?» is answered right: they say on their own that
+  it came off, and describe the moment.
 - Watch: the cannon on their vehicle keeps the enemy's colours, ochre with red sleeves. Do they take it for a
   piece of the enemy?
 
