@@ -35,8 +35,8 @@ public:
 	static AScrapDebris* Drop(UWorld* World, const FTransform& Pose, const TArray<FScrapCube>& Cubes, const FVector& Velocity, float Seconds);
 	/**
 	 * All that a blow took off: single cubes, pushed by it and gone in seconds, and
-	 * pieces that stay. Returns one actor for each piece of Off, or nothing where it
-	 * had no cubes left.
+	 * pieces that stay. Returns one entry for each of Off.Groups, in the same order:
+	 * null where that piece had no cubes left, so who reads the list must look.
 	 */
 	static TArray<AScrapDebris*> DropAll(UWorld* World, const FTransform& Pose, const Scrap::Lost& Off, const FVector& Velocity, const FVector& Push);
 
