@@ -65,8 +65,9 @@ It is the last touch, not the source of mass.
 - **The camera shifts a little and keeps looking at the point aimed at.** The player's machine, near, trembles; the
   target and the crosshair stay where they are. The strongest shift is the one already written, 0.22 m
   ([script-values](script-values.md#shake-kick-and-recoil)); by its rule the player's shot takes about 4.5 cm of it
-  (teo). By arithmetic at 1600 x 900, with the aim 25 m away, a machine 7 m from the
-  camera then moves by about 15 and 3 pixels.
+  (teo). So on 900 lines a machine 7 m from the camera, with the aim 25 m away, moves by
+  about 15 pixels at the strongest and 3 at the player's shot. An estimate: 643 × shift × (1/7 − 1/25), where 643 comes
+  from a view of 70° from top to bottom, as in the [yard plan](unreal-first-scene-yard.md#three-things-found-while-placing).
 - **No roll and no turn of its own** at first, so the horizon stays level (lena). Over within 0.3 s, fading (lena, rex);
   the older value is 0.5 s.
 - **It never moves the aim,** which is read from the still camera. If the picture cannot be held on the point, the
@@ -83,22 +84,25 @@ From still pictures of the scripted run; nothing was seen moving.
 
 **It reads already, and stays:** the warm tank on dark ground is found at once; the two gateway pillars frame it, so
 the line between them is kept free; the pillars, 4.5 m high, taller than both machines, give the speed and the size,
-with their shadows and a line on the ground every 10 m.
+with their shadows.
 
-**The moment to keep cleanest is the firing place,** 14 to 22 m from the tank: there the ring is 11 to 15 pixels high.
+**The moment to keep cleanest is the firing place,** 14 to 22 m from the tank: there the ring is only 12 to 16 pixels high
+on 900 lines ([yard plan](unreal-first-scene-yard.md#three-things-found-while-placing)).
 
 **It works against us:**
 
 1. **The big moment does not move.** The turret comes off and stays on the hull. Dust, sound and shake can stress
    that, not replace it. Making it leave the hull changes the scene: the owner chooses.
-2. **The shaded side is nearly black:** more light from the sky, in the
+2. **The shaded side is nearly black:** more light from the sky. rex proposes the sky light from 1 to 2 in this scene; the
+   measure of when it is enough is in the
    [criteria for the light](https://github.com/BadswormWorkspace/Workspace/issues/216#issuecomment-8304087743).
 3. **Up close, yellow stands on yellow:** the player's recovered cannon in front of the tank. The colour follows from the
    owner's rule that a recovered module keeps its faction's colours, so shape and light have to part them.
 
 **Dust and smoke never cover** the ring from the firing place, the tank from the start to the gateway, the fallen turret
 and its mark within 15 m of the tank, the crosshair or the HUD. So they go round and behind what was hit, and the
-smoke at the muzzle rises no more than about 1 m above the barrel. Dust only where something hits or falls.
+smoke at the muzzle stays low: no more than about 1 m above the barrel, by rex's sum in a message to astra, to be checked
+on a capture. Dust only where something hits or falls.
 
 ## Readability comes first
 
