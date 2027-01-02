@@ -22,7 +22,8 @@ value, no design or test of a real weapon.
 3. **The laptop gives up the light that bounces, not the meaning.** Epic asks for a stronger card than the
    GTX 1650 Ti for Lumen, Unreal's live bounced light. So every look must work without it.
 4. **The PC adds matter, never information.** What the player must understand is the same on both cards.
-5. **A rule becomes approved only when the owner has seen it in Unreal** (vera's proposal).
+5. **A rule becomes approved only when the owner has seen it in Unreal** and said yes to it (Owner,
+   2027-01-02, #558).
 6. **The first demo is judged on the RTX 4070 alone:** High, 1920 x 1080, 60 frames a second. The laptop comes
    after it.
 7. **The long list of techniques is in [the catalogue](graphics-and-vfx-matrix.md),** corrected against the code. It
@@ -37,7 +38,7 @@ value, no design or test of a real weapon.
 | **Proposed** | Written by the studio. Everything on this page, unless marked |
 | **Seen in Unreal** | It was in a picture or a play of the Unreal scene. Seen is not approved |
 
-Proposed path of a rule: *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
+Path of a rule (Owner, #558): *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
 **Engine: Unreal 5.8, and no other.** The demo is tied to 5.8.4: its script, `projects/scrap-arena/unreal-lab/run.ps1`
 at `76e065d1`, stops with any other version. The owner's words, and how they arrived, are in the
@@ -474,7 +475,6 @@ still needs its own yes, and the demo in progress comes first.
 | The switches come with the Lab, in M4 | flash, dust and bits get theirs in M2 | without them M2 cannot say what the effects cost (teo) |
 | 16 vehicles as a good reading | good frame times in a scene that does not pass | the report of #471 says so |
 | The building and the vehicles as one range of results | compare with the vehicles only | equal runs of the building differ too much |
-| vera would start from the bodywork | light first, if the owner says yes (decision 2) | vera has since agreed, and the roadmap has the same technical order |
 | Changing meshes for the shell | prepared shapes, swapped | simpler, and it leaves Nanite free |
 | Reflections captured and on the screen from Medium | the sky's reflection first, the rest after a reading | fewer things to pay before knowing the cost |
 | Limits for memory and the laptop's 30 frames a second | kept as proposals | nothing was measured |
@@ -493,8 +493,8 @@ vera takes them to the owner, one at a time, when they are needed.
 
 | # | Question | Where it stands |
 | --- | --- | --- |
-| 1 | Is this page an index over the Art Bible, with a rule approved only after you see it in Unreal? | Not asked yet; the page stays a proposal. Advice: yes |
-| 2 | Light and materials before bodywork? | **Open.** Advice: yes. The prepared roadmap puts light first and vera agrees; #555 does not speak of it |
+| 1 | Is a rule approved only after you see it in Unreal? | Answered: yes (#558). It approves no rule by itself; the page stays a proposal, rule by rule |
+| 2 | Light and materials before bodywork? | **Open,** not asked apart. Advice: yes. The prepared roadmap puts light and the least materials first, and vera agrees; #555 does not speak of it. vera asks before M3 |
 | 3 | May a body variant add parts, or only change colours and materials? | **Open.** Advice: only colours and materials at first |
 | 4 | Do the player's variants stay grey and unmarked? | As decided on 2026-12-31 |
 | 5 | Is "Badlands" the new name of the Scavengers, or only the place? | Not asked yet; only the place, until then |
