@@ -62,7 +62,7 @@ const Part* TurretOf(const Robot& Machine)
  */
 double ClearDownTo(const Robot& Machine, bool bOnPoint)
 {
-	// 24 px on a screen 720 high that sees 70 degrees: the first build's measure, the same angle on any screen.
+	// 24 px on a screen 720 high that sees 70 degrees, as the first build measured: 36 px at 1080.
 	const double Ring = std::atan(24.0 / (360.0 / std::tan(35.0 * Degree)));
 	const Seat Place = SeatOf(Machine);
 	const Part* Gun = nullptr;
