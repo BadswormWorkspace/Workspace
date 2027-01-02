@@ -20,26 +20,39 @@ As the partner reads it, this keeps the instanced arenas of the project's `READM
 fights met while roaming. Not decided: which fights are of which kind, how the player goes in and
 out of an area, and with which camera.
 
-## 2027-01-02: the graphics roadmap goes ahead for P0 and P1, measured on the PC first
+## 2027-01-02: the graphics roadmap goes ahead for P0 and P1, measured on the PC first (relayed answer)
 
-Issue #215. The approval was given at 09:29:35 UTC+1 (08:29:35Z) and reached the partner's own chat
-in the third person, here with the name left out: "ha approvato roadmap P0–P1 Graphics & VFX;
-RTX4070 MSI High come benchmark unico per prima demo, laptop secondario in seguito, non blocca il
-progresso. [...] Solo P0–P1; le tecnologie avanzate se misurate e approvate. [...] preserva
-dipendenze/asset e P0." The producer had relayed the same.
+Issue #215. At 09:29:35 UTC+1 (08:29:35Z) the owner answered, as the coordinator relayed it through
+the producer: "Sì, approva roadmap P0–P1. Correzione: MSI RTX 4070 High come benchmark principale per
+prima demo; 1080p 60fps target/p95 16,7 ms, misurare reale RAM/VRAM, anche con meno RAM in futuro.
+Non preoccuparsi del laptop adesso: GTX1650 Ti Low/Medium test secondario post demo, non gate della
+prima." The same approval reached the partner's own chat, in the third person, with: "Solo P0–P1; le
+tecnologie avanzate se misurate e approvate. [...] preserva dipendenze/asset e P0."
 
-- **The roadmap of graphics and effects is approved for P0 and P1,** and for nothing after them.
-- **The first demo is measured on one machine only:** the PC with the RTX 4070, at the preset High.
-- **The laptop comes later and holds nothing back.**
-- **Advanced technologies come in only if they are measured and approved.**
+- **The roadmap of graphics and effects is approved for P0 and P1.** P2 and P3 are not authorised as
+  a block: an advanced technology comes in only if it is measured and approved.
+- **The first demo is measured on the PC with the RTX 4070,** at High and 1080p. The target is 60
+  frames a second, with 95 frames in 100 within 16.7 ms. RAM and video memory are really measured.
+- **The laptop comes after the demo,** at Low and Medium, and is no condition for it.
 - **The demo P0 (#545), its assets and what it depends on stay whole.**
+
+What the roadmap puts in them, in its own stages; astra brings it into the Graphics and VFX Bible
+(#553):
+
+| Stage | Priority | What |
+| --- | --- | --- |
+| M0 | P0 | the controlled clean-up of the old engine (#554), with the assets safe |
+| M1 | P0 | the demo under way (#545, #548, #551, #552) |
+| M2 | P0 | the first readings and budgets in Unreal (#219) |
+| M3 | P0 and P1 | one pilot machine: light, materials and the base body; the three factions told apart |
+| M4 | P1 | the Graphics Lab, a scene of its own to compare one change at a time |
 
 As the partner reads it:
 
-- P0 is the minimal demo of the first scene. **What P1 holds is not in the words received:** astra
-  writes it in the Graphics and VFX Bible (#553), and the owner sees it there before it starts.
-- It approves the order of the work. A rule about the look is still approved only as that page says,
-  and each opening of Unreal still needs its own yes.
+- It approves the order and the targets. It starts no work by itself: each opening of Unreal, each
+  removal, each closing and each merge still needs its own yes.
+- The roadmap asks M2 for readings on both PCs. The correction on the laptop is later and wins: for
+  the first demo the readings are on the PC only.
 
 ## 2027-01-02: fun in single player first, bots become players later (relayed answer)
 
