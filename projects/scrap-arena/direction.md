@@ -6,7 +6,7 @@ what the studio works on next and who does it.
 
 ## 2027-01-02: what a trip risks, and one machine for the whole run
 
-Issue #383. Three questions that ilan-gameplay-programmer had found while writing down the garage for free
+Issue #383. Questions that ilan-gameplay-programmer had found while writing down the garage for free
 roaming, asked by the partner in its own chat, one at a time. The times are UTC+1; the questions in full
 are [on the issue](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8311797461).
 
@@ -21,8 +21,19 @@ are [on the issue](https://github.com/BadswormWorkspace/Workspace/issues/383#iss
 3. **The machine is chosen at the start of a run and does not change,** in the first version. "Puoi cambiare
    mezzo a partita iniziata?": B) was yes, in the garage. At 17:53:49: "a".
 
+Two more came out of the first answer, and were asked the same way:
+
+4. **Of the machine, a defeat costs only the parts that were destroyed.** "Con una sconfitta, cosa succede
+   ai pezzi montati sul mezzo?": A) "Perdi solo quelli distrutti", advised, and bought back with scrap,
+   while the others are repaired for free in the garage; B) nothing is lost; C) every mounted part is. At
+   17:57:01: "A".
+5. **A run ends when one wins a great last fight.** "Quando finisce una partita?": A) "Quando vinci un
+   grande scontro finale", advised; B) never; C) after a number of defeats, or by winning it. At 17:57:38:
+   "a". One faces it when ready, and can start again from the garage at any time. Who the last
+   opponent is comes later, and the first trial of free roaming does not need it.
+
 What was decided before stands: the Bounty is lost on defeat, the unlocks stay, and who cannot pay gets
-the free minimum. Not asked: what a defeat does to the parts mounted on the machine. Nothing is built.
+the free minimum. Nothing is built.
 
 **To be updated to this:** `docs/scrap-arena/garage-rules-design.md`, section 5. It still proposes that after
 a defeat the game reopens at a new run, and that damage is not kept. Both go against the answers above;
