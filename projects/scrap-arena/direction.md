@@ -20,6 +20,27 @@ As the partner reads it, this keeps the instanced arenas of the project's `READM
 fights met while roaming. Not decided: which fights are of which kind, how the player goes in and
 out of an area, and with which camera.
 
+## 2027-01-02: the graphics roadmap goes ahead for P0 and P1, measured on the PC first
+
+Issue #215. The approval was given at 09:29:35 UTC+1 (08:29:35Z) and reached the partner's own chat
+in the third person, here with the name left out: "ha approvato roadmap P0–P1 Graphics & VFX;
+RTX4070 MSI High come benchmark unico per prima demo, laptop secondario in seguito, non blocca il
+progresso. [...] Solo P0–P1; le tecnologie avanzate se misurate e approvate. [...] preserva
+dipendenze/asset e P0." The producer had relayed the same.
+
+- **The roadmap of graphics and effects is approved for P0 and P1,** and for nothing after them.
+- **The first demo is measured on one machine only:** the PC with the RTX 4070, at the preset High.
+- **The laptop comes later and holds nothing back.**
+- **Advanced technologies come in only if they are measured and approved.**
+- **The demo P0 (#545), its assets and what it depends on stay whole.**
+
+As the partner reads it:
+
+- P0 is the minimal demo of the first scene. **What P1 holds is not in the words received:** astra
+  writes it in the Graphics and VFX Bible (#553), and the owner sees it there before it starts.
+- It approves the order of the work. A rule about the look is still approved only as that page says,
+  and each opening of Unreal still needs its own yes.
+
 ## 2027-01-02: fun in single player first, bots become players later (relayed answer)
 
 Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
