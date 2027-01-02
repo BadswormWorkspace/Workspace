@@ -4,6 +4,7 @@
 #include "GameData.h"
 #include "Show.h"
 
+#include <algorithm>
 #include <cmath>
 #include <iostream>
 
@@ -46,8 +47,10 @@ void TestTheDust()
 	Expect(Shell.Grains > 0 && Shell.Seconds == 0.6, "a shell raises dust from the ground for 0.6 s");
 	Expect(Fall.Grains > 0 && Fall.Seconds == 1.0 && Fall.Wide > Fall.High, "the turret raises a low ring for 1 s");
 	Expect(OnHull.Grains > 0 && OnHull.Grain < Fall.Grain && OnHull.High < Fall.High, "on the hull it is thinner");
+	const Puff Off = PuffOf({ .Is = Happened::TurretOff });
+	Expect(Off.Grains == 16 && Off.Seconds == 0.8 && Off.Wide == 1.6 && Off.High == 0.8 && Off.Grain == 0.3, "the turret coming off raises teo's dust");
 	Expect(PuffOf(Met(Happened::ShellLanded, Surface::Tank)).Grains == 0 && PuffOf({ .Is = Happened::ShotFired }).Grains == 0, "nothing else raises dust");
-	for (const Puff& Cloud : { Shell, Fall, OnHull })
+	for (const Puff& Cloud : { Shell, Fall, OnHull, Off })
 	{
 		bool bInside = Cloud.Grains > 0;
 		bool bSeen = Cloud.Grains > 0;
@@ -57,13 +60,96 @@ void TestTheDust()
 			for (double Now = 0.0; Now <= Cloud.Seconds; Now += Cloud.Seconds / 20.0)
 			{
 				const Speck One = GrainAt(Cloud, Index, Now);
-				bInside &= std::hypot(One.At.X, One.At.Z) <= Cloud.Wide + 1e-9 && One.At.Y >= 0.0 && One.At.Y <= Cloud.High + 1e-9 && One.Size >= 0.0 && One.Size <= Cloud.Grain + 1e-9;
+				bInside &= std::hypot(One.At.X, One.At.Z) <= Cloud.From + Cloud.Wide + 1e-9 && std::hypot(One.At.X, One.At.Z) >= Cloud.From - 1e-9 && One.At.Y >= 0.0 && One.At.Y <= Cloud.High + 1e-9 && One.Size >= 0.0 && One.Size <= Cloud.Grain + 1e-9;
 			}
 			bSeen &= GrainAt(Cloud, Index, Cloud.Seconds / 2.0).Size > 0.0;
 			bGone &= GrainAt(Cloud, Index, Cloud.Seconds).Size < 1e-9 && GrainAt(Cloud, Index, Cloud.Seconds * 2.0).Size == 0.0;
 		}
 		Expect(bInside && bSeen && bGone, "a cloud of " + std::to_string(Cloud.Grains) + " grains opens within its size and goes");
 	}
+}
+
+/** What starts under the turret is hidden by it: the first pictures of the scene showed none of it. */
+void TestTheTurretHidesNothing()
+{
+	const Robot Tank(Data::Tank);
+	double Edge = 0.0;
+	double Top = -1e9;
+	Vec Middle;
+	int Cubes = 0;
+	for (const PartPtr& One : Tank.GetParts())
+	{
+		for (const Cube& Each : One->Cubes)
+		{
+			const Vec At = CellCentre(Each.At);
+			if (One->Type.Id == "turret")
+			{
+				Edge = std::max(Edge, std::abs(At.X) + Data::CellSize / 2.0);
+			}
+			if (One->Type.Id == "turret_ring")
+			{
+				Top = std::max(Top, At.Y + Data::CellSize / 2.0);
+				Middle = { Middle.X + At.X, 0.0, Middle.Z + At.Z };
+				++Cubes;
+			}
+		}
+	}
+	const Vec Ring = RingTop();
+	Expect(Cubes > 0 && std::abs(Ring.X - Middle.X / Cubes) < 1e-9 && std::abs(Ring.Z - Middle.Z / Cubes) < 1e-9 && std::abs(Ring.Y - Top) < 1e-9, "it comes off at the top of the tank's ring");
+	for (const Event& One : { Event{ .Is = Happened::TurretOff }, Met(Happened::TurretLanded, Surface::Ground), Met(Happened::TurretLanded, Surface::Tank) })
+	{
+		const Puff Cloud = PuffOf(One);
+		Expect(Edge > 1.0 && Cloud.From >= Edge, "its dust rises round the turret and not under it");
+	}
+	bool bOutside = true;
+	for (const Chip& One : ChipsAt(0.05))
+	{
+		bOutside &= std::hypot(One.At.X, One.At.Z) >= Edge;
+	}
+	Expect(bOutside, "and so do the sparks and the steel");
+}
+
+void TestTheChips()
+{
+	const auto Count = [](double Seconds, bool bSpark) { const std::vector<Chip> All = ChipsAt(Seconds); return std::count_if(All.begin(), All.end(), [&](const Chip& One) { return One.bSpark == bSpark; }); };
+	Expect(Count(0.1, true) == 10 && Count(0.1, false) == 6, "ten sparks and six bits of steel fly off the ring");
+	Expect(Count(0.3, true) == 0 && Count(0.69, false) == 6 && ChipsAt(0.7).empty(), "the sparks are gone after 0.3 s and the steel after 0.7");
+	// From the turret's edge.
+	const auto Far = [](const Vec& At) { return std::hypot(At.X, At.Z) - TurretEdge; };
+	bool bSparks = true;
+	bool bSteel = true;
+	double Top = 0.0;
+	for (double Now = 0.0; Now < SteelSeconds; Now += 0.01)
+	{
+		const std::vector<Chip> All = ChipsAt(Now);
+		for (const Chip& One : All)
+		{
+			if (One.bSpark)
+			{
+				bSparks &= Far(One.At) <= 2.5 && One.Size.X == 0.25 && (Now == 0.0 || std::abs(One.At.X * One.Along.Z - One.At.Z * One.Along.X) < 1e-9);
+				bSparks &= Now < 0.285 || Far(One.At) >= 1.4;
+			}
+			else
+			{
+				bSteel &= Far(One.At) <= 1.0 && One.At.Y >= 0.0 && One.At.Y <= 1.0 && One.Size.X <= 0.18 && One.Size.X > 0.0;
+				Top = std::max(Top, One.At.Y);
+			}
+		}
+	}
+	Expect(bSparks, "a spark flies straight where it points, 1.5 to 2.5 m");
+	Expect(bSteel && Top > 0.7, "the steel goes up and out within a metre, far smaller than a cube");
+	const std::vector<Chip> Early = ChipsAt(0.1);
+	const std::vector<Chip> Late = ChipsAt(0.65);
+	Expect(!Early.empty() && !Late.empty() && Late.back().Size.X < Early.back().Size.X / 2.0 && Late.back().At.Y < Top / 2.0, "it falls back and shrinks away in the air");
+	bool bAlike = false;
+	for (std::size_t One = 10; One < Early.size(); ++One)
+	{
+		for (std::size_t Two = One + 1; Two < Early.size(); ++Two)
+		{
+			bAlike |= Early[One].Size.X == Early[Two].Size.X || Early[One].Roll == Early[Two].Roll;
+		}
+	}
+	Expect(Early.size() == 16 && !bAlike, "and no two bits are alike");
 }
 
 /** How often it lands, falling freely from this height after being thrown up at 2 m/s, then bouncing once. */
@@ -177,6 +263,8 @@ int main()
 {
 	TestTheSounds();
 	TestTheDust();
+	TestTheTurretHidesNothing();
+	TestTheChips();
 	TestTheLanding();
 	TestTheColours();
 	TestTheFiles();
