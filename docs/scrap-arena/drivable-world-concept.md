@@ -4,32 +4,50 @@ Issue #485, 2027-01-02. rex, level and encounter designer (lead), with astra and
 effects), lena (camera and HUD) and rook (props).
 
 **A proposal on paper. Nothing was built, rendered, run or heard, and the owner approves the layout before
-anything is built.** "The Foundry" is only a working name. The first demo (#545) keeps priority.
+anything is built.** The first demo (#545) keeps priority. The name stays **The Foundry**: the owner's choice,
+relayed, made after being told that *Halo 3* has [a map of that name](https://www.halopedia.org/Foundry).
 
 Art and fiction only: a place to drive in. The collapse is scenery; nothing here is a method of demolition.
 
 ## In short
 
 Three zones at the corners of a triangle, open ground between them, free driving. The player's base, The Foundry,
-is a small works. Far east stands a walled city, the Città Fortezza. To the south-east, nearer, is the camp of the
-Recuperatori. On the way to the camp one ruin falls.
+is a small works. Far to the west stands a walled city, the Città Fortezza. To the north-west, nearer, is the camp
+of the Recuperatori. On the way to the camp one ruin falls.
 
 **The relayed words** are that the fortress is "at about twice the relative distance". **My reading:** twice as far
-from The Foundry as the Recuperatori. For the owner to confirm.
+from The Foundry as the Recuperatori. Both sizes in the question at the end keep it so.
 
 ## The world
 
+Seen from above, to scale. **North is at the bottom.** One column is 10 m, one row 20 m.
+
 ```
- N    F ---------------------------------------- C   CITTÀ FORTEZZA
- THE   \              about 600 m              .'    wall, gate, towers
- FOUNDRY\                                   .'
-         \                               .'
-       X  \  300 m                    .'   about 520 m
-           \                       .'
-            \                   .'          sun from the north-east
-             R -------------''
-             RECUPERATORI: camp, leaning boom          (X = the ruin that falls)
++---------------+                                             .  .  #
+|               |                                             .  .  #
+| THE FOUNDRY   |                                             .  .  # CITY
+|               |= = = = = = = = = = = = = = = = = = = = = = =.  .  #
+| T             |                600 m from the base          .  .  #
+|               |                                             .  .  #
++---------------+                                             .  .  #
+             \
+              \
+               \
+                \
+                 \
+                  \
+              X    \    (X: the front that falls)
+                    +-----+
+                    |     |
+                    |CAMP | <- 300 m from the base
+                    |     |
+                    +-----+
+
+|---------| 100 m          sun: from the top right (south-west), 30 degrees high
 ```
+
+`#` the city's wall and gate, `.` the open apron before it, `=` and `\` the two roads, `T` the water tower, `X` the
+ruin.
 
 | Leg | Length | At the vehicle's top speed (11.65 m/s) |
 | --- | --- | --- |
@@ -73,7 +91,7 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
         |   [====]  [====]      [====]           ---> to the Città Fortezza
         |   lane, 12 m wide            [====]    |
         |   [====]  [====]                       |
-        |   [GARAGE >  start                     |
+        |   [GARAGE ^  start                     |
         +-------------------|--------------------+
                             v
                     to the Recuperatori
@@ -82,7 +100,8 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
 - Lanes between containers at least 12 m wide, turns of 20 m radius or more: the vehicle's tightest held turn is
   about 17 m.
 - Nothing low over where one drives; gateways well over 5 m. The camera rides about 5 m up.
-- Nothing tall on the side that looks towards the other two zones.
+- The garage's door looks towards the water tower, away from the other two zones, and nothing tall stands on the
+  side that looks towards them.
 - **The ground stays flat.** Today's driving does not climb a slope, so the ramp first imagined is not here: it
   would be a second step, and dante's.
 
@@ -115,7 +134,7 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
 
 - Faction colours on a quarter of a prop at most; blue only for the fortress. Orange, bright yellow, red and green
   stay free for what they mean. No glowing furnace. No pale wall beside the way.
-- Late clear afternoon, the sun about 30° high from the north-east: the fortress shows its shaded face, cool, with
+- Late clear afternoon, the sun about 30° high from the south-west: the fortress shows its shaded face, cool, with
   small amber lamps; the camp is lit from the side, warm. One warm lamp over the garage door. With the view as it
   starts the sun is above the picture.
 - Haze grows with distance; none near the player. One fixed exposure everywhere.
@@ -127,7 +146,7 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
    fortress with its towers and a row of tiny lamps. On the right, nearer, the broken line with the leaning boom.
    The sky takes almost half. *Three places, and I choose where to go.*
 2. **Out of the garage.** The dark mouth frames three sides. The vehicle grey on dark; beyond it the bright square,
-   the tower to the right, whole, and container walls that lead the eye out. No other zone yet. *This is home.*
+   the tower ahead, whole, above the containers that lead the eye out. No other zone yet. *This is home.*
 
 ## Camera and HUD (lena)
 
@@ -143,11 +162,11 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
 
 ## What exists and what is missing
 
-| Zone | From our kit, on paper (mira) | To make |
+| Zone | From our kit, on paper (mira, rook) | To make |
 | --- | --- | --- |
 | The Foundry | `steel_column`, `steel_beam`, `corrugated_roof` for the garage; `container`, `barrier`, `light_pole`, `water_tower_*`, `storage_tank` | a garage shutter and tool wall |
-| City wall and gate | a wall of `concrete_wall`, two high, about 120 m of front; two piers, `concrete_pillar` at the corners, a `corrugated_roof` sheet on end as the closed gate | the 30 m tower: a pier of many floors or a new model, not judged |
-| Camp | `water_tower_leg` leaning, a `container` as weight, loose cubes | a boom of 15 m (the leg alone reaches about 10 m); the scrap heaps |
+| City wall and gate | a wall of `concrete_wall`, two high, about 120 m of front; two piers, `concrete_pillar` at the corners, a `corrugated_roof` sheet on end as the closed gate; the 30 m tower as seven courses of `concrete_wall`, 4 m wide | nothing new |
+| Camp | the 15 m boom as two `water_tower_leg` end to end at about 40°, doubled side by side so that it is about 1.5 m thick or more (a thinner one is 2 pixels at 300 m); a `container` as weight, loose cubes | the scrap heaps |
 | Open country | `brick_wall`, `window_wall`, `concrete_pillar`, `catwalk_*`, `fence_panel`, one thing at a time | ground and road surfaces; the fall of the front; what stops one at the edge |
 
 - **Ours:** all rights reserved, files in the asset store, never in Git. None of the kit has been brought into Unreal.
@@ -164,12 +183,14 @@ trial: its cost is not known.
 
 ## For the owner
 
-1. Is this the triangle meant, with the fortress twice as far as the camp?
-2. Size: about half a minute to the camp and a minute to the city, with two bigger models to make? Or the kit as it
-   is, with the city at about 280 m and the camp at about 140 m, which is a quarter of a minute and little wider
-   than the base itself.
-3. The name: *Foundry* is a known map of *Halo 3*, also an abandoned works with containers
-   ([Halopedia](https://www.halopedia.org/Foundry)). Which name?
+One question. **How large?** The city is twice as far as the camp in both.
+
+- **A, large:** the camp at 300 m and the city at 600 m, about half a minute and a minute of driving. The far
+  outlines need a city tower of 30 m and a leaning boom of 15 m, about 1.5 m thick: on paper both can be put
+  together from our kit (rook); nobody has seen them, and if they look poor each needs a new model.
+- **B, small:** the camp at 140 m and the city at 280 m, about 12 and 24 seconds, with simpler pieces.
+
+**rex and astra advise A:** in B there is almost no open country between the base and the camp.
 
 ## Not known
 
