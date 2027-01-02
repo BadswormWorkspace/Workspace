@@ -4,7 +4,7 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
-## 2027-01-02: Unreal is final, and Godot leaves Scrap Arena
+## 2027-01-02: Unreal is final, and Godot leaves Scrap Arena (awaiting the owner's confirmation)
 
 Issues #399 and #215. At 09:20:43 UTC+1 (08:20:43Z) a correction reached the partner's own chat,
 written in the third person. Its words on the engine, with the person's name left out: "Unreal
@@ -13,19 +13,24 @@ record the decision, and for an inventory and a controlled clean-up that does no
 worktrees, the Unreal build and the assets that can be used again. It also says: "Revoca audit
 Godot, Graphics & VFX Bible ora UE. Niente merge distruttivi o editor".
 
-- **Unreal is the engine of Scrap Arena, for good.** Godot is no longer a baseline, a reference to
-  compare with, or a place to go back to. This ends what the freeze of 2027-01-01 still kept alive.
-- **Every file and reference of Godot goes,** the issues included, by a controlled clean-up.
-- **The review of Godot's effects on paper is revoked.** The Graphics and VFX Bible is for Unreal
-  only.
+**Pending.** These are not the owner's own words. The owner was asked to confirm in the partner's
+chat the same day, together with the plan, and has not answered yet. Until then this entry
+authorises nothing: no file is removed, and no issue or pull request is closed, because of it.
+
+What the text asks for, if the owner confirms it:
+
+- **Unreal is the engine of Scrap Arena, for good.** Godot would no longer be a baseline, a
+  reference to compare with, or a place to go back to.
+- **Every file and reference of Godot would go,** the issues included, by a controlled clean-up.
+- **No review of Godot's effects on paper.** The Graphics and VFX Bible would be for Unreal only.
 
 As the partner reads it:
 
 - **The rules approved so far stay.** They belong to the game and not to the engine. What goes is
   the code, and the pages that only describe it.
-- **It deletes nothing by itself.** The inventory and the order are in
-  `docs/scrap-arena/godot-removal-plan.md`, a proposal. Each step that removes, closes or merges
-  something waits for the owner's yes.
+- **Confirming it deletes nothing by itself.** The inventory and the order are in
+  `docs/scrap-arena/godot-removal-plan.md`, a proposal. Each step, and each issue or pull request
+  by its number, waits for the owner's yes.
 - **It is about Scrap Arena only.** Other projects of the repository that use Godot are not touched.
 
 ## 2027-01-02: fights happen in two ways, roaming or in an instanced area
