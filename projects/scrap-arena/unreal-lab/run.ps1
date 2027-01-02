@@ -642,7 +642,7 @@ try {
     Write-Host "pictures: $folder"
     if ($why) { throw 'the first scene did not pass' }
   } elseif ($Stage -eq 'play') {
-    $gun = @(($Cannon ? '-TrialCannon' : $null), ($First ? '-TrialFirstScene', '-novsync' : $null) | Where-Object { $_ })
+    $gun = @($Cannon ? '-TrialCannon' : @()) + @($First ? @('-TrialFirstScene', '-novsync') : @())
     $code = Invoke-Step 'play' $window (@($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
