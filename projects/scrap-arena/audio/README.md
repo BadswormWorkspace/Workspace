@@ -169,6 +169,11 @@ python audio/build_tank.py <folder of the libraries> audio/sources audio
 python audio/build_engine.py <folder of the libraries> audio/sources audio
 ```
 
+**Do not run `build_tank.py` while the hold on Audio Hero files stands**
+([Audio Hero and AI](#audio-hero-and-ai)): the same run also reads
+`explosionzone.zip`, for the blasts of versions A and B. Nor `build_engine.py`,
+which cuts the vehicle's engine from Fusehive files.
+
 ### The shell's blast E
 
 Each take is a blast with a second explosion and a far one behind it:
@@ -258,6 +263,81 @@ What this leaves:
 
 The Humble Bundle and GameDev Market pages could not be read by the tools used.
 
+### Audio Hero and AI
+
+Read on 2027-01-02, and not recorded before: among what the
+[EULA](https://www.audiohero.com/end-user-license-agreement/) does not allow is
+to, word for word, «Use AudioHero royalty free producto in an AI (Artificial
+Intelligence), Machine Learning or Neural Network system, app or program for any
+purpose including but not limited to the purpose of creating similar or unique
+sounds». It is wider than a ban on training.
+
+The Audio Hero files here were cut, and some measured, by scripts that
+teo-audio-vfx, an AI agent, wrote and ran. teo-audio-vfx states that no audio
+was given to a model: the scripts are signal processing and call none. Whether
+that is a use the clause forbids is not established. **No Audio Hero file is cut,
+converted, copied or measured again** (the producer's instruction, 2027-01-02),
+so `cut_library.py` and `build_tank.py` are not run on those archives.
+
+**The producer's working rule** for what may be listened to, 2027-01-02. It is not
+a decision of the owner's. In the producer's words: «ascolti solo di candidati
+con licenza documentata che permette di condividerli in privato per la
+revisione; niente file senza diritti o con restrizioni sull'IA (quindi niente
+Audio Hero), niente caricamento di file grezzi dove la licenza non lo consente
+(Sonniss compreso)». teo-audio-vfx's note: the rule does not say what happens to
+the takes already in the game, and the hold stays.
+
+What it touches:
+
+- in `library_sounds.json`, the takes from Audio Hero archives among `rumble`,
+  `collapse`, `steel_crash`, `steel_bend`, `glass_burst` and `blast`; the first
+  Unreal scene (#485) plans `steel_bend_*` and `steel_crash_*` for the turret;
+- the versions A and B of the tank's blast, which the owner did not choose;
+- candidates for the scene's wind and latch in
+  [the candidates' page](../../../docs/scrap-arena/unreal-first-scene-sounds.md),
+  from `podcastcreatorsfx` (Audio Hero by the folder's name),
+  `questsandopenworlds`, `naturaldisasters` and `household`; and one added later,
+  from `cozyandsafe`, on `scene-485/ritirate/confronto.html` of the shared audio
+  sources, a withdrawn page outside this repository.
+
+The tank's chosen shot, blast, engine and tracks, and the vehicle's engine, are
+not cut from Audio Hero files.
+
+Fusehive has its own, narrower. Its
+[Basic EULA](http://fusehive.com/documents/Fusehive_Basic_License_EULA.pdf),
+read on 2027-01-02 over plain HTTP, so the transfer was not authenticated (the
+HTTPS address failed its certificate check, and the reviewer could not open the
+file), does not allow to «Use the audio in any machine learning, AI training,
+or generative audio models», nor to «redistribute, or share the Licensed Products
+as stand-alone files», and is «valid for a single user». The vehicle's engine is
+cut from Fusehive files. The copy read is
+`licences/fusehive-basic-eula-2027-01-02.pdf` in the shared audio sources, not in
+Git. Its SHA-256, as teo-audio-vfx states it and no reviewer has checked:
+`8415bc437492daba18a70fd7c40029a69a19c95c8dbfef93957bf86439594ba4`.
+The maker's [terms page](https://www.fusehive.com/terms/), over HTTPS, also
+prohibits sharing the audio «as standalone files» and offers AI and machine
+learning use under a separate licence. Sonniss, where the tank's blast E comes
+from, forbids training AI.
+
+**The owner's answer** about Audio Hero and the choice by letter, 2027-01-02, are
+recorded by #530, not merged when this was written (read at `fd923c15`), in the
+section of `direction.md` on the first scene's wind, wheels and catch, and only
+there.
+
+**The producer's rule after it**, again not the owner's, in the producer's words:
+«niente AI che riceve o elabora campioni con clausole sull'IA, niente raw su
+Discord o librerie se non esplicitamente lecito; se la licenza vieta qualunque
+uso IA (Audio Hero) o il diritto sulla nostra copia non è accertato, il file resta
+sospeso». teo-audio-vfx's reading, 2027-01-02: the hold stays in its general form.
+Both makers' licences have a clause on AI, and the right to the owner's copies is
+not established. No Audio Hero file and no Fusehive file is processed,
+`cut_library.py`, `build_tank.py` and `build_engine.py` are not run, and no file
+has been cut for the scene. By the rule's first words the Sonniss files
+are reached too. For the wheels and the catch it is known which files were chosen
+(Fusehive); which wind «A» named is not known, as the listening page changed
+between two messages (Audio Hero, from `cozyandsafe` or from `naturaldisasters`).
+None of this establishes a right to use any of them.
+
 ## Choices
 
 The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
@@ -269,7 +349,7 @@ The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
 | 2026-12-30 | impact on steel, heard repeated in the game | C shell | rejected: it recalls a bell |
 | 2026-12-30 | impact on steel, second round | D plate, E armour, F tear | E armour |
 | 2026-12-30 | level of the hits in the game | `ImpactSounds.HIT_DB` as it is | approved |
-| 2026-12-30 | collapse, falling pieces, steel giving way, barrel, glass, heavy cannon | the short list in `library_sounds.json` | all of it |
+| 2026-12-30 | collapse, falling pieces, steel giving way, barrel, glass, heavy cannon | the short list in `library_sounds.json` | all of it; its Audio Hero takes are [on hold](#audio-hero-and-ai) |
 | 2026-12-30 | the same, heard in the game (`capture_collapse_and_blast.gd`) | levels as they are | good as a whole |
 | 2026-12-31 | heavy cannon, real guns against the library's | R1 to R7 with added low end, V1 to V10 as recorded, two of the libraries, K1 to K8 of the first list | R1, R3, R7, V5, V9: takes 1 to 5, in this order; the library's are dropped |
 | 2026-12-31 | the same, heard and seen in the game (`capture_cannon_shot.gd`, recorded with the library sounds in place) | level, flash, smoke and recoil as they are | approved |
