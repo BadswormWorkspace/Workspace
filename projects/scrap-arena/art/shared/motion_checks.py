@@ -118,6 +118,16 @@ WHEELED = {
         "volumes": (),
         "keep_clear_free": False,
     },
+    # Fixed axles that end inside the wheels, as on the turbine truck.
+    "locomotive": {
+        "wheels": ("loco_wheel",),
+        "fixed": ("loco_chassis", "loco_boiler", "loco_cab"),
+        "linkage": {"loco_chassis": ("axles",), "loco_boiler": (), "loco_cab": ()},
+        "axles": ("axles",),
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
     "manta": {
         "wheels": ("manta_wheel",),
         "fixed": ("manta_hull", "manta_cab"),
