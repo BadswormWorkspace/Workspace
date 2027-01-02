@@ -252,6 +252,7 @@ civil vehicle without modules. They are not variants, not quality levels and not
   it cannot be a [Nanite][nanite] mesh.
 - First as still pictures of the same vehicle from the same camera, in M3, with a yes of their own. No picture
   before the owner agrees.
+- **The neutral vehicle does not exist yet:** it is a new, simple model to be made first, not estimated (mira).
 - The player's vehicle and the tank come after that yes: on the vehicle the chassis and the cabin, on the tank the
   hull, the front plate and the engine deck. Turrets, modules, wheels and tracks get materials only (mira).
 
