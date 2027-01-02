@@ -24,6 +24,10 @@ are [on the issue](https://github.com/BadswormWorkspace/Workspace/issues/383#iss
 What was decided before stands: the Bounty is lost on defeat, the unlocks stay, and who cannot pay gets
 the free minimum. Not asked: what a defeat does to the parts mounted on the machine. Nothing is built.
 
+**To be updated to this:** `docs/scrap-arena/garage-rules-design.md`, section 5. It still proposes that after
+a defeat the game reopens at a new run, and that damage is not kept. Both go against the answers above;
+nora-game-designer has been told.
+
 ## 2027-01-02: the collecting coupé, as a direction
 
 Issue #383, in the partner's chat, on 2D sketches by ennio-environment-vehicle-designer, looked over by
@@ -34,9 +38,10 @@ The chassis is the wedge coupé that exists (#119), to which the owner had said 
 - **The wedge is the mouth.** At 17:48:29, "A" to "Il cuneo come bocca (consigliato), correggendo il muso
   che ricorda uno spazzaneve", over collecting from the flanks.
 - **It carries whole parts up to the vehicle's turret.** At 17:49:44, "A" to "Fino alla torretta del
-  veicolo", over small parts only, or the tank's parts too. mira-artist then reckoned that the turret fits
-  only on its edge and without its gun, about a metre above the roof. The owner was told, and judges it on
-  the next sketch.
+  veicolo", over small parts only, or the tank's parts too. mira-artist then reckoned
+  that the turret fits only on its edge and without its gun, about a metre above the roof
+  ([the figures](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8311744127), as
+  the partner had them from mira). The owner was told, and judges it on the next sketch.
 - **It is the player's.** At 17:50:26, "a" to "Del giocatore": a machine one can drive, grey, with the gear
   in other colours.
 
