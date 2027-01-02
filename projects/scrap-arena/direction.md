@@ -4,6 +4,27 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: small scrap is collected on the move (relayed answer)
+
+Issue #383. The owner had objected that after a collapse the machine drives through the rubble and has to
+collect it while moving, and that the gear drawn so far seemed to push, or to take a few pieces. Six
+colleagues answered, each alone; the partner [compared](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8306356708) the four that were published.
+
+The answer was given at 14:05:57 UTC+1, outside the partner's chat, and reached it in a pasted text:
+«Sì, rottami in movimento». That text does not give the question as it was put. It calls this approved
+as the base rule:
+
+- **Small fragments are collected while driving.** One sees them pass and land in the load bed.
+- **The load bed has a limit.**
+- **Whole parts and modules are taken with the machine still,** with the arm.
+
+It changes "rubble stays, and is collected by standing still" (2026-12-29) for the small pieces only. The
+rest of that section stands, and so do the other limits approved on #383.
+
+Not decided: how much the bed holds, what happens when it is full, and the spikes on a collector. As the
+partner reads it, any machine can still collect, and a chain's bounty should take no room. The owner
+sees a sketch before it is made final. Nothing is built: paper only.
+
 ## 2027-01-02: salvage starts from "cut it off alive"
 
 Issue #383, in the partner's chat. The owner had asked for at least five different ideas for collecting
