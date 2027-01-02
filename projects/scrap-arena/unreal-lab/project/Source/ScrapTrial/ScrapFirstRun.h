@@ -7,11 +7,11 @@ class AScrapGameMode;
 
 /**
  * Plays the first scene by itself, to both its ends, as a player would: with the vehicle's own
- * wheels and gun, and what Enter does. It goes into the gunner's seat and back, aims at the ground too near for the gun, drives up, fires
- * at the core until the scene fails, and plays again; then it cuts the turret off, collects it and
- * plays again. The losing comes first, so that it is seen even if the turret cannot be collected
- * where it falls. Each step has a time limit; the first one missed ends it. It notes what it sees
- * and judges nothing: check-first-scene.mjs does.
+ * wheels and gun, and what Enter does. It goes into the gunner's seat and back, aims at the ground
+ * too near for the gun, drives up, fires at the core until the scene fails, and plays again; then it
+ * cuts the turret off, collects it and plays again. The losing comes first, so that it is seen even
+ * if the turret cannot be collected where it falls. Each step has a time limit; the first one missed
+ * ends it. It notes what it sees and judges nothing: check-first-scene.mjs does.
  */
 class FScrapFirstRun
 {

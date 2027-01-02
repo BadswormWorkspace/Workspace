@@ -56,10 +56,13 @@ const Part* TurretOf(const Robot& Machine)
 	return nullptr;
 }
 
-/** The lowest the player can look, hull turned any way, with nothing of the machine within 24 px of the crosshair. */
-double ClearDownTo(const Robot& Machine)
+/**
+ * The lowest the player can look, hull turned any way, with nothing of the machine within 24 px of the
+ * crosshair. The turret is on the point under it, as in the game, or only faces the way the player looks.
+ */
+double ClearDownTo(const Robot& Machine, bool bOnPoint)
 {
-	// 24 px on a screen 720 high that sees 70 degrees.
+	// 24 px on a screen 720 high that sees 70 degrees: the first build's measure, the same angle on any screen.
 	const double Ring = std::atan(24.0 / (360.0 / std::tan(35.0 * Degree)));
 	const Seat Place = SeatOf(Machine);
 	const Part* Gun = nullptr;
@@ -73,9 +76,9 @@ double ClearDownTo(const Robot& Machine)
 		{
 			const Look View{ Turned * Degree, -Down * Degree };
 			const Vec Eye = EyeAt(Place.Top, View.Yaw, OverTop, Aside);
-			// The turret is on the aim: where the middle of the view meets the ground, or far away.
+			// Where the middle of the view meets the ground, or far away.
 			const double Far = Down > 0 ? std::min(Eye.Y / std::sin(Down * Degree), 200.0) : 200.0;
-			const double Angle = TurnTo(*Gun->Mount, 0.0, Along(Eye, Ahead(View), Far), 1000.0);
+			const double Angle = bOnPoint ? TurnTo(*Gun->Mount, 0.0, Along(Eye, Ahead(View), Far), 1000.0) : View.Yaw;
 			for (int Side = 0; Side < 8; ++Side)
 			{
 				const Look Edge{ View.Yaw + Ring * std::cos(Side * 45.0 * Degree) / std::cos(View.Pitch), View.Pitch + Ring * std::sin(Side * 45.0 * Degree) };
@@ -97,18 +100,24 @@ int main()
 	const Robot Vehicle(VehicleDesign(false));
 	const Robot Tank(Data::Tank);
 
-	for (const auto& [Name, Machine] : { std::pair<std::string, const Robot*>{ "vehicle with the cannon", &Cannon }, { "vehicle", &Vehicle }, { "tank", &Tank } })
+	struct Kept
+	{
+		std::string Name;
+		const Robot* Machine;
+		/** 25 by the design, for what the player can drive. The demo does not offer the tank: for it, what
+		    first-person-design.md records as open, under "In Unreal". Offer it, and this has to be 25. */
+		double ClearTo;
+	};
+	for (const auto& [Name, Machine, ClearTo] : { Kept{ "vehicle with the cannon", &Cannon, 25.0 }, { "vehicle", &Vehicle, 25.0 }, { "tank, not offered", &Tank, 17.0 } })
 	{
 		const Seat Place = SeatOf(*Machine);
 		const Vec Axis = TurretOf(*Machine)->Middle();
 		Expect(Place.bOnTurret && Near(Place.Top.X, Axis.X) && Near(Place.Top.Z, Axis.Z), Name + ": the seat is on the turret's axis");
 		Expect(Near(Place.Top.Y, Machine->Bounds(false).High.Y), Name + ": and as high as its highest cube");
 		Expect(Near(Place.Color.R, TurretOf(*Machine)->Type.Color.R), Name + ": in the turret's colour");
-		const double Clear = ClearDownTo(*Machine);
-		std::cout << Name << ": clear down to " << Clear << " degrees\n";
-		// The design asks it of the machines the player can choose, and here nobody drives the tank: when
-		// its turret turns to a near point of the ground, its long barrel comes up to the crosshair.
-		Expect(Clear >= 25.0 || Machine == &Tank, Name + ": nothing of it is within 24 px of the crosshair, down to 25 degrees");
+		const double Clear = ClearDownTo(*Machine, true);
+		std::cout << Name << ": clear down to " << Clear << " degrees, " << ClearDownTo(*Machine, false) << " with the turret only facing that way\n";
+		Expect(Clear >= ClearTo, Name + ": nothing of it is within 24 px of the crosshair, down to " + std::to_string(static_cast<int>(ClearTo)) + " degrees");
 	}
 
 	const Vec Eye = EyeAt({ 1.0, 3.0, 2.0 }, 0.0, 1.0, 1.0);

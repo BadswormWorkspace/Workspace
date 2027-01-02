@@ -710,7 +710,7 @@ void AScrapVehicle::Tick(float DeltaSeconds)
 	// First of all, because the keys may change how it drives.
 	if (const APlayerController* Player = bScripted || bOrdered ? nullptr : Cast<APlayerController>(GetController()))
 	{
-		// As the player saw it: once V has changed the view, the camera gets there only at the end of the frame.
+		// Before the keys: V moves the arm at once, and the camera at its end only when the arm is next updated.
 		AimPoint = GetCrosshairPoint();
 		ReadKeys(Player);
 	}

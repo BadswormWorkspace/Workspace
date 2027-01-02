@@ -228,6 +228,19 @@ whoever builds it again does not have to find it again. Every number is a first 
 
 Not in that build: the line that names a part stopped or lost (#356), and the driver's cabin.
 
+## In Unreal
+
+The gunner's seat is written again for the Unreal demo (#338, dante), not played yet. The demo offers
+the player the vehicle only, **not the tank**.
+
+**Open: the tank is clear down to 17° only, not 31°.** The check above asks for 25° on every machine the
+player can choose. The 31° were measured with the turret facing the way the player looks. In the game it
+turns to the point under the crosshair, and on near ground that brings its long barrel across, towards the
+eye's side. Measured both ways by `projects/scrap-arena/unreal-lab/rules-test/gunner-seat.cpp`: 31° and
+17°. The vehicle has 29° both ways. That test holds the tank to 17° for as long as nobody can choose it.
+Before the player is offered a tank, the owner decides: another place for the eye, or a lower figure for
+that machine.
+
 ## The owner's approval
 
 On 2027-01-01, in the partner's chat, after a summary of this design in four
