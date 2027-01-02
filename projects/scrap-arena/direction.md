@@ -14,9 +14,13 @@ carte", advised; B) "Un'altra"; C) "Aspettiamo" the three. The first answer was 
 a, which the partner did not take as one; asked to confirm A or name another number, the owner answered
 at 12:32:54 UTC+1 (11:32:54Z): "a".
 
-- **First to be tried, after the demo: "Strappalo intero",** the part taken whole off a machine that
+The names in the chat are the partner's Italian for two ideas of that list: "Strappalo intero" is
+"1. Cut it off alive", "Poco spazio" is "5. Little room". The question and the "a" are in the partner's
+chat, not on GitHub.
+
+- **First to be tried, after the demo: "Cut it off alive",** the part taken whole off a machine that
   still moves, and grabbed before it breaks.
-- **Beside it, with cards: "Poco spazio",** half of what one finds can be carried, and one chooses what
+- **Beside it, with cards: "Little room",** half of what one finds can be carried, and one chooses what
   to leave.
 
 - **The owner also likes using material on the spot,** the sixth idea (relayed: said at a meeting at 12:32
@@ -33,15 +37,16 @@ refused, and what is decided stays: any machine collects rubble and banks a chai
 Issue #545. Asked in the partner's chat at 11:13:57 UTC+1 (10:13:57Z): "Prepariamo il pacchetto dopo la
 manutenzione?", with A) yes, with the network on, advised; B) yes, with the network off; C) the camera
 first. The owner's answer came at 11:43 UTC+1 in a text pasted into the same chat: A, «Sì, prepara il
-pacchetto con rete accesa». With it, in that text's words: "nessuna distribuzione pubblica senza
-approvazione", and no new mechanics.
+pacchetto con rete accesa». The rest of that text, which does not give it as the owner's quoted words,
+adds conditions: "nessuna distribuzione pubblica senza approvazione", and no new mechanics.
 
-Packaging was stopped before the readings, as a tool of the engine had opened a connection to an address
-that collects reports; what it sent, if anything, is not known. Told of it, the owner answered "si a
+The package was completed at 11:48 UTC+1. While it was being made, a tool of the engine had opened a
+connection to an address that collects reports; what it sent, if anything, is not known. So dante
+stopped before taking the readings. Told of it, the owner answered "si a
 misure" in the partner's chat, at about 12:05 UTC+1: only the packaged game is opened.
 
 - **The package exists and can be played,** [with its readings and limits](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8305769029).
-  It is not published, and publishing it needs the owner's approval.
+  It is not published, and publishing it needs the owner's approval, as any publication does.
 
 Still to ask: what to do with that tool in the next packages.
 
