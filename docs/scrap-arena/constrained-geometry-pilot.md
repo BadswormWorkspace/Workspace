@@ -25,7 +25,8 @@ Sizes, licences and memory were read by silas on the makers' pages, not tried:
   [Apache 2.0][union]. Its memory use is not stated for the pair.
 - **C** is under [Apache 2.0][klein]. The model page says about 13 GB of memory, the
   [ComfyUI guide][comfy] 8.4 GB on a larger card; ours has 12 GB. The model page names no
-  mask. It is **not** FLUX 3 Image Klein, the candidate in the body of #380, whose licence differs.
+  mask. It is **not** FLUX 3 Image Klein, the candidate in the body of #380, whose licence
+  differs.
 
 **Order: A, then B, then C.** A alone may be enough. B comes before C because it is the one
 with an explicit hold on the shape; that is silas's judgement from the documents, not a
@@ -70,24 +71,40 @@ In this order; the first "no" stops the picture. **A goes through it too.** quin
 decides 1 to 5, astra 6 and 7. silas-3d runs the tries and mira-artist makes the scene, so
 neither of them judges.
 
-| # | Check | Passes when |
-| --- | --- | --- |
-| 1 | **Outline** | laid over the model's mask, no piece is added, lost or moved. The limit in pixels is set on the first day, from A against its own mask and from a picture spoiled on purpose; until then the eye decides and the sheet says so |
-| 2 | **Parts** | wheels, arms, lamps, hooks and openings match a list written *before* from the model |
-| 3 | **Outside the mask** | the change is no larger than the model's own noise, checked before the background is put back |
-| 4 | **Nothing invented** | no lettering, signature, mark, person or extra object |
-| 5 | **Same machine** | each part has the same colour, wear and marks in all views |
-| 6 | **Contact** | every support touches the ground with its own shadow, on the side the light asks for |
-| 7 | **Materials** | the list of the [render guide](art-bible-renders.md#approval), reflections included |
+1, 2 and 4 look at the picture **as the model made it**; the others at the **finished** one,
+where everything outside the machine's mask has been put back from A.
 
-**The noise for check 3.** B and C encode and decode the whole picture, which is expected to
-move every pixel a little even where nothing was asked. So A's picture is first passed
-through each model's encoder and decoder alone, and the difference is the limit for that
-model. Checking only after the background is put back would hide the change.
+| # | Check | Kind | Passes when |
+| --- | --- | --- | --- |
+| 1 | **Outline** | measured | the largest distance between the outline cut from the picture and the model's mask is within the limit below |
+| 2 | **Parts** | counted | every part on the list is there, in its place, once; the count is written for each part and view |
+| 3 | **Outside the mask** | measured | the difference from A is **zero** at every pixel more than 2 pixels outside the mask |
+| 4 | **Nothing invented** | by eye | no tile has lettering, a signature, a mark, a person or an object that A does not have |
+| 5 | **Same machine** | measured, then by eye | colour: each part's shift agrees between views, within 5; marks: see below |
+| 6 | **Contact** | by eye | every support touches the ground with its own shadow, on the side the light asks for |
+| 7 | **Materials** | by eye | the list of the [render guide](art-bible-renders.md#approval), reflections included |
 
-Cutting the machine out of a generated picture has an error of its own: it is measured on
-A first, where the true mask is known. Time and peak memory are recorded for every try, as
-facts and not as a pass.
+- **1, the limit.** The same cut-out is made on A, where the true mask is known. Its largest
+  error plus 2 pixels is the limit, one for each view.
+- **2, the list.** Written from the model before any try, with its SHA-256 in the sheet. A
+  part counts in a view when its index covers at least 100 pixels there.
+- **4, how to look.** The picture is cut in 4 by 4 tiles, each seen at full size beside the
+  same tile of A. The sheet has one answer for each tile, and the place of every "yes".
+- **5, colour.** For each part seen in two views: the middle (median) colour over its index,
+  in CIELAB, minus the same in A. This shift may differ between views by 5 at most. Taking A
+  away removes the light, which changes from view to view.
+- **5, marks.** The three largest marks of each part in one view are looked for in the
+  others. Where the same surface is in sight, a missing mark is a "no". With one view only,
+  5 is written as "not made".
+
+**The gate is tried before it is used.** Four pictures spoiled on purpose must fail: a
+support shortened by 5% (1), a lamp removed (2), a signature added (4), a part recoloured in
+one view (5). If one passes, that check is mended first. The 2, 5 and 100 are starting
+values. Limits and list are then written in the sheet **before the first try of B or C**;
+if one changes later, every try is judged again.
+
+How far a model moved the background is recorded, and so are time and peak memory: facts,
+not a pass.
 
 **Result.** A way is usable if at least three of its four tries pass on all three views.
 Then astra compares it with A without being told which is which; quinn-qa keeps the key.
@@ -118,7 +135,8 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 
 ## Before it can start
 
-- [ ] mira-artist has the scene and its passes; the list of parts is written.
+- [ ] mira-artist has the scene and its passes; the list of parts is written and hashed.
+- [ ] The gate has failed the four spoiled pictures.
 - [ ] otto-producer opens a window for A.
 - [ ] After A, and only if it is wanted: the owner's yes to the download for B.
 
