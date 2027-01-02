@@ -54,6 +54,20 @@ As the partner reads it:
 - The roadmap asks M2 for readings on both PCs. The correction on the laptop is later and wins: for
   the first demo the readings are on the PC only.
 
+## 2027-01-02: a rule about the look is approved only once seen in Unreal
+
+Issue #215, in the partner's chat. At the end of a report the partner announced the next question:
+"Dopo la rilettura di Quinn ti chiederò una cosa sola sulla Bible: se una regola grafica si considera
+approvata solo dopo che l'hai vista in Unreal." The owner answered at 09:37:59 UTC+1 (08:37:59Z):
+"si".
+
+- **A rule of the Graphics and VFX Bible (#553) counts as approved only after the owner has seen it in
+  Unreal and said yes to what they saw.** Until then it is a proposal the studio can work from.
+
+As the partner reads it: the "si" answers the question announced, the only one in that message, and
+the partner told the owner so at once. It approves no rule, picture or page by itself, and it changes
+nothing already decided: a look accepted on a picture stays accepted as a look.
+
 ## 2027-01-02: fun in single player first, bots become players later (relayed answer)
 
 Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
