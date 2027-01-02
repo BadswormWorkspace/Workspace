@@ -80,7 +80,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
 Cut the tank's turret off and collect it, then `Enter` plays again. It fails when the tank's core goes
 first or the turret breaks. Keys: `WASD`, the mouse, `M` for the sound, `Enter`, `Esc`; the trial's others
 do nothing there. The turret is collected from 2.5 m, as in the game. On 2027-01-02 the script did it with 4 cm
-to spare, the turret still on the tank; the first person to play did not collect it, and it is not known why.
+to spare, the turret still on the tank. No person has tried it yet.
 Where it cannot be reached there is no way on but `Esc`.
 
 - **Effects:** a flash at the muzzle, and dust where a shell meets the ground and where the turret lands. Made
