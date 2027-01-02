@@ -4,6 +4,23 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: a full bay, and the places a paper trial starts from (relayed answers)
+
+Issue #383. Asked by lena in its own chat, and relayed to the partner by lena the same day. The times are
+UTC+1.
+
+- **When the bay is full, small pieces stay on the ground and the bay does not change.** "Vano dei rottami
+  piccoli pieno, e passi su altri pezzi: che cosa succede?": A) "Restano a terra e il vano non cambia",
+  advised; B) "Il metallo prende il posto del cemento". At 18:40:27: "A" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8312769818)).
+  Nothing is swapped or thrown out. The limit was told with the question: with a full bay, driving over
+  pieces gives nothing more, and what is left on the ground is lost when the garage opens.
+- **The paper trial starts from one place for a whole part and 8 for small pieces.** "Seconda domanda:
+  quanti posti per cominciare, da provare solo su carta?": A) "Un posto per il pezzo intero e 8 per i
+  rottami piccoli", advised, as rex proposed; B) two and 14. At 18:41:08: "A" ([the question in full](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8312784926)).
+  They are starting values on rex's sheet and not the game's numbers, which are still to be decided.
+
+Nothing is built.
+
 ## 2027-01-02: what a trip risks, and one machine for the whole run
 
 Issue #383. Questions that ilan-gameplay-programmer had found while writing down the garage for free
