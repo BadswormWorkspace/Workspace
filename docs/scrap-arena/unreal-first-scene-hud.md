@@ -56,6 +56,10 @@ the owner has not tried:
 ```
 
 #364 has two more lines for the same shape: `Too high for your gun` and `Your gun cannot turn that far`.
+The words are shown only while the turret has to be cut off, the phase `cut`. Once the turret is off, and
+when the scene is over, the struck circle stands alone. The rule is a proposal, after the first opening of
+#545 on the build of `0fa2f688`; the later code of #545 already does this (`ScrapHud.cpp` at `76e065d1`),
+is not merged and has not been seen on screen.
 
 ## 3. The turret is off (45 to 60 s)
 
