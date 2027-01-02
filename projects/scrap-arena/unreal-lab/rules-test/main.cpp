@@ -407,6 +407,145 @@ void TestTheGun()
 	Expect(CanFire(*Cannon, 0.0, Ray(0.0, 19.0)) && !CanFire(*Cannon, 0.0, Ray(0.0, 21.0)) && !CanFire(*Cannon, 0.0, Ray(0.0, -11.0)), "and it cannot point high or low");
 }
 
+/** What a machine has left after so many shots of a volley: each part with its cubes, and nothing once it is destroyed. */
+struct LeftAfter
+{
+	std::string Volley;
+	int Shots = 0;
+	std::string Parts;
+};
+
+/** Where a vehicle is at the end of a phase of a scripted drive: metres, and degrees, left positive. */
+struct PlaceAfter
+{
+	std::string Drive;
+	std::string Phase;
+	double X = 0.0;
+	double Z = 0.0;
+	double Yaw = 0.0;
+};
+
+// Both tables are taken from the first game's own runs. Change a figure only when the rule behind it is changed on purpose.
+const std::vector<LeftAfter> ShotsLeave = {
+	{ "ring", 24, "track:48 track:48 hull:106 glacis:16 engine_deck:24 core:7" },
+	{ "ring", 48, "track:48 track:48 hull:87 glacis:16 engine_deck:20 core:2" },
+	{ "front", 12, "track:47 track:46 hull:105 glacis:6 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "front", 24, "track:45 track:43 hull:91 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "track", 8, "track:48 track:44 hull:112 glacis:16 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "track", 16, "track:48 hull:96 glacis:16 engine_deck:26 core:6 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "through", 6, "track:48 track:43 hull:106 glacis:16 engine_deck:26 core:8 turret_ring:12 turret:66 heavy_cannon:12" },
+	{ "through", 13, "track:48 hull:92 glacis:16 engine_deck:25 core:2 turret_ring:10 turret:66 heavy_cannon:12" },
+	{ "through", 14, "" },
+	{ "vehicle-side", 24, "wheel:5 wheel:5 wheel:5 vehicle_chassis:152 vehicle_ram:12 vehicle_cabin:37 core:8 vehicle_turret:12 vehicle_gun:12" },
+	{ "vehicle-side", 48, "wheel:5 wheel:5 wheel:5 vehicle_chassis:135 vehicle_ram:12 vehicle_cabin:32 core:6 vehicle_turret:10 vehicle_gun:12" },
+};
+
+const std::vector<PlaceAfter> DrivesEnd = {
+	{ "whole", "go", 0.0, -28.1167, 0.0 },
+	{ "whole", "brake", 0.0, -31.8958, 0.0 },
+	{ "whole", "rest", 0.0, -30.4063, 0.0 },
+	{ "turn", "go", 0.0, -28.1167, 0.0 },
+	{ "turn", "left", -8.4565, -46.1287, 63.9385 },
+	{ "turn", "right", -20.7041, -60.6122, 3.5294 },
+	{ "lost-left", "go", -4.3514, -10.3574, 54.0353 },
+	{ "lost-left", "rest", -15.411, -12.8427, 109.3648 },
+	{ "lost-left", "back", -9.6458, -13.6141, 81.9383 },
+	{ "lost-right", "go", 4.3514, -10.3574, -54.0353 },
+	{ "lost-right", "rest", 15.411, -12.8427, -109.3648 },
+	{ "lost-right", "back", 9.6458, -13.6141, -81.9383 },
+	{ "lost-held", "go", 0.4762, -6.3114, -9.541 },
+	{ "lost-moving", "go", 0.0, -28.1167, 0.0 },
+	{ "lost-moving", "after", -9.9178, -41.5487, 85.4401 },
+	{ "lost-all", "go", 0.0, 0.0, 0.0 },
+	{ "lost-all", "rest", 0.0, 0.0, 0.0 },
+	{ "cannon", "go", 0.0, -37.01, 0.0 },
+	{ "cannon", "brake", 0.0, -39.1716, 0.0 },
+};
+
+// The hole of a hit: which cubes go, and where what is left of the damage goes next.
+void TestWhatTheShotsLeave()
+{
+	std::size_t Seen = 0;
+	for (const Volley& Play : Data::Volleys)
+	{
+		Robot Machine(Play.bTank ? Data::Tank : Data::Vehicle);
+		Lost Out;
+		const std::size_t Before = Seen;
+		for (int Shots = 1; Shots <= Play.Times * static_cast<int>(Play.At.size()); ++Shots)
+		{
+			Machine.Hit(Play.At[(Shots - 1) % Play.At.size()], Play.Direction, Play.Damage, Out);
+			for (const LeftAfter& Wanted : ShotsLeave)
+			{
+				if (Wanted.Volley != Play.Name || Wanted.Shots != Shots)
+				{
+					continue;
+				}
+				std::string Left;
+				for (const PartPtr& One : Machine.GetParts())
+				{
+					Left += (Left.empty() ? "" : " ") + One->Type.Id + ":" + std::to_string(One->Cubes.size());
+				}
+				++Seen;
+				Expect(Left == Wanted.Parts, Play.Name + ", after " + std::to_string(Shots) + " shots: [" + Left + "]" + (Left == Wanted.Parts ? "" : ", wanted [" + Wanted.Parts + "]"));
+			}
+		}
+		Expect(Seen > Before, Play.Name + ": its shots are looked at");
+	}
+	Expect(Seen == ShotsLeave.size(), "every line of the shots was looked at");
+}
+
+// Steering, the grip across, the pull of a dead side. The limits are those of the comparison.
+void TestWhereTheDrivesEnd()
+{
+	std::size_t Seen = 0;
+	for (const Scenario& Play : Data::Scenarios)
+	{
+		if (Play.bWall)
+		{
+			continue;
+		}
+		Driving Vehicle(VehicleDesign(Play.bCannon));
+		double X = 0.0;
+		double Z = 0.0;
+		int Frame = 0;
+		const std::size_t Before = Seen;
+		for (const Phase& Each : Play.Phases)
+		{
+			for (int Count = 0; Count < Each.Frames; ++Count, ++Frame)
+			{
+				if (!Play.Lose.empty() && Frame == Play.LoseAt)
+				{
+					Lost Out;
+					Vehicle.Machine.LoseSide(Play.Lose == "left" ? -1 : Play.Lose == "right" ? 1 : 0, Out);
+				}
+				// The run these figures come from was not quite at rest here: see comparison.cpp.
+				if (Each.Name == "back" && Count == 0 && std::abs(Vehicle.Car.ForwardSpeed) < 1e-9)
+				{
+					Vehicle.Car.ForwardSpeed = 1e-39;
+				}
+				const Vec Velocity = Vehicle.Step(Each.Throttle, Each.Steer, Tick);
+				X += Velocity.X * Tick;
+				Z += Velocity.Z * Tick;
+			}
+			for (const PlaceAfter& Wanted : DrivesEnd)
+			{
+				if (Wanted.Drive != Play.Name || Wanted.Phase != Each.Name)
+				{
+					continue;
+				}
+				++Seen;
+				const double Off = std::hypot(X - Wanted.X, Z - Wanted.Z);
+				const double Bent = std::abs(std::remainder(Vehicle.Yaw / Degree - Wanted.Yaw, 360.0));
+				std::ostringstream Line;
+				Line << Play.Name << ", at the end of " << Each.Name << ": " << Off << " m and " << Bent << " degrees off";
+				Expect(Off <= 0.05 && Bent <= 0.5, Line.str());
+			}
+		}
+		Expect(Seen > Before, Play.Name + ": its drive is looked at");
+	}
+	Expect(Seen == DrivesEnd.size(), "every line of the drives was looked at");
+}
+
 int main()
 {
 	TestTheWholeVehicle();
@@ -423,6 +562,8 @@ int main()
 	TestWhatATankGives();
 	TestTheSlots();
 	TestTheGun();
+	TestWhatTheShotsLeave();
+	TestWhereTheDrivesEnd();
 	std::cout << (Failures ? "rules: FAIL\n" : "rules: PASS\n");
 	return Failures ? 1 : 0;
 }
