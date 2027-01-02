@@ -180,4 +180,3 @@ What was made differs from the table above in places:
   cube and proxy limits.
 - **Vehicle A** moves the bonnet and the rear box to `panel`, and **tank A** the
   turret and mantlet. By material name alone these stay `paint`.
-
