@@ -22,7 +22,7 @@ class FScrapTimes;
 /**
  * Without options it opens the yard for a player. With these it plays one of the
  * scenarios of scenarios.json on open ground, leaves frames.csv and result.json
- * for check.mjs, and quits:
+ * for check.mjs and how long each frame took in times.csv, and quits:
  *
  *   -TrialScenario=<name>  -TrialOut=<absolute folder>   optional: -TrialShot=<png>
  *
@@ -156,6 +156,9 @@ private:
 	FString OutFolder;
 	FString ShotPath;
 	TArray<FString> Lines;
+	/** In ms by the real clock, not the game's fixed step: all of them, the first slow ones too. */
+	TArray<double> FrameTimes;
+	double LastClock = 0.0;
 	int32 Frame = 0;
 	int32 PhaseIndex = 0;
 	int32 PhaseFrame = 0;

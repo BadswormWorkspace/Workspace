@@ -326,6 +326,15 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 void AScrapGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (Scenario)
+	{
+		const double Clock = FPlatformTime::Seconds();
+		if (LastClock > 0.0)
+		{
+			FrameTimes.Add((Clock - LastClock) * 1000.0);
+		}
+		LastClock = Clock;
+	}
 	if (Tank)
 	{
 		MessageLeft -= DeltaSeconds;
@@ -630,7 +639,12 @@ void AScrapGameMode::Finish()
 	{
 		return FFileHelper::SaveStringToFile(All, *FPaths::Combine(OutFolder, Name), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
 	};
+	FString Took = TEXT("ms\n");
+	for (const double Each : FrameTimes)
+	{
+		Took += FString::Printf(TEXT("%.3f\n"), Each);
+	}
 	// result.json says the run finished, so it goes last.
-	const bool bSaved = Save(TEXT("frames.csv"), FString::Join(Lines, TEXT("\n")) + TEXT("\n")) && Save(TEXT("result.json"), Result);
+	const bool bSaved = Save(TEXT("frames.csv"), FString::Join(Lines, TEXT("\n")) + TEXT("\n")) && Save(TEXT("times.csv"), Took) && Save(TEXT("result.json"), Result);
 	FPlatformMisc::RequestExitWithStatus(false, bSaved ? 0 : 3);
 }
