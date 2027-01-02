@@ -14,6 +14,7 @@
 #include "Rules/GameData.h"
 #include "Rules/Gun.h"
 #include "ScrapDebris.h"
+#include "ScrapFirstScene.h"
 #include "ScrapGameMode.h"
 #include "ScrapShapes.h"
 #include "ScrapShots.h"
@@ -477,6 +478,10 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 		if (Pressed(EKeys::Enter))
 		{
 			Mode->PlayAgain();
+		}
+		if (Pressed(EKeys::M))
+		{
+			Mode->GetFirstScene()->Rules.ToggleSound();
 		}
 		bFire = Held(EKeys::LeftMouseButton) > 0.0;
 		ReadMouse(Player);

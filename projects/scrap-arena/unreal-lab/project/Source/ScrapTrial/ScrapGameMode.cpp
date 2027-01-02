@@ -32,6 +32,7 @@
 #include "ScrapRound.h"
 #include "ScrapShapes.h"
 #include "ScrapShots.h"
+#include "ScrapShow.h"
 #include "ScrapTank.h"
 #include "ScrapVehicle.h"
 #include "UnrealClient.h"
@@ -163,6 +164,15 @@ void AScrapGameMode::StartPlay()
 	SpawnLight();
 	SpawnYard(Scenario || Crowd || MachineScene);
 	Shots = GetWorld()->SpawnActor<AScrapShots>();
+	if (First)
+	{
+		Show = GetWorld()->SpawnActor<AScrapShow>();
+		FString Sounds;
+		if (FParse::Value(Line, TEXT("TrialSounds="), Sounds))
+		{
+			Show->ReadSounds(Sounds);
+		}
+	}
 	if (Crowd)
 	{
 		Crowd->Spawn(*GetWorld());
@@ -220,6 +230,13 @@ void AScrapGameMode::SpawnLight()
 	ADirectionalLight* Sun = World->SpawnActor<ADirectionalLight>(FVector::ZeroVector, FRotator(-42.0, 58.0, 0.0));
 	UDirectionalLightComponent* Light = Cast<UDirectionalLightComponent>(Sun->GetLightComponent());
 	Light->SetMobility(EComponentMobility::Movable);
+	if (First)
+	{
+		// What is given as it is made adds to the turn it is born with, and the sun of the older scenes
+		// stands almost overhead. Here it is behind the player's left shoulder, as astra and rex ask.
+		// Only once it is movable: before, it is refused with no more than a line in the log.
+		Sun->SetActorRotation(FRotator(-42.0, 35.0, 0.0));
+	}
 	Light->SetIntensity(10.0f);
 	Light->SetAtmosphereSunLight(true);
 	USkyLightComponent* Sky = World->SpawnActor<ASkyLight>()->GetLightComponent();
@@ -252,6 +269,11 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 	};
 
 	Block(FVector(0.0, 0.0, -0.5), FVector(400.0, 400.0, 1.0), Ground);
+	if (First)
+	{
+		// Farther than one sees: without it the ground ends in a black band.
+		Block(FVector(0.0, 0.0, -0.55), FVector(4000.0, 4000.0, 1.0), Ground, 0.0, false);
+	}
 	// A line every ten metres, to feel the speed by.
 	for (int32 Row = -7; Row <= 7; ++Row)
 	{

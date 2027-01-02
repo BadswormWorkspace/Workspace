@@ -10,7 +10,8 @@ class UInstancedStaticMeshComponent;
  * The game's real shapes in place of a part's plain boxes, a mesh for each cube. Only with
  * -TrialModels=<degrees>, the turn that makes an imported piece look ahead, which
  * tools/check-model.mjs measures. The boxes stay, unseen: they are what shots and bodies meet,
- * and what moves the part.
+ * and what moves the part. With -TrialColours too they wear mira's colours, by their materials'
+ * names (Rules/Show.h), and not those of the file.
  */
 namespace ScrapModels
 {

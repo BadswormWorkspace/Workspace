@@ -7,6 +7,8 @@
 #include "ScrapFrames.h"
 #include "ScrapGameMode.h"
 #include "ScrapShapes.h"
+#include "ScrapShow.h"
+#include "ScrapTank.h"
 #include "ScrapVehicle.h"
 
 namespace
@@ -72,9 +74,18 @@ void FScrapFirstScene::Step(AScrapGameMode& Mode, double Seconds)
 	NoteTime();
 	Rules.Wait(Seconds);
 	Recover(Mode);
+	AScrapShow& Show = *Mode.GetShow();
+	if (Show.Follow(*Mode.GetTank(), Turret.Get(), Rules.IsSoundOn()))
+	{
+		// On the ground its lowest cube's middle is a quarter of a metre up, on the hull much higher.
+		const FVector Middle = Turret->GetComponentsBoundingBox().GetCenter();
+		const double Low = Turret->Lowest();
+		Rules.TurretLands(Low < 60.0 ? Scrap::FirstScene::Surface::Ground : Scrap::FirstScene::Surface::Tank, ScrapShapes::ToGame(FVector(Middle.X, Middle.Y, Low - 25.0)));
+	}
 	for (const Scrap::FirstScene::Event& One : Rules.Take())
 	{
 		bFired = One.Is != Scrap::FirstScene::Happened::Restarted && (bFired || One.Is == Scrap::FirstScene::Happened::ShotFired);
+		Show.Play(One, Rules.IsSoundOn());
 		LastEvent = NameOf(One.Is);
 		Events += FString::Printf(TEXT("%s[\"%s\",%.2f]"), Events.IsEmpty() ? TEXT("") : TEXT(","), *LastEvent, Total);
 		UE_LOG(LogTemp, Display, TEXT("First scene: %.2f s, %s, now %s, %s"), Total, *LastEvent, NameOf(Rules.GetStep()), NameOf(Rules.WhyFailed()));

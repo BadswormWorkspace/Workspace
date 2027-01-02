@@ -1,5 +1,6 @@
 #include "ScrapFirstRun.h"
 
+#include "Engine/DirectionalLight.h"
 #include "Engine/World.h"
 #include "EngineUtils.h"
 #include "ScrapDebris.h"
@@ -271,6 +272,9 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 FString FScrapFirstRun::Describe(const AScrapGameMode& Mode, const FString& Way, const FString& Machine) const
 {
 	const FScrapFirstScene& Scene = *Mode.GetFirstScene();
-	return FString::Printf(TEXT("{\"scenario\":\"first-scene\",\"drive\":\"%s\",\"failed\":\"%s\",\"total_s\":%.2f%s,\"events\":%s,%s,%s,\"finished\":%s}\n"),
-		*Way, *Stopped, Total, *Notes, *Scene.DescribeEvents(), *Scene.DescribeTimes(), *Machine, Stopped.IsEmpty() ? TEXT("true") : TEXT("false"));
+	// Where it really points, and not where it was told to.
+	const TActorIterator<ADirectionalLight> Light(Mode.GetWorld());
+	const FRotator Sun = Light ? Light->GetActorRotation() : FRotator::ZeroRotator;
+	return FString::Printf(TEXT("{\"scenario\":\"first-scene\",\"drive\":\"%s\",\"failed\":\"%s\",\"total_s\":%.2f,\"sun\":[%.1f,%.1f]%s,\"events\":%s,%s,%s,\"finished\":%s}\n"),
+		*Way, *Stopped, Total, Sun.Pitch, Sun.Yaw, *Notes, *Scene.DescribeEvents(), *Scene.DescribeTimes(), *Machine, Stopped.IsEmpty() ? TEXT("true") : TEXT("false"));
 }

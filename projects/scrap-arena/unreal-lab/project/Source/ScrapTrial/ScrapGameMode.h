@@ -7,6 +7,7 @@
 
 class AScrapBuilding;
 class AScrapShots;
+class AScrapShow;
 class AScrapTank;
 class AScrapVehicle;
 class FScrapCrowd;
@@ -42,6 +43,8 @@ class FScrapRound;
  * -TrialScenario=crowd -TrialCrowd=8 plays that many vehicles at once (ScrapCrowd.h)
  * and leaves crowd.json for check-crowd.mjs.
  *
+ * -TrialSounds=<folder> is where the first scene's sounds are, and -TrialColours gives the real shapes
+ * of -TrialModels mira's colours.
  * -TrialFirstScene opens the first scene for a player (issue #545, ScrapFirstScene.h): a yard of its
  * own, a beginning and an end, without the workshop. -TrialScenario=first-scene plays it by itself
  * (ScrapFirstRun.h) and leaves first-scene.json for check-first-scene.mjs.
@@ -84,6 +87,8 @@ public:
 	const Scrap::Stock& GetStock() const { return Stock; }
 	const FString& GetMessage() const { return Message; }
 	AScrapShots* GetShots() const { return Shots; }
+	/** The first scene's effects and sounds. */
+	AScrapShow* GetShow() const { return Show; }
 	AScrapTank* GetTank() const { return Tank; }
 	AScrapVehicle* GetVehicle() const { return Vehicle; }
 	/** Not in the first scene. */
@@ -125,6 +130,8 @@ private:
 	TObjectPtr<AScrapTank> Tank;
 	UPROPERTY()
 	TObjectPtr<AScrapShots> Shots;
+	UPROPERTY()
+	TObjectPtr<AScrapShow> Show;
 	UPROPERTY()
 	TObjectPtr<AScrapBuilding> Building;
 
