@@ -12,6 +12,9 @@ using FirstScene::Surface;
 
 namespace
 {
+// Slower than this a piece settles, it does not fall. In metres a second.
+constexpr double FallingSpeed = 1.0;
+
 std::uint32_t Number(const std::vector<std::uint8_t>& File, std::size_t At, int Bytes)
 {
 	std::uint32_t Value = 0;
@@ -68,6 +71,17 @@ Speck GrainAt(const Puff& Cloud, int Index, double Seconds)
 	const double Turn = 2.0 * std::numbers::pi * Index / Cloud.Grains;
 	const double Out = Cloud.Wide * (0.5 + 0.5 * Own) * Opened;
 	return { { Out * std::cos(Turn), Cloud.High * std::fmod(Own * 7.0, 1.0) * Opened, Out * std::sin(Turn) }, Cloud.Grain * (0.6 + 0.4 * Own) * std::sin(std::numbers::pi * std::sqrt(Share)) };
+}
+
+bool Landing::Step(double Upwards)
+{
+	Fastest = std::max(Fastest, -Upwards);
+	if (bDown || Fastest < FallingSpeed || -Upwards > Fastest / 2.0)
+	{
+		return false;
+	}
+	bDown = true;
+	return true;
 }
 
 double Wave::Seconds() const

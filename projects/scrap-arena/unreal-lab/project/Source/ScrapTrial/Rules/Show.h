@@ -40,6 +40,21 @@ struct Speck
 /** Where one grain is, from the middle of its cloud, this long after it rose. Its size is 0 once the cloud is gone. */
 Speck GrainAt(const Puff& Cloud, int Index, double Seconds);
 
+/**
+ * Notices when a loose piece that fell is stopped. It rests on its machine as it comes off, and is
+ * thrown a little up: that first touch is not a landing.
+ */
+class Landing
+{
+public:
+	/** One frame, with how fast it goes up in metres a second. True once, as the fall ends. */
+	bool Step(double Upwards);
+
+private:
+	double Fastest = 0.0;
+	bool bDown = false;
+};
+
 /** One .wav: 16 bits, not compressed. */
 struct Wave
 {

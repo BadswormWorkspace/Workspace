@@ -65,6 +65,46 @@ void TestTheDust()
 	}
 }
 
+/** How often it lands, falling freely from this height after being thrown up at 2 m/s, then bouncing once. */
+int Lands(double Height, double Frame)
+{
+	Landing Fall;
+	int Times = 0;
+	double Speed = 2.0;
+	bool bBounced = false;
+	for (double Now = 0.0; Now < 4.0; Now += Frame)
+	{
+		Times += Fall.Step(Speed) ? 1 : 0;
+		Height += Speed * Frame;
+		Speed -= 9.81 * Frame;
+		if (Height <= 0.0)
+		{
+			Height = 0.0;
+			Speed = bBounced ? 0.0 : -Speed * 0.3;
+			bBounced = true;
+		}
+	}
+	return Times;
+}
+
+void TestTheLanding()
+{
+	bool bOnce = true;
+	for (const double Frame : { 1.0 / 30.0, 1.0 / 60.0, 1.0 / 240.0 })
+	{
+		bOnce &= Lands(2.0, Frame) == 1 && Lands(0.0, Frame) == 1;
+	}
+	Expect(bOnce, "a piece lands once, from high or from where it stood, at 30, 60 and 240 frames a second");
+	Landing Still;
+	Landing Slow;
+	bool bNever = true;
+	for (int Frame = 0; Frame < 600; ++Frame)
+	{
+		bNever &= !Still.Step(0.0) && !Slow.Step(Frame % 60 < 30 ? -0.4 : 0.0);
+	}
+	Expect(bNever, "one that lies still or only settles does not land");
+}
+
 std::vector<std::uint8_t> File(int Format, int Channels, int Rate, int Bits, const std::vector<std::uint8_t>& Data, bool bMore)
 {
 	std::vector<std::uint8_t> All;
@@ -109,6 +149,7 @@ int main()
 {
 	TestTheSounds();
 	TestTheDust();
+	TestTheLanding();
 	TestTheFiles();
 	std::cout << "show: " << (Failures == 0 ? "all passed" : std::to_string(Failures) + " failed") << "\n";
 	return Failures == 0 ? 0 : 1;
