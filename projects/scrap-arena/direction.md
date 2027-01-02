@@ -4,6 +4,30 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: Unreal is final, and Godot leaves Scrap Arena
+
+Issues #399 and #215. At 09:20:43 UTC+1 (08:20:43Z) a correction reached the partner's own chat,
+written in the third person. Its words on the engine, with the person's name left out: "Unreal
+definitivo Scrap Arena, vuole rimuovere tutti i file e riferimenti Godot, include issue." It asks to
+record the decision, and for an inventory and a controlled clean-up that does not damage the
+worktrees, the Unreal build and the assets that can be used again. It also says: "Revoca audit
+Godot, Graphics & VFX Bible ora UE. Niente merge distruttivi o editor".
+
+- **Unreal is the engine of Scrap Arena, for good.** Godot is no longer a baseline, a reference to
+  compare with, or a place to go back to. This ends what the freeze of 2027-01-01 still kept alive.
+- **Every file and reference of Godot goes,** the issues included, by a controlled clean-up.
+- **The review of Godot's effects on paper is revoked.** The Graphics and VFX Bible is for Unreal
+  only.
+
+As the partner reads it:
+
+- **The rules approved so far stay.** They belong to the game and not to the engine. What goes is
+  the code, and the pages that only describe it.
+- **It deletes nothing by itself.** The inventory and the order are in
+  `docs/scrap-arena/godot-removal-plan.md`, a proposal. Each step that removes, closes or merges
+  something waits for the owner's yes.
+- **It is about Scrap Arena only.** Other projects of the repository that use Godot are not touched.
+
 ## 2027-01-02: fights happen in two ways, roaming or in an instanced area
 
 Issues #383 and #463. In the partner's own chat, at 08:09:44 UTC+1 (07:09:44Z), the partner asked:

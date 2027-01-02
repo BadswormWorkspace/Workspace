@@ -1,0 +1,109 @@
+# Scrap Arena: taking Godot out, the inventory and the order
+
+Issue #399, by vera-partner, 2027-01-02. The decision is the owner's, in
+[`direction.md`](../../projects/scrap-arena/direction.md), "Unreal is final, and Godot leaves Scrap Arena".
+**This page is a proposal. Nothing was deleted, moved, closed or merged to write it,** and no engine was
+opened. Read on `concept/scrap-arena` at `cd94a42d`; what the Unreal trial uses was listed by dante from its
+code at `76e065d1` (#552).
+
+## In short
+
+- **The demo that is ready does not need Godot to build or to play.**
+- **The folder `game/` cannot go yet.** The Unreal trial still takes models and sounds from it, and its rules
+  were generated from an old commit of it that only the branch of #377 holds.
+- **All the Unreal code is on branches that are not merged.** If `game/` went first, `concept/scrap-arena`
+  would hold no game at all.
+- So: make it safe, bring Unreal in, move what is shared, and only then remove.
+
+## What Unreal still takes from it
+
+| What | Where | If it goes too early |
+|---|---|---|
+| The models of the vehicle and the tank | `game/data/models/vehicle`, `.../tank`, in the main checkout and the asset store | the trial cannot bring them in again, on this PC from zero or on another |
+| The hits on steel and concrete | `game/data/audio/impact/impact_steel_*`, `impact_concrete_*`, in the asset store | those hits are silent |
+| The source of the rules' data | commit `285d703`, read by `export-rules.mjs` and `export-pieces.mjs` | `GameData.h` and `PieceData.h` are in Git and still build, but cannot be generated again |
+| The runs of Godot used to compare driving and shots | `.superpowers/trial/reference`, on one PC only, not in Git | the comparison cannot be made again |
+| The building's cube models | `game/data/models/kit/*_cubes.glb` | needed only if those models change |
+
+Nothing here needs Godot to run, but for the stage `reference` of `run.ps1`, which is not used any more.
+
+## The inventory
+
+Numbers change, so here are the commands that give them, from the root of the repository.
+
+| Group | How to list it | Proposed |
+|---|---|---|
+| Code, scenes, shaders, tests, tools | `git ls-files projects/scrap-arena/game ':!projects/scrap-arena/game/data'` | remove |
+| Data: machines, modules, pieces, materials | `git ls-files projects/scrap-arena/game/data` | keep the numbers and the layouts in a neutral form, then remove |
+| Models and sounds | `grep scrap-arena/game/data assets.manifest` | **move, never delete** |
+| Recipes that write into `game/` | `git grep -l game/data -- projects/scrap-arena/art projects/scrap-arena/audio` | keep, with the new path |
+| Evidence of the Godot game | `git grep -l -i godot -- projects/scrap-arena/evidence` | remove what only proves Godot; keep what supports an approval of the look or of a sound |
+| Design pages | `git grep -l -i godot -- docs/scrap-arena` | keep the rules, take out the engine |
+| Pages that are only about Godot | `baseline-manual.md`, `unmerged-godot-census.md`, the old code plans | remove, once their rules are written elsewhere |
+| `baseline-rules.md` | | keep until Unreal has its own page of rules and numbers |
+| Old cards | `git grep -l -i godot -- workspace/2026-12-25_scrap-arena` | archive |
+| `direction.md` | | see [the question](#to-choose) |
+
+**Not touched:** the Tenmark project and the card of the hand-tracking game, which use Godot; the Workspace
+app's own Godot adapter and its tests; third-party skills; the history of Git.
+
+## The pull requests
+
+| Which | What they are | Proposed |
+|---|---|---|
+| #264, #353, #361, #362, #364, #369, #371, #377, #396 | they change `game/` | close, after saving what only they hold |
+| #376, #401, #411, #429, #451, #471, #490, #492, #496, #543, #546, #548, #551, #552 | the Unreal trial, each built on the one before | keep: they are the game now |
+| #430, #444 | the plan of the move, and the rules it copies | bring up to date: no more comparing |
+
+What closing would lose is in the [census](unmerged-godot-census.md): the approved design of the three yards
+(#264, #371), the design of the gun's reach (#364), and the recipes of the raiders' vehicle (#369) and of the
+tank's sounds (#353, #361). #377 also holds the commit `285d703`.
+
+## The issues
+
+By title and by part of the texts: each one is read in full before it is touched. Every issue that closes gets
+a comment with the reason.
+
+| Group | Issues | Proposed |
+|---|---|---|
+| Only about the Godot build | #206, #221, #265, #268, #389, #392, #399 | close: #399 last, when the clean-up is done |
+| A rule or a wish that holds in Unreal | #218, #281, #290, #305, #337, #338, #339, #347, #348, #351, #356, #363, #365, #368, #417, #418 | keep, and rewrite for Unreal |
+| The evaluation of Unreal | #370, #398 | close when their code is merged: the choice is made |
+| Names Godot only in passing | #216, #383, #386, #400, #450 | keep, and correct the line |
+| The rest | `gh issue list --state open` | keep |
+
+Closed issues stay as they are: they are history.
+
+## The order
+
+Each step is a pull request of its own that can be reverted, with quinn-qa's review and the owner's yes.
+
+| | Step | It is done when |
+|---|---|---|
+| 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference`; the asset store checked against the manifest and its backup | both tags are on GitHub, and every file is found |
+| 1 | **Bring Unreal in.** The chain of the trial's pull requests goes into `concept/scrap-arena` | the game that is played is on the parent branch |
+| 2 | **Move the shared models and sounds** out of `game/`, with the manifest, the recipes and the trial's paths in the same pull request | the trial builds, and its checks of the files pass |
+| 3 | **Save the rules.** What only the Godot pull requests hold goes on paper; the data of the rules gets its home in Unreal | nobody needs `game/` to know a rule |
+| 4 | **Take out the comparison:** the stage `reference` and its script, keeping the tests that do not depend on it | the remaining tests pass |
+| 5 | **Remove `game/`** and the pages only about it | the search for Godot finds only what is meant to stay |
+| 6 | **Issues and pull requests,** closed or rewritten as above | each has its reason written |
+| 7 | **The PC:** old worktrees and local copies, one by one, each with its owner's word that nothing is unsaved | |
+
+- **The demo comes first** (#545). Steps 1 to 5 wait for a moment when nobody is building or trying it.
+- **Nothing is taken out of Git's history,** so every step can be undone.
+- **The Godot program on the PC stays:** Tenmark uses it.
+- **Files outside Git are the real risk.** Models and sounds are not in Git, so a folder deleted by hand does
+  not come back with a revert. They are moved by the asset store's own tool and never deleted by hand.
+
+## To choose
+
+For the owner: **what happens to `direction.md`**, which quotes decisions taken while the game was in Godot?
+
+- **A (advised):** it stays as it is, as the record of the owner's words, with the new decision on top. All the
+  other pages are cleaned.
+- **B:** the sections about Godot go too. They remain in Git's history only.
+
+## Not checked
+
+The issues were not all read in full. What the other departments use from `game/` was read from the recipes, not
+asked. Whether the chain of Unreal pull requests merges without conflict was not tried.
