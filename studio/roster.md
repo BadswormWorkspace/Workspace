@@ -18,3 +18,4 @@ Active employees. The producer proposes each change on the board; the owner conf
 | astra | art-director | claude | claude-opus-5-6 | 2026-12-31 | .claude/worktrees/astra | - |
 | dante | engine-physics-lead | claude | claude-opus-5-6 | 2027-01-01 | .claude/worktrees/dante | - |
 | ennio | fictional-technology-designer | claude | claude-sonnet-5-6 | 2027-01-02 | .claude/worktrees/ennio | - |
+| rook | asset-artist | claude | claude-sonnet-5-6 | 2027-01-02 | .claude/worktrees/rook | - |
