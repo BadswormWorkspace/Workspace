@@ -97,6 +97,35 @@ As the partner reads it:
 - The roadmap asks M2 for readings on both PCs. The correction on the laptop is later and wins: for
   the first demo the readings are on the PC only.
 
+## 2027-01-02: a rule about the look is approved only once seen in Unreal (answer to an announced question)
+
+Issue #215, a direct answer in the partner's chat, not a relayed one. **The question was never put in
+a form of its own:** there are no other words than the partner's announcement, at the end of a report:
+"Dopo la rilettura di Quinn ti chiederò una cosa sola sulla Bible: se una regola grafica si considera
+approvata solo dopo che l'hai vista in Unreal." The owner answered at 09:37:59 UTC+1 (08:37:59Z):
+"si".
+
+- **A rule of the Graphics and VFX Bible (#553) counts as approved only after the owner has seen it in
+  Unreal and said yes to what they saw.** Until then it is a proposal the studio can work from.
+
+As the partner reads it: the "si" answers the question announced, the only one in that message, and
+the partner told the owner so at once, asking to be corrected if it meant something else. It approves no rule, picture or page by itself, and it changes
+nothing already decided: a look accepted on a picture stays accepted as a look.
+
+## 2027-01-02: light and materials come before the bodywork (relayed answer)
+
+Issue #215, decision 2 of the Graphics and VFX Bible (#553): "Light and materials before bodywork?". The
+owner answered in the coordinator's chat at 09:38:38 UTC+1 (08:38:38Z), as it was passed on to the
+partner: "Sì, luce/materiali prima". The text that reached astra's chat goes on: "Prima riferimento
+luce/PBR, poi varianti cosmetiche base neutra." The words of the question as it was put there are not
+available.
+
+- **Light and materials are set first, then the bodywork:** first one reference for light and
+  materials, then the cosmetic variants of the neutral base vehicle.
+
+As the partner reads it: it gives the order inside stage M3 of the roadmap. It opens no work, and the
+still pictures of the bodywork keep their own yes.
+
 ## 2027-01-02: fun in single player first, bots become players later (relayed answer)
 
 Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
