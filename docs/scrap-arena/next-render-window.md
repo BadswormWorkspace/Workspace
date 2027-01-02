@@ -85,7 +85,10 @@ modules moving and answered on Discord «Si no B»: the movement convinces; the 
 sprinkler and parasol drawn again are refused, so **the shapes of board 3 stay**; the closed
 Martian net is drawn again. The answers are in #386. Still open:
 
-- the closed Martian net: drawn again and rendered, the owner has not answered on it yet;
+- the closed Martian net: the owner chose B, to have it drawn again. That was done on
+  2027-01-02, in the window of 06:38 opened by the producer; the pictures are private and
+  wait for the owner's look. How they are shown is the producer's matter: by the
+  clarification in #386, no new question on the net is asked from here;
 - the supplement in line with the accepted boards: PR #515;
 - the reading test of board 3 with two people who do not know the work: not done;
 - questions 1 and 2 of the decision table below. Question 3 is answered, except for that net.
@@ -122,12 +125,13 @@ the rest of board 1 start. Then 3, then 2, which has the most to go wrong.
       weakest so far are the Martian sprinkler and the Martian jammer, seen alone;
 - [ ] nothing suggests a working inside, a size or a power.
 
-**What the owner decides on them.** The questions are those of the supplement's
-[decision table](art-bible-modules-and-effects.md#decisions-for-the-owner): 1, "Does the line of a
-shot say who shoots, and source and mark the faction?"; 2, "Cold white for the effects of the
-fortress cities, amber for lamps only?"; 3, the four ideas, to be judged on board 3. The owner's
-answer to the first boards was about the finish and named none of them, so all three are open.
-They are not asked again here.
+**What the owner decides on them** (as written on 2027-01-01; for the answers since then,
+see the state above). The questions are those of the supplement's [decision
+table](art-bible-modules-and-effects.md#decisions-for-the-owner): 1, "Does the line of a
+shot say who shoots, and source and mark the faction?"; 2, "Cold white for the effects of
+the fortress cities, amber for lamps only?"; 3, the four ideas, to be judged on board 3. The
+owner's answer to the first boards was about the finish and named none of them, so all three
+were open then.
 
 Afterwards a new pull request brings the words of the supplement in line with the boards.
 
