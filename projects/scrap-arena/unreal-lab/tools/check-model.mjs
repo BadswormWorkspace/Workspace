@@ -86,9 +86,10 @@ export function checkImported(source, imported) {
   return { failures, turn: failures.length ? null : fits[0] };
 }
 
-/** Where the middle of a piece goes, in the machine's own centimetres, for a part that faces ahead. */
-export function placeOf(name, at) {
-  const cell = CELL.exec(name).slice(1).map(Number);
+/** Where the middle of a piece goes, in the machine's own centimetres. Ahead is -z, as in the game. */
+export function placeOf(name, at, [aside, , back] = [0, 0, -1]) {
+  const [x, y, z] = CELL.exec(name).slice(1).map(Number);
+  const cell = [-x * back - z * aside, y, x * aside - z * back];
   return toUnreal(cell.map((n, axis) => (n + at[axis] + 0.5) * CELL_SIZE));
 }
 
