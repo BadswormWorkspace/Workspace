@@ -312,26 +312,31 @@ or generative audio models», nor to «redistribute, or share the Licensed Produ
 as stand-alone files», and is «valid for a single user». The vehicle's engine is
 cut from Fusehive files. The copy read is
 `licences/fusehive-basic-eula-2027-01-02.pdf` in the shared audio sources, not in
-Git, SHA-256
+Git. Its SHA-256, as teo-audio-vfx states it and no reviewer has checked:
 `8415bc437492daba18a70fd7c40029a69a19c95c8dbfef93957bf86439594ba4`.
 The maker's [terms page](https://www.fusehive.com/terms/), over HTTPS, also
 prohibits sharing the audio «as standalone files» and offers AI and machine
 learning use under a separate licence. Sonniss, where the tank's blast E comes
-from, forbids training AI. Whether the producer's rule on AI restrictions reaches
-these two is not established. **The owner's answer** about Audio Hero and the choice by letter, 2027-01-02, are
-recorded by #530 in the section of `direction.md` on the first scene's wind,
-wheels and catch, and only there.
+from, forbids training AI.
+
+**The owner's answer** about Audio Hero and the choice by letter, 2027-01-02, are
+recorded by #530, not merged when this was written (read at `fd923c15`), in the
+section of `direction.md` on the first scene's wind, wheels and catch, and only
+there.
 
 **The producer's rule after it**, again not the owner's, in the producer's words:
 «niente AI che riceve o elabora campioni con clausole sull'IA, niente raw su
 Discord o librerie se non esplicitamente lecito; se la licenza vieta qualunque
 uso IA (Audio Hero) o il diritto sulla nostra copia non è accertato, il file resta
-sospeso». teo-audio-vfx's note: the right to the owner's copies of these packs is
-not established, so the wind, wheels and catch chosen for the scene are suspended
-for an AI session and none has been cut for it. Which wind «A» named is not
-certain, as the listening page changed between two messages: the partner is to ask
-again. Both are Audio Hero files, from `cozyandsafe` and from `naturaldisasters`.
-The wheels and the catch, from Fusehive, are certain.
+sospeso». teo-audio-vfx's reading, 2027-01-02: the hold is no narrower than
+before. Both makers' licences have a clause on AI, and the right to the owner's
+copies is not established, so no AI session processes an Audio Hero or a Fusehive
+file, `cut_library.py`, `build_tank.py` and `build_engine.py` stay not run, and
+no file has been cut for the scene. By the rule's first words the Sonniss files
+are reached too. For the wheels and the catch it is known which files were chosen
+(Fusehive); which wind «A» named is not known, as the listening page changed
+between two messages (Audio Hero, from `cozyandsafe` or from `naturaldisasters`).
+None of this establishes a right to use any of them.
 
 ## Choices
 
