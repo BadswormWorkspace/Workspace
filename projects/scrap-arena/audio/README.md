@@ -258,6 +258,34 @@ What this leaves:
 
 The Humble Bundle and GameDev Market pages could not be read by the tools used.
 
+### Audio Hero and AI
+
+Read on 2027-01-02, and not recorded before: among what the
+[EULA](https://www.audiohero.com/end-user-license-agreement/) does not allow is
+to, word for word, «Use AudioHero royalty free producto in an AI (Artificial
+Intelligence), Machine Learning or Neural Network system, app or program for any
+purpose including but not limited to the purpose of creating similar or unique
+sounds». It is wider than a ban on training.
+
+The Audio Hero files here were cut, and some measured, by scripts that
+teo-audio-vfx, an AI agent, wrote and ran; no audio was given to a model.
+Whether that is a use the clause forbids is not established. **Until the owner
+has answered, no Audio Hero file is cut, converted, copied or measured again**
+(the producer's instruction, 2027-01-02), so `cut_library.py` and `build_tank.py`
+are not run on those archives.
+
+What it touches:
+
+- in `library_sounds.json`, the takes from Audio Hero archives among `rumble`,
+  `collapse`, `steel_crash`, `steel_bend`, `glass_burst` and `blast`; the first
+  Unreal scene (#485) plans `steel_bend_*` and `steel_crash_*` for the turret;
+- the versions A and B of the tank's blast, which the owner did not choose;
+- candidates for the scene's wind and for its latch, from `cozyandsafe`,
+  `questsandopenworlds`, `naturaldisasters` and `household`.
+
+The tank's chosen shot, blast, engine and tracks, and the vehicle's engine, are
+not cut from Audio Hero files.
+
 ## Choices
 
 The owner gave these answers in teo-audio-vfx's chat, on the date of each row.
