@@ -494,6 +494,32 @@ void TestWhatTheShotsLeave()
 	Expect(Seen == ShotsLeave.size(), "every line of the shots was looked at");
 }
 
+// The scripted shots run out of damage before they get that far, so this one has plenty. It goes in
+// from the front at x 0.3, in the middle of a row of cubes half a metre apart: by hand, the one at
+// x 1.75 is 1.45 m aside and the one at x -1.25 is 1.55 m. The hole reaches 1.5 m.
+void TestHowFarAHitReaches()
+{
+	Robot Tank(Data::Tank);
+	const Cell Within = { 3, 2, -6 };
+	const Cell Beyond = { -3, 2, -6 };
+	const auto Stands = [&](const Cell& At)
+	{
+		for (const PartPtr& One : Tank.GetParts())
+		{
+			if (std::any_of(One->Cubes.begin(), One->Cubes.end(), [&](const Cube& Each) { return Each.At == At; }))
+			{
+				return true;
+			}
+		}
+		return false;
+	};
+	Expect(Stands(Within) && Stands(Beyond), "the tank has a cube on both sides of the shot");
+	Lost Out;
+	Tank.Hit({ 0.3, 1.25, -3.0 }, { 0.0, 0.0, 1.0 }, 10000.0, Out);
+	Expect(!Stands(Within), "a hit with damage to spare takes the cube 1.45 m aside");
+	Expect(Tank.IsAlive() && Stands(Beyond), "and leaves the one 1.55 m aside");
+}
+
 // Steering, the grip across, the pull of a dead side. The limits are those of the comparison.
 void TestWhereTheDrivesEnd()
 {
@@ -563,6 +589,7 @@ int main()
 	TestTheSlots();
 	TestTheGun();
 	TestWhatTheShotsLeave();
+	TestHowFarAHitReaches();
 	TestWhereTheDrivesEnd();
 	std::cout << (Failures ? "rules: FAIL\n" : "rules: PASS\n");
 	return Failures ? 1 : 0;
