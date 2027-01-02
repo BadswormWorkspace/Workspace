@@ -38,8 +38,9 @@ lower part of the screen, outside the middle 40%.
 - In 3 the other two lines of #364, `Too high for your gun` and `Your gun cannot turn that far`, take the
   same place. Without a reason the sign is shown alone.
 - In 7 and 8 the diamond is gone. If both happen at once, 8 is shown.
-- In 5 to 8 the crosshair stays: [dante proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)
-  that the player still drives and fires once the scene is over, and that only `Enter` waits.
+- In 5 to 8, the phases `done` and `failed`, the crosshair stays: [dante proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)
+  that the player still drives and fires in both, and that only `Enter` waits. `done` begins when the
+  turret is collected, so 5 is in it.
 
 ## Colour blindness
 
@@ -94,9 +95,10 @@ real materials and light are mira's and silas's.
 
 - Contrast by the WCAG 2 formula for relative luminance, from the mock's colour values given above, with
   the backing `#0a0c0e` laid over each ground: sunny sky `#cfd8e6`, sunny ground `#c9b48e`, grey sky
-  `#4a5058`, grey ground `#3d3a36`.
+  `#4a5058`, grey ground `#3d3a36`. The backing is laid over in sRGB, as a browser does it, and the
+  luminance is taken from the result.
 - Colour blindness by the model of Machado, Oliveira and Fernandes (2009) at full severity: protanopia,
-  deuteranopia and tritanopia.
+  deuteranopia and tritanopia, its matrices applied in linear RGB.
 - **Not checked:** no picture of the game exists yet, the grounds are flat placeholders, no person with
   colour blindness has looked, and Unreal may draw colours differently. To be measured again on the
   first captures.
