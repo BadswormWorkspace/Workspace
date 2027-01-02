@@ -42,7 +42,7 @@ production.
 | --- | --- |
 | Model | the locomotive of #77 with its gun taken off; one file, its SHA-256 in the receipt. **Chosen by otto-producer for this trial, not by the owner** |
 | Views | front, side, three quarters. Camera and light stay; **the machine turns on the spot**, so every view is lit from the same side. The render guide moves the camera instead: the two are not mixed |
-| Camera | one lens, 50 to 70 mm as the guide asks; one size for A, B and C, both sides a multiple of 16 (1280 by 800 proposed; the multiple is expected, not verified) |
+| Camera | one lens, 50 mm, the short end of what the guide asks; one size for A, B and C, both sides a multiple of 16 (1280 by 800 proposed; the multiple is expected, not verified) |
 | Light | one room, one main light, one exposure. The main light reaches the ground **under the wheels**, or there is no contact shadow to judge. B and C receive the light in A's picture and must not move it |
 | Words | the text below, the same for B and C; A uses none |
 | Tries | the same four seeds for B and for C, chosen before. All are kept and counted; no picking the lucky one |
@@ -111,9 +111,12 @@ where everything outside the machine's mask has been put back from A.
   the true mask is known: in each tile its largest error plus 2 pixels is the limit. One bad
   place then loosens its own tile and not the whole view.
 - **1, what is left out.** A gap between parts, or a thin part such as a cable, that the
-  cut-out closes or loses on A is left out of 1, by name, and looked at in 2. A tile whose
-  limit is still wider than the fault it must catch (5% of a support) is written as "not
-  measured", and its outline is followed by eye.
+  cut-out closes or loses on A is left out of 1, by name, and looked at in 2.
+- **1, when a tile counts.** In the spoiled picture with a support shortened by 5%, the
+  distance is measured in the tiles the support crosses. A tile is usable only if its limit
+  is **smaller than that distance**. For a tile without a support, the limit must be smaller
+  than the smallest of those distances in the same view. Otherwise the tile is written as
+  "not measured" before the first try, and its outline is followed by eye.
 - **2, the list.** Written from the model before any try, with its SHA-256 in the sheet. A
   part counts in a view when its index covers at least 100 pixels there. The outline of each
   part, from its index, is drawn over the picture: the sheet says for each part and view
@@ -126,11 +129,13 @@ where everything outside the machine's mask has been put back from A.
 - **4, how to look.** The same tiles, each seen at full size beside the same tile of A. The
   sheet has one answer for each tile, and the place of every "yes".
 - **5, colour.** First the whole machine is brought to A's brightness with one factor for
-  the view, in linear values, from the middle (median) of the machine. Then, for each part
-  seen in two views: its middle colour in CIELAB, minus the same in A. The distance between
-  the shifts of two views (ΔE76) is 5 at most. Taking A away alone was not enough: in
-  silas's trial on drawings, an even darkening already went beyond 5. The factors of two
-  views may differ by a tenth at most, or one view is simply darker than the other.
+  the view, in linear values, from the middle (median) brightness of the machine: the pixels
+  that A's part index gives to any part, in that view, the same for A and for the try, less
+  the lamps and their glass. Then, for each part seen in two views: its middle colour in
+  CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5 at
+  most. Taking A away alone was not enough: in silas's trial on drawings, an even darkening
+  already went beyond 5. The factors of two views may differ by a tenth at most, or one view
+  is simply darker than the other.
 - **5, marks.** By eye, on the tiles of 4. A model makes its own marks at every try, so what
   is fixed beforehand is **where to look**: up to three places for each part, each in sight
   in two views, written and hashed with the list of parts. A place is a point on the surface
