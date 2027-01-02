@@ -4,56 +4,60 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
-## 2027-01-02: the Chain Reaction Lab prototype goes in
+## 2027-01-02: the Chain Reaction Lab prototype goes in (relayed answer)
 
-Issue #450; pull requests #458, #480 and #504. The owner answered in ChatGPT, at 05:31 by the
-text that carried the answer: "Sì, unisci tutte e tre". Whoever coordinates pasted that text into
-the producer's chat, and the producer relayed it to the partner. It says that the question named
-the three pull requests; the question's own words are not available, and neither the producer nor
-the partner has seen that chat. The three were merged after it.
+Issue #450; pull requests #458, #480 and #504. The owner answered in ChatGPT, at 05:31:48 UTC+1
+(04:31:48Z) by the text that carried the answer: "Sì, unisci tutte e tre". Whoever coordinates
+pasted that text into the producer's chat, and the producer relayed it to the partner. It says
+that the question named the three pull requests; the question's own words are not available, and
+neither the producer nor the partner has seen that chat. GitHub records the three merges after
+that time: #458 at 04:32:54Z, #480 at 04:33:14Z and #504 at 04:33:35Z.
+
+The text does not name its time zone. The producer reads its times as the studio PC's clock,
+UTC+1; the times in the other sections of 2027-01-02 are in the same zone.
 
 - **It covers the abstract laboratory only,** not the game. As the producer relayed it, pull
   request #508, opened later on the same laboratory, is outside this yes.
-- **An earlier go was not used.** At 00:30 whoever coordinates had authorised the merge by
-  delegation. The partner asked the producer to hold it, because this file kept that merge for the
-  owner, and none of the three was merged until the answer above.
+- **An earlier go was not used.** At 00:30 UTC+1 (23:30Z on 2027-01-01) whoever coordinates had
+  authorised the merge by delegation. The partner asked the producer to hold it, because this
+  file kept that merge for the owner, and none of the three was merged until the answer above.
 
-## 2027-01-02: both machines go into Unreal with their real shapes
+## 2027-01-02: both machines go into Unreal with their real shapes (relayed answer)
 
-Issue #495; the plan is pull request #496. In another chat, at 05:32 by the text that carried the
-answer, the owner chose "A — Entrambi i veicoli". Whoever coordinates wrote it in the producer's
-chat, and the producer relayed it. The question's own words are not available: the text describes
-it as being about how the two models are shown in the first scene in Unreal. It adds, in words
-that are not the owner's, a go for showing and integrating them, "coordinando una finestra di
-lavoro e review Quinn".
+Issue #495; the plan is pull request #496. In another chat, at 05:32:38 UTC+1 (04:32:38Z) by the
+text that carried the answer, the owner chose "A — Entrambi i veicoli". Whoever coordinates
+wrote it in the producer's chat, and the producer relayed it. The question's own words are not
+available: the text describes it as being about how the two models are shown in the first scene
+in Unreal. It adds, in words that are not the owner's, a go for showing and integrating them,
+"coordinando una finestra di lavoro e review Quinn".
 
 As the partner reads it, dante may write the code for both machines with Unreal closed, and
 quinn-qa reviews it. The partner had put a similar question in its own chat, where a yes also
-covered one opening of 30 minutes at most. Nothing shows that the question answered here said so:
-the partner asks the owner for that opening.
+covered one opening of 30 minutes at most. Nothing shows that the question answered here said
+so: the partner asks the owner for that opening.
 
-## 2027-01-02: the locomotive vehicle's silhouette is approved
+## 2027-01-02: the locomotive vehicle's silhouette is approved (relayed answer)
 
-Issue #77. In another chat, at 05:33 by the text that carried the answer, after seeing the sheet
-with the vehicle's silhouette, the owner chose "Sì, approvo la sagoma". Whoever coordinates passed
-it to the producer, who relayed it to the partner as an approval of the vehicle as a visual asset
-of the game. The question's own words are not available.
+Issue #77. In another chat, at 05:33:51 UTC+1 (04:33:51Z) by the text that carried the answer,
+after seeing the sheet with the vehicle's silhouette, the owner chose "Sì, approvo la sagoma".
+Whoever coordinates passed it to the producer, who relayed it to the partner as an approval of
+the vehicle as a visual asset of the game. The question's own words are not available.
 
-As the partner reads it, the yes is to the silhouette: the finished model and its look still go to
-the owner, as the issue says.
+As the partner reads it, the yes is to the silhouette: the finished model and its look still go
+to the owner, as the issue says.
 
 ## 2027-01-02: work goes on during the night
 
-In a text pasted into the producer's chat at 00:02, to last until 07:00. The words given there as
-the owner's are: "vado a dormire, cerca di far andare avanti i lavori. Conferma, prosegui, prendi
-le decisioni al posto mio. Controlla ogni dieci minuti".
+In a text pasted into the producer's chat at 00:02 UTC+1 (23:02Z on 2027-01-01), to last until
+07:00. The words given there as the owner's are: "vado a dormire, cerca di far andare avanti i
+lavori. Conferma, prosegui, prendi le decisioni al posto mio. Controlla ogni dieci minuti".
 
-The rest of the text is not signed. It leaves ordinary decisions to whoever coordinates, and keeps
-for the owner important changes, new costs, licences and permissions, choices that cannot be
-undone and new creative directions. It adds no new features in Godot.
+The rest of the text is not signed. It leaves ordinary decisions to whoever coordinates, and
+keeps for the owner important changes, new costs, licences and permissions, choices that cannot
+be undone and new creative directions. It adds no new features in Godot.
 
-As the partner reads it, it gives no go for opening Unreal, which it does not name, and a decision
-taken under it is not recorded here as the owner's.
+As the partner reads it, it gives no go for opening Unreal, which it does not name, and a
+decision taken under it is not recorded here as the owner's.
 
 ## 2027-01-01: the plan of the move to Unreal is approved
 
