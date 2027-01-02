@@ -116,10 +116,21 @@ test('a run does not stall while a source has still to start', () => {
   assert.equal(play(p, { starts: { Z: 9 } }).phase, 'solved')
 })
 
+test('ids that are also words of the language are ids like any other', () => {
+  const plain = { nodes: [node('a', 'source'), node('b', 'selector'), node('c', 'relay', { goal: true })], links: [link('a', 'b'), link('b', 'c')] }
+  const named = { nodes: [node('constructor', 'source'), node('toString', 'selector'), node('valueOf', 'relay', { goal: true })],
+    links: [{ ...link('constructor', 'toString'), id: 'hasOwnProperty' }, link('toString', 'valueOf')] }
+  const told = (p, ways) => play(p, { ways, tokens: {}, starts: {} }).events.map((e) => `${e.tick} ${e.event}`)
+  assert.deepEqual(told(named, { toString: 'toString-valueOf' }), told(plain, { b: 'b-c' }))
+  assert.deepEqual(checkChoices(named, {}), ['toString has no way chosen'])
+})
+
 test('a broken puzzle is refused, with the reason', () => {
   const G = node('G', 'relay', { goal: true })
   const cases = [
     [small([G, node('G', 'relay')], [link('S', 'G')]), /G.*twice/],
+    [small([G, node('g', 'relay')], [link('S', 'G')]), /g.*G.*capitals/],
+    [small([G], [link('S', 'G'), { ...link('S', 'G'), id: 's-g' }]), /s-g.*S-G.*capitals/],
     [small([G], [link('S', 'Q')]), /Q.*no such node/],
     [small([G], [link('S', 'G', 0)]), /length/],
     [small([G], [link('S', 'G', 1.5)]), /length/],

@@ -12,6 +12,8 @@ globalThis.ChainLab = (() => {
   const whole = (value, least) => Number.isInteger(value) && value >= least && value <= MOST
   // By the code of the characters: the computer's language must not matter.
   const byId = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)
+  /** What is written under a key, and nothing for a key like `constructor` that every object answers to. */
+  const own = (thing, key) => (thing && Object.hasOwn(thing, key) ? thing[key] : undefined)
   const unknown = (thing, known, what) =>
     Object.keys(thing).filter((key) => !known.includes(key)).map((key) => `${what} has an unknown field, ${key}`)
 
@@ -19,11 +21,14 @@ globalThis.ChainLab = (() => {
   function check(puzzle) {
     const { nodes = [], links = [], controls = [], tokens = [], dials = {} } = puzzle
     const wrong = unknown(puzzle, ['nodes', 'links', 'controls', 'tokens', 'dials'], 'the puzzle')
-    const ids = new Set()
+    const ids = new Map() // by their small letters: Unreal's names do not tell `a` from `A`
     for (const { id } of [...nodes, ...links]) {
       if (typeof id !== 'string' || !/^[A-Za-z0-9-]+$/.test(id)) wrong.push(`${id}: an id is made of plain letters, figures and hyphens`)
-      if (ids.has(id)) wrong.push(`${id} is there twice`)
-      ids.add(id)
+      const small = String(id).toLowerCase()
+      const other = ids.get(small)
+      if (other === id) wrong.push(`${id} is there twice`)
+      else if (other !== undefined) wrong.push(`${id} and ${other} differ only by capitals`)
+      ids.set(small, id)
     }
     const nodeOf = new Map(nodes.map((n) => [n.id, n]))
     const linkOf = new Map(links.map((l) => [l.id, l]))
@@ -90,10 +95,10 @@ globalThis.ChainLab = (() => {
     const plan = {
       nodes: puzzle.nodes.map((n) => ({
         id: n.id, kind: n.kind, goal: Boolean(n.goal), hold: n.hold ?? 1, need: n.need ?? 1,
-        way: choices.ways?.[n.id], start: choices.starts?.[n.id] ?? 0,
+        way: own(choices.ways, n.id), start: own(choices.starts, n.id) ?? 0,
         opens: (puzzle.controls ?? []).filter((c) => c.from === n.id).map((c) => c.opens),
       })).sort(byId),
-      links: puzzle.links.map((l) => ({ id: l.id, from: l.from, to: l.to, ticks: l.length + (choices.tokens?.[l.id] ?? 0) })).sort(byId),
+      links: puzzle.links.map((l) => ({ id: l.id, from: l.from, to: l.to, ticks: l.length + (own(choices.tokens, l.id) ?? 0) })).sort(byId),
     }
     return {
       plan, // never written to, so copies share it
@@ -220,5 +225,5 @@ globalThis.ChainLab = (() => {
 
   const text = (events) => events.map(({ tick, event, id, count }) => [tick, event, id, count].filter((v) => v !== undefined).join(' ')).join('\n')
 
-  return { check, checkChoices, start, step, copy, state, play, text }
+  return { check, checkChoices, start, step, copy, state, play, text, own }
 })()
