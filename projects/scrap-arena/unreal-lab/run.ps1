@@ -26,7 +26,8 @@ with the producer: the build loads the processor and the disk fully.
                           Leaves pictures. 30 minutes at most, and no new run after the 25th
                machines-rules  only the tests of that scene's rules, without Unreal
                first-scene-rules  only the tests of the first scene's state, what it waits for
-                          and what it tells the HUD and the sounds (issue 485), without Unreal
+                          and what it tells the HUD and the sounds (issue 485), and of taking
+                          the turret (issue 545), without Unreal
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
@@ -313,7 +314,7 @@ function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
   }
   $log = Join-Path $results "$Name.txt"
   $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines|first-scene):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines|first-scene|turret-recovery):|error|warning' } | ForEach-Object { Write-Host $_ } }
   if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
@@ -360,7 +361,10 @@ try {
 
   if (& $wants 'machines-rules') { Test-Rules 'machines-rules' 'two-machines.cpp' '' }
 
-  if (& $wants 'first-scene-rules') { Test-Rules 'first-scene-rules' 'first-scene.cpp' '' }
+  if (& $wants 'first-scene-rules') {
+    Test-Rules 'first-scene-rules' 'first-scene.cpp' ''
+    Test-Rules 'turret-recovery-rules' 'turret-recovery.cpp' ''
+  }
 
   if (& $wants 'build') {
     # Without it the first run would make every shader again.
