@@ -6,6 +6,12 @@ is framed, what it is compared with and when it is accepted. Everything here is
 **[Proposed]**, except where the owner's answer is cited. A fictional game: appearance
 only, nothing on how a real device works.
 
+**The trailer is suspended since 2027-01-02: sections A and C are off the list** and take no
+window and no GPU time. The owner's words, as relayed by the coordinating session and
+recorded in #271: «Io mettere in pausa se non anzi proprio cancellerei l'idea del trailer».
+It starts again only on a new request from the owner. The text of A and C stays as a record,
+and nothing already made is deleted.
+
 How to make and judge a render is in [the render guide](art-bible-renders.md). The
 pictures, the models and the references are private and never go to GitHub.
 
@@ -13,19 +19,25 @@ pictures, the models and the references are private and never go to GitHub.
 
 | # | Picture | State | Needs |
 | --- | --- | --- | --- |
-| A | Trailer keyframes 4, 3, 1, 2 in the realistic finish | **ready to try** | a window |
-| B | Modules, boards 1, 2, 3 in the accepted look | **ready to try** | a window, after A |
-| C | Trailer keyframes 5 and 6 | not ready | models, then A accepted |
+| A | Trailer keyframes 4, 3, 1, 2 in the realistic finish | **suspended** 2027-01-02; was: ready to try | a window |
+| B | Modules, boards 1, 2, 3 in the accepted look | **boards accepted** 2027-01-01, work not closed (#386); was: ready to try | [what is open](#b-the-boards-of-the-modules-386) |
+| C | Trailer keyframes 5 and 6 | **suspended** 2027-01-02; was: not ready | models, then A accepted |
 | D | How a stopped part and a warning look | not ready | an agreed design |
 | E | The garage, two machines in four moments | not ready | models, and the owner's wish to see it |
 
 "Ready to try" means that the code is written and compiles. **It has not been run in
 Blender**, so the first minutes of the window go to what does not work.
 
-**If there is time for one thing only, it is A.** Few pictures, finished: a picture that
-fails its conditions is made again or left out, never shown "for now".
+**If there is time for one thing only, it is A** (as first written; see below). Few
+pictures, finished: a picture that fails its conditions is made again or left out, never
+shown "for now".
+
+**Since the suspension A has no priority**, and the boards of B need no render: the owner
+accepted them on 2027-01-01 (#386). What goes into the next window is the producer's decision.
 
 ## A. Trailer keyframes (#273)
+
+**Suspended since 2027-01-02. Do not start.**
 
 The owner accepted keyframes 1 to 4; keyframes 1, 2 and 3 in the earlier drawn finish,
 4 in the realistic one. What is made now is the finish of 1, 2 and 3 and two small
@@ -68,6 +80,21 @@ new finish.
 
 ## B. The boards of the modules (#386)
 
+**State on 2027-01-02.** The owner accepted the three boards on 2027-01-01, then saw the
+modules moving and answered on Discord «Si no B»: the movement convinces; the Martian
+sprinkler and parasol drawn again are refused, so **the shapes of board 3 stay**; the closed
+Martian net is drawn again. The answers are in #386. Still open:
+
+- the closed Martian net: the owner chose B, to have it drawn again. That was done on
+  2027-01-02, in the window of 06:38 opened by the producer; the pictures are private and
+  wait for the owner's look. How they are shown is the producer's matter: by the
+  clarification in #386, no new question on the net is asked from here;
+- the supplement in line with the accepted boards: PR #515;
+- the reading test of board 3 with two people who do not know the work: not done;
+- questions 1 and 2 of the decision table below. Question 3 is answered, except for that net.
+
+The rest of this section is the plan as written on 2027-01-01, before the boards were made.
+
 The owner accepted the look of the three light modules, so the three boards are made
 again in it: same room, same light, same lens; the module turns, not the camera.
 
@@ -98,16 +125,19 @@ the rest of board 1 start. Then 3, then 2, which has the most to go wrong.
       weakest so far are the Martian sprinkler and the Martian jammer, seen alone;
 - [ ] nothing suggests a working inside, a size or a power.
 
-**What the owner decides on them.** The questions are those of the supplement's
-[decision table](art-bible-modules-and-effects.md#decisions-for-the-owner): 1, "Does the line of a
-shot say who shoots, and source and mark the faction?"; 2, "Cold white for the effects of the
-fortress cities, amber for lamps only?"; 3, the four ideas, to be judged on board 3. The owner's
-answer to the first boards was about the finish and named none of them, so all three are open.
-They are not asked again here.
+**What the owner decides on them** (as written on 2027-01-01; for the answers since then,
+see the state above). The questions are those of the supplement's [decision
+table](art-bible-modules-and-effects.md#decisions-for-the-owner): 1, "Does the line of a
+shot say who shoots, and source and mark the faction?"; 2, "Cold white for the effects of
+the fortress cities, amber for lamps only?"; 3, the four ideas, to be judged on board 3. The
+owner's answer to the first boards was about the finish and named none of them, so all three
+were open then.
 
 Afterwards a new pull request brings the words of the supplement in line with the boards.
 
 ## C. Keyframes 5 and 6
+
+**Suspended since 2027-01-02. Do not start**, models included.
 
 They need two machines that do not exist as models: the blue and cream walker of the
 garrison and the Scavenger tractor, and a street. Framings are in the trailer's direction.

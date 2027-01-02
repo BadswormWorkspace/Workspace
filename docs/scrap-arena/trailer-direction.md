@@ -1,5 +1,11 @@
 # Scrap Arena: visual direction of the concept trailer
 
+**Suspended since 2027-01-02.** The owner's words, as relayed by the coordinating session
+and recorded in #271: «Io mettere in pausa se non anzi proprio cancellerei l'idea del
+trailer». Nothing on this page is to be started. It is kept as a record, with the pictures,
+models and scripts; what the owner accepted stays accepted. It starts again only on a new
+request from the owner.
+
 Issue #272, astra, 2026-12-31. It goes with the storyboard,
 `docs/scrap-arena/trailer-30s-storyboard.md` (#271, PR #276), which sets the
 shots, the times and the delivery. Status on 2027-01-01: the owner accepted
