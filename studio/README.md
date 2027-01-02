@@ -28,8 +28,9 @@ studio/
 Roles: partner, producer, game designer, gameplay programmer, artist, audio and
 VFX, QA, playtester, game research and innovation designer, UX/UI designer,
 level and encounter designer, technical artist, balance and systems designer,
-art director, and engine and physics lead. Partner, producer, QA, playtester,
-the research designer, the art director and the engine and physics lead are not
+art director, engine and physics lead, and fictional technology designer.
+Partner, producer, QA, playtester, the research designer, the art director, the
+engine and physics lead and the fictional technology designer are not
 ranked (`ranked: false` in their role front matter);
 every other role is.
 
