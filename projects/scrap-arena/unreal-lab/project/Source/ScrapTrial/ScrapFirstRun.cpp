@@ -19,8 +19,9 @@ namespace
 	// From the middle of the tank, in cm: rules-test/first-scene.cpp fires from here as well.
 	constexpr double FireFrom = 1800.0;
 	constexpr double NearEnough = 100.0;
+	constexpr double NoticeOver = Scrap::FirstScene::NoticeSeconds;
 	// Until the vehicle stands still on its wheels.
-	constexpr int32 SettleFrames = 60;
+	constexpr double SettleSeconds = 1.0;
 
 	// The ways to a turret that cannot be taken head on, in the tank's own metres: ahead of it, and
 	// to the side where the turret lies. The first is backwards. Beside the tank there is a hand's width.
@@ -42,7 +43,6 @@ void FScrapFirstRun::Next(EStep To)
 {
 	Now = To;
 	InStep = 0.0;
-	Frames = 0;
 }
 
 void FScrapFirstRun::Picture(const TCHAR* Name) const
@@ -107,9 +107,11 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 	AScrapVehicle& Vehicle = *Mode.GetVehicle();
 	const AScrapTank& Tank = *Mode.GetTank();
 	const FScrapFirstScene& Scene = *Mode.GetFirstScene();
+	const double Before = InStep;
 	InStep += Seconds;
 	Total += Seconds;
-	++Frames;
+	// True in the one frame in which the step has lasted this long, whatever the frames' length.
+	const auto At = [&](double Moment) { return InStep >= Moment && Before < Moment; };
 	const FTransform Pose = Vehicle.MeasuredPose();
 	const double Speed = Vehicle.GetSpeed();
 	const FVector Middle = Vehicle.GetMiddle();
@@ -132,7 +134,7 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 	switch (Now)
 	{
 	case EStep::Start:
-		if (Frames == SettleFrames)
+		if (At(SettleSeconds))
 		{
 			NoteStart(Mode, TEXT("start"));
 			Picture(TEXT("start"));
@@ -143,11 +145,11 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 	case EStep::TooNear:
 		Aim = Pose.TransformPosition(FVector(700.0, 0.0, 0.0));
 		bFire = true;
-		if (Frames == 60)
+		if (At(1.0))
 		{
 			Picture(TEXT("too-near"));
 		}
-		if (Frames == 90)
+		if (At(1.5))
 		{
 			Notes += FString::Printf(TEXT(",\"too_near\":{\"reach\":\"%s\",\"shots\":%d}"), FScrapFirstScene::NameOf(Vehicle.GetReach()), Shots);
 			Next(EStep::Approach);
@@ -175,7 +177,7 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 	}
 	case EStep::Cut:
 		bFire = Tank.FindCube("turret_ring", Middle, Aim);
-		if (Frames == 60)
+		if (At(1.0))
 		{
 			Picture(TEXT("firing"));
 		}
@@ -186,7 +188,7 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		}
 		break;
 	case EStep::Collect:
-		if (Frames == 90)
+		if (At(1.5))
 		{
 			Picture(TEXT("turret-off"));
 		}
@@ -206,27 +208,26 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		break;
 	case EStep::Done:
 		Throttle = Brake;
-		if (Frames == 60)
+		if (At(1.0))
 		{
 			Picture(TEXT("recovered"));
 		}
-		if (Frames < 200 && Scene.Rules.CanRestart())
+		if (MayRestartAt < 0.0 && Scene.Rules.CanRestart())
 		{
-			Notes += FString::Printf(TEXT(",\"done\":{\"after_s\":%.3f,\"enter\":"), InStep);
-			Frames = 200;
+			MayRestartAt = InStep;
 		}
-		if (Frames == 230)
+		if (At(NoticeOver + 0.5))
 		{
 			Picture(TEXT("done"));
 		}
-		if (Frames == 260)
+		if (At(NoticeOver + 1.0))
 		{
-			Notes += Mode.PlayAgain() ? TEXT("true}") : TEXT("false}");
+			Notes += FString::Printf(TEXT(",\"done\":{\"after_s\":%.3f,\"enter\":%s}"), MayRestartAt, Mode.PlayAgain() ? TEXT("true") : TEXT("false"));
 			Next(EStep::Again);
 		}
 		break;
 	case EStep::Again:
-		if (Frames == SettleFrames)
+		if (At(SettleSeconds))
 		{
 			++Again;
 			NoteStart(Mode, Again == 1 ? TEXT("again_1") : TEXT("again_2"));
@@ -243,11 +244,11 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		}
 		break;
 	case EStep::Failed:
-		if (Frames == 90)
+		if (At(1.5))
 		{
 			Picture(TEXT("failed"));
 		}
-		if (Frames == 120)
+		if (At(2.0))
 		{
 			Notes += FString::Printf(TEXT(",\"failed_enter\":%s"), Mode.PlayAgain() ? TEXT("true") : TEXT("false"));
 			Next(EStep::Again);

@@ -37,11 +37,12 @@ private:
 	EStep Now = EStep::Start;
 	double InStep = 0.0;
 	double Total = 0.0;
-	int32 Frames = 0;
 	FString Notes;
 	FString Stopped;
 	FVector Start = FVector::ZeroVector;
 	int32 ShotsBefore = 0;
+	/** When, after the turret was collected, the scene could be played again. Not yet: -1. */
+	double MayRestartAt = -1.0;
 	/** How often the scene was played again. */
 	int32 Again = 0;
 
