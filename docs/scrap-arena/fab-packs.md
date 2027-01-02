@@ -161,6 +161,31 @@ such as ours may open and edit those files has [no answer from Epic][assistant].
 Until it has one, we keep those three away from our agents and from the image and
 video models. That is a caution of ours, not a reading of the law.
 
+### Excluded from agents and models
+
+Added 2027-01-02. **Forest Strip** above, and two Fab staging packs that were in
+no page of this repository:
+
+| Pack | Seller | Licence and listing | Backup |
+|---|---|---|---|
+| `Fire_EXP_Vol01_Free` ([Realistic Fire & Explosion VFX Vol.1, free starter pack](https://www.fab.com/listings/2adf4e4e-5f1d-4543-9e8c-192fe3c9a8ed)) | DeepBlues | Fab Standard; "Allows usage with AI: No" | no copy found |
+| `SFX_Essentials_FREE_SAMPLE` (SFX Essentials, free sample; listing `c1913024-9011-41c6-95e9-3273724c3bd0`) | InspectorJ | Fab Standard; AI flag: not allowed | no copy found |
+
+- **No agent and no model** (language, image, video or audio) opens, analyses,
+  converts, moves or deletes the content of these three. The original files and
+  their origin are kept.
+- Nothing from them goes into the repository, a game package or a sound
+  selection. Only listing data and counts of files are recorded.
+- **One thing done before the flag was known:** an agent took the read-me picture
+  out of the SFX pack and looked at it, to find the licence, then deleted the
+  extracted copy. No sound was opened.
+- The two names appear in no file of `concept/scrap-arena`, of the 5.8 demo
+  branch or of the 5.9 branch (`git grep`, before this section).
+- Proof that the two were claimed, and the search for a backup by content, are
+  missing: the search was by folder and file name.
+- **Instead, without taking anything new:** our own effects and sounds, and CC0
+  or public-domain material whose licence is already recorded.
+
 ## What was not checked
 
 - The sizes in metres of the rocks are those of the listing. Nothing was compared
