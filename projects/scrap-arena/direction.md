@@ -68,6 +68,17 @@ As the partner reads it: the "si" answers the question announced, the only one i
 the partner told the owner so at once. It approves no rule, picture or page by itself, and it changes
 nothing already decided: a look accepted on a picture stays accepted as a look.
 
+## 2027-01-02: light and materials come before the bodywork (relayed answer)
+
+Issue #215, decision 2 of the Graphics and VFX Bible (#553): "Light and materials before bodywork?". The
+owner answered in the coordinator's chat at 09:38:38 UTC+1 (08:38:38Z), as it was passed on to the
+partner: "Sì, luce/materiali prima". The words of the question as it was put there are not available.
+
+- **Light and materials are set first, then the bodywork of the vehicles.**
+
+As the partner reads it: it gives the order inside stage M3 of the roadmap. It opens no work, and the
+still pictures of the bodywork keep their own yes.
+
 ## 2027-01-02: fun in single player first, bots become players later (relayed answer)
 
 Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
