@@ -89,36 +89,49 @@ where everything outside the machine's mask has been put back from A.
 | # | Check | Kind | Passes when |
 | --- | --- | --- | --- |
 | 1 | **Outline** | measured | the largest distance between the outline cut from the picture and the model's mask is within the limit below |
-| 2 | **Parts** | counted | every part on the list is there, in its place, once; the count is written for each part and view |
-| 3 | **Outside the mask** | measured | the largest difference from A, on any of the three colour channels, is **zero** at every pixel more than 2 pixels outside the mask |
+| 2 | **Parts** | by eye, with a count | every part on the list is seen inside its own outline, and nowhere else; the count is written for each part and view |
+| 3 | **The join** | by eye, after a script | along the machine's edge there is no halo, cut, doubled line or jump in light |
 | 4 | **Nothing invented** | by eye | no tile has lettering, a signature, a mark, a person or an object that A does not have |
 | 5 | **Same machine** | measured, then by eye | colour: each part's shift agrees between views, within 5; marks: see below |
 | 6 | **Contact** | by eye | every support touches the ground with its own shadow, on the side the light asks for |
 | 7 | **Materials** | by eye | the list of the [render guide](art-bible-renders.md#approval), reflections included |
 
+- **1, the distance.** Both outlines are taken at half cover, holes included. For every pixel
+  of each one, the distance to the nearest pixel of the other; the largest of all, in both
+  directions, is the number.
 - **1, the limit.** The same cut-out is made on A, where the true mask is known. Its largest
   error plus 2 pixels is the limit, one for each view. A thin part that the cut-out loses on
   A, such as a cable, is left out of 1 and named in the sheet, or the limit would grow too
   wide; it is looked at in 2.
 - **2, the list.** Written from the model before any try, with its SHA-256 in the sheet. A
-  part counts in a view when its index covers at least 100 pixels there.
+  part counts in a view when its index covers at least 100 pixels there. The outline of each
+  part, from its index, is drawn over the picture: the sheet says for each part and view
+  "inside", "moved" or "missing", and only "inside" passes.
+- **3, how to look.** First a script confirms that the finished picture is equal to A beyond
+  2 pixels from the mask. That only proves that our script put the background back: it says
+  nothing about the model, and a difference is mended, not judged. Then the edge is followed
+  at full size, tile by tile as in 4.
 - **4, how to look.** The picture is cut in 4 by 4 tiles, each seen at full size beside the
   same tile of A. The sheet has one answer for each tile, and the place of every "yes".
 - **5, colour.** For each part seen in two views: the middle (median) colour over its index,
   in CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5
   at most. Taking A away removes the light, which changes from view to view.
-- **5, marks.** The three largest marks of each part in one view are looked for in the
-  others. Where the same surface is in sight, a missing mark is a "no". With one view only,
-  5 is written as "not made".
+- **5, marks.** By eye, on the tiles of 4. In one view quinn-qa names up to three marks for
+  each part, with their place; in the others the sheet says "found", "missing" or "out of
+  sight". One "missing" is a "no". With one view only, 5 is written as "not made".
 
-**The gate is tried before it is used.** Four pictures spoiled on purpose must fail: a
-support shortened by 5% (1), a lamp removed (2), a signature added (4), a part recoloured in
-one view (5). If one passes, that check is mended first. The 2, 5 and 100 are starting
+**The gate is tried before it is used.** Pictures spoiled on purpose must fail: a support
+shortened by 5% (1), a lamp removed (2), the background changed just beyond 2 pixels from
+the mask and the machine pasted with a pale halo (3), a signature added (4), a part
+recoloured in one view and a mark wiped from another (5). If one passes, that check is mended first. The 2, 5 and 100 are starting
 values. Limits and list are then written in the sheet **before the first try of B or C**;
 if one changes later, every try is judged again.
 
-How far a model moved the background is recorded, and so are time and peak memory: facts,
-not a pass.
+**How far a model moved the background** is measured on its own picture, before anything is
+put back: the middle and the 99th percentile of the difference from A outside the mask, for
+each channel. It is recorded and does not stop a picture: that background is thrown away,
+and C, which has no mask, would fail before its machine is looked at. Time and peak memory
+are recorded too.
 
 **Result.** A way is usable if at least three of its four tries pass on all three views.
 Then astra compares it with A without being told which is which; quinn-qa keeps the key.
@@ -152,7 +165,7 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 - [ ] mira-artist has the scene and its passes; the list of parts is written and hashed.
 - [ ] otto-producer opens a window for A. The cut-outs run on the graphics card too
       (`birefnet`, already installed), so trying the gate needs a window as well.
-- [ ] The gate has failed the four spoiled pictures, which are made from A.
+- [ ] The gate has failed all the spoiled pictures, which are made from A.
 - [ ] After A, and only if it is wanted: the owner's yes to the download for B.
 
 Apart from these, and not a reason to wait: the owner says which renders were deformed.
