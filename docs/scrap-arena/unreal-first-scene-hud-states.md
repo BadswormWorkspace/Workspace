@@ -37,9 +37,12 @@ lower part of the screen, outside the middle 40%.
 - In 2 the cannon's bar fills in the 1.5 s between two shots, and `ready` is gone until it is full.
 - In 3 the other two lines of #364, `Too high for your gun` and `Your gun cannot turn that far`, take the
   same place. Without a reason the sign is shown alone.
-- **Proposed: the words belong to 3, the phase `cut`, only.** In 4 to 8 a point the cannon cannot reach
-  shows the struck circle alone. At the first opening of #545, `Too low for your gun` stayed on the screen
-  over `Turret recovered`; close to the loose turret it would say so all the time.
+- **Proposed rule, already in the code:** the words show in state 3 only, that is while the phase is
+  `cut`. In states 4 to 8 a point the cannon cannot reach shows the struck circle alone. At the first
+  opening of #545, on the build of `0fa2f688`, `Too low for your gun` stayed on the screen over
+  `Turret recovered`; close to the loose turret it would say so all the time. The later code of #545
+  already keeps the words to `cut` (`ScrapHud.cpp` at `76e065d1`); it is not merged, and has not been
+  seen on screen.
 - `Enter` leads back to 1, the keys line included: it goes again at the first shot.
 - In 7 and 8 the diamond is gone. If both happen at once, 8 is shown.
 - In 5 to 8, the phases `done` and `failed`, the crosshair stays: [dante proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)
