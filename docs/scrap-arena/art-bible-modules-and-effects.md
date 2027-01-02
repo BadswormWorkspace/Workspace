@@ -231,11 +231,15 @@ board 3 shows, as the owner accepted it:
   about them by name: **[Proposed]**.
 - **The Martian net, closed, is not decided.** In the moving study it starts half folded,
   opens into the net of board 3 and folds again. Folded, its ribs read as the hand of a
-  skeleton, and the owner asked for that shape to be drawn again. Open, it stays as it is.
-- **The weakest shapes alone** are the Martian sprinkler and the Martian jammer. In astra's
-  own test on the drawn boards, made before the realistic ones, an AI agent that was given
-  no titles took them for a thorny plant and a palm; the test with two people is still to do. Two new shapes were offered, and the owner kept those of board 3. In the game
-  they will need help from movement and from the place where they stand.
+  skeleton, and the owner asked for that shape to be drawn again. That was done on
+  2027-01-02 ([astra's note on #386][net]); the owner has not seen it yet. Open, it stays as
+  it is.
+- **The weakest shapes alone** are the Martian sprinkler and the Martian jammer. By astra's
+  own account, with no record in the repository, an AI agent that was shown the drawn boards
+  without titles, before the realistic ones, took them for a thorny plant and a palm. The
+  test with two people is still to do. Two new shapes were offered, and the owner kept those
+  of board 3. In the game they will need help from movement and from the place where they
+  stand.
 
 The defence head must look **small and turned to the sky**, out of scale for a
 machine on the ground: its rule is in the weapon system, section 5, and the drawing
@@ -266,7 +270,7 @@ consistency of the views. The sheets are studies, not models for the game.
 | Boards 1, 2 and 3, version 1 | accepted, a visual decision on that version | 2027-01-01 |
 | The movement of the modules | accepted | 2027-01-02 |
 | A Martian sprinkler and a Martian parasol drawn again, in place of those on board 3 | no: board 3 stays | 2027-01-02 |
-| The closed Martian net | to be drawn again | 2027-01-02 |
+| The closed Martian net | to be drawn again (B). Drawn since, [see #386][net]; not seen by the owner yet | 2027-01-02 |
 
 The answers are on #386. They concern the look only: no rule, no model for the game, no
 quality check.
@@ -288,7 +292,7 @@ versions of the four ideas.
 | --- | --- | --- |
 | 1 | Does the line of a shot say who shoots, and source and mark the faction? | Yes: it keeps the game readable |
 | 2 | Cold white for the effects of the fortress cities, amber for lamps only? | Yes: amber is taken by the player's shots |
-| 3 | The four ideas: dovecote, landing net, sprinkler, umbrella? | The owner first answered "yes, though I should see them in action", then accepted board 3, and the movement on 2027-01-02. Open: the closed Martian net |
+| 3 | The four ideas: dovecote, landing net, sprinkler, umbrella? | Answered: board 3 accepted on 2027-01-01, the movement on 2027-01-02. Before that, asked about the boards, the owner had said yes and asked to see them in action. Open: the closed Martian net |
 
 ## Sources
 
@@ -316,3 +320,4 @@ product was used.
 [7]: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118
 [8]: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
 [9]: https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/
+[net]: https://github.com/BadswormWorkspace/Workspace/issues/386#issuecomment-8300759878
