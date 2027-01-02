@@ -56,6 +56,7 @@ Numbers change, so here are the commands that give them, from the root of the re
 | Names and comments in the Unreal code | `git grep -n -i -E 'godot\|\.gd\b' -- projects/scrap-arena/unreal-lab`, once it is on the branch | rename, with the same numbers |
 | Pages that are only about Godot | `baseline-manual.md`, `unmerged-godot-census.md`, the old code plans | remove, once their rules are written elsewhere |
 | `baseline-rules.md` | | keep until Unreal has its own page of rules and numbers |
+| The balance numbers, `balance-matrix.md` | `evidence/balance-220/balance_matrix.gd` makes them, and needs `game/` | say that they cannot be made again, and measure in Unreal (#290) |
 | Old cards | `git grep -l -i godot -- workspace/2026-12-25_scrap-arena` | archive |
 | `direction.md` | `git grep -n -i godot -- projects/scrap-arena/direction.md` | last of all: keep every decision about the game, in neutral words; take out the sections only about Godot, and the quotes that name it. Before the pull request, a list of the decisions shows that none was lost |
 
@@ -92,32 +93,54 @@ and are equal. The library sounds were compared by name and size only, because o
 
 ## The pull requests
 
-| Which | What they are | Proposed |
-|---|---|---|
-| #264, #353, #361, #362, #364, #369, #371, #377, #396 | they change `game/` | propose to close, each by its number, after saving what only they hold |
-| #376, #401, #411, #429, #451, #471, #490, #492, #496, #543, #546, #548, #551, #552 | the Unreal trial, each built on the one before | keep: they are the game now |
-| #519, #549 | corrections to the pages of the first Unreal scene, straight on the parent branch | keep |
-| #430, #444 | the plan of the move, and the rules it copies | bring up to date: no more comparing |
+pip-playtester read in full those that could close. "Save first" is a condition: without it the number is not
+put to the owner.
 
-What closing would lose is in the [census](unmerged-godot-census.md): the approved design of the three yards
-(#264, #371), the design of the gun's reach (#364), and the recipe of the raiders' vehicle (#369).
-The recipes of the tank's sounds are no longer only there: the parent branch has them whole. What #353 and #361
-still hold alone is how the sound follows the driving: volumes, pitch and distances, to be written on paper. #377 also holds the commit `285d703`.
+| Number | Proposed | Save first |
+|---|---|---|
+| #264 | close | nothing: all of it is in #371 |
+| #353 | close, after #361 | nothing: the recipes and the chosen sounds are on the parent branch |
+| #361 | close | how the sound follows the driving: when it rises, volumes, pitch, distances |
+| #362 | close | the eye at 1 m and the free aim, into `first-person-design.md`, which still says 0.75 m |
+| #364 | close | `gun-reach-design.md`, which exists only there |
+| #369 | **do not close as it is: recover** | the raiders' vehicle has a look the owner approved and is not code of the old engine. A new pull request without `game/`: its script, layout and evidence, the change to `motion_checks.py`, its manifest lines at the new paths |
+| #371 | close | the approved text of the three encounters, `proving-city-encounters-design.md`, and its measures |
+| #377 | close | the tag on `285d703`; how hard a dead side pulls, how enemies cope, the tracks that move |
+| #396 | close | nothing |
+| #376, #401, #411, #429, #451, #471, #490, #492, #496, #543, #546, #548, #551, #552 | keep: the Unreal trial, each built on the one before | |
+| #519, #549 | keep: corrections to the pages of the first scene | |
+| #430 | update: the approved plan, without the comparison | its section on Epic's licence |
+| #444 | update, and merge **before step 5**: it is the list of rules and numbers to copy | the defaults written in the scripts, and gravity and damping, which are in no data file |
+
+**The [census](unmerged-godot-census.md) is emptied before it goes:** on the parent branch it is the only copy of
+several numbers of #364 and #377.
 
 ## The issues
 
-By title and by part of the texts: each one is read in full before it is touched. Every issue that closes gets
-a comment with the reason.
+Read in full by pip-playtester, with their comments. Every issue that closes gets a comment with the reason.
 
-| Group | Issues | Proposed |
+| Number | Proposed | Save first |
 |---|---|---|
-| Only about the Godot build | #206, #221, #265, #268, #389, #392, #399 | propose to close, each by its number: #399 last, when the clean-up is done |
-| A rule or a wish that holds in Unreal | #218, #281, #290, #305, #337, #338, #339, #347, #348, #351, #356, #363, #365, #368, #417, #418 | keep, and rewrite for Unreal |
-| The evaluation of Unreal | #370, #398 | keep: it is the laboratory's open work. They close only when the owner has chosen |
-| Names Godot only in passing | #216, #383, #386, #400, #450 | keep, and correct the line |
-| The rest | `gh issue list --state open` | keep |
+| #206, #268, #392 | close: about the old build only | nothing |
+| #221 | close | its table of criteria, which are requests of the player; #145 is not closed with it |
+| #265 | close | the questions for the trial by hand |
+| #337 | close: built and merged (#345) | nothing: the values are in `brick-and-sheet-metal-design.md` |
+| #389 | close | "at most three flashes a second" without a link to the old code; the choice between a slower flash and none, never made, goes where the warning is drawn |
+| #418 | close: a defect not to be copied | the case that shows it, into #444 |
+| #399 | close last | the decisions written only in its comments |
+| #218 | rewrite | the approved design, from #371 |
+| #290 | rewrite: in Unreal the values are measured from the start | ilan's two comments and `evidence/320-salvage-rule.md` |
+| #338 | rewrite | as #362 |
+| #348 | rewrite | as #361 |
+| #351 | rewrite | as #364 |
+| #365 | rewrite | as #377 |
+| #305, #347, #356, #363, #417 | rewrite | nothing |
+| #368, #216, #383, #386, #400, #450 | keep, and correct a line | |
+| #339, #370, #398 | keep. The last two are the laboratory's open work, until the owner has chosen | |
+| #281 | **to choose:** the trial of the faction colours, made again in Unreal or dropped | the way of reading it blind, and of counting its cost |
+| The rest, `gh issue list --state open` | keep | |
 
-Closed issues stay as they are: they are history.
+Closed issues stay as they are: they are history. No new issue repeats one of these: the work is tracked in #399.
 
 ## The order
 
@@ -129,7 +152,7 @@ request of its own that can be reverted, with quinn-qa's review.
 | 0 | **Make it safe.** A Git tag on `285d703` and one on the last `concept/scrap-arena` that holds Godot; a copy of `.superpowers/trial/reference` and `played-from.txt`; the asset store checked against the manifest and its backup | both tags are on GitHub, and every file is found. Done for the models and the free sounds; the library's contents are still to be compared |
 | 1 | **Bring Unreal in.** The chain of the trial's pull requests goes into `concept/scrap-arena`, each number with its yes. By ordinary merges, or all at once from the top: squashing them one by one can give false conflicts | the game that is played is on the parent branch |
 | 2 | **Move the shared models and sounds** out of `game/`, with the manifest, the recipes and the trial's paths in the same pull request | the trial builds, and its checks of the files pass |
-| 3 | **Save the rules.** What only the Godot pull requests hold goes on paper; the data of the rules gets its home in Unreal | nobody needs `game/` to know a rule |
+| 3 | **Save the rules,** in small pull requests: #444 with what is in no data file; the design pages of #362, #364 and #371; the numbers of #361 and #377; the raiders' vehicle from #369; the core's numbers. The data of the rules gets its home in Unreal | each "save first" above is on the parent branch, and nobody needs `game/` to know a rule or to build a model |
 | 4 | **Take out the comparison:** the stage `reference` and its script, keeping the tests that do not depend on it | the remaining tests pass |
 | 5 | **Remove `game/`** and the pages only about it, then the name from the pages that stay, `direction.md` and this page last | `git grep -i godot -- projects/scrap-arena docs/scrap-arena workspace/2026-12-25_scrap-arena` finds nothing |
 | 6 | **Issues and pull requests,** closed or rewritten as above | each has its reason written |
@@ -145,6 +168,6 @@ request of its own that can be reverted, with quinn-qa's review.
 
 ## Not checked
 
-The issues were not all read in full. What the other departments use from `game/` was read from the recipes, not
-asked. The top of the Unreal chain (#552, `76e065d1`) merges into the parent branch without text conflicts, tried
+The issues and pull requests to keep were not read again. What breaks at each step in the code, the tests and the CI
+is still to come from ilan-gameplay-programmer. The top of the Unreal chain (#552, `76e065d1`) merges into the parent branch without text conflicts, tried
 without changing any branch; the result was not built.
