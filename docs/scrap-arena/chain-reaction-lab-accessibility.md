@@ -35,7 +35,7 @@ Number 3 comes from the code and the accessibility tree. No screen reader was tr
 ## Smaller
 
 - **Delays by keyboard are a long way round.** The links come before the delay buttons in the Tab order.
-  In puzzle 2, from the top: ten Tab to the first button, eight Shift+Tab back to its link. Enter on a
+  In puzzle 2, from its button at the top: ten Tab to the first delay, eight Shift+Tab back to its link. Enter on a
   link with nothing taken places the first free delay, which is shorter, but the page does not say so.
 - **Below 900 lines the board's text shrinks** to 14.1 px (1366×657, 1280×720). The 16 px rule of the
   project is stated at 900 lines, where it holds.
