@@ -16,8 +16,8 @@ Issue #485, level and encounter designer (rex), 2027-01-02.
 - **The lowest pair is the red turret against the building's brick,** seen from
   part of the right half of the yard.
 - **No single grey for the ground reads against everything.** A dark one is
-  still the better bargain: it keeps the player's grey and the tank's ochre,
-  and it costs on the turret.
+  still the better bargain: it keeps the player's main paint and the tank's
+  ochre, and it costs on the turret's red and on the player's darker panels.
 - **There is no way out,** and the scene asks for none.
 
 ## The map
@@ -99,7 +99,8 @@ Distance between two colours as `check_places.py` of the
 [Art Bible](art-bible.md#colour) estimates it: in sun or shade, whichever is
 worse, over three kinds of sight. **Under 8, the floor the Art Bible proposes, a
 pair reads badly.** Below, an overcast day at 10 m; the script also gives full
-sun and low sun, mostly lower, and 54 m, where all are lower.
+sun (`clear day` there) and low sun, mostly lower, and 54 m, where all are
+lower.
 
 | Behind the machine | Player's `paint` | Player's `panel` | Tank's ochre | Turret's red |
 |---|---|---|---|---|
