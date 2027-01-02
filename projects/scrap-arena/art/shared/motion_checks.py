@@ -136,6 +136,14 @@ WHEELED = {
         "volumes": (),
         "keep_clear_free": False,
     },
+    "raider": {
+        "wheels": ("raider_wheel",),
+        "fixed": ("raider_hull", "raider_cab"),
+        "linkage": {"raider_hull": (), "raider_cab": ()},
+        "tyre": ("tyre", "tread"),
+        "volumes": (),
+        "keep_clear_free": False,
+    },
 }
 
 
