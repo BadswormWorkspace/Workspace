@@ -1,5 +1,5 @@
 ---
-role: 3d-asset-artist
+role: asset-artist
 ranked: true
 ---
 
