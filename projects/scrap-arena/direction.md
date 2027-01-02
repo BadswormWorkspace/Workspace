@@ -52,12 +52,22 @@ The chassis is the wedge coupé that exists (#119), to which the owner had said 
   veicolo", over small parts only, or the tank's parts too. mira-artist then reckoned
   that the turret fits only on its edge and without its gun, about a metre above the roof
   ([the figures](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8311744127), as
-  the partner had them from mira). The owner was told, and judges it on the next sketch.
+  the partner had them from mira). The owner was told, and then saw it drawn at that size.
 - **It is the player's.** At 17:50:26, "a" to "Del giocatore": a machine one can drive, grey, with the gear
   in other colours.
 
-Not decided: the spikes that are left, and the wing and fins drawn lower. Sizes are reckoned and not tried
-on the model. Nothing is modelled or built.
+- **Spikes, wing, fins and the upright turret are as drawn.** At 18:09:28, to "Ti va bene la coupé così?":
+  "A , ma la bocca piu- aggressiva la voglio" (a repeated letter left out). The spikes on the mudguards
+  stay, the wing and fins are lower, and the turret travels upright behind the cabin. The floor of the
+  mouth comes down to the ground like a tongue, so that low pieces do not pass under it.
+- **The mouth has teeth and narrow headlights.** At 18:16:38, "C" to "Denti e fari stretti insieme, senza il
+  becco", over the teeth alone, advised, and a beaked bonnet without teeth. The teeth are looks only.
+- **The look is settled, as a drawing.** At 18:19:00, "A" to "L'aspetto della coupé è deciso così?": it is the
+  reference for when the model is made.
+
+Left for the model: the tongue scrapes the ground by mira's reckoning, and whether it lifts on a hinge is a
+question for the owner then; the largest cubes need room between the teeth. Sizes are reckoned and not
+tried on the model. Nothing is modelled or built, and this is not the go-ahead to do it.
 
 ## 2027-01-02: small scrap is collected on the move (relayed answer)
 
