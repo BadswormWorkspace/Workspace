@@ -1,6 +1,7 @@
 name: Checks
-# A commit is checked once: on its pull request, or on the long-lived branch or the
-# release tag it is pushed to. A branch with no pull request is checked by hand.
+# A commit pushed to a pull request starts one run, on the merge GitHub makes of it with
+# the base. What lands on a long-lived branch, or gets a release tag, is checked again
+# as it landed. A branch with no pull request is checked by hand.
 on:
   push:
     branches: [main, studio, 'concept/**']
@@ -14,8 +15,9 @@ permissions:
 concurrency:
   group: checks-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
-# Both jobs always run and answer. A step says what it skips for a pull request of
-# documents only (scripts/ci/classify-changes.mjs): without that answer it runs.
+# Both jobs always run and answer. The steps with an `if` are skipped for a pull request
+# of documents only (scripts/ci/classify-changes.mjs), and run without that answer. Those
+# left are the documents' checks, on Linux: npm ci, lint, test:template and test:studio.
 jobs:
   windows:
     runs-on: windows-latest
