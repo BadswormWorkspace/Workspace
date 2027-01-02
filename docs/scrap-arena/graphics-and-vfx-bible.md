@@ -22,8 +22,8 @@ value, no design or test of a real weapon.
 3. **The laptop gives up the light that bounces, not the meaning.** Epic asks for a stronger card than the
    GTX 1650 Ti for Lumen, Unreal's live bounced light. So every look must work without it.
 4. **The PC adds matter, never information.** What the player must understand is the same on both cards.
-5. **A rule becomes approved only when the owner has seen it in Unreal** and said yes to it (Owner,
-   2027-01-02, #558).
+5. **A rule becomes approved only when the owner has seen it in Unreal** and said yes to it: the owner's answer
+   of 2027-01-02, as vera reports it in #558, not merged yet.
 6. **The first demo is judged on the RTX 4070 alone:** High, 1920 x 1080, 60 frames a second. The laptop comes
    after it.
 7. **The long list of techniques is in [the catalogue](graphics-and-vfx-matrix.md),** corrected against the code. It
@@ -38,7 +38,7 @@ value, no design or test of a real weapon.
 | **Proposed** | Written by the studio. Everything on this page, unless marked |
 | **Seen in Unreal** | It was in a picture or a play of the Unreal scene. Seen is not approved |
 
-Path of a rule (Owner, #558): *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
+Path of a rule (the owner's answer as reported in #558, not merged yet): *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
 **Engine: Unreal 5.8, and no other.** The version in use is 5.8.4. Two files at `76e065d1` say so: the laboratory's
 inventory, `projects/scrap-arena/evidence/unreal-lab/inventory.md`, and the demo's script,
@@ -463,8 +463,8 @@ still needs its own yes, and the demo in progress comes first.
   after the demo and holds nobody.
 - M0 runs beside them and **must not break M1**: the demo takes its models, some sounds and the game's numbers from
   folders that the clean-up will touch.
-- Inside M3 (decision 2, answered): light and the least materials first, then the shell (decision 2). A body judged in the wrong
-  light is judged twice.
+- Inside M3: light and the least materials first, then the shell (decision 2, answered as relayed). A body judged in
+  the wrong light is judged twice.
 - The stills of the shell need a window for Blender, not for Unreal. What is painted in Blender does not travel:
   in Unreal it is made again from values.
 
@@ -494,7 +494,7 @@ vera takes them to the owner, one at a time, when they are needed.
 
 | # | Question | Where it stands |
 | --- | --- | --- |
-| 1 | Is a rule approved only after you see it in Unreal? | Answered: yes (#558). It approves no rule by itself; the page stays a proposal, rule by rule |
+| 1 | Is a rule approved only after you see it in Unreal? | Answered yes, as vera reports it in #558, not merged yet. It approves no rule by itself; the page stays a proposal, rule by rule |
 | 2 | Light and materials before bodywork? | Answered on 2027-01-02, as relayed in astra's chat: «Sì, luce/materiali prima». First a reference for light and materials, then the variants of the neutral base |
 | 3 | May a body variant add parts, or only change colours and materials? | **Open.** Advice: only colours and materials at first |
 | 4 | Do the player's variants stay grey and unmarked? | As decided on 2026-12-31 |

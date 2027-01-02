@@ -14,11 +14,12 @@ Two files of the repository hold the whole text:
 ## In short
 
 1. It is an index over the Art Bible, with the parts that were missing.
-2. Light and materials first, then the bodywork of a neutral base (answered on 2027-01-02).
+2. Light and materials first, then the bodywork of a neutral base (the owner's answer, as relayed on 2027-01-02).
 3. The first demo is judged on the RTX 4070: High, 1920 x 1080, 95 frames in 100 within 16.7 ms, memory and video
    memory measured. **That preset was never run yet.**
 4. The laptop comes after the demo and holds nobody.
-5. A rule is approved only when the owner has seen it in Unreal and said yes (Owner, #558).
+5. A rule is approved only when the owner has seen it in Unreal and said yes: the owner's answer, as
+   reported in #558, not merged yet.
 
 ## Stages
 
