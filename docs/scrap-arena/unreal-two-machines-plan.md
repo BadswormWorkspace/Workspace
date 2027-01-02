@@ -1,10 +1,11 @@
 # Scrap Arena in Unreal: both machines with their real shapes, the plan
 
-**A plan on paper. Nothing starts from it.** Issue
+**Nothing has been played yet.** Issue
 [#495](https://github.com/BadswormWorkspace/Workspace/issues/495), by dante, 2027-01-02. It is the second half of step 2 of the
 [first scene](https://github.com/BadswormWorkspace/Workspace/pull/487), after the
-[heavy cannon](https://github.com/BadswormWorkspace/Workspace/pull/492). The code is written only after the
-owner's yes. Unreal is opened only after quinn's review and the producer's go. A video game only.
+[heavy cannon](https://github.com/BadswormWorkspace/Workspace/pull/492). The owner has said yes to both
+machines and to one opening ([#509](https://github.com/BadswormWorkspace/Workspace/issues/509)). Unreal is
+opened only after quinn's review of the code and the producer's go. A video game only.
 
 ## In short
 
@@ -48,8 +49,17 @@ again. If the two runs with boxes do not agree with each other, the difference i
 concluded, with the first shell where they part. The same if in any run a shell meets something else
 than the machine it is fired at, such as a loose piece.
 
+Added on 2027-01-02, after the code and before any run, for what the lines above leave open. The same if
+one of the three runs left nothing to read, because it was not started or broke off, or if no shell was
+fired in any of them. A run that ended by itself before a target lost a cube is not such a case: the
+criterion asks every target to lose one, so it does not hold.
+
 **When the other three are not concluded:** the moment to be noted never came, because the scene did
-not get that far or the wheels did not roll or steer as much as asked.
+not get that far or the wheels did not roll or steer as much as asked. Made exact on the same day, for
+criterion 4: also if no single cube that broke off was noted, if the turret never came off or never came
+to rest, or if one of its half seconds is missing. A turret at rest less than 1 m from where it came off
+does not hold. In all four, something seen wrong comes first: it does not hold, also when a moment is
+missing. Only in criterion 2 is it asked first whether the runs can be compared.
 
 **Not compared between the runs:** where the vehicle drives to and how the turret falls. Loose
 bodies need not repeat from one run to the next: a falling building did not
@@ -57,6 +67,11 @@ bodies need not repeat from one run to the next: a falling building did not
 at a place, so that criterion 2 does not depend on it.
 
 ## What is played
+
+**The vehicle drives by the game's formula, not by forces.** By forces a spring under each wheel moves
+it a little, also at rest, and criterion 1 wants the place the rules give. So springs and suspension are
+**not tried** with the real shapes, and a good result says nothing about them. The player drives by
+forces: that has to be looked at later, in the playable scene.
 
 The same scene three times: with plain boxes, with the real shapes, with plain boxes again.
 
@@ -91,6 +106,8 @@ If it stops, or a criterion does not hold, that is the result: it is written dow
 opening needs another yes.
 
 ## What has to be written first, with Unreal closed
+
+Written since, in this pull request. "Today" is how it was before.
 
 | | Work | Today |
 |---|---|---|
