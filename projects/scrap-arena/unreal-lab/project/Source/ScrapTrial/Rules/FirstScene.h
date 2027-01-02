@@ -14,7 +14,8 @@ constexpr double NoticeSeconds = 3.0;
 /** The page calls it the phase. */
 enum class Step { Cut, Collect, Done, Failed };
 enum class Because { Nothing, CoreFirst, TurretBroke };
-enum class Surface { Tank, Ground, Other };
+/** What a shell met: a structure is a pillar, a wall or the building; loose is a piece that came off. */
+enum class Surface { Tank, Ground, Structure, Loose };
 enum class Happened { ShotFired, ShellLanded, CubesBroken, TurretOff, TankCoreGone, TurretLanded, TurretCollected, Restarted };
 
 /** Happens once. Only what its kind carries is filled in. */
@@ -25,7 +26,7 @@ struct Event
 	/** Of a shot. */
 	Vec Direction;
 	/** What a shell or the turret met. */
-	Surface On = Surface::Other;
+	Surface On = Surface::Ground;
 	/** How many broke. */
 	int Cubes = 0;
 	/** Of the turret that comes off: whether it still works, and whether the tank's core still stood. */

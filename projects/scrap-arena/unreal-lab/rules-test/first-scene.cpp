@@ -235,6 +235,12 @@ void TestTheOtherEvents()
 	const std::vector<Event> Missed = Play.Take();
 	Expect(Kinds(Missed) == std::vector{ Happened::ShotFired, Happened::ShellLanded } && Missed[0].Direction.Z == -1.0 && Missed[1].On == Surface::Ground, "a miss: the shot, then the ground");
 	Expect(Play.Take().empty(), "what was taken is not told again");
+	for (const Surface On : { Surface::Structure, Surface::Loose })
+	{
+		Play.Land(On, Here);
+		const std::vector<Event> Met = Play.Take();
+		Expect(Met.size() == 1 && Met[0].On == On, "concrete and a loose piece are told apart");
+	}
 
 	Scene Off = TurretIsOff();
 	Off.TurretLands(Surface::Tank, Here);
