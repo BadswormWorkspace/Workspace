@@ -1,0 +1,9 @@
+# Built in .superpowers/g1/, never here; kept out of Git if it ever is.
+Binaries/
+DerivedDataCache/
+Intermediate/
+Saved/
+*.uasset
+*.umap
+*.sln
+*.slnx
