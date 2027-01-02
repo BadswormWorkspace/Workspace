@@ -43,10 +43,11 @@ the owner's own confirmation (section 8).
   (#427, on `concept/scrap-arena`): **the producer** may merge documents, research,
   proposals, approved plans and added tests, after quinn approves and CI is green.
 
-Since 2027-01-02 otto's own desk (`role.md`, `memory.md`) carries the new title,
-on an authorization relayed at 12:15 (#584, not merged). It keeps the earlier
-limits and adds two: no QA verdict and no validation of own work. The roster, the
-role template and the name are unchanged.
+On 2027-01-02, on an authorization relayed at 12:15, otto's own desk (`role.md`,
+`memory.md`) was rewritten with the new title, **as proposed**. It is not in force
+on the branch: #584 is not merged, and the `studio` checkout holds the two files
+uncommitted. They keep the earlier limits and add two: no QA verdict and no
+validation of own work. The roster, the role template and the name are unchanged.
 
 ## 3. Target boundaries (proposed)
 
