@@ -27,10 +27,10 @@ no view in either batch.** It had to hold in two, so the pilot stops.
 
 No clean picture was refused, and the equal pairs got equal answers.
 
-- **Between the batches** the sheet changed, not the limit nor the least numbers. The limit
-  was 3 pixels, set from 5 before the first batch:
-  the outline was straightened into strips instead of cut into tiles, the shadows were lifted
-  in both strips alike, and the wording was widened to cases without a clear step.
+- **Between the batches** the sheet changed: the outline was straightened into strips instead
+  of cut into tiles, the shadows were lifted in both strips alike, and the wording was widened
+  to cases without a clear step. The limit, set from 5 to 3 pixels before the first batch, and
+  the least numbers did not change.
 - **Five of the faults missed in the second batch are plain to see** on the pages that were
   judged, for silas, who knew where they were. The second batch was read in about seven
   minutes, mostly without enlarging. Whether that is the cause is not known.
