@@ -42,10 +42,19 @@ test. Each download is the owner's decision, asked one at a time.
 | Words | the text below, the same for B and C; A uses none |
 | Tries | the same four seeds for B and for C, chosen before. All are kept and counted; no picking the lucky one |
 
-mira-artist prepares, from that one scene and for each view: the picture, **depth, normals,
-an index for each part**, a mask of the whole machine and one for each material. In models
-built from cubes the objects are the cubes: the index must be set by part, or the count
-below means nothing.
+mira-artist prepares, from that one scene and for each view, files that match pixel for pixel:
+
+- the picture;
+- **depth** in metres and **normals**, as floating-point EXR (the empty background comes out
+  as a huge depth: the mask says where it is);
+- an **index for each part** and for each material, with hard edges, for counting and
+  sampling;
+- **masks** of the whole machine and of each material, from Cryptomatte, whose soft edges
+  follow the picture's. Check 1 takes the edge at half cover.
+
+The index is set on the source scene, where parts are separate objects. In an exported model
+built from cubes the part is lost, and the count below would mean nothing. One object may
+hold several pieces, such as a row of drums: the list says how many.
 
 **Small first.** The three-quarter view only. The other two start if it passes the gate.
 
