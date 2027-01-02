@@ -192,10 +192,11 @@ later, every try is judged again.
 - **1.** Tiles that could not be measured, among those with an outline: front 7 of 8, side 4
   of 13, three quarters 3 of 12. In the front view the cut-out is not good enough at all.
 - **5.** The same change in all views should raise no alarm, and a darker, a lighter or a
-  slightly warmer picture did not. A strong warm tint did, on 19 parts of 52. Those alarms are
-  false, because the views did agree: the same tint moves a part in full light farther, in
-  CIELAB, than the same part in shade. One view a fifth or a tenth darker was caught by the factor. **One part alone** was
-  often missed: a fifth darker in one view, 4 parts caught of 52.
+  slightly warmer picture did not. A strong warm tint did, on 19 parts of 52. Those alarms
+  are false, because the views did agree: the same tint moves a part in full light farther,
+  in CIELAB, than the same part in shade. One view a fifth or a tenth darker was caught by
+  the factor. **One part alone** was often missed: a fifth darker in one view, 4 parts
+  caught of 52.
 
 **How far a model moved the background** is measured on its own picture, before anything is
 put back: the middle and the 99th percentile of the difference from A outside the mask, for
