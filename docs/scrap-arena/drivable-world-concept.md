@@ -55,7 +55,8 @@ is the longer trip.
 | **Sound** (teo) | close: tight echoes between containers | echo off the walls, a low steady hum | uneven metal, sheets, a chain |
 
 **How tall a landmark has to be** (astra): at least 30 pixels high to be known, so its height is about its distance
-divided by 21: 29 m at 600 m, 15 m at 300 m. From the city the home tower is about 20 pixels: seen, perhaps not known.
+divided by 21: 29 m at 600 m, 15 m at 300 m. From the city the home tower is about 20 pixels: seen, perhaps not known. First to
+be tried is a taller one, towards 29 m (lena).
 
 Each zone is heard faintly and muffled from far off, as a second way of knowing where one is; the mix follows the
 distance from the three. In the open: dry, wind, the engine. No music.
@@ -133,9 +134,12 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
 - Today's camera: 7 m behind, about 102° side to side. The owner found it too far on the first demo
   ([#338](https://github.com/BadswormWorkspace/Workspace/issues/338)). Try three views on the same drive and let
   the owner choose: today's; 5 m behind; 7 m with about 90°. Each change of the game's view needs the owner's yes.
+- While driving, the view comes back behind the vehicle when the mouse has been still for 1.5 s; it can be turned
+  off. Today the view never turns with the hull, so this too needs the owner's yes.
+- A calm view: level horizon, no roll, nothing that shakes or widens from speed alone.
 - On screen: the drive keys at the start, sound on or off, how to leave, and a way back to The Foundry when stuck.
-  No crosshair, no objective, no map, no compass; the gun stays silent here. If the outlines do not bring people
-  home, a small mark at the edge is proposed then.
+  No crosshair, no objective, no map, no compass; the gun stays silent here. If the outlines, and a taller tower, do
+  not bring people home, a small mark at the edge is proposed then.
 
 ## What exists and what is missing
 
