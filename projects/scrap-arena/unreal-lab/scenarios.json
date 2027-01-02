@@ -51,5 +51,12 @@
       { "name": "settle", "frames": 60, "throttle": 0, "steer": 0 },
       { "name": "go", "frames": 75, "throttle": 1, "steer": 0 },
       { "name": "into", "frames": 200, "throttle": 1, "steer": 1 } ] }
+  ],
+  "shots": [
+    { "name": "ring", "machine": "tank", "damage": 10, "times": 12, "direction": [-1, 0, 0], "at": [[1.02, 1.71, -0.68], [1.02, 1.79, -0.22], [1.02, 1.68, 0.29], [1.02, 1.77, 0.77]] },
+    { "name": "front", "machine": "tank", "damage": 22.5, "times": 6, "direction": [0.1, -0.05, 1], "at": [[-1.37, 0.91, -3.02], [-0.21, 1.18, -3.02], [0.67, 0.83, -3.02], [1.58, 1.23, -3.02]] },
+    { "name": "track", "machine": "tank", "damage": 22.5, "times": 8, "direction": [-1, 0, 0.2], "at": [[2.02, 0.42, -0.31], [2.02, 0.71, -0.18]] },
+    { "name": "through", "machine": "tank", "damage": 45, "times": 10, "direction": [-1, -0.3, 0.05], "at": [[2.02, 1.21, 0.31], [2.02, 1.31, 0.12]] },
+    { "name": "vehicle-side", "machine": "vehicle", "damage": 10, "times": 12, "direction": [1, -0.1, 0.1], "at": [[-1.52, 0.72, -1.77], [-1.52, 1.33, 0.21], [-1.52, 1.87, -0.61], [-1.02, 2.69, -0.43]] }
   ]
 }

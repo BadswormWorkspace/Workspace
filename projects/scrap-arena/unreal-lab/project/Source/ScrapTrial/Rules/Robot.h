@@ -36,6 +36,10 @@ public:
 
 	const PartType& Type;
 	const Cell Facing;
+	/** As its design put it there. */
+	const Placement From;
+	/** A working part linked to armour that works takes less damage. */
+	bool bShielded = false;
 	/** It links through all of these until it is destroyed. */
 	std::vector<Cell> Footprint;
 	/** The cubes still standing. */
@@ -52,6 +56,8 @@ struct Loose
 	std::vector<PartPtr> Parts;
 	/** What is left of a destroyed part, not parts to collect. */
 	bool bScrap = false;
+	/** It came off because the core went, or after it. */
+	bool bCoreGone = false;
 };
 
 struct BrokenCube
@@ -96,6 +102,12 @@ class Robot
 public:
 	explicit Robot(const std::vector<Placement>& Design);
 
+	/**
+	 * A shot that lands at a point, going in a direction, both in the machine's own
+	 * space with its joints straight. It strikes the cube it enters; what is left of
+	 * it goes on to the nearest ones, deeper sooner than to the sides (hole_rule.gd).
+	 */
+	void Hit(const Vec& At, const Vec& Direction, double Amount, Lost& Out);
 	/** Takes health from one cube, and everything that follows from it. */
 	void Damage(PartPtr Target, const Cell& At, double Amount, Lost& Out);
 	/** As if each of its cubes had been shot away. */
@@ -108,8 +120,13 @@ public:
 	bool IsAlive() const { return Core != nullptr; }
 	/** Round the standing cubes. Only those on the hull, or not the wheels, when asked. */
 	Box Bounds(bool bHullOnly, bool bWheels = true) const;
+	/** Whether every part is linked to the core. */
+	bool HoldsTogether() const;
 
 private:
+	/** Strikes one cube and returns how much of the blow that used up. */
+	double Deal(const PartPtr& Target, const Cell& At, double Amount, Lost& Out);
+	std::vector<std::vector<PartPtr>> Links() const;
 	void Remove(const PartPtr& Target, Lost& Out);
 	std::vector<std::vector<PartPtr>> Groups() const;
 	void Refresh();
@@ -124,4 +141,6 @@ const PartType& FindType(const std::string& Id);
 Vec CellCentre(const Cell& At);
 /** The game's vehicle, with the heavy cannon in the place of its gun when asked. */
 std::vector<Placement> VehicleDesign(bool bCannon);
+/** The parts a machine still has, whole again. */
+std::vector<Placement> DesignOf(const Robot& Machine);
 }

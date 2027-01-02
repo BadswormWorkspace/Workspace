@@ -4,6 +4,7 @@
 #include "Engine/StaticMesh.h"
 #include "GameFramework/Actor.h"
 #include "Materials/MaterialInstanceDynamic.h"
+#include "PhysicalMaterials/PhysicalMaterial.h"
 #include "Rules/GameData.h"
 
 FVector ScrapShapes::ToUnreal(const Scrap::Vec& Metres)
@@ -21,6 +22,11 @@ FQuat ScrapShapes::Heading(double GameYaw)
 	return FQuat(FVector::UpVector, -GameYaw);
 }
 
+FString ScrapShapes::Words(const std::string& From)
+{
+	return FString(UTF8_TO_TCHAR(From.c_str()));
+}
+
 UMaterialInterface* ScrapShapes::Paint(UObject* Owner, const Scrap::Rgb& Color)
 {
 	UMaterialInterface* Plain = LoadObject<UMaterialInterface>(nullptr, TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
@@ -30,13 +36,27 @@ UMaterialInterface* ScrapShapes::Paint(UObject* Owner, const Scrap::Rgb& Color)
 	return Painted;
 }
 
-UInstancedStaticMeshComponent* ScrapShapes::MakeCubes(AActor* Owner, USceneComponent* Parent, const Scrap::PartType& Type)
+UInstancedStaticMeshComponent* ScrapShapes::MakeCubes(AActor* Owner, USceneComponent* Parent, const Scrap::PartType& Type, bool bSolid)
 {
 	UInstancedStaticMeshComponent* Cubes = NewObject<UInstancedStaticMeshComponent>(Owner);
 	Cubes->SetMobility(EComponentMobility::Movable);
 	Cubes->SetStaticMesh(LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Cube.Cube")));
 	Cubes->SetMaterial(0, Paint(Cubes, Type.Color));
 	Cubes->SetCollisionProfileName(TEXT("NoCollision"));
+	if (bSolid)
+	{
+		// Not ground: the wheels look for that among what never moves.
+		Cubes->SetCollisionObjectType(ECC_WorldDynamic);
+		Cubes->SetCollisionResponseToAllChannels(ECR_Block);
+		Cubes->SetCollisionEnabled(ECollisionEnabled::QueryAndPhysics);
+		// debris.gd: what lies on a standing machine slides off it.
+		UPhysicalMaterial* Slippery = NewObject<UPhysicalMaterial>(Cubes);
+		Slippery->Friction = 0.05f;
+		Slippery->StaticFriction = 0.05f;
+		Slippery->bOverrideFrictionCombineMode = true;
+		Slippery->FrictionCombineMode = EFrictionCombineMode::Min;
+		Cubes->SetPhysMaterialOverride(Slippery);
+	}
 	Cubes->SetupAttachment(Parent);
 	Cubes->RegisterComponent();
 	return Cubes;
@@ -47,8 +67,46 @@ void ScrapShapes::SetCubes(UInstancedStaticMeshComponent* Cubes, const TArray<FV
 	// The engine's cube is 1 m wide. A thin gap shows the cubes apart.
 	const FVector Size(Scrap::Data::CellSize * 0.96);
 	Cubes->ClearInstances();
+	TArray<FTransform> All;
 	for (const FVector& Place : Places)
 	{
-		Cubes->AddInstance(FTransform(FQuat::Identity, Place, Size));
+		All.Add(FTransform(FQuat::Identity, Place, Size));
 	}
+	Cubes->AddInstances(All, false);
+}
+
+void FScrapDrawing::Update(AActor* Owner, USceneComponent* Body, const Scrap::Robot& Machine, bool bSolid)
+{
+	TMap<const Scrap::Part*, UInstancedStaticMeshComponent*> Kept;
+	for (const Scrap::PartPtr& One : Machine.GetParts())
+	{
+		UInstancedStaticMeshComponent* Cubes = nullptr;
+		if (!Drawn.RemoveAndCopyValue(One.get(), Cubes))
+		{
+			Cubes = ScrapShapes::MakeCubes(Owner, Body, One->Type, bSolid);
+		}
+		const FVector Middle = ScrapShapes::ToUnreal(One->Middle());
+		Cubes->SetRelativeLocation(Middle);
+		if (Cubes->GetInstanceCount() != static_cast<int32>(One->Cubes.size()))
+		{
+			TArray<FVector> Places;
+			for (const Scrap::Cube& Cube : One->Cubes)
+			{
+				Places.Add(ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At)) - Middle);
+			}
+			ScrapShapes::SetCubes(Cubes, Places);
+		}
+		Kept.Add(One.get(), Cubes);
+	}
+	Clear();
+	Drawn = MoveTemp(Kept);
+}
+
+void FScrapDrawing::Clear()
+{
+	for (const TPair<const Scrap::Part*, UInstancedStaticMeshComponent*>& Each : Drawn)
+	{
+		Each.Value->DestroyComponent();
+	}
+	Drawn.Empty();
 }

@@ -4,8 +4,8 @@ extends SceneTree
 ## the Unreal trial to be measured against (issue #398). run.ps1 copies it into a
 ## copy of the game, never into the game itself:
 ##   godot --headless --fixed-fps 60 --path <copy> -s res://reference.gd -- <scenarios.json> <out folder>
-## Writes <out>/<scenario>/frames.csv and <out>/facts.json. Exit code 0 only when
-## every scenario was written.
+## Writes <out>/<scenario>/frames.csv, <out>/facts.json and, for the shots, the cubes
+## each one leaves in <out>/shots-<name>.txt. Exit code 0 only when all were written.
 
 
 func _initialize() -> void:
@@ -35,6 +35,11 @@ func _run() -> void:
 			continue
 		if not await _play(scenario, options[1], facts):
 			printerr("reference: %s was not written" % scenario["name"])
+			quit(1)
+			return
+	for volley: Dictionary in inputs["shots"]:
+		if not _shoot(volley, options[1]):
+			printerr("reference: the shots %s were not written" % volley["name"])
 			quit(1)
 			return
 	ground.free()
@@ -74,6 +79,33 @@ func _play(scenario: Dictionary, out: String, facts: Dictionary) -> bool:
 	var folder := out.path_join(scenario["name"])
 	DirAccess.make_dir_recursive_absolute(folder)
 	var file := FileAccess.open(folder.path_join("frames.csv"), FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string("\n".join(lines) + "\n")
+	file.close()
+	return true
+
+
+## Strikes a machine at rest as the game's shots do, and writes what each one leaves.
+func _shoot(volley: Dictionary, out: String) -> bool:
+	var robot := PlayerRobot.new()
+	robot.design = load("res://data/robots/%s.tres" % volley["machine"])
+	robot.controls = RobotControls.new()
+	root.add_child(robot)
+	robot.global_transform = Transform3D.IDENTITY
+	robot.process_mode = Node.PROCESS_MODE_DISABLED
+	var lines := PackedStringArray()
+	var direction := Vector3(volley["direction"][0], volley["direction"][1], volley["direction"][2])
+	for time in int(volley["times"]):
+		for at: Array in volley["at"]:
+			robot.take_hit(volley["damage"], Vector3(at[0], at[1], at[2]), direction * 90.0)
+			var left := PackedStringArray()
+			for module in robot.get_modules():
+				left.append("%s:%d" % [module.type.id, module.cubes.size()])
+			lines.append(" ".join(left))
+	_clear()
+	robot.free()
+	var file := FileAccess.open(out.path_join("shots-%s.txt" % volley["name"]), FileAccess.WRITE)
 	if file == null:
 		return false
 	file.store_string("\n".join(lines) + "\n")

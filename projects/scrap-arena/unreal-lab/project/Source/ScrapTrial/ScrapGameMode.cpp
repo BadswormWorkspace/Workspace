@@ -9,6 +9,7 @@
 #include "Engine/StaticMesh.h"
 #include "Engine/StaticMeshActor.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/PlatformMisc.h"
 #include "Materials/MaterialInterface.h"
@@ -18,8 +19,12 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "Rules/GameData.h"
+#include "ScrapDebris.h"
 #include "ScrapHud.h"
+#include "ScrapRound.h"
 #include "ScrapShapes.h"
+#include "ScrapShots.h"
+#include "ScrapTank.h"
 #include "ScrapVehicle.h"
 #include "UnrealClient.h"
 
@@ -27,11 +32,35 @@ namespace
 {
 	// A second into the last thing it does.
 	constexpr int32 ShotAfter = 60;
+	// arena.gd: how long a message stays, in seconds.
+	constexpr double MessageSeconds = 3.0;
+	constexpr double GarageReach = 600.0;
+	constexpr double GarageSpeed = 1.0;
 
-	FString Words(const std::string& From)
+	using ScrapShapes::Words;
+
+	FTransform PlayerStart()
 	{
-		return FString(UTF8_TO_TCHAR(From.c_str()));
+		return FTransform(FVector(-6000.0, 0.0, 0.0));
 	}
+
+	/** Facing the player, a little to one side. */
+	FTransform TankStart()
+	{
+		return FTransform(FRotator(0.0, 165.0, 0.0), FVector::ZeroVector);
+	}
+}
+
+AScrapGameMode::AScrapGameMode(FVTableHelper& Helper)
+	: Super(Helper)
+{
+}
+
+AScrapGameMode::~AScrapGameMode() = default;
+
+FVector AScrapGameMode::GaragePlace()
+{
+	return FVector(-4500.0, 2000.0, 0.0);
 }
 
 AScrapGameMode::AScrapGameMode()
@@ -60,7 +89,8 @@ void AScrapGameMode::StartPlay()
 				Scenario = &One;
 			}
 		}
-		if (!Scenario || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
+		const bool bRound = Name == TEXT("round");
+		if ((!Scenario && !bRound) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
 			UE_LOG(LogTemp, Error, TEXT("Trial: wrong options: %s"), Line);
@@ -69,13 +99,24 @@ void AScrapGameMode::StartPlay()
 		}
 		FApp::SetUseFixedTimeStep(true);
 		FApp::SetFixedDeltaTime(1.0 / Scrap::Data::Hertz);
+		if (bRound)
+		{
+			Round = MakeUnique<FScrapRound>(ShotPath);
+		}
 	}
 
 	SpawnLight();
 	SpawnYard(Scenario != nullptr);
+	Shots = GetWorld()->SpawnActor<AScrapShots>();
 	Vehicle = GetWorld()->SpawnActor<AScrapVehicle>();
 	Vehicle->bScripted = Scenario != nullptr;
-	Vehicle->Build(Scenario && Scenario->bCannon, bForces, FTransform(Scenario ? FVector::ZeroVector : FVector(-6000.0, 0.0, 0.0)));
+	Vehicle->bOrdered = Round.IsValid();
+	Vehicle->Build(Scrap::VehicleDesign(Scenario && Scenario->bCannon), bForces, Scenario ? FTransform::Identity : PlayerStart());
+	if (!Scenario)
+	{
+		Tank = GetWorld()->SpawnActor<AScrapTank>();
+		Tank->Build(TankStart());
+	}
 	if (Scenario && bForces)
 	{
 		Vehicle->StartScript(*Scenario);
@@ -149,6 +190,8 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 	{
 		Block(FVector(-30.0 + Post * 13.0, -20.0, 1.25), FVector(0.8, 0.8, 2.5), Rust);
 	}
+	// The workshop's ground.
+	Block(GaragePlace() / 100.0 + FVector(0.0, 0.0, 0.02), FVector(GarageReach / 50.0, GarageReach / 50.0, 0.04), Steel, 0.0, false);
 	// A gate to aim at, and blocks the size of containers.
 	Block(FVector(20.0, 17.0, 2.0), FVector(1.0, 1.0, 4.0), Concrete);
 	Block(FVector(20.0, 23.0, 2.0), FVector(1.0, 1.0, 4.0), Concrete);
@@ -161,6 +204,22 @@ void AScrapGameMode::SpawnYard(bool bOpen)
 void AScrapGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
+	if (Tank)
+	{
+		MessageLeft -= DeltaSeconds;
+		if (MessageLeft <= 0.0)
+		{
+			Message.Empty();
+		}
+		CollectNear();
+		if (Round && Round->Step(*this, DeltaSeconds))
+		{
+			const FString Result = Round->Describe(bForces ? TEXT("forces") : TEXT("formula"));
+			Round.Reset();
+			const bool bSaved = FFileHelper::SaveStringToFile(Result, *FPaths::Combine(OutFolder, TEXT("round.json")), FFileHelper::EEncodingOptions::ForceUTF8WithoutBOM);
+			FPlatformMisc::RequestExitWithStatus(false, bSaved ? 0 : 3);
+		}
+	}
 	if (Scenario && Vehicle)
 	{
 		if (bForces)
@@ -172,6 +231,103 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 			Play();
 		}
 	}
+}
+
+void AScrapGameMode::Say(const FString& What)
+{
+	Message = What;
+	MessageLeft = MessageSeconds;
+}
+
+void AScrapGameMode::Restart()
+{
+	for (TActorIterator<AScrapDebris> Each(GetWorld()); Each; ++Each)
+	{
+		Each->Destroy();
+	}
+	Shots->Clear();
+	Stock = Scrap::Stock();
+	bGarage = false;
+	SlotIndex = 0;
+	Message.Empty();
+	Tank->Build(TankStart());
+	Vehicle->Build(Scrap::VehicleDesign(false), Vehicle->IsByForces(), PlayerStart());
+}
+
+void AScrapGameMode::CollectNear()
+{
+	const FVector Middle = Vehicle->GetMiddle();
+	for (TActorIterator<AScrapDebris> Each(GetWorld()); Each; ++Each)
+	{
+		const Scrap::Yield Found = Each->GetOffer();
+		if (!Found.IsWorthATrip())
+		{
+			continue;
+		}
+		const FVector Off = Each->Nearest(Middle) - Middle;
+		if (Off.Size2D() > Scrap::Data::PickupRadius * 100.0 || FMath::Abs(Off.Z) > Scrap::Data::PickupHeight * 100.0)
+		{
+			continue;
+		}
+		const int32 Before = Stock.Scrap;
+		Stock.Collect(Found);
+		FString Names;
+		for (const std::string& Type : Found.Parts)
+		{
+			Names += Words(Scrap::FindType(Type).Name) + (Stock.CountOf(Type) > 0 ? TEXT(", ") : TEXT(" (no place for it: scrap), "));
+		}
+		Say(FString::Printf(TEXT("Collected: %s%d scrap"), *Names, Stock.Scrap - Before));
+		Each->Destroy();
+	}
+}
+
+bool AScrapGameMode::CanOpenGarage() const
+{
+	return FVector::Dist2D(Vehicle->GetMiddle(), GaragePlace()) <= GarageReach && Vehicle->GetSpeed() <= GarageSpeed;
+}
+
+void AScrapGameMode::ToggleGarage()
+{
+	if (bGarage || CanOpenGarage())
+	{
+		bGarage = !bGarage;
+	}
+	else
+	{
+		Say(TEXT("Stop on the blue ground to open the workshop"));
+	}
+}
+
+void AScrapGameMode::PickSlot(int32 By)
+{
+	const int32 Count = static_cast<int32>(Scrap::VehicleSlots().size());
+	SlotIndex = (SlotIndex + By + Count) % Count;
+}
+
+std::vector<std::string> AScrapGameMode::GetChoices() const
+{
+	std::vector<std::string> Found;
+	for (const Scrap::Placement& One : GetSlot().Takes)
+	{
+		if (Stock.CountOf(One.Type) > 0)
+		{
+			Found.push_back(One.Type);
+		}
+	}
+	return Found;
+}
+
+bool AScrapGameMode::MountChoice(int32 Index)
+{
+	const std::vector<std::string> Choices = GetChoices();
+	std::vector<Scrap::Placement> Design = Scrap::DesignOf(Vehicle->GetDriving()->Machine);
+	if (!bGarage || Index < 0 || Index >= static_cast<int32>(Choices.size()) || !Stock.Mount(Design, GetSlot(), Choices[Index]))
+	{
+		return false;
+	}
+	Vehicle->Rebuild(Design, Vehicle->IsByForces());
+	Say(FString::Printf(TEXT("Mounted: %s"), *Words(Scrap::FindType(Choices[Index]).Name)));
+	return true;
 }
 
 void AScrapGameMode::Lose()

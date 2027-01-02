@@ -4,7 +4,6 @@
 #include "Components/BoxComponent.h"
 #include "Components/InstancedStaticMeshComponent.h"
 #include "Engine/World.h"
-#include "EngineUtils.h"
 #include "GameFramework/PlayerController.h"
 #include "GameFramework/PlayerInput.h"
 #include "GameFramework/SpringArmComponent.h"
@@ -13,8 +12,13 @@
 #include "PhysicalMaterials/PhysicalMaterial.h"
 #include "PhysicsProxy/SingleParticlePhysicsProxy.h"
 #include "Rules/GameData.h"
+#include "Rules/Gun.h"
 #include "ScrapDebris.h"
+#include "ScrapGameMode.h"
 #include "ScrapShapes.h"
+#include "ScrapShots.h"
+
+#include <algorithm>
 
 namespace
 {
@@ -24,7 +28,6 @@ namespace
 	constexpr double Clearance = 10.0;
 	// The longest pause it makes up for, in seconds.
 	constexpr double LongestPause = 0.25;
-	constexpr float FragmentSeconds = 8.0f;
 	// camera_rig.gd of the game.
 	constexpr double MouseSensitivity = 0.0025;
 	constexpr double MinPitch = -55.0;
@@ -37,6 +40,7 @@ namespace
 	// How much the hull holds the ground it drags on.
 	constexpr float HullFriction = 0.25f;
 	constexpr double StepsInFrame = 2.0;
+	constexpr double AimDistance = 20000.0;
 
 	// The rules' axes are right-handed and Unreal's are not: what turns, turns the other way.
 	Scrap::Vec SpinToGame(const FVector& Spin)
@@ -85,7 +89,20 @@ AScrapVehicle::AScrapVehicle()
 	Camera->SetFieldOfView(static_cast<float>(FMath::RadiansToDegrees(2.0 * FMath::Atan(HalfTan))));
 }
 
-void AScrapVehicle::Build(bool bInCannon, bool bInForces, const FTransform& InStart)
+void AScrapVehicle::Rebuild(const std::vector<Scrap::Placement>& InDesign, bool bInForces)
+{
+	FVector Here = Pose.GetLocation();
+	Here.Z = Start.GetLocation().Z;
+	const FTransform First = Start;
+	const double Yaw = ViewYaw;
+	const double Pitch = ViewPitch;
+	Build(InDesign, bInForces, FTransform(FRotator(0.0, Pose.Rotator().Yaw, 0.0), Here));
+	Start = First;
+	ViewYaw = Yaw;
+	ViewPitch = Pitch;
+}
+
+void AScrapVehicle::Build(const std::vector<Scrap::Placement>& InDesign, bool bInForces, const FTransform& InStart)
 {
 	{
 		FScopeLock Lock(&Guard);
@@ -99,16 +116,17 @@ void AScrapVehicle::Build(bool bInCannon, bool bInForces, const FTransform& InSt
 	}
 	Hull->SetSimulatePhysics(false);
 	bForces = bInForces;
-	for (const TPair<const Scrap::Part*, UInstancedStaticMeshComponent*>& Each : Drawn)
-	{
-		Each.Value->DestroyComponent();
-	}
-	Drawn.Empty();
-	bCannon = bInCannon;
+	Drawing.Clear();
+	GunAngle = 0.0;
+	Reload = 0.0;
+	bFire = false;
+	bCanFire = false;
+	// Through a copy: InDesign may be this vehicle's own.
+	Design = std::vector<Scrap::Placement>(InDesign);
 	// A copy: InStart may be this vehicle's own Start.
 	const FTransform Place = InStart;
 	const double Heading = Place.Rotator().Yaw;
-	Driving = MakeUnique<Scrap::Driving>(Scrap::VehicleDesign(bCannon));
+	Driving = MakeUnique<Scrap::Driving>(Design);
 	Driving->Yaw = -FMath::DegreesToRadians(Heading);
 	Start = Place;
 	Pose = Place;
@@ -121,7 +139,7 @@ void AScrapVehicle::Build(bool bInCannon, bool bInForces, const FTransform& InSt
 	ViewYaw = Heading;
 	ViewPitch = FirstPitch;
 	FitHull();
-	Draw();
+	Drawing.Update(this, Body, Driving->Machine, false);
 	const double Top = Driving->Machine.Bounds(false).High.Y * 100.0;
 	Arm->SetRelativeLocation(FVector(0.0, 0.0, FMath::Max(LeastPivot, Top + OverTop)));
 	if (bForces)
@@ -172,38 +190,6 @@ FTransform AScrapVehicle::MeasuredPose() const
 	return FTransform(Turned, Hull->GetComponentLocation() - Turned.RotateVector(HullOffset));
 }
 
-/** Draws the parts it has now, and no others. */
-void AScrapVehicle::Draw()
-{
-	TMap<const Scrap::Part*, UInstancedStaticMeshComponent*> Kept;
-	for (const Scrap::PartPtr& One : Driving->Machine.GetParts())
-	{
-		UInstancedStaticMeshComponent* Cubes = nullptr;
-		if (!Drawn.RemoveAndCopyValue(One.get(), Cubes))
-		{
-			Cubes = ScrapShapes::MakeCubes(this, Body, One->Type);
-		}
-		// Each part turns about its own middle: a wheel about its axle.
-		const FVector Middle = ScrapShapes::ToUnreal(One->Middle());
-		Cubes->SetRelativeLocation(Middle);
-		TArray<FVector> Places;
-		for (const Scrap::Cube& Cube : One->Cubes)
-		{
-			Places.Add(ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At)) - Middle);
-		}
-		if (Cubes->GetInstanceCount() != Places.Num())
-		{
-			ScrapShapes::SetCubes(Cubes, Places);
-		}
-		Kept.Add(One.get(), Cubes);
-	}
-	for (const TPair<const Scrap::Part*, UInstancedStaticMeshComponent*>& Gone : Drawn)
-	{
-		Gone.Value->DestroyComponent();
-	}
-	Drawn = MoveTemp(Kept);
-}
-
 void AScrapVehicle::LoseSide(int32 Side)
 {
 	Scrap::Lost Off;
@@ -219,35 +205,12 @@ void AScrapVehicle::Came(const Scrap::Lost& Off)
 {
 	const Scrap::CarHandling& Car = Driving->Car;
 	const FVector Velocity = bForces ? Hull->GetPhysicsLinearVelocity() : Pose.TransformVector(FVector(Car.ForwardSpeed, Car.LateralSpeed, 0.0) * 100.0);
-	for (const Scrap::BrokenCube& Cube : Off.Broken)
+	for (const AScrapDebris* Piece : AScrapDebris::DropAll(GetWorld(), Pose, Off, Velocity, FVector::ZeroVector))
 	{
-		TArray<FScrapCube> Fragment;
-		Fragment.Add(FScrapCube{ Cube.Type, Cube.At });
-		AScrapDebris::Drop(GetWorld(), Pose, Fragment, Velocity, FragmentSeconds);
-	}
-	for (const Scrap::Loose& Group : Off.Groups)
-	{
-		TArray<FScrapCube> Cubes;
-		FVector Middle = FVector::ZeroVector;
-		for (const Scrap::PartPtr& One : Group.Parts)
-		{
-			for (const Scrap::Cube& Cube : One->Cubes)
-			{
-				Cubes.Add(FScrapCube{ &One->Type, Cube.At });
-				Middle += ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At));
-			}
-		}
-		if (Cubes.IsEmpty())
-		{
-			continue;
-		}
-		// Away from the machine's middle, and a little up.
-		const FVector Outwards = (Middle / Cubes.Num() - FVector(0.0, 0.0, 100.0)).GetSafeNormal();
-		AScrapDebris::Drop(GetWorld(), Pose, Cubes, Velocity + Pose.TransformVector(Outwards) * 200.0 + FVector(0.0, 0.0, 200.0), 0.0f);
-		++LooseCount;
+		LooseCount += Piece ? 1 : 0;
 	}
 	FitHull();
-	Draw();
+	Drawing.Update(this, Body, Driving->Machine, false);
 	if (bForces)
 	{
 		FitForces();
@@ -459,27 +422,33 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 	{
 		FPlatformMisc::RequestExit(false);
 	}
+	AScrapGameMode* Mode = GetWorld()->GetAuthGameMode<AScrapGameMode>();
 	if (Pressed(EKeys::R))
 	{
-		for (TActorIterator<AScrapDebris> Each(GetWorld()); Each; ++Each)
-		{
-			Each->Destroy();
-		}
-		Build(bCannon, bForces, Start);
+		Mode->Restart();
 	}
-	if (Pressed(EKeys::Three) || Pressed(EKeys::F))
+	if (Pressed(EKeys::E))
 	{
-		// Where it stands, level and with its wheels back.
-		const bool bOther = Pressed(EKeys::F);
-		FVector Here = Pose.GetLocation();
-		Here.Z = Start.GetLocation().Z;
-		const FTransform First = Start;
-		const double Yaw = ViewYaw;
-		const double Pitch = ViewPitch;
-		Build(bOther ? bCannon : !bCannon, bOther ? !bForces : bForces, FTransform(FRotator(0.0, Pose.Rotator().Yaw, 0.0), Here));
-		Start = First;
-		ViewYaw = Yaw;
-		ViewPitch = Pitch;
+		Mode->ToggleGarage();
+	}
+	if (Mode->IsGarageOpen())
+	{
+		Throttle = 0.0;
+		Steer = 0.0;
+		bFire = false;
+		Mode->PickSlot((Pressed(EKeys::S) || Pressed(EKeys::Down) ? 1 : 0) - (Pressed(EKeys::W) || Pressed(EKeys::Up) ? 1 : 0));
+		if (Pressed(EKeys::One) || Pressed(EKeys::Two))
+		{
+			Mode->MountChoice(Pressed(EKeys::One) ? 0 : 1);
+		}
+		ReadMouse(Player);
+		return;
+	}
+	bFire = Held(EKeys::LeftMouseButton) > 0.0;
+	if (Pressed(EKeys::F))
+	{
+		// Whole again, and driven the other way.
+		Rebuild(Design, !bForces);
 	}
 	if (Pressed(EKeys::One))
 	{
@@ -489,13 +458,64 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 	{
 		LoseSide(1);
 	}
+	ReadMouse(Player);
+}
 
+void AScrapVehicle::ReadMouse(const APlayerController* Player)
+{
 	if (Player->PlayerInput)
 	{
 		// Raw, as the game counts the mouse: Unreal's own value is scaled.
 		ViewYaw += FMath::RadiansToDegrees(Player->PlayerInput->GetRawKeyValue(EKeys::MouseX) * MouseSensitivity);
 		ViewPitch += FMath::RadiansToDegrees(Player->PlayerInput->GetRawKeyValue(EKeys::MouseY) * MouseSensitivity);
 		ViewPitch = FMath::Clamp(ViewPitch, MinPitch, MaxPitch);
+	}
+}
+
+void AScrapVehicle::Order(double InThrottle, double InSteer, const FVector& InAim, bool bInFire)
+{
+	Throttle = InThrottle;
+	Steer = InSteer;
+	AimPoint = InAim;
+	bFire = bInFire;
+}
+
+FVector AScrapVehicle::GetMiddle() const
+{
+	const Scrap::Box All = Driving->Machine.Bounds(false);
+	return Pose.TransformPosition(ScrapShapes::ToUnreal(Scrap::Vec{ (All.Low.X + All.High.X) / 2.0, (All.Low.Y + All.High.Y) / 2.0, (All.Low.Z + All.High.Z) / 2.0 }));
+}
+
+void AScrapVehicle::LookAhead()
+{
+	const FVector From = Camera->GetComponentLocation();
+	AimPoint = From + Camera->GetForwardVector() * AimDistance;
+	FHitResult Hit;
+	if (GetWorld()->LineTraceSingleByChannel(Hit, From, AimPoint, ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(ScrapAim), false, this)))
+	{
+		AimPoint = Hit.ImpactPoint;
+	}
+}
+
+void AScrapVehicle::WorkTheGun(double Seconds)
+{
+	Reload = FMath::Max(Reload - Seconds, 0.0);
+	bCanFire = false;
+	const std::vector<Scrap::PartPtr>& Parts = Driving->Machine.GetParts();
+	const auto Found = std::find_if(Parts.begin(), Parts.end(), [](const Scrap::PartPtr& One) { return One->Type.Is == Scrap::Kind::Weapon && One->Mount; });
+	if (Found == Parts.end())
+	{
+		return;
+	}
+	const Scrap::Part& Gun = **Found;
+	GunAngle = Scrap::TurnTo(*Gun.Mount, GunAngle, ScrapShapes::ToGame(Pose.InverseTransformPosition(AimPoint)), Seconds);
+	const FVector Muzzle = Pose.TransformPosition(ScrapShapes::ToUnreal(Scrap::MuzzleOf(Gun, GunAngle)));
+	const FVector Towards = (AimPoint - Muzzle).GetSafeNormal();
+	bCanFire = Scrap::CanFire(Gun, GunAngle, ScrapShapes::ToGame(Pose.InverseTransformVector(Towards)));
+	if (bFire && bCanFire && Reload <= 0.0)
+	{
+		GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetShots()->Fire(Muzzle, Towards, Gun.Type, this);
+		Reload = Gun.Type.FireInterval;
 	}
 }
 
@@ -519,9 +539,13 @@ void AScrapVehicle::Show(double Share)
 	std::size_t Next = 0;
 	for (const Scrap::PartPtr& One : Driving->Machine.GetParts())
 	{
+		UInstancedStaticMeshComponent* Cubes = Drawing.Find(One.get());
+		if (One->Mount && Cubes)
+		{
+			Cubes->SetRelativeLocationAndRotation(ScrapShapes::ToUnreal(Scrap::TurnedBy(*One->Mount, GunAngle, One->Middle())), ScrapShapes::Heading(GunAngle));
+		}
 		if (One->Type.WheelRadius > 0.0)
 		{
-			UInstancedStaticMeshComponent* Cubes = Drawn.FindRef(One.get());
 			const double Lift = Next < Sprung.size() ? Sprung[Next].Lift : 0.0;
 			++Next;
 			if (!Cubes)
@@ -543,9 +567,10 @@ void AScrapVehicle::Tick(float DeltaSeconds)
 		return;
 	}
 	// First of all, because the keys may change how it drives.
-	if (const APlayerController* Player = bScripted ? nullptr : Cast<APlayerController>(GetController()))
+	if (const APlayerController* Player = bScripted || bOrdered ? nullptr : Cast<APlayerController>(GetController()))
 	{
 		ReadKeys(Player);
+		LookAhead();
 	}
 	if (bForces)
 	{
@@ -564,6 +589,7 @@ void AScrapVehicle::Tick(float DeltaSeconds)
 			Driving->Car.SteerAngle = Forces.SteerAngle;
 		}
 		FeelGround();
+		WorkTheGun(DeltaSeconds);
 		Show(1.0);
 		return;
 	}
@@ -578,5 +604,6 @@ void AScrapVehicle::Tick(float DeltaSeconds)
 		Advance(Throttle, Steer);
 		Waiting -= StepSeconds;
 	}
+	WorkTheGun(DeltaSeconds);
 	Show(Waiting / StepSeconds);
 }
