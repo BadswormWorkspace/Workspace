@@ -64,6 +64,9 @@ struct BrokenCube
 {
 	const PartType* Type = nullptr;
 	Cell At;
+	/** Its cell in the part's own space, and the part's facing: which shape it has, and how that is turned. */
+	Cell Offset;
+	Cell Facing;
 };
 
 /** What a blow took off. */
