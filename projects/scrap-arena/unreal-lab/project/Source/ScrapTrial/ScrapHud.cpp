@@ -58,7 +58,7 @@ void AScrapHud::DrawHUD()
 		Rows.Add(TEXT("The building falls when its pillars go: the heavy cannon cuts them"));
 		Rows.Add(TEXT("1 lose the left wheels, 2 the right ones"));
 		Rows.Add(Vehicle->IsByForces() ? TEXT("Driven by forces. F drive by the game's formula") : TEXT("Driven by the game's formula. F drive by forces"));
-		Rows.Add(TEXT("V the gunner's seat and back, R start again, Esc quit"));
+		Rows.Add(TEXT("Q the gunner's seat and back, R start again, Esc quit"));
 	}
 	float Y = 24.0f;
 	for (const FString& Row : Rows)
@@ -171,7 +171,7 @@ void AScrapHud::DrawFirstScene(const AScrapGameMode& Mode, const AScrapVehicle& 
 	float Y = 30.0f * Unit;
 	if (!Scene.HasFired())
 	{
-		Y += WriteBacked(TEXT("WASD drive \u00B7 Mouse aim \u00B7 Left fire \u00B7 V view"), Left, Y, 0.0f, White) + 4.0f * Unit;
+		Y += WriteBacked(TEXT("WASD drive \u00B7 Mouse aim \u00B7 Left fire \u00B7 Q view"), Left, Y, 0.0f, White) + 4.0f * Unit;
 	}
 	if (Phase == EPhase::Cut || Phase == EPhase::Collect)
 	{

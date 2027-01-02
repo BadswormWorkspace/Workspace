@@ -231,7 +231,8 @@ Not in that build: the line that names a part stopped or lost (#356), and the dr
 ## In Unreal
 
 The gunner's seat is written again for the Unreal demo (#338, dante), not played yet. The demo offers
-the player the vehicle only, **not the tank**.
+the player the vehicle only, **not the tank**. The key is `Q`, which the owner chose later in place of the
+`V` above (#468, `input-and-hud-design.md`).
 
 **Open: the tank is clear down to 17° only, not 31°.** The check above asks for 25° on every machine the
 player can choose. The 31° were measured with the turret facing the way the player looks. In the game it

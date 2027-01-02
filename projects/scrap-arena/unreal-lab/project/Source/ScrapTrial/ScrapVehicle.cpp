@@ -477,7 +477,7 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 		FPlatformMisc::RequestExit(false);
 	}
 	AScrapGameMode* Mode = GetWorld()->GetAuthGameMode<AScrapGameMode>();
-	if (Pressed(EKeys::V) && !Mode->IsGarageOpen())
+	if (Pressed(EKeys::Q) && !Mode->IsGarageOpen())
 	{
 		ChangeView();
 	}
@@ -710,7 +710,7 @@ void AScrapVehicle::Tick(float DeltaSeconds)
 	// First of all, because the keys may change how it drives.
 	if (const APlayerController* Player = bScripted || bOrdered ? nullptr : Cast<APlayerController>(GetController()))
 	{
-		// Before the keys: V moves the arm at once, and the camera at its end only when the arm is next updated.
+		// Before the keys: Q moves the arm at once, and the camera at its end only when the arm is next updated.
 		AimPoint = GetCrosshairPoint();
 		ReadKeys(Player);
 	}
