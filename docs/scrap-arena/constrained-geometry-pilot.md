@@ -56,7 +56,8 @@ The index is set on the source scene, where parts are separate objects. In an ex
 built from cubes the part is lost, and the count below would mean nothing. One object may
 hold several pieces, such as a row of drums: the list says how many.
 
-**Small first.** The three-quarter view only. The other two start if it passes the gate.
+**Small first.** A makes all three views, which the gate needs to be tried. B and C start
+from the three-quarter view only; the other two follow if it passes.
 
 ## The words: finish only
 
@@ -96,13 +97,15 @@ where everything outside the machine's mask has been put back from A.
 | 7 | **Materials** | by eye | the list of the [render guide](art-bible-renders.md#approval), reflections included |
 
 - **1, the limit.** The same cut-out is made on A, where the true mask is known. Its largest
-  error plus 2 pixels is the limit, one for each view.
+  error plus 2 pixels is the limit, one for each view. A thin part that the cut-out loses on
+  A, such as a cable, is left out of 1 and named in the sheet, or the limit would grow too
+  wide; it is looked at in 2.
 - **2, the list.** Written from the model before any try, with its SHA-256 in the sheet. A
   part counts in a view when its index covers at least 100 pixels there.
 - **4, how to look.** The picture is cut in 4 by 4 tiles, each seen at full size beside the
   same tile of A. The sheet has one answer for each tile, and the place of every "yes".
 - **5, colour.** For each part seen in two views: the middle (median) colour over its index,
-  in CIELAB, minus the same in A. This shift may differ between views by 5 at most. Taking A
+  in CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5 at most. Taking A
   away removes the light, which changes from view to view.
 - **5, marks.** The three largest marks of each part in one view are looked for in the
   others. Where the same surface is in sight, a missing mark is a "no". With one view only,
@@ -147,7 +150,8 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 ## Before it can start
 
 - [ ] mira-artist has the scene and its passes; the list of parts is written and hashed.
-- [ ] otto-producer opens a window for A.
+- [ ] otto-producer opens a window for A. The cut-outs run on the graphics card too
+      (`birefnet`, already installed), so trying the gate needs a window as well.
 - [ ] The gate has failed the four spoiled pictures, which are made from A.
 - [ ] After A, and only if it is wanted: the owner's yes to the download for B.
 
