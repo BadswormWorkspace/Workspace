@@ -55,6 +55,13 @@ private:
 	bool bDown = false;
 };
 
+/**
+ * mira's colour for one material of a model file (docs/scrap-arena/unreal-first-scene-materials.md),
+ * as a picture's. The kind of part decides too: the tank's turret is red, and a part of the tank
+ * keeps its colours on the player's vehicle. False for a material that page does not name.
+ */
+bool ColourOf(const std::string& PartId, const std::string& Material, Rgb& Out);
+
 /** One .wav: 16 bits, not compressed. */
 struct Wave
 {

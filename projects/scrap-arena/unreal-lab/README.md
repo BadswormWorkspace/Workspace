@@ -66,6 +66,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -Stage machines-rules           # only the tests of that scene, without Unreal
     pwsh run.ps1 -Stage first-scene-rules        # only the tests of the first scene's rules
     pwsh run.ps1 -Stage first-scene              # that scene plays itself, lost and then won
+    pwsh run.ps1 -Stage play -First -Shapes      # the same by hand, with the real shapes
     pwsh run.ps1 -Stage play -First              # the same by hand
     pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
@@ -77,10 +78,17 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
 ## The first scene
 
 Cut the tank's turret off and collect it, then `Enter` plays again. It fails when the tank's core goes
-first or the turret breaks. Keys: `WASD`, the mouse, `Enter`, `Esc`; the trial's others do nothing there.
-It is made of plain cubes, on a flat yard, and **has been compiled and not played yet**. Not there: sound,
-effects, real shapes, final colours. The turret is collected from 2.5 m, as in the game: whether a person
-can do that when it stays on the tank is what the first play has to show. If not, there is no way on but `Esc`.
+first or the turret breaks. Keys: `WASD`, the mouse, `M` for the sound, `Enter`, `Esc`; the trial's others
+do nothing there. The turret is collected from 2.5 m, as in the game. On 2027-01-02 the script did it with 4 cm
+to spare, the turret still on the tank; the first person to play did not collect it, and it is not known why.
+Where it cannot be reached there is no way on but `Esc`.
+
+- **Effects:** a flash at the muzzle, and dust where a shell meets the ground and where the turret lands. Made
+  of plain shapes, with teo's first values (`Rules/Show.h`). Nothing follows a real explosion.
+- **Sounds:** off until `M`. They are read as the game starts from the asset store, beside the main checkout
+  or in `BADSWORM_ASSETS`, and never come into the project. Without them the scene is silent and has no `M` line.
+- **Real shapes:** `-Shapes` draws both machines with theirs, in mira's colours. The core has none and stays
+  cubes. What shots and bodies meet are still the boxes.
 
 ## Not like the game yet
 

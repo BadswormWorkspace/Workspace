@@ -478,6 +478,10 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 		{
 			Mode->PlayAgain();
 		}
+		if (Pressed(EKeys::M))
+		{
+			Mode->GetFirstScene()->Rules.ToggleSound();
+		}
 		bFire = Held(EKeys::LeftMouseButton) > 0.0;
 		ReadMouse(Player);
 		return;

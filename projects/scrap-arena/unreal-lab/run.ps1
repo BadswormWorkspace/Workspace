@@ -55,6 +55,8 @@ with the producer: the build loads the processor and the disk fully.
                crowd, try and seen
   -Cannon      for play: the vehicle has the heavy cannon from the start
   -First       for play: the first scene, with its beginning and its end
+  -Shapes      for first-scene and play -First: both machines with their real shapes, in mira's
+               colours. They come from an earlier -Stage machines, which brings them in
   -Models      the folder with the game's .glb files, which are not in Git and are only read;
                without it, the one of the main checkout
   -Engine      the folder UE_5.8; without it, the one registered for this user
@@ -78,6 +80,7 @@ param(
   [ValidateRange(1, 120)] [int]$CapMinutes = 60,
   [switch]$Cannon,
   [switch]$First,
+  [switch]$Shapes,
   [switch]$Packaged,
   [switch]$ShowOnly
 )
@@ -223,6 +226,16 @@ function Measure-Runs([string]$Name, [string]$File, [string[]]$Scene, [switch]$O
 }
 
 # The folder with the game's models, and how each one's file is called in assets.manifest.
+# The real shapes of both machines: 90 is the turn that -Stage machines measures as it brings them in.
+function Get-Shapes {
+  if (-not $Shapes) { return }
+  if (-not $ShowOnly -and -not (Test-Path (Join-Path $project 'Content/Models/turret'))) { throw 'no shapes there: run -Stage machines first, which opens the editor' }
+  return '-TrialModels=90', '-TrialColours'
+}
+
+# Where the sounds are, outside Git. Only the files that ScrapShow.cpp names are read.
+function Get-Store { return ($env:BADSWORM_ASSETS ? $env:BADSWORM_ASSETS : (Join-Path (Split-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir))) 'badsworm-assets')) -replace '\\', '/' }
+
 function Get-Models { return ($Models ? $Models : (Join-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir)) 'projects/scrap-arena/game/data/models')) -replace '\\', '/' }
 
 # Brings parts into the project's copy, in one start: for each its name, its .glb and where to say what came in.
@@ -369,7 +382,7 @@ try {
   if (& $wants 'first-scene-rules') {
     Test-Rules 'first-scene-rules' 'first-scene.cpp' ''
     Test-Rules 'turret-recovery-rules' 'turret-recovery.cpp' ''
-    Test-Rules 'show-rules' 'show.cpp' ''
+    Test-Rules 'show-rules' 'scene-show.cpp' ''
   }
 
   if (& $wants 'build') {
@@ -632,7 +645,7 @@ try {
     $folder = Join-Path $results 'first-scene'
     if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
     $code = Invoke-Step 'first-scene' $window ($start + @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-nosound', '-unattended', "-TrialDrive=$way", '-TrialScenario=first-scene', "-TrialOut=$folder",
-      "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 8
+      "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')") + @(Get-Shapes)) (Join-Path $folder 'output.txt') 8
     if ($ShowOnly) { Write-Host "[check] node tools/check-first-scene.mjs $folder $way"; return }
     $text = node (Join-Path $PSScriptRoot 'tools/check-first-scene.mjs') $folder $way | Out-String
     Set-Content -LiteralPath (Join-Path $folder 'check.json') -Value $text -Encoding utf8
@@ -643,7 +656,7 @@ try {
     Write-Host "pictures: $folder"
     if ($why) { throw 'the first scene did not pass' }
   } elseif ($Stage -eq 'play') {
-    $gun = @($Cannon ? '-TrialCannon' : @()) + @($First ? @('-TrialFirstScene', '-novsync') : @())
+    $gun = @($Cannon ? '-TrialCannon' : @()) + @($First ? @('-TrialFirstScene', '-novsync', "-TrialSounds=$(Get-Store)/files/projects/scrap-arena") + @(Get-Shapes) : @())
     $code = Invoke-Step 'play' $window (@($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }

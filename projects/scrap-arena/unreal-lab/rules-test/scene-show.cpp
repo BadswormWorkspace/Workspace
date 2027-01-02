@@ -1,6 +1,7 @@
 // The tests of what the first scene shows and plays (issue #545), without Unreal and without the
 // sounds themselves:
 //   run.ps1 -Stage first-scene-rules compiles and runs it. Exit code 0 only when all pass.
+#include "GameData.h"
 #include "Show.h"
 
 #include <cmath>
@@ -105,6 +106,33 @@ void TestTheLanding()
 	Expect(bNever, "one that lies still or only settles does not land");
 }
 
+bool Is(const std::string& Part, const std::string& Material, int Hex)
+{
+	Rgb Out;
+	return ColourOf(Part, Material, Out) && std::lround(Out.R * 255.0) == (Hex >> 16) && std::lround(Out.G * 255.0) == ((Hex >> 8) & 255) && std::lround(Out.B * 255.0) == (Hex & 255);
+}
+
+void TestTheColours()
+{
+	Expect(Is("vehicle_chassis", "paint", 0xa8abad) && Is("wheel", "paint", 0xa8abad) && Is("vehicle_gun", "accent", 0xc6c9ca), "the player's vehicle is grey");
+	Expect(Is("hull", "paint", 0xcf9432) && Is("track", "steel", 0x554f4b) && Is("turret_ring", "accent", 0x7d8a86), "the tank is ochre, without orange");
+	Expect(Is("turret", "paint", 0xa8402b), "its turret is red");
+	Expect(Is("heavy_cannon", "paint", 0xcf9432) && Is("heavy_cannon", "panel", 0xa8402b), "its cannon is ochre and red, on the player's vehicle too");
+	Expect(Is("hull", "cut", 0x29211c) && Is("vehicle_ram", "cut", 0x29211c) && Is("wheel", "rubber", 0x171717), "an opened cube is the same on both");
+	Rgb Out;
+	Expect(!ColourOf("hull", "gold", Out) && !ColourOf("hull", "lamp", Out), "a material without a colour there keeps its own");
+	// Every material of the model files, as read in them on 2027-01-02.
+	bool bAll = true;
+	for (const PartType& Type : Data::Types)
+	{
+		for (const char* Material : { "paint", "panel", "steel", "accent", "track", "rubber", "glass", "cut" })
+		{
+			bAll &= ColourOf(Type.Id, Material, Out);
+		}
+	}
+	Expect(bAll, "no part of the two machines is left without");
+}
+
 std::vector<std::uint8_t> File(int Format, int Channels, int Rate, int Bits, const std::vector<std::uint8_t>& Data, bool bMore)
 {
 	std::vector<std::uint8_t> All;
@@ -150,6 +178,7 @@ int main()
 	TestTheSounds();
 	TestTheDust();
 	TestTheLanding();
+	TestTheColours();
 	TestTheFiles();
 	std::cout << "show: " << (Failures == 0 ? "all passed" : std::to_string(Failures) + " failed") << "\n";
 	return Failures == 0 ? 0 : 1;

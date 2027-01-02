@@ -8,6 +8,7 @@
 #include "ScrapFirstScene.h"
 #include "ScrapGameMode.h"
 #include "ScrapShapes.h"
+#include "ScrapShow.h"
 #include "ScrapVehicle.h"
 
 namespace
@@ -154,6 +155,12 @@ void AScrapHud::DrawFirstScene(const AScrapGameMode& Mode, const AScrapVehicle& 
 	if (Phase == EPhase::Cut || Phase == EPhase::Collect)
 	{
 		WriteBacked(Phase == EPhase::Cut ? TEXT("Cut off the tank's turret") : TEXT("Collect the turret"), Left, Y, 0.0f, White);
+	}
+
+	// Only where there is something to hear.
+	if (Mode.GetShow()->HasSounds())
+	{
+		WriteBacked(Scene.Rules.IsSoundOn() ? TEXT("M  Sound: on") : TEXT("M  Sound: off"), Canvas->ClipX - Left, 30.0f * Unit, 1.0f, White);
 	}
 
 	// The turret on the ground, by its name.

@@ -15,6 +15,27 @@ namespace
 // Slower than this a piece settles, it does not fall. In metres a second.
 constexpr double FallingSpeed = 1.0;
 
+struct Colour
+{
+	const char* Material;
+	int Players;
+	/** None in its files: -1. */
+	int Tanks;
+};
+constexpr Colour Colours[] = {
+	{ "paint", 0xa8abad, 0xcf9432 },
+	{ "panel", 0x777a7c, 0xa8402b },
+	{ "steel", 0x4a4d50, 0x554f4b },
+	{ "accent", 0xc6c9ca, 0x7d8a86 },
+	{ "marking", 0x8f9294, -1 },
+	{ "lamp", 0xf2f4f5, -1 },
+	{ "track", 0x2b2b2e, 0x2b2b2e },
+	{ "rubber", 0x171717, 0x171717 },
+	{ "glass", 0x193845, 0x193845 },
+	{ "cut", 0x29211c, 0x29211c },
+};
+constexpr int TurretPaint = 0xa8402b;
+
 std::uint32_t Number(const std::vector<std::uint8_t>& File, std::size_t At, int Bytes)
 {
 	std::uint32_t Value = 0;
@@ -81,6 +102,19 @@ bool Landing::Step(double Upwards)
 		return false;
 	}
 	bDown = true;
+	return true;
+}
+
+bool ColourOf(const std::string& PartId, const std::string& Material, Rgb& Out)
+{
+	const bool bPlayers = PartId.starts_with("vehicle_") || PartId == "wheel";
+	const auto Found = std::find_if(std::begin(Colours), std::end(Colours), [&](const Colour& One) { return Material == One.Material; });
+	if (Found == std::end(Colours) || (bPlayers ? Found->Players : Found->Tanks) < 0)
+	{
+		return false;
+	}
+	const int Hex = PartId == "turret" && Material == "paint" ? TurretPaint : bPlayers ? Found->Players : Found->Tanks;
+	Out = { (Hex >> 16) / 255.0, ((Hex >> 8) & 255) / 255.0, (Hex & 255) / 255.0 };
 	return true;
 }
 
