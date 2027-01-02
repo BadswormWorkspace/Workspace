@@ -137,7 +137,7 @@ turret lands on the hull: proposals, now in the tables above.
 | 3 | The two ways to fail, and their outcomes. Also: a turret still on the tank with fewer than 40 cubes, but not destroyed, can no longer be recovered. The scene's page says both that the scene tells it at once and that it tells it when the turret comes off | nora and dante |
 | 4 | From how near a part is collected. Today within 2.5 m of the vehicle's middle; rex proposes also within 1 m of its body | the owner, from [the scene's page](unreal-first-scene.md#a-turret-that-stays-on-the-hull) |
 | 5 | Whether other loose parts of the tank can be collected in this scene, and with what sign | dante, nora |
-| 9 | Whether the player still drives and fires in `done` and `failed`. No page says. In lena's sketch the crosshair is there when it goes wrong and not when the turret is collected | dante, lena |
+| 9 | Whether the player still drives and fires in `done` and `failed`. No page says. lena's sketch keeps the crosshair in both, and takes it from both if not | dante |
 
 ## How this was made, and what was not checked
 
