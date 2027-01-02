@@ -32,6 +32,16 @@ quinn-qa reviews it. The partner had put a similar question in its own chat, whe
 covered one opening of 30 minutes at most. Nothing shows that the question answered here said so:
 the partner asks the owner for that opening.
 
+## 2027-01-02: the locomotive vehicle's silhouette is approved
+
+Issue #77. In another chat, at 05:33 by the text that carried the answer, after seeing the sheet
+with the vehicle's silhouette, the owner chose "Sì, approvo la sagoma". Whoever coordinates passed
+it to the producer, who relayed it to the partner as an approval of the vehicle as a visual asset
+of the game. The question's own words are not available.
+
+As the partner reads it, the yes is to the silhouette: the finished model and its look still go to
+the owner, as the issue says.
+
 ## 2027-01-02: work goes on during the night
 
 In a text pasted into the producer's chat at 00:02, to last until 07:00. The words given there as
