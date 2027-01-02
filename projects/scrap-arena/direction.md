@@ -4,6 +4,49 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: Unreal is final, and Godot leaves the active branch (relayed answer)
+
+Issues #399 and #215. Asked in the coordinator's chat, and passed on to the partner word for word:
+
+> Vera ha aperto la PR #554 con il piano di rimozione. Per il documento delle decisioni storiche, vuoi
+> eliminare anche tutte le vecchie menzioni del motore dal ramo attivo, conservandole solo nella
+> cronologia Git? Consiglio B, coerente con la tua richiesta. Il codice Unreal va integrato e gli asset
+> trasferiti prima della rimozione.
+
+The options, in the order they were given: "B — Nessun riferimento nel ramo attivo" and "A — Mantieni
+solo il registro storico". The owner chose **B** at 09:25:39 UTC+1 (08:25:39Z). With it came these
+conditions, in the producer's words:
+
+- the history of Git is kept and not rewritten;
+- the other applications are left as they are;
+- assets that can be used again are not deleted;
+- the real removal comes only when Unreal is on the active branch and what is shared has been moved;
+- no local folder that holds untracked files is deleted;
+- an issue closes only with its reason, and after what can be used again is saved.
+
+The same choice then reached the partner's own chat, with this: "preserva cronologia Git e decisioni
+di gioco neutrali; tutte le menzioni del vecchio motore restano soltanto nella cronologia. Non
+intervenire sui progetti estranei e non rimuovere finché dipendenze e PR UE non sono al sicuro."
+
+Two texts had come just before, both speaking of the owner in the third person, here with a name left
+out. In the partner's chat, at 09:20:43 UTC+1 (08:20:43Z): "Unreal definitivo Scrap Arena, vuole
+rimuovere tutti i file e riferimenti Godot, include issue", and "Revoca audit Godot, Graphics & VFX
+Bible ora UE. Niente merge distruttivi o editor". In astra's chat, at 09:22:55 UTC+1 (08:22:55Z), as
+astra relayed it: "Scrap Arena SOLO Unreal, no Godot. Audit e Graphics & VFX Bible ora su UE 5.8,
+nessuna implementazione; preserva Art Bible/asset/pipeline e non interrompere P0. Coordina con Otto
+per inventario e rimozione Godot."
+
+As the partner reads it:
+
+- **Unreal is the engine of Scrap Arena, for good,** and the Graphics and VFX Bible is for Unreal only.
+- **When the clean-up ends, nothing of Scrap Arena on the active branch names Godot,** this file
+  included. What was there stays in Git's history.
+- **The rules approved so far stay,** in words that name no old engine. They belong to the game.
+- **It is about Scrap Arena only.** Other projects of the repository that use Godot are not touched.
+- **This entry removes, closes and merges nothing by itself.** The inventory and the order are in
+  `docs/scrap-arena/godot-removal-plan.md`, a proposal. Each step, and each issue or pull request by
+  its number, waits for the owner's yes.
+
 ## 2027-01-02: fights happen in two ways, roaming or in an instanced area
 
 Issues #383 and #463. In the partner's own chat, at 08:09:44 UTC+1 (07:09:44Z), the partner asked:
