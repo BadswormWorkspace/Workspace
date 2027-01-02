@@ -150,7 +150,7 @@ vera-partner's reading
 
 | Files | What they are |
 | --- | --- |
-| `tank/b/shot_1.wav` to `shot_3.wav` | a real Leopard 2's 120 mm gun, its low end raised |
+| `tank/b/shot_1.wav` to `shot_3.wav` | a real Leopard 2's 120 mm gun, [with more body](#the-shots-adjustment) |
 | `tank/b/idle.wav`, `load.wav` | the same tank's engine, its low end raised; loops |
 | `tank/b/tracks.wav` | the same tank driving, above 600 Hz; a loop |
 
@@ -169,7 +169,24 @@ python audio/build_tank.py <folder of the libraries> audio/sources audio
 python audio/build_engine.py <folder of the libraries> audio/sources audio
 ```
 
-**Do not run `build_tank.py` while the hold on Audio Hero files stands**
+### The shot's adjustment
+
+On 2027-01-02 the owner wrote in teo-audio-vfx's chat, not on GitHub: «voglio
+suoni di armi vere, forse l'audio ha bisogno di una aggiustatina» (real weapons'
+sounds, perhaps with a small adjustment). Offered the chosen shot as it was and
+four adjusted versions of it to listen to, the owner answered «B», «Più corpo»:
+the low end raised further, with its harmonics, which small speakers can play.
+The three takes are now as loud for the ear as each other; before, the second
+was about 2.7 dB under the first. The owner was told that the takes would be
+evened out before answering, and has not heard them evened.
+
+The shots alone come from the video and no library:
+
+```
+python audio/build_tank.py --shots audio/sources audio
+```
+
+**Do not run `build_tank.py` without `--shots` while the hold on Audio Hero files stands**
 ([Audio Hero and AI](#audio-hero-and-ai)): the same run also reads
 `explosionzone.zip`, for the blasts of versions A and B. Nor `build_engine.py`,
 which cuts the vehicle's engine from Fusehive files.

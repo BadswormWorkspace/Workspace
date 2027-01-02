@@ -6,8 +6,8 @@ the blast sounds of the same weapon and is immediate. A shot is shorter than
 the heavy cannon's 1.5 s between two.
 
     A  a real tank's shots as recorded; a library's explosion
-    B  the same shots with their low end raised; library explosions behind the
-       first crack of a real shot, and their debris
+    B  the same shots with more body; library explosions behind the first
+       crack of a real shot, and their debris
     C  one gun of the libraries, Stormwave's Light Naval Cannon Blast
 
 The real shots are a Leopard 2's 120 mm gun, from a public domain video of the
@@ -15,6 +15,15 @@ U.S. Army. A first A, computed from sines and noise, and a first B, cut from
 artillery recordings with their tails darkened, were rejected by the owner on
 2027-01-01: neither sounded real. Every take is as loud for the ear as the
 others, so that no version wins by being louder.
+
+The owner chose B's shot, then asked for an adjustment and chose, by listening
+on 2027-01-02, more body: the low end raised further, with its harmonics, which
+small speakers can play. Its three takes are as loud for the ear as each other;
+the second was about 2.7 dB under the first.
+
+The shots alone need only the video, and no library:
+
+    python audio/build_tank.py --shots <folder of the video> audio
 
 Run from projects/scrap-arena/, ffmpeg on the path, with the folder of the
 libraries and the folder that holds the video as dvids_525613.* (README.md):
@@ -38,6 +47,8 @@ SHOT_SECONDS = 1.3
 BLAST_SECONDS = 1.6
 RECORDED_SHOT_SECONDS = 1.4
 RECORDED_BLAST_SECONDS = 2.0
+# Above this a take's peaks are rounded, so that it is as loud as asked.
+KNEE = 0.6
 # The video, and about where in it each shot is, in seconds.
 VIDEO = "dvids_525613"
 SHOTS_AT = (85.21, 91.61, 100.64)
@@ -65,6 +76,52 @@ def finished(x):
     fade = int(FADE * RATE)
     x[-fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 2
     return x * min(10 ** (EAR_DB / 20) / loudest(x), PEAK / np.abs(x).max())
+
+
+def limited(x):
+    """The peaks above KNEE bent towards PEAK, not cut off."""
+    over = np.abs(x) > KNEE
+    y = x.copy()
+    y[over] = np.sign(x[over]) * (KNEE + (PEAK - KNEE) * np.tanh((np.abs(x[over]) - KNEE) / (PEAK - KNEE)))
+    return y
+
+
+def body(take):
+    """More low end, and its harmonics."""
+    x = unit(take)
+    harmonics = band(np.tanh(6.0 * band(x, 40.0, 140.0)), 120.0, 420.0)
+    return x + 1.8 * band(x, 40.0, 180.0) + 0.7 * harmonics
+
+
+def full(x):
+    """Faded as finished() does, and as loud for the ear as asked even where
+    the peaks alone would not let it be."""
+    x = x.copy()
+    rise = int(0.001 * RATE)
+    x[:rise] *= np.linspace(0, 1, rise)
+    fade = int(FADE * RATE)
+    x[-fade:] *= np.cos(np.linspace(0, np.pi / 2, fade)) ** 2
+    low, high = 0.01, 40.0
+    for _ in range(40):
+        gain = (low + high) / 2
+        if loudest(limited(x * gain)) < 10 ** (EAR_DB / 20):
+            low = gain
+        else:
+            high = gain
+    return limited(x * low)
+
+
+def recorded_shots(videos):
+    """The real shots as the video has them, one take each."""
+    source = next(videos.glob(VIDEO + ".*"))
+    video = decode(videos, {"archive": source.name, "path": None})
+    return [struck(video, RECORDED_SHOT_SECONDS, at - 0.1, 1.7) for at in SHOTS_AT]
+
+
+def save_shots(shots, audio):
+    for number, take in enumerate(shots, 1):
+        save(audio / "tank/a" / f"shot_{number}.wav", finished(take.copy()))
+        save(audio / "tank/b" / f"shot_{number}.wav", full(body(take)))
 
 
 def debris(rng, length, level):
@@ -123,13 +180,12 @@ def save(path, x):
 
 
 def main():
+    if sys.argv[1] == "--shots":
+        save_shots(recorded_shots(Path(sys.argv[2])), Path(sys.argv[3]))
+        return
     libraries, videos, audio = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
-    source = next(videos.glob(VIDEO + ".*"))
-    video = decode(videos, {"archive": source.name, "path": None})
-    shots = [struck(video, RECORDED_SHOT_SECONDS, at - 0.1, 1.7) for at in SHOTS_AT]
-    for number, take in enumerate(shots, 1):
-        save(audio / "tank/a" / f"shot_{number}.wav", finished(take.copy()))
-        save(audio / "tank/b" / f"shot_{number}.wav", finished(take + 1.2 * band(take, 40.0, 180.0)))
+    shots = recorded_shots(videos)
+    save_shots(shots, audio)
 
     # Cut from libraries that may not be published: into library/, which Git ignores.
     boom = lambda name: decode(libraries, {"archive": EXPLOSIONS, "path": EXPLOSION % name})[:int(8 * RATE)]
