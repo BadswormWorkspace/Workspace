@@ -155,8 +155,9 @@ comparison. The two steps above and the demo's frame-time target stay.
   verified. Nothing was opened or run.
 - **Later, in a window with the owner's yes:** a simple graphics smoke test on neutral materials and scenes, and the
   frame time against the demo's target.
-- **Car Paint Material** (Stone Material, CC-BY 4.0, credit required) is kept apart in the asset store and is not
-  imported before the setting is ready (#385).
+- **[Car Paint Material](https://www.fab.com/listings/9d9a51f1-aad3-4289-8e09-dc87ee56caa1)** (Stone Material, CC-BY 4.0,
+  credit required) is kept apart in the asset store and is not imported before the setting is ready
+  ([receipt on #385](https://github.com/BadswormWorkspace/Workspace/issues/385#issuecomment-8314526171)).
 
 ### Light
 
