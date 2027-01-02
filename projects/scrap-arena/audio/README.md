@@ -319,7 +319,8 @@ prohibits sharing the audio «as standalone files» and offers AI and machine
 learning use under a separate licence. Sonniss, where the tank's blast E comes
 from, forbids training AI. Whether the producer's rule on AI restrictions reaches
 these two is not established. **The owner's answer** about Audio Hero and the choice by letter, 2027-01-02, are
-recorded in `direction.md` by #530 (`8141c3d7`), and only there.
+recorded by #530 in the section of `direction.md` on the first scene's wind,
+wheels and catch, and only there.
 
 **The producer's rule after it**, again not the owner's, in the producer's words:
 «niente AI che riceve o elabora campioni con clausole sull'IA, niente raw su
