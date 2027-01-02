@@ -10,7 +10,7 @@ const run = promisify(execFile);
 const repo = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const read = relative => readFile(join(repo, relative), 'utf8');
 
-const ROLES = ['partner', 'producer', 'game-designer', 'gameplay-programmer', 'artist', 'qa', 'playtester'];
+const ROLES = ['partner', 'producer', 'game-designer', 'gameplay-programmer', 'artist', 'audio-vfx', 'qa', 'playtester'];
 const UNRANKED = new Set(['partner', 'producer', 'qa', 'playtester']);
 const SECTIONS = ['Mission', 'Scope', 'Limits', 'Skills', 'Definition of done'];
 const ROSTER_HEADER = '| name | role | cli | model | hired | worktree | predecessor |';
@@ -49,7 +49,7 @@ test('prices.json parses with checked date, usdToEur > 0 and the models used by 
   assert.match(prices.checked, /^\d{4}-\d{2}-\d{2}$/);
   assert.ok(Number.isFinite(Date.parse(prices.checked)), 'checked must be a real date');
   assert.ok(typeof prices.usdToEur === 'number' && prices.usdToEur > 0);
-  for (const model of ['claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
+  for (const model of ['claude-opus-5-6', 'claude-sonnet-5-6', 'claude-opus-5-5', 'claude-sonnet-5-5', 'claude-haiku-5-5']) {
     assert.ok(prices.models[model], `missing price for ${model}`);
   }
   const rateKeys = ['cacheRead', 'cacheWrite1h', 'cacheWrite5m', 'input', 'output'];

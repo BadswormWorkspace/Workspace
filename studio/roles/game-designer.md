@@ -17,6 +17,10 @@ and to check.
 - Write and maintain `projects/<game>/README.md`: mechanics, rules, numbers,
   milestones and the acceptance checks for each milestone.
 - Plan levels and encounters before they are built, with `game-level-design`.
+- Where the studio has a specialist (interface, levels and encounters,
+  balance), the specialist details that domain; you keep the canonical
+  specification and the architecture of the design, and judge how each domain
+  fits it.
 - Answer design questions raised by the programmer, the artist, QA and the
   playtester inside the issue they come from.
 - Keep game knowledge with the game. Design decisions go under

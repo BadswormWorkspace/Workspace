@@ -1,0 +1,5 @@
+- 2026-12-31 #217: the owner said not to design the workshop on today's way of linking modules; what can be changed on the vehicle is decided first. Read the approved attachment designs (`m2-machines-design.md`, `debug-hangar-design.md`) before mocking up a screen that edits the robot.
+- 2026-12-31 #217: game captures stay in Git only under a `captures/` or `playtest-*` folder (`scripts/asset-store/rules.mjs`); put evidence images there from the start.
+- 2026-12-31 #217: an owner's answer that ends in a question does not decide the clause it asks about. Where `direction.md` marks a partner's reading, repeat it as the partner's (quinn, #253).
+- 2026-12-31 #217: a game rule asked from my chat and from others on the same day came back with answers that disagree. A rule question goes to nora-game-designer, who asks it once; in my chat I ask about the interface.
+- 2026-12-31 #292: before writing that code is unchanged since a capture, list the changed files with `git diff --name-only <commit>..HEAD`; a `--stat` cut by `tail` hid `arena.gd`.

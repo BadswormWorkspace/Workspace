@@ -25,9 +25,15 @@ studio/
   alumni/<name>/       a dismissed employee's folder, moved unchanged, with dismissal.md, record.lock and receipts/ (the job.json files of its worktree, Git-ignored)
 ```
 
-Roles: partner, producer, game designer, gameplay programmer, artist, QA and
-playtester. Partner, producer, QA and playtester are not ranked
-(`ranked: false` in their role front matter); every other role is.
+Roles: partner, producer, game designer, gameplay programmer, artist, audio and
+VFX, QA, playtester, game research and innovation designer, UX/UI designer,
+level and encounter designer, technical artist, balance and systems designer,
+art director, engine and physics lead, fictional technology designer, 3D asset artist, and composition specialist.
+Partner, producer, QA, playtester, the research designer, the art director, the
+engine and physics lead, the fictional technology designer and the composition
+specialist are not
+ranked (`ranked: false` in their role front matter);
+every other role is.
 
 ## Where the desks are
 
