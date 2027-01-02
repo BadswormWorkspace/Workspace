@@ -237,12 +237,15 @@ The local route asked for at first is kept: about 150 x 110 m and a way round of
 - Today's camera: 7 m behind, about 102° side to side. The owner found it too far on the first demo
   ([#338](https://github.com/BadswormWorkspace/Workspace/issues/338)). Try three views on the same drive and let
   the owner choose: today's; 5 m behind; 7 m with about 90°. Each change of the game's view needs the owner's yes.
-- While driving, the view comes back behind the vehicle when the mouse has been still for 1.5 s; it can be turned
-  off. Today the view never turns with the hull, so this too needs the owner's yes.
+- The view comes back behind the vehicle **only when a key is pressed** (the owner's choice,
+  [relayed on #485](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8313142878)). Until then it
+  stays where the mouse put it: the mouse also aims, and a view that turned by itself could move the crosshair. So it
+  does not follow when the vehicle turns; if that annoys in play, the next thing to try is the view coming back by
+  itself while one only drives, and by the key in a fight. Which key is not decided; not `V`, the first person's.
 - A calm view: level horizon, no roll, nothing that shakes or widens from speed alone.
-- On screen: the drive keys at the start, sound on or off, how to leave, and a way back to The Foundry when stuck.
-  No crosshair, no objective, no map, no compass; the gun stays silent here. If the three rocks do not bring people
-  home, a small mark at the edge is proposed then.
+- On screen: the drive keys and the view key at the start, sound on or off, how to leave, and a way back to The
+  Foundry when stuck. No crosshair, no objective, no map, no compass; the gun stays silent here. If the three rocks
+  do not bring people home, a small mark at the edge is proposed then.
 
 ## What exists and what is missing
 
