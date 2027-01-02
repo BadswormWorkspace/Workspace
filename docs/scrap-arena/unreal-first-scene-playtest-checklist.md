@@ -3,11 +3,11 @@
 Issue #485, by pip-playtester, 2027-01-02. **For when the scene can be played: it cannot yet, and nothing was
 run, played or measured to write this.** It turns the checks of
 [the scene's page](unreal-first-scene.md#when-it-is-right) into a round that can be repeated on each build. It
-adds no criterion and approves nothing. Read at `74b249f4`.
+adds no criterion and approves nothing. Read at `949f37ed`.
 
-**Read the scene's page again before a round.** Not merged when this was written, and able to change it:
-#518 (how the scene goes wrong, a turret that stays on the hull), #519 (the HUD's words for that) and #523 (a
-proposed budget).
+**Read the scene's page again before a round.** How the scene goes wrong and a turret that stays on the hull
+are on it as proposals (#518), and so is [the budget page](unreal-first-scene-budget.md). Not merged at that
+reading, and able to change this sheet: #519 (the HUD sketch of the wrong ends) and #533 (the scene's data).
 
 ## Before
 
@@ -37,7 +37,8 @@ A to E are the scene's checks: the round passes if every box there is ticked. F 
 - [ ] It took about a minute. Write the time: the length is judged when played.
 - Write each restart, and what they pressed first. Do they find the fire button, and `M`?
 - Too near the tank, do they understand the out-of-reach crosshair and move back?
-- Where did the turret end up, and did they collect it at the first try?
+- Where did the turret end up, and did they collect it at the first try? For one that stays on the hull, see
+  [what would make it a good end](unreal-first-scene.md#a-turret-that-stays-on-the-hull), a proposal.
 
 ### B. Knows which machine is theirs
 
@@ -56,8 +57,9 @@ A feeling of smoothness is not a measure. It is read with the method of criterio
   and sound.
 - [ ] Three runs, each written down.
 - [ ] At least 95 frames in 100 within 16.7 ms on the PC. The scene's page does not say whether this holds
-  for each run or for the three together (#523 proposes each one): write each run's figure apart, and have
-  dante say which reading holds before the first round.
+  for each run or for the three together: write each run's figure apart, and have dante say which reading
+  holds before the first round. [The budget page](unreal-first-scene-budget.md#the-limit) proposes each one,
+  and also the frames around the shot and the turret written apart, with the worst one.
 
 ### D. No event is silent
 
@@ -79,7 +81,8 @@ in yet leaves its event silent: write it, do not skip the row.
 | [ ] | The turret is collected | a short mechanical catch | the HUD's line |
 
 The ground row needs a shell that misses the tank. The scene's page asks for no such step: it is only a way
-to reach the row.
+to reach the row. For the turret's landing: in the runs of #496 it came to rest on the tank's hull, and no
+page says yet what is seen there. Write what is seen.
 
 - [ ] Before `M`, the screen shows `M  Sound: off`; after it, `on`.
 
@@ -98,12 +101,21 @@ to reach the row.
 
 ## F. The interface, on a capture at 1600 × 900
 
-Take a capture at each moment of [the HUD sketch](unreal-first-scene-hud.md): start, firing, turret off,
-collected, and gone wrong (shoot the tank's body until its core goes; the scene says so, and `Enter` starts
-it again). These come from the sketch and the scene's order, which are proposals.
+Take a capture at each moment of [the HUD sketch](unreal-first-scene-hud.md) and of the scene's
+[wrong ends](unreal-first-scene.md#when-it-goes-wrong), which are proposals:
+
+- the start, and firing;
+- too near the tank: the out-of-reach crosshair and `Too low for your gun` (#364, not merged);
+- the turret off;
+- collected, **two** captures: `Turret recovered`, and 3 s later `Done · Enter to play again`;
+- the core gone first (shoot the tank's body): `The tank's core went first · Enter to try again`;
+- the turret broken (shoot the turret itself): `The turret broke · Enter to try again`.
+
+`Enter` starts the scene again from each of the last two.
 
 - [ ] Every text of the [list](unreal-first-scene.md#what-is-on-the-screen) appears at its moment: keys,
-  sound, objective, core bar and number, the cannon's bar then `ready`, the part's name and diamond, the end.
+  sound, objective, core bar and number, the cannon's bar then `ready`, the out-of-reach words, the part's name
+  and diamond, and each line of the end.
 - [ ] No text under 16 px, each on a 60% black backing.
 - [ ] No panel or line in the middle 40% of the screen; nothing hides the vehicle, the tank or the turret.
 - [ ] Every key the keys line names works, and it names none that does not.
