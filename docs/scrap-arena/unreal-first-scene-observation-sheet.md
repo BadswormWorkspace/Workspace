@@ -1,33 +1,41 @@
-# Scrap Arena in Unreal: observation sheet for a first try of the first scene
+# Scrap Arena in Unreal: observation sheet for a first try of the raw demo
 
-Issue #485, by pip-playtester, 2027-01-02. **One sheet for one person who has never seen
-[the scene](unreal-first-scene.md), on their first play.** It goes with sections A and B of the playtest
-checklist (#527), and adds what to watch for two open questions: did the player understand the cost of the
-equipped module (#383, asked for by the owner on 2027-01-02), and salvage (#305). Paper only: the scene cannot
-be played yet. Nothing on this sheet passes or fails the scene, and it adds no criterion.
+Issue #485, by pip-playtester, 2027-01-02. **For one person's first try of the minimal demo of
+[the first scene](unreal-first-scene.md)** (#545): flat yard, the trial's sun and sky, colours by name, muted at
+start, without finished materials or audio. It goes with sections A and B of the playtest checklist (#527).
+Paper only: nothing was run. Nothing on this sheet passes or fails the finished scene, and it adds no criterion.
 
-## What this scene can and cannot tell
+**The main question: can the person collect the turret where it lies?** #545 keeps 2.5 m and leaves the answer
+to this first play.
 
-Read this before writing any conclusion.
+## What the raw demo can show, and what it cannot
 
-- **Salvage is not a discovery here.** The screen says `Cut off the tank's turret`, then `Collect the turret`.
-  #305 wants a tester who is not told how salvage works: this scene tells them what to do. What is left to see
-  is whether they can say afterwards what they got.
-- **Only a part can be got.** As the scene's page now proposes it, the scene never ends with scrap or an unlock.
-- **The cost has nothing to be compared with.** The player starts with the cannon mounted and never drives
-  without it. An answer shows what they noticed, not that they weighed a gain against a loss. The measure
-  proposed in #383 is for the garage after a second fight, which this scene does not have.
-- Whether these answers count for #305 or #383 is the owner's to say. #305 was written for the Godot game,
-  which stays frozen.
+| Can be watched now | Cannot be judged yet |
+|---|---|
+| what they press first, and whether they read the lines that are on screen | sound: no event is ticked as heard or silent (checklist D) |
+| whether they find the ring and cut the turret off | whether the shot and the hit feel right: effects are missing or partial |
+| **whether they collect the turret, and how** | materials and light: how an uncovered cube reads, the finished look |
+| which machine they take for theirs, **with these flat colours** | fluidity (checklist C): it asks for the final materials, effects and sound |
+| restarts, and what they make of the two lines of failure | anything a line not yet built would have told them |
+
+- A stutter or a doubt whether the shell hit is written down as a remark about the raw build, not as a finding
+  on the finished scene.
+- **A person who plays the raw demo is no longer new to the scene.** Keep someone who has not seen it for the
+  checklist's A and B on the finished one.
+- Salvage (#305): the screen says to cut off and collect, so it is no discovery here; what is left is whether
+  they can say what they got. #305 was written for the Godot game, which stays frozen.
+- Cost of the cannon (#383): they never drive without it, so there is nothing to compare with. An answer shows
+  what they noticed.
+- Whether these answers count for #305 or #383 is the owner's to say.
 
 ## Before
 
-- The checklist's "Before" is done.
-- Ask and write: «Hai già giocato a questo gioco, anche nella versione di prima?» A yes does not stop the try:
-  what they say about salvage and the cannon is then marked as already known.
-- Say only: «Gioca fino alla fine e pensa ad alta voce.»
-- **Until the last question, do not say** "salvage", "recover", "cost", "core", "ring" or "module". If they
-  ask, answer «Tu cosa faresti?».
+- [ ] The checklist's "Before" is done: the owner's yes, the producer's go, nothing can be sent to Epic.
+- [ ] **Write what the build has:** the commit, the lines on screen at the start, any sound or effect, the
+  out-of-reach crosshair, the mark on the turret, and what `Enter` does. Answers are read against this.
+- Ask and write: «Hai già giocato a questo gioco, anche nella versione di prima?»
+- Say only: «Gioca fino alla fine e pensa ad alta voce.» Until the last question, do not say "salvage",
+  "recover", "cost", "core", "ring" or "module". If they ask, answer «Tu cosa faresti?».
 
 ## While they play
 
@@ -35,27 +43,42 @@ Write their words as they say them. Keep what you saw apart from what you think 
 
 | Moment | Watch | Write |
 |---|---|---|
-| Start | what they press first; whether they look at the top lines | if and when they press `M` |
+| Start | what they press first; whether they look at the lines | and `M`, if the build has any sound |
 | Driving | remarks about speed, weight or the gun on top, unprompted | the exact words, or "nothing said" |
-| Driving | whether they treat the cannon as their own | any sign that they take it for the enemy's |
-| Firing | where they aim, and whether they go for the ring by themselves | the first thing they shoot at |
-| Firing | the out-of-reach crosshair: do they move, and which way | what they say when it shows |
-| Firing | whether they turn the whole vehicle to bring the gun on the tank | yes or no, and any complaint |
-| Turret off | whether it came off before the tank's core went, at the first try | yes or no; each restart and its line |
-| Collecting | whether they drive to it unasked, and get it at the first try | where it lay: ground or hull |
-| End | whether they read `Turret recovered` and `Done` | what they think has happened |
+| Firing | where they aim first; do they find the ring | what they shoot at, and whether they can tell they hit |
+| Firing | the out-of-reach crosshair, if built | what they do when it shows |
+| Turret off | whether it came off before the tank's core went | each restart and the line they saw |
+
+## The turret: do they get it?
+
+A player who stops against the tank and cannot collect is a **failed end** for the collection: that is what
+[the scene's page](unreal-first-scene.md#a-turret-that-stays-on-the-hull) says to write before the run if the
+2.5 m are kept. Do not point, and do not say how near to go.
+
+| | Write |
+|---|---|
+| Where it came to rest | on the ground / on the hull, and on which side of the tank |
+| Do they know it is theirs to take | what they say when `Collect the turret` shows; do they start towards it |
+| Each approach | from which side of the tank; nose first, side on or backing; collected or not |
+| When nothing happens | what they do: push, go round, shoot it, press `Enter`, wait, give up; their words |
+| Outcome | at the first approach / after more / only with a hint / not at all |
+| Time | from the turret coming off to collected |
+| What they see when it works | do they read `Turret recovered`, and notice the turret is gone |
+
+Give one hint only when they are about to give up, and write its words. If nothing lets them go on, end the try
+and write that. A capture or a recording of each failed approach goes with the notes.
 
 ## After, in this order
 
-Open questions first, so that a later question does not answer an earlier one. Wait for the answer. No
-follow-up that offers a choice.
+Open questions first, so that a later question does not answer an earlier one. Wait for the answer.
 
 1. «Raccontami cosa è successo.»
 2. The two of checklist B: «Quale dei due mezzi era il tuo?», «Quando si è staccata la torretta?»
 3. «Cosa è successo alla torretta?», then «E per te cosa vuol dire?»
-4. «Com'è stato guidare e sparare con quel mezzo?»
-5. «Qualcosa non ha avuto senso?»
-6. Last, because it says there may be a cost: «Quel cannone ti toglie qualcosa? Cosa?»
+4. Only if it did not come at once: «Quando eri lì vicino, cosa ti aspettavi?»
+5. «Com'è stato guidare e sparare con quel mezzo?»
+6. «Qualcosa non ha avuto senso?»
+7. Last, because it says there may be a cost: «Quel cannone ti toglie qualcosa? Cosa?»
 
 ## What to write down
 
@@ -65,18 +88,23 @@ One per person, **without their name**, in a comment on #485. A problem gets its
 |---|---|
 | Build, date, person (a letter) | |
 | Had played the game before | yes / no |
-| Finished alone | yes / with a hint / no |
-| Turret off before the core, first try | yes / no |
-| Collected at the first try | yes / no |
+| Reached the end | yes / with a hint / no |
+| Turret | ground / hull |
+| Collected | first approach / later / with a hint / no |
+| Approaches, and from where | |
 | What they said the turret is to them now (question 3) | in their words |
-| Read as | a part they now have / something else / does not know |
-| Cost named **unasked**, during play or in questions 1 to 5 | in their words, or "none" |
-| Cost named after question 6 | in their words, or "none" |
+| Cost named **unasked**, during play or in questions 1 to 6 | in their words, or "none" |
+| Cost named after question 7 | in their words, or "none" |
 
 <details>
-<summary>For the observer, after the try: what the cannon changes</summary>
+<summary>For the observer, after the try: why the turret may not come, and what the cannon changes</summary>
 
-These are the Godot game's numbers, as #383 quotes them (#449); the Unreal trial takes its own export of the
+**Collecting.** A part is taken within 2.5 m, flat, of the vehicle's middle, and the nose is 3.25 m ahead of
+that. For a turret lying where it did on the hull in #496, dante worked out on paper that a vehicle stopping
+against the tank reaches it or its cannon from 2 directions of 24 nose first, and from 8 side on. It is one
+resting place, and nobody has driven it ([the scene's page](unreal-first-scene.md#a-turret-that-stays-on-the-hull)).
+
+**The cannon.** The Godot game's numbers, as #383 quotes them (#449); the trial takes its own export of the
 game's data. With the cannon the vehicle reached 11.65 m/s in the trial (window 2, #398), against 14.0 m/s
 without it in those numbers. The rest depends on where the cannon goes, which the scene's page does not say:
 
