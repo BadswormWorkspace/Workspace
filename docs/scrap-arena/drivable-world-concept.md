@@ -258,7 +258,7 @@ The local route asked for at first is kept: about 150 x 110 m and a way round of
 ## Cost and risks (silas, on paper)
 
 Ground heights at one point a metre are about 50 MB, about four times that with normals and layers; about 18 MB
-for 3 x 3 km. Frames are much as on a smaller map **if the world loads by areas and the view distance is the same**:
+for 3 x 3 km. Frames are estimated to be much as on a smaller map **if the world loads by areas and the view distance is the same**:
 the project has neither a landscape nor that loading yet. Rocks, wall and tower need simpler versions for the
 distance.
 
