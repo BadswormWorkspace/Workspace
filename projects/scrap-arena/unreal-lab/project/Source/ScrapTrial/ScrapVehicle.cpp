@@ -33,6 +33,8 @@ namespace
 	constexpr double MinPitch = -55.0;
 	constexpr double MaxPitch = 25.0;
 	constexpr double FirstPitch = -15.0;
+	// Lower, and the first scene would begin by saying that the gun cannot reach.
+	constexpr double FirstScenePitch = -10.0;
 	constexpr double ArmLength = 700.0;
 	constexpr double LeastPivot = 300.0;
 	constexpr double OverTop = 140.0;
@@ -139,7 +141,7 @@ void AScrapVehicle::Build(const std::vector<Scrap::Placement>& InDesign, bool bI
 	LastSteer = 0.0;
 	LooseCount = 0;
 	ViewYaw = Heading;
-	ViewPitch = FirstPitch;
+	ViewPitch = GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetFirstScene() ? FirstScenePitch : FirstPitch;
 	FitHull();
 	Drawing.Update(this, Body, Driving->Machine, false);
 	const double Top = Driving->Machine.Bounds(false).High.Y * 100.0;
@@ -469,6 +471,17 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 		FPlatformMisc::RequestExit(false);
 	}
 	AScrapGameMode* Mode = GetWorld()->GetAuthGameMode<AScrapGameMode>();
+	if (Mode->GetFirstScene())
+	{
+		// The trial's other keys are not in this scene.
+		if (Pressed(EKeys::Enter))
+		{
+			Mode->PlayAgain();
+		}
+		bFire = Held(EKeys::LeftMouseButton) > 0.0;
+		ReadMouse(Player);
+		return;
+	}
 	if (Pressed(EKeys::R))
 	{
 		Mode->Restart();
@@ -547,6 +560,7 @@ void AScrapVehicle::WorkTheGun(double Seconds)
 {
 	Reload = FMath::Max(Reload - Seconds, 0.0);
 	bCanFire = false;
+	GunReach = Scrap::Reach::Ok;
 	const std::vector<Scrap::PartPtr>& Parts = Driving->Machine.GetParts();
 	const auto Found = std::find_if(Parts.begin(), Parts.end(), [](const Scrap::PartPtr& One) { return One->Type.Is == Scrap::Kind::Weapon && One->Mount; });
 	if (Found == Parts.end())
@@ -554,7 +568,9 @@ void AScrapVehicle::WorkTheGun(double Seconds)
 		return;
 	}
 	const Scrap::Part& Gun = **Found;
-	GunAngle = Scrap::TurnTo(*Gun.Mount, GunAngle, ScrapShapes::ToGame(Pose.InverseTransformPosition(AimPoint)), Seconds);
+	const Scrap::Vec Target = ScrapShapes::ToGame(Pose.InverseTransformPosition(AimPoint));
+	GunAngle = Scrap::TurnTo(*Gun.Mount, GunAngle, Target, Seconds);
+	GunReach = Scrap::ReachOf(Gun, GunAngle, Target);
 	const FVector Muzzle = Pose.TransformPosition(ScrapShapes::ToUnreal(Scrap::MuzzleOf(Gun, GunAngle)));
 	const FVector Towards = (AimPoint - Muzzle).GetSafeNormal();
 	bCanFire = Scrap::CanFire(Gun, GunAngle, ScrapShapes::ToGame(Pose.InverseTransformVector(Towards)));
@@ -562,6 +578,7 @@ void AScrapVehicle::WorkTheGun(double Seconds)
 	{
 		GetWorld()->GetAuthGameMode<AScrapGameMode>()->GetShots()->Fire(Muzzle, Towards, Gun.Type, this);
 		Reload = Gun.Type.FireInterval;
+		ReloadWhole = Gun.Type.FireInterval;
 	}
 }
 

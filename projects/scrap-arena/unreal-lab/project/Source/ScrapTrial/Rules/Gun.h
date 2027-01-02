@@ -16,4 +16,13 @@ double TurnTo(const Part& Joint, double Angle, const Vec& Target, double Delta);
 Vec MuzzleOf(const Part& Gun, double Angle);
 /** Whether it may fire that way. */
 bool CanFire(const Part& Gun, double Angle, const Vec& Direction);
+
+/** Why a gun cannot be brought to bear. */
+enum class Reach { Ok, Low, High, Side };
+/**
+ * What the crosshair says of a point: gun_reach.gd of #364, which the game does not have yet.
+ * Unlike CanFire, a joint that has still to turn there counts as reaching, and so does a gun
+ * that does not work, of which the crosshair says nothing.
+ */
+Reach ReachOf(const Part& Gun, double Angle, const Vec& Target);
 }

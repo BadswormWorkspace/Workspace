@@ -40,8 +40,8 @@ public:
 	 */
 	static TArray<AScrapDebris*> DropAll(UWorld* World, const FTransform& Pose, const Scrap::Lost& Off, const FVector& Velocity, const FVector& Push);
 
-	/** Says what it gives, and marks it when that is something. */
-	void Offer(const Scrap::Yield& Gives);
+	/** Says what it gives, and marks it when that is something, unless it is told not to. */
+	void Offer(const Scrap::Yield& Gives, bool bMark = true);
 	const Scrap::Yield& GetOffer() const { return Offered; }
 	/** Its cube nearest to a place, across the ground. */
 	FVector Nearest(const FVector& To) const;

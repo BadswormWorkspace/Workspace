@@ -22,12 +22,13 @@ public:
 	bool Step(AScrapGameMode& Mode, double Seconds);
 	FString Describe(const FString& Way) const;
 
+	/** How to drive to a place at most this fast, in metres a second, from where the vehicle is. */
+	static void DriveTo(const FTransform& Pose, double Speed, const FVector& Place, double Fastest, double& Throttle, double& Steer);
+
 private:
 	enum class EStep : uint8 { Approach, Cut, Fall, Collect, BackOff, Return, Workshop, Kill, Look, Over };
 
 	void Next(EStep To);
-	/** Drives to a place at most this fast. */
-	void DriveTo(const FVector& Place, double Fastest, double& Throttle, double& Steer) const;
 	/** How many shots so far, and where they landed. */
 	void NoteShots(const AScrapGameMode& Mode, const TCHAR* Name);
 	void Picture(const TCHAR* Name) const;

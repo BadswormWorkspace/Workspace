@@ -27,9 +27,11 @@ building and with 16 vehicles, though neither scene is right yet.
   compares with the Godot game, `building.cpp`, `crowd-scene.cpp`, `two-machines.cpp`,
   `first-scene.cpp` and `turret-recovery.cpp` need nothing else.
 - `Rules/FirstScene.h`: what the first playable scene waits for, and what it tells the HUD, the sounds
-  and the effects (issue #485). Nothing in the project uses it yet.
+  and the effects (issue #485).
 - `Rules/TurretRecovery.h`: which loose piece that scene asks for, and whether the vehicle is near
-  enough to take it (issue #545). Nothing uses it yet either.
+  enough to take it (issue #545).
+- `ScrapFirstScene.h`: that scene in the world: what happens there is told to those two. `ScrapFirstRun.h`
+  plays it by itself, and `ScrapHud.cpp` writes its lines.
 - `kit-cubes.json`: which cubes the pieces of a building have. Written by
   `tools/read-kit.mjs` from the game's models, which are not in Git.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
@@ -63,12 +65,22 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -Stage machines                 # both whole machines with their real shapes
     pwsh run.ps1 -Stage machines-rules           # only the tests of that scene, without Unreal
     pwsh run.ps1 -Stage first-scene-rules        # only the tests of the first scene's rules
+    pwsh run.ps1 -Stage first-scene              # that scene plays itself, lost and then won
+    pwsh run.ps1 -Stage play -First              # the same by hand
     pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
     pwsh run.ps1 -Stage all -Drive forces        # only one way of driving
     pwsh run.ps1 -Stage seen -Only round         # the round in a window, with pictures
     pwsh run.ps1 -Stage play                     # the yard, by hand; F changes the way, -Cannon mounts it
+
+## The first scene
+
+Cut the tank's turret off and collect it, then `Enter` plays again. It fails when the tank's core goes
+first or the turret breaks. Keys: `WASD`, the mouse, `Enter`, `Esc`; the trial's others do nothing there.
+It is made of plain cubes, on a flat yard, and **has been compiled and not played yet**. Not there: sound,
+effects, real shapes, final colours. The turret is collected from 2.5 m, as in the game: whether a person
+can do that when it stays on the tank is what the first play has to show. If not, there is no way on but `Esc`.
 
 ## Not like the game yet
 

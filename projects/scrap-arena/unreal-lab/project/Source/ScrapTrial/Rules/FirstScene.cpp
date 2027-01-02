@@ -69,6 +69,8 @@ void Scene::Strike(const Robot& Tank, const Lost& Gone, const Vec& At)
 	bCoreGone |= bCoreNow;
 
 	// Last, with all of the hit known.
+	// A turret still on with fewer cubes than it works with is not called lost: the scene's page says
+	// so, and whether it should be is a question to nora (issue #485).
 	if (bOffNow)
 	{
 		Why = !Off.bWorks ? Because::TurretBroke : !Off.bCoreStood ? Because::CoreFirst : Because::Nothing;

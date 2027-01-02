@@ -74,7 +74,7 @@ void FScrapRound::Picture(const TCHAR* Name) const
 	}
 }
 
-void FScrapRound::DriveTo(const FVector& Place, double Fastest, double& Throttle, double& Steer) const
+void FScrapRound::DriveTo(const FTransform& Pose, double Speed, const FVector& Place, double Fastest, double& Throttle, double& Steer)
 {
 	const FVector Off = Pose.InverseTransformPosition(Place);
 	Steer = FMath::Clamp(FMath::Atan2(-Off.Y, Off.X) * 2.0, -1.0, 1.0);
@@ -107,7 +107,7 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 	case EStep::Approach:
 		if (FVector::Dist2D(Middle, Tank.GetActorLocation()) > FireFrom)
 		{
-			DriveTo(Tank.GetActorLocation(), 10.0, Throttle, Steer);
+			DriveTo(Pose, Speed, Tank.GetActorLocation(), 10.0, Throttle, Steer);
 		}
 		else
 		{
@@ -146,7 +146,7 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 	case EStep::Collect:
 		if (const AScrapDebris* Piece = FindPiece(Mode.GetWorld(), "heavy_cannon"))
 		{
-			DriveTo(Piece->Nearest(Middle), 4.0, Throttle, Steer);
+			DriveTo(Pose, Speed, Piece->Nearest(Middle), 4.0, Throttle, Steer);
 			Throttle = Speed < 1.0 ? 0.6 : Throttle;
 		}
 		else
@@ -166,7 +166,7 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 	case EStep::Return:
 		if (FVector::Dist2D(Middle, AScrapGameMode::GaragePlace()) > 400.0)
 		{
-			DriveTo(AScrapGameMode::GaragePlace(), 8.0, Throttle, Steer);
+			DriveTo(Pose, Speed, AScrapGameMode::GaragePlace(), 8.0, Throttle, Steer);
 		}
 		else
 		{
@@ -224,7 +224,7 @@ bool FScrapRound::Step(AScrapGameMode& Mode, double Seconds)
 			const FVector Spot = Tank.GetActorLocation() + Tank.GetActorRotation().RotateVector(FRotator(0.0, 90.0 * Sides, 0.0).Vector()) * FromAside;
 			if (FVector::Dist2D(Middle, Spot) > 300.0)
 			{
-				DriveTo(Spot, 8.0, Throttle, Steer);
+				DriveTo(Pose, Speed, Spot, 8.0, Throttle, Steer);
 				StoppedBefore = Mode.GetShots()->GetStopped();
 			}
 			else

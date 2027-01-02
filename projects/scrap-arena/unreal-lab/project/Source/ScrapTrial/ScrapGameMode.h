@@ -11,6 +11,8 @@ class AScrapTank;
 class AScrapVehicle;
 class FScrapCrowd;
 class FScrapDemolition;
+class FScrapFirstRun;
+class FScrapFirstScene;
 class FScrapMachineScene;
 class FScrapModelScene;
 class FScrapRound;
@@ -40,6 +42,10 @@ class FScrapRound;
  * -TrialScenario=crowd -TrialCrowd=8 plays that many vehicles at once (ScrapCrowd.h)
  * and leaves crowd.json for check-crowd.mjs.
  *
+ * -TrialFirstScene opens the first scene for a player (issue #545, ScrapFirstScene.h): a yard of its
+ * own, a beginning and an end, without the workshop. -TrialScenario=first-scene plays it by itself
+ * (ScrapFirstRun.h) and leaves first-scene.json for check-first-scene.mjs.
+ *
  * -TrialCannon gives a player the heavy cannon from the start.
  *
  * -TrialDrive=formula or forces says how the vehicle drives: by forces without it.
@@ -58,9 +64,12 @@ public:
 	virtual ~AScrapGameMode() override;
 	virtual void StartPlay() override;
 	virtual void Tick(float DeltaSeconds) override;
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 
 	/** The first vehicle, a whole tank, and nothing collected. */
 	void Restart();
+	/** What Enter does in the first scene, whoever plays it. False, and nothing changes, while it cannot. */
+	bool PlayAgain();
 	/** It opens only on its own ground, standing still. */
 	void ToggleGarage();
 	bool IsGarageOpen() const { return bGarage; }
@@ -77,7 +86,10 @@ public:
 	AScrapShots* GetShots() const { return Shots; }
 	AScrapTank* GetTank() const { return Tank; }
 	AScrapVehicle* GetVehicle() const { return Vehicle; }
+	/** Not in the first scene. */
 	AScrapBuilding* GetBuilding() const { return Building; }
+	/** Nothing in the trial's other scenes. */
+	FScrapFirstScene* GetFirstScene() const { return First.Get(); }
 	/** Nothing, but in the scene with many vehicles. */
 	FScrapCrowd* GetCrowd() const { return Crowd.Get(); }
 	/** It plays by itself under its own camera, and nobody drives. */
@@ -95,6 +107,7 @@ private:
 	void Say(const FString& What);
 	void SpawnLight();
 	void SpawnYard(bool bOpen);
+	FTransform PlayerStart() const;
 	/** How long it took to start, as a JSON field for the scenes that are timed. */
 	FString DescribeMachine() const;
 	void Play();
@@ -125,6 +138,8 @@ private:
 	TUniquePtr<FScrapModelScene> ModelScene;
 	TUniquePtr<FScrapMachineScene> MachineScene;
 	TUniquePtr<FScrapCrowd> Crowd;
+	TUniquePtr<FScrapFirstScene> First;
+	TUniquePtr<FScrapFirstRun> FirstRun;
 	double StartUp = 0.0;
 	bool bCannon = false;
 
