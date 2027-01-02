@@ -35,9 +35,15 @@ The same text, in the coordinator's words and not in the owner's quoted answer, 
 limitato sul posto, regole già approvate, feedback chiaro di pieno". So using material on the spot stays as
 the section below gives it: liked, in a small version, not approved for building.
 
+**The bounty is cashed in only when stopped (relayed, without quoted words).** nora had asked what becomes
+of a chain's bounty, now that one drives through its rubble. The owner's confirmation, as the coordinator
+[relayed it](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8307961492) on the
+same day: small debris is collected while driving; a bounty is cashed in only while stopped, within the
+set time; the other rules do not change.
+
 Not decided: the numbers, what a full bay does with the pieces one drives over, and the spikes on a
-collector. As the partner reads it, any machine can still collect, and a chain's bounty should take no room. The owner
-sees a sketch before it is made final. Nothing is built: paper only.
+collector. As the partner reads it, any machine can still collect, and a chain's bounty should take no
+room. The owner sees a sketch before it is made final. Nothing is built: paper only.
 
 ## 2027-01-02: salvage starts from "cut it off alive"
 

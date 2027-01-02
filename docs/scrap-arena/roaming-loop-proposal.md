@@ -68,9 +68,12 @@ The owner's, in the order in which they are needed. The advice is the partner's.
 | 1 | Which of the two ways does the small sector try? | only fights met while roaming | also one instanced area to enter | A: the smaller try |
 | 2 | How is the world made? | one map | sectors joined together | B: one can be tried first |
 | 3 | After cashing in | the run goes on, and you leave again | the run ends | A |
-| 4 | Repairs away from the garage | none: you go home | some, paid in scrap | A: it makes going home a choice |
 | 5 | Enemies you have beaten | stay beaten for the run | others come after a while | A for the experiment |
 | 6 | What the map keeps in a run | what you brought down stays down | it is as new when you come back | A, if it does not cost too much |
+
+Number 4 was about repairs away from the garage. It is not a question: the owner had already chosen them,
+standing still, with `R` and paid in material (`direction.md`). Only a part still mounted is repaired; a
+lost one comes back in the garage.
 
 How long a trip lasts is not asked now: it is read from the first try.
 
