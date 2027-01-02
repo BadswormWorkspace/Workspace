@@ -21,6 +21,7 @@ public:
 	void Strike(const FVector& Point, const FVector& Direction, double Blow, double Blast);
 
 	const Scrap::Robot* GetMachine() const { return Machine.Get(); }
+	const FScrapDrawing& GetDrawing() const { return Drawing; }
 	/** The middle of the standing cube of one kind of part nearest to a place. False without any. */
 	bool FindCube(const std::string& Type, const FVector& From, FVector& Out) const;
 

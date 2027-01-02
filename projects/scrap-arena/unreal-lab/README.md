@@ -31,8 +31,8 @@ building and with 16 vehicles, though neither scene is right yet.
   the round, the building that falls and the many vehicles, which are only here and are
   written in `ScrapRound.cpp`, `ScrapDemolition.cpp` and `ScrapCrowd.cpp`.
 - `tools/`: the exporter, the checker, what plays the scenarios in Godot, what records
-  the load of the machine and says which timed runs count, and what makes the cubes' material
-  for the packaged game.
+  the load of the machine and says which timed runs count, what makes the cubes' material
+  for the packaged game, and what brings in a real shape and compares it with its source.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
 - **Nothing is sent to Epic**: `project/Config/DefaultEditorSettings.ini` switches off crash reports
   and usage statistics, and `tools/check-sending.mjs` stops `run.ps1` if something was sent all the
@@ -52,6 +52,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1                                 # the building; only in an agreed window
     pwsh run.ps1 -Stage quiet                    # is the machine quiet enough to measure?
     pwsh run.ps1 -Stage nudge                    # does a tiny push change the building's fall?
+    pwsh run.ps1 -Stage model                    # the real heavy cannon in place of its boxes
     pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
@@ -65,4 +66,5 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
 - Loose parts do not stop the vehicle, and it does not ram.
 - The tank stands still and does not shoot.
 - The workshop is a list of text, without undo.
-- Parts are plain cubes in the game's colors.
+- Parts are plain cubes in the game's colors. `-Stage model` is the first try with a real shape,
+  the tank's cannon: what comes off it is still drawn as cubes, and no other scene draws it.

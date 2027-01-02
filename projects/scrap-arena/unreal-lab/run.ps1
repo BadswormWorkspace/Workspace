@@ -15,6 +15,11 @@ with the producer: the build loads the processor and the disk fully.
                nudge      the building shot down eight times unseen in the editor's program: twice
                           as it is, six times with a push of 0.01 to 1 mm/s to what falls with
                           the first floor. Says whether so little changes the fall; needs the build
+               model      brings the real heavy cannon into the project's copy, in place of its plain
+                          boxes, and checks it: every piece in its place, not mirrored, with its
+                          materials' names, and a hit that takes the same cubes as from boxes.
+                          Leaves pictures; needs the build. -Only wheel brings in and checks the
+                          wheel, without playing
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
@@ -38,6 +43,8 @@ with the producer: the build loads the processor and the disk fully.
   -Packaged    plays the packaged game in place of the editor's program: for falls,
                crowd, try and seen
   -Cannon      for play: the vehicle has the heavy cannon from the start
+  -Models      the folder with the game's .glb files, which are not in Git and are only read;
+               without it, the one of the main checkout
   -Engine      the folder UE_5.8; without it, the one registered for this user
   -Godot       the Godot 4.8 console program; without it, the usual place
   -CapMinutes  after this long it stops what it started and says what is missing
@@ -50,9 +57,10 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'nudge', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'nudge', 'model', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
+  [string]$Models = '',
   [string]$Engine = '',
   [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe",
   [ValidateRange(1, 120)] [int]$CapMinutes = 60,
@@ -81,7 +89,7 @@ $wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'r
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
 # The round is a player's: the Godot game has no reference for it.
-$scenarios = $Stage -in 'building', 'falls' ? @('control', 'falls', 'pictures', 'timed') : $Stage -eq 'crowd' ? @('8', '16', '32', '3') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
+$scenarios = $Stage -in 'building', 'falls' ? @('control', 'falls', 'pictures', 'timed') : $Stage -eq 'crowd' ? @('8', '16', '32', '3') : $Stage -eq 'model' ? @('heavy_cannon', 'wheel') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
 $unknown = @($Only | Where-Object { $_ -notin $scenarios })
 if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
 if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
@@ -360,7 +368,7 @@ try {
 
   if ($Stage -eq 'quiet') { Assert-Quiet }
   if ($Packaged) { Assert-Current $packagedFrom $sources 'package' }
-  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'model', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -444,6 +452,51 @@ try {
       Write-Host "[nudge] $said $(@($answer.failures) -join '; ')"
       Write-Summary @('| {0} | {1} | {2} | {3} |' -f 'nudge', $said, ((@($answer.failures) -join '; ') -replace '\|', '/'), ($answer.figures | ConvertTo-Json -Compress -Depth 5))
     }
+  } elseif ($Stage -eq 'model') {
+    $part = $Only ? $Only[0] : 'heavy_cannon'
+    $path = "projects/scrap-arena/game/data/models/$($part -eq 'wheel' ? 'vehicle' : 'tank')/$part.glb"
+    if (-not $Models) { $Models = Join-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir)) 'projects/scrap-arena/game/data/models' }
+    $glb = (Join-Path $Models ($path -replace '^.*/models/')) -replace '\\', '/'
+    $checker = Join-Path $PSScriptRoot 'tools/check-model.mjs'
+    $imported = Join-Path $results 'imported.json'
+    # Says what the checker says, and stops at the first thing that is not right.
+    $check = {
+      param([string]$What, [string[]]$With)
+      if ($ShowOnly) { Write-Host "[check] node tools/check-model.mjs $What $With"; return }
+      $said = @(node $checker $What @With)
+      $ended = $LASTEXITCODE
+      Add-Content -LiteralPath (Join-Path $results 'check-model.txt') -Value (@("$($What):") + $said) -Encoding utf8
+      $said | ForEach-Object { Write-Host "[$part $What] $_" }
+      if ($ended -ne 0) { Stop-Here "$part, $($What): not right" }
+      if ($What -eq 'imported') { return [regex]::Match($said -join "`n", '(?m)^turn: (\d+)$').Groups[1].Value }
+    }
+    $null = & $check 'source' @($glb, (Join-Path $repo 'assets.manifest'), $path)
+    # Only what an earlier import left in the project's copy.
+    $before = Join-Path $project "Content/Models/$part"
+    if (-not $ShowOnly -and (Test-Path -LiteralPath $before)) { Remove-Item -LiteralPath $before -Recurse }
+    $log = Join-Path $results 'import.txt'
+    # Through the environment: the command line of the script is cut at the first space.
+    $asked = @{ SCRAP_MODEL_PART = $part; SCRAP_MODEL_SOURCE = $glb; SCRAP_MODEL_OUT = $imported }
+    try {
+      foreach ($name in $asked.Keys) { [Environment]::SetEnvironmentVariable($name, $asked[$name]) }
+      $code = Invoke-Step 'import' $editor @($uproject, '-run=pythonscript', "-script=$((Join-Path $PSScriptRoot 'tools/import-model.py') -replace '\\', '/')", '-unattended', '-nosound', '-stdout', '-FullStdOutLogOutput') $log 10
+    } finally { foreach ($name in $asked.Keys) { [Environment]::SetEnvironmentVariable($name, $null) } }
+    if (-not $ShowOnly -and ($code -ne 0 -or -not (Select-String -LiteralPath $log -SimpleMatch 'import-model: saved' -Quiet))) { Stop-Here "$part did not come in: $log" }
+    $turn = & $check 'imported' @($glb, $imported)
+    if ($ShowOnly) { $turn = '<turn>' }
+    if ($part -eq 'heavy_cannon') {
+      foreach ($run in 'models', 'boxes') {
+        $folder = Join-Path $results $run
+        if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+        $shapes = @($run -eq 'models' ? "-TrialModels=$turn" : $null | Where-Object { $_ })
+        $code = Invoke-Step $run $window ($start + $shapes + @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-nosound', '-unattended', '-TrialScenario=model', "-TrialOut=$folder",
+          "-TrialShot=$(Join-Path $folder 'seen.png')", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 5
+        if ($code -ne 0) { Stop-Here "$run ended with $code" }
+      }
+      $null = & $check 'shown' @($glb, $imported, $results)
+      if (-not $ShowOnly) { Write-Host "pictures: $results, in models and boxes" }
+    }
+    Write-Summary
   } elseif ($Stage -eq 'crowd') {
     $rows = @()
     $scene = { param($count) @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-TrialScenario=crowd', "-TrialCrowd=$count") }
