@@ -116,16 +116,24 @@ where everything outside the machine's mask has been put back from A.
 - **5, colour.** For each part seen in two views: the middle (median) colour over its index,
   in CIELAB, minus the same in A. The distance between the shifts of two views (ΔE76) is 5
   at most. Taking A away removes the light, which changes from view to view.
-- **5, marks.** By eye, on the tiles of 4. In one view quinn-qa names up to three marks for
-  each part, with their place; in the others the sheet says "found", "missing" or "out of
-  sight". One "missing" is a "no". With one view only, 5 is written as "not made".
+- **5, marks.** By eye, on the tiles of 4. A model makes its own marks at every try, so what
+  is fixed beforehand is **where to look**: up to three places for each part, each in sight in
+  two views, written and hashed with the list of parts. For each place the sheet says what is
+  seen in one view and "same", "different" or "out of sight" for the other. One "different"
+  is a "no". With one view only, 5 is written as "not made".
 
-**The gate is tried before it is used.** Pictures spoiled on purpose must fail: a support
-shortened by 5% (1), a lamp removed (2), the background changed just beyond 2 pixels from
-the mask and the machine pasted with a pale halo (3), a signature added (4), a part
-recoloured in one view and a mark wiped from another (5). If one passes, that check is mended first. The 2, 5 and 100 are starting
-values. Limits and list are then written in the sheet **before the first try of B or C**;
-if one changes later, every try is judged again.
+**The gate is tried before it is used.** Pictures spoiled on purpose must fail:
+
+- 1: a support shortened by 5%;
+- 2: a lamp removed;
+- 3: on the finished picture, the 1 to 2 pixels around the mask made paler, which putting the
+  background back does not reach; and, for the script, one patch changed farther out;
+- 4: a signature added;
+- 5: a part recoloured in one view, and a mark wiped from one of the places in another.
+
+If one passes, that check is mended first. The 2, 5 and 100 are starting values. Limits,
+parts and places are then written in the sheet **before the first try of B or C**; if one
+changes later, every try is judged again.
 
 **How far a model moved the background** is measured on its own picture, before anything is
 put back: the middle and the 99th percentile of the difference from A outside the mask, for
