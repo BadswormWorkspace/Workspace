@@ -171,7 +171,8 @@ python audio/build_engine.py <folder of the libraries> audio/sources audio
 
 **Do not run `build_tank.py` while the hold on Audio Hero files stands**
 ([Audio Hero and AI](#audio-hero-and-ai)): the same run also reads
-`explosionzone.zip`, for the blasts of versions A and B.
+`explosionzone.zip`, for the blasts of versions A and B. Nor `build_engine.py`,
+which cuts the vehicle's engine from Fusehive files.
 
 ### The shell's blast E
 
@@ -307,7 +308,8 @@ or generative audio models», nor to «redistribute, or share the Licensed Produ
 as stand-alone files», and is «valid for a single user». The vehicle's engine is
 cut from Fusehive files. Sonniss, where the tank's blast E comes from, forbids
 training AI. Whether the owner's «restrictions on AI» reach these two is not
-established.
+established. **Until the owner answers, no Fusehive file is processed either**
+(the producer's instruction, 2027-01-02).
 
 ## Choices
 
