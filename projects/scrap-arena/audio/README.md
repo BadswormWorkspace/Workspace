@@ -279,11 +279,13 @@ that is a use the clause forbids is not established. **No Audio Hero file is cut
 converted, copied or measured again** (the producer's instruction, 2027-01-02),
 so `cut_library.py` and `build_tank.py` are not run on those archives.
 
-The owner, on 2027-01-02, as the producer reports it: listening is only of
-candidates whose documented licence allows sharing them privately for review;
-no files without rights or with restrictions on AI, so no Audio Hero; no raw file
-is uploaded where its licence does not allow it, Sonniss included. What this
-means for the takes already in the game is not said, and the hold stays.
+**The producer's working rule** for what may be listened to, 2027-01-02. It is not
+a decision of the owner's. In the producer's words: «ascolti solo di candidati
+con licenza documentata che permette di condividerli in privato per la
+revisione; niente file senza diritti o con restrizioni sull'IA (quindi niente
+Audio Hero), niente caricamento di file grezzi dove la licenza non lo consente
+(Sonniss compreso)». teo-audio-vfx's note: the rule does not say what happens to
+the takes already in the game, and the hold stays.
 
 What it touches:
 
@@ -295,20 +297,28 @@ What it touches:
   [the candidates' page](../../../docs/scrap-arena/unreal-first-scene-sounds.md),
   from `podcastcreatorsfx` (Audio Hero by the folder's name),
   `questsandopenworlds`, `naturaldisasters` and `household`; and one added later,
-  from `cozyandsafe`, only on a listening page outside this repository.
+  from `cozyandsafe`, on `scene-485/ritirate/confronto.html` of the shared audio
+  sources, a withdrawn page outside this repository.
 
 The tank's chosen shot, blast, engine and tracks, and the vehicle's engine, are
 not cut from Audio Hero files.
 
 Fusehive has its own, narrower. Its
 [Basic EULA](http://fusehive.com/documents/Fusehive_Basic_License_EULA.pdf),
-read on 2027-01-02 over plain HTTP (the HTTPS address failed its certificate
-check), does not allow to «Use the audio in any machine learning, AI training,
+read on 2027-01-02 over plain HTTP, so the transfer was not authenticated (the
+HTTPS address failed its certificate check, and the reviewer could not open the
+file), does not allow to «Use the audio in any machine learning, AI training,
 or generative audio models», nor to «redistribute, or share the Licensed Products
 as stand-alone files», and is «valid for a single user». The vehicle's engine is
-cut from Fusehive files. Sonniss, where the tank's blast E comes from, forbids
-training AI. Whether the owner's «restrictions on AI» reach these two is not
-established. **Until the owner answers, no Fusehive file is processed either**
+cut from Fusehive files. The copy read is
+`licences/fusehive-basic-eula-2027-01-02.pdf` in the shared audio sources, not in
+Git, SHA-256
+`8415bc437492daba18a70fd7c40029a69a19c95c8dbfef93957bf86439594ba4`.
+The maker's [terms page](https://www.fusehive.com/terms/), over HTTPS, also
+prohibits sharing the audio «as standalone files» and offers AI and machine
+learning use under a separate licence. Sonniss, where the tank's blast E comes
+from, forbids training AI. Whether the producer's rule on AI restrictions reaches
+these two is not established. **Until the owner answers, no Fusehive file is processed either**
 (the producer's instruction, 2027-01-02).
 
 ## Choices
