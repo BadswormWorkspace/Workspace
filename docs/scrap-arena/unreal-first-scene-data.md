@@ -62,7 +62,7 @@ In the trial: no phase. Its code knows each of these facts at the moment of the 
 | `turret_to_collect`, `turret_place` | whether there is a turret to collect, true only while `phase` is `collect`, and where it is | HUD: the diamond | [P] scene's page | the place |
 | `can_restart` | whether `Enter` starts the scene again | HUD: in `done`, when it turns true the line becomes `Done · Enter to play again`. In `failed` it is true from the start, and the line already names `Enter` | [P] lena | no |
 | `speed`, `throttle` | the vehicle's metres a second over the ground, and how far the player pushes, -1 to 1 | sounds: engine and wheels; effects: dust | [P] scene's page | `speed` yes; `throttle` private |
-| `tank_core_stands` | whether the tank still has its core | sounds: whether its engine idles, [Open] | | yes |
+| `tank_core_stands` | whether the tank still has its core | sounds: its engine idles while it is true, then stops with a short fade | [P] teo | yes |
 | `sound_on` | off when the game starts; `M` turns it [D] | HUD, and every sound | [D] `direction.md` | no |
 
 **Nothing in this scene hurts the player:** the tank does not shoot, and in the trial the player's own
@@ -75,10 +75,10 @@ Each carries the place where it happens.
 | Event | Happens when | Carries also | Sound and effect, from [the scene's page](unreal-first-scene.md#what-is-heard-and-seen-by-event) [P] | In the trial |
 |---|---|---|---|---|
 | `shot_fired` | a shell leaves the player's gun | its direction | shot B; flash, smoke, recoil | only a count |
-| `shell_landed` | a shell meets something | on what: `tank`, `ground`, `other` | blast E, with steel or concrete | a count, and what the last one met |
+| `shell_landed` | a shell meets something | on what: `tank`, `ground`, `structure` (a pillar, a wall, the building), `loose` (a loose piece of metal) | blast E; with `impact_steel_*` on `tank` and `loose`, `impact_concrete_*` on the other two | a count, and what the last one met |
 | `cubes_broken` | a hit breaks one or more of the tank's cubes: one event for each hit | how many | `debris_*`, with the blast | known at the hit, not told |
 | `turret_off` | the turret is no longer held to the tank | whether it still works, and whether the tank's core still stood | `steel_bend_*` | the same |
-| `turret_landed` | the loose turret first touches the ground, or the tank's hull | on which of the two | `steel_crash_*`, dust | no |
+| `turret_landed` | the loose turret first touches the ground, or the tank's hull | on which of the two | `steel_crash_*` on both; a ring of dust on the ground, a few sparks and a thin puff of dust on the hull | no |
 | `turret_collected` | the player gets near enough to a turret that works | | the catch, which is missing; `Turret recovered` | as a line of text |
 | `tank_core_gone` | the tank's core is destroyed: under a quarter of its cubes left, so 1 of 8 | | none is listed | known at the hit, not told |
 | `restarted` | `Enter`, while `can_restart` is true | | every sound of the last try stops | `R`, at any time |
@@ -111,7 +111,7 @@ what is held are the garage's to work out from that.
 
 **Starting again** gives back all the values of the start: a whole tank, a whole vehicle with the cannon,
 no loose pieces, no shells in flight, `gun_wait` at 0, `phase` at `cut`. `sound_on` stays as the player
-left it [Open].
+left it [P] lena, teo.
 
 ## Two things to watch
 
@@ -126,7 +126,9 @@ Read in the code, not seen in play.
 
 ## Open
 
-Nothing here chooses. The last column is who it is for.
+Nothing here chooses. The last column is who it is for. 6, 7 and 8 were for teo, who
+[answered them](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301228785) on 2027-01-02, with what is seen when the
+turret lands on the hull: proposals, now in the tables above.
 
 | | Question | For |
 |---|---|---|
@@ -135,9 +137,6 @@ Nothing here chooses. The last column is who it is for.
 | 3 | The two ways to fail, and their outcomes. Also: a turret still on the tank with fewer than 40 cubes, but not destroyed, can no longer be recovered. The scene's page says both that the scene tells it at once and that it tells it when the turret comes off | nora and dante |
 | 4 | From how near a part is collected. Today within 2.5 m of the vehicle's middle; rex proposes also within 1 m of its body | the owner, from [the scene's page](unreal-first-scene.md#a-turret-that-stays-on-the-hull) |
 | 5 | Whether other loose parts of the tank can be collected in this scene, and with what sign | dante, nora |
-| 6 | Whether the tank's engine stops when its core goes | teo |
-| 7 | What a shell sounds like on `other`: a pillar, a brick wall, the building, a loose piece | teo |
-| 8 | Whether `sound_on` survives `Enter`. lena proposes yes: `Enter` starts the scene again, not the player's preferences | teo |
 | 9 | Whether the player still drives and fires in `done` and `failed`. No page says. In lena's sketch the crosshair is there when it goes wrong and not when the turret is collected | dante, lena |
 
 ## How this was made, and what was not checked
