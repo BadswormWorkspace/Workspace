@@ -86,6 +86,7 @@ paper, are fixed exposure, metal and roughness by name, and switches.
 | Look of modules and light effects | [supplement](art-bible-modules-and-effects.md) | Boards and movement: accepted pictures. Rules: proposed |
 | A stopped part, a warning | [its page](stopped-part-and-warning-look.md) | Proposed |
 | Effects of the first scene, by event | [the scene](unreal-first-scene.md#what-is-heard-and-seen-by-event) | Proposed; partly coded in #551 and #552, never played |
+| Cinematic action, mass, camera shake, sound | [audiovisual direction](audiovisual-direction.md) | Direction: Owner, as relayed. How: proposed |
 | Words and marks on the screen | [HUD](unreal-first-scene-hud.md), [states and contrast](unreal-first-scene-hud-states.md) | Proposed |
 | Restyle of the two machines | [restyle](certified-machines-restyle.md) | Variant A of both: accepted picture; not built |
 | Frame time and what to cut | [first scene's budget](unreal-first-scene-budget.md), [budgets](quality-and-budgets.md) | One limit proposed for the scene; no graphics budget yet (#219) |
