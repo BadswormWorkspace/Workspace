@@ -64,7 +64,7 @@ with the producer: the build loads the processor and the disk fully.
                colours. They come from an earlier -Stage machines, which brings them in
   -Models      the folder with the game's .glb files, which are not in Git and are only read;
                without it, the one of the main checkout
-  -Engine      the folder UE_5.8; without it, the one registered for this user
+  -Engine      the folder UE_5.9; without it, the one registered for this user
   -Godot       the Godot 4.8 console program; without it, the usual place
   -CapMinutes  after this long it stops what it started and says what is missing
   -ShowOnly    prints every command and starts nothing
@@ -121,12 +121,12 @@ if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
 
 if (-not $Engine) {
   $builds = Get-ItemProperty 'HKCU:\Software\Epic Games\Unreal Engine\Builds' -ErrorAction SilentlyContinue
-  $Engine = $builds.'5.8'
+  $Engine = $builds.'5.9'
 }
-if (-not $Engine -or -not (Test-Path -LiteralPath (Join-Path $Engine 'Engine/Build/Build.version'))) { throw 'Give -Engine, the folder UE_5.8.' }
+if (-not $Engine -or -not (Test-Path -LiteralPath (Join-Path $Engine 'Engine/Build/Build.version'))) { throw 'Give -Engine, the folder UE_5.9.' }
 $version = Get-Content -Raw (Join-Path $Engine 'Engine/Build/Build.version') | ConvertFrom-Json
 $found = '{0}.{1}.{2}' -f $version.MajorVersion, $version.MinorVersion, $version.PatchVersion
-if ($found -ne '5.8.4') { throw "the engine is $found, and the trial is for 5.8.4" }
+if ($found -ne '5.9.0') { throw "the engine is $found, and the trial is for 5.9.0" }
 $editor = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor-Cmd.exe'
 $window = Join-Path $Engine 'Engine/Binaries/Win64/UnrealEditor.exe'
 # Beside the package of window 5, in packaged/, which stays as it was played.

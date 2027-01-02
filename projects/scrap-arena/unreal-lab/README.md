@@ -1,6 +1,6 @@
 # Scrap Arena in Unreal: the trial
 
-A video game, and a trial of one round of it in Unreal 5.8 (issue #398). What it
+A video game, and a trial of one round of it in Unreal 5.9 (issue #398). What it
 is for, its limits and its windows are in the
 [proposal](../../../docs/scrap-arena/unreal-trial-proposal.md). The owner has since
 chosen Unreal for the game (pull request #423): this stays a trial, and the Godot
