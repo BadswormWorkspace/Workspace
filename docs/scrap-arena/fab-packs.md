@@ -177,9 +177,10 @@ generative AI programs, in their development, or as training inputs to them.
 [Fab's documentation][fab-licences] says the tag bars generative AI data
 collection.
 
-**What it does not forbid by itself.** It does not bar importing these packs into
-Unreal, placing them or using them in a game: the barred uses are about generative
-AI. The same post puts outside the definition of generative AI the tools that only
+**What it does not forbid by itself.** The studio's reading, not a sentence of
+the sources: the three barred uses are about generative AI, so the tag alone does
+not bar importing these packs into Unreal, placing them or using them in a game.
+The same post of the staff puts outside the definition of generative AI the tools that only
 work on the original content, tag it to classify it, or give instructions to
 arrange it without creating new content; upscaling and retexturing typically too,
 if the provider does not train on the files. Nothing quoted here says that the tag
@@ -191,7 +192,10 @@ The staff advise legal counsel where in doubt.
 
 **Not settled:** whether a coding assistant may read the files. The staff's reply
 speaks of tools in general; a later yes-or-no follow-up in that thread, and
-[another thread][assistant], had no answer from staff on 2027-01-02.
+[another thread][assistant], had no answer from staff on 2027-01-02. The opening
+question of [the first thread][noai] also notes that the EULA (16(l)) says "as
+training inputs" while Fab's Terms of Service (3.3(i)) still say "inputs"; the
+staff answered that the EULA prevails. Neither text was read for this section.
 
 **What the studio does meanwhile** is a temporary caution of its own, not a term
 of the licence:
