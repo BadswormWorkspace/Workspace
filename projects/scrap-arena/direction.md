@@ -4,6 +4,36 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the finished locomotive vehicle is approved
+
+Issue #77, pull request #520. In the partner's own chat the partner showed three renders, two of
+the painted finish and one of the scrap finish, and asked: "La locomotiva finita va bene così?",
+with A) "Sì (consigliato). Il modello è approvato e Otto unisce la #520, quando le verifiche
+automatiche sono passate." and B) "No. Dimmi cosa cambiare." It had said that the cannon's turning
+was not checked, that no driver is seen in the cab, and that nothing goes into Unreal with this yes.
+
+The question stayed open, and was named again at the end of the partner's next question there, on
+the automatic checks (#531), also A or B. At 07:33:21 UTC+1 (06:33:21Z) the owner typed, to the
+partner: "AA". The partner reads it as an A to each of the two, and told the owner so.
+
+- **The model is approved.** The same A says that otto-producer merges #520 "quando le verifiche
+  automatiche sono passate". The merge is otto's step, not this page's.
+- The yes starts nothing in Unreal and nothing in Godot, which is frozen.
+
+## 2027-01-02: the remade tank's look is approved (relayed answer)
+
+Issue #517. In mira-artist's chat, shortly before 07:34 UTC+1 (06:34Z), after a picture of the tank
+before and after, as mira relayed it to the partner. The question: "Il carro rifatto va bene così?",
+the first of two numbered ones. mira had written with it that the cannon is the same on the
+player's vehicle, where it has a new support under it, that "Cubi, danni e regole non cambiano",
+and: "Il sì vale per l'aspetto. Il passaggio a Unreal e la certificazione del modello nuovo restano
+da decidere, con otto." The owner answered: "1 si 2 si". The second answer is on publishing the
+correction of issue #433.
+
+- **The look of the remade tank, its turret and the cannon is approved.**
+- The remade tank is a file of its own, for Unreal. The picture said that the certification holds
+  for the original only. Taking it into Unreal needs another yes.
+
 ## 2027-01-02: the trailer is stopped (relayed answer)
 
 Issues #271 to #275 and pull request #276. In another chat, at 07:18:03 UTC+1 (06:18:03Z) by the
@@ -174,7 +204,7 @@ Whoever coordinates passed it to the producer, who relayed it to the partner as 
 the vehicle as a visual asset of the game. The question's own words are not available.
 
 As the partner reads it, the yes is to the silhouette: the finished model and its look still go
-to the owner, as the issue says.
+to the owner, as the issue says. They were approved later the same morning: see above.
 
 ## 2027-01-02: work goes on during the night
 
