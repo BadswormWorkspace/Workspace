@@ -5,7 +5,7 @@ Issue #399, by vera-partner, 2027-01-02. What it answers is in
 **in the end no file of Scrap Arena on the active branch mentions the old engine, by name or otherwise.
 The mentions stay in Git's history only, and the decisions about the game stay in neutral words.**
 
-**Step 0 is done. Nothing else was: nothing is deleted, moved, closed or merged yet,** and no engine was opened.
+**Steps 0, 1 and 5 are on the parent branch. Nothing is deleted or moved yet.** What is closed is said below.
 Read on `concept/scrap-arena` at `cd94a42d` and on the top of the Unreal trial, #552 at `76e065d1`. With lists by
 dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issues and pull requests).
 
@@ -14,19 +14,25 @@ dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issue
 - **The demo that is ready does not need Godot to build or to play.**
 - **The folder `game/` cannot go yet.** The Unreal trial still takes models and sounds from it, and its rules
   were generated from an old commit of it, now kept by the tag `scrap-arena/rules-source`.
-- **All the Unreal code is on branches that are not merged.** If `game/` went first, `concept/scrap-arena`
-  would hold no game at all.
-- So: make it safe, bring Unreal in, move what is shared, and only then remove.
+- **The Unreal code is on the parent branch** since 2027-01-02, and so are the rules that only the old pull requests held.
+- What is left: move what is shared, take out the comparison, and only then remove. The moves wait for the end of P0.
 
 ## What needs the owner's yes
 
-"Close" and "merge" in the tables below are proposals, never permissions.
+"Close" and "merge" in the tables below are proposals, but for the numbers named here.
+
+- **Line 1 is done:** the chain of the trial, #376 to #552, is merged on the owner's yes of 2027-01-02.
+- **The first closings are done,** on the owner's yes of the same day, by number: the pull requests #264, #353, #361, #362,
+  #364, #369, #371, #377, #396 and the issues #206, #268, #337, #392, #418. What had to be saved first was read by
+  quinn-qa on the parent branch at `d00d81fa`. Two limits: the measures of #371 were not compared line by line, and
+  the numbers of #361 come from `a3006844`, on its own branch, which is not deleted.
+- **After saving,** as the partner reads "poi aggiorniamo e salviamo e chiudiuamo quelle": #221, #265, #389 close;
+  the issues marked "rewrite" are updated and stay open; #399 closes last.
 
 - **No issue is closed, and no pull request is closed or merged,** without the owner's yes to that exact
   number. A list can be approved in one answer only if it names every number.
 - **As the partner reads it, lines 2 to 9 have the owner's yes.** The words, on 2027-01-02, were "si a rimuovere
   godot": they name no line. Each goes in its order, after what it needs, and only when its check by hand has passed.
-  Line 1 and line 10 wait for their lists of numbers.
 - **The Unreal code goes in and the assets are moved before anything is removed.** So said the question to which the
   owner chose B, as the coordinator put it, and the conditions in the producer's words.
 - Each opening of Unreal or Blender has its own yes.
@@ -111,7 +117,7 @@ put to the owner.
 | #361 | close | how the sound follows the driving: when it rises, volumes, pitch, distances |
 | #362 | close | the eye at 1 m and the free aim, into `first-person-design.md`, which still says 0.75 m |
 | #364 | close | `gun-reach-design.md`, which exists only there |
-| #369 | **do not close as it is: recover** | the raiders' vehicle has a look the owner approved and is not code of the old engine. A new pull request without `game/`: its script, layout and evidence, the change to `motion_checks.py`, its manifest lines at the new paths |
+| #369 | close: recovered with #569. It was not to be closed as it was | the raiders' vehicle has a look the owner approved and is not code of the old engine. A new pull request without `game/`: its script, layout and evidence, the change to `motion_checks.py`, its manifest lines at the new paths |
 | #371 | close | the approved text of the three encounters, `proving-city-encounters-design.md`, and its measures |
 | #377 | close | the tag on `285d703` (done); how hard a dead side pulls, how enemies cope, the tracks that move |
 | #396 | close | nothing |
@@ -197,8 +203,10 @@ the library's sounds included.
 
 ## Not checked
 
-The pull requests to keep were not read again. The top of the Unreal chain (#552, `76e065d1`) merges into the parent
-branch without text conflicts, and the trial's own tests pass on the result; Unreal was not built on it. Godot,
+The pull requests to keep were not read again. On the parent branch, with the chain merged, the trial's own tests
+pass; at `d00d81fa` Unreal builds
+([report](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8304304032)) and the demo was played to
+its end by hand ([report](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8304341027)). Godot,
 Blender, the full `npm test` and the checks of the app's interface were not run without `game/`. Which of the
 Python evidence still matters was not asked to its authors.
 

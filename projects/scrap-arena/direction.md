@@ -4,6 +4,27 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the first closings, and the rest after saving
+
+Issue #399, in the partner's chat. The partner listed nine pull requests and five issues of the old
+engine by number, said that closing deletes nothing and what was not checked line by line, and asked at
+10:54:58 UTC+1 (09:54:58Z): "Le chiudiamo?", with A) "Sì, tutte e quattordici", advised, and B) "Non
+ancora". The message ended: "Le altre issue di Godot restano aperte: in alcune c'è ancora qualcosa da
+salvare, altre vanno riscritte per Unreal." The owner answered at 10:59:05 UTC+1 (09:59:05Z): "A, poi
+aggiorniamo e salviamo e chiudiuamo quelle".
+
+- **Closed now, each with its reason:** the pull requests #264, #353, #361, #362, #364, #369, #371,
+  #377 and #396; the issues #206, #268, #337, #392 and #418. No branch is deleted. The producer closed
+  them the same day, and reports that the owner also answered "si" in the producer's chat.
+- **Then the other issues are updated, what they hold is saved, and they are closed.**
+
+As the partner reads the second part, and as the owner was told:
+
+- #221, #265 and #389 close once what they hold is on the active branch; #399 closes last.
+- #218, #290, #305, #338, #347, #348, #351, #356, #363, #365 and #417 are rewritten for Unreal and stay
+  open until that work is done there.
+- #281, #370 and #398 are not in it: each has a question of its own.
+
 ## 2027-01-02: the Unreal work goes into the active branch
 
 Issues #545 and #399, in the partner's chat. The partner listed the pull requests of the Unreal trial
