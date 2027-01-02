@@ -25,8 +25,10 @@ Text relayed into the producer's chat by the coordinator, attributing to the own
 | Coordinator | Vice Studio Director and Executive Producer |
 | Otto | Technical QA & Validation Engineer (permanent). Acting Executive Producer only while the coordinator is unavailable or hands over explicitly |
 
-A relayed role is not yet the owner's word in the studio. Making it effective needs
-the owner's own confirmation (section 8).
+**Update, 2027-01-02 12:46:** the owner confirmed otto's new role, Acting
+Executive Producer only on a handover of the coordination (question and answer on
+#582). The rest of this document is still a proposal: the boundaries, the merge
+delegation and the technical migration.
 
 ## 2. Where the studio stands today
 
@@ -43,11 +45,10 @@ the owner's own confirmation (section 8).
   (#427, on `concept/scrap-arena`): **the producer** may merge documents, research,
   proposals, approved plans and added tests, after quinn approves and CI is green.
 
-On 2027-01-02, on an authorization relayed at 12:15, otto's own desk (`role.md`,
-`memory.md`) was rewritten with the new title, **as proposed**. It is not in force
-on the branch: #584 is not merged, and the `studio` checkout holds the two files
-uncommitted. They keep the earlier limits and add two: no QA verdict and no
-validation of own work. The roster, the role template and the name are unchanged.
+Otto's own desk (`role.md`, `memory.md`) carries the confirmed title. It is not
+merged (#584), and the `studio` checkout holds the two files uncommitted. They
+keep the earlier limits and add two: no QA verdict and no validation of own work.
+The roster, the role template and the name are unchanged.
 
 ## 3. Target boundaries (proposed)
 
@@ -76,9 +77,6 @@ time and the chat.
 If the owner has already answered in the partner's chat, the partner relays it
 and whoever carries it out says whether that is enough, except for the second
 line of the table, which needs the owner's own words to them.
-
-Otto's desk change (#584) started from a relayed authorization for a role change:
-answer A of section 8 confirms it in the owner's own words.
 
 **One queue.** Whoever asks the owner a question directly tells the partner
 first, or passes the exact answer on at once.
@@ -166,12 +164,12 @@ waiting.
 
 ## 8. What the owner is asked
 
-One question, brought by vera after quinn's check, with no change before the
-answer:
+Otto's role is already confirmed and is not asked again. One question on the
+rest, brought by vera, with no change before the answer:
 
-- **A (advised).** The roles of section 1 with the boundaries of section 3; the
-  merge delegation stays with otto; the switch waits for the demo's P0.
-- **B.** Everything stays as today; otto's desk change is taken back.
+- **A (advised).** The boundaries of section 3; the merge delegation stays with
+  otto; roster, templates and tools move after the demo's P0.
+- **B.** Only the role changes; everything else stays as today.
 - **C.** Something to change.
 
 Open beside it: openings of Unreal and Blender (section 3), and who the
