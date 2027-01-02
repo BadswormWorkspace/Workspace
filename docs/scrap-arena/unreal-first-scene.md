@@ -115,12 +115,19 @@ dante worked it out on paper from where the turret lay in #496, every 15 degrees
 | side on | 8 of 24 |
 
 From straight ahead, nose first, it misses by a few centimetres. It is one resting place out of many, and nobody has
-driven it. Three ways out, for nora and rex; none is chosen:
+driven it. **The cause is wider,** as rex points out: nose first, only what can be driven over is ever
+collected, and the Godot game has the same rule. Three ways out; none is chosen:
 
-- measure the 2.5 m from the vehicle's nearest side. It changes a rule taken from the Godot game, so it is
-  the owner's to decide;
-- let the player push the turret off with another shell. Whether one is enough is not known;
-- leave it so, and see in the first played scene whether people get there by themselves.
+- **rex's, and dante's too: collect also within 1 m of the vehicle's body,** besides the 2.5 m of today. At
+  the sides nothing changes, ahead it reaches 4.25 m from the middle, and nothing collected today stops
+  being so. By the same sum it is then reached nose first from 9 directions of 24, among them all those within
+  15 degrees of the tank's front, where the player comes from; at 30 degrees on one side, and farther
+  round, it may still fail. **It changes a rule taken from the Godot game, so it is the owner's to
+  decide;** nora has not been heard yet.
+- Leave it so and watch the first played scene. Then it is written before the run that a player who stops
+  against the tank and cannot collect is a failed end.
+- Push the turret off with another shell. On paper this does not work: a shell does not break a loose
+  piece, and gives one this heavy less than 0.1 m/s.
 
 **Left out:** the falling building, several vehicles, the garage, enemies that move or shoot, tracks,
 the laptop.
@@ -182,7 +189,10 @@ Out: everything else of the HUD, the mark on the enemy's core included.
 
 From mira's answer, proposed, as corrected by mira on 2027-01-02: the tank's files have no `marking` and
 no `lamp`. dante read the same in them. **Today's models are used, with the materials given in Unreal and the
-files untouched.** The restyled variants are not waited for: the owner has not chosen one yet.
+files untouched.** The restyled models are not waited for. mira writes that the owner chose variant A of the
+restyle on 2027-01-01, in mira's chat: it means building the models again, and this scene does not show
+it. That, and metal, roughness and the look of an uncovered cube, are in mira's page on the materials,
+in review ([#521](https://github.com/BadswormWorkspace/Workspace/pull/521)).
 
 **After that, on 2027-01-02, the owner asked for the tank and its turret to be made better** (#517, mira): the look
 only, with the cubes where they are. Proposed: the work that does not need the new shapes goes on, and the
