@@ -28,7 +28,7 @@ means that the rule is built on the open pull request named, and is not in
 
 | Rule | State | Source | Work |
 |---|---|---|---|
-| Single player first, multiplayer later | APPROVED | 2026-12-30 | |
+| Single player first, and fun; multiplayer later, when some bots become players | APPROVED, the bots as a direction (relayed answer) | 2026-12-30; 2027-01-02, single player | |
 | The loop: free roaming from the garage, optional encounters, cash in or go on | APPROVED as a direction, rules to define (relayed answer) | 2027-01-02, core loop | #383, #463 |
 | Waves are today's test; whether the game has them is not decided | APPROVED | 2026-12-31, demolition | |
 | A run opens with one tank, then two, then the leader | IMPLEMENTED | 2026-12-31, collapses | #178 |

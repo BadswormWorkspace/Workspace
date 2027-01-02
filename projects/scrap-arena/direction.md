@@ -4,6 +4,30 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: fun in single player first, bots become players later (relayed answer)
+
+Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
+the owner wrote: "prima deve essere divertente in single player, il salto a multiplayer successivo
+... dei bot diventeranno giocatori in futuro". The dots are in the text as it was relayed. Whoever
+coordinates passed it to the producer, who relayed it to the partner. Neither has seen that chat,
+and whether it answered a question is not known.
+
+- **The roaming game has to be fun for one player first.** Multiplayer comes after: it confirms
+  "single player first" of 2026-12-30.
+- **Some bots will become players in the future.** When, how many and in which form is not said.
+
+**A technical line goes with it,** passed on by the producer and not in the owner's words. It is
+for who designs the code, and it builds nothing now:
+
+- Bots and future people have the same identity, the same states of character and machine, and the
+  same inventory, progression and goals, under the same rules.
+- Who controls, a person or a bot, is kept apart from the state and from what is saved, with no
+  logic written twice.
+- Keeping the world, the damage and the loose pieces the same for every player is a risk for the
+  architecture. Its cost has not been estimated.
+
+The first scene (#485) does not change.
+
 ## 2027-01-02: the core loop is free roaming, cash in or go on (relayed answer)
 
 Issues #383 and #463. In the partner's own chat the owner had asked, in a pasted text, for at

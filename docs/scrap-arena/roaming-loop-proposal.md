@@ -16,6 +16,10 @@ on". On paper only: nothing was built or run, and nobody is asked to build it. A
 What is already decided holds: a lost run keeps its unlocks, the machine is changed only between fights,
 the player has no faction, and the Bounty is lost on defeat.
 
+**For one player first.** The owner wants it to be fun alone before any multiplayer; some bots will become
+players later (`direction.md`, "fun in single player first"). So the sector is judged with one person and
+no network. The other machines in it follow the player's rules, and do not get rules of their own.
+
 ## The small sector
 
 An experiment for **after** the first scene ([#485](unreal-first-scene.md)), which it neither enlarges nor
