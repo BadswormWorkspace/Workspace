@@ -21,8 +21,19 @@ as the base rule:
 It changes "rubble stays, and is collected by standing still" (2026-12-29) for the small pieces only. The
 rest of that section stands, and so do the other limits approved on #383.
 
-Not decided: how much the bed holds, what happens when it is full, and the spikes on a collector. As the
-partner reads it, any machine can still collect, and a chain's bounty should take no room. The owner
+**Two separate spaces (relayed answer).** On paper, small pieces had filled the bed, and a whole part no
+longer fitted ([pip](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8307600557), [rex](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8307614554)). The partner asked "Come dividiamo il cassone?",
+with a place for one whole part and the rest for small pieces as its advice, or one space for both, with or
+without refusing small pieces. The answer was given at 14:15:02 UTC+1, outside the partner's chat, and
+reached it in a pasted text: «Sì, separa i due spazi». That text calls this approved:
+
+- **A bay for small scrap,** collected while driving.
+- **A place, or places, kept for whole modules,** taken with the machine still, with the arm.
+- **How much each holds changes with the machine and its fitting out.** No number is final.
+- **Being full is told clearly.**
+
+Not decided: the numbers, what a full bay does with the pieces one drives over, and the spikes on a
+collector. As the partner reads it, any machine can still collect, and a chain's bounty should take no room. The owner
 sees a sketch before it is made final. Nothing is built: paper only.
 
 ## 2027-01-02: salvage starts from "cut it off alive"
