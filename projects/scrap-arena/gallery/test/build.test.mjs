@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
+import path from 'node:path';
 import { test } from 'node:test';
-import { CARD, PROJECT, hasSound, listAssets, manifestDates, pagePath, readFinishes, render, titleOf, vehiclePage } from '../build.mjs';
+import { fileURLToPath } from 'node:url';
+import { readManifest } from '../../../../scripts/asset-store/store.mjs';
+import { CARD, PROJECT, hasSound, isPrivate, listAssets, manifestDates, pagePath, readFinishes, render, titleOf, typeOf, vehiclePage } from '../build.mjs';
 
 const file = (path, blob = path, date = '2026-12-30') => ({ file: path, blob, date });
 const all = [{ match: '.', subject: 'Any', status: 'approved', note: 'Fine.' }];
@@ -15,9 +18,20 @@ test('lists media only, newest first, and never the gallery itself', () => {
   assert.deepEqual(list.assets.map(asset => asset.type), ['video', 'image']);
 });
 
-test('never lists a sound from the commercial libraries, even a tracked one', () => {
-  const sounds = ['library/bought.wav', 'impact/made.wav'].map(name => file(PROJECT + 'game/data/audio/' + name));
-  assert.deepEqual(paths(listAssets(sounds, all)), [PROJECT + 'game/data/audio/impact/made.wav']);
+test('never lists a sound that may not be published, even a tracked one', () => {
+  const sounds = [
+    'game/data/audio/library/bought.wav', 'audio/library/engine.wav', 'assets/audio/library/moved.wav', 'audio/tank/e/blast_1.wav',
+    'game/data/audio/impact/made.wav', 'audio/tank/b/shot_1.wav',
+  ].map(name => file(PROJECT + name));
+  assert.deepEqual(paths(listAssets(sounds, all)).sort(), [PROJECT + 'audio/tank/b/shot_1.wav', PROJECT + 'game/data/audio/impact/made.wav']);
+});
+
+test('every sound of the manifest is private or from a folder known to be free', async () => {
+  // Free by audio/README.md, "Files, sources and licences". A new or moved folder fails here until someone reads its licence.
+  const free = ['audio/sources', 'audio/tank/b', 'game/data/audio/cannon', 'game/data/audio/impact'].map(folder => PROJECT + folder);
+  const sounds = (await readManifest(fileURLToPath(new URL('../../../../', import.meta.url)))).map(entry => entry.path).filter(name => typeOf(name) === 'sound');
+  assert.ok(sounds.length);
+  assert.deepEqual(sounds.filter(name => !isPrivate(name) && !free.includes(path.posix.dirname(name))), []);
 });
 
 test('a video with sound is listed only if its own sound is accounted for', () => {
