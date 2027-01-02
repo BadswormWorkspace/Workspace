@@ -5,7 +5,7 @@ Issue #399, by vera-partner, 2027-01-02. What it answers is in
 **in the end no file of Scrap Arena on the active branch mentions the old engine, by name or otherwise.
 The mentions stay in Git's history only, and the decisions about the game stay in neutral words.**
 
-**This page is a proposal, but for step 0, which is done. Nothing was deleted, moved, closed or merged,** and no engine was opened.
+**Step 0 is done. Nothing else was: nothing is deleted, moved, closed or merged yet,** and no engine was opened.
 Read on `concept/scrap-arena` at `cd94a42d` and on the top of the Unreal trial, #552 at `76e065d1`. With lists by
 dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issues and pull requests).
 
@@ -20,7 +20,7 @@ dante and ilan (code), mira and astra (models and art), teo (sounds), pip (issue
 
 ## What needs the owner's yes
 
-"Close", "remove" and "merge" in the tables below are proposals, never permissions.
+"Close" and "merge" in the tables below are proposals, never permissions.
 
 - **No issue is closed, and no pull request is closed or merged,** without the owner's yes to that exact
   number. A list can be approved in one answer only if it names every number.
