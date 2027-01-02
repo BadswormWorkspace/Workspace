@@ -4,6 +4,42 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: the core loop is free roaming, cash in or go on (relayed answer)
+
+Issues #383 and #463. In the partner's own chat the owner had asked, in a pasted text, for at
+least three ideas for how the game works. The partner gave three: contracts to recover a part and
+get out; "Ancora uno?", where after each fight you cash in or risk a harder one; territory among
+the factions. It advised the second, with a part to recover in each encounter.
+
+At 08:02:55 UTC+1 (07:02:55Z), by the text that carried the answer, the owner replied in another
+chat: "Sì. Con un gioco di roaming". The text was then pasted into the partner's chat. The partner
+has not seen the other chat, and how the question was put there is not available.
+
+**Approved as a direction, not as rules.** As the text that carried the answer spells it out:
+
+- The player **leaves from the garage and explores freely,** among the three factions. It is not a
+  forced succession of closed arenas.
+- The player **chooses encounters and contracts** on the way, and recovers resources and parts.
+- **Combos raise Notoriety and Bounty.**
+- The player **goes back and cashes in, or goes on** with a worn machine. The machine is changed
+  in the garage.
+
+**Still to define with the owner:** one map or sectors, how long it lasts, how enemies appear,
+repairs, and what the world keeps.
+
+**A small sector comes after the first scene** (#485), as an experiment: one safe zone and two
+optional encounters. The owner asked for a proposal, which is in
+`docs/scrap-arena/roaming-loop-proposal.md`. The first scene is neither enlarged nor delayed, and
+nothing is built before concrete rules and the owner's approval of them.
+
+As the partner reads it:
+
+- In the project's `README.md` a run already travels an overworld, but fights open in closed
+  arenas, seen with another camera. Whether roaming replaces those arenas is for the owner to say.
+  The genre stays open.
+- Waves stay what they were, today's test. This loop does not need them.
+- The order of the move to Unreal stands: the garage before the enemies.
+
 ## 2027-01-02: the finished locomotive vehicle is approved
 
 Issue #77, pull request #520. In the partner's own chat the partner showed three renders, two of

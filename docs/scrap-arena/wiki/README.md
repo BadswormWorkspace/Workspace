@@ -29,6 +29,7 @@ means that the rule is built on the open pull request named, and is not in
 | Rule | State | Source | Work |
 |---|---|---|---|
 | Single player first, multiplayer later | APPROVED | 2026-12-30 | |
+| The loop: free roaming from the garage, optional encounters, cash in or go on | APPROVED as a direction, rules to define (relayed answer) | 2027-01-02, core loop | #383, #463 |
 | Waves are today's test; whether the game has them is not decided | APPROVED | 2026-12-31, demolition | |
 | A run opens with one tank, then two, then the leader | IMPLEMENTED | 2026-12-31, collapses | #178 |
 | Bringing buildings down is a bonus; it could become a way to win | APPROVED | 2026-12-31, demolition | |
