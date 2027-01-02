@@ -82,8 +82,9 @@ Each carries the place where it happens.
   last. So the phase is decided once, with all of the hit known.
 - **The keys line** fades after the first `shot_fired`, as lena proposes. The HUD sees to it by itself, and
   brings the line back at `restarted`.
-- **The 3 s of `Turret recovered`** are counted in one place only, the scene: the HUD follows `can_restart`,
-  so the line and the key change together.
+- **The 3 s of `Turret recovered`,** from [the scene's page](unreal-first-scene.md#what-is-on-the-screen),
+  are counted in one place only, the scene: the HUD follows `can_restart`, so the line and the key change
+  together.
 - **The wind** needs nothing from the scene.
 - **With the sound off** the events happen all the same. Nothing is told by sound alone.
 
