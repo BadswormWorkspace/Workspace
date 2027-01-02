@@ -69,7 +69,9 @@ come from the model. No artist, brand, film or game is named. Not tested.
 
 In this order; the first "no" stops the picture. **A goes through it too.** quinn-qa
 decides 1 to 5, astra 6 and 7. silas-3d runs the tries and mira-artist makes the scene, so
-neither of them judges.
+neither of them judges. silas also runs the scripts that measure and keeps their record:
+script and its SHA-256, pictures and their SHA-256, numbers, limits. quinn-qa reads that
+record and looks at the pictures, and runs no model.
 
 1, 2 and 4 look at the picture **as the model made it**; the others at the **finished** one,
 where everything outside the machine's mask has been put back from A.
@@ -78,7 +80,7 @@ where everything outside the machine's mask has been put back from A.
 | --- | --- | --- | --- |
 | 1 | **Outline** | measured | the largest distance between the outline cut from the picture and the model's mask is within the limit below |
 | 2 | **Parts** | counted | every part on the list is there, in its place, once; the count is written for each part and view |
-| 3 | **Outside the mask** | measured | the difference from A is **zero** at every pixel more than 2 pixels outside the mask |
+| 3 | **Outside the mask** | measured | the largest difference from A, on any of the three colour channels, is **zero** at every pixel more than 2 pixels outside the mask |
 | 4 | **Nothing invented** | by eye | no tile has lettering, a signature, a mark, a person or an object that A does not have |
 | 5 | **Same machine** | measured, then by eye | colour: each part's shift agrees between views, within 5; marks: see below |
 | 6 | **Contact** | by eye | every support touches the ground with its own shadow, on the side the light asks for |
@@ -136,8 +138,8 @@ The owner reported many deformed renders from the night queue (relayed in #380 o
 ## Before it can start
 
 - [ ] mira-artist has the scene and its passes; the list of parts is written and hashed.
-- [ ] The gate has failed the four spoiled pictures.
 - [ ] otto-producer opens a window for A.
+- [ ] The gate has failed the four spoiled pictures, which are made from A.
 - [ ] After A, and only if it is wanted: the owner's yes to the download for B.
 
 Apart from these, and not a reason to wait: the owner says which renders were deformed.
