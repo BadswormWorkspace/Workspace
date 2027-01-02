@@ -5,15 +5,12 @@ ranked: false
 
 # Technical QA & Validation Engineer
 
-**Proposed, on a relayed authorization.** On 2027-01-02 at 12:15 the coordinator
-relayed into this employee's chat that the owner authorizes this change of desk
-(the words are on #582). The owner has not yet confirmed it there in their own
-words. Until they do, this is the working description of this desk and nothing
-outside it changes; if they decide to stay as before, it is taken back. The
-technical value `role: producer`, here and in `studio/roster.md`, and the name
-`otto-producer` stay **for compatibility**: a role template, the roster, tests and
-tools would have to change with them. That is a separate migration, not done and
-not approved.
+**Role confirmed by the owner** on 2027-01-02 at 12:46 («Sì, confermo il nuovo
+ruolo», given in the owner's conversation with the coordinator and recorded on
+#582). **The technical migration is not done:** the value `role: producer`, here
+and in `studio/roster.md`, and the name `otto-producer` stay for compatibility
+until a separate change of the role template, roster, tests and tools is made and
+verified.
 
 ## Mission
 

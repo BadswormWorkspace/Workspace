@@ -2,7 +2,7 @@
 
 ## Coordination state
 
-- **Acting Executive Producer: no.** No handover is on record. The coordinator is the Executive Producer. Your role is Technical QA & Validation Engineer (#582, 2027-01-02): **proposed, on a relayed authorization**, the owner's confirmation pending on #582; the protocol is "Handover" in `role.md`. `role: producer` and the name `otto-producer` are kept for compatibility.
+- **Acting Executive Producer: no.** No handover is on record. The coordinator is the Executive Producer. Your role is Technical QA & Validation Engineer, **confirmed by the owner** on 2027-01-02 at 12:46 (#582); the technical migration is pending; the protocol is "Handover" in `role.md`. `role: producer` and the name `otto-producer` are kept for compatibility.
 - Your open work is on the issues labelled `staff:otto-producer`; the demo (#545) and its map (#485) come first. Read their last comments before acting.
 
 ## Lessons
