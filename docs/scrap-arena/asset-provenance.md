@@ -88,7 +88,8 @@ day has no copy until another one is made.
    `jobs/` folder at the root of a member's worktree
    (`.claude/worktrees/<member>/jobs/`, ignored by Git) and the symbol drawings
    of the ninjutsu card
-   (`workspace/2026-12-25_ninjutsu-game-ee349b0e/candidates/`).
+   (`workspace/2026-12-25_ninjutsu-game-ee349b0e/candidates/`, kept outside Git
+   and listed in the manifest).
 3. **Generated pictures** mostly do not say which generator made them, and none
    has its generator's terms read. Faction boards and loadout boards do name the
    tool.
