@@ -227,7 +227,8 @@ def build_chassis(s):
         "track", 0.02)
 
     # The buffer beam and the wedge pilot: the front that reads as a train and as a ram.
-    put(s, CHASSIS, "buffer_beam", span(bmesh.new(), -1.55, 1.55, 1.16, 1.7, -3.5, -3.2), "panel", 0.03)
+    # The beam's face stands 1 cm inside its cubes: on the grid line the cut would give it to the cube ahead too.
+    put(s, CHASSIS, "buffer_beam", span(bmesh.new(), -1.55, 1.55, 1.16, 1.7, -3.49, -3.2), "panel", 0.03)
     put(s, CHASSIS, "buffers", both(lambda side, bm: (bm_cylinder((side * 1.05, 1.36, -3.64), "z", 0.1, 0.3, bm=bm),
                                                       bm_cylinder((side * 1.05, 1.36, -3.82), "z", 0.2, 0.08, bm=bm))),
         "steel", 0.015)
