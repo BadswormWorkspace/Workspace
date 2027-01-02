@@ -165,8 +165,8 @@ The local route asked for at first is kept, made to fit: about 150 × 110 m and 
 | Zone | From our kit, on paper (mira, rook) | To make |
 | --- | --- | --- |
 | The Foundry | `steel_column`, `steel_beam`, `corrugated_roof` for the garage; `container`, `barrier`, `light_pole`, `water_tower_*`, `storage_tank` | a garage shutter and tool wall |
-| City wall and gate | a wall of `concrete_wall`, two high, about 120 m of front; two piers, `concrete_pillar` at the corners, a `corrugated_roof` sheet on end as the closed gate; the 30 m tower as seven courses of `concrete_wall`, 4 m wide | nothing new |
-| Camp | the 15 m boom as two `water_tower_leg` end to end at about 40°, doubled side by side so that it is about 1.5 m thick or more (a thinner one is 2 pixels at 300 m); a `container` as weight, loose cubes | the scrap heaps |
+| City wall and gate | a wall of `concrete_wall`, two high, about 120 m of front; two piers, `concrete_pillar` at the corners, a `corrugated_roof` sheet on end as the closed gate; the 30 m tower as a pier of `concrete_wall`, seven floors (31.5 m) and 8 m wide, since a 4 m one would read as a pole | nothing new |
+| Camp | the 15 m boom as two `water_tower_leg` end to end at about 40°, doubled side by side so that it is about 1.5 m thick or more (a thinner one is 2 pixels at 300 m); a `container` and a heap at its foot, covering no more than a third of it; loose cubes | the scrap heaps |
 | Open country | `brick_wall`, `window_wall`, `concrete_pillar`, `catwalk_*`, `fence_panel`, one thing at a time | ground and road surfaces; the fall of the front; what stops one at the edge |
 
 - **Ours:** all rights reserved, files in the asset store, never in Git. None of the kit has been brought into Unreal.
@@ -194,6 +194,6 @@ One question. **How large?** The city is twice as far as the camp in both.
 
 ## Not known
 
-How long the drive feels, whether the far zones are found by their outlines alone, and how the light looks: all to
+What the tall tower costs to draw (dante). How long the drive feels, whether the far zones are found by their outlines alone, and how the light looks: all to
 be seen in an engine, with the owner's yes. Sizes on screen are arithmetic for today's camera. The lengths are
 first values.
