@@ -116,8 +116,10 @@ smoke at the muzzle rises no more than about 1 m above the barrel. Dust only whe
 - No full white or red screen, and no more than three flashes a second over a large area.
 - **Nothing that copies a film or a game:** no shot, sound, machine, name or music that can be recognised. Films may
   be named among us to agree on a feeling; nothing of them is used as a model or as a file.
-- Sounds are ours or under a licence that allows it, with the source written down.
-- Machines and modules are imaginary. No real weapon is a model for a shape, a sound or an effect.
+- Machines and modules are imaginary: no real weapon is the model of a design.
+- Sounds are ours, or under a licence that allows it, with the source written down. They may be recordings of real
+  machines: the tank's shot is one, chosen by the owner
+  ([audio notes](../../projects/scrap-arena/audio/README.md#the-tanks-chosen-sounds), teo).
 
 ## How it is judged
 
