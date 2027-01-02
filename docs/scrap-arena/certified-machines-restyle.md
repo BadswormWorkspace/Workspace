@@ -142,7 +142,7 @@ joints, and a game change for textures: **cost unknown.**
 
 ## Two variants for each, to make on copies
 
-Decoration and material only. Not made yet: they wait for a free render window.
+Decoration and material only. Made since: see [Result](#result).
 **A is preferred for both** (astra): what marks the player is a clean body with
 no signs.
 
@@ -164,3 +164,26 @@ What the renders must show: A and B with the same camera and light first; a view
 from behind at the distance of the game's camera; an ochre machine beside. The
 realistic preset, with no outlines; astra prepares the light and the materials,
 mira-artist makes the variants.
+
+## Result
+
+Both variants of both machines were made on copies on 2027-01-01, in astra's
+render preset, and reviewed privately by astra. **The owner chose A for the
+vehicle and for the tank.** It is a choice of look: no model, game
+file or passport has changed, and nothing is built yet.
+
+The owner's words, relayed by mira-artist (the chat is not in the repository). On 2027-01-01 at 23:19
+(UTC+1) they answered «1.A 2.si 3.A» to these three questions, asked at 23:17:
+
+1. «#461: per veicolo e carro scegli A o B? Astra e io consigliamo A.»
+2. «#77: la sagoma ti va bene, così la taglio in cubi? Sì o no.»
+3. «#77, colori: A (ocra e rosso degli Scavenger) o B (giallo e blu, come nella issue)? Io andrei su A.»
+
+What was made differs from the table above in places:
+
+- **Vehicle B** has the darker grey on the doors, front deck, nose, rear hatch and
+  one locker door, more than two or three plates.
+- **Added parts** (hatch, strapped roll, joint strips) are not checked against the
+  cube and proxy limits.
+- **Vehicle A** moves the bonnet and the rear box to `panel`, and **tank A** the
+  turret and mantlet. By material name alone these stay `paint`.
