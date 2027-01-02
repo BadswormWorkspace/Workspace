@@ -33,6 +33,11 @@ To play it, in a window agreed with the producer:
 | Windows 1 and 2 | every scenario again, both ways | pass |
 | Criterion 5, top speed with the cannon | the `cannon` scenario, and the figures after mounting it | passes |
 
+**When Godot's side of the comparison was made:** on 2027-01-01 at 18:45, at the start of
+this window, by playing a copy of the Godot game with no screen. New features in Godot were
+already frozen, since 12:06; running it was not. The owner ended the work on Godot's tests
+later that evening, and it has not been played again for this.
+
 **No person has played the round.** Whether mounting the cannon is worth the trip is
 for the owner's hands. Criterion 1, finishing it without help, waits for that too.
 
@@ -54,6 +59,15 @@ workshop's with two wheels missing. It is not in Git, so that is not reproducibl
   player would.
 - `run.ps1` called a passed run failed, because it met the word `failed` among the
   figures.
+
+## Battered parts come back whole
+
+Mounting a part builds the vehicle again from its list of parts, so those that had lost
+cubes are whole. This is meant, and it is the game's rule: in the workshop every part still
+on the machine is repaired for free, and one that was lost stays lost
+(`docs/scrap-arena/baseline-rules.md`, on `concept/scrap-arena`; the owner confirmed it on 2027-01-01, in "fixed places on the
+machine" of the [direction](../../projects/scrap-arena/direction.md)). In this window it
+cannot be seen, since nothing takes cubes off the vehicle.
 
 ## What it does not do
 
