@@ -30,6 +30,8 @@ public:
 	FString DescribeEvents() const { return TEXT("[") + Events + TEXT("]"); }
 	/** The real time between frames, of all of it and of each phase, as JSON fields. */
 	FString DescribeTimes() const;
+	/** Starting up is not playing: the frames count from here, in seconds. */
+	static constexpr double TimedAfter = 3.0;
 
 	static const TCHAR* NameOf(Scrap::FirstScene::Step One);
 	static const TCHAR* NameOf(Scrap::FirstScene::Because One);
@@ -53,6 +55,11 @@ private:
 	double LastWall = 0.0;
 	TArray<double> Frames;
 	TMap<Scrap::FirstScene::Step, TArray<double>> ByStep;
+	/** The frames of the second after the turret comes off and after it lands, and until when: each play adds its own. */
+	TArray<double> AfterOff;
+	TArray<double> AfterLanded;
+	double OffUntil = 0.0;
+	double LandedUntil = 0.0;
 	double Worst = 0.0;
 	double WorstAt = 0.0;
 	FString WorstAfter;
