@@ -19,14 +19,21 @@ Marks: **[Decided]** by the owner, **[Proposed]** by this document.
 - **[Decided]** One press mounts a part, and Undo reverses it. Two parts that are not
   mounted can be compared (#384).
 - **[Decided]** Undo covers everything done in the visit, until the player leaves
-  (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A).
+  (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A). One
+  exception: the unlock chosen as the garage opens (#445).
+- **[Decided]** As values to start the playtest from, not final balance (#445): one
+  extra weapon slot on each machine, empty at the start; a part fits by its category
+  on any machine, and one that cannot be used becomes scrap; buying back costs 12
+  scrap, and 36 for the tank's turret or a single track; who cannot pay gets a free
+  minimum, paying only for the missing parts; a game closed during a fight reopens
+  at the start of that fight; the unlock chosen as the garage opens is permanent.
 - **[Decided]** The player spends material to add reinforcing structures, chosen for now
   among designed ones, and can add plates to them (#378).
 - **[Decided]** The player's machine is grey, in several shades, without an emblem; a
   recovered module keeps the colours of its faction (Art Bible).
 - **Not decided:** which extensions exist, what they cost and weigh, whether the plates
-  are bought apart (#378, for nora-game-designer); how many extra weapon slots there are
-  (#217).
+  are bought apart (#378, for nora-game-designer); whether an extra weapon costs
+  more than its weight.
 
 So in the garage both machines are grey. **The faction of the machine is told by its
 shape, and the faction of a module by its shape and colour.**
@@ -206,8 +213,9 @@ Three presses, each one a picture of its own:
 
 ### 4. Undo of the whole visit
 
-Everything done in the visit goes back. The machine is the one of moment 1: same parts,
-same places, same dirt, same lean. The sketches are those of the base.
+Everything done in the visit goes back, the unlock aside (#445). The machine is
+the one of moment 1: same parts, same places, same dirt, same lean. The sketches
+are those of the base.
 
 - **The pictures of moment 3, backwards:** 3c, 3b, 3a, 1, one for each press of Undo
   ([Screens](#screens)). Plates, then module, then extension: nothing
@@ -231,7 +239,8 @@ same places, same dirt, same lean. The sketches are those of the base.
 
 **[Proposed]** by lena. The panel is the same for both machines; only the names
 change. The names of the guns and the slots listed are placeholders for these two
-shapes.
+shapes. The owner chose Unreal after the first draft (#399): these screens do not
+depend on the engine, and "today" means the Godot game, now the reference.
 
 | On screen | Buggy | Carrier |
 | --- | --- | --- |
@@ -249,8 +258,9 @@ shapes.
   picked or previewed, such as `Gun · empty`.
 - English, at least 16 px at 900 lines, on a dark backing. Nothing is told by
   colour or sound alone: the game starts muted.
-- `[S]`, `[c]`, `[p]` and `[..]` stand for figures nobody has decided: costs,
-  weights, and how many slots or plates there are (nora, #378).
+- `[S]`, `[c]`, `[p]` and `[..]` stand for figures nobody has decided: what an
+  extension and its plates cost, weights, and how many slots or plates it has
+  (nora, #378). Buying back has its playtest values: 12 and 36 (#445).
 
 ### 1. The base
 
@@ -259,7 +269,7 @@ shapes.
 +--------------------+                               +-----------------------+
 | SLOTS              |                               | MACHINE               |
 | > Wheels     [..]  |                               | Mass             [..] |
-|                    |         (the machine)         | Top speed        [..] |
+|   Extra gun  empty |         (the machine)         | Top speed        [..] |
 | REINFORCE          |                               | Acceleration     [..] |
 |   Side outrigger   |                               | Centre of mass   [..] |
 +--------------------+                               +-----------------------+
@@ -268,7 +278,8 @@ shapes.
 
 - Battered parts are already repaired, free, as today.
 - A starting part destroyed in the fight leaves its slot saying
-  `destroyed · Buy back [c] scrap`.
+  `destroyed · Buy back 12 scrap`, 36 for the tank's turret or a track, as drawn in
+  [A destroyed starting part](#a-destroyed-starting-part).
 
 ### 2. The preview
 
@@ -277,7 +288,7 @@ shapes.
 +--------------------+                               +-----------------------+
 | SLOTS              |                               | Side outrigger        |
 |   Wheels     [..]  |                               | PREVIEW · not bought  |
-|                    |   (machine and clear shape,   | Cost: [c] scrap,      |
+|   Extra gun  empty |   (machine and clear shape,   | Cost: [c] scrap,      |
 | REINFORCE          |    tag: Gun · new)            |   [S] -> [S-c]        |
 | > Side outrigger   |                               | Opens: [..] gun slot  |
 |                    |                               | Mass        [..] more |
@@ -297,6 +308,7 @@ shapes.
 +--------------------+                               +-----------------------+
 | SLOTS              |                               | empty -> Fortress gun |
 |   Wheels     [..]  |                               | From: Fortress cities |
+|   Extra gun  empty |                               |                       |
 | SIDE OUTRIGGER NEW |     (machine, outrigger,      | Damage a second  [..] |
 | > Gun       empty  |      clear gun on it,         | Arc              [..] |
 |   Plates    empty  |      tag: Gun · empty)        | Mass        [..] more |
@@ -315,8 +327,12 @@ shapes.
 
 - The origin of a gun is written, not left to its colour.
 - The comparison is the one of #384: the slot's part against the pointed one, or
-  a pinned part against another that is not mounted.
+  a pinned part against another that is not mounted, as drawn in
+  [Two parts that are not mounted](#two-parts-that-are-not-mounted).
 - A slot with nothing that fits says `No part for this slot yet`.
+- **[Decided]** A part fits by its category, on either machine (#445).
+  **[Proposed]** one that has no slot here is not listed: it is scrap, and the
+  panel at the end of the wave says so.
 - If the plates come with the extension instead of being bought apart, 3c and
   its cost go away.
 
@@ -337,24 +353,100 @@ shapes.
 - A part bought back is destroyed again and its scrap returned. The free repair
   is not an action and stays.
 - `Start next fight` ends the visit; the line under it warns of that.
+- **[Decided]** The unlock chosen as the garage opens is permanent: `Undo` does
+  not take it back (#445). **[Proposed]** it is chosen before these screens show,
+  the card says `Final: Undo leaves it`, and `Undo` then reads `nothing yet`.
+
+### Two parts that are not mounted
+
+**[Decided]** One part can be pinned, and two that are not mounted compared
+(#384, question `ed632267`). `Second gun` is a placeholder, as the other names.
+
+```
+ WORKSHOP · Buggy                                                 Scrap [S-c]
++--------------------+                               +-----------------------+
+| SLOTS              |                               | COMPARE, not mounted  |
+|   Wheels     [..]  |                               | Fortress gun (pinned) |
+|   Extra gun  empty |                               |                       |
+| SIDE OUTRIGGER     |    (machine, outrigger,       |   -> Second gun       |
+| > Gun       empty  |     clear Second gun,         | Damage a shot    [..] |
+|   Plates    empty  |     tag: Gun · empty)         | Damage a second  [..] |
+|--------------------|                               | Arc              [..] |
+| PARTS FOR: GUN     |                               | Mass        [..] more |
+|   Fortress gun [pinned]                            | Cost: none, from your |
+| > Second gun  [pin]|                               |       inventory       |
++--------------------+                               +-----------------------+
+            [Undo: build Side outrigger]                 [Start next fight]
+```
+
+**[Proposed]**
+
+- `[pin]` beside a part holds it, and `[pinned]` lets it go. Pinning mounts
+  nothing, so `Undo` does not count it. Leaving the slot lets the pin go.
+- The figures read from the pinned part to the pointed one, each with better,
+  worse or more in words.
+- The machine shows the part pointed at. Pressing its name mounts it, as always.
+
+### A destroyed starting part
+
+**[Decided]** Every part the machine started with can be bought back with scrap
+(`direction.md`, question `f4acf35a`), for 12, or 36 for the tank's turret and each
+track (#445, playtest values). For a wheel the approved design
+([`buy-back-wheels-design.md`](buy-back-wheels-design.md)) gives the see-through
+grey wheel in its place, the price, **U** to buy, and level 1 on return.
+
+```
+ WORKSHOP · Buggy                                                   Scrap [S]
++--------------------+                               +-----------------------+
+| SLOTS              |                               | Wheel lost            |
+| > Wheels     [..]  |                               | U buy back: 12 scrap  |
+|     1 lost         |  (machine, see-through grey   |   [S] -> [S-12]       |
+|     [Buy back 12]  |   wheel in its place,         | Comes back at level 1 |
+|   Extra gun  empty |                               |                       |
+| REINFORCE          |   tag: Wheel · lost)          |                       |
+|   Side outrigger   |                               |                       |
++--------------------+                               +-----------------------+
+            [Undo: nothing yet]                          [Start next fight]
+```
+
+- **[Proposed]** one press on `Buy back` does what **U** does; `Undo` then reads
+  `Undo: buy back wheel`. The tag, not the clear look, tells a lost part from a
+  preview.
+- Without enough scrap: `A wheel needs 12 scrap, you have [S]`.
+- **[Decided]** Who cannot pay still gets what it takes to move and fire, paying
+  only for what is missing (#445, as relayed from the producer's chat). For a
+  vehicle with no wheel the owner had already accepted one wheel for the scrap
+  there is ([`buy-back-wheels-design.md`](buy-back-wheels-design.md)).
+- **[Proposed]** by nora, in the review of #430, first values. The test for
+  "cannot pay": no locomotion, or no gun that fires, is mounted or held, and the
+  scrap held plus the value of the parts held is under the price. The garage then
+  takes the scrap there is and gives one wheel or one track, and the starting gun;
+  the gun goes in its own place if that can still hold it, otherwise in the extra
+  one. While the machine cannot move or has no gun, scrap pays only for that.
+- **[Proposed]** On the screen, the button then reads `Buy back with your [S]`,
+  and the other actions that cost look off and say `First: move and fire`.
+- The other starting parts get the same row and see-through shape.
 
 ### One button
 
-How far `Undo` reaches is decided: everything done in the visit, until the player
-leaves (`projects/scrap-arena/direction.md`, question `48e3af22`, choice A).
+How far `Undo` reaches is decided: everything done in the visit but the unlock
+(#445), until the player leaves (`projects/scrap-arena/direction.md`, question
+`48e3af22`, choice A).
 **[Decided]** Each press undoes one action, and there is no second `Undo all`
 button. Lena asked on the department's Discord (question `baefd695`): «Garage:
 Annulla torna indietro un'azione per volta, fino a come sei entrato. Vuoi anche
 un pulsante «Undo all», che torna all'inizio con una sola pressione? A) no
 (consigliato: un tocco sbagliato costa una sola azione, e non c'è un ripeti);
-B) sì. A o B?» The owner answered, 2027-01-01: «A ovviamente». One action for
-each press was stated in the question, and the answer keeps it.
+B) sì. A o B?» The owner answered, 2027-01-01: «A ovviamente», as recorded
+[on #384](https://github.com/BadswormWorkspace/Workspace/issues/384#issuecomment-8286743899).
+One action for each press was stated in the question, and the answer keeps it.
 
 ### Not drawn here
 
-Saving a run, which is to be built after the engine choice, and the slots the two
-machines have beyond these. What is heard and outlined for each press is in
-`garage-feedback-cues.md` (#421).
+Saving a run, which is decided and waits for the plan of the move to Unreal: a
+game closed during a fight reopens at the start of that fight (#445). Nor are the
+slots the two machines have beyond these. What is heard and outlined for each
+press is in `garage-feedback-cues.md` (#421).
 
 ## Checks, when pictures exist
 

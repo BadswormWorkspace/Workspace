@@ -1,0 +1,7 @@
+816 start states
+keep the last=False needs first=False count scrappable only=False: gain 713, dodge 169, blocked 0
+keep the last=True  needs first=False count scrappable only=False: gain   0, dodge  92, blocked 2
+keep the last=False needs first=True  count scrappable only=False: gain   0, dodge   0, blocked 0
+keep the last=True  needs first=True  count scrappable only=False: gain   0, dodge   0, blocked 3
+keep the last=True  needs first=True  count scrappable only=True : gain   0, dodge   0, blocked 0
+keep the last=False needs first=True  count scrappable only=True : gain   0, dodge   0, blocked 0
