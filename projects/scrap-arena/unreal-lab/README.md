@@ -51,6 +51,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     node tools/export-pieces.mjs                 # after changing kit-cubes.json
     pwsh run.ps1                                 # the building; only in an agreed window
     pwsh run.ps1 -Stage quiet                    # is the machine quiet enough to measure?
+    pwsh run.ps1 -Stage nudge                    # does a tiny push change the building's fall?
     pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot

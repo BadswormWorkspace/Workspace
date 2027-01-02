@@ -10,6 +10,8 @@
 #include "ScrapPiece.h"
 #include "ScrapShapes.h"
 
+#include <algorithm>
+
 namespace
 {
 	// cube_fragment.gd of the game.
@@ -153,6 +155,12 @@ void AScrapBuilding::Crush(const AScrapPiece& By, const AScrapPiece& On, const F
 	Blows.push_back(Scrap::Blow{ On.GetPiece(), ScrapShapes::ToGame(At), ScrapShapes::ToGame(Velocity), Damage });
 }
 
+void AScrapBuilding::NudgeWhenFalls(const std::string& Floor, const FVector& Speed)
+{
+	NudgeFloor = Floor;
+	Nudge = Speed;
+}
+
 void AScrapBuilding::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
@@ -252,6 +260,19 @@ void AScrapBuilding::Apply(const Scrap::Changes& Out)
 			}
 		}
 		All.Add(Again);
+	}
+	const auto Falls = [&Out](const auto& Which) { return std::any_of(Out.Fell.begin(), Out.Fell.end(), Which); };
+	if (!NudgeFloor.empty() && Falls([this](const Scrap::PiecePtr& One) { return One->Name == NudgeFloor; }))
+	{
+		for (FAgain& Each : All)
+		{
+			if (Each.One->Count > 0 && Falls([&Each](const Scrap::PiecePtr& One) { return One == Each.One; }))
+			{
+				Each.Velocity += Nudge;
+				++Nudged;
+			}
+		}
+		NudgeFloor.clear();
 	}
 	for (const FAgain& Each : All)
 	{

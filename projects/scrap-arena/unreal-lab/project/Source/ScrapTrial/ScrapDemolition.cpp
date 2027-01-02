@@ -24,9 +24,10 @@ namespace
 	constexpr double LeastLean = 1.0; // degrees
 }
 
-FScrapDemolition::FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl)
+FScrapDemolition::FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl, double InNudge)
 	: PicturePath(InPicture)
 	, bControl(bInControl)
+	, Nudge(InNudge)
 	, Cuts(Scrap::PlanDemolition(Corner))
 {
 	for (const Scrap::Cut& Each : Cuts)
@@ -100,6 +101,10 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 		{
 			EndNotes += FString::Printf(TEXT(",\"fell_untouched\":%d"), Building.GetFallen().Num());
 			Meter.emplace(Building.GetRules());
+			if (Nudge != 0.0)
+			{
+				Mode.GetBuilding()->NudgeWhenFalls(Floors[0].Floor, ScrapShapes::ToUnreal(Scrap::Vec{ Nudge / 1000.0, 0.0, 0.0 }));
+			}
 			Picture(TEXT("whole"));
 			if (bControl)
 			{
@@ -139,6 +144,7 @@ bool FScrapDemolition::Step(AScrapGameMode& Mode, double Seconds)
 	{
 		// At the end, and also when it was stopped: then it says how far it had got.
 		Measure(Building.GetRules());
+		EndNotes += FString::Printf(TEXT(",\"nudge_mm_s\":%.3f,\"nudged\":%d"), Nudge, Building.GetNudged());
 	}
 	return false;
 }
@@ -200,6 +206,8 @@ void FScrapDemolition::WatchFloors(const AScrapBuilding& Building)
 			continue;
 		}
 		const FString Name = ScrapShapes::Words(Each.Floor);
+		// To nine places: check-nudge.mjs looks for a shift of a few thousandths of a millimetre.
+		const Scrap::Vec Soon = Floor ? Floor->Place.Origin : Scrap::Vec{};
 		const Scrap::Vec Up = Floor ? Floor->Place.AxisY : Scrap::Vec{ 0.0, 1.0, 0.0 };
 		const double Lean = FMath::RadiansToDegrees(FMath::Acos(FMath::Clamp(Up.Y, -1.0, 1.0)));
 		const TCHAR* Side = Lean < LeastLean ? TEXT("flat")
@@ -219,7 +227,8 @@ void FScrapDemolition::WatchFloors(const AScrapBuilding& Building)
 				Together += (Together.IsEmpty() ? TEXT("\"") : TEXT(",\"")) + Fell.Name + TEXT("\"");
 			}
 		}
-		Each.Note = FString::Printf(TEXT("\"floor\":\"%s\",\"at_s\":%.2f,\"fell\":[%s],\"leans\":\"%s\",\"lean_deg\":%.1f"), *Name, Each.At, *Together, Side, Lean);
+		Each.Note = FString::Printf(TEXT("\"floor\":\"%s\",\"at_s\":%.2f,\"fell\":[%s],\"leans\":\"%s\",\"lean_deg\":%.1f,\"soon_at_m\":[%.9f,%.9f,%.9f]"),
+			*Name, Each.At, *Together, Side, Lean, Soon.X, Soon.Y, Soon.Z);
 		Picture(Name + TEXT("-falls"));
 	}
 }

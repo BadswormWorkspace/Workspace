@@ -19,8 +19,11 @@ class APlayerController;
 class FScrapDemolition
 {
 public:
-	/** With a path ending in .png it takes pictures, each with its moment in the name. */
-	FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl);
+	/**
+	 * With a path ending in .png it takes pictures, each with its moment in the name. The nudge,
+	 * in mm/s and over 0 to the east, is for what falls with the first floor.
+	 */
+	FScrapDemolition(const FString& InPicture, const Scrap::Vec& Corner, bool bInControl, double InNudge);
 
 	void PlaceCamera(APlayerController& Player) const;
 	/** One frame. True when it is over. */
@@ -54,6 +57,7 @@ private:
 
 	FString PicturePath;
 	bool bControl = false;
+	double Nudge = 0.0;
 	std::vector<Scrap::Cut> Cuts;
 	std::size_t CutIndex = 0;
 	TArray<FFloorFall> Floors;
