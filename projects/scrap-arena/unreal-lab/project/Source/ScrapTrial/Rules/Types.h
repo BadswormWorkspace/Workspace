@@ -68,6 +68,9 @@ struct PartType
 	double Damage = 10.0;
 	/** The share of its damage that goes off where the shot lands. */
 	double BlastShare = 0.0;
+	/** How far that reaches, in metres, and the speed it gives a loose body, in metres a second. */
+	double BlastRadius = 0.0;
+	double BlastPush = 0.0;
 	/** Degrees: how wide it fires, and how low and high. */
 	double Arc = 150.0;
 	double LowestPitch = -30.0;

@@ -4,40 +4,53 @@ Builds the Unreal trial of Scrap Arena (issue #398), plays its scenarios and
 checks them against the same scenarios in the Godot game. Only in a window agreed
 with the producer: the build loads the processor and the disk fully.
 
-  -Stage       rules      compiles and runs the tests of the rules, without Unreal
+  -Stage       building   building-rules, build, then the building that falls by itself:
+                          first the control, its whole ground storey gone at once, then
+                          shot down three times unseen and once with pictures. It ends at
+                          the first that does not pass. The default
+               falls      the same without compiling; -Only control, falls, pictures or
+                          timed for some of it. Only -Only timed measures the frames, and
+                          nothing else may run meanwhile
+               building-rules  compiles and runs the tests of the building's rules, without
+                          Unreal and without the Godot game
+               rules      compiles and runs the tests of the other rules; needs the reference
                reference  plays the scenarios in a copy of the Godot game, unseen
                build      builds the project for the editor
                try        plays every scenario in Unreal, unseen, and checks it
                seen       one scenario in a window, with screenshots
                play       opens the yard for a player; ends when they quit
-               all        reference, rules, build, try: the default
+               all        reference, rules, build, try
   -Drive       formula (the game's own), forces (our wheels on a loose body) or both
   -Only        names of the scenarios to try, 'round' for the round that plays
                itself; without it, every one
+  -Cannon      for play: the vehicle has the heavy cannon from the start
   -Engine      the folder UE_5.8; without it, the one registered for this user
   -Godot       the Godot 4.8 console program; without it, the usual place
   -CapMinutes  after this long it stops what it started and says what is missing
   -ShowOnly    prints every command and starts nothing
 
-It writes under .superpowers/trial/, which Git ignores: the copies of the two
+It writes under .superpowers/trial-4/, which Git ignores: the copies of the two
 projects (p, game), the engine's cache (ddc), the reference and the results. The
 engine's own tools also write in the engine's folder, as in gate G1. It stops
-only the processes it started.
+only the processes it started. What window 3 left in .superpowers/trial/ is only read,
+for its cache, and never changed.
 #>
 param(
-  [ValidateSet('all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'all',
+  [ValidateSet('building', 'falls', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Engine = '',
   [string]$Godot = "$env:LOCALAPPDATA/Programs/Godot/4.8-stable/Godot_v4.8-stable_win64_console.exe",
   [ValidateRange(1, 120)] [int]$CapMinutes = 60,
+  [switch]$Cannon,
   [switch]$ShowOnly
 )
 $ErrorActionPreference = 'Stop'
 [Threading.Thread]::CurrentThread.CurrentCulture = [Globalization.CultureInfo]::InvariantCulture
 
 $repo = (Resolve-Path -LiteralPath "$PSScriptRoot/../../..").Path
-$work = Join-Path $repo '.superpowers/trial'
+$work = Join-Path $repo '.superpowers/trial-4'
+$oldCache = Join-Path $repo '.superpowers/trial/ddc'
 $project = Join-Path $work 'p'
 $uproject = Join-Path $project 'ScrapTrial.uproject'
 $game = Join-Path $work 'game'
@@ -48,12 +61,12 @@ $scenarioFile = Join-Path $PSScriptRoot 'scenarios.json'
 $deadline = (Get-Date).AddMinutes($CapMinutes)
 $times = [Collections.Generic.List[string]]::new()
 
-$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') }
+$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') }
 
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
 # The round is a player's: the Godot game has no reference for it.
-$scenarios = @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
+$scenarios = $Stage -in 'building', 'falls' ? @('control', 'falls', 'pictures', 'timed') : @((Get-Content -Raw -LiteralPath $scenarioFile | ConvertFrom-Json).scenarios.name) + 'round'
 $unknown = @($Only | Where-Object { $_ -notin $scenarios })
 if ($unknown) { throw "no such scenario: $($unknown -join ', ')" }
 if ($Only) { $scenarios = @($scenarios | Where-Object { $_ -in $Only }) }
@@ -128,6 +141,31 @@ if (-not $ShowOnly) {
   if (-not (Test-Path -LiteralPath $ignore)) { Set-Content -LiteralPath $ignore -Value '*' }
   node (Join-Path $PSScriptRoot 'tools/export-rules.mjs') --check
   if ($LASTEXITCODE -ne 0) { throw 'the exported rules are out of date' }
+  node (Join-Path $PSScriptRoot 'tools/export-pieces.mjs') --check
+  if ($LASTEXITCODE -ne 0) { throw 'the exported pieces are out of date' }
+}
+
+# Compiles one program of tests with all the rules, and runs it.
+function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
+  $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
+  $studio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
+  if (-not $studio) { throw 'no Visual C++ found' }
+  $build = Join-Path $work $Name
+  $script = Join-Path $work "$Name.cmd"
+  if (-not $ShowOnly) {
+    New-Item -ItemType Directory -Force $build | Out-Null
+    Set-Content -LiteralPath $script -Encoding ascii -Value @(
+      '@echo off'
+      "call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul || exit /b 1"
+      "cd /d `"$build`" || exit /b 1"
+      "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\$Main`" `"$rules\*.cpp`" /Fe:$Name-test.exe || exit /b 1"
+      "`"$build\$Name-test.exe`" $Argument"
+    )
+  }
+  $log = Join-Path $results "$Name.txt"
+  $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
 $cacheBefore = [Environment]::GetEnvironmentVariable('UE-LocalDataCachePath')
@@ -163,28 +201,17 @@ try {
 
   if (& $wants 'rules') {
     Assert-Current $playedFrom $inputs 'reference'
-    $vswhere = "${env:ProgramFiles(x86)}/Microsoft Visual Studio/Installer/vswhere.exe"
-    $studio = & $vswhere -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 -property installationPath
-    if (-not $studio) { throw 'no Visual C++ found' }
-    $build = Join-Path $work 'rules'
-    $script = Join-Path $work 'rules.cmd'
-    if (-not $ShowOnly) {
-      New-Item -ItemType Directory -Force $build | Out-Null
-      Set-Content -LiteralPath $script -Encoding ascii -Value @(
-        '@echo off'
-        "call `"$studio\VC\Auxiliary\Build\vcvars64.bat`" >nul || exit /b 1"
-        "cd /d `"$build`" || exit /b 1"
-        "cl /nologo /std:c++20 /EHsc /W4 /WX /O2 /I`"$rules`" `"$PSScriptRoot\rules-test\main.cpp`" `"$rules\*.cpp`" /Fe:rules-test.exe || exit /b 1"
-        "`"$build\rules-test.exe`" `"$($reference -replace '\\', '/')`""
-      )
-    }
-    $log = Join-Path $results 'rules.txt'
-    $code = Invoke-Step 'rules' "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-    if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^rules:|error|warning' } | ForEach-Object { Write-Host $_ } }
-    if ($code -ne 0) { Stop-Here "the tests of the rules failed: $log" }
+    Test-Rules 'rules' 'main.cpp' "`"$($reference -replace '\\', '/')`""
   }
 
+  if (& $wants 'building-rules') { Test-Rules 'building-rules' 'building.cpp' '' }
+
   if (& $wants 'build') {
+    # Without it the first run would make every shader again.
+    $ddc = Join-Path $work 'ddc'
+    if (-not (Test-Path -LiteralPath $ddc) -and (Test-Path -LiteralPath $oldCache)) {
+      if ($ShowOnly) { Write-Host "[cache] copy $oldCache to $ddc" } else { Copy-Item -LiteralPath $oldCache -Destination $ddc -Recurse }
+    }
     if (-not $ShowOnly) {
       Remove-Item -LiteralPath $builtFrom -ErrorAction Ignore
       $print = Get-Print $sources
@@ -203,7 +230,7 @@ try {
     if (-not $ShowOnly) { Set-Content -LiteralPath $builtFrom -Value $print }
   }
 
-  if ($Stage -in 'seen', 'play' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  if ($Stage -in 'seen', 'play', 'building', 'falls' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -225,6 +252,42 @@ try {
     } }
     Write-Summary $rows
     if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'not every scenario passed' }
+  } elseif ($Stage -in 'building', 'falls') {
+    $rows = @()
+    $unseen = @('-nullrhi')
+    $seen = @('-windowed', '-ResX=1600', '-ResY=900')
+    # Without waiting for the screen: the game's clock is fixed, so this only saves time.
+    $checks = @(
+      @{ name = 'control'; runs = @('control'); file = $window; scenario = 'ground-gone'; more = $seen + '-novsync'; pictures = $true }
+      @{ name = 'falls'; runs = @('fall-1', 'fall-2', 'fall-3'); file = $editor; scenario = 'demolition'; more = $unseen }
+      @{ name = 'pictures'; runs = @('pictures'); file = $window; scenario = 'demolition'; more = $seen + '-novsync'; pictures = $true }
+      @{ name = 'timed'; runs = @('timed'); file = $window; scenario = 'demolition'; more = $seen + '-novsync' }
+    ) | Where-Object { $_.name -in $scenarios -and ($_.name -ne 'timed' -or $_.name -in $Only) }
+    foreach ($check in $checks) {
+      $why = @()
+      $folders = @(
+        foreach ($run in $check.runs) {
+          $folder = Join-Path $results $run
+          if (-not $ShowOnly) { New-Item -ItemType Directory -Force $folder | Out-Null }
+          $more = $check.more + ($check.pictures ? @("-TrialShot=$(Join-Path $folder 'seen.png')") : @())
+          $code = Invoke-Step $run $check.file (@($uproject, '-game') + $more + @('-nosound', '-unattended', "-TrialScenario=$($check.scenario)", "-TrialOut=$folder", "-abslog=$(Join-Path $folder 'game.log')")) (Join-Path $folder 'output.txt') 12
+          if (-not $ShowOnly -and $code -ne 0) { $why += "$run ended with $code" }
+          $folder
+        }
+      )
+      $arguments = @($check.name -eq 'timed' ? '--timed' : $null | Where-Object { $_ }) + $folders
+      if ($ShowOnly) { Write-Host "[check] node tools/check-demolition.mjs $arguments"; continue }
+      $text = node (Join-Path $PSScriptRoot 'tools/check-demolition.mjs') @arguments | Out-String
+      Set-Content -LiteralPath (Join-Path $results "check-$($check.name).json") -Value $text -Encoding utf8
+      $answer = $text | ConvertFrom-Json
+      $why += @($answer.failures | Where-Object { $_ })
+      if ($answer.passed -ne $true -and -not $why) { $why = @('the checker gave no answer') }
+      $rows += '| {0} | {1} | {2} | {3} |' -f $check.name, ($why ? 'FAILED' : 'passed'), (($why -join '; ') -replace '\|', '/'), ($answer.figures | ConvertTo-Json -Compress -Depth 6)
+      Write-Host "[$($check.name)] $($why ? "FAILED: $($why -join '; ')" : 'passed')"
+      if ($why) { break }
+    }
+    Write-Summary $rows
+    if (-not $ShowOnly -and @($rows -cmatch '\| FAILED \|')) { throw 'the building did not pass' }
   } elseif ($Stage -eq 'seen') {
     $name = $Only ? $Only[0] : 'lost-moving'
     $way = $Drive -eq 'formula' ? 'formula' : 'forces'
@@ -235,7 +298,8 @@ try {
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
   } elseif ($Stage -eq 'play') {
-    $code = Invoke-Step 'play' $window @($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") (Join-Path $results 'output.txt') $CapMinutes
+    $gun = @($Cannon ? '-TrialCannon' : $null | Where-Object { $_ })
+    $code = Invoke-Step 'play' $window (@($uproject, '-game', '-windowed', '-ResX=1600', '-ResY=900', "-TrialDrive=$($Drive -eq 'formula' ? 'formula' : 'forces')", "-abslog=$(Join-Path $results 'game.log')") + $gun) (Join-Path $results 'output.txt') $CapMinutes
     Write-Summary
     if ($code -ne 0) { throw "it ended with $code" }
   } else { Write-Summary }

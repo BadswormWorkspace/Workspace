@@ -5,9 +5,11 @@
 #include "Rules/Salvage.h"
 #include "ScrapGameMode.generated.h"
 
+class AScrapBuilding;
 class AScrapShots;
 class AScrapTank;
 class AScrapVehicle;
+class FScrapDemolition;
 class FScrapRound;
 
 /**
@@ -20,6 +22,12 @@ class FScrapRound;
  * -TrialScenario=round plays the round by itself in the player's yard (ScrapRound.h)
  * and leaves round.json for check-round.mjs.
  *
+ * -TrialScenario=demolition brings the building down by itself (ScrapDemolition.h)
+ * and leaves demolition.json for check-demolition.mjs. -TrialScenario=ground-gone is its
+ * control: the whole ground storey goes at once.
+ *
+ * -TrialCannon gives a player the heavy cannon from the start.
+ *
  * -TrialDrive=formula or forces says how the vehicle drives: by forces without it.
  *
  * Exit code 0 when it reached the end, 2 on a wrong option, 3 when it could not write.
@@ -31,7 +39,7 @@ class AScrapGameMode : public AGameModeBase
 
 public:
 	AScrapGameMode();
-	// Hot reload's own constructor: declared here, or it would need all of FScrapRound.
+	// Hot reload's own constructor: declared here, or it would need all of what it points to.
 	AScrapGameMode(FVTableHelper& Helper);
 	virtual ~AScrapGameMode() override;
 	virtual void StartPlay() override;
@@ -55,6 +63,11 @@ public:
 	AScrapShots* GetShots() const { return Shots; }
 	AScrapTank* GetTank() const { return Tank; }
 	AScrapVehicle* GetVehicle() const { return Vehicle; }
+	AScrapBuilding* GetBuilding() const { return Building; }
+	/** The building falls by itself, and nobody drives. */
+	bool IsDemolition() const { return Demolition.IsValid(); }
+	/** The building's far left corner, in the game's metres. */
+	static Scrap::Vec BuildingCorner();
 	/** The middle of the workshop's ground. */
 	static FVector GaragePlace();
 
@@ -70,6 +83,8 @@ private:
 	void Note(const FString& Phase, const FTransform& Pose);
 	void Lose();
 	void Finish();
+	/** Writes what a scripted run noted, and quits. */
+	void Leave(const FString& Result, const TCHAR* File);
 
 	UPROPERTY()
 	TObjectPtr<AScrapVehicle> Vehicle;
@@ -77,6 +92,8 @@ private:
 	TObjectPtr<AScrapTank> Tank;
 	UPROPERTY()
 	TObjectPtr<AScrapShots> Shots;
+	UPROPERTY()
+	TObjectPtr<AScrapBuilding> Building;
 
 	Scrap::Stock Stock;
 	int32 SlotIndex = 0;
@@ -84,6 +101,8 @@ private:
 	FString Message;
 	double MessageLeft = 0.0;
 	TUniquePtr<FScrapRound> Round;
+	TUniquePtr<FScrapDemolition> Demolition;
+	bool bCannon = false;
 
 	const Scrap::Scenario* Scenario = nullptr;
 	FString OutFolder;

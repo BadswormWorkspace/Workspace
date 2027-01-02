@@ -1,0 +1,48 @@
+{
+  "brick_wall": { "grid": [8,9,1], "layers": [
+    ["cccccccc"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["cccccccc"] ] },
+  "concrete_pillar": { "grid": [2,9,2], "layers": [
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"],
+    ["cc","cc"] ] },
+  "concrete_wall": { "grid": [8,9,1], "layers": [
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"],
+    ["cccccccc"] ] },
+  "corrugated_roof": { "grid": [20,1,10], "layers": [
+    ["ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss","ssssssssssssssssssss"] ] },
+  "floor_slab": { "grid": [20,1,20], "layers": [
+    ["cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc","cccccccccccccccccccc"] ] },
+  "steel_beam": { "grid": [1,1,20], "layers": [
+    ["s","s","s","s","s","s","s","s","s","s","s","s","s","s","s","s","s","s","s","s"] ] },
+  "window_wall": { "grid": [8,9,1], "layers": [
+    ["cccccccc"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbbbbbbb"],
+    ["bbggggbb"],
+    ["bbggggbb"],
+    ["bbggggbb"],
+    ["bbbbbbbb"],
+    ["cccccccc"] ] }
+}

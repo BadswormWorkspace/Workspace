@@ -26,7 +26,7 @@ void AScrapHud::DrawHUD()
 	Super::DrawHUD();
 	const AScrapVehicle* Vehicle = Cast<AScrapVehicle>(GetOwningPawn());
 	const AScrapGameMode* Mode = GetWorld()->GetAuthGameMode<AScrapGameMode>();
-	if (!Vehicle || !Vehicle->GetDriving() || !Mode)
+	if (!Vehicle || !Vehicle->GetDriving() || !Mode || Mode->IsDemolition())
 	{
 		return;
 	}
@@ -41,6 +41,7 @@ void AScrapHud::DrawHUD()
 	{
 		Rows.Add(TEXT("W A S D drive, the mouse aims, its left button fires"));
 		Rows.Add(TEXT("E opens the workshop, on the blue ground"));
+		Rows.Add(TEXT("The building falls when its pillars go: the heavy cannon cuts them"));
 		Rows.Add(TEXT("1 lose the left wheels, 2 the right ones"));
 		Rows.Add(Vehicle->IsByForces() ? TEXT("Driven by forces. F drive by the game's formula") : TEXT("Driven by the game's formula. F drive by forces"));
 		Rows.Add(TEXT("R start again, Esc quit"));
