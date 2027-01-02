@@ -204,8 +204,9 @@ the library's sounds included.
 ## Not checked
 
 The pull requests to keep were not read again. On the parent branch, with the chain merged, the trial's own tests
-pass; Unreal builds there, and the demo was played to its end by hand, at `d00d81fa`
-([report](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8304304032)). Godot,
+pass; at `d00d81fa` Unreal builds
+([report](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8304304032)) and the demo was played to
+its end by hand ([report](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8304341027)). Godot,
 Blender, the full `npm test` and the checks of the app's interface were not run without `game/`. Which of the
 Python evidence still matters was not asked to its authors.
 
