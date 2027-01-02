@@ -4,6 +4,102 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: fights happen in two ways, roaming or in an instanced area
+
+Issues #383 and #463. In the partner's own chat, at 08:09:44 UTC+1 (07:09:44Z), the partner asked:
+"Dove avvengono gli scontri? A) Nello stesso mondo che esplori (consigliato). B) In arene
+separate." At 08:14:51 (07:14:51Z) the owner typed there, to the partner: "diciamo che possono
+avvenire in due modi, in roaming o nell'area istanziata, come ad esempio un'arena , una citta o
+altri scenari".
+
+- **Both ways are in the game:** in the world the player roams, and in an instanced area.
+- **An instanced area can be an arena, a city or another scenario.** They are the owner's
+  examples, not a closed list.
+
+As the partner reads it, this keeps the instanced arenas of the project's `README.md` and adds the
+fights met while roaming. Not decided: which fights are of which kind, how the player goes in and
+out of an area, and with which camera.
+
+## 2027-01-02: fun in single player first, bots become players later (relayed answer)
+
+Issues #383 and #463. In another chat, at 08:08:19 UTC+1 (07:08:19Z) as the producer gave the time,
+the owner wrote: "prima deve essere divertente in single player, il salto a multiplayer successivo
+... dei bot diventeranno giocatori in futuro". The dots are in the text as it was relayed. Whoever
+coordinates passed it to the producer, who relayed it to the partner. Neither has seen that chat,
+and whether it answered a question is not known.
+
+- **The roaming game has to be fun for one player first.** Multiplayer comes after: it confirms
+  "single player first" of 2026-12-30.
+- **Some bots will become players in the future.** When, how many and in which form is not said.
+
+**A technical line goes with it,** passed on by the producer and not in the owner's words. It is
+for who designs the code, and it builds nothing now:
+
+- Bots and future people have the same identity, the same states of character and machine, and the
+  same inventory, progression and goals, under the same rules.
+- Who controls, a person or a bot, is kept apart from the state and from what is saved, with no
+  logic written twice.
+- Keeping the world, the damage and the loose pieces the same for every player is a risk for the
+  architecture. Its cost has not been estimated.
+
+The first scene (#485) does not change.
+
+## 2027-01-02: the core loop is free roaming, cash in or go on (relayed answer)
+
+Issues #383 and #463. In the partner's own chat the owner had asked, in a pasted text, for at
+least three ideas for how the game works. The partner gave three: contracts to recover a part and
+get out; "Ancora uno?", where after each fight you cash in or risk a harder one; territory among
+the factions. It advised the second, with a part to recover in each encounter.
+
+At 08:02:55 UTC+1 (07:02:55Z), by the text that carried the answer, the owner replied in another
+chat: "Sì. Con un gioco di roaming". The text was then pasted into the partner's chat. The partner
+has not seen the other chat, and how the question was put there is not available.
+
+**Approved as a direction, not as rules.** As the text that carried the answer spells it out:
+
+- The player **leaves from the garage and explores freely,** among the three factions. It is not a
+  forced succession of closed arenas.
+- The player **chooses encounters and contracts** on the way, and recovers resources and parts.
+- **Combos raise Notoriety and Bounty.**
+- The player **goes back and cashes in, or goes on** with a worn machine. The machine is changed
+  in the garage.
+
+**Still to define with the owner:** one map or sectors, how long it lasts, how enemies appear,
+repairs, and what the world keeps.
+
+**A small sector comes after the first scene** (#485), as an experiment: one safe zone and two
+optional encounters. The owner asked for a proposal, which is in
+`docs/scrap-arena/roaming-loop-proposal.md`. The first scene is neither enlarged nor delayed, and
+nothing is built before concrete rules and the owner's approval of them.
+
+As the partner reads it:
+
+- In the project's `README.md` a run already travels an overworld, but fights open in closed
+  arenas, seen with another camera. Both ways stay: see "fights happen in two ways" above.
+  The genre stays open.
+- Waves stay what they were, today's test. This loop does not need them.
+- The order of the move to Unreal stands: the garage before the enemies.
+
+## 2027-01-02: the minimal demo of the first scene is built first (relayed answer)
+
+Issues #485 and #545. In another chat, at 07:57 UTC+1 (06:57Z) as the producer gave the time, the
+owner wrote: "Sì, prima demo P0". Whoever coordinates passed it to the producer, who relayed it to
+the partner. As the producer relayed it, the question was whether the producer and dante may build
+the minimal demo of #485 in the first safe Unreal window, with the approved rules. The question's
+own words are not available, and neither the producer nor the partner has seen that chat.
+
+- **The demo comes first.** The studio builds the smallest version of the first scene that can be
+  played, before more pages.
+- **The approved rules stay as they are.** The yes brings no new rule.
+
+As the producer wrote on #545, it does not approve the move to Unreal in general, merging code that
+was not reviewed, spending, or deleting anything. Two things hold for this demo only, are
+provisional, and are the producer's choices, not the owner's: a part is collected within 2.5 m, as
+today, and the taken turret says `Turret recovered`.
+
+As the partner reads it, the yes covers the one opening of Unreal planned on #545, after quinn-qa's
+review of the code and with the producer's go. Any other opening needs its own yes.
+
 ## 2027-01-02: the finished locomotive vehicle is approved
 
 Issue #77, pull request #520. In the partner's own chat the partner showed three renders, two of
