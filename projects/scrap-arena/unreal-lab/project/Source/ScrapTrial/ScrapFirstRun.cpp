@@ -182,6 +182,12 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		{
 			Picture(TEXT("firing"));
 		}
+		// As the second shell leaves, while its flash lasts.
+		if (Shots == 2 && !bFlashSeen)
+		{
+			bFlashSeen = true;
+			Picture(TEXT("flash"));
+		}
 		if (Scene.Rules.GetStep() != EPhase::Cut)
 		{
 			Ended(TEXT("cut"));
@@ -189,6 +195,15 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		}
 		break;
 	case EStep::Collect:
+		// What flies from the ring, and then the dust of the fall.
+		if (At(0.1))
+		{
+			Picture(TEXT("coming-off"));
+		}
+		if (At(1.1))
+		{
+			Picture(TEXT("landed"));
+		}
 		if (At(1.5))
 		{
 			Picture(TEXT("turret-off"));

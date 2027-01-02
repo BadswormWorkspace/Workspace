@@ -34,6 +34,7 @@ private:
 	void Picture(const TCHAR* Name) const;
 
 	FString PicturePath;
+	bool bFlashSeen = false;
 	EStep Now = EStep::Start;
 	double InStep = 0.0;
 	double Total = 0.0;
