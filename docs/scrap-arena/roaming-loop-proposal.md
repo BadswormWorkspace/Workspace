@@ -72,8 +72,8 @@ The owner's, in the order in which they are needed. The advice is the partner's.
 | 6 | What the map keeps in a run | what you brought down stays down | it is as new when you come back | A, if it does not cost too much |
 
 Number 4 was about repairs away from the garage. It is not a question: the owner had already chosen them,
-standing still, with `R` and paid in material (`direction.md`). Only a part still mounted is repaired; a
-lost one comes back in the garage.
+standing still, with `R` and paid in material (`direction.md`). In the garage a destroyed starting part is
+bought back with scrap, the frame comes back whole and free, and battered parts stay free.
 
 How long a trip lasts is not asked now: it is read from the first try.
 
