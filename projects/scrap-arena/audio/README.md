@@ -318,18 +318,19 @@ The maker's [terms page](https://www.fusehive.com/terms/), over HTTPS, also
 prohibits sharing the audio «as standalone files» and offers AI and machine
 learning use under a separate licence. Sonniss, where the tank's blast E comes
 from, forbids training AI. Whether the producer's rule on AI restrictions reaches
-these two is not established. **The owner's answer**, 2027-01-02 at 07:01:10, typed in the partner's chat, as
-the partner and the producer report it and #530 records it: «Secondo me li
-possiamo usare, non si possono addestrare IA. Cerca in Sonniss. Vento A. Ruote A.
-Raccolta A.»
+these two is not established. **The owner's answer** about Audio Hero and the choice by letter, 2027-01-02, are
+recorded in `direction.md` by #530 (`8141c3d7`), and only there.
 
 **The producer's rule after it**, again not the owner's, in the producer's words:
 «niente AI che riceve o elabora campioni con clausole sull'IA, niente raw su
 Discord o librerie se non esplicitamente lecito; se la licenza vieta qualunque
 uso IA (Audio Hero) o il diritto sulla nostra copia non è accertato, il file resta
 sospeso». teo-audio-vfx's note: the right to the owner's copies of these packs is
-not established, so the chosen wind (Audio Hero), wheels and catch (Fusehive) are
-suspended for an AI session and none has been cut for the scene.
+not established, so the wind, wheels and catch chosen for the scene are suspended
+for an AI session and none has been cut for it. Which wind «A» named is not
+certain, as the listening page changed between two messages: the partner is to ask
+again. Both are Audio Hero files, from `cozyandsafe` and from `naturaldisasters`.
+The wheels and the catch, from Fusehive, are certain.
 
 ## Choices
 
