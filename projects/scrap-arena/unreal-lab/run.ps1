@@ -332,7 +332,7 @@ function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
   }
   $log = Join-Path $results "$Name.txt"
   $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines|first-scene|turret-recovery|show):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines|first-scene|turret-recovery|show|gunner-seat):|error|warning' } | ForEach-Object { Write-Host $_ } }
   if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
@@ -383,6 +383,7 @@ try {
     Test-Rules 'first-scene-rules' 'first-scene.cpp' ''
     Test-Rules 'turret-recovery-rules' 'turret-recovery.cpp' ''
     Test-Rules 'show-rules' 'scene-show.cpp' ''
+    Test-Rules 'gunner-seat-rules' 'gunner-seat.cpp' ''
   }
 
   if (& $wants 'build') {

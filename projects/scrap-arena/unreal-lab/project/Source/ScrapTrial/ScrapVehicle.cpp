@@ -40,6 +40,8 @@ namespace
 	constexpr double LeastPivot = 300.0;
 	constexpr double OverTop = 140.0;
 	constexpr double UprightView = 70.0; // degrees from top to bottom
+	// How often a change of view works out where the eye is and where it looks, which hang on each other.
+	constexpr int32 PlacingRounds = 6;
 	// How much the hull holds the ground it drags on.
 	constexpr float HullFriction = 0.25f;
 	constexpr double StepsInFrame = 2.0;
@@ -146,7 +148,10 @@ void AScrapVehicle::Build(const std::vector<Scrap::Placement>& InDesign, bool bI
 	FitHull();
 	Drawing.Update(this, Body, Driving->Machine, false);
 	const double Top = Driving->Machine.Bounds(false).High.Y * 100.0;
-	Arm->SetRelativeLocation(FVector(0.0, 0.0, FMath::Max(LeastPivot, Top + OverTop)));
+	Pivot = FMath::Max(LeastPivot, Top + OverTop);
+	Seat = Scrap::GunnerSeat::SeatOf(Driving->Machine);
+	StepLag = 0.0;
+	LastHeight = Place.GetLocation().Z;
 	if (bForces)
 	{
 		UPhysicalMaterial* Skid = NewObject<UPhysicalMaterial>(this);
@@ -472,6 +477,10 @@ void AScrapVehicle::ReadKeys(const APlayerController* Player)
 		FPlatformMisc::RequestExit(false);
 	}
 	AScrapGameMode* Mode = GetWorld()->GetAuthGameMode<AScrapGameMode>();
+	if (Pressed(EKeys::Q) && !Mode->IsGarageOpen())
+	{
+		ChangeView();
+	}
 	if (Mode->GetFirstScene())
 	{
 		// The trial's other keys are not in this scene.
@@ -550,15 +559,76 @@ FVector AScrapVehicle::GetMiddle() const
 	return Pose.TransformPosition(ScrapShapes::ToUnreal(Scrap::Vec{ (All.Low.X + All.High.X) / 2.0, (All.Low.Y + All.High.Y) / 2.0, (All.Low.Z + All.High.Z) / 2.0 }));
 }
 
-void AScrapVehicle::LookAhead()
+FVector AScrapVehicle::GetEye() const
 {
-	const FVector From = Camera->GetComponentLocation();
-	AimPoint = From + Camera->GetForwardVector() * AimDistance;
+	return Camera->GetComponentLocation();
+}
+
+FVector AScrapVehicle::GetCrosshairPoint() const
+{
+	const FVector From = GetEye();
+	const FVector To = From + Camera->GetForwardVector() * AimDistance;
 	FHitResult Hit;
-	if (GetWorld()->LineTraceSingleByChannel(Hit, From, AimPoint, ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(ScrapAim), false, this)))
+	return GetWorld()->LineTraceSingleByChannel(Hit, From, To, ECC_Visibility, FCollisionQueryParams(SCENE_QUERY_STAT(ScrapAim), false, this)) ? FVector(Hit.ImpactPoint) : To;
+}
+
+bool AScrapVehicle::IsInSeat() const
+{
+	return bSeat && Driving && Driving->Machine.IsAlive();
+}
+
+void AScrapVehicle::ChangeView()
+{
+	const FVector Point = GetCrosshairPoint();
+	bSeat = !bSeat;
+	StepLag = 0.0;
+	// A wall may hold the eye nearer, and where the eye is hangs on where it looks.
+	for (int32 Round = 0; Round < PlacingRounds; ++Round)
 	{
-		AimPoint = Hit.ImpactPoint;
+		PlaceView();
+		const double Left = IsInSeat() ? SeatAside : 0.0;
+		// Back from the eye to the axis it goes round.
+		const Scrap::Vec Axis = Scrap::GunnerSeat::EyeAt(ScrapShapes::ToGame(Arm->GetComponentLocation()), -FMath::DegreesToRadians(ViewYaw), 0.0, -Left);
+		Scrap::GunnerSeat::Look View;
+		if (!Scrap::GunnerSeat::LookAt(Axis, Left, ScrapShapes::ToGame(Point), View))
+		{
+			break;
+		}
+		ViewYaw = -FMath::RadiansToDegrees(View.Yaw);
+		ViewPitch = FMath::Clamp(FMath::RadiansToDegrees(View.Pitch), MinPitch, MaxPitch);
 	}
+	PlaceView();
+}
+
+double AScrapVehicle::FreeWay(const FVector& From, const FVector& Way, double Long) const
+{
+	FHitResult Hit;
+	const bool bMet = Long > 0.0 && GetWorld()->SweepSingleByChannel(Hit, From, From + Way * Long, FQuat::Identity, ECC_Camera,
+		FCollisionShape::MakeSphere(static_cast<float>(Scrap::GunnerSeat::EyeRadius * 100.0)), FCollisionQueryParams(SCENE_QUERY_STAT(ScrapSeat), false, this));
+	return !bMet ? FMath::Max(Long, 0.0) : Hit.bStartPenetrating ? 0.0 : Hit.Distance;
+}
+
+void AScrapVehicle::PlaceView()
+{
+	Arm->SetWorldRotation(FRotator(ViewPitch, ViewYaw, 0.0));
+	if (!IsInSeat())
+	{
+		Arm->TargetArmLength = static_cast<float>(ArmLength);
+		Arm->SetRelativeLocation(FVector(0.0, 0.0, Pivot));
+		return;
+	}
+	// It follows where the machine is and which way it heads, not its tilt.
+	const FTransform Level(FRotator(0.0, Body->GetComponentRotation().Yaw, 0.0), Body->GetComponentLocation());
+	const FVector Top = Level.TransformPosition(ScrapShapes::ToUnreal(Seat.Top));
+	// Up first, which the machine itself keeps clear, and then to the left.
+	const double Over = FreeWay(Top, FVector::UpVector, (Scrap::GunnerSeat::OverTop + StepLag) * 100.0) / 100.0;
+	const double Yaw = -FMath::DegreesToRadians(ViewYaw);
+	const Scrap::Vec Axis = ScrapShapes::ToGame(Top);
+	const FVector Above = ScrapShapes::ToUnreal(Scrap::GunnerSeat::EyeAt(Axis, Yaw, Over, 0.0));
+	const FVector Wanted = ScrapShapes::ToUnreal(Scrap::GunnerSeat::EyeAt(Axis, Yaw, Over, Scrap::GunnerSeat::Aside));
+	SeatAside = FreeWay(Above, (Wanted - Above).GetSafeNormal(), Scrap::GunnerSeat::Aside * 100.0) / 100.0;
+	Arm->TargetArmLength = 0.0f;
+	Arm->SetWorldLocation(ScrapShapes::ToUnreal(Scrap::GunnerSeat::EyeAt(Axis, Yaw, Over, SeatAside)));
 }
 
 void AScrapVehicle::WorkTheGun(double Seconds)
@@ -592,7 +662,9 @@ void AScrapVehicle::Show(double Share)
 	FTransform Between;
 	Between.Blend(LastPose, Pose, static_cast<float>(Share));
 	Body->SetWorldLocationAndRotation(Between.GetLocation(), Between.GetRotation());
-	Arm->SetWorldRotation(FRotator(ViewPitch, ViewYaw, 0.0));
+	StepLag = Scrap::GunnerSeat::Follow(StepLag, (Between.GetLocation().Z - LastHeight) / 100.0, GetWorld()->GetDeltaSeconds());
+	LastHeight = Between.GetLocation().Z;
+	PlaceView();
 
 	// By forces, the order is the same: the parts with a radius, as the rules list them.
 	std::vector<Scrap::SprungWheel> Sprung;
@@ -638,8 +710,9 @@ void AScrapVehicle::Tick(float DeltaSeconds)
 	// First of all, because the keys may change how it drives.
 	if (const APlayerController* Player = bScripted || bOrdered ? nullptr : Cast<APlayerController>(GetController()))
 	{
+		// Before the keys: Q moves the arm at once, and the camera at its end only when the arm is next updated.
+		AimPoint = GetCrosshairPoint();
 		ReadKeys(Player);
-		LookAhead();
 	}
 	if (bForces)
 	{

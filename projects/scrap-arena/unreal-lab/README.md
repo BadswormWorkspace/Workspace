@@ -25,11 +25,13 @@ building and with 16 vehicles, though neither scene is right yet.
   `GameData.h` and `PieceData.h` are exported from the game's files, never edited.
 - `rules-test/`: the tests of those rules, small programs of their own: `main.cpp`
   compares with the Godot game, `building.cpp`, `crowd-scene.cpp`, `two-machines.cpp`,
-  `first-scene.cpp` and `turret-recovery.cpp` need nothing else.
+  `first-scene.cpp`, `turret-recovery.cpp` and `gunner-seat.cpp` need nothing else.
 - `Rules/FirstScene.h`: what the first playable scene waits for, and what it tells the HUD, the sounds
   and the effects (issue #485).
 - `Rules/TurretRecovery.h`: which loose piece that scene asks for, and whether the vehicle is near
   enough to take it (issue #545).
+- `Rules/GunnerSeat.h`: where the eye is in the gunner's seat, and how the crosshair stays on its point
+  when the view changes (issue #338).
 - `ScrapFirstScene.h`: that scene in the world: what happens there is told to those two. `ScrapFirstRun.h`
   plays it by itself, and `ScrapHud.cpp` writes its lines.
 - `kit-cubes.json`: which cubes the pieces of a building have. Written by
@@ -78,7 +80,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
 ## The first scene
 
 Cut the tank's turret off and collect it, then `Enter` plays again. It fails when the tank's core goes
-first or the turret breaks. Keys: `WASD`, the mouse, `M` for the sound, `Enter`, `Esc`; the trial's others
+first or the turret breaks. Keys: `WASD`, the mouse, `Q` for the gunner's seat and back, `M` for the sound, `Enter`, `Esc`; the trial's others
 do nothing there. The turret is collected from 2.5 m, as in the game. On 2027-01-02 the script did it with 4 cm
 to spare, the turret still on the tank. No person has tried it yet.
 Where it cannot be reached there is no way on but `Esc`.
@@ -88,6 +90,10 @@ Where it cannot be reached there is no way on but `Esc`.
   of plain shapes, with teo's first values (`Rules/Show.h`). Nothing follows a real explosion.
 - **Sounds:** off until `M`. They are read as the game starts from the asset store, beside the main checkout
   or in `BADSWORM_ASSETS`, and never come into the project. Without them the scene is silent and has no `M` line.
+- **The gunner's seat** (issue #338): the eye is 1 m to the left of the turret's axis and 1 m over the machine,
+  by [the approved design](../../../docs/scrap-arena/first-person-design.md). Its edges are four plain bars drawn
+  on the screen, until there is a model. Not here: looking round, the mark of where the nose points, the arc of a
+  hit, and keeping the choice for the next time the game starts.
 - **Real shapes:** `-Shapes` draws both machines with theirs, in mira's colours. The core has none and stays
   cubes. What shots and bodies meet are still the boxes.
 

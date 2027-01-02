@@ -34,6 +34,11 @@ void AScrapHud::DrawHUD()
 	{
 		return;
 	}
+	// First, so that everything else is over them.
+	if (Vehicle->IsInSeat() && Scrap::GunnerSeat::HasEdges(Vehicle->GetSeat(), Vehicle->GetDriving()->Machine))
+	{
+		DrawCabin(Vehicle->GetSeat().Color);
+	}
 	if (Mode->GetFirstScene())
 	{
 		DrawFirstScene(*Mode, *Vehicle);
@@ -53,7 +58,7 @@ void AScrapHud::DrawHUD()
 		Rows.Add(TEXT("The building falls when its pillars go: the heavy cannon cuts them"));
 		Rows.Add(TEXT("1 lose the left wheels, 2 the right ones"));
 		Rows.Add(Vehicle->IsByForces() ? TEXT("Driven by forces. F drive by the game's formula") : TEXT("Driven by the game's formula. F drive by forces"));
-		Rows.Add(TEXT("R start again, Esc quit"));
+		Rows.Add(TEXT("Q the gunner's seat and back, R start again, Esc quit"));
 	}
 	float Y = 24.0f;
 	for (const FString& Row : Rows)
@@ -83,6 +88,22 @@ void AScrapHud::DrawHUD()
 		DrawLine(MiddleX + Side * 5.0f, MiddleY, MiddleX + Side * 16.0f, MiddleY, Cross, 2.0f);
 		DrawLine(MiddleX, MiddleY + Side * 5.0f, MiddleX, MiddleY + Side * 16.0f, Cross, 2.0f);
 	}
+}
+
+/** The edges of the gunner's cabin: four plain bars, until there is a model. */
+void AScrapHud::DrawCabin(const Scrap::Rgb& Color)
+{
+	using namespace Scrap::GunnerSeat;
+	const float Wide = Canvas->ClipX;
+	const float High = Canvas->ClipY;
+	const float Post = Wide * static_cast<float>(PostShare);
+	const float Roof = High * static_cast<float>(RoofShare);
+	const float Lower = High * static_cast<float>(LowerShare);
+	const FLinearColor Steel(static_cast<float>(Color.R), static_cast<float>(Color.G), static_cast<float>(Color.B));
+	DrawRect(Steel, 0.0f, 0.0f, Post, High);
+	DrawRect(Steel, Wide - Post, 0.0f, Post, High);
+	DrawRect(Steel, Post, 0.0f, Wide - 2.0f * Post, Roof);
+	DrawRect(Steel, Post, High - Lower, Wide - 2.0f * Post, Lower);
 }
 
 float AScrapHud::WriteBacked(const FString& Row, float X, float Y, float Share, const FLinearColor& Color)
@@ -150,7 +171,7 @@ void AScrapHud::DrawFirstScene(const AScrapGameMode& Mode, const AScrapVehicle& 
 	float Y = 30.0f * Unit;
 	if (!Scene.HasFired())
 	{
-		Y += WriteBacked(TEXT("WASD drive \u00B7 Mouse aim \u00B7 Left fire"), Left, Y, 0.0f, White) + 4.0f * Unit;
+		Y += WriteBacked(TEXT("WASD drive \u00B7 Mouse aim \u00B7 Left fire \u00B7 Q view"), Left, Y, 0.0f, White) + 4.0f * Unit;
 	}
 	if (Phase == EPhase::Cut || Phase == EPhase::Collect)
 	{
