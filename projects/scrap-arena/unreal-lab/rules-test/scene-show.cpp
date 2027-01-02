@@ -66,6 +66,19 @@ void TestTheDust()
 			bGone &= GrainAt(Cloud, Index, Cloud.Seconds).Size < 1e-9 && GrainAt(Cloud, Index, Cloud.Seconds * 2.0).Size == 0.0;
 		}
 		Expect(bInside && bSeen && bGone, "a cloud of " + std::to_string(Cloud.Grains) + " grains opens within its size and goes");
+		// Grains close to each other at one height draw a line: the first pictures showed three, like shelves.
+		const auto Height = [&](int Index) { return GrainAt(Cloud, Index, Cloud.Seconds / 2.0).At.Y / Cloud.High; };
+		bool bScattered = Cloud.Grains > 0;
+		for (int Apart = 1; Apart <= 6; ++Apart)
+		{
+			int Level = 0;
+			for (int Index = 0; Index + Apart < Cloud.Grains; ++Index)
+			{
+				Level += std::abs(Height(Index + Apart) - Height(Index)) < 0.05 ? 1 : 0;
+			}
+			bScattered &= Level * 4 < Cloud.Grains;
+		}
+		Expect(bScattered, "and its " + std::to_string(Cloud.Grains) + " grains do not line up");
 	}
 }
 

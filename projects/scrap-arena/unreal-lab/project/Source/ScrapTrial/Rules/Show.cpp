@@ -121,9 +121,11 @@ Speck GrainAt(const Puff& Cloud, int Index, double Seconds)
 	const double Opened = 1.0 - (1.0 - Share) * (1.0 - Share);
 	// Each a little different, and the same every time.
 	const double Own = std::fmod(Index * 0.618034, 1.0);
+	// Of its own, and far from a third or a quarter: or grains side by side line up in rows.
+	const double Height = std::fmod((Index + 1) * (std::numbers::sqrt2 - 1.0), 1.0);
 	const double Turn = 2.0 * std::numbers::pi * Index / Cloud.Grains;
 	const double Out = Cloud.From + Cloud.Wide * (0.5 + 0.5 * Own) * Opened;
-	return { { Out * std::cos(Turn), Cloud.High * std::fmod(Own * 7.0, 1.0) * Opened, Out * std::sin(Turn) }, Cloud.Grain * (0.6 + 0.4 * Own) * std::sin(std::numbers::pi * std::sqrt(Share)) };
+	return { { Out * std::cos(Turn), Cloud.High * Height * Opened, Out * std::sin(Turn) }, Cloud.Grain * (0.6 + 0.4 * Own) * std::sin(std::numbers::pi * std::sqrt(Share)) };
 }
 
 std::vector<Chip> ChipsAt(double Seconds)
