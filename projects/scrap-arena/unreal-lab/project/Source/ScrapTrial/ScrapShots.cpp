@@ -12,6 +12,7 @@
 #include "ScrapPiece.h"
 #include "ScrapShapes.h"
 #include "ScrapTank.h"
+#include "ScrapVehicle.h"
 
 namespace
 {
@@ -85,8 +86,22 @@ bool AScrapShots::Fly(FShot& Shot, double Seconds)
 		++Struck;
 		return false;
 	}
+	if (AScrapVehicle* Target = Mode.GetTarget())
+	{
+		Scrap::Entry Where;
+		if (Target != Shot.Shooter.Get() && Target->Meets(Shot.At, To, Where) && (!bLands || Where.Share < Hit.Time))
+		{
+			++Struck;
+			++Landed;
+			LastMet = Target;
+			Target->Strike(Where, Shot.Velocity.GetSafeNormal(), Shot.Blow, Shot.Blast.Damage);
+			return false;
+		}
+	}
 	if (bLands)
 	{
+		++Landed;
+		LastMet = Hit.GetActor();
 		AScrapBuilding* Building = Mode.GetBuilding();
 		if (AScrapTank* Tank = Cast<AScrapTank>(Hit.GetActor()))
 		{

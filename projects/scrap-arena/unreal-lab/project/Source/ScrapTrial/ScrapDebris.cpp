@@ -5,6 +5,7 @@
 #include "Engine/World.h"
 #include "Rules/GameData.h"
 #include "Rules/Robot.h"
+#include "ScrapModels.h"
 #include "ScrapShapes.h"
 
 namespace
@@ -60,21 +61,34 @@ AScrapDebris* AScrapDebris::Drop(UWorld* World, const FTransform& Pose, const TA
 			Body->SetWorldLocationAndRotation(Pose.TransformPosition(First), Pose.GetRotation());
 		}
 		Box->RegisterComponent();
+		Debris->Bodies.Add(Box);
 		Mass += Cube.Type->CubeMass;
 	}
 	// The game gives no loose body less than one.
 	Body->SetMassOverrideInKg(NAME_None, static_cast<float>(FMath::Max(Mass, 1.0)), true);
 
-	TMap<const Scrap::PartType*, TArray<FVector>> ByType;
-	for (const FScrapCube& Cube : Cubes)
+	Debris->LooseCubes = Cubes;
+	Debris->bFragment = Seconds > 0.0f;
+	TMap<const Scrap::PartType*, TArray<int32>> ByType;
+	for (int32 Index = 0; Index < Cubes.Num(); ++Index)
 	{
-		const FVector Place = ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At)) - First;
-		ByType.FindOrAdd(Cube.Type).Add(Place);
-		Debris->Places.Add(Place);
+		ByType.FindOrAdd(Cubes[Index].Type).Add(Index);
+		Debris->Places.Add(ScrapShapes::ToUnreal(Scrap::CellCentre(Cubes[Index].At)) - First);
 	}
-	for (const TPair<const Scrap::PartType*, TArray<FVector>>& Each : ByType)
+	for (const TPair<const Scrap::PartType*, TArray<int32>>& Each : ByType)
 	{
-		ScrapShapes::SetCubes(ScrapShapes::MakeCubes(Debris, Body, *Each.Key), Each.Value);
+		TArray<FVector> Spots;
+		TArray<ScrapModels::FShape> Shapes;
+		for (const int32 Index : Each.Value)
+		{
+			const FVector& Place = Debris->Places[Index];
+			Spots.Add(Place);
+			Shapes.Add(ScrapModels::FShape{ Each.Key, Cubes[Index].Offset, Cubes[Index].Facing, Place });
+		}
+		UInstancedStaticMeshComponent* Boxes = ScrapShapes::MakeCubes(Debris, Body, *Each.Key);
+		ScrapShapes::SetCubes(Boxes, Spots);
+		ScrapModels::Show(Debris, Boxes, Shapes);
+		Debris->Drawn.Add(FDrawn{ Boxes, Each.Value });
 	}
 
 	Body->SetPhysicsLinearVelocity(Velocity);
@@ -90,7 +104,7 @@ TArray<AScrapDebris*> AScrapDebris::DropAll(UWorld* World, const FTransform& Pos
 	for (const Scrap::BrokenCube& Cube : Off.Broken)
 	{
 		TArray<FScrapCube> Fragment;
-		Fragment.Add(FScrapCube{ Cube.Type, Cube.At });
+		Fragment.Add(FScrapCube{ Cube.Type, Cube.At, Cube.Offset, Cube.Facing });
 		Drop(World, Pose, Fragment, Velocity + Push, FragmentSeconds);
 	}
 	TArray<AScrapDebris*> Pieces;
@@ -102,7 +116,7 @@ TArray<AScrapDebris*> AScrapDebris::DropAll(UWorld* World, const FTransform& Pos
 		{
 			for (const Scrap::Cube& Cube : One->Cubes)
 			{
-				Cubes.Add(FScrapCube{ &One->Type, Cube.At });
+				Cubes.Add(FScrapCube{ &One->Type, Cube.At, Cube.Offset, One->Facing });
 				Middle += ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At));
 			}
 		}
@@ -174,4 +188,30 @@ double AScrapDebris::Lowest() const
 		Low = FMath::Min(Low, GetActorTransform().TransformPosition(Place).Z);
 	}
 	return Low;
+}
+
+bool AScrapDebris::Has(const std::string& Type) const
+{
+	return LooseCubes.ContainsByPredicate([&](const FScrapCube& Each) { return Each.Type->Id == Type; });
+}
+
+FString AScrapDebris::Describe() const
+{
+	FString Parts;
+	for (const FDrawn& Each : Drawn)
+	{
+		const FScrapCube& One = LooseCubes[Each.Which[0]];
+		FString Names;
+		FString Moved;
+		for (const int32 Index : Each.Which)
+		{
+			const Scrap::Cell& Cell = LooseCubes[Index].Offset;
+			const TCHAR* const Comma = Names.IsEmpty() ? TEXT("") : TEXT(",");
+			Names += FString::Printf(TEXT("%s\"%d_%d_%d\""), Comma, Cell.X, Cell.Y, Cell.Z);
+			Moved += Comma + ScrapModels::Place(Bodies[Index]->GetComponentTransform());
+		}
+		Parts += FString::Printf(TEXT("%s{\"part\":\"%s\",\"facing\":[%d,%d,%d],\"cubes\":[%s],\"bodies\":[%s],%s}"), Parts.IsEmpty() ? TEXT("") : TEXT(","),
+			*ScrapShapes::Words(One.Type->Id), One.Facing.X, One.Facing.Y, One.Facing.Z, *Names, *Moved, *ScrapModels::DescribePlaces(*Each.Boxes));
+	}
+	return FString::Printf(TEXT("{\"fragment\":%s,\"parts\":[%s]}"), bFragment ? TEXT("true") : TEXT("false"), *Parts);
 }

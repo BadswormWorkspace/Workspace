@@ -11,6 +11,7 @@ class AScrapTank;
 class AScrapVehicle;
 class FScrapCrowd;
 class FScrapDemolition;
+class FScrapMachineScene;
 class FScrapModelScene;
 class FScrapRound;
 
@@ -31,6 +32,10 @@ class FScrapRound;
  * -TrialScenario=model looks at the tank's cannon before and after a hit (ScrapModelScene.h)
  * and leaves model.json for check-model.mjs. -TrialModels=<degrees>, in any scene, draws the
  * imported shapes where there are some, turned by that much (ScrapModels.h).
+ *
+ * -TrialScenario=machines looks at both machines, drives the vehicle, fires at both and cuts
+ * the tank's turret off (ScrapMachineScene.h), and leaves machines.json for check-machines.mjs.
+ * Only with -TrialDrive=formula: its wheels then stand where the rules put them, without springs.
  *
  * -TrialScenario=crowd -TrialCrowd=8 plays that many vehicles at once (ScrapCrowd.h)
  * and leaves crowd.json for check-crowd.mjs.
@@ -76,7 +81,9 @@ public:
 	/** Nothing, but in the scene with many vehicles. */
 	FScrapCrowd* GetCrowd() const { return Crowd.Get(); }
 	/** It plays by itself under its own camera, and nobody drives. */
-	bool IsOnlyWatched() const { return Demolition.IsValid() || ModelScene.IsValid(); }
+	bool IsOnlyWatched() const { return Demolition.IsValid() || ModelScene.IsValid() || MachineScene.IsValid(); }
+	/** The vehicle, in the one scene where shells strike it alone; nothing in the others. */
+	AScrapVehicle* GetTarget() const { return MachineScene.IsValid() ? GetVehicle() : nullptr; }
 	/** The building's far left corner, in the game's metres. */
 	static Scrap::Vec BuildingCorner();
 	/** The middle of the workshop's ground. */
@@ -116,6 +123,7 @@ private:
 	TUniquePtr<FScrapRound> Round;
 	TUniquePtr<FScrapDemolition> Demolition;
 	TUniquePtr<FScrapModelScene> ModelScene;
+	TUniquePtr<FScrapMachineScene> MachineScene;
 	TUniquePtr<FScrapCrowd> Crowd;
 	double StartUp = 0.0;
 	bool bCannon = false;

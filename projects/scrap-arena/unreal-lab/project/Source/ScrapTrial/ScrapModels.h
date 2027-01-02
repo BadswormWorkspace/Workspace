@@ -14,9 +14,23 @@ class UInstancedStaticMeshComponent;
  */
 namespace ScrapModels
 {
-	/** Under the part's boxes, at its cubes that stand. If one shape is missing the boxes are seen as before. */
+	/** One cube: the part it is of, its cell there, how that part faces, and its place among the boxes. */
+	struct FShape
+	{
+		const Scrap::PartType* Type = nullptr;
+		Scrap::Cell Offset;
+		Scrap::Cell Facing;
+		FVector Place = FVector::ZeroVector;
+	};
+	/** Under the boxes, one for each, in the same order. If one shape is missing the boxes are seen as before. */
+	void Show(AActor* Owner, UInstancedStaticMeshComponent* Boxes, const TArray<FShape>& Cubes);
+	/** The same for the cubes of a part that stand. */
 	void Show(AActor* Owner, UInstancedStaticMeshComponent* Boxes, const Scrap::Part& One);
 	void Clear(UInstancedStaticMeshComponent* Boxes);
 	/** What is drawn of the part, as JSON fields: whether its boxes are seen, and each shape with its place on the machine. */
 	FString Describe(const AActor& Machine, const UInstancedStaticMeshComponent& Boxes);
+	/** The same with every box and every shape by itself, in the world, as check-machines.mjs reads it. */
+	FString DescribePlaces(const UInstancedStaticMeshComponent& Boxes);
+	/** A place in the world: its centimetres, then its turn as x, y, z, w. */
+	FString Place(const FTransform& At);
 }

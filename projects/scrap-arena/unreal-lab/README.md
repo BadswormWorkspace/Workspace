@@ -23,16 +23,19 @@ building and with 16 vehicles, though neither scene is right yet.
 - `project/`: the Unreal project, source and settings only. The rules in
   `Source/ScrapTrial/Rules/` are plain C++ and know nothing of Unreal;
   `GameData.h` and `PieceData.h` are exported from the game's files, never edited.
-- `rules-test/`: the tests of those rules, two small programs of their own: `main.cpp`
-  compares with the Godot game, `building.cpp` needs nothing else.
+- `rules-test/`: the tests of those rules, small programs of their own: `main.cpp`
+  compares with the Godot game, `building.cpp`, `crowd-scene.cpp` and `two-machines.cpp` need
+  nothing else.
 - `kit-cubes.json`: which cubes the pieces of a building have. Written by
   `tools/read-kit.mjs` from the game's models, which are not in Git.
 - `scenarios.json`: what the scripted runs do. Godot and Unreal play the same, except
-  the round, the building that falls and the many vehicles, which are only here and are
-  written in `ScrapRound.cpp`, `ScrapDemolition.cpp` and `ScrapCrowd.cpp`.
+  the round, the building that falls, the many vehicles and both machines with their real
+  shapes, which are only here and are written in `ScrapRound.cpp`, `ScrapDemolition.cpp`,
+  `ScrapCrowd.cpp` and `ScrapMachineScene.cpp`.
 - `tools/`: the exporter, the checker, what plays the scenarios in Godot, what records
   the load of the machine and says which timed runs count, what makes the cubes' material
-  for the packaged game, and what brings in a real shape and compares it with its source.
+  for the packaged game, and what brings in the real shapes, compares them with their source
+  and judges the scene with both machines.
 - `run.ps1`: everything above, in order. It explains its stages at the top.
 - **Nothing is sent to Epic**: `project/Config/DefaultEditorSettings.ini` switches off crash reports
   and usage statistics, and `tools/check-sending.mjs` stops `run.ps1` if something was sent all the
@@ -53,6 +56,8 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -Stage quiet                    # is the machine quiet enough to measure?
     pwsh run.ps1 -Stage nudge                    # does a tiny push change the building's fall?
     pwsh run.ps1 -Stage model                    # the real heavy cannon in place of its boxes
+    pwsh run.ps1 -Stage machines                 # both whole machines with their real shapes
+    pwsh run.ps1 -Stage machines-rules           # only the tests of that scene, without Unreal
     pwsh run.ps1 -Stage package                  # the packaged game, in .superpowers/trial-4/
     pwsh run.ps1 -Stage crowd -Packaged          # many vehicles at once, timed, in that game
     pwsh run.ps1 -Stage all                      # driving and the round, against Godot
@@ -66,5 +71,6 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
 - Loose parts do not stop the vehicle, and it does not ram.
 - The tank stands still and does not shoot.
 - The workshop is a list of text, without undo.
-- Parts are plain cubes in the game's colors. `-Stage model` is the first try with a real shape,
-  the tank's cannon: what comes off it is still drawn as cubes, and no other scene draws it.
+- Parts are plain cubes in the game's colors. `-Stage model` tried a real shape on the tank's
+  cannon. `-Stage machines` is written to draw both machines and what comes off them with theirs,
+  and has not been played yet. The core has no shape and stays cubes.

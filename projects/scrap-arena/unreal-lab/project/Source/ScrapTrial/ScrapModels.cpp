@@ -20,6 +20,17 @@ void ScrapModels::Clear(UInstancedStaticMeshComponent* Boxes)
 
 void ScrapModels::Show(AActor* Owner, UInstancedStaticMeshComponent* Boxes, const Scrap::Part& One)
 {
+	TArray<FShape> Cubes;
+	const FVector Middle = ScrapShapes::ToUnreal(One.Middle());
+	for (const Scrap::Cube& Cube : One.Cubes)
+	{
+		Cubes.Add(FShape{ &One.Type, Cube.Offset, One.Facing, ScrapShapes::ToUnreal(Scrap::CellCentre(Cube.At)) - Middle });
+	}
+	Show(Owner, Boxes, Cubes);
+}
+
+void ScrapModels::Show(AActor* Owner, UInstancedStaticMeshComponent* Boxes, const TArray<FShape>& Cubes)
+{
 	FString Turn;
 	if (!FParse::Value(FCommandLine::Get(), TEXT("TrialModels="), Turn))
 	{
@@ -28,10 +39,10 @@ void ScrapModels::Show(AActor* Owner, UInstancedStaticMeshComponent* Boxes, cons
 	Clear(Boxes);
 	Boxes->SetVisibility(true);
 	TArray<UStaticMesh*> Meshes;
-	for (const Scrap::Cube& Cube : One.Cubes)
+	for (const FShape& Cube : Cubes)
 	{
 		const FString Name = FString::Printf(TEXT("cell_%d_%d_%d"), Cube.Offset.X, Cube.Offset.Y, Cube.Offset.Z);
-		const FString Path = FString::Printf(TEXT("/Game/Models/%s/%s.%s"), *ScrapShapes::Words(One.Type.Id), *Name, *Name);
+		const FString Path = FString::Printf(TEXT("/Game/Models/%s/%s.%s"), *ScrapShapes::Words(Cube.Type->Id), *Name, *Name);
 		UStaticMesh* Mesh = LoadObject<UStaticMesh>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 		if (!Mesh)
 		{
@@ -39,18 +50,18 @@ void ScrapModels::Show(AActor* Owner, UInstancedStaticMeshComponent* Boxes, cons
 		}
 		Meshes.Add(Mesh);
 	}
-	// A part's own ahead is -z, which is Unreal's x.
-	const double Facing = FMath::Atan2(static_cast<double>(One.Facing.X), static_cast<double>(-One.Facing.Z));
-	const FQuat Turned(FVector::UpVector, Facing + FMath::DegreesToRadians(FCString::Atod(*Turn)));
-	const FVector Middle = ScrapShapes::ToUnreal(One.Middle());
 	for (int32 Index = 0; Index < Meshes.Num(); ++Index)
 	{
+		// A part's own ahead is -z, which is Unreal's x.
+		const Scrap::Cell& Ahead = Cubes[Index].Facing;
+		const double Facing = FMath::Atan2(static_cast<double>(Ahead.X), static_cast<double>(-Ahead.Z));
+		const FQuat Turned(FVector::UpVector, Facing + FMath::DegreesToRadians(FCString::Atod(*Turn)));
 		UStaticMeshComponent* Shape = NewObject<UStaticMeshComponent>(Owner);
 		Shape->SetMobility(EComponentMobility::Movable);
 		Shape->SetStaticMesh(Meshes[Index]);
 		Shape->SetCollisionProfileName(TEXT("NoCollision"));
 		Shape->SetupAttachment(Boxes);
-		Shape->SetRelativeLocationAndRotation(ScrapShapes::ToUnreal(Scrap::CellCentre(One.Cubes[Index].At)) - Middle, Turned);
+		Shape->SetRelativeLocationAndRotation(Cubes[Index].Place, Turned);
 		Shape->RegisterComponent();
 	}
 	// Only the boxes: not what hangs under them.
@@ -75,4 +86,38 @@ FString ScrapModels::Describe(const AActor& Machine, const UInstancedStaticMeshC
 			*Shape->GetStaticMesh()->GetName(), At.X, At.Y, At.Z, Place.Rotator().Yaw);
 	}
 	return FString::Printf(TEXT("\"boxes\":%s,\"drawn\":[%s]"), Boxes.IsVisible() ? TEXT("true") : TEXT("false"), *Drawn);
+}
+
+FString ScrapModels::Place(const FTransform& At)
+{
+	const FVector Where = At.GetLocation();
+	const FQuat Turned = At.GetRotation();
+	return FString::Printf(TEXT("[%.5f,%.5f,%.5f,%.8f,%.8f,%.8f,%.8f]"), Where.X, Where.Y, Where.Z, Turned.X, Turned.Y, Turned.Z, Turned.W);
+}
+
+FString ScrapModels::DescribePlaces(const UInstancedStaticMeshComponent& Boxes)
+{
+	FString Places;
+	for (int32 Index = 0; Index < Boxes.GetInstanceCount(); ++Index)
+	{
+		FTransform At;
+		Boxes.GetInstanceTransform(Index, At, true);
+		Places += (Places.IsEmpty() ? TEXT("") : TEXT(",")) + Place(At);
+	}
+	TArray<USceneComponent*> Shapes;
+	Boxes.GetChildrenComponents(false, Shapes);
+	FString Pieces;
+	for (const USceneComponent* Each : Shapes)
+	{
+		const UStaticMeshComponent* Shape = Cast<UStaticMeshComponent>(Each);
+		if (!Shape || !Shape->GetStaticMesh() || !Shape->IsVisible())
+		{
+			continue;
+		}
+		const FTransform At = Shape->GetComponentTransform();
+		const FVector Size = At.GetScale3D();
+		Pieces += FString::Printf(TEXT("%s{\"model\":\"%s\",\"at\":%s,\"scale\":[%.5f,%.5f,%.5f]}"), Pieces.IsEmpty() ? TEXT("") : TEXT(","),
+			*Shape->GetStaticMesh()->GetPathName(), *Place(At), Size.X, Size.Y, Size.Z);
+	}
+	return FString::Printf(TEXT("\"boxes_seen\":%s,\"boxes\":[%s],\"pieces\":[%s]"), Boxes.IsVisible() ? TEXT("true") : TEXT("false"), *Places, *Pieces);
 }

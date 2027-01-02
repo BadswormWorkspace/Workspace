@@ -1,7 +1,8 @@
-"""Brings one of the game's shapes into the project's copy, a mesh for each cube (issue #491).
+"""Brings the game's shapes into the project's copy, a mesh for each cube (issues #491 and #495).
 
-run.ps1 -Stage model runs it inside Unreal's editor program, and says in the environment which
-part, from which .glb, and where to write what is in Unreal afterwards. The .glb is only read.
+run.ps1 -Stage model and -Stage machines run it inside Unreal's editor program. SCRAP_MODEL_LIST
+in the environment is a JSON file with a list: for each part its name, its .glb, and where to
+write what is in Unreal afterwards. The .glb files are only read.
 What it makes is under /Game/Models/<part>/, in .superpowers/, and never in Git.
 It judges nothing: tools/check-model.mjs compares what it writes with the source.
 """
@@ -11,10 +12,6 @@ import re
 
 import unreal
 
-PART = os.environ["SCRAP_MODEL_PART"]
-SOURCE = os.environ["SCRAP_MODEL_SOURCE"]
-OUT = os.environ["SCRAP_MODEL_OUT"]
-FOLDER = f"/Game/Models/{PART}"
 CELL = re.compile(r"cell_\d+_\d+_\d+$")
 ASSETS = unreal.EditorAssetLibrary
 
@@ -38,16 +35,16 @@ def make_pipelines():
     return stack
 
 
-def bring_in():
+def bring_in(folder, source):
     stack = make_pipelines()
     how = unreal.ImportAssetParameters()
     how.set_editor_property("is_automated", True)
     how.set_editor_property("replace_existing", True)
     how.set_editor_property("override_pipelines", stack.get_editor_property("override_pipelines"))
     manager = unreal.InterchangeManager.get_interchange_manager_scripted()
-    made = manager.import_asset(FOLDER, unreal.InterchangeManager.create_source_data(SOURCE), how)
+    made = manager.import_asset(folder, unreal.InterchangeManager.create_source_data(source), how)
     if not made:
-        raise RuntimeError("nothing was imported")
+        raise RuntimeError(f"nothing was imported from {source}")
 
 
 def points_of(mesh):
@@ -68,20 +65,20 @@ def points_of(mesh):
     return points
 
 
-def name_by_cell():
+def name_by_cell(folder):
     """The game looks for cell_x_y_z: an importer may put the file's name before it."""
-    for path in ASSETS.list_assets(FOLDER):
+    for path in ASSETS.list_assets(folder):
         asset = ASSETS.load_asset(path)
         cell = CELL.search(asset.get_name()) if isinstance(asset, unreal.StaticMesh) else None
-        wanted = f"{FOLDER}/{cell.group(0)}" if cell else None
+        wanted = f"{folder}/{cell.group(0)}" if cell else None
         if wanted and asset.get_path_name() != f"{wanted}.{cell.group(0)}" and not ASSETS.does_asset_exist(wanted):
             if not ASSETS.rename_asset(path, wanted):
                 raise RuntimeError(f"{path} could not be renamed")
 
 
-def describe():
-    found = {"part": PART, "meshes": [], "others": []}
-    for path in ASSETS.list_assets(FOLDER):
+def describe(part, folder):
+    found = {"part": part, "meshes": [], "others": []}
+    for path in ASSETS.list_assets(folder):
         asset = ASSETS.load_asset(path)
         if isinstance(asset, unreal.StaticMesh):
             slots = asset.get_editor_property("static_materials")
@@ -98,10 +95,14 @@ def describe():
     return found
 
 
-bring_in()
-name_by_cell()
-with open(OUT, "w", encoding="utf-8") as file:
-    json.dump(describe(), file)
-if not ASSETS.save_directory(FOLDER, only_if_is_dirty=False):
-    raise RuntimeError("what was imported was not saved")
-unreal.log("import-model: saved")
+with open(os.environ["SCRAP_MODEL_LIST"], encoding="utf-8-sig") as file:
+    wanted = json.load(file)
+for each in wanted:
+    home = f"/Game/Models/{each['part']}"
+    bring_in(home, each["source"])
+    name_by_cell(home)
+    with open(each["out"], "w", encoding="utf-8") as file:
+        json.dump(describe(each["part"], home), file)
+    if not ASSETS.save_directory(home, only_if_is_dirty=False):
+        raise RuntimeError(f"{each['part']} was imported and not saved")
+unreal.log(f"import-model: saved {len(wanted)}")

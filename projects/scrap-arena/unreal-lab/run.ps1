@@ -20,6 +20,11 @@ with the producer: the build loads the processor and the disk fully.
                           materials' names, and a hit that takes the same cubes as from boxes.
                           Leaves pictures; needs the build. -Only wheel brings in and checks the
                           wheel, without playing
+               machines   both whole machines with their real shapes, as the plan of issue 495 says:
+                          the tests of its rules, build, one import of every part, then the scene
+                          with boxes, with the shapes and with boxes again, and the four criteria.
+                          Leaves pictures. 30 minutes at most, and no new run after the 25th
+               machines-rules  only the tests of that scene's rules, without Unreal
                package    build, then the packaged game, as a player would get it, but with
                           its log. First it allows the plain material on our cubes
                crowd      many vehicles at once: 16, timed like the building, and 8 only if 16
@@ -57,7 +62,7 @@ only the processes it started. What window 3 left in .superpowers/trial/ is only
 for its cache, and never changed.
 #>
 param(
-  [ValidateSet('building', 'falls', 'nudge', 'model', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
+  [ValidateSet('building', 'falls', 'nudge', 'model', 'machines', 'machines-rules', 'package', 'crowd', 'change', 'quiet', 'building-rules', 'all', 'rules', 'reference', 'build', 'try', 'seen', 'play')] [string]$Stage = 'building',
   [ValidateSet('both', 'formula', 'forces')] [string]$Drive = 'both',
   [string[]]$Only = @(),
   [string]$Models = '',
@@ -81,10 +86,13 @@ $reference = Join-Path $work 'reference'
 $results = Join-Path $work "results/$(Get-Date -Format 'yyyyMMdd-HHmmss')-$Stage"
 $rules = Join-Path $PSScriptRoot 'project/Source/ScrapTrial/Rules'
 $scenarioFile = Join-Path $PSScriptRoot 'scenarios.json'
+# The plan of this stage gives it less.
+if ($Stage -eq 'machines') { $CapMinutes = [Math]::Min($CapMinutes, 30) }
 $deadline = (Get-Date).AddMinutes($CapMinutes)
+$lastStart = (Get-Date).AddMinutes(25)
 $times = [Collections.Generic.List[string]]::new()
 
-$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') -or ($Stage -eq 'package' -and $name -eq 'build') }
+$wants = { param($name) $Stage -eq $name -or ($Stage -eq 'all' -and $name -in 'reference', 'rules', 'build', 'try') -or ($Stage -eq 'building' -and $name -in 'building-rules', 'build') -or ($Stage -eq 'package' -and $name -eq 'build') -or ($Stage -eq 'machines' -and $name -in 'machines-rules', 'build') }
 
 # pwsh -File hands over 'whole,turn' as one string.
 $Only = @($Only -split ',' | Where-Object { $_ })
@@ -206,6 +214,27 @@ function Measure-Runs([string]$Name, [string]$File, [string[]]$Scene, [switch]$O
   }
 }
 
+# The folder with the game's models, and how each one's file is called in assets.manifest.
+function Get-Models { return ($Models ? $Models : (Join-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir)) 'projects/scrap-arena/game/data/models')) -replace '\\', '/' }
+
+# Brings parts into the project's copy, in one start: for each its name, its .glb and where to say what came in.
+function Import-Parts([object[]]$Parts) {
+  # Only what an earlier import left in the project's copy.
+  foreach ($one in $Parts) {
+    $before = Join-Path $project "Content/Models/$($one.part)"
+    if (-not $ShowOnly -and (Test-Path -LiteralPath $before)) { Remove-Item -LiteralPath $before -Recurse }
+  }
+  $list = Join-Path $results 'import.json'
+  if (-not $ShowOnly) { Set-Content -LiteralPath $list -Value (ConvertTo-Json -InputObject $Parts) -Encoding utf8NoBOM }
+  $log = Join-Path $results 'import.txt'
+  # Through the environment: the command line of the script is cut at the first space.
+  try {
+    [Environment]::SetEnvironmentVariable('SCRAP_MODEL_LIST', $list)
+    $code = Invoke-Step 'import' $editor @($uproject, '-run=pythonscript', "-script=$((Join-Path $PSScriptRoot 'tools/import-model.py') -replace '\\', '/')", '-unattended', '-nosound', '-stdout', '-FullStdOutLogOutput') $log 10
+  } finally { [Environment]::SetEnvironmentVariable('SCRAP_MODEL_LIST', $null) }
+  if (-not $ShowOnly -and ($code -ne 0 -or -not (Select-String -LiteralPath $log -SimpleMatch "import-model: saved $($Parts.Count)" -Quiet))) { Stop-Here "not every part came in: $log" }
+}
+
 function Write-Summary([string[]]$Rows) {
   if ($ShowOnly) { return }
   $lines = @("# Unreal trial, stage $Stage", '', "- engine: $found, changelist $($version.Changelist)", "- commit: $(git -C $repo rev-parse --short HEAD)$((git -C $repo status --porcelain -- $PSScriptRoot) ? ', with changes not committed' : '')",
@@ -282,7 +311,7 @@ function Test-Rules([string]$Name, [string]$Main, [string]$Argument) {
   }
   $log = Join-Path $results "$Name.txt"
   $code = Invoke-Step $Name "$env:SystemRoot\System32\cmd.exe" @('/d', '/c', $script) $log 5
-  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd):|error|warning' } | ForEach-Object { Write-Host $_ } }
+  if (-not $ShowOnly) { Get-Content -LiteralPath $log | Where-Object { $_ -match '^FAIL|^(rules|building|crowd|machines):|error|warning' } | ForEach-Object { Write-Host $_ } }
   if ($code -ne 0) { Stop-Here "the tests failed: $log" }
 }
 
@@ -327,6 +356,8 @@ try {
     Test-Rules 'crowd-rules' 'crowd-scene.cpp' ''
   }
 
+  if (& $wants 'machines-rules') { Test-Rules 'machines-rules' 'two-machines.cpp' '' }
+
   if (& $wants 'build') {
     # Without it the first run would make every shader again.
     $ddc = Join-Path $work 'ddc'
@@ -368,7 +399,7 @@ try {
 
   if ($Stage -eq 'quiet') { Assert-Quiet }
   if ($Packaged) { Assert-Current $packagedFrom $sources 'package' }
-  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'model', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
+  elseif ($Stage -in 'seen', 'play', 'building', 'falls', 'nudge', 'model', 'machines', 'crowd', 'change' -or (& $wants 'try')) { Assert-Current $builtFrom $sources 'build' }
   if (& $wants 'try') {
     Assert-Current $playedFrom $inputs 'reference'
     $rows = @()
@@ -455,8 +486,7 @@ try {
   } elseif ($Stage -eq 'model') {
     $part = $Only ? $Only[0] : 'heavy_cannon'
     $path = "projects/scrap-arena/game/data/models/$($part -eq 'wheel' ? 'vehicle' : 'tank')/$part.glb"
-    if (-not $Models) { $Models = Join-Path (Split-Path (git -C $repo rev-parse --path-format=absolute --git-common-dir)) 'projects/scrap-arena/game/data/models' }
-    $glb = (Join-Path $Models ($path -replace '^.*/models/')) -replace '\\', '/'
+    $glb = "$(Get-Models)/$($path -replace '^.*/models/')"
     $checker = Join-Path $PSScriptRoot 'tools/check-model.mjs'
     $imported = Join-Path $results 'imported.json'
     # Says what the checker says, and stops at the first thing that is not right.
@@ -471,17 +501,7 @@ try {
       if ($What -eq 'imported') { return [regex]::Match($said -join "`n", '(?m)^turn: (\d+)$').Groups[1].Value }
     }
     $null = & $check 'source' @($glb, (Join-Path $repo 'assets.manifest'), $path)
-    # Only what an earlier import left in the project's copy.
-    $before = Join-Path $project "Content/Models/$part"
-    if (-not $ShowOnly -and (Test-Path -LiteralPath $before)) { Remove-Item -LiteralPath $before -Recurse }
-    $log = Join-Path $results 'import.txt'
-    # Through the environment: the command line of the script is cut at the first space.
-    $asked = @{ SCRAP_MODEL_PART = $part; SCRAP_MODEL_SOURCE = $glb; SCRAP_MODEL_OUT = $imported }
-    try {
-      foreach ($name in $asked.Keys) { [Environment]::SetEnvironmentVariable($name, $asked[$name]) }
-      $code = Invoke-Step 'import' $editor @($uproject, '-run=pythonscript', "-script=$((Join-Path $PSScriptRoot 'tools/import-model.py') -replace '\\', '/')", '-unattended', '-nosound', '-stdout', '-FullStdOutLogOutput') $log 10
-    } finally { foreach ($name in $asked.Keys) { [Environment]::SetEnvironmentVariable($name, $null) } }
-    if (-not $ShowOnly -and ($code -ne 0 -or -not (Select-String -LiteralPath $log -SimpleMatch 'import-model: saved' -Quiet))) { Stop-Here "$part did not come in: $log" }
+    Import-Parts @(@{ part = $part; source = $glb; out = $imported })
     $turn = & $check 'imported' @($glb, $imported)
     if ($ShowOnly) { $turn = '<turn>' }
     if ($part -eq 'heavy_cannon') {
@@ -497,6 +517,54 @@ try {
       if (-not $ShowOnly) { Write-Host "pictures: $results, in models and boxes" }
     }
     Write-Summary
+  } elseif ($Stage -eq 'machines') {
+    $folder = Get-Models
+    $checker = Join-Path $PSScriptRoot 'tools/check-machines.mjs'
+    $imported = Join-Path $results 'imported'
+    if (-not $ShowOnly) { New-Item -ItemType Directory -Force $imported | Out-Null }
+    $check = {
+      param([string]$What, [string[]]$With)
+      if ($ShowOnly) { Write-Host "[check] node tools/check-machines.mjs $What $folder $With"; return '<turn>' }
+      $said = @(node $checker $What $folder @With)
+      $ended = $LASTEXITCODE
+      Add-Content -LiteralPath (Join-Path $results 'check-import.txt') -Value (@("$($What):") + $said) -Encoding utf8
+      $said | ForEach-Object { Write-Host "[$What] $_" }
+      # What did not come in right is criterion 1's to say: without a turn nothing is played.
+      if ($ended -ne 0 -and $What -eq 'source') { Stop-Here 'the source files are not the ones of assets.manifest' }
+      return [regex]::Match($said -join "`n", '(?m)^turn: (\d+)$').Groups[1].Value
+    }
+    $null = & $check 'source' @((Join-Path $repo 'assets.manifest'))
+    $parts = @(node --input-type=module -e "import { PARTS } from '$(([uri]$checker).AbsoluteUri)'; console.log(Object.entries(PARTS).flatMap(([folder, parts]) => parts.map((part) => folder + '/' + part)).join('\n'))")
+    if (-not $parts) { Stop-Here 'no list of parts' }
+    Import-Parts @($parts | ForEach-Object { @{ part = ($_ -split '/')[1]; source = "$folder/$_.glb"; out = ((Join-Path $imported "$(($_ -split '/')[1]).json") -replace '\\', '/') } })
+    $turn = & $check 'imported' @($imported)
+    $why = @($turn ? $null : 'nothing was played: the import is not right' | Where-Object { $_ })
+    foreach ($run in $turn ? @('boxes-1', 'models', 'boxes-2') : @()) {
+      if (-not $ShowOnly -and (Get-Date) -gt $lastStart) { $why += "$run was not started: 25 minutes had passed"; break }
+      $out = Join-Path $results $run
+      if (-not $ShowOnly) { New-Item -ItemType Directory -Force $out | Out-Null }
+      $shapes = @($run -eq 'models' ? "-TrialModels=$turn" : $null | Where-Object { $_ })
+      $code = Invoke-Step $run $window ($start + $shapes + @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-nosound', '-unattended', '-TrialDrive=formula', '-TrialScenario=machines', "-TrialOut=$out",
+        "-TrialShot=$(Join-Path $out 'seen.png')", "-abslog=$(Join-Path $out 'game.log')")) (Join-Path $out 'output.txt') 6
+      # What was noted until then is still judged.
+      if ($code -ne 0) { $why += "$run ended with $code"; break }
+    }
+    if ($ShowOnly) { $null = & $check 'shown' @($imported, $results); return }
+    $text = node $checker 'shown' $folder $imported $results | Out-String
+    Set-Content -LiteralPath (Join-Path $results 'check-machines.json') -Value $text -Encoding utf8
+    $answer = $text | ConvertFrom-Json
+    if (-not $answer.criteria) { $why += 'the checker gave no answer' }
+    $number = 0
+    $rows = @(foreach ($one in $answer.criteria) {
+      $number++
+      Write-Host "[criterion $number] $($one.outcome) $(@($one.why | Select-Object -First 5) -join '; ')"
+      '| criterion {0} | {1} | {2} | |' -f $number, $one.outcome, ((@($one.why | Select-Object -First 20) -join '; ') -replace '\|', '/')
+    })
+    $rows += '| frames | noted | | {0} |' -f ($answer.frames | ConvertTo-Json -Compress -Depth 5)
+    foreach ($one in @($answer.remarks) + $why | Where-Object { $_ }) { Write-Host "[remark] $one"; $rows += "| remark | | $($one -replace '\|', '/') | |" }
+    Write-Summary $rows
+    Write-Host "pictures: $results, in boxes-1, models and boxes-2"
+    if ($why -or $answer.passed -ne $true) { throw 'not all four criteria hold' }
   } elseif ($Stage -eq 'crowd') {
     $rows = @()
     $scene = { param($count) @('-windowed', '-ResX=1600', '-ResY=900', '-novsync', '-TrialScenario=crowd', "-TrialCrowd=$count") }

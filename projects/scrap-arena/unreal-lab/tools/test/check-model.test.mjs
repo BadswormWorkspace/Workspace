@@ -101,6 +101,13 @@ const show = (models, plain = boxes(), turn = 90) => checkShown(source(), turn, 
 
 test('where a piece goes, from its name alone', () => assert.deepEqual(placeOf('cell_1_0_5', AT), [175, 25, 225]));
 
+test('where it goes in a part that faces another way', () => {
+  // The vehicle's right front wheel, backwards: its cube is in the machine's cell 2, 0, -4.
+  assert.deepEqual(placeOf('cell_0_0_1', [2, 0, -3], [0, 0, 1]), [175, 125, 25]);
+  // Facing to the right, what is behind is to the left, and what is to the right is behind: cell -5, 0, 1.
+  assert.deepEqual(placeOf('cell_1_0_5', [0, 0, 0], [1, 0, 0]), [-75, -225, 25]);
+});
+
 test('shown right: each piece at its place, and a hit takes the same cubes as from boxes', () => assert.deepEqual(show(shown()), []));
 
 test('what is shown wrong is said', () => {

@@ -186,8 +186,8 @@ void Robot::Damage(PartPtr Target, const Cell& At, double Amount, Lost& Out)
 	{
 		return;
 	}
+	Out.Broken.push_back({ &Target->Type, Where, Struck->Offset, Target->Facing });
 	Target->Cubes.erase(Struck);
-	Out.Broken.push_back({ &Target->Type, Where });
 	if (Target->IsCut() || Target->State() == PartState::Destroyed)
 	{
 		Remove(Target, Out);
