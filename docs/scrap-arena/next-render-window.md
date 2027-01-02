@@ -28,8 +28,9 @@ pictures, the models and the references are private and never go to GitHub.
 "Ready to try" means that the code is written and compiles. **It has not been run in
 Blender**, so the first minutes of the window go to what does not work.
 
-**If there is time for one thing only, it is A** (as first written; see below). Few pictures, finished: a picture that
-fails its conditions is made again or left out, never shown "for now".
+**If there is time for one thing only, it is A** (as first written; see below). Few
+pictures, finished: a picture that fails its conditions is made again or left out, never
+shown "for now".
 
 **Since the suspension A has no priority**, and B is done: the owner accepted its boards
 on 2027-01-01 (#386). What goes into the next window is the producer's decision.
