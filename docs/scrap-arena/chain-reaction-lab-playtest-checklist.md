@@ -1,13 +1,13 @@
 # Chain Reaction Lab: playtest checklist
 
-For the owner, and for people who do not know puzzles. Issue #450, prototype of PR #458, written against
-commit `53ea25fa`, from its code and the pages of #452 and #453. **Nobody has tried yet whether the puzzles
-are clear or fun**; this sheet is how to find out. It is not a pass or fail test and approves nothing.
-The sentences in «» are said aloud, in Italian.
+For the owner, and for people who do not know puzzles. Issue #450, prototype of PR #458 as merged with
+#480 and #504, checked against commit `f6038b91`, from its code and the pages of #452 and #453.
+**Nobody has tried yet whether the puzzles are clear or fun**; this sheet is how to find out. It is not a
+pass or fail test and approves nothing. The sentences in «» are said aloud, in Italian.
 
 ## Before
 
-- Open it from the repository: `git fetch origin`, `git worktree add ../chain-lab 53ea25fa`, then open
+- Open it from the repository: `git fetch origin`, `git worktree add ../chain-lab f6038b91`, then open
   `../chain-lab/projects/scrap-arena/chain-reaction-lab/index.html` in Edge (the only browser it was tried
   in). A computer with a mouse and a large window. It has no sound and was not made for a phone.
 - One person at a time, who has not seen the puzzles. They do not see this sheet. **If you play alone,
@@ -73,7 +73,7 @@ Each puzzle has one solution.
 | Puzzle | Solution | A likely wrong try, and what the page then says |
 |---|---|---|
 | 1 | A to C, H to G (solved at tick 11) | A to B: "Stalled at tick 6: G needs 2 pulses, has 1" |
-| 2 | +1 on S to A, and +1 on A to B (tick 9) | No token: "Stalled at tick 8: N jammed at tick 6, two or more pulses in one tick" (since #504; at `53ea25fa` the page still says "N is jammed") |
+| 2 | +1 on S to A, and +1 on A to B (tick 9) | No token: "Stalled at tick 8: N jammed at tick 6, two or more pulses in one tick" |
 | 3 | S2 starts at 3, the +2 on S2 to P (tick 12) | The +2 on P to M, S2 at 3: "Stalled at tick 11: M needs 3 pulses in one tick, got 2 at most" |
 
 </details>
