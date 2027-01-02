@@ -39,8 +39,9 @@ Approved by the owner on 2026-12-31 (the approach and the written design) and
   (depot).
 - No new rule, piece or enemy for a yard.
 - Shooting head-on may be the quickest way; the other ways must still work.
-- The depot has **one** siege tank, the west one. Decided, not built: the yard at
-  `c71cfa9a` has two.
+- The depot has **one** siege tank: the owner's choice. Keeping the west one is
+  the designer's advice, not the owner's answer. Not built: the yard at `c71cfa9a`
+  has two.
 
 ## How to read the layout
 

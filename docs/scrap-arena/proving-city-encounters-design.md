@@ -12,9 +12,10 @@ scene files with them; the encounters, the rules and the numbers are as there.
 **Since it was approved:**
 
 - Head-on as the quickest way is accepted (below, "Anti-goals").
-- The depot has **one** siege tank, the west one, not two
-  (`projects/scrap-arena/direction.md`, 2027-01-01). Decided, not built: the text
-  below and the measures have two.
+- The depot has **one** siege tank, not two: the owner's choice
+  (`projects/scrap-arena/direction.md`, 2027-01-01). Keeping the west one is the
+  designer's advice, not the owner's answer. Not built: the text below and the
+  measures have two.
 - The cel look is dropped (#404).
 - The game moves to Unreal. The yards were built on the old build and are not
   merged; their layout as built is in
