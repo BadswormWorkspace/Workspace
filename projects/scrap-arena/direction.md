@@ -18,6 +18,20 @@ the partner has seen that chat. The three were merged after it.
   delegation. The partner asked the producer to hold it, because this file kept that merge for the
   owner, and none of the three was merged until the answer above.
 
+## 2027-01-02: both machines go into Unreal with their real shapes
+
+Issue #495; the plan is pull request #496. In another chat, at 05:32 by the text that carried the
+answer, the owner chose "A — Entrambi i veicoli". Whoever coordinates wrote it in the producer's
+chat, and the producer relayed it. The question's own words are not available: the text describes
+it as being about how the two models are shown in the first scene in Unreal. It adds, in words
+that are not the owner's, a go for showing and integrating them, "coordinando una finestra di
+lavoro e review Quinn".
+
+As the partner reads it, dante may write the code for both machines with Unreal closed, and
+quinn-qa reviews it. The partner had put a similar question in its own chat, where a yes also
+covered one opening of 30 minutes at most. Nothing shows that the question answered here said so:
+the partner asks the owner for that opening.
+
 ## 2027-01-02: work goes on during the night
 
 In a text pasted into the producer's chat at 00:02, to last until 07:00. The words given there as
