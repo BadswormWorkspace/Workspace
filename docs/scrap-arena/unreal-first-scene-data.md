@@ -29,15 +29,20 @@ Where each thing comes from:
 | `cut` | the scene starts, or starts again | `Cut off the tank's turret` | [P] scene's page |
 | `collect` | the turret comes off and still works | `Collect the turret`, and the diamond | [P] scene's page |
 | `done` | the turret is collected | `Turret recovered`, then `Done · Enter to play again` | [P] scene's page |
-| `failed` | the turret can no longer be had | one of two lines, by `failed_because` | [P] #518, #519 |
+| `failed` | one of the two ways below | one of two lines, by `failed_because` | [P] scene's page, #519 |
 
-`failed_because` is `core_first` (the tank's core goes while the turret is still on) or `turret_broke`
-(it comes off and no longer works, or is destroyed while still on). If both happen at once it is
-`turret_broke` ([#518](https://github.com/BadswormWorkspace/Workspace/pull/518), not merged; its
-outcomes are for nora to confirm).
+| `failed_because` | When | The line |
+|---|---|---|
+| `core_first` | the tank's core goes while the turret is still on | `The tank's core went first · Enter to try again` |
+| `turret_broke` | the turret comes off and no longer works, or is destroyed while still on | `The turret broke · Enter to try again` |
 
+If both happen at once it is `turret_broke`. Both come from
+[the scene's page](unreal-first-scene.md#when-it-goes-wrong), proposed by dante with lena's words; the outcomes
+are for nora to confirm.
+
+- **From `collect` the scene only goes to `done`:** a shell pushes a loose piece and does not break it.
 - **A core that goes after the turret changes nothing:** what came off before the core is recovered [D]
-  ([salvage](salvage-rule-design.md#what-the-owner-decided)).
+  ([salvage](salvage-rule-design.md#what-the-owner-decided)), also when one hit does both, in that order.
 - **"Still works"** is 60% of its cubes or more [D]: 40 of the turret's 66.
 - **`Enter` works only while `can_restart` is true:** from the start of `failed`, and in `done` from 3 s after
   `turret_collected`, when the HUD puts `Done · Enter to play again` in the place of `Turret recovered`. So
@@ -50,12 +55,12 @@ In the trial: no phase. Its code knows each of these facts at the moment of the 
 | Value | What it is | Read by | | In the trial |
 |---|---|---|---|---|
 | `core_health`, `core_max` | the player's core: the health of its standing cubes, and of all of them when whole, 80 | HUD: the bar, and `80 / 80` | [D] the game's data | its cubes, not the sum |
-| `gun_name` | `Heavy cannon` | HUD | [D] | yes |
+| `gun_name` | `Heavy cannon` | HUD, which writes it in capitals | [D] | yes |
 | `gun_wait`, `gun_interval` | seconds until it can fire again, and between two shots, 1.5 | HUD: the bar is full, and reads `ready`, when `gun_wait` is 0 | [D] the game's data | yes, but private to the vehicle |
 | `gun_reaches` | whether the gun can be brought to bear on the point aimed at | HUD: the crosshair, normal or struck | [P] #364, not merged | [not the same thing](#two-things-to-watch) |
 | `gun_reach_why` | when it does not: `low`, `high` or `side`; otherwise nothing | HUD: the words under the struck crosshair. Without a reason it shows the sign alone | [P] lena, from #364's three texts | no |
 | `turret_to_collect`, `turret_place` | whether there is a turret to collect, true only while `phase` is `collect`, and where it is | HUD: the diamond | [P] scene's page | the place |
-| `can_restart` | whether `Enter` starts the scene again | HUD: `Done · Enter to play again` shows when it is true | [P] lena | no |
+| `can_restart` | whether `Enter` starts the scene again | HUD: in `done`, when it turns true the line becomes `Done · Enter to play again`. In `failed` it is true from the start, and the line already names `Enter` | [P] lena | no |
 | `speed`, `throttle` | the vehicle's metres a second over the ground, and how far the player pushes, -1 to 1 | sounds: engine and wheels; effects: dust | [P] scene's page | `speed` yes; `throttle` private |
 | `tank_core_stands` | whether the tank still has its core | sounds: whether its engine idles, [Open] | | yes |
 | `sound_on` | off when the game starts; `M` turns it [D] | HUD, and every sound | [D] `direction.md` | no |
@@ -72,14 +77,17 @@ Each carries the place where it happens.
 | `shot_fired` | a shell leaves the player's gun | its direction | shot B; flash, smoke, recoil | only a count |
 | `shell_landed` | a shell meets something | on what: `tank`, `ground`, `other` | blast E, with steel or concrete | a count, and what the last one met |
 | `cubes_broken` | a hit breaks one or more of the tank's cubes: one event for each hit | how many | `debris_*`, with the blast | known at the hit, not told |
-| `turret_off` | the turret is no longer held to the tank | whether it still works | `steel_bend_*` | the same |
+| `turret_off` | the turret is no longer held to the tank | whether it still works, and whether the tank's core still stood | `steel_bend_*` | the same |
 | `turret_landed` | the loose turret first touches the ground, or the tank's hull | on which of the two | `steel_crash_*`, dust | no |
 | `turret_collected` | the player gets near enough to a turret that works | | the catch, which is missing; `Turret recovered` | as a line of text |
 | `tank_core_gone` | the tank's core is destroyed: under a quarter of its cubes left, so 1 of 8 | | none is listed | known at the hit, not told |
 | `restarted` | `Enter`, while `can_restart` is true | | every sound of the last try stops | `R`, at any time |
 
-- **Order within one hit:** `shell_landed`, `cubes_broken`, `turret_off`, `tank_core_gone`, and the phase
-  last. So the phase is decided once, with all of the hit known.
+- **Order within one hit:** `shell_landed`, `cubes_broken`, then `turret_off` and `tank_core_gone` in the
+  order in which they happened, and the phase last. So the phase is decided once, with all of the hit known.
+- **`turret_off` alone does not mean `collect`.** When the core goes, whatever was still on the tank comes off
+  too: the turret falls, and may still work, but the phase is `failed`. That is why the event says whether
+  the core still stood. In the trial a loose piece knows it (`bCoreGone`).
 - **The keys line** fades after the first `shot_fired`, as lena proposes. The HUD sees to it by itself, and
   brings the line back at `restarted`.
 - **The 3 s of `Turret recovered`,** from [the scene's page](unreal-first-scene.md#what-is-on-the-screen),
@@ -122,19 +130,20 @@ Nothing here chooses. The last column is who it is for.
 
 | | Question | For |
 |---|---|---|
-| 1 | **`Turret recovered`, or scrap?** By the rule decided for the garage the vehicle turns the turret into 33 scrap, and on the HUD "recovered" means that it goes to the run's inventory. #518 asks for `Turret recovered` in this scene | nora and dante, then the owner if the rule is to change |
+| 1 | **`Turret recovered`, or scrap?** By the rule decided for the garage the vehicle turns the turret into 33 scrap, and on the HUD "recovered" means that it goes to the run's inventory. The scene's page asks for `Turret recovered` in this scene | nora and dante, then the owner if the rule is to change |
 | 2 | Does the cannon that comes with the turret get a word? lena proposes none in this scene: one notice at a time, and the turret is what it asks for. It hangs on question 1, since by the garage's rules the part really recovered is the cannon | nora, with question 1 |
-| 3 | The two ways to fail, and their outcomes | nora, on #518 |
-| 4 | From how near a part is collected. Today within 2.5 m of the vehicle's middle; rex proposes also within 1 m of its body | the owner, on #518 |
+| 3 | The two ways to fail, and their outcomes. Also: a turret still on the tank with fewer than 40 cubes, but not destroyed, can no longer be recovered. The scene's page says both that the scene tells it at once and that it tells it when the turret comes off | nora and dante |
+| 4 | From how near a part is collected. Today within 2.5 m of the vehicle's middle; rex proposes also within 1 m of its body | the owner, from [the scene's page](unreal-first-scene.md#a-turret-that-stays-on-the-hull) |
 | 5 | Whether other loose parts of the tank can be collected in this scene, and with what sign | dante, nora |
 | 6 | Whether the tank's engine stops when its core goes | teo |
 | 7 | What a shell sounds like on `other`: a pillar, a brick wall, the building, a loose piece | teo |
 | 8 | Whether `sound_on` survives `Enter`. lena proposes yes: `Enter` starts the scene again, not the player's preferences | teo |
+| 9 | Whether the player still drives and fires in `done` and `failed`. No page says. In lena's sketch the crosshair is there when it goes wrong and not when the turret is collected | dante, lena |
 
 ## How this was made, and what was not checked
 
 Read: the scene's page, lena's [sketch](unreal-first-scene-hud.md), teo's [sounds](unreal-first-scene-sounds.md),
-#518 and #519 as they stood on 2027-01-02, the garage's rules, and the trial's code at the commit
+#519 as it stood on 2027-01-02, the garage's rules, and the trial's code at the commit
 above. 80 is the core's 8 cubes of 10; 40 is 60% of 66, rounded up; the 1.5 s, the 16 degrees and the
 2.5 m are in the trial's `GameData.h`, exported from the game's files.
 
