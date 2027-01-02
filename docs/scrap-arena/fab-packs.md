@@ -161,6 +161,79 @@ such as ours may open and edit those files has [no answer from Epic][assistant].
 Until it has one, we keep those three away from our agents and from the image and
 video models. That is a caution of ours, not a reading of the law.
 
+### Kept away from agents and models, for now
+
+Added and corrected on 2027-01-02. **Forest Strip** above, and two Fab staging packs that were in
+no page of this repository:
+
+| Pack | Seller | Licence and listing | Backup |
+|---|---|---|---|
+| `Fire_EXP_Vol01_Free` ([Realistic Fire & Explosion VFX Vol.1, free starter pack](https://www.fab.com/listings/2adf4e4e-5f1d-4543-9e8c-192fe3c9a8ed)) | DeepBlues | Fab Standard; "Allows usage with AI: No" | no copy found |
+| `SFX_Essentials_FREE_SAMPLE` (SFX Essentials, free sample; listing `c1913024-9011-41c6-95e9-3273724c3bd0`) | InspectorJ | Fab Standard; AI flag: not allowed | no copy found |
+
+**What NoAI forbids.** Fab staff [wrote on 13 October 2026][noai] that the Fab
+EULA prevails, and that under it NoAI content may not be used in datasets used by
+generative AI programs, in their development, or as training inputs to them.
+[Fab's documentation][fab-licences] says the tag bars generative AI data
+collection.
+
+**What it does not forbid by itself.** The studio's reading, not a sentence of
+the sources: the three barred uses are about generative AI, so the tag alone does
+not bar importing these packs into Unreal, placing them or using them in a game.
+The same post of the staff puts outside the definition of generative AI the tools that only
+work on the original content, tag it to classify it, or give instructions to
+arrange it without creating new content; upscaling and retexturing typically too,
+if the provider does not train on the files. Nothing quoted here says that the tag
+forbids a checksum computed on the studio's own machine.
+
+**To check before any real use:** the terms of the listing and of the pack, the
+EULA accepted when it was claimed, and for an AI tool its provider's data terms.
+The staff advise legal counsel where in doubt.
+
+**Not settled:** whether a coding assistant may read the files. The staff's reply
+speaks of tools in general; a later yes-or-no follow-up in that thread, and
+[another thread][assistant], had no answer from staff on 2027-01-02. The opening
+question of [the first thread][noai] also notes that the EULA (16(l)) says "as
+training inputs" while Fab's Terms of Service (3.3(i)) still say "inputs"; the
+staff answered that the EULA prevails. Neither text was read for this section.
+
+**What the studio does meanwhile** is a temporary caution of its own, not a term
+of the licence:
+
+- No agent and no model (language, image, video or audio) is given files,
+  screenshots or audio of these three, and no agent opens, analyses, converts,
+  moves or deletes them or computes a new checksum of them. The original files
+  and their origin are kept.
+- No asset file goes into the repository, as for every pack. No game package or
+  sound selection uses these three yet: that is a separate decision, after the
+  checks above.
+
+**Facts recorded the same day:**
+
+- **What agents had already done, on 2027-01-02, before this section:**
+  - **mira**, not yet knowing the SFX pack's AI flag, took the read-me picture
+    out of its asset and looked at it, to find the licence, then deleted the
+    extracted copy. No sound was opened.
+  - **rook**, about 13:00, ran the checksum script of the asset catalogue over
+    the whole staging folder. As rook reports, the script read the bytes of all
+    three packs; only names, sizes and counts reached rook's session, no
+    content, and no file was copied. The catalogue rows with names, sizes and
+    checksums are kept beside the asset store and its backup. For the two staging
+    packs the flag was not known to rook then.
+  - **Forest Strip had been marked No for AI the day before**, so that reading
+    went against the studio's own caution [above](#packs-marked-no-for-ai).
+    Nothing quoted here makes it a breach of the licence.
+- The same pass also read Audio Hero files. They are not a Fab pack and are
+  outside this page: their bar on AI is recorded in
+  `projects/scrap-arena/direction.md`, under «the first scene's wind, wheels and
+  catch, and the sounds with a clause on AI».
+- The two names appear in no file of `concept/scrap-arena`, of the 5.8 demo
+  branch or of the 5.9 branch (`git grep`, before this section).
+- Proof that the two were claimed, and the search for a backup by content, are
+  missing: the search was by folder and file name.
+- **Meanwhile, without taking anything new:** our own effects and sounds, and CC0
+  or public-domain material whose licence is already recorded.
+
 ## What was not checked
 
 - The sizes in metres of the rocks are those of the listing. Nothing was compared
@@ -230,4 +303,5 @@ Fab][tiers]; the two forum threads.
 [eula]: https://www.fab.com/eula
 [tiers]: https://dev.epicgames.com/documentation/fab/licenses-and-pricing-in-fab?lang=en-US
 [noai]: https://forums.unrealengine.com/t/noai-content-inputs-or-training-inputs/2838630
+[fab-licences]: https://dev.epicgames.com/documentation/fab/licenses-and-pricing-in-fab
 [assistant]: https://forums.unrealengine.com/t/allows-usage-with-ai-no-does-it-cover-ai-assisted-editing-or-only-training/2887459
