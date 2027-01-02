@@ -118,5 +118,5 @@ or run with it.
   which one an existing project gets. Adaptive is the heavier of the two and forces DBuffer decals: see which is in
   use at the first run, before measuring against the frame-time target.
 - **Turning it off again is not free:** by the same page, Substrate materials render black in a project that has it off.
-- **Still to do, in a window with the owner's yes:** the first start (shaders compile again), a look at neutral
+- **Still to do, in a window with the owner's yes:** a restart of the editor for the setting to take effect (shaders compile again), a look at neutral
   materials and scenes, and the frame time against the target.
