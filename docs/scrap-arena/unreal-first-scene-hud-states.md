@@ -38,6 +38,8 @@ lower part of the screen, outside the middle 40%.
 - In 3 the other two lines of #364, `Too high for your gun` and `Your gun cannot turn that far`, take the
   same place. Without a reason the sign is shown alone.
 - In 7 and 8 the diamond is gone. If both happen at once, 8 is shown.
+- In 5 to 8 the crosshair stays: [dante proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)
+  that the player still drives and fires once the scene is over, and that only `Enter` waits.
 
 ## Colour blindness
 
@@ -87,7 +89,6 @@ real materials and light are mira's and silas's.
 
 - `Turret recovered` against the 33 scrap of the garage's rules, and a word for the cannon: for nora and
   dante (the data page, #533).
-- Whether the player still drives and fires in 5 to 8: for dante. If not, the crosshair goes there.
 
 ## How it was checked, and what was not
 
