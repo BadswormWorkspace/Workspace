@@ -88,8 +88,9 @@ never to GitHub, with its source recorded in
 - How any of these looks, in Unreal or elsewhere.
 - What they cost in memory and frames, on the PC or the laptop.
 - Whether the machines still stand out against them.
-- Whether the yard's pieces carry texture coordinates. The machines' pieces do
-  not (the scene's page), so a texture may have to be laid by world position.
+- Texture coordinates: read later, the kit's pieces carry none
+  ([the yard's things](unreal-first-scene-props.md#about-the-kits-files)), so a
+  texture would have to be laid by world position.
 
 [sky-misty]: https://polyhaven.com/a/kloofendal_misty_morning_puresky
 [sky-soil]: https://polyhaven.com/a/overcast_soil_puresky
