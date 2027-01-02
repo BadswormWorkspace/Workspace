@@ -12,8 +12,12 @@ proposed budget).
 ## Before
 
 - [ ] The owner has said yes to starting Unreal and the producer has said go, as the scene's page asks.
-- [ ] **Nothing can leave for Epic:** the usage statistics are off and the firewall block of the crash
-  reporter is in place ([why](../../projects/scrap-arena/direction.md), "crash reports stay on the PC").
+- [ ] **Sending to Epic is off in the project that is packaged and played:** `bSendUnattendedBugReports=False`
+  and `bSendUsageData=False` in its `DefaultEditorSettings.ini`, as in #471.
+- [ ] **The firewall is read on that PC:** an enabled outbound rule blocks each copy of Epic's sending program,
+  `CrashReportClient`, that the engine has. No file of the repository shows that it does:
+  [what is recorded](../../projects/scrap-arena/direction.md), "crash reports stay on the PC", is the
+  partner's reading of one day.
 - [ ] Write down the build's commit, that it is the **packaged** game, the window size (1600 × 900) and the
   date.
 - [ ] The game starts as it ships: **muted**, from the beginning of the scene.
@@ -51,32 +55,43 @@ A feeling of smoothness is not a measure. It is read with the method of criterio
 - [ ] Packaged, 1600 × 900, without waiting for the screen, on a quiet PC, with the final materials, effects
   and sound.
 - [ ] Three runs, each written down.
-- [ ] At least 95 frames in 100 within 16.7 ms on the PC.
+- [ ] At least 95 frames in 100 within 16.7 ms on the PC. The scene's page does not say whether this holds
+  for each run or for the three together (#523 proposes each one): write each run's figure apart, and have
+  dante say which reading holds before the first round.
 
 ### D. No event is silent
 
-Press `M` first. Tick a row when the event is **heard and seen at the moment it happens**. A sound that is not
-in yet leaves its event silent: write it, do not skip the row. Miss once on purpose to hear the ground.
+Press `M` first. Tick a row when the event is **heard, and its effect seen, at the moment it happens**: the
+effect is there because step 4 of the scene's order asks that each event be seen and heard. A sound that is not
+in yet leaves its event silent: write it, do not skip the row.
 
-| Done | Event | Heard | Seen |
+| Done | Event | Heard | Effect seen |
 |---|---|---|---|
-| [ ] | The place | wind | the place and its light |
+| [ ] | The place | wind | none asked |
 | [ ] | The cannon fires | the shot | flash and smoke that do not hide the target; recoil |
 | [ ] | The shell lands on the tank | blast, steel | blast, sparks, cubes that fly off |
 | [ ] | The shell lands on the ground | blast, concrete | the same, with dust |
 | [ ] | Cubes break | debris | with the blast |
-| [ ] | The turret comes off | steel bending | the turret lifting off |
+| [ ] | The turret comes off | steel bending | none asked |
 | [ ] | The turret lands | steel crash | dust where it falls |
 | [ ] | The vehicle drives | engine, idle and under load; wheels on the ground | dust under the wheels |
 | [ ] | The tank stands there | its engine, low | none |
 | [ ] | The turret is collected | a short mechanical catch | the HUD's line |
 
+The ground row needs a shell that misses the tank. The scene's page asks for no such step: it is only a way
+to reach the row.
+
 - [ ] Before `M`, the screen shows `M  Sound: off`; after it, `on`.
 
 ### E. Nothing was sent to Epic
 
-- [ ] After the round, checked the way dante checks it: no session opened in the sending program's log. The
-  log stays on the PC, since it holds identifiers.
+- [ ] After the round, once the sending program has ended, no log written since the round began in
+  `%LOCALAPPDATA%\CrashReportClient\Saved\Logs` opens a session with the usage statistics (`StartSession`)
+  or shows a crash report sent or about to be (`pending files to upload`, `All uploads done`). This is what
+  `tools/check-sending.mjs` of `unreal-lab` reads (#471, not merged).
+- [ ] If the run's own log says `Started CrashReportClient`, a log of that program is there to be read:
+  without one nothing was looked at, and the box stays open.
+- Those logs stay on the PC, since they hold identifiers.
 - If the game crashes, stop the round and tell dante and the owner: the block of crash reports has not been
   seen at work.
 
