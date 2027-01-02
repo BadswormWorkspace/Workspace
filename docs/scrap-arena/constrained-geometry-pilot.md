@@ -36,8 +36,8 @@ No clean picture was refused, and the equal pairs got equal answers.
   minutes, mostly without enlarging. Whether that is the cause is not known.
 - **From the front a wheel 5% shorter is not seen by eye.** In the model's mask the outline
   does move past the limit, but the wheel sits behind the rails at the front, dark on dark,
-  and the picture shows next to nothing. Such a picture was not counted in that view. Whether
-  a check that measures would find it in a made picture was not tried.
+  and the picture shows next to nothing. No picture with that fault was put among the front
+  views. Whether a check that measures would find it in a made picture was not tried.
 - The other checks were not judged to the end.
 
 **What it says, and what it does not.** With this check we cannot promise that a picture made
