@@ -72,9 +72,12 @@ nothing already decided: a look accepted on a picture stays accepted as a look.
 
 Issue #215, decision 2 of the Graphics and VFX Bible (#553): "Light and materials before bodywork?". The
 owner answered in the coordinator's chat at 09:38:38 UTC+1 (08:38:38Z), as it was passed on to the
-partner: "Sì, luce/materiali prima". The words of the question as it was put there are not available.
+partner: "Sì, luce/materiali prima". The text that reached astra's chat goes on: "Prima riferimento
+luce/PBR, poi varianti cosmetiche base neutra." The words of the question as it was put there are not
+available.
 
-- **Light and materials are set first, then the bodywork of the vehicles.**
+- **Light and materials are set first, then the bodywork:** first one reference for light and
+  materials, then the cosmetic variants of the neutral base vehicle.
 
 As the partner reads it: it gives the order inside stage M3 of the roadmap. It opens no work, and the
 still pictures of the bodywork keep their own yes.
