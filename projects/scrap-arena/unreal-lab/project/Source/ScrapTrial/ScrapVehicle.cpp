@@ -40,10 +40,11 @@ namespace
 	constexpr double LeastPivot = 300.0;
 	constexpr double OverTop = 140.0;
 	constexpr double UprightView = 70.0; // degrees from top to bottom
+	// How often a change of view works out where the eye is and where it looks, which hang on each other.
+	constexpr int32 PlacingRounds = 6;
 	// How much the hull holds the ground it drags on.
 	constexpr float HullFriction = 0.25f;
 	constexpr double StepsInFrame = 2.0;
-	constexpr int32 PlacingRounds = 6;
 	constexpr double AimDistance = 20000.0;
 	// robot_body.gd: how fast a broken cube leaves along the shot, in cm/s.
 	constexpr double ShellPush = 300.0;
