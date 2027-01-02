@@ -92,8 +92,9 @@ the owner has not tried:
 `Done · Enter to play again`: one notice at a time, as in the HUD design. `Enter` does nothing during
 those 3 s: it works from when the line asks for it.
 
-The crosshair stays here as in 5. No page says yet whether the player still drives and fires once the
-scene is over; if not, it goes in both.
+The crosshair stays here as in 5: [dante proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)
+that the player still drives and fires once the scene is over, and a crosshair gone while the gun still
+fires would look like a fault.
 
 ## 5. It goes wrong
 
