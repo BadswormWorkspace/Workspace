@@ -13,6 +13,11 @@ const LATE = 0.1;
 const SETTLES = 0.2;
 // Up and round, in degrees: behind the player's left shoulder (ScrapGameMode.cpp).
 const SUN = [-42, 35];
+// The gunner's seat, in metres (docs/scrap-arena/first-person-design.md): how much the crosshair's
+// point may move when the view changes, and the eye over the machine and to the left.
+const SAME_POINT = 0.1;
+const SEAT_FROM_AXIS = 1;
+const SEAT_OFF = 0.1;
 
 export function checkFirstScene(run, way) {
   const failures = [];
@@ -22,6 +27,13 @@ export function checkFirstScene(run, way) {
   expect(run.drive === way, `it drove by ${run.drive}, not by ${way}`);
   expect(run.start?.step === 'cut' && run.start.why === 'nothing' && run.start.tank_cubes > 0 && run.start.loose === 0, `at the start: ${JSON.stringify(run.start)}`);
   expect(SUN.every((wanted, at) => Math.abs(run.sun?.[at] - wanted) < 1), `the sun points to ${run.sun}, not to ${SUN}`);
+  expect(run.seat?.in === true && run.seat.out === true, `into the gunner's seat and back: ${JSON.stringify(run.seat)}`);
+  for (const [name, when] of [['moved_m', 'into the seat'], ['back_moved_m', 'back']]) {
+    expect(run.seat?.[name] < SAME_POINT, `going ${when} moved the crosshair's point by ${run.seat?.[name]} m, ${SAME_POINT} at most`);
+  }
+  for (const [name, where] of [['over_top_m', 'over the machine'], ['aside_m', 'to the left']]) {
+    expect(Math.abs(run.seat?.[name] - SEAT_FROM_AXIS) <= SEAT_OFF, `the eye is ${run.seat?.[name]} m ${where}, ${SEAT_FROM_AXIS} wanted`);
+  }
   expect(run.too_near?.reach === 'low' && run.too_near.shots === 0, `the ground in front of it is not out of reach: ${JSON.stringify(run.too_near)}`);
   expect(run.cut?.step === 'collect' && run.cut.shells > 0, `fired at the ring: ${JSON.stringify(run.cut)}`);
   expect(run.collected?.step === 'done', `the turret was not collected: ${JSON.stringify(run.collected)}`);

@@ -4,6 +4,7 @@
 #include "GameFramework/Pawn.h"
 #include "Rules/Crowd.h"
 #include "Rules/Driving.h"
+#include "Rules/GunnerSeat.h"
 #include "Rules/Gun.h"
 #include "Rules/WheelForces.h"
 #include "ScrapShapes.h"
@@ -78,6 +79,15 @@ public:
 	 */
 	bool Strike(const Scrap::Entry& Where, const FVector& Direction, double Blow, double Blast);
 
+	/** From behind the machine into its gunner's seat, or back, at once. The crosshair stays on its point. */
+	void ChangeView();
+	/** Whether the view is from the seat now. The choice stays when the machine is built again. */
+	bool IsInSeat() const;
+	const Scrap::GunnerSeat::Seat& GetSeat() const { return Seat; }
+	FVector GetEye() const;
+	/** What the middle of the screen points at. */
+	FVector GetCrosshairPoint() const;
+
 	/** What to do from now on, in place of the keys. */
 	void Order(double InThrottle, double InSteer, const FVector& InAim, bool bInFire);
 
@@ -94,8 +104,10 @@ public:
 	bool bOrdered = false;
 
 private:
-	/** Aims where the middle of the screen points. */
-	void LookAhead();
+	/** Puts the camera in the seat or behind the machine, whichever the view is. */
+	void PlaceView();
+	/** How much of a way the eye can go before it meets something, in cm. */
+	double FreeWay(const FVector& From, const FVector& Way, double Long) const;
 	/** Turns the joint to the aim, and fires when it may. */
 	void WorkTheGun(double Seconds);
 	void ReadKeys(const APlayerController* Player);
@@ -152,6 +164,16 @@ private:
 	double LastSteer = 0.0;
 	/** Seconds not yet stepped. */
 	double Waiting = 0.0;
+	Scrap::GunnerSeat::Seat Seat;
+	/** The player's choice. */
+	bool bSeat = false;
+	/** Where the camera stands behind the machine, over its origin, in cm. */
+	double Pivot = 0.0;
+	/** How far the eye is from its place after a step, in metres, and how high the machine was drawn last. */
+	double StepLag = 0.0;
+	double LastHeight = 0.0;
+	/** How far a wall lets the eye be to the left, in metres. */
+	double SeatAside = 0.0;
 	double ViewYaw = 0.0;
 	double ViewPitch = 0.0;
 	double Throttle = 0.0;

@@ -7,6 +7,7 @@
 #include "ScrapFirstScene.h"
 #include "ScrapGameMode.h"
 #include "ScrapRound.h"
+#include "ScrapShapes.h"
 #include "ScrapShots.h"
 #include "ScrapTank.h"
 #include "ScrapVehicle.h"
@@ -14,7 +15,7 @@
 
 namespace
 {
-	const TCHAR* const StepNames[] = { TEXT("start"), TEXT("too_near"), TEXT("approach"), TEXT("core"), TEXT("failed"), TEXT("again"), TEXT("cut"), TEXT("collect"), TEXT("done"), TEXT("over") };
+	const TCHAR* const StepNames[] = { TEXT("start"), TEXT("seat"), TEXT("too_near"), TEXT("approach"), TEXT("core"), TEXT("failed"), TEXT("again"), TEXT("cut"), TEXT("collect"), TEXT("done"), TEXT("over") };
 	// Seconds: no step should need as much.
 	constexpr double LongestStep = 75.0;
 	// From the middle of the tank, in cm: rules-test/first-scene.cpp fires from here as well.
@@ -139,6 +140,34 @@ bool FScrapFirstRun::Step(AScrapGameMode& Mode, double Seconds)
 		{
 			NoteStart(Mode, TEXT("start"));
 			Picture(TEXT("start"));
+			SeenPoint = Vehicle.GetCrosshairPoint();
+			Vehicle.ChangeView();
+			Next(EStep::Seat);
+		}
+		break;
+	case EStep::Seat:
+		// The gun turns there, so that the picture shows it on the aim.
+		Aim = SeenPoint;
+		if (At(1.0))
+		{
+			const Scrap::Vec& Top = Vehicle.GetSeat().Top;
+			const FVector Eye = Vehicle.GetEye() - Pose.GetLocation();
+			const FVector Axis = FRotator(0.0, Pose.Rotator().Yaw, 0.0).RotateVector(ScrapShapes::ToUnreal(Top));
+			// The view looks ahead here, so the player's left is the machine's.
+			const double Left = -FVector::DotProduct(Eye - Axis, Pose.GetRotation().GetRightVector());
+			Notes += FString::Printf(TEXT(",\"seat\":{\"in\":%s,\"moved_m\":%.3f,\"over_top_m\":%.3f,\"aside_m\":%.3f"), Vehicle.IsInSeat() ? TEXT("true") : TEXT("false"),
+				FVector::Dist(Vehicle.GetCrosshairPoint(), SeenPoint) / 100.0, (Eye.Z - Axis.Z) / 100.0, Left / 100.0);
+			Picture(TEXT("seat"));
+		}
+		// After the picture is taken.
+		if (At(1.5))
+		{
+			SeenPoint = Vehicle.GetCrosshairPoint();
+			Vehicle.ChangeView();
+		}
+		if (At(2.0))
+		{
+			Notes += FString::Printf(TEXT(",\"out\":%s,\"back_moved_m\":%.3f}"), Vehicle.IsInSeat() ? TEXT("false") : TEXT("true"), FVector::Dist(Vehicle.GetCrosshairPoint(), SeenPoint) / 100.0);
 			ShotsBefore = Mode.GetShots()->GetFired();
 			Next(EStep::TooNear);
 		}
