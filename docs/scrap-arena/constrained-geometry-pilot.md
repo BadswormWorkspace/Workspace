@@ -85,9 +85,10 @@ A first, where the true mask is known. Time and peak memory are recorded for eve
 facts and not as a pass.
 
 **Result.** A way is usable if at least three of its four tries pass on all three views.
-Then astra compares it with A without being told which is which; quinn-qa keeps the key. **If it is not
-clearly better than A, A wins**, and nothing is installed for production. The owner sees
-one comparison, privately, with the number of failed tries beside it.
+Then astra compares it with A without being told which is which; quinn-qa keeps the key.
+**If it is not clearly better than A, A wins**, and nothing is installed for production.
+The owner sees one comparison, privately, with the number of failed tries beside it.
+**Accepting the result is the owner's decision**: passing the gate only allows the question.
 
 **Video** is outside this pilot. The rule proposed for later: movement is animated in
 Blender or Unreal, and generated pictures serve only look and surroundings.
