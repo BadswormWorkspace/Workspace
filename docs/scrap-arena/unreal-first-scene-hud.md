@@ -56,6 +56,8 @@ the owner has not tried:
 ```
 
 #364 has two more lines for the same shape: `Too high for your gun` and `Your gun cannot turn that far`.
+The words are shown only while the turret has to be cut off, as drawn here; from drawing 3 on, the struck
+circle stands alone. That is a proposal, from the first opening of #545.
 
 ## 3. The turret is off (45 to 60 s)
 

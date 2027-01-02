@@ -37,6 +37,10 @@ lower part of the screen, outside the middle 40%.
 - In 2 the cannon's bar fills in the 1.5 s between two shots, and `ready` is gone until it is full.
 - In 3 the other two lines of #364, `Too high for your gun` and `Your gun cannot turn that far`, take the
   same place. Without a reason the sign is shown alone.
+- **Proposed: the words belong to 3, the phase `cut`, only.** In 4 to 8 a point the cannon cannot reach
+  shows the struck circle alone. At the first opening of #545, `Too low for your gun` stayed on the screen
+  over `Turret recovered`; close to the loose turret it would say so all the time.
+- `Enter` leads back to 1, the keys line included: it goes again at the first shot.
 - In 7 and 8 the diamond is gone. If both happen at once, 8 is shown.
 - In 5 to 8, the phases `done` and `failed`, the crosshair stays: [dante proposes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8301302192)
   that the player still drives and fires in both, and that only `Enter` waits. `done` begins when the
@@ -47,7 +51,7 @@ lower part of the screen, outside the middle 40%.
 | What must be told apart | By colour | Also by |
 |---|---|---|
 | Core and cannon | cyan bar, amber bar | their names, their places, `80 / 80` against `ready` |
-| Crosshair and out of reach | both white | the shape, and the words |
+| Crosshair and out of reach | both white | the shape, and in `cut` the words |
 | The turret to collect | a green diamond | the diamond's shape and the word `Turret` |
 | Success and failure | a green or a pink edge on the notice | the words of the line |
 | Cannon ready | amber | the full bar and the word `ready` |
