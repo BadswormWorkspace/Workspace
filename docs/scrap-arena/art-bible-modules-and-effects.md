@@ -253,7 +253,7 @@ learnt on the recovery vehicle (#291) and the look of the
    the hit seen at 54 m; the Martian module again, recovered by the player.
 3. **The four ideas** of the modules without a look, in the three factions, with their
    silhouettes in black.
-4. **The moving study:** the three light modules and the four ideas, each in one faction.
+4. **The moving study:** the three light modules, and each of the four ideas in one faction.
 
 Before the owner sees them: silas on geometry and movement, quinn-qa on the
 consistency of the views. The sheets are studies, not models for the game.
@@ -268,8 +268,9 @@ consistency of the views. The sheets are studies, not models for the game.
 | The closed Martian net | to be drawn again | 2027-01-02 |
 
 The answers are on #386. They concern the look only: no rule, no model for the game, no
-quality check. The moving study showed the Martian sprinkler and parasol in the shapes
-that were then refused, so **those of board 3 have not been seen moving yet**.
+quality check. The moving study showed each idea in one faction: the drone bay and the
+jammer of the fortress, the sprinkler of the Scavengers, the net of the Martians. The
+other versions have been seen only still.
 
 ## Not in this supplement
 
