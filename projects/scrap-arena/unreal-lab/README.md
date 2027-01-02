@@ -23,9 +23,10 @@ building and with 16 vehicles, though neither scene is right yet.
 - `project/`: the Unreal project, source and settings only. The rules in
   `Source/ScrapTrial/Rules/` are plain C++ and know nothing of Unreal;
   `GameData.h` and `PieceData.h` are exported from the game's files, never edited.
-- `rules-test/`: the tests of those rules, small programs of their own: `main.cpp`
-  compares with the Godot game, `building.cpp`, `crowd-scene.cpp`, `two-machines.cpp`,
-  `first-scene.cpp` and `turret-recovery.cpp` need nothing else.
+- `rules-test/`: the tests of those rules, small programs of their own that need nothing
+  else: `main.cpp` for driving, shots and salvage, `building.cpp`, `crowd-scene.cpp`,
+  `two-machines.cpp`, `first-scene.cpp`, `scene-show.cpp` and `turret-recovery.cpp`. Only
+  `comparison.cpp` needs the Godot game's own runs.
 - `Rules/FirstScene.h`: what the first playable scene waits for, and what it tells the HUD, the sounds
   and the effects (issue #485).
 - `Rules/TurretRecovery.h`: which loose piece that scene asks for, and whether the vehicle is near
@@ -64,6 +65,7 @@ No model, sound, picture or Unreal content is in Git. Everything is built in
     pwsh run.ps1 -Stage model                    # the real heavy cannon in place of its boxes
     pwsh run.ps1 -Stage machines                 # both whole machines with their real shapes
     pwsh run.ps1 -Stage machines-rules           # only the tests of that scene, without Unreal
+    pwsh run.ps1 -Stage rules                    # only the tests of driving, shots and salvage, without Unreal
     pwsh run.ps1 -Stage first-scene-rules        # only the tests of the first scene's rules
     pwsh run.ps1 -Stage first-scene              # that scene plays itself, lost and then won
     pwsh run.ps1 -Stage play -First -Shapes      # the same by hand, with the real shapes
