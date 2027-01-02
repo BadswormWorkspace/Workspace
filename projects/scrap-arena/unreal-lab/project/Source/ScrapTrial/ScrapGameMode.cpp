@@ -40,7 +40,6 @@
 #include "ScrapTimes.h"
 #include "ScrapVehicle.h"
 #include "UnrealClient.h"
-#include "UnrealClient.h"
 #include "CoreGlobals.h"
 
 namespace
