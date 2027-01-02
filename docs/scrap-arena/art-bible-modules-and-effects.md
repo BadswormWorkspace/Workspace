@@ -233,8 +233,8 @@ board 3 shows, as the owner accepted it:
   opens into the net of board 3 and folds again. Folded, its ribs read as the hand of a
   skeleton, and the owner asked for that shape to be drawn again. Open, it stays as it is.
 - **The weakest shapes alone** are the Martian sprinkler and the Martian jammer. In astra's
-  own test on the drawn boards, made before the realistic ones, a reader without titles took
-  them for a thorny plant and a palm. Two new shapes were offered, and the owner kept those of board 3. In the game
+  own test on the drawn boards, made before the realistic ones, an AI agent that was given
+  no titles took them for a thorny plant and a palm; the test with two people is still to do. Two new shapes were offered, and the owner kept those of board 3. In the game
   they will need help from movement and from the place where they stand.
 
 The defence head must look **small and turned to the sky**, out of scale for a
