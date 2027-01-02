@@ -72,6 +72,10 @@ time and the chat.
 | Code merges, spending and licences, permissions and security, deletions, publications, hires and role changes | The owner writes it in the chat of whoever carries it out, or in the app |
 | Openings of Unreal and Blender | **The owner chooses** one of the two lines above. Today a relayed answer is acted on, and it stays so until the owner says otherwise |
 
+If the owner has already answered in the partner's chat, the partner relays it
+and whoever carries it out says whether that is enough, except for the second
+line of the table, which needs the owner's own words to them.
+
 Otto's desk change (#584) started from a relayed authorization for a role change:
 answer A of section 8 confirms it in the owner's own words.
 
