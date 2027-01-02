@@ -4,6 +4,72 @@ Only what the owner approved is recorded here, with its date. The game's
 specification and decision log are in [README.md](README.md); this file says
 what the studio works on next and who does it.
 
+## 2027-01-02: salvage starts from "cut it off alive"
+
+Issue #383, in the partner's chat. The owner had asked for at least five different ideas for collecting
+scrap, with the designers' own contributions. Nine were
+[compared](https://github.com/BadswormWorkspace/Workspace/issues/383#issuecomment-8305714803), three of them by ennio, rex and pip; nora, kai and iris
+had not answered. The partner asked "Quale proviamo per prima, dopo la demo?": A) "La 1, con la 5 sulle
+carte", advised; B) "Un'altra"; C) "Aspettiamo" the three. The first answer was a long run of the letter
+a, which the partner did not take as one; asked to confirm A or name another number, the owner answered
+at 12:32:54 UTC+1 (11:32:54Z): "a".
+
+The names in the chat are the partner's Italian for two ideas of that list: "Strappalo intero" is
+"1. Cut it off alive", "Poco spazio" is "5. Little room". The question and the "a" are in the partner's
+chat, not on GitHub.
+
+- **First to be tried, after the demo: "Cut it off alive",** the part taken whole off a machine that
+  still moves, and grabbed before it breaks.
+- **Beside it, with cards: "Little room",** half of what one finds can be carried, and one chooses what
+  to leave.
+
+- **The owner also likes using material on the spot,** the sixth idea (relayed: said at a meeting at 12:32
+  UTC+1, in a text pasted into the partner's chat; the exact words are not available). To be prepared in
+  a small version: a patch, getting past an obstacle, something for show; the cost is what does not come
+  home. Not free building, and not approved for building.
+
+As the owner was told with the question: only the rules are written, on paper; building needs another
+yes. The precise rules are still the owner's to choose. As the partner reads it, the other ideas are not
+refused, and what is decided stays: any machine collects rubble and banks a chain's bounty.
+
+## 2027-01-02: the demo is packaged, for this computer only
+
+Issue #545. Asked in the partner's chat at 11:13:57 UTC+1 (10:13:57Z): "Prepariamo il pacchetto dopo la
+manutenzione?", with A) yes, with the network on, advised; B) yes, with the network off; C) the camera
+first. The owner's answer came at 11:43 UTC+1 in a text pasted into the same chat: A, «Sì, prepara il
+pacchetto con rete accesa». The rest of that text, which does not give it as the owner's quoted words,
+adds conditions: "nessuna distribuzione pubblica senza approvazione", and no new mechanics.
+
+The package was completed at 11:48 UTC+1. While it was being made, a tool of the engine had opened a
+connection to an address that collects reports; what it sent, if anything, is not known. So dante
+stopped before taking the readings. Told of it, the owner answered "si a
+misure" in the partner's chat, at about 12:05 UTC+1: only the packaged game is opened.
+
+- **The package exists and can be played,** [with its readings and limits](https://github.com/BadswormWorkspace/Workspace/issues/545#issuecomment-8305769029).
+  It is not published, and publishing it needs the owner's approval, as any publication does.
+
+Still to ask: what to do with that tool in the next packages.
+
+## 2027-01-02: a wide drivable world, with three places at the corners (relayed answers)
+
+Issue #485. Relayed by the coordinator into the producer's chat; the partner did not see that chat. The
+words are in the comments linked here.
+
+- **The Foundry is the player's base,** in a much wider map with the walled Città Fortezza, farther away,
+  and the Recuperatori at the third corner. [Not a closed circuit](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8305271687).
+- **[Approved with changes](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8305360749)**, at 12:03 UTC+1: «va bene. aggiungici barili
+  , container, contenitori di petrtolo e rendila piu' desertica. l'acqua e' solo dentro citta' fortezza,
+  non ne esce. il fiume e' secco. ambientazione mad-max». Then: «Magari anche qualcosa per estrarre dal
+  terreno petrolo, o scavare il terreno. proviamo anche le caverne.»
+- **The first sizes were [too small](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8305399301):** «ok come idea, ma mi sembra troppo
+  piccola. i mezzi corrono». [To be tried](https://github.com/BadswormWorkspace/Workspace/issues/485#issuecomment-8305482928): 5 by 5 km, at an indicative 80
+  km/h. It is a trial of the map, not the final map and not a new speed of the vehicles.
+- The owner was told that The Foundry is also a map of another game, and keeps the name.
+
+Not approved: digging and gathering as something the player does (#383). Nothing is built before the
+owner approves the layout. As the partner reads it, the film is named for its tone: nothing of it is
+copied.
+
 ## 2027-01-02: the first closings, and the rest after saving
 
 Issue #399, in the partner's chat. The partner listed nine pull requests and five issues of the old
