@@ -7,6 +7,7 @@ const won = ['shot_fired', 'shell_landed', 'cubes_broken', 'turret_off', 'turret
 const lost = ['shot_fired', 'shell_landed', 'cubes_broken', 'tank_core_gone', 'turret_off', 'restarted'];
 const right = () => ({
   scenario: 'first-scene', drive: 'forces', finished: true, failed: '',
+  sun: [-42, 35],
   start: { ...whole },
   too_near: { reach: 'low', shots: 0 },
   cut: { step: 'collect', why: 'nothing', shells: 6 },
@@ -27,6 +28,8 @@ test('each thing that is not so is said', () => {
     [(run) => { run.scenario = 'round'; }, /not the first scene/],
     [(run) => { run.drive = 'formula'; }, /drove by/],
     [(run) => { run.start.step = 'collect'; }, /start/],
+    [(run) => { run.sun = [-88, 58]; }, /sun/],
+    [(run) => { delete run.sun; }, /sun/],
     [(run) => { run.too_near.reach = 'ok'; }, /out of reach/],
     [(run) => { run.too_near.shots = 1; }, /out of reach/],
     [(run) => { run.cut.step = 'failed'; }, /ring/],

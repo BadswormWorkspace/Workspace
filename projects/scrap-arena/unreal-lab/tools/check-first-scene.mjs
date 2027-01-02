@@ -11,6 +11,8 @@ const NOTICE_SECONDS = 3;
 // A frame or two, and where the vehicle settles on its wheels.
 const LATE = 0.1;
 const SETTLES = 0.2;
+// Up and round, in degrees: behind the player's left shoulder (ScrapGameMode.cpp).
+const SUN = [-42, 35];
 
 export function checkFirstScene(run, way) {
   const failures = [];
@@ -19,6 +21,7 @@ export function checkFirstScene(run, way) {
   expect(run.scenario === 'first-scene', `this is ${run.scenario}, not the first scene`);
   expect(run.drive === way, `it drove by ${run.drive}, not by ${way}`);
   expect(run.start?.step === 'cut' && run.start.why === 'nothing' && run.start.tank_cubes > 0 && run.start.loose === 0, `at the start: ${JSON.stringify(run.start)}`);
+  expect(SUN.every((wanted, at) => Math.abs(run.sun?.[at] - wanted) < 1), `the sun points to ${run.sun}, not to ${SUN}`);
   expect(run.too_near?.reach === 'low' && run.too_near.shots === 0, `the ground in front of it is not out of reach: ${JSON.stringify(run.too_near)}`);
   expect(run.cut?.step === 'collect' && run.cut.shells > 0, `fired at the ring: ${JSON.stringify(run.cut)}`);
   expect(run.collected?.step === 'done', `the turret was not collected: ${JSON.stringify(run.collected)}`);
