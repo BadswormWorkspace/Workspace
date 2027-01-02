@@ -1,8 +1,9 @@
 # Art Bible supplement: the look of imaginary modules and their effects
 
-Issue #386, 2027-01-01, by astra. It extends the [Art Bible](art-bible.md)
+Issue #386, by astra, written on 2027-01-01 and brought up to date on 2027-01-02. It extends the [Art Bible](art-bible.md)
 (#215) and uses its labels. **Everything here is [Proposed]** unless it says
-otherwise.
+otherwise. What the owner has accepted of the look is in
+[its own table](#what-the-owner-has-accepted).
 
 **Appearance only.** These are parts of a toy world. This document says how they
 look, not how they would work: no construction, no specification, no size of a
@@ -46,9 +47,9 @@ mechanism that people recognise, not a shape to copy.
 | --- | --- | --- | --- |
 | Where to look | Scrap yards, farm tools, fairground rides, old stoves, tow trucks | Dock cranes, railway signals, lighthouses, lift machinery, switch cabinets | Beetles' wing cases, seed pods, folding umbrellas, glazed tiles, porcelain insulators |
 | Outline | Broken, one part too big | A box with one step or cut | One closed curve, split into segments |
-| Working end | Open: a grille, a funnel, a bundle of pipes that do not match | A square hood or a round window in a thick frame | Hidden at rest; the shell parts and shows a dark slit |
+| Working end | A funnel too big for its drum, under a lid that does not fit, fed by pipes that do not match | A round lamp behind bars, under a square hood | Hidden at rest; the shell parts, or a beak opens, and shows a dark slit |
 | Fixing | Straps, chains, a bracket from something else | The same collar on every module | A foot of the same ivory; no bolt in sight |
-| Cables | Outside, hanging, of several colours | In one straight conduit, clamped at even steps | None; copper only at the joint |
+| Cables | Outside, hanging, of several colours | In one straight conduit, clamped at even steps | None; copper at the joint, and in the small parts that work: web, spouts |
 | Rest | It shakes with the engine | Still, covered, lamp on | Closed, no light |
 
 **Test:** in a black silhouette at 25 m, two people who were not told should name
@@ -210,19 +211,35 @@ blast each hold one light without shadows (`Flash`, an `OmniLight3D`, in
 surroundings uses that one again and adds none. The limit is for the worst moment, several effects at once, and
 not for one effect alone. Silas reviewed this order; the figures come with #219.
 
-## The modules that have no look yet
+## The four modules that had no look
 
-The weapon system needs four modules and says that none has a concept: the drone
-bay, the net, the defence gun and the jammer. A first idea of each **silhouette**,
-so that each is told apart at 25 m in black. Their rules are in
-[its sections 4 and 5](weapon-system-design.md#4-drones).
+The weapon system needs four modules that had no concept: the drone bay, the net, the
+defence gun and the jammer. Each has one image from everyday life, told apart at 25 m
+in black. Their rules are in
+[its sections 4 and 5](weapon-system-design.md#4-drones). The table describes what
+board 3 shows, as the owner accepted it:
 
 | Module | The idea in one image | Scavengers | Fortress cities | Martians |
 | --- | --- | --- | --- | --- |
-| Drone bay | A dovecote: openings in a row | Stacked crates with mismatched doors | A cabinet of equal drawers, one lamp for each | A pod that opens like a seed case |
-| Net | A fishing reel: a big drum seen from the side | A winch drum with a tangled net | A round cassette with a square mouth | A ribbed fan, folded |
-| Defence gun | A garden sprinkler: small, high, restless | A bucket on a shaking tripod | A small round head on a post | A bead that rolls in a socket |
-| Jammer | An open umbrella: wide and flat on top | A patched dish with bent ribs | A flat disc with even slots | A flower of ivory petals |
+| Drone bay | A dovecote: holes that go right through, and drones on their way | Three crates that do not match, stacked askew, round holes | A cabinet with two columns of equal square holes | Two curved shells that open around a stem where the drones sit |
+| Net | A landing net: the mesh in full sight | A bent red hoop on a bent pole | A square frame on two posts, an exact mesh | Five ivory ribs from one stem, copper threads between them, like a web |
+| Defence gun | A garden sprinkler: small, high, restless | Spouts in a red tin on a tripod, a hose that is too long | Three equal spouts on a small round head, on a post, a hose back to the base | Three copper thorns on a bead, in an ivory socket |
+| Jammer | An open umbrella: wide and flat on top | A patched dish with bent ribs, on a leaning pole | A parasol of eight equal panels with a slot between each | Ivory petals on a dark stalk |
+
+- **Perches of the fortress drone bay** are under the holes. On board 3 they stood on a
+  side without holes. The moving study moved them, and the owner saw it but was not asked
+  about them by name: **[Proposed]**.
+- **The Martian net, closed, is not decided.** In the moving study it starts half folded,
+  opens into the net of board 3 and folds again. Folded, its ribs read as the hand of a
+  skeleton, and the owner asked for that shape to be drawn again. That was done on
+  2027-01-02 ([astra's note on #386][net]); the owner has not seen it yet. Open, it stays as
+  it is.
+- **The weakest shapes alone** are the Martian sprinkler and the Martian jammer. By astra's
+  own account, with no record in the repository, an AI agent that was shown the drawn boards
+  without titles, before the realistic ones, took them for a thorny plant and a palm. The
+  test with two people is still to do. Two new shapes were offered, and the owner kept those
+  of board 3. In the game they will need help from movement and from the place where they
+  stand.
 
 The defence head must look **small and turned to the sky**, out of scale for a
 machine on the ground: its rule is in the weapon system, section 5, and the drawing
@@ -232,17 +249,36 @@ should not promise more.
 
 Pictures go to the owner privately and never to the repository. They are made
 from one 3D scene, so that the same object is seen in every view, with the rules
-learnt on the recovery vehicle (#291). Few and finished:
+learnt on the recovery vehicle (#291) and the look of the
+[render guide](art-bible-renders.md):
 
 1. **One module, three factions.** The same imaginary light module in the three
    languages: front, side, three quarters, and in black at 25 m.
-2. **One effect, four moments.** Rest, before, act, after, for the three factions,
-   in the flat light of the Godot game and seen at 10 and 54 m. The first boards were
-   made before the cel shading went; what they ask does not depend on it.
-3. **The four silhouettes** of the modules without a look, in black only.
+2. **One effect, four moments.** Rest, before, act, after, for the three factions, and
+   the hit seen at 54 m; the Martian module again, recovered by the player.
+3. **The four ideas** of the modules without a look, in the three factions, with their
+   silhouettes in black.
+4. **The moving study:** the three light modules, and each of the four ideas in one faction.
 
 Before the owner sees them: silas on geometry and movement, quinn-qa on the
 consistency of the views. The sheets are studies, not models for the game.
+
+### What the owner has accepted
+
+| What | Answer | Date |
+| --- | --- | --- |
+| Boards 1, 2 and 3, version 1 | accepted, a visual decision on that version | 2027-01-01 |
+| The movement of the modules | accepted | 2027-01-02 |
+| A Martian sprinkler and a Martian parasol drawn again, in place of those on board 3 | no: board 3 stays | 2027-01-02 |
+| The closed Martian net | to be drawn again (B). Drawn since, [see #386][net]; not seen by the owner yet | 2027-01-02 |
+
+The answers are on #386. They concern the look only: no rule, no model for the game, no
+quality check.
+
+The moving study showed each idea in one faction: the drone bay and the jammer of the
+fortress, the sprinkler of the Scavengers, the net of the Martians. **The Martian sprinkler
+and the Martian jammer of board 3 have not been seen moving**, and neither have the other
+versions of the four ideas.
 
 ## Not in this supplement
 
@@ -256,11 +292,11 @@ consistency of the views. The sheets are studies, not models for the game.
 | --- | --- | --- |
 | 1 | Does the line of a shot say who shoots, and source and mark the faction? | Yes: it keeps the game readable |
 | 2 | Cold white for the effects of the fortress cities, amber for lamps only? | Yes: amber is taken by the player's shots |
-| 3 | The four ideas: dovecote, reel, sprinkler, umbrella? | Judge them on board 3 |
+| 3 | The four ideas: dovecote, landing net, sprinkler, umbrella? | Answered: board 3 accepted on 2027-01-01, the movement on 2027-01-02. Before that, asked about the boards, the owner had said yes and asked to see them in action. Open: the closed Martian net |
 
 ## Sources
 
-Read on 2027-01-01, for appearance only.
+The pages were read on 2027-01-01, for appearance only.
 
 1. Edmund Optics, [Can a laser beam be seen from the side?][1]
 2. WebExhibits, Causes of Color, [Incandescence][2]
@@ -284,3 +320,4 @@ product was used.
 [7]: https://learn.microsoft.com/en-us/gaming/accessibility/xbox-accessibility-guidelines/118
 [8]: https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html
 [9]: https://gameaccessibilityguidelines.com/ensure-no-essential-information-is-conveyed-by-a-fixed-colour-alone/
+[net]: https://github.com/BadswormWorkspace/Workspace/issues/386#issuecomment-8300759878
