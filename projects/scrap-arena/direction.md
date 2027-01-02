@@ -40,6 +40,26 @@ As the partner reads it:
 - Waves stay what they were, today's test. This loop does not need them.
 - The order of the move to Unreal stands: the garage before the enemies.
 
+## 2027-01-02: the minimal demo of the first scene is built first (relayed answer)
+
+Issues #485 and #545. In another chat, at 07:57 UTC+1 (06:57Z) as the producer gave the time, the
+owner wrote: "Sì, prima demo P0". Whoever coordinates passed it to the producer, who relayed it to
+the partner. As the producer relayed it, the question was whether the producer and dante may build
+the minimal demo of #485 in the first safe Unreal window, with the approved rules. The question's
+own words are not available, and neither the producer nor the partner has seen that chat.
+
+- **The demo comes first.** The studio builds the smallest version of the first scene that can be
+  played, before more pages.
+- **The approved rules stay as they are.** The yes brings no new rule.
+
+As the producer wrote on #545, it does not approve the move to Unreal in general, merging code that
+was not reviewed, spending, or deleting anything. Two things hold for this demo only, are
+provisional, and are the producer's choices, not the owner's: a part is collected within 2.5 m, as
+today, and the taken turret says `Turret recovered`.
+
+As the partner reads it, the yes covers the one opening of Unreal planned on #545, after quinn-qa's
+review of the code and with the producer's go. Any other opening needs its own yes.
+
 ## 2027-01-02: the finished locomotive vehicle is approved
 
 Issue #77, pull request #520. In the partner's own chat the partner showed three renders, two of
