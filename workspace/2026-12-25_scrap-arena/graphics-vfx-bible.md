@@ -1,26 +1,32 @@
 # Graphics & VFX Bible
 
-**A proposal, not approved.** Issue #215, 2027-01-02. Unreal only. Paper: no render, model or game file has changed.
+**The rules are a proposal, not approved.** Issue #215, 2027-01-02. Unreal 5.8.4 only. Paper: no render, model or game
+file has changed.
 
-The whole text is one file of the repository: `docs/scrap-arena/graphics-and-vfx-bible.md`.
+**What the owner approved,** as relayed in #555: the roadmap for P0 and P1, and the target of the first demo. P2 and P3
+are not authorised, and no work starts by itself.
 
-## In five lines
+Two files of the repository hold the whole text:
 
-1. It is an index over the Art Bible, with the parts that were missing. The Art Bible's rules are not repeated.
-2. Light first, then materials: in the wrong light no material can be judged.
-3. The GTX 1650 Ti gives up bounced light and decorative smoke, never what the player must understand.
-4. The RTX 4070 starts on High and the laptop on Low. Nothing was measured yet, so there is no limit.
+- `docs/scrap-arena/graphics-and-vfx-bible.md`, the Bible;
+- `docs/scrap-arena/graphics-and-vfx-matrix.md`, the catalogue of techniques, with the corrections proposed.
+
+## In short
+
+1. It is an index over the Art Bible, with the parts that were missing.
+2. Light and materials first, then the bodywork.
+3. The first demo is judged on the RTX 4070: High, 1920 x 1080, 95 frames in 100 within 16.7 ms, memory and video
+   memory measured. **That preset was never run yet.**
+4. The laptop comes after the demo and holds nobody.
 5. A rule is approved only when the owner has seen it in Unreal.
 
-## Order of work
+## Stages
 
-| Stage | What can be seen at the end |
-| --- | --- |
-| G0 | the owner's answers |
-| G1 | the turret comes off, and a person who was told nothing says what happened |
-| G2 | the first scene with its light and materials |
-| G3 | the vehicle's bodywork and its variants, in still pictures; can go beside G2 |
-| G4 | the same scene measured on both machines |
-| G5 | the first approved edition |
-
-The decisions asked of the owner are in the whole text, under "Decisions for the owner".
+| Stage | Priority | What can be seen at the end |
+| --- | --- | --- |
+| M0 | P0 | one engine, the assets safe |
+| M1 | P0 | the turret comes off, and a person who was told nothing says what happened |
+| M2 | P0 | the first readings on the PC |
+| M3 | P0 and P1 | one pilot machine: light, materials, the neutral shell and its four looks |
+| M4 | P1 | the Graphics Lab: one change at a time |
+| M5, M6 | P2, P3 | not authorised |

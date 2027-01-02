@@ -1,7 +1,8 @@
 # Scrap Arena: the Graphics & VFX Bible
 
 Issue #215, astra, 2027-01-02, asked for in astra's chat the same day, in the owner's name: a review on paper, joined
-to the [Art Bible](art-bible.md). **A proposal, not approved.** It starts nothing: no render, no editor, no
+to the [Art Bible](art-bible.md). **A proposal, not approved;** what the owner did approve is under
+[the plan](#the-plan). It starts nothing: no render, no editor, no
 measure, no change to a model, and it does not hold the demo (#545).
 
 With contributions written the same day by silas (cost), teo (effects), mira (materials and models), lena
@@ -22,6 +23,10 @@ value, no design or test of a real weapon.
    GTX 1650 Ti for Lumen, Unreal's live bounced light. So every look must work without it.
 4. **The PC adds matter, never information.** What the player must understand is the same on both cards.
 5. **A rule becomes approved only when the owner has seen it in Unreal** (vera's proposal).
+6. **The first demo is judged on the RTX 4070 alone:** High, 1920 x 1080, 60 frames a second. The laptop comes
+   after it.
+7. **The long list of techniques is in [the catalogue](graphics-and-vfx-matrix.md),** corrected against the code. It
+   is not a list of work.
 
 ## How to read the status
 
@@ -34,11 +39,9 @@ value, no design or test of a real weapon.
 
 Proposed path of a rule: *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
-**Engine: Unreal 5.8, and no other.** That the game moves to Unreal is the owner's decision of 2027-01-01
-([direction](../../projects/scrap-arena/direction.md)). «Scrap Arena SOLO Unreal, no Godot» was written in astra's
-chat on 2027-01-02 under the heading "CORREZIONE Aaron", not in the first person: vera has asked the owner to
-confirm it (#554). This page follows it meanwhile, and removes nothing. Some rules of the older pages rest on checks made for the earlier engine: they are listed under
-[to be done again in Unreal](#to-be-done-again-in-unreal).
+**Engine: Unreal 5.8.4, and no other.** The owner's words, and how they arrived, are in the
+[direction](../../projects/scrap-arena/direction.md) and in #554. What has to be measured in Unreal before a rule of the
+older pages counts is under [to be measured in Unreal](#to-be-measured-in-unreal).
 
 ## The project today
 
@@ -47,16 +50,18 @@ Read from the code of the first scene, at `76e065d1` (#552, which holds #548 and
 
 | | What is there | What this Bible asks that is not there |
 | --- | --- | --- |
-| Engine | Unreal 5.8, DirectX 12, Shader Model 6 | |
+| Engine | Unreal 5.8.4, DirectX 12, Shader Model 6, the engine's default way of drawing (Deferred) | |
 | Bounced light and reflections | Lumen for both, by the project's settings | a version without it, for the laptop |
 | Shadows | virtual shadow maps, one sun | a cheaper kind to compare; cost never read |
 | Light | one sun, a computed sky, a sky light that follows it; the sun is now behind the player's left shoulder | |
 | Exposure | **automatic**, lowered a little | fixed, set on the player's grey |
 | Haze | none; the ground goes on to the horizon | a little, far away only |
 | Materials | the engine's plain material with a colour for each slot name | metal and roughness by name |
-| Real shapes | vehicle, tank and cannon with `-Shapes`, **one object drawn for each cube**, no plain version for distance | fewer objects, or a plain version: the first suspect for the cost |
+| Real shapes | vehicle, tank and cannon with `-Shapes`, **one object drawn for each cube**, no plain version for distance, no texture coordinates, no bones | fewer objects, or a plain version: the first suspect for the cost |
 | Effects | flash with a short light; dust on the ground, at the landing and at the break; sparks and bits of steel. Plain solid shapes | sparks that shine; soft dust on High; a mark on the machine that is hit |
-| Presets and options | none | four presets; the player's options |
+| Movement | wheels turn and lift, the turret follows the aim | recoil and settling of the body |
+| HUD | words and bars with a dark ground, a mark over the fallen turret | a mark at the edge when the turret is out of view (lena) |
+| Presets and options | none | High first; then the others, and the player's options |
 | Switches | `-Shapes` only | one for each change |
 
 **What follows from it:** the shapes, the sun and the first effects are written. The nearest gaps, all small on
@@ -243,8 +248,12 @@ civil vehicle without modules. They are not variants, not quality levels and not
 - **The grid of cubes is never seen.** Loose bits are decoration, gone in about a second.
 - No real breakage is studied or copied, and no look says where a vehicle is weak.
 - "Marked and missing on every panel, bent on a few" is vera's advice, not approved.
-- First as still pictures of the same vehicle from the same camera, in G3, with a yes of their own. No picture
+- They are prepared shapes that are swapped. A mesh that changes shape comes only if that is not enough, and then
+  it cannot be a [Nanite][nanite] mesh.
+- First as still pictures of the same vehicle from the same camera, in M3, with a yes of their own. No picture
   before the owner agrees.
+- The player's vehicle and the tank come after that yes: on the vehicle the chassis and the cabin, on the tank the
+  hull, the front plate and the engine deck. Turrets, modules, wheels and tracks get materials only (mira).
 
 ## Effects
 
@@ -274,12 +283,17 @@ Times are first values, not tried. In order of protection: the last rows go firs
 | Sparks and loose bits | weight, nothing new | 0.7 s | off | on |
 | Dust at the wheels | I am moving | 0.5 s | off | on |
 
-**The first to be finished is the turret that comes off** (#545, drafts #551 and #552): it answers questions 1,
-2 and 3 in one moment.
+**Order** (teo). For the demo: the turret comes off, the turret lands, the flash of the shot, the shot on the
+ground (drafts #551 and #552, never played). The mark of the hit on the tank is missing: it is added only if at the
+first trial people do not understand that they hit. After the demo: the stopped part, the warning, the trace that
+fades, dust at the wheels. Unreal's particle system, if chosen, starts there; the demo keeps its plain shapes.
+
+**What goes first if frames are missing:** dust at the wheels, then sparks and loose bits, then the light of the
+flash, then the number of grains.
 
 ## Presets and the two machines
 
-**Nothing here was run or measured, and it sets no limit** (silas). The starting point, on paper:
+**Nothing in this table was run or measured** (silas). The starting point, on paper:
 
 | | Low | Medium | High | Ultra |
 | --- | --- | --- | --- | --- |
@@ -289,7 +303,7 @@ Times are first values, not tried. In order of protection: the last rows go firs
 | Dark in the creases | contact only | cheap | on | full |
 | Fog | plain | plain | plain | volumetric |
 | Smoke and transparency | fewest | few | more | most |
-| Antialiasing | FXAA | SMAA | temporal | temporal |
+| Clean edges | FXAA | temporal, to compare | temporal | temporal |
 | Picture scale | under 100% | under 100% | 100% | 100% |
 | Plain versions of far things | nearest | near | far | farthest |
 
@@ -303,13 +317,48 @@ Times are first values, not tried. In order of protection: the last rows go firs
   on consoles ([guide][lumen-perf]): **Ultra promises no speed.** Unreal's own levels turn Lumen on earlier than
   this table; ours are to be set by hand.
 
-| | RTX 4070 | GTX 1650 Ti |
+### The target of the first demo
+
+The owner's, as relayed in #555: **RTX 4070, High, 1920 x 1080, 60 frames a second, 95 frames in 100 within
+16.7 ms,** with memory and video memory really measured, also because the game may have to run with less memory.
+The laptop, at Low and Medium, comes after the demo and is no condition for it.
+
+### The limits proposed for each preset
+
+Only the High frame time is the owner's. **Everything else is a first proposal of the prepared roadmap, never
+measured;** the owner decides after the readings.
+
+| | Low, GTX 1650 Ti (4 GB) | Medium | High, RTX 4070 (12 GB) | Ultra, RTX 4070 |
+| --- | --- | --- | --- | --- |
+| Picture | 1600 x 900, drawn at 67 to 80% | 900 or 1080 lines, 80 to 100% | **1920 x 1080** | 2560 x 1440, drawn smaller |
+| 95 frames in 100 within | 33.3 ms; 16.7 to be tried | 16.7 ms on the PC; 33.3 on the laptop | **16.7 ms** | no promise |
+| Video memory, the game | 2.5 to 2.7 GB | as Low on the laptop, 6 GB on the PC | 7.5 GB | 9 GB |
+| Video memory, whole card | 3.3 GB | as Low on the laptop, 8 GB on the PC | 9.5 GB | 10.5 GB |
+| Lumen, virtual shadow maps, Nanite | must work without | without | each only after its own reading | as High, and more |
+
+### What was measured
+
+Window 5 of the Unreal trial ([#471](https://github.com/BadswormWorkspace/Workspace/pull/471), a draft): RTX 4070,
+packaged Development build, **1600 x 900**, not waiting for the screen, plain boxes without final materials, dust or
+sound.
+
+| Scene, runs that count | 95 in 100 within | Within 16.7 ms | The scene itself |
+| --- | --- | --- | --- |
+| A building that falls | 6.74, 9.45 and 11.33 ms | 99.90 to 99.98% | **not right:** it does not fall as it should |
+| 16 vehicles | 8.19, 8.29 and 8.47 ms | 99.89 to 99.94% | **does not pass:** one vehicle went too far away |
+
+- The frame times are good; **it is not a pass for the trial,** and it says nothing of High at 1920 x 1080, which
+  has 44% more pixels and, with this preset, was never run.
+- The game's own memory was seen at about 3.6 GB in two runs watched for it. Video memory has no reading there.
+- To compare two looks use the vehicles: their equal runs differ by 0.3 ms. The building's differ by 4.6 ms, so
+  it can only say pass or fail (silas).
+
+| | RTX 4070 | GTX 1650 Ti, after the demo |
 | --- | --- | --- |
 | Starts on | High | Low |
 | Worth spending on | soft shadows, smoke lit by the place, more bits at the break | the shadow under machines, clean edges, the sky in the metal |
 | First to go | reflections on the screen | smoke that says nothing, then the picture scale |
 | Not promised | Ultra at 60 frames a second | any frame rate: **it was never measured in Unreal** |
-| What we know | a falling building, and sixteen plain vehicles, each alone and without the final look, kept 95 frames in 100 under 16.7 ms (trial window 5, #471) | the card has 4 GB and is under Epic's minimum for Lumen |
 
 **What the player can set** (lena): window or full screen, resolution, vertical sync and frame limit; the
 preset; camera shake down to zero; fewer flashes; HUD size and the darkness behind the words. Motion blur is off
@@ -331,16 +380,18 @@ If the owner accepts this page, the older page is corrected, in a change of its 
 | The tank is grey in variant A and ochre in the first scene | Both stand: grey is the player's tank, ochre an enemy of the Scavengers |
 | Each stopped block smokes, or two threads at most on a machine | Open: nora's |
 
-### To be done again in Unreal
+### To be measured in Unreal
 
-| Rule | Rests on | How it is done again |
-| --- | --- | --- |
-| The faction colours stay apart at 10, 25 and 54 m | `check_palette.py`: flat colours under the old style and its haze | captures of the same machine in each palette (#281) |
-| Which palettes fail with a low sun, in mist, on Mars | `check_places.py`: estimated lights, no engine | captures in the light of the place, when it exists |
-| The lights of effects keep clear of the signals | `check_effects.py`: flat colours, the old haze | captures in full sun first |
-| The reading distances and the sizes in pixels | the earlier camera and picture size | measured again with the camera of the first scene |
-| The brightness of fire, sparks and lamps | the earlier light | set again after light and exposure |
-| The frame times of #219 | the earlier engine | a new series, on both machines |
+None of these rules counts before its reading.
+
+| Rule | What to measure |
+| --- | --- |
+| The faction colours stay apart at 10, 25 and 54 m | captures of the same machine in each palette (#281) |
+| Which palettes fail with a low sun, in mist, on Mars | captures in the light of the place, when it exists |
+| The lights of effects keep clear of the signals | captures in full sun first |
+| The reading distances and the sizes in pixels | sizes with the camera of the first scene, at 1920 x 1080 |
+| The brightness of fire, sparks and lamps | the same captures, once light and exposure are fixed |
+| Frame time and memory (#219) | the series described [below](#the-comparison-demo) |
 
 ## How a look is approved
 
@@ -349,7 +400,7 @@ If the owner accepts this page, the older page is corrected, in a change of its 
 | 1. On paper | astra | It is in the map, contradicts nothing, and says what it replaces |
 | 2. Same machine, same look | mira or silas, never the maker | One object in every view; nothing floats or crosses |
 | 3. In the game | pip, quinn | The [comparison](#the-comparison-demo) below |
-| 4. Cost | silas | Inside the limit, once there is one; until then, written down |
+| 4. Cost | silas | On High, inside the target of the first demo; where there is no limit, written down |
 | 5. Yes | **The owner** | They saw it in Unreal. Only now the rule is approved |
 
 **Coherence, five questions with a yes or a no:**
@@ -371,9 +422,14 @@ The first scene, with **one switch for each change** (pip). Not a new level.
   landed, collected, end; and the tank at 50, 25 and 15 m.
 - **First the same thing twice.** A difference no bigger than that one proves nothing.
 - **Video:** the same script at one written frame rate. The way to record is still to be chosen.
-- **Speed apart from pictures.** Packaged build, 1600 x 900, not waiting for the screen, quiet machine, three
-  counted runs; median, 95 in 100, worst; time of processor and card; video memory. On the laptop also: plugged
-  in, power mode written.
+- **Speed apart from pictures** (silas). Packaged build, High, 1920 x 1080 read from the run itself, not waiting for
+  the screen, quiet machine, one run to warm up and three that count.
+- **Written for each run:** half and 95 in 100, the slowest; time of the processor and of the card, apart; the game's
+  memory; video memory of the whole card, before and at its peak. Today's log lacks the game's memory and the two
+  separate times: they have to be added first (dante).
+- **The worst moment is in it:** the shot, the turret off and its landing, with the effects on (teo).
+- **A difference counts** only if it is larger than what two equal runs differ by. More than 5% or half a
+  millisecond beyond that is said aloud and never accepted by itself.
 - **With each result:** commit, switches, preset, resolution. Without them it is not evidence.
 - **Who looks does not know which is which,** and the maker does not judge. How many pictures and what counts as
   a pass are written before looking: the trial of #380 stopped because the eye missed small differences.
@@ -381,66 +437,78 @@ The first scene, with **one switch for each change** (pip). Not a new level.
 
 ## The plan
 
-Proposed, and **nothing was opened**. Each stage ends with something to look at, and the owner can stop there.
+**The roadmap is approved for P0 and P1,** with the PC as the first measure, as relayed in #555. P2 and P3 are not
+authorised. **The approval starts nothing by itself:** each opening of Unreal, each picture, each removal and each merge
+still needs its own yes, and the demo in progress comes first.
 
-**Epic: the look and the effects of Scrap Arena, in Unreal.**
+**Epic: the look and the effects of Scrap Arena, in Unreal.** One, under #215. No issue is opened from this page.
 
-| Milestone | It is done when | Issues that exist | To open, if approved |
+| Stage | Passes when (gate) | Issues that exist | Proposed hands |
 | --- | --- | --- | --- |
-| **G0. The order** | the owner has answered the decisions below | #215 | none |
-| **G1. The turret comes off** | a person who was told nothing says what happened | #545, drafts #551 and #552 | none |
-| **G2. Light and materials of the first scene** | the three distances pass, in grey too | #485, #495, #517 | *Switches and repeatable pictures for the first scene* (M; dante, pip). *Fixed exposure, metal and roughness by slot name* (S; mira, dante) |
-| **G3. Bodywork of the vehicle** | the owner says yes to still pictures of base and variants | none: #461 is closed | *Vehicle A and two body variants, as copies, still pictures* (M; mira, astra). *The four looks of the base vehicle, still pictures* (M; mira, silas) |
-| **G4. Both machines measured** | the same scene has readings on PC and laptop | #219 | *First reading of the scene on the laptop* (M; silas), then *The four presets in Unreal* (M; silas, dante) |
-| **G5. First approved edition** | every rule the owner saw is marked approved here; the older pages agree | #215, #281 | *Bring the Art Bible's pages into line* (S; astra) |
+| **M0. One engine, assets safe** (P0) | the plan of #554 is followed, each step with its yes; models, sounds and numbers the demo reads have a new home first | #399, #432, #433, #554 | otto, vera, quinn |
+| **M1. The demo in progress** (P0) | a person who was told nothing says what happened; the HUD reads in every capture | #545, #485, #495, drafts #548, #551, #552 | dante, ilan, teo, lena, quinn |
+| **M2. First readings on the PC** (P0) | the first scene, effects on, is read at High and 1920 x 1080 with memory and video memory; two equal runs are known | #219, the method of #471 | silas, dante, quinn |
+| **M3. One pilot machine** (P0 and P1) | fixed exposure, metal and roughness by name pass the three distances, in grey too; then the owner says yes to still pictures of the neutral shell and its four looks; the three factions are told apart | #215, #281, #216, #517 | astra, mira, silas, teo, lena |
+| **M4. The Graphics Lab** (P1) | one change at a time, same thing twice first; real captures | #281, the scene of #545 | rex, lena, teo, silas, quinn |
+| *M5. Finer quality, M6. Experiments* (P2, P3) | *not authorised* | | |
 
-**Depends on**
+**Order and dependencies**
 
-- G1 waits for the demo's own steps (#545). G2 waits for G1 to be seen, and for the remade tank (#517) only if
-  it is ready.
-- G3 needs a machine window for Blender, **not** Unreal: it can run beside G2 and holds nobody.
-- G4 needs the owner's yes to use the laptop, and a packaged build.
-- G5 needs G2 and G4.
-- **The removal of the old engine must not break G1.** The Unreal demo still takes the models, some sounds and the
-  game's numbers from that engine's folder. They need a new home first; otto keeps that plan.
+- M1, then M2, then M3, then M4: this is the critical path. **The laptop is not on it.** Its first reading comes
+  after the demo and holds nobody.
+- M0 runs beside them and **must not break M1**: the demo takes its models, some sounds and the game's numbers from
+  folders that the clean-up will touch.
+- Inside M3: light and the least materials first, then the shell. A body judged in the wrong light is judged twice.
+- The stills of the shell need a window for Blender, not for Unreal. What is painted in Blender does not travel:
+  in Unreal it is made again from values.
 
-**Critical path: G0, G1, G2, G4, G5.** The laptop is its weakest point: nobody has measured it, and every preset
-is a guess until then.
+**Proposed corrections to the prepared roadmap**
 
-**Light before bodywork:** a body judged in the wrong light is judged twice. vera had the reverse order and
-agreed to this one. The still pictures of G3 can go beside G2.
+| It says | Proposed | Why |
+| --- | --- | --- |
+| Readings on both PCs in M2 | the PC only; the laptop after the demo | the owner's later correction (#555) |
+| The switches come with the Lab, in M4 | flash, dust and bits get theirs in M2 | without them M2 cannot say what the effects cost (teo) |
+| 16 vehicles as a good reading | good frame times in a scene that does not pass | the report of #471 says so |
+| The building and the vehicles as one range of results | compare with the vehicles only | equal runs of the building differ too much |
+| The order of light and bodywork is open | light first | vera agreed, and the roadmap has the same technical order |
+| Changing meshes for the shell | prepared shapes, swapped | simpler, and it leaves Nanite free |
+| Reflections captured and on the screen from Medium | the sky's reflection first, the rest after a reading | fewer things to pay before knowing the cost |
+| Limits for memory and the laptop's 30 frames a second | kept as proposals | nothing was measured |
+
+The corrections to single rows are in [the catalogue](graphics-and-vfx-matrix.md#the-corrections-and-why).
 
 ### What waits
 
 Damage that differs by faction, laser and energy effects, dense smoke, weather, large collapses, cinematic
 scenes, Mars, emblems, step 2 of the materials, running tracks and walking legs. The four looks
-of the base vehicle come with G3.
+of the base vehicle come with M3.
 
 ## Decisions for the owner
 
-vera takes them to the owner, one at a time; 1 and 2 come first.
+vera takes them to the owner, one at a time, when they are needed.
 
-| # | Question | Advice |
+| # | Question | Where it stands |
 | --- | --- | --- |
-| 1 | Is this page an index over the Art Bible, with a rule approved only after you see it in Unreal? | Yes |
-| 2 | Light and materials before bodywork? | Yes, with the bodywork in parallel when the machine is free |
-| 3 | May a body variant add parts, or only change colours and materials? | Only colours and materials at first |
-| 4 | Do the player's variants stay grey and unmarked? | Yes, as decided on 2026-12-31 |
-| 5 | Is "Badlands" the new name of the Scavengers, or only the place? | Only the place |
-| 6 | Is the first scene a grey morning or full sun? | To be chosen on two captures, not on paper |
-| 7 | May the laptop be used for a first reading after the demo? | Yes: without it there are no presets |
+| 1 | Is this page an index over the Art Bible, with a rule approved only after you see it in Unreal? | Not asked yet; the page stays a proposal. Advice: yes |
+| 2 | Light and materials before bodywork? | Answered by the approved roadmap: yes (#555) |
+| 3 | May a body variant add parts, or only change colours and materials? | **Open.** Advice: only colours and materials at first |
+| 4 | Do the player's variants stay grey and unmarked? | As decided on 2026-12-31 |
+| 5 | Is "Badlands" the new name of the Scavengers, or only the place? | Not asked yet; only the place, until then |
+| 6 | Is the first scene a grey morning or full sun? | **Open.** To be chosen on two captures, not on paper |
+| 7 | May the laptop be used for a first reading? | Answered: after the demo (#555) |
+| 8 | Is the blind trial of the faction colours (#281) made in Unreal? | **Open.** Advice: yes, with the same questions, in M3 |
 
 ## Not known
 
-- A longer list of items for this Bible was mentioned to astra by otto. astra has not received it, so this page
-  was not checked against it.
+- The costs in the catalogue and the limits of the presets, but for High's frame time: nobody measured them.
 - How any of this looks or what it costs in Unreal: the presets, the times and the variants were never tried.
 - Whether Unreal on the laptop refuses Lumen or runs it badly. The page gives a minimum and not what happens
   under it.
-- How much two equal runs of the scene differ.
+- How much two equal runs of the first scene differ.
 - What virtual shadow maps cost with so many separate objects. Epic's page on them could not be read.
 
 [lumen]: https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-technical-details-in-unreal-engine?application_version=5.8
 [lumen-perf]: https://dev.epicgames.com/documentation/en-us/unreal-engine/lumen-performance-guide-for-unreal-engine?application_version=5.8
 [scal]: https://dev.epicgames.com/documentation/en-us/unreal-engine/scalability-reference-for-unreal-engine?application_version=5.8
 [exposure]: https://dev.epicgames.com/documentation/en-us/unreal-engine/auto-exposure-in-unreal-engine?application_version=5.8
+[nanite]: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine?application_version=5.8
