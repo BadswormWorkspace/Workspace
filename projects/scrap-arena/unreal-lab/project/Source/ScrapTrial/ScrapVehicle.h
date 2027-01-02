@@ -49,6 +49,10 @@ public:
 	void Advance(double InThrottle, double InSteer);
 
 	const Scrap::Driving* GetDriving() const { return Driving.Get(); }
+	const FScrapDrawing& GetDrawing() const { return Drawing; }
+	/** Where it was last drawn, and how many metres its wheels had rolled there. */
+	FTransform GetDrawnPose() const;
+	double GetDrawnMetres() const { return DrawnMetres; }
 	/** Where the body that collides is, not where the formula wants it. */
 	FTransform MeasuredPose() const;
 	int32 GetLooseCount() const { return LooseCount; }
@@ -139,6 +143,7 @@ private:
 	/** Metres its wheels have rolled, now and a step ago. */
 	double Rolled = 0.0;
 	double LastRolled = 0.0;
+	double DrawnMetres = 0.0;
 	double LastSteer = 0.0;
 	/** Seconds not yet stepped. */
 	double Waiting = 0.0;

@@ -192,6 +192,11 @@ FTransform AScrapVehicle::MeasuredPose() const
 	return FTransform(Turned, Hull->GetComponentLocation() - Turned.RotateVector(HullOffset));
 }
 
+FTransform AScrapVehicle::GetDrawnPose() const
+{
+	return Body->GetComponentTransform();
+}
+
 void AScrapVehicle::LoseSide(int32 Side)
 {
 	Scrap::Lost Off;
@@ -576,6 +581,7 @@ void AScrapVehicle::Show(double Share)
 	}
 	const Scrap::Motion& Now = Driving->Machine.GetMotion();
 	const double Metres = FMath::Lerp(LastRolled, Rolled, Share);
+	DrawnMetres = Metres;
 	const double Steered = FMath::Lerp(LastSteer, Driving->Car.SteerAngle, Share);
 	std::size_t Next = 0;
 	for (const Scrap::PartPtr& One : Driving->Machine.GetParts())

@@ -24,6 +24,7 @@
 #include "ScrapCrowd.h"
 #include "ScrapDebris.h"
 #include "ScrapDemolition.h"
+#include "ScrapMachineScene.h"
 #include "ScrapModelScene.h"
 #include "ScrapHud.h"
 #include "ScrapRound.h"
@@ -107,13 +108,14 @@ void AScrapGameMode::StartPlay()
 		const bool bGroundGone = Name == TEXT("ground-gone");
 		const bool bDemolition = bGroundGone || Name == TEXT("demolition");
 		const bool bModel = Name == TEXT("model");
+		const bool bMachines = Name == TEXT("machines") && !bForces;
 		FString NudgeText;
 		FParse::Value(Line, TEXT("TrialNudge="), NudgeText);
 		const double Nudge = FCString::Atod(*NudgeText);
 		int32 Many = 0;
 		FParse::Value(Line, TEXT("TrialCrowd="), Many);
 		const bool bCrowd = Name == TEXT("crowd") && Many >= 2 && Many <= Scrap::MostVehicles && bForces;
-		if ((!Scenario && !bRound && !bDemolition && !bModel && !bCrowd) || (Nudge != 0.0 && (!bDemolition || bGroundGone)) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
+		if ((!Scenario && !bRound && !bDemolition && !bModel && !bMachines && !bCrowd) || (Nudge != 0.0 && (!bDemolition || bGroundGone)) || (!bForces && Drive != TEXT("formula")) || OutFolder.IsEmpty() || FPaths::IsRelative(OutFolder))
 		{
 			Scenario = nullptr;
 			UE_LOG(LogTemp, Error, TEXT("Trial: wrong options: %s"), Line);
@@ -134,6 +136,10 @@ void AScrapGameMode::StartPlay()
 		{
 			ModelScene = MakeUnique<FScrapModelScene>(ShotPath);
 		}
+		if (bMachines)
+		{
+			MachineScene = MakeUnique<FScrapMachineScene>(ShotPath);
+		}
 		if (bCrowd)
 		{
 			Crowd = MakeUnique<FScrapCrowd>(Many);
@@ -141,7 +147,7 @@ void AScrapGameMode::StartPlay()
 	}
 
 	SpawnLight();
-	SpawnYard(Scenario || Crowd);
+	SpawnYard(Scenario || Crowd || MachineScene);
 	Shots = GetWorld()->SpawnActor<AScrapShots>();
 	if (Crowd)
 	{
@@ -154,12 +160,16 @@ void AScrapGameMode::StartPlay()
 	}
 	Vehicle = GetWorld()->SpawnActor<AScrapVehicle>();
 	Vehicle->bScripted = Scenario != nullptr;
-	Vehicle->bOrdered = Round.IsValid() || Demolition.IsValid() || ModelScene.IsValid();
-	Vehicle->Build(Scrap::VehicleDesign(Scenario ? Scenario->bCannon : bCannon), bForces, Scenario ? FTransform::Identity : PlayerStart());
+	Vehicle->bOrdered = Round.IsValid() || Demolition.IsValid() || ModelScene.IsValid() || MachineScene.IsValid();
+	Vehicle->Build(Scrap::VehicleDesign(Scenario ? Scenario->bCannon : bCannon || MachineScene.IsValid()), bForces,
+		Scenario ? FTransform::Identity : MachineScene ? FScrapMachineScene::VehicleStart() : PlayerStart());
 	if (!Scenario)
 	{
 		Tank = GetWorld()->SpawnActor<AScrapTank>();
-		Tank->Build(TankStart());
+		Tank->Build(MachineScene ? FScrapMachineScene::TankStart() : TankStart());
+	}
+	if (!Scenario && !MachineScene)
+	{
 		Building = GetWorld()->SpawnActor<AScrapBuilding>();
 		Building->Build(Scrap::Workshop(BuildingCorner()));
 	}
@@ -179,6 +189,10 @@ void AScrapGameMode::StartPlay()
 		if (ModelScene)
 		{
 			ModelScene->PlaceCamera(*Player, *Tank);
+		}
+		if (MachineScene)
+		{
+			MachineScene->PlaceCamera(*Player);
 		}
 	}
 }
@@ -265,7 +279,11 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 		{
 			Message.Empty();
 		}
-		CollectNear();
+		// What comes off stays to be seen.
+		if (!MachineScene)
+		{
+			CollectNear();
+		}
 		if (Round && Round->Step(*this, DeltaSeconds))
 		{
 			const FString Result = Round->Describe(bForces ? TEXT("forces") : TEXT("formula"));
@@ -283,6 +301,12 @@ void AScrapGameMode::Tick(float DeltaSeconds)
 			const FString Result = ModelScene->Describe();
 			ModelScene.Reset();
 			Leave(Result, TEXT("model.json"));
+		}
+		if (MachineScene && MachineScene->Step(*this, DeltaSeconds))
+		{
+			const FString Result = MachineScene->Describe();
+			MachineScene.Reset();
+			Leave(Result, TEXT("machines.json"));
 		}
 	}
 	if (Crowd && Crowd->Step(*this, DeltaSeconds))
