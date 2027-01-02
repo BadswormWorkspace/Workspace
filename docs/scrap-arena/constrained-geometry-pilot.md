@@ -24,8 +24,8 @@ Sizes, licences and memory were read by silas on the makers' pages, not tried:
 - **B** is under [CreativeML Open RAIL++-M][sdxl] (it has use restrictions) and
   [Apache 2.0][union]. Its memory use is not stated for the pair.
 - **C** is under [Apache 2.0][klein]. The model page says about 13 GB of memory, the
-  [ComfyUI guide][comfy] 8.4 GB on a larger card; ours has 12 GB. No page names a mask. It
-  is **not** FLUX 3 Image Klein, the candidate in the body of #380, whose licence differs.
+  [ComfyUI guide][comfy] 8.4 GB on a larger card; ours has 12 GB. The model page names no
+  mask. It is **not** FLUX 3 Image Klein, the candidate in the body of #380, whose licence differs.
 
 **Order: A, then B, then C.** A alone may be enough. B comes before C because it is the one
 with an explicit hold on the shape; that is silas's judgement from the documents, not a
@@ -74,11 +74,16 @@ neither of them judges.
 | --- | --- | --- |
 | 1 | **Outline** | laid over the model's mask, no piece is added, lost or moved. The limit in pixels is set on the first day, from A against its own mask and from a picture spoiled on purpose; until then the eye decides and the sheet says so |
 | 2 | **Parts** | wheels, arms, lamps, hooks and openings match a list written *before* from the model |
-| 3 | **Outside the mask** | nothing has changed, checked before the background is put back |
+| 3 | **Outside the mask** | the change is no larger than the model's own noise, checked before the background is put back |
 | 4 | **Nothing invented** | no lettering, signature, mark, person or extra object |
 | 5 | **Same machine** | each part has the same colour, wear and marks in all views |
 | 6 | **Contact** | every support touches the ground with its own shadow, on the side the light asks for |
 | 7 | **Materials** | the list of the [render guide](art-bible-renders.md#approval), reflections included |
+
+**The noise for check 3.** B and C encode and decode the whole picture, which is expected to
+move every pixel a little even where nothing was asked. So A's picture is first passed
+through each model's encoder and decoder alone, and the difference is the limit for that
+model. Checking only after the background is put back would hide the change.
 
 Cutting the machine out of a generated picture has an error of its own: it is measured on
 A first, where the true mask is known. Time and peak memory are recorded for every try, as
