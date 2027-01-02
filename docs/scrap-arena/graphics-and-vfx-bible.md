@@ -39,7 +39,8 @@ value, no design or test of a real weapon.
 
 Proposed path of a rule: *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
 
-**Engine: Unreal 5.8.4, and no other.** The owner's words, and how they arrived, are in the
+**Engine: Unreal 5.8, and no other.** The demo is tied to 5.8.4: its script, `projects/scrap-arena/unreal-lab/run.ps1`
+at `76e065d1`, stops with any other version. The owner's words, and how they arrived, are in the
 [direction](../../projects/scrap-arena/direction.md) and in #554. What has to be measured in Unreal before a rule of the
 older pages counts is under [to be measured in Unreal](#to-be-measured-in-unreal).
 
@@ -50,7 +51,7 @@ Read from the code of the first scene, at `76e065d1` (#552, which holds #548 and
 
 | | What is there | What this Bible asks that is not there |
 | --- | --- | --- |
-| Engine | Unreal 5.8.4, DirectX 12, Shader Model 6, the engine's default way of drawing (Deferred) | |
+| Engine | Unreal 5.8.4 (`run.ps1`), DirectX 12, Shader Model 6, the engine's default way of drawing (Deferred) | |
 | Bounced light and reflections | Lumen for both, by the project's settings | a version without it, for the laptop |
 | Shadows | virtual shadow maps, one sun | a cheaper kind to compare; cost never read |
 | Light | one sun, a computed sky, a sky light that follows it; the sun is now behind the player's left shoulder | |
@@ -153,7 +154,8 @@ Two steps (mira). The second starts only if the first is not enough.
 Point 6 comes from a fact. Epic's page on [Lumen][lumen] asks for a GTX 1070 or better for its lighter path
 and an RTX 2000 or better for the full one. The GTX 1650 Ti is under both. At the Low level Lumen is off and
 only a sky light without shadows is left ([performance guide][lumen-perf]).
-Both were read in their 5.8 version.
+Both were read in their 5.8 version **by an assistant for astra, who did not open them.** The same holds for every
+page of Epic cited here.
 
 ## Atmosphere
 
@@ -459,7 +461,8 @@ still needs its own yes, and the demo in progress comes first.
   after the demo and holds nobody.
 - M0 runs beside them and **must not break M1**: the demo takes its models, some sounds and the game's numbers from
   folders that the clean-up will touch.
-- Inside M3: light and the least materials first, then the shell. A body judged in the wrong light is judged twice.
+- Inside M3, proposed: light and the least materials first, then the shell (decision 2). A body judged in the wrong
+  light is judged twice.
 - The stills of the shell need a window for Blender, not for Unreal. What is painted in Blender does not travel:
   in Unreal it is made again from values.
 
@@ -471,7 +474,7 @@ still needs its own yes, and the demo in progress comes first.
 | The switches come with the Lab, in M4 | flash, dust and bits get theirs in M2 | without them M2 cannot say what the effects cost (teo) |
 | 16 vehicles as a good reading | good frame times in a scene that does not pass | the report of #471 says so |
 | The building and the vehicles as one range of results | compare with the vehicles only | equal runs of the building differ too much |
-| The order of light and bodywork is open | light first | vera agreed, and the roadmap has the same technical order |
+| vera would start from the bodywork | light first, if the owner says yes (decision 2) | vera has since agreed, and the roadmap has the same technical order |
 | Changing meshes for the shell | prepared shapes, swapped | simpler, and it leaves Nanite free |
 | Reflections captured and on the screen from Medium | the sky's reflection first, the rest after a reading | fewer things to pay before knowing the cost |
 | Limits for memory and the laptop's 30 frames a second | kept as proposals | nothing was measured |
@@ -491,7 +494,7 @@ vera takes them to the owner, one at a time, when they are needed.
 | # | Question | Where it stands |
 | --- | --- | --- |
 | 1 | Is this page an index over the Art Bible, with a rule approved only after you see it in Unreal? | Not asked yet; the page stays a proposal. Advice: yes |
-| 2 | Light and materials before bodywork? | Answered by the approved roadmap: yes (#555) |
+| 2 | Light and materials before bodywork? | **Open.** Advice: yes. The prepared roadmap puts light first and vera agrees; #555 does not speak of it |
 | 3 | May a body variant add parts, or only change colours and materials? | **Open.** Advice: only colours and materials at first |
 | 4 | Do the player's variants stay grey and unmarked? | As decided on 2026-12-31 |
 | 5 | Is "Badlands" the new name of the Scavengers, or only the place? | Not asked yet; only the place, until then |

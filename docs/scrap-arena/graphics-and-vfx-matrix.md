@@ -1,8 +1,8 @@
 # Scrap Arena: the catalogue of graphics and effects
 
 Issue #215, astra, 2027-01-02. Companion of the [Graphics & VFX Bible](graphics-and-vfx-bible.md). It is the long
-list prepared for the owner, for Unreal 5.8.4, turned into English and checked against the scene's code at
-`76e065d1`. Nothing was opened, run or measured.
+list prepared for the owner, for Unreal 5.8.4 (the version the demo's script asks for), turned into English and
+checked against the scene's code at `76e065d1`. Nothing was opened, run or measured.
 
 **A catalogue, not a list of work.** No row becomes a task by itself. The owner approved the roadmap for P0 and P1,
 as relayed in #555; no row was approved one by one, and **P2 and P3 are not authorised**.
@@ -38,7 +38,7 @@ are one piece of work with the row they name.
 | 20, 35, 155 to 158, 219 to 221 | P0 → P1 | The machines have no texture coordinates and no textures. The first step is one colour, one metal value and one roughness by name, and needs none of these |
 | 55, 59, 63, 227 | P0 → P1 | The demo keeps its plain shapes; Unreal's particle system starts with M3, if chosen (teo) |
 | 65 | P0 → P1 | Lasting smoke means a stopped part, which is not in the demo |
-| 76, 89, 202, 203 | P0 → P1 | The four looks start as prepared shapes that are swapped. Changing a mesh comes only if that is not enough, and [Nanite does not support it][nanite] |
+| 76, 89, 202, 203 | P0 → P1 | The four looks start as prepared shapes that are swapped. Changing a mesh comes only if that is not enough, and Nanite does not support it ([page][nanite], read by an assistant) |
 | 82, 83 | P0 → P2 | Tied to real collisions and to saved games they would be rules; the four looks have no rule behind them |
 | 13, 224, 235 | P0 → P1 | They serve the laptop, which comes after the first demo |
 | 39, 40 | P0 → P1 | Faction colours are judged first without a filter, or the filter hides the fault |
@@ -46,12 +46,13 @@ are one piece of work with the row they name.
 | 69, 70, 117, 121, 131, 133, 182 | P1 or P2 → P3 | No card in the game asks for them. They would be new features |
 | 72, 74, 85, 124 | P1 → P2 | The game has its own way of falling; large collapses and big fires wait |
 | 192 to 195, 197, 199 to 201, 206, 209 | P1 → P2 | The machines are solid shapes without bones. Walking legs and running tracks wait |
-| 265 | P1 → P2 | The HUD's rule draws the marks on the screen, so that dust does not hide them |
+| 265 | P1 → P2 | Nothing in the first version needs it: the HUD's rule already puts words and marks on the screen |
 | 181 | P2 → P3 | Seeing through things tells the player more: a rule, not a look |
 | 126 | P2 → out | No look needs it |
 
-Confirmed on Epic's 5.8 pages: 134 has no Lumen, Nanite or virtual shadow maps ([list][paths]); 236 works only
-there, and 238 is not among the methods named ([page][aa]). Not found on those pages: 16, 17 and 135.
+**Epic's 5.8 pages were read by an assistant for astra, who did not open them.** As reported: 134 has no Lumen,
+Nanite or virtual shadow maps ([list][paths]); 236 works only there, and 238 is not among the methods named
+([page][aa]). Not found on those pages: 16, 17 and 135.
 
 [tsr]: https://dev.epicgames.com/documentation/unreal-engine/temporal-super-resolution-in-unreal-engine?application_version=5.8
 [nanite]: https://dev.epicgames.com/documentation/en-us/unreal-engine/nanite-virtualized-geometry-in-unreal-engine?application_version=5.8
