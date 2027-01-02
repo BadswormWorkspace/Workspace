@@ -38,7 +38,8 @@ value, no design or test of a real weapon.
 | **Proposed** | Written by the studio. Everything on this page, unless marked |
 | **Seen in Unreal** | It was in a picture or a play of the Unreal scene. Seen is not approved |
 
-Path of a rule (the owner's answer as reported in #558, not merged yet): *proposed*, then *seen in Unreal*, then *approved* by the owner's yes to what they saw.
+Path of a rule (the owner's answer as reported in #558, not merged yet): *proposed*, then *seen in Unreal*,
+then *approved* by the owner's yes to what they saw.
 
 **Engine: Unreal 5.8, and no other.** The version in use is 5.8.4. Two files at `76e065d1` say so: the laboratory's
 inventory, `projects/scrap-arena/evidence/unreal-lab/inventory.md`, and the demo's script,
