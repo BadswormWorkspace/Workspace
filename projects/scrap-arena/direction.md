@@ -12,6 +12,12 @@ the tank's hull. The owner answered there at 06:33:53 UTC+1 (05:33:53Z), and the
 relayed: "mi sembra solo che torretta e carro armato hanno bisogno di dettaggli e di sistemare un
 po' la geometria".
 
+A minute earlier the owner had seen four pictures of the same opening in another chat, and had
+written there, at 06:32:36 UTC+1 (05:32:36Z) by the text that carried the answer: "si vanno bene".
+This one is relayed: whoever coordinates wrote it in the producer's chat, as a look at the
+prototype and not a final approval of the art or of the test, and the producer passed it to the
+partner. The two answers fit together: the pictures are fine as a step, and the tank needs work.
+
 As the partner reads it:
 
 - **It is about the shapes** of the tank and its turret, not about the rules or the four criteria
